@@ -122,4 +122,50 @@ class Deck {
 }
 
 
+class ShipBoard {
+- gameLevel: int
+- owner: PlayerId
+- grid : Map<ComponentCoordinates, Component>
+- usableGrid : Map<ComponentCoordinates, bool>
+
+- setGameLevel(gameLevel: int): void
+- isValidCoordinates(coordinates: ComponentCoordinates): bool
+- setOwner(owner: PlayerId): void
+
++ getOwner(): PlayerId
++ getComponent(coordinates: ComponentCoordinates): Component
++ setComponent(coordinates: ComponentCoordinates, component: Component): void
+}
+Note right of ShipBoard: gameLevel is usefull beacuse in the custructor\n we can set size and dimentions based on the level (testFlight or Level II)
+Note top of ShipBoard: the constructor fill the usableGrid based on the level.
+
+class ComponentCoordinates <X , Y> {
+- x : int
+- y : int
+
++ setX(x: int): void
++ setY(y: int): void
+}
+Note right of ComponentCoordinates: Class to create a tuple of coordinates (x,y)
+
+ShipBoard --> ComponentCoordinates
+
+class FlightBoard {
+- gameLevel: int
+- positions : Map <int , PlayerId>
+- hourglassPositions : List<int>
+
+- setGameLevel(gameLevel: int): void
++ getFreePositions(): List<int>
++ getUsersPositions(): Map<int, PlayerId>
++ setPlayerPosition(playerId: int, position: int): void
++ getPlayerPosition(playerId: int): int
++ removePlayer(playerId: int): void
+
++ setHourglassPosition(position: int): void
++ getHourGlassPosition(): int
+}
+Note right of FlightBoard: getUsersPositions returns a map with the position and userId of every user.
+Player --> FlightBoard
+
 @enduml
