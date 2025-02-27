@@ -1,0 +1,125 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class Player {
+- id: int
+- name: string
+
++ getId(): int
++ getName(): string
++ setName(name: string): void
+}
+Note left of Player: PlayerId is calculated\n by the server
+
+abstract Card {
+- idCard: int
+- name: string
+- dayToUse : int
+- quantity: int
+- usableOnce: bool
+- used: bool
+- usedBy: List<PlayerId>
+
+
++ getIdCard(): int
++ getName(): string
++ getDayToUse(): int
++ getQuantity(): int
++ getUsableOnce(): bool
++ getUsed(): bool
++ getUsedBy(): List<PlayerId>
+
++ setIdCard(idCard: int): void
++ setName(name: string): void
++ setDayToUse(dayToUse: int): void
++ setQuantity(quantity: int): void
++ setUsableOnce(usableOnce: bool): void
++ setUsed(used: bool): void
++ setUsedBy(usedBy: List<PlayerId>): void
+
+}
+Player --> Card
+
+class PlanetsCard {
+- planetsMap: Map<Planet, PlayerId>
+
++ getPlanetsMap(): Map<Planet, PlayerId>
++ getPlanets(): List<Planet>
++ isBusy(planet: Planet): PlayerId
+}
+Note left of PlanetsCard: If playerId = 0 the planet is free
+
+class Planet{
+- color: string
+- resources: Map<ResourceType, int>
+
++ getColor(): string
++ getResourceQuantity(resourceType : ResourceType) : (quantity: int)
+
+}
+Note left of Planet: Resources are\n RED, YELLOW, GREEN, BLUE, int represents quantity
+
+enum ResourceType {
+RED,
+YELLOW,
+GREEN,
+BLUE
++ getValue(): int
+}
+
+PlanetsCard --> Planet
+Planet --> ResourceType
+Card <|-- PlanetsCard
+
+class AbandonedStationCard {
+- crewNumberNeeded : int
+- resources : Map<ResourceType, int>
+
++ getCrewNumberNeeded(): int
++ getResourceQuantity(resourceType : ResourceType) : (quantity: int)
+}
+Card <|-- AbandonedStationCard
+
+
+class AbandonedShipCard {
+- priceInCrew: int
+- numCosmicCredits: int
+
++ getPriceInCrew(): int
++ getNumCosmicCredits(): int
+}
+
+Card <|-- AbandonedShipCard
+
+
+class Smugglers {
+
+}
+class OpenSpace {
+
+}
+class MeteorShower {
+
+}
+class WarZone {
+
+}
+class StarDust {
+
+}
+
+
+
+
+Card <|-- Smugglers
+Card <|-- OpenSpace
+Card <|-- MeteorShower
+Card <|-- WarZone
+Card <|-- StarDust
+
+class Deck {
+
+}
+
+
+@enduml
