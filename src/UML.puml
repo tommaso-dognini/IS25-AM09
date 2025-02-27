@@ -121,5 +121,138 @@ class Deck {
 
 }
 
+enum ShipComponentType{
+    PIPE,
+    CANNON,
+    ENGINE,
+    CABIN,
+    ENERGY_HOLDER,
+    SHIELD,
+    HOLD,
+    VITAL_SUPPORT
+}
+
+enum Side{
+    NORTH,
+    SOUTH,
+    EAST,
+    WEST
+}
+
+/'
+    ##IMPORTANTE! IMPLEMENTARE LA ROTAZIONE NELLE PLANCE CON ALGEBRA MODULARE,  ##
+    ##QUESTI SONO LATI RELATIVI                                                 ##
+'/
+
+enum InhabitantsType{
+    NORMAL,
+    PURPLE_ALIEN,
+    BROWN_ALIEN
+}
+
+enum AlienType{
+    PURPLE,
+    BROWN
+}
+
+enum rocketColor{
+    RED,
+    GREEN,
+    BLUE,
+    YELLOW
+}
+
+class ShipComponent{
+    -idShipComponent : int
+    -name : String
+    -type : ShipComponentType
+    -connectorsMap : Map<Side, int>    /'Gli interi vanno da 0 (liscio) a 3 (universale)'/
+
+    'Da verificare se fare una funzione per lato
+    +getName() : String
+    +getType(): ShipComponentType
+    +getNorthConnectors() : int
+    +getSouthConnectors() : int
+    +getEastConnectors() : int
+    +getWestConnectors() : int
+    +getConnectorsMap() : Map<Side, int>
+    +getConnected() : List<ShipComponent>
+}
+ShipComponentType-->ShipComponent
+ShipComponent-->Side
+
+class CannonComponent extends ShipComponent{
+    -double : bool
+    -pointing : Side
+
+    +isDouble(): bool
+    +getPointing() : Side
+    +setPointing(side : Side) : CannonComponent
+}
+CannonComponent-->Side
+
+class EngineComponent extends ShipComponent{
+    -double : bool
+    -pointing : Side
+
+    +isDouble(): bool
+    +getPointing() : Side
+    +setPointing(side : Side) : EngineComponent
+}
+EngineComponent-->Side
+
+class CabinComponent extends ShipComponent{
+    -inhabitants : List<InhabitantsType>
+
+    +getInhabitants() : List<InhabitantsType>
+    +removeAnAstroDude() : void
+    +setInhabitants(inhabitants : List<InhabitantsType>) : CabinComponent
+}
+CabinComponent-->InhabitantsType
+
+class CentralCabinComponent extends CabinComponent{
+    -color : rocketColor
+
+    +getColor() : rocketColor
+}
+CentralCabinComponent-->rocketColor
+
+class EnergyHolderComponent extends ShipComponent{
+    -size : final int           /'Da 1 a 3'/
+    -numOfBatteries : int       /'Da 0 a size'/
+
+    +getSize() : int
+    +getNumOfComponents() : int
+    +setN(numOfComponents : int) : EnergyHolderComponent
+    +removeABattery() : EnergyHolderComponent
+}
+
+class ShieldComponent extends ShipComponent{
+    -pointing : Side[2]
+
+    +getPointingArray() : Side[2]
+    +setPointingArray(sides : Side[2]) : ShieldComponent
+    +isSideProtected(side : Side) : bool       /'Questa va qui o nel Controller?'/
+}
+ShieldComponent-->Side
+
+class HoldComponent extends ShipComponent{
+    -size: final int
+    -resourceMap : Map<ResourceType, int>
+    -special : bool
+
+    +getSize() : int
+    +getResourceMap() : Map<ResourceType, int>
+    +removeNResources(resourceType : ResourceType, n : int) : HoldComponent
+    +isSpecial() : bool
+}
+HoldComponent-->ResourceType
+
+class VitalSupportComponent extends ShipComponent{
+    -color: AlienType
+
+    +getColor() : color
+}
+VitalSupportComponent-->AlienType
 
 @enduml
