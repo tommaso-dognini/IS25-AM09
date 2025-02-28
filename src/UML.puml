@@ -4,12 +4,26 @@
 class Player {
 - id: int
 - name: string
+- position: int
+- spaceShip: SpaceShip
 
 + getId(): int
 + getName(): string
++ getPosition(): int
++ getSpaceShip(): SpaceShip
+
 + setName(name: string): void
++ setPosition(position: int): void
++ setSpaceShip(spaceShip: SpaceShip): void
++ setId(id: int): void
+
++ movePlayer(steps: int): void
++ useBattery(): void
 }
-Note left of Player: PlayerId is calculated\n by the server
+Note left of Player: PlayerId is calculated\n by the server\n\nDA IMPLEMENTARE FUNZIONI GESTIONE MERCI,\nFUNZIONE PER GESTIRE EQUIPAGGIO \nFUNZIONE PER GESTIONE CREDITI/BATTERIE E\nFUNZIONE PER GESTIRE COMPONENTI\n\nInoltre: + getBattery(): int, + getEnginePower(): int, \n+ getFirepower(): int, + getCrewNumber(): int, sono \ntutte funzioni da implementare per far funzionare le carte \n\nN.B: magari è meglio metterle nella nave, basta che \ndalla classe player posso accedere a quel metodo per \nla sua corrispondente nave
+
+
+
 
 abstract Card {
 - idCard: int
@@ -19,6 +33,7 @@ abstract Card {
 - usableOnce: bool
 - used: bool
 - usedBy: List<PlayerId>
+- currentPlayer: PlayerId
 
 
 + getIdCard(): int
@@ -28,6 +43,7 @@ abstract Card {
 + getUsableOnce(): bool
 + getUsed(): bool
 + getUsedBy(): List<PlayerId>
++ getCurrentPlayer(): PlayerId
 
 + setIdCard(idCard: int): void
 + setName(name: string): void
@@ -36,18 +52,18 @@ abstract Card {
 + setUsableOnce(usableOnce: bool): void
 + setUsed(used: bool): void
 + setUsedBy(usedBy: List<PlayerId>): void
-
++ setCurrentPlayer(currentPlayer: PlayerId): void
 }
 Player --> Card
 
-class PlanetsCard {
+class Planets extends Card{
 - planetsMap: Map<Planet, PlayerId>
 
 + getPlanetsMap(): Map<Planet, PlayerId>
 + getPlanets(): List<Planet>
 + isBusy(planet: Planet): PlayerId
 }
-Note left of PlanetsCard: If playerId = 0 the planet is free
+Note top of Planets: If playerId = 0 the planet is free
 
 class Planet{
 - color: string
@@ -57,7 +73,7 @@ class Planet{
 + getResourceQuantity(resourceType : ResourceType) : (quantity: int)
 
 }
-Note left of Planet: Resources are\n RED, YELLOW, GREEN, BLUE, int represents quantity
+Note right of Planet: Resources are\n RED, YELLOW, GREEN, BLUE, int represents quantity
 
 enum ResourceType {
 RED,
@@ -67,59 +83,153 @@ BLUE
 + getValue(): int
 }
 
-PlanetsCard --> Planet
+Planets --> Planet
 Planet --> ResourceType
-Card <|-- PlanetsCard
 
-class AbandonedStationCard {
+class AbandonedStation extends Card{
 - crewNumberNeeded : int
 - resources : Map<ResourceType, int>
 
 + getCrewNumberNeeded(): int
 + getResourceQuantity(resourceType : ResourceType) : (quantity: int)
 }
-Card <|-- AbandonedStationCard
 
-
-class AbandonedShipCard {
+class AbandonedShip extends Card{
 - priceInCrew: int
 - numCosmicCredits: int
 
 + getPriceInCrew(): int
++ getResourceQuantity(): int
+}
+
+class Smugglers extends Card{
+- penaltyPoints: int
+- firepower: int
+- reward: map<ResourceType, int>
+- defeatedOrAllAttacked: bool
+
++ getPenaltyPoints(): int
++ getFirepower(): int
++ getReward(): map<ResourceType, int>
++ getDefeatedOrAllAttacked(): bool
++ setDefeatedOrAllAttacked(value: bool): void
++ attackResult(): void
+}
+Note bottom of Smugglers: in attackResult() is calculated the outcome of the \nattack and manage the player resources \n(using the methods in Player class)
+
+class OpenSpace extends Card{
+
++ applyEffect(): void
+
+}
+Note bottom of OpenSpace: for every currenPlayer must be shown his \nengine power (using the methods in Player class)\n\nwith applyEffect the player choose if he wants\nto use the effect of the card (his counters and \nhis position are managed through the functions \npresent in Player class)
+
+class Meteor {
+- size: int
+- direction: string
+
++ getSize(): int
++ getDirection(): string
+}
+MeteorShower --> Meteor
+
+class MeteorShower extends Card{
+- meteorsList: List<Meteor>
+
++ getFirstMeteor(): Meteor
++ attackResult(diceSum: int): void
+}
+Note top of MeteorShower: attackResult() contains all scenarios \n(also the \nuse of battery)
+
+enum WarZoneLine {
+LESSCREWMAN,
+LESSENGINEPOWER,
+LESSFIREPOWER
+
++ getPenalty():
+}
+Note bottom of WarZoneLine: value retured by getPenalty():\n1: less 3 fly's days\n2: less 2 crewNumber\n3: attack
+WarZone --> WarZoneLine
+
+class WarZone extends Card{
+- warZoneLines: WarZoneLine[3]
+
++ findPlayerPenalty(): int
++ applyPenalty(playerId: int): void
+}
+Note top of WarZone: findPlayerPenalty() return the id of the player \nthat has to pay the penalty\n\napplyPenalty() apply the penalty to the player\n(all the scenarios are covered here (also the \nuse of battery))
+
+class StarDust extends Card{
++ applyEffect(): void
+}
+Note bottom of StarDust: applyEffect is call as soon as the card \nis drawn, applying the effect to all the \npalyers (using the methods in Player class)
+
+class BigWanderingMeteors extends Card{
+- meteorsList: List<Meteor>
+
++ getFirstMeteor(): Meteor
++ attackResult(diceSum: int): void
+}
+Note top of BigWanderingMeteors: is the same as the class MeteorShower
+BigWanderingMeteors --> Meteor
+
+abstract class AdvancedEnemies extends Card {
+- numCosmicCredits: int
+- defeatedOrAllAttacked: bool
+
++ setDefeatedOrAllAttacked(): void
 + getNumCosmicCredits(): int
++ getDefeatedOrAllAttacked(): bool
++ applyEffect(): void
++ attackResult(): void
+}
+Note top of AdvancedEnemies: applyEffect() is called only if the \n player accept the reward\nattackResult() is the always the same function
+
+class Shot {
+- size: int
+- direction: string
+
++ getSize(): int
++ getDirection(): string
+}
+Note right of Shot: size is 1 far small and 2 for big\nIs linked to WarZon becasue shot \nare included in LESSFIREPOWER
+
+class Pirates extends AdvancedEnemies{
+- defeatedPlayers: List<PlayerId>
+-shotsList: List<Shot>
+
++ shotResult(): void
++ setDefeatedPlayers(defeatedPlayer: PlayerId): void
++ getFirstPlayer(): PlayerId
+}
+Pirates --> Shot
+WarZone --> Shot
+
+class Slavers extends AdvancedEnemies{
+- crewNumberToRemove: int
+
++ getCrewNumberToRemove(): int
 }
 
-Card <|-- AbandonedShipCard
+class Epidemy extends Card{
 
-
-class Smugglers {
-
-}
-class OpenSpace {
-
-}
-class MeteorShower {
-
-}
-class WarZone {
-
-}
-class StarDust {
++ applyEffect()
 
 }
 
+class Sabotage extends Card{
 
++ applyEffect()
 
-
-Card <|-- Smugglers
-Card <|-- OpenSpace
-Card <|-- MeteorShower
-Card <|-- WarZone
-Card <|-- StarDust
+}
+Note top of Sabotage: All the scenarios are covered \nin applyEffect()
 
 class Deck {
+- cards: List<Card>
 
++ getFirstCard(): Card
 }
-
+Deck --> Card
+Note right of Deck: The initial shuffle is in the constructor\n\nIt covers also the case where we have 4 decks
 
 @enduml
