@@ -1,4 +1,4 @@
-@startuml
+
 'https://plantuml.com/class-diagram
 
 class Player {
@@ -121,5 +121,96 @@ class Deck {
 
 }
 
+@startuml
+
+class Bank {
+
+}
+
+abstract class PhysicalComponent {
+    - name : String
+    - description : String
+
+    +getName() : String
+    +getDescription() : String
+}
+
+class Rocket extends PhysicalComponent {
+    - color : String
+    - playerId : Int
+    - position : Int
+
+    + getColor() : String
+    + setPlayerId(id : Int) : void
+    + getPlayerId() : Int
+    + setPosition(position : Int) : void
+    + increasePosition(steps : Int) : void
+    + decreasePosition(steps : Int) : void
+    + getPosition() : Int
+}
+Note left of Rocket: 'position' is the number \n of the playground's cell
+
+class CargoCube extends PhysicalComponent {
+    - color : String
+    - value : Int
+
+    + getValue() : Int
+    + getColor() : String
+}
+
+class Dices extends PhysicalComponent {
+    - numberOfFaces : Int
+
+    + rollTheDices() : Int
+}
+
+class Hourglass extends PhysicalComponent {
+    - timeLimit : Int
+    - timePassed : Int
+    - position : Int
+
+    + turnUpsideDown() : void
+    + remainingTime() : int
+    + getPosition() : Int
+    + setPosition(position : Int) : void
+    + increasePosition(steps : Int) : void
+    + decreasePosition(steps : Int) : void
+}
+
+class BatteryMarker extends PhysicalComponent {
+    - batteryStatus : Bool
+
+    + useEnergy() : void
+    + checkStatus() : Bool
+}
+Note right of BatteryMarker: 'batteryStatus':\n True means charged,\n False means discharged
+
+
+class Human extends PhysicalComponent {
+    - type : String // Astronaut
+    - spaceOccupied : Int
+
+    + getSpaceOccupied() : Int
+    + getType() : String
+}
+
+class Alien extends PhysicalComponent {
+    - type : String // Alien
+    - spaceOccupied : Int
+    - color : String
+    - abilityBonus : Int
+
+    + getSpaceOccupied() : Int
+    + getType() : String
+    + getColor() : String
+    + getAbilityBonus() : Int
+}
+Note right of Alien: 'abilityBonus' is correlated\n to the color of the alien
+
+class CosmicCredit extends PhysicalComponent {
+    - value : int
+
+    + getValue() : int
+}
 
 @enduml
