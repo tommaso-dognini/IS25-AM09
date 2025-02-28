@@ -5,23 +5,23 @@ class Player {
 - id: int
 - name: string
 - position: int
-- spaceShip: SpaceShip
+- shipBoard: ShipBoard
 
 + getId(): int
 + getName(): string
 + getPosition(): int
-+ getSpaceShip(): SpaceShip
++ getShipBoard(): ShipBoard
 
 + setName(name: string): void
 + setPosition(position: int): void
-+ setSpaceShip(spaceShip: SpaceShip): void
++ setShipBoard(shipBoard: ShipBoard): void
 + setId(id: int): void
 
 + movePlayer(steps: int): void
 + useBattery(): void
 }
 Note left of Player: PlayerId is calculated\n by the server\n\nDA IMPLEMENTARE FUNZIONI GESTIONE MERCI,\nFUNZIONE PER GESTIRE EQUIPAGGIO \nFUNZIONE PER GESTIONE CREDITI/BATTERIE E\nFUNZIONE PER GESTIRE COMPONENTI\n\nInoltre: + getBattery(): int, + getEnginePower(): int, \n+ getFirepower(): int, + getCrewNumber(): int, sono \ntutte funzioni da implementare per far funzionare le carte \n\nN.B: magari è meglio metterle nella nave, basta che \ndalla classe player posso accedere a quel metodo per \nla sua corrispondente nave
-
+Player --> ShipBoard
 
 
 
