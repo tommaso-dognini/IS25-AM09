@@ -53,14 +53,14 @@ abstract Card {
 }
 Player --> Card
 
-class Planets extends Card{
+class PlanetsCard extends Card{
 - planetsMap: Map<Planet, PlayerId>
 
 + getPlanetsMap(): Map<Planet, PlayerId>
 + getPlanets(): List<Planet>
 + isBusy(planet: Planet): PlayerId
 }
-Note top of Planets: If playerId = 0 the planet is free
+Note top of PlanetsCard: If playerId = 0 the planet is free
 
 class Planet{
 - color: string
@@ -70,7 +70,7 @@ class Planet{
 + getResourceQuantity(resourceType : ResourceType) : (quantity: int)
 
 }
-Note right of Planet: Resources are\n RED, YELLOW, GREEN, BLUE, int represents quantity
+Note bottom of Planet: Resources are\n RED, YELLOW, GREEN, BLUE, int represents quantity
 
 enum ResourceType {
 RED,
@@ -80,20 +80,18 @@ BLUE
 + getValue(): int
 }
 
-Planets --> Planet
+PlanetsCard --> Planet
 Planet --> ResourceType
-Card <|-- PlanetsCard
 
-class AbandonedStation extends Card{
+class AbandonedStationCard extends Card{
 - crewNumberNeeded : int
 - resources : Map<ResourceType, int>
 
 + getCrewNumberNeeded(): int
 + getResourceQuantity(resourceType : ResourceType) : (quantity: int)
 }
-Card <|-- AbandonedStationCard
 
-class AbandonedShip extends Card{
+class AbandonedShipCard extends Card{
 - priceInCrew: int
 - numCosmicCredits: int
 
@@ -101,7 +99,7 @@ class AbandonedShip extends Card{
 + getNumCosmicCredits(): int
 }
 
-class Smugglers extends Card{
+class SmugglersCard extends Card{
 - penaltyPoints: int
 - firepower: int
 - reward: map<ResourceType, int>
@@ -114,31 +112,32 @@ class Smugglers extends Card{
 + setDefeatedOrAllAttacked(value: bool): void
 + attackResult(): void
 }
-Note bottom of Smugglers: in attackResult() is calculated the outcome of the \nattack and manage the player resources \n(using the methods in Player class)
+Note top of SmugglersCard: in attackResult() is calculated the outcome of the \nattack and manage the player resources \n(using the methods in Player class)
 
-class OpenSpace extends Card{
+class OpenSpaceCard extends Card{
 
 + applyEffect(): void
 
 }
-Note bottom of OpenSpace: for every currenPlayer must be shown his \nengine power (using the methods in Player class)\n\nwith applyEffect the player choose if he wants\nto use the effect of the card (his counters and \nhis position are managed through the functions \npresent in Player class)
+Note top of OpenSpaceCard: for every currenPlayer must be shown his \nengine power (using the methods in Player class)\n\nwith applyEffect the player choose if he wants\nto use the effect of the card (his counters and \nhis position are managed through the functions \npresent in Player class)
 
 class Meteor {
 - size: int
-- direction: string
+- side: Side
 
 + getSize(): int
-+ getDirection(): string
++ getSide(): Side
 }
-MeteorShower --> Meteor
+MeteorShowerCard --> Meteor
+Meteor --> Side
 
-class MeteorShower extends Card{
+class MeteorShowerCard extends Card{
 - meteorsList: List<Meteor>
 
 + getFirstMeteor(): Meteor
 + attackResult(diceSum: int): void
 }
-Note top of MeteorShower: attackResult() contains all scenarios \n(also the \nuse of battery)
+Note top of MeteorShowerCard: attackResult() contains all scenarios \n(also the \nuse of battery)
 
 enum WarZoneLine {
 LESSCREWMAN,
@@ -148,31 +147,31 @@ LESSFIREPOWER
 + getPenalty():
 }
 Note bottom of WarZoneLine: value retured by getPenalty():\n1: less 3 fly's days\n2: less 2 crewNumber\n3: attack
-WarZone --> WarZoneLine
+WarZoneCard --> WarZoneLine
 
-class WarZone extends Card{
+class WarZoneCard extends Card{
 - warZoneLines: WarZoneLine[3]
 
 + findPlayerPenalty(): int
 + applyPenalty(playerId: int): void
 }
-Note top of WarZone: findPlayerPenalty() return the id of the player \nthat has to pay the penalty\n\napplyPenalty() apply the penalty to the player\n(all the scenarios are covered here (also the \nuse of battery))
+Note top of WarZoneCard: findPlayerPenalty() return the id of the player \nthat has to pay the penalty\n\napplyPenalty() apply the penalty to the player\n(all the scenarios are covered here (also the \nuse of battery))
 
-class StarDust extends Card{
+class StarDustCard extends Card{
 + applyEffect(): void
 }
-Note bottom of StarDust: applyEffect is call as soon as the card \nis drawn, applying the effect to all the \npalyers (using the methods in Player class)
+Note bottom of StarDustCard: applyEffect is call as soon as the card \nis drawn, applying the effect to all the \npalyers (using the methods in Player class)
 
-class BigWanderingMeteors extends Card{
+class BigWanderingMeteorsCard extends Card{
 - meteorsList: List<Meteor>
 
 + getFirstMeteor(): Meteor
 + attackResult(diceSum: int): void
 }
-Note top of BigWanderingMeteors: is the same as the class MeteorShower
-BigWanderingMeteors --> Meteor
+Note top of BigWanderingMeteorsCard: is the same as the class MeteorShower
+BigWanderingMeteorsCard --> Meteor
 
-abstract class AdvancedEnemies extends Card {
+abstract class AdvancedEnemiesCard extends Card {
 - numCosmicCredits: int
 - defeatedOrAllAttacked: bool
 
@@ -182,18 +181,19 @@ abstract class AdvancedEnemies extends Card {
 + applyEffect(): void
 + attackResult(): void
 }
-Note top of AdvancedEnemies: applyEffect() is called only if the \n player accept the reward\nattackResult() is the always the same function
+Note top of AdvancedEnemiesCard: applyEffect() is called only if the \n player accept the reward\nattackResult() is the always the same function
 
 class Shot {
 - size: int
-- direction: string
+- side: Side
 
 + getSize(): int
-+ getDirection(): string
++ getSide(): Side
 }
-Note right of Shot: size is 1 far small and 2 for big\nIs linked to WarZon becasue shot \nare included in LESSFIREPOWER
+Note top of Shot: size is 1 far small and 2 for big\nIs linked to WarZon becasue shot \nare included in LESSFIREPOWER
+Shot --> Side
 
-class Pirates extends AdvancedEnemies{
+class PiratesCard extends AdvancedEnemiesCard{
 - defeatedPlayers: List<PlayerId>
 -shotsList: List<Shot>
 
@@ -201,27 +201,27 @@ class Pirates extends AdvancedEnemies{
 + setDefeatedPlayers(defeatedPlayer: PlayerId): void
 + getFirstPlayer(): PlayerId
 }
-Pirates --> Shot
-WarZone --> Shot
+PiratesCard --> Shot
+WarZoneCard --> Shot
 
-class Slavers extends AdvancedEnemies{
+class SlaversCard extends AdvancedEnemiesCard{
 - crewNumberToRemove: int
 
 + getCrewNumberToRemove(): int
 }
 
-class Epidemy extends Card{
+class EpidemyCard extends Card{
 
 + applyEffect()
 
 }
 
-class Sabotage extends Card{
+class SabotageCard extends Card{
 
 + applyEffect()
 
 }
-Note top of Sabotage: All the scenarios are covered \nin applyEffect()
+Note top of SabotageCard: All the scenarios are covered \nin applyEffect()
 
 class Deck {
 - cards: List<Card>
@@ -245,8 +245,8 @@ class ShipBoard {
 + getComponent(coordinates: ComponentCoordinates): ShipComponent
 + setComponent(coordinates: ComponentCoordinates, component: ShipComponent): void
 }
-Note right of ShipBoard: gameLevel is usefull beacuse in the custructor\n we can set size and dimentions based on the level (testFlight or Level II)
-Note top of ShipBoard: the constructor fill the usableGrid based on the level.
+Note bottom of ShipBoard: gameLevel is usefull beacuse in the custructor\n we can set size and dimentions based on the level (testFlight or Level II)
+Note left of ShipBoard: the constructor fill the usableGrid based on the level.
 ShipBoard --> ShipComponent
 
 
@@ -276,7 +276,7 @@ class FlightBoard {
 + setHourglassPosition(position: int): void
 + getHourGlassPosition(): int
 }
-Note right of FlightBoard: getUsersPositions returns a map with the position and userId of every user.
+Note bottom of FlightBoard: getUsersPositions returns a map with the position and userId of every user.
 Player --> FlightBoard
 enum ShipComponentType{
     PIPE,
@@ -328,11 +328,7 @@ class ShipComponent{
     'Da verificare se fare una funzione per lato
     +getName() : String
     +getType(): ShipComponentType
-    +getNorthConnectors() : int
-    +getSouthConnectors() : int
-    +getEastConnectors() : int
-    +getWestConnectors() : int
-    +getConnectorsMap() : Map<Side, int>
+    +getConnectors(side: Side) : int
     +getConnected() : List<ShipComponent>
 }
 ShipComponentType-->ShipComponent
