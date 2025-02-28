@@ -2,23 +2,16 @@
 'https://plantuml.com/class-diagram
 
 class Player {
-- id: int
+- playerId: int
 - name: string
-- position: int
 - shipBoard: ShipBoard
 
-+ getId(): int
++ getPlayerId(): int
 + getName(): string
-+ getPosition(): int
 + getShipBoard(): ShipBoard
 
 + setName(name: string): void
-+ setPosition(position: int): void
 + setShipBoard(shipBoard: ShipBoard): void
-+ setId(id: int): void
-
-+ movePlayer(steps: int): void
-+ useBattery(): void
 }
 Note left of Player: PlayerId is calculated\n by the server\n\nDA IMPLEMENTARE FUNZIONI GESTIONE MERCI,\nFUNZIONE PER GESTIRE EQUIPAGGIO \nFUNZIONE PER GESTIONE CREDITI/BATTERIE E\nFUNZIONE PER GESTIRE COMPONENTI\n\nInoltre: + getBattery(): int, + getEnginePower(): int, \n+ getFirepower(): int, + getCrewNumber(): int, sono \ntutte funzioni da implementare per far funzionare le carte \n\nN.B: magari è meglio metterle nella nave, basta che \ndalla classe player posso accedere a quel metodo per \nla sua corrispondente nave
 Player --> ShipBoard
@@ -31,16 +24,16 @@ abstract Card {
 - quantity: int
 - usableOnce: bool
 - used: bool
-- usedBy: List<PlayerId>
-- currentPlayer: PlayerId
+- usedBy: List<Player>
+- currentPlayer: Player
 
 + getName(): string
 + getDayToUse(): int
 + getQuantity(): int
 + getUsableOnce(): bool
 + getUsed(): bool
-+ getUsedBy(): List<PlayerId>
-+ getCurrentPlayer(): PlayerId
++ getUsedBy(): List<Player>
++ getCurrentPlayer(): Player
 
 + setIdCard(idCard: int): void
 + setName(name: string): void
@@ -48,17 +41,17 @@ abstract Card {
 + setQuantity(quantity: int): void
 + setUsableOnce(usableOnce: bool): void
 + setUsed(used: bool): void
-+ setUsedBy(usedBy: List<PlayerId>): void
-+ setCurrentPlayer(currentPlayer: PlayerId): void
++ setUsedBy(usedBy: List<Player>): void
++ setCurrentPlayer(currentPlayer: Player): void
 }
 Player --> Card
 
 class PlanetsCard extends Card{
-- planetsMap: Map<Planet, PlayerId>
+- planetsMap: Map<Planet, Player>
 
-+ getPlanetsMap(): Map<Planet, PlayerId>
++ getPlanetsMap(): Map<Planet, Player>
 + getPlanets(): List<Planet>
-+ isBusy(planet: Planet): PlayerId
++ isBusy(planet: Planet): Player
 }
 Note top of PlanetsCard: If playerId = 0 the planet is free
 
@@ -194,12 +187,12 @@ Note top of Shot: size is 1 far small and 2 for big\nIs linked to WarZon becasue
 Shot --> Side
 
 class PiratesCard extends AdvancedEnemiesCard{
-- defeatedPlayers: List<PlayerId>
+- defeatedPlayers: List<Player>
 -shotsList: List<Shot>
 
 + shotResult(): void
-+ setDefeatedPlayers(defeatedPlayer: PlayerId): void
-+ getFirstPlayer(): PlayerId
++ setDefeatedPlayers(defeatedPlayer: Player): void
++ getFirstPlayer(): Player
 }
 PiratesCard --> Shot
 WarZoneCard --> Shot
@@ -233,22 +226,22 @@ Note right of Deck: The initial shuffle is in the constructor\n\nIt covers also 
 
 class ShipBoard {
 - gameLevel: int
-- owner: PlayerId
+- owner: Player
 - grid : Map<ComponentCoordinates, ShipComponent>
 - usableGrid : Map<ComponentCoordinates, bool>
 
 - setGameLevel(gameLevel: int): void
 - isValidCoordinates(coordinates: ComponentCoordinates): bool
-- setOwner(owner: PlayerId): void
+- setOwner(owner: Player): void
 
-+ getOwner(): PlayerId
++ getBattery(): int
++ getOwner(): Player
 + getComponent(coordinates: ComponentCoordinates): ShipComponent
 + setComponent(coordinates: ComponentCoordinates, component: ShipComponent): void
 }
 Note bottom of ShipBoard: gameLevel is usefull beacuse in the custructor\n we can set size and dimentions based on the level (testFlight or Level II)
 Note left of ShipBoard: the constructor fill the usableGrid based on the level.
 ShipBoard --> ShipComponent
-
 
 class ComponentCoordinates <X , Y> {
 - x : int
@@ -263,12 +256,12 @@ ShipBoard --> ComponentCoordinates
 
 class FlightBoard {
 - gameLevel: int
-- positions : Map <int , PlayerId>
+- positions : Map <int , Rocket>
 - hourglassPositions : List<int>
 
-- setGameLevel(gameLevel: int): void
++ setGameLevel(gameLevel: int): void
 + getFreePositions(): List<int>
-+ getUsersPositions(): Map<int, PlayerId>
++ getUsersPositions(): Map<int, Player>
 + setPlayerPosition(playerId: int, position: int): void
 + getPlayerPosition(playerId: int): int
 + removePlayer(playerId: int): void
@@ -277,7 +270,9 @@ class FlightBoard {
 + getHourGlassPosition(): int
 }
 Note bottom of FlightBoard: getUsersPositions returns a map with the position and userId of every user.
-Player --> FlightBoard
+Rocket --> FlightBoard
+
+
 enum ShipComponentType{
     PIPE,
     CANNON,
@@ -305,6 +300,8 @@ enum InhabitantsType{
     NORMAL,
     PURPLE_ALIEN,
     BROWN_ALIEN
+
+    + getSpaceOccupied() : int
 }
 
 enum AlienType{
@@ -312,7 +309,7 @@ enum AlienType{
     BROWN
 }
 
-enum rocketColor{
+enum RocketColor{
     RED,
     GREEN,
     BLUE,
@@ -365,11 +362,11 @@ class CabinComponent extends ShipComponent{
 CabinComponent-->InhabitantsType
 
 class CentralCabinComponent extends CabinComponent{
-    -color : rocketColor
+    -color : RocketColor
 
-    +getColor() : rocketColor
+    +getColor() : RocketColor
 }
-CentralCabinComponent-->rocketColor
+CentralCabinComponent-->RocketColor
 
 class EnergyHolderComponent extends ShipComponent{
     -size : final int           /'Da 1 a 3'/
@@ -408,5 +405,67 @@ class VitalSupportComponent extends ShipComponent{
     +getColor() : color
 }
 VitalSupportComponent-->AlienType
+
+abstract class PhysicalComponent {
+    - name : String
+    - description : String
+
+    +getName() : String
+    +getDescription() : String
+}
+
+class Rocket extends PhysicalComponent {
+    - color : RocketColor
+    - playerId : Player
+
+    + getColor() : RocketColor
+    + setPlayer(id : Player) : void
+    + getPlayer() : Player
+}
+Note left of Rocket: 'position' is the number \n of the playground's cell
+Rocket --> Player
+Rocket --> RocketColor
+
+class CargoCube extends PhysicalComponent {
+    - color : ResourceType
+
+    + getColor() : ResourceType
+}
+CargoCube --> ResourceType
+
+class Dices extends PhysicalComponent {
+    - numberOfFaces : Int
+
+    + rollTheDices() : Int
+}
+
+class Hourglass extends PhysicalComponent {
+    - timeLimit : Int
+    - timePassed : Int
+
+    + turnUpsideDown() : void
+    + remainingTime() : int
+}
+
+class BatteryMarker extends PhysicalComponent {
+    - batteryStatus : Bool
+
+    + useEnergy() : void
+    + checkStatus() : Bool
+}
+Note right of BatteryMarker: 'batteryStatus':\n True means charged,\n False means discharged
+
+class Pawn extends PhysicalComponent {
+    - type : InhabitantsType
+
+    + getType() : String
+    + getAbilityBonus() : int
+}
+
+class CosmicCredit extends PhysicalComponent {
+    - value : int
+
+    + getValue() : int
+}
 
 @enduml
