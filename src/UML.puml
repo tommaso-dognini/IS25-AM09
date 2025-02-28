@@ -5,15 +5,18 @@ class Player {
 - playerId: int
 - name: string
 - shipBoard: ShipBoard
+- numCosmicCredits: int
 
++ getNumCosmicCredits(): int
 + getPlayerId(): int
 + getName(): string
 + getShipBoard(): ShipBoard
 
++ setNumCosmicCredits(value: int): void
 + setName(name: string): void
 + setShipBoard(shipBoard: ShipBoard): void
 }
-Note left of Player: PlayerId is calculated\n by the server\n\nDA IMPLEMENTARE FUNZIONI GESTIONE MERCI,\nFUNZIONE PER GESTIRE EQUIPAGGIO \nFUNZIONE PER GESTIONE CREDITI/BATTERIE E\nFUNZIONE PER GESTIRE COMPONENTI\n\nInoltre: + getBattery(): int, + getEnginePower(): int, \n+ getFirepower(): int, + getCrewNumber(): int, sono \ntutte funzioni da implementare per far funzionare le carte \n\nN.B: magari è meglio metterle nella nave, basta che \ndalla classe player posso accedere a quel metodo per \nla sua corrispondente nave
+Note left of Player: PlayerId is calculated\n by the server\n\nFUNZIONE PER GESTIRE COMPONENTI\n\nInoltre: + getBattery(): int, + getEnginePower(): int, \n+ getFirepower(): int, + getCrewNumber(): int, sono \ntutte funzioni da implementare per far funzionare le carte \n\nN.B: magari è meglio metterle nella nave, basta che \ndalla classe player posso accedere a quel metodo per \nla sua corrispondente nave
 Player --> ShipBoard
 
 
@@ -153,7 +156,7 @@ Note top of WarZoneCard: findPlayerPenalty() return the id of the player \nthat 
 class StarDustCard extends Card{
 + applyEffect(): void
 }
-Note bottom of StarDustCard: applyEffect is call as soon as the card \nis drawn, applying the effect to all the \npalyers (using the methods in Player class)
+Note top of StarDustCard: applyEffect is call as soon as the card \nis drawn, applying the effect to all the \npalyers (using the methods in Player class)
 
 class BigWanderingMeteorsCard extends Card{
 - meteorsList: List<Meteor>
@@ -222,25 +225,32 @@ class Deck {
 + getFirstCard(): Card
 }
 Deck --> Card
-Note right of Deck: The initial shuffle is in the constructor\n\nIt covers also the case where we have 4 decks
+Note top of Deck: The initial shuffle is in the constructor\n\nIt covers also the case where we have 4 decks
 
 class ShipBoard {
 - gameLevel: int
 - owner: Player
 - grid : Map<ComponentCoordinates, ShipComponent>
 - usableGrid : Map<ComponentCoordinates, bool>
+- totalBattery : int
+- totalInhabitants : int
 
-- setGameLevel(gameLevel: int): void
-- isValidCoordinates(coordinates: ComponentCoordinates): bool
-- setOwner(owner: Player): void
-
++ setInhabitants(inhabitants: int): void
++ getInhabitants(): int
++ setTotalBattery(totalBattery: int): void
++ getTotalBattery(): int
++ setGameLevel(gameLevel: int): void
++ isValidCoordinates(coordinates: ComponentCoordinates): bool
++ setOwner(owner: Player): void
++ getFirepower(): int
++ getEnginePower(): int
 + getBattery(): int
 + getOwner(): Player
 + getComponent(coordinates: ComponentCoordinates): ShipComponent
 + setComponent(coordinates: ComponentCoordinates, component: ShipComponent): void
 }
 Note bottom of ShipBoard: gameLevel is usefull beacuse in the custructor\n we can set size and dimentions based on the level (testFlight or Level II)
-Note left of ShipBoard: the constructor fill the usableGrid based on the level.
+Note top of ShipBoard: the constructor fill the usableGrid based on the level.
 ShipBoard --> ShipComponent
 
 class ComponentCoordinates <X , Y> {
@@ -323,6 +333,8 @@ class ShipComponent{
     -connectorsMap : Map<Side, int>    /'Gli interi vanno da 0 (liscio) a 3 (universale)'/
 
     'Da verificare se fare una funzione per lato
+    +leftRotate() : void
+    +rightRotate() : void
     +getName() : String
     +getType(): ShipComponentType
     +getConnectors(side: Side) : int
@@ -330,12 +342,13 @@ class ShipComponent{
 }
 ShipComponentType-->ShipComponent
 ShipComponent-->Side
-Note right of ShipComponent: Default ShipComponent is PIPE (if nothing extend)
+Note top of ShipComponent: Default ShipComponent is PIPE (if nothing extend)
 
 class CannonComponent extends ShipComponent{
     -double : bool
     -pointing : Side
 
+    +getFirePower() : int
     +isDouble(): bool
     +getPointing() : Side
     +setPointing(side : Side) : CannonComponent
@@ -346,6 +359,7 @@ class EngineComponent extends ShipComponent{
     -double : bool
     -pointing : Side
 
+    +getEnginePower() : int
     +isDouble(): bool
     +getPointing() : Side
     +setPointing(side : Side) : EngineComponent
@@ -422,7 +436,7 @@ class Rocket extends PhysicalComponent {
     + setPlayer(id : Player) : void
     + getPlayer() : Player
 }
-Note left of Rocket: 'position' is the number \n of the playground's cell
+Note top of Rocket: 'position' is the number \n of the playground's cell
 Rocket --> Player
 Rocket --> RocketColor
 
@@ -453,7 +467,7 @@ class BatteryMarker extends PhysicalComponent {
     + useEnergy() : void
     + checkStatus() : Bool
 }
-Note right of BatteryMarker: 'batteryStatus':\n True means charged,\n False means discharged
+Note bottom of BatteryMarker: 'batteryStatus':\n True means charged,\n False means discharged
 
 class Pawn extends PhysicalComponent {
     - type : InhabitantsType
