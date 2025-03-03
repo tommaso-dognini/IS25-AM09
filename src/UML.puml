@@ -6,19 +6,22 @@ class Player {
 - name: string
 - shipBoard: ShipBoard
 - numCosmicCredits: int
-- rocekt: Rocket
+- rocket: Rocket
+- lap : int
 
 + getNumCosmicCredits(): int
 + getPlayerId(): int
 + getName(): string
 + getShipBoard(): ShipBoard
-getRocket(): Rocket
++ getRocket(): Rocket
 
 + setNumCosmicCredits(value: int): void
 + setName(name: string): void
 + setShipBoard(shipBoard: ShipBoard): void
 }
-Note left of Player: PlayerId is calculated \nby the server
+Note bottom of Player: PlayerId is calculated \nby the server
+Note left of Player: default lap is 0 (it can be negative if you go back too much)
+
 Player --> ShipBoard
 Player --> Rocket
 
@@ -226,9 +229,10 @@ class Deck {
 - cards: List<Card>
 
 + getFirstCard(): Card
++ shuffle(): void
 }
 Deck --> Card
-Note top of Deck: The initial shuffle is in the constructor\n\nIt covers also the case where we have 4 decks
+Note right of Deck: The initial shuffle is in the constructor\n\nIt covers also the case where we have 4 decks
 
 class ShipBoard {
 - gameLevel: int
@@ -236,15 +240,18 @@ class ShipBoard {
 - grid : Map<ComponentCoordinates, ShipComponent>
 - usableGrid : Map<ComponentCoordinates, bool>
 - totalBattery : int
-- totalInhabitants : int
 - slushPile: List<ShipComponent>
 
 + addSlushComponent(component: ShipComponent): void
 + getNumberSlushComponents(): int
 + setInhabitants(inhabitants: int): void
-+ getInhabitants(): int
++ getTotalInhabitants(): List<InhabitantsType>
 + setTotalBattery(totalBattery: int): void
 + getTotalBattery(): int
++ removeComponent(coordinates: ComponentCoordinates): void
++ removeComponent(component: ShipComponent): void
++ getComponentCoordinates(component: ShipComponent): ComponentCoordinates
++linkedWith(coordinates: ComponentCoordinates) : bool
 + setGameLevel(gameLevel: int): void
 + isValidCoordinates(coordinates: ComponentCoordinates): bool
 + setOwner(owner: Player): void
@@ -254,12 +261,15 @@ class ShipBoard {
 + getOwner(): Player
 + getComponent(coordinates: ComponentCoordinates): ShipComponent
 + setComponent(coordinates: ComponentCoordinates, component: ShipComponent): void
-+ getAllCoordinates(shipComponent: ShipComponent): List<ComponentCoordinates>
++ getAllCoordinates(shipComponentType: ShipComponentType): List<ComponentCoordinates>
 }
 Note left of ShipBoard: getAllCoordinates return a list of coordinates \nof all the component of the same type of the input
 Note bottom of ShipBoard: gameLevel is usefull beacuse in the custructor\n we can set size and dimentions based on the level (testFlight or Level II)
 Note top of ShipBoard: the constructor fill the usableGrid based on the level.
+Note right of ShipBoard: after removing one component, \n if two are not linked, \n the player, from the controller, \n decides which part to hold and \n remove the rest
+
 ShipBoard --> ShipComponent
+ShipBoard --> ShipComponentType
 
 class ComponentCoordinates <X , Y> {
 - x : int
@@ -274,6 +284,8 @@ ShipBoard --> ComponentCoordinates
 
 class FlightBoard {
 - gameLevel: int
+- resourceMap : Map<ResourceType, int>
+- positionsPerLap : int
 - positions : Map <int , Rocket>
 - hourglassPositions : List<int>
 
@@ -285,12 +297,18 @@ class FlightBoard {
 + removePlayer(playerId: int): void
 + getFirstPlayer(): Player
 + isSomeoneDubbed(): bool
++ getResourceMap(): Map<ResourceType, int>
++ getNumResources(resourceType: ResourceType): int
++ removeResources(resourceType: ResourceType, n: int): void
++ addResources(resourceType: ResourceType, n: int): void
 
 + setHourglassPosition(position: int): void
 + getHourGlassPosition(): int
 }
 Note bottom of FlightBoard: getUsersPositions returns a map with the position and userId of every user.
+Note bottom of FlightBoard : resourceMap is to keep track of limited resources.
 Rocket --> FlightBoard
+FlightBoard --> ResourceType
 
 
 enum ShipComponentType{
@@ -349,18 +367,14 @@ class ShipComponent{
     +getName() : String
     +getType(): ShipComponentType
     +getConnectors(side: Side) : int
-    +getConnected() : List<ShipComponent>
+    +getConnectedComponents() : List<ShipComponent>
     +getCoordinates() : ComponentCoordinates
     +setCoordinates(coordinates : ComponentCoordinates) : void
-    +linkedWith(coordinates: ComponentCoordinates) : bool
-    /'linked with mi dice se il componente è linkato con un altro: utile per stacca (Djikistra)'/
-    +detachComponent() : void
 }
 ShipComponentType-->ShipComponent
 ShipComponent-->Side
 ShipComponent-->ComponentCoordinates
 Note top of ShipComponent: Default ShipComponent is PIPE (if nothing extend)
-Note right of ShipComponent: after a detachmente, \nif two components are not linked, \nthe player, from the controller, \ndecides which part to hold and \ndetach everything else
 
 class CannonComponent extends ShipComponent{
     -double : bool
@@ -448,13 +462,13 @@ abstract class PhysicalComponent {
 
 class Rocket extends PhysicalComponent {
     - color : RocketColor
-    - playerId : Player
+    - player : Player
 
     + getColor() : RocketColor
     + setPlayer(id : Player) : void
     + getPlayer() : Player
 }
-Note top of Rocket: 'position' is the number \n of the playground's cell
+
 Rocket --> Player
 Rocket --> RocketColor
 
@@ -504,6 +518,7 @@ class Game {
     - Players : List<Player>
     - Endend : bool
 
+    + checkOverlap() : void
     + initGame() : void
     + newTurn() : void
     + getPlayers() : List<Player>
@@ -514,6 +529,7 @@ class Game {
     + endGame() : void
 }
 Note right of Game: initGame() is used to initialize all the object \nendGame() is used when the game is over \nnewTurn() is used to start a new turn (getFirstPlayer and draw, ecc...)
+Note left of Game: checkOverlap() checks if there are some \n overlapped users and removes them from the game.
 Game --> Player
 
 @enduml
