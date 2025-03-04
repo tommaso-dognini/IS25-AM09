@@ -241,6 +241,8 @@ class ShipBoard {
 - usableGrid : Map<ComponentCoordinates, bool>
 - totalBattery : int
 - slushPile: List<ShipComponent>
+- bookedComponents: List<ShipComponent>
+
 
 + addSlushComponent(component: ShipComponent): void
 + getNumberSlushComponents(): int
@@ -262,6 +264,10 @@ class ShipBoard {
 + getComponent(coordinates: ComponentCoordinates): ShipComponent
 + setComponent(coordinates: ComponentCoordinates, component: ShipComponent): void
 + getAllCoordinates(shipComponentType: ShipComponentType): List<ComponentCoordinates>
+
++ getBookedComponents(): List<ShipComponent>
++ useBookedComponent(component: ShipComponent): void
++ setBookedComponent(component: ShipComponent): void
 }
 Note left of ShipBoard: getAllCoordinates return a list of coordinates \nof all the component of the same type of the input
 Note bottom of ShipBoard: gameLevel is usefull beacuse in the custructor\n we can set size and dimentions based on the level (testFlight or Level II)
@@ -360,6 +366,7 @@ class ShipComponent{
     -type : ShipComponentType
     -connectorsMap : Map<Side, int>    /'Gli interi vanno da 0 (liscio) a 3 (universale)'/
     -coordinates: ComponentCoordinates
+    -flipped : bool
 
     'Da verificare se fare una funzione per lato
     +leftRotate() : void
@@ -370,6 +377,8 @@ class ShipComponent{
     +getConnectedComponents() : List<ShipComponent>
     +getCoordinates() : ComponentCoordinates
     +setCoordinates(coordinates : ComponentCoordinates) : void
+    +isFlipped() : bool
+    +flip() : void
 }
 ShipComponentType-->ShipComponent
 ShipComponent-->Side
@@ -517,6 +526,8 @@ class CosmicCredit extends PhysicalComponent {
 class Game {
     - Players : List<Player>
     - Endend : bool
+    - flippedComponents : Set<ShipComponent>
+    - unFlippedComponents : Set<ShipComponent>
 
     + checkOverlap() : void
     + initGame() : void
@@ -527,6 +538,8 @@ class Game {
     + isEnded() : bool
     + setEnded(ended : bool) : void
     + endGame() : void
+    +getFlippedComponents() : Set<ShipComponent>
+    +getUnFlippedComponents() : Set<ShipComponent>
 }
 Note right of Game: initGame() is used to initialize all the object \nendGame() is used when the game is over \nnewTurn() is used to start a new turn (getFirstPlayer and draw, ecc...)
 Note left of Game: checkOverlap() checks if there are some \n overlapped users and removes them from the game.
