@@ -1,10 +1,7 @@
 @startuml
 'https://plantuml.com/class-diagram
-Interface PlayerInterface {
-+ setName(name: string): void
-}
 
-class Player implements PlayerInterface {
+class Player {
 - playerId: int
 - name: string
 - shipBoard: ShipBoard
@@ -28,27 +25,23 @@ Note left of Player: default lap is 0 (it can be negative if you go back too muc
 Player --> ShipBoard
 Player --> Rocket
 
-Interface CardInterface{
-+ applyEffect(): void
-}
-
-abstract Card implements CardInterface{
+abstract Card{
 - name: string
 - dayToUse : int
 - quantity: int
 - usableOnce: bool
 - used: bool
 - usedBy: List<Player>
-- currentPlayer: Player
+- flightBoard: FlightBoard
 
-+ applyEffect(): void
++ applyEffect(player: Player): void
 + getName(): string
 + getDayToUse(): int
 + getQuantity(): int
 + getUsableOnce(): bool
 + getUsed(): bool
 + getUsedBy(): List<Player>
-+ getCurrentPlayer(): Player
++ get
 
 + setIdCard(idCard: int): void
 + setName(name: string): void
@@ -57,21 +50,18 @@ abstract Card implements CardInterface{
 + setUsableOnce(usableOnce: bool): void
 + setUsed(used: bool): void
 + setUsedBy(usedBy: List<Player>): void
-+ setCurrentPlayer(currentPlayer: Player): void
++ setFlightBoard(FlightBoard): void
+
 }
 Player --> Card
 
-Interface PlanetsCardInterface {
-+ choosePlanet(planet: Planet) : void
-}
-
-class PlanetsCard extends Card implements PlanetsCardInterface{
+class PlanetsCard extends Card{
 - planetsMap: Map<Planet, Player>
 
 + getPlanetsMap(): Map<Planet, Player>
 + isBusy(planet: Planet): Player
-+ choosePlanet(planet: Planet) : void
-
++ choosePlanet(planet: Planet, player: Player) : void
++ decline(player: Player): void
 }
 Note bottom of PlanetsCard: If playerId = 0 the planet is free
 
@@ -96,25 +86,25 @@ BLUE
 PlanetsCard --> Planet
 Planet --> ResourceType
 
-class AbandonedStationCard extends Card implements AcceptanceCardInterface{
+class AbandonedStationCard extends Card{
 - crewNumberNeeded : int
 - resources : Map<ResourceType, int>
 
 + getCrewNumberNeeded(): int
 + getResourceQuantity(resourceType : ResourceType) : (quantity: int)
-+ accept() : void
++ accept(player : Player): void
++ decline(player: Player): void
++ checkRequest((player : Player): void
 }
 
-Interface AcceptanceCardInterface {
-+ accept() : void
-}
-
-class AbandonedShipCard extends Card implements AcceptanceCardInterface {
+class AbandonedShipCard extends Card {
 - priceInCrew: int
 - numCosmicCredits: int
 
 + getPriceInCrew(): int
 + getNumCosmicCredits(): int
++ acceptPaymentAndReward(player : Player): void
++ decline(player : Player): void
 }
 
 class SmugglersCard extends Card{
@@ -128,11 +118,13 @@ class SmugglersCard extends Card{
 + getReward(): map<ResourceType, int>
 + getDefeatedOrAllAttacked(): bool
 + setDefeatedOrAllAttacked(value: bool): void
-+ attackResult(): void
++ attackResult(player: Player): void
 }
 Note top of SmugglersCard: in attackResult() is calculated the outcome of the \nattack and manage the player resources \n(using the methods in Player class)
 
 class OpenSpaceCard extends Card{
++ accept(player: Player): void
++ decline(player: Player): void
 }
 Note top of OpenSpaceCard: for every currenPlayer must be shown his \nengine power (using the methods in Player class)\n\nwith applyEffect the player choose if he wants\nto use the effect of the card (his counters and \nhis position are managed through the functions \npresent in Player class)
 
@@ -150,7 +142,7 @@ class MeteorShowerCard extends Card{
 - meteorsList: List<Meteor>
 
 + getFirstMeteor(): Meteor
-+ attackResult(diceSum: int): void
++ attackResult(diceSum: int, (player : Player): void
 }
 Note top of MeteorShowerCard: attackResult() contains all scenarios \n(also the \nuse of battery)
 
@@ -159,7 +151,7 @@ LESSCREWMAN,
 LESSENGINEPOWER,
 LESSFIREPOWER
 
-+ getPenalty():
++ getPenalty(): /'0 per il primo, 1 per la seconda e 2 per la terza'/
 }
 Note bottom of WarZoneLine: value retured by getPenalty():\n1: less 3 fly's days\n2: less 2 crewNumber\n3: attack
 WarZoneCard --> WarZoneLine
@@ -167,12 +159,14 @@ WarZoneCard --> WarZoneLine
 class WarZoneCard extends Card{
 - warZoneLines: WarZoneLine[3]
 
-+ findPlayerPenalty(): int
-+ applyPenalty(playerId: int): void
++ findPlayerPenalty(penalty: int): Player
++ applyPenalty(player: Player): void
 }
 Note top of WarZoneCard: findPlayerPenalty() return the id of the player \nthat has to pay the penalty\n\napplyPenalty() apply the penalty to the player\n(all the scenarios are covered here (also the \nuse of battery))
 
 class StarDustCard extends Card{
+    + findPlayer(): Map<Player, int> /'int = numero componenti esposte = penalità '/
+    + applyEffect(penaltyMap: Map<Player, int>): void
 }
 Note top of StarDustCard: applyEffect is call as soon as the card \nis drawn, applying the effect to all the \npalyers (using the methods in Player class)
 
@@ -180,7 +174,7 @@ class BigWanderingMeteorsCard extends Card{
 - meteorsList: List<Meteor>
 
 + getFirstMeteor(): Meteor
-+ attackResult(diceSum: int): void
++ attackResult(diceSum: int, player : Player): void
 }
 Note top of BigWanderingMeteorsCard: is the same as the class MeteorShower
 BigWanderingMeteorsCard --> Meteor
@@ -188,12 +182,15 @@ BigWanderingMeteorsCard --> Meteor
 abstract class AdvancedEnemiesCard extends Card {
 - numCosmicCredits: int
 - defeatedOrAllAttacked: bool
+- defeatedPlayers: List<Players>
 
++ addDefeatedPlayer(player : Player): void
 + setDefeatedOrAllAttacked(): void
 + getNumCosmicCredits(): int
 + getDefeatedOrAllAttacked(): bool
-+ acceptReward: void
-+ attackResult(): void
++ acceptReward(player : Player): void
++ declineReward(player : Player): void
++ attackResult(player : Player): void
 }
 Note top of AdvancedEnemiesCard: applyEffect() is called only if the \n player accept the reward\nattackResult() is the always the same function
 
@@ -221,13 +218,18 @@ WarZoneCard --> Shot
 class SlaversCard extends AdvancedEnemiesCard{
 - crewNumberToRemove: int
 
++ attackResult(diceSum: int, player : Player): void
 + getCrewNumberToRemove(): int
 }
 
 class EpidemyCard extends Card{
++ findPlayerPenalty(player : Player): int
++ applyPenalty(player : Player): void
 }
 
 class SabotageCard extends Card{
++ findPlayer(): Player
++ applyPenalty(player: Player): void
 }
 Note top of SabotageCard: All the scenarios are covered \nin applyEffect()
 
@@ -240,20 +242,16 @@ class Deck {
 Deck --> Card
 Note right of Deck: The initial shuffle is in the constructor\n\nIt covers also the case where we have 4 decks
 
-Interface ShipBoardInterface {
-+ getTotalInhabitants(): List<InhabitantsType>
-+ getTotalBattery()
-}
 
-
-class ShipBoard implements ShipBoardInterface {
+class ShipBoard{
 - owner: Player
 - grid : Map<ComponentCoordinates, ShipComponent>
 - usableGrid : Map<ComponentCoordinates, bool>
 - totalBattery : int
 - slushPile: List<ShipComponent>
 - bookedComponents: List<ShipComponent>
-
+- terminated: bool
+- noConstructionErrors: bool
 
 + addSlushComponent(component: ShipComponent): void
 + getNumberSlushComponents(): int
@@ -270,7 +268,6 @@ class ShipBoard implements ShipBoardInterface {
 + setOwner(owner: Player): void
 + getFirepower(): int
 + getEnginePower(): int
-+ getBattery(): int
 + getOwner(): Player
 + getComponent(coordinates: ComponentCoordinates): ShipComponent
 + setComponent(coordinates: ComponentCoordinates, component: ShipComponent): void
@@ -282,6 +279,11 @@ class ShipBoard implements ShipBoardInterface {
 
 + checkShipStructure(): bool
 + showSuggestion() : void
+
++ getTerminated(): bool
++ setTerminated(terminated: bool): void
++ getNoConstructionErrors(): bool
++ setNoConstructionErrors(noConstructionErrors: bool): void
 }
 Note left of ShipBoard: getAllCoordinates return a list of coordinates \nof all the component of the same type of the input
 Note bottom of ShipBoard: gameLevel is usefull beacuse in the custructor\n we can set size and dimentions based on the level (testFlight or Level II)
@@ -302,14 +304,7 @@ Note right of ComponentCoordinates: Class to create a tuple of coordinates (x,y)
 
 ShipBoard --> ComponentCoordinates
 
-Interface FlightBoardInterface{
-+ getUsersPositions(): Map<int, Player>
-+ getPlayerPosition(playerId: int): int
-+ getResourceMap(): Map<ResourceType, int>
-+ setHourglassPosition(position: int): void
-}
-
-class FlightBoard implements FlightBoardInterface{
+class FlightBoard{
 - resourceMap : Map<ResourceType, int>
 - positionsPerLap : int
 - positions : Map <int , Rocket>
@@ -317,7 +312,7 @@ class FlightBoard implements FlightBoardInterface{
 
 
 + getFreePositions(): List<int>
-+ getUsersPositions(): Map<int, Player>
++ getUsersPositions(): Map<int, Rocket>
 + setPlayerPosition(playerId: int, position: int): void
 + getPlayerPosition(playerId: int): int
 + removePlayer(playerId: int): void
@@ -387,6 +382,7 @@ class ShipComponent{
     -connectorsMap : Map<Side, int>    /'Gli interi vanno da 0 (liscio) a 3 (universale)'/
     -coordinates: ComponentCoordinates
     -flipped : bool
+    -ownerShip: ShipBoard
 
     'Da verificare se fare una funzione per lato
     +leftRotate() : void
@@ -403,6 +399,7 @@ class ShipComponent{
 ShipComponentType-->ShipComponent
 ShipComponent-->Side
 ShipComponent-->ComponentCoordinates
+ShipComponent --> ShipBoard
 Note top of ShipComponent: Default ShipComponent is PIPE (if nothing extend)
 
 class CannonComponent extends ShipComponent{
@@ -413,6 +410,7 @@ class CannonComponent extends ShipComponent{
     +isDouble(): bool
     +getPointing() : Side
     +setPointing(side : Side) : CannonComponent
+    +activate(): void
 }
 CannonComponent-->Side
 
@@ -424,6 +422,7 @@ class EngineComponent extends ShipComponent{
     +isDouble(): bool
     +getPointing() : Side
     +setPointing(side : Side) : EngineComponent
+    +activate(): void
 }
 EngineComponent-->Side
 
@@ -450,7 +449,8 @@ class EnergyHolderComponent extends ShipComponent{
     +getSize() : int
     +getNumOfComponents() : int
     +setN(numOfComponents : int) : EnergyHolderComponent
-    +removeABattery() : EnergyHolderComponent
+    +useBattery() : EnergyHolderComponent
+    +addBattery() : EnergyHolderComponent
 }
 
 class ShieldComponent extends ShipComponent{
@@ -458,7 +458,8 @@ class ShieldComponent extends ShipComponent{
 
     +getPointingArray() : Side[2]
     +setPointingArray(sides : Side[2]) : ShieldComponent
-    +isSideProtected(side : Side) : bool       /'Questa va qui o nel Controller?'/
+    +isSideProtected(side : Side) : bool
+    +activate(): void
 }
 ShieldComponent-->Side
 
@@ -471,6 +472,7 @@ class HoldComponent extends ShipComponent{
     +getResourceMap() : Map<ResourceType, int>
     +removeNResources(resourceType : ResourceType, n : int) : HoldComponent
     +isSpecial() : bool
+    +addResource(resourceType : ResourceType) : HoldComponent
 }
 HoldComponent-->ResourceType
 
@@ -481,13 +483,7 @@ class VitalSupportComponent extends ShipComponent{
 }
 VitalSupportComponent-->AlienType
 
-
-Interface PhysicalComponentInterface {
-
-
-}
-
-class PhysicalComponent implements PhysicalComponentInterface {
+class PhysicalComponent {
     - name : String
     - description : String
 
@@ -498,7 +494,10 @@ class PhysicalComponent implements PhysicalComponentInterface {
 class Rocket extends PhysicalComponent {
     - color : RocketColor
     - player : Player
+    -flightBoard: FlightBoard
 
+    + setFlightBoard(flightBoard: FlightBoard): void
+    + getFlightBoard(): FlightBoard
     + getColor() : RocketColor
     + setPlayer(id : Player) : void
     + getPlayer() : Player
@@ -549,38 +548,63 @@ class CosmicCredit extends PhysicalComponent {
     + getValue() : int
 }
 
-Interface GameInterface {
-    + setGameLevel(gameLevel: int) : void
-    + initGame() : void
-    + removePlayer (player : Player) : void
-    + getFlippedComponents() : Set<ShipComponent>
-    + getUnFlippedComponents() : Set<ShipComponent>
+enum GameStatus {
+    WAITING,
+    ASSEMBLING,
+    RUNNING,
+    REWARD,
+    ENDED
 }
 
 
-class Game implements GameInterface {
+class Game{
     - Players : List<Player>
-    - Endend : bool
     - flippedComponents : Set<ShipComponent>
     - unFlippedComponents : Set<ShipComponent>
     - gameLevel: int
+    - status: GameStatus
+    - currentPlayer: Player
+    - flightBoard: FlightBoard
+    - currentCard: Card
 
-    + setGameLevel(gameLevel: int) : void
+    + getCurrentPlayer() : Player
+    + setCurrentPlayer(player : Player) : void
+    + getFlightBoard() : FlightBoard
+    + setFlightBoard(flightBoard : FlightBoard) : void
+    + getCurrentCard() : Card
+    + setCurrentCard(card : Card) : void
+    + getGameStatus() : GameStatus
     + getGameLevel() : int
-    + checkOverlap() : void
-    + initGame() : void
-    + newTurn() : void
     + getPlayers() : List<Player>
     + addPlayer(player : Player) : void
     + removePlayer(player : Player) : void
-    + isEnded() : bool
-    + setEnded(ended : bool) : void
+
+    + getFlippedComponents() : Set<ShipComponent>
+    + getUnFlippedComponents() : Set<ShipComponent>
+
+    + checkOverlap() : void
+
+    + setGameLevel(gameLevel: int) : void
+    + setGameStatus(gameStatus: GameStatus) : void
+
+    /'initGame inizializza e instanzia il mazzo, le componenti e le risorse'/
+    + initGame() : void
+    + starAssembling() : void
+    + checkCorrectShips() : void /'chiama, per tutte le navi, la funzione di controllo'/
+    + fillShips(): void /'piazzo batterie e umani'/
+    + newTurn() : void
+    + assignRewards(): void
+    + calculateWinner(): List<Player>
     + endGame() : void
-    +getFlippedComponents() : Set<ShipComponent>
-    +getUnFlippedComponents() : Set<ShipComponent>
+
+    /'FUNZIONI PER INTERFACCIA'/
+
 }
 Note right of Game: initGame() is used to initialize all the object \nendGame() is used when the game is over \nnewTurn() is used to start a new turn (getFirstPlayer and draw, ecc...)
 Note left of Game: checkOverlap() checks if there are some \n overlapped users and removes them from the game.
 Game --> Player
+Game --> FlightBoard
+Game --> GameStatus
+Game --> Card
 
 @enduml
