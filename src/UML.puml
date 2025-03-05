@@ -411,6 +411,7 @@ class CannonComponent extends ShipComponent{
     +getPointing() : Side
     +setPointing(side : Side) : CannonComponent
     +activate(): void
+    +refuse(): void
 }
 CannonComponent-->Side
 
@@ -423,6 +424,7 @@ class EngineComponent extends ShipComponent{
     +getPointing() : Side
     +setPointing(side : Side) : EngineComponent
     +activate(): void
+    +refuse(): void
 }
 EngineComponent-->Side
 
@@ -460,6 +462,7 @@ class ShieldComponent extends ShipComponent{
     +setPointingArray(sides : Side[2]) : ShieldComponent
     +isSideProtected(side : Side) : bool
     +activate(): void
+    +refuse(): void
 }
 ShieldComponent-->Side
 
