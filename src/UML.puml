@@ -1,5 +1,7 @@
 @startuml
 'https://plantuml.com/class-diagram
+skinparam arrowRoundCorner 0
+skinparam linetype ortho
 
 class Player {
 - playerId: int
@@ -19,9 +21,6 @@ class Player {
 + setName(name: string): void
 + setShipBoard(shipBoard: ShipBoard): void
 }
-Note bottom of Player: PlayerId is calculated \nby the server
-Note left of Player: default lap is 0 (it can be negative if you go back too much)
-
 Player --> ShipBoard
 Player --> Rocket
 
@@ -63,7 +62,6 @@ class PlanetsCard extends Card{
 + choosePlanet(planet: Planet, player: Player) : void
 + decline(player: Player): void
 }
-Note bottom of PlanetsCard: If playerId = 0 the planet is free
 
 class Planet{
 - color: string
@@ -73,7 +71,6 @@ class Planet{
 + getResourceQuantity(resourceType : ResourceType) : (quantity: int)
 
 }
-Note bottom of Planet: Resources are\n RED, YELLOW, GREEN, BLUE, int represents quantity
 
 enum ResourceType {
 RED,
@@ -120,13 +117,11 @@ class SmugglersCard extends Card{
 + setDefeatedOrAllAttacked(value: bool): void
 + attackResult(player: Player): void
 }
-Note top of SmugglersCard: in attackResult() is calculated the outcome of the \nattack and manage the player resources \n(using the methods in Player class)
 
 class OpenSpaceCard extends Card{
 + accept(player: Player): void
 + decline(player: Player): void
 }
-Note top of OpenSpaceCard: for every currenPlayer must be shown his \nengine power (using the methods in Player class)\n\nwith applyEffect the player choose if he wants\nto use the effect of the card (his counters and \nhis position are managed through the functions \npresent in Player class)
 
 class Meteor {
 - size: int
@@ -144,7 +139,6 @@ class MeteorShowerCard extends Card{
 + getFirstMeteor(): Meteor
 + attackResult(diceSum: int, (player : Player): void
 }
-Note top of MeteorShowerCard: attackResult() contains all scenarios \n(also the \nuse of battery)
 
 enum WarZoneLine {
 LESSCREWMAN,
@@ -153,7 +147,6 @@ LESSFIREPOWER
 
 + getPenalty(): /'0 per il primo, 1 per la seconda e 2 per la terza'/
 }
-Note bottom of WarZoneLine: value retured by getPenalty():\n1: less 3 fly's days\n2: less 2 crewNumber\n3: attack
 WarZoneCard --> WarZoneLine
 
 class WarZoneCard extends Card{
@@ -162,13 +155,11 @@ class WarZoneCard extends Card{
 + findPlayerPenalty(penalty: int): Player
 + applyPenalty(player: Player): void
 }
-Note top of WarZoneCard: findPlayerPenalty() return the id of the player \nthat has to pay the penalty\n\napplyPenalty() apply the penalty to the player\n(all the scenarios are covered here (also the \nuse of battery))
 
 class StarDustCard extends Card{
     + findPlayer(): Map<Player, int> /'int = numero componenti esposte = penalità '/
     + applyEffect(penaltyMap: Map<Player, int>): void
 }
-Note top of StarDustCard: applyEffect is call as soon as the card \nis drawn, applying the effect to all the \npalyers (using the methods in Player class)
 
 class BigWanderingMeteorsCard extends Card{
 - meteorsList: List<Meteor>
@@ -176,7 +167,6 @@ class BigWanderingMeteorsCard extends Card{
 + getFirstMeteor(): Meteor
 + attackResult(diceSum: int, player : Player): void
 }
-Note top of BigWanderingMeteorsCard: is the same as the class MeteorShower
 BigWanderingMeteorsCard --> Meteor
 
 abstract class AdvancedEnemiesCard extends Card {
@@ -192,7 +182,6 @@ abstract class AdvancedEnemiesCard extends Card {
 + declineReward(player : Player): void
 + attackResult(player : Player): void
 }
-Note top of AdvancedEnemiesCard: applyEffect() is called only if the \n player accept the reward\nattackResult() is the always the same function
 
 class Shot {
 - size: int
@@ -201,7 +190,6 @@ class Shot {
 + getSize(): int
 + getSide(): Side
 }
-Note bottom of Shot: size is 1 far small and 2 for big\nIs linked to WarZon becasue shot \nare included in LESSFIREPOWER
 Shot --> Side
 
 class PiratesCard extends AdvancedEnemiesCard{
@@ -231,7 +219,6 @@ class SabotageCard extends Card{
 + findPlayer(): Player
 + applyPenalty(player: Player): void
 }
-Note top of SabotageCard: All the scenarios are covered \nin applyEffect()
 
 class Deck {
 - cards: List<Card>
@@ -240,8 +227,6 @@ class Deck {
 + shuffle(): void
 }
 Deck --> Card
-Note right of Deck: The initial shuffle is in the constructor\n\nIt covers also the case where we have 4 decks
-
 
 class ShipBoard{
 - owner: Player
@@ -285,10 +270,6 @@ class ShipBoard{
 + getNoConstructionErrors(): bool
 + setNoConstructionErrors(noConstructionErrors: bool): void
 }
-Note left of ShipBoard: getAllCoordinates return a list of coordinates \nof all the component of the same type of the input
-Note bottom of ShipBoard: gameLevel is usefull beacuse in the custructor\n we can set size and dimentions based on the level (testFlight or Level II)
-Note top of ShipBoard: the constructor fill the usableGrid based on the level.
-Note right of ShipBoard: after removing one component, \n if two are not linked, \n the player, from the controller, \n decides which part to hold and \n remove the rest
 
 ShipBoard --> ShipComponent
 ShipBoard --> ShipComponentType
@@ -300,7 +281,6 @@ class ComponentCoordinates <X , Y> {
 + setX(x: int): void
 + setY(y: int): void
 }
-Note right of ComponentCoordinates: Class to create a tuple of coordinates (x,y)
 
 ShipBoard --> ComponentCoordinates
 
@@ -326,8 +306,6 @@ class FlightBoard{
 + setHourglassPosition(position: int): void
 + getHourGlassPosition(): int
 }
-Note bottom of FlightBoard: getUsersPositions returns a map with the position and userId of every user.
-Note bottom of FlightBoard : resourceMap is to keep track of limited resources.
 Rocket --> FlightBoard
 FlightBoard --> ResourceType
 
@@ -400,7 +378,6 @@ ShipComponentType-->ShipComponent
 ShipComponent-->Side
 ShipComponent-->ComponentCoordinates
 ShipComponent --> ShipBoard
-Note top of ShipComponent: Default ShipComponent is PIPE (if nothing extend)
 
 class CannonComponent extends ShipComponent{
     -double : bool
@@ -536,7 +513,6 @@ class BatteryMarker extends PhysicalComponent {
     + useEnergy() : void
     + checkStatus() : Bool
 }
-Note bottom of BatteryMarker: 'batteryStatus':\n True means charged,\n False means discharged
 
 class Pawn extends PhysicalComponent {
     - type : InhabitantsType
@@ -569,6 +545,7 @@ class Game{
     - currentPlayer: Player
     - flightBoard: FlightBoard
     - currentCard: Card
+    - deck: Deck
 
     + getCurrentPlayer() : Player
     + setCurrentPlayer(player : Player) : void
@@ -603,11 +580,10 @@ class Game{
     /'FUNZIONI PER INTERFACCIA'/
 
 }
-Note right of Game: initGame() is used to initialize all the object \nendGame() is used when the game is over \nnewTurn() is used to start a new turn (getFirstPlayer and draw, ecc...)
-Note left of Game: checkOverlap() checks if there are some \n overlapped users and removes them from the game.
 Game --> Player
 Game --> FlightBoard
 Game --> GameStatus
 Game --> Card
+Game --> Deck
 
 @enduml
