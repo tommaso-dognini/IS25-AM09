@@ -292,7 +292,6 @@ class ComponentCoordinates <X , Y> {
 ShipBoard --> ComponentCoordinates
 
 class FlightBoard{
-- resourceMap : Map<ResourceType, int>
 - positionsPerLap : int
 - positions : Map <int , Rocket>
 - hourglassPositions : List<int>
@@ -305,10 +304,6 @@ class FlightBoard{
 + removePlayer(playerId: int): void
 + getFirstPlayer(): Player
 + isSomeoneDubbed(): bool
-+ getResourceMap(): Map<ResourceType, int>
-+ getNumResources(resourceType: ResourceType): int
-+ removeResources(resourceType: ResourceType, n: int): void
-+ addResources(resourceType: ResourceType, n: int): void
 
 + setHourglassPosition(position: int): void
 + getHourGlassPosition(): int
@@ -543,7 +538,7 @@ enum GameStatus {
 }
 
 
-class Game{
+class Game implements GameInterface{
     - Players : List<Player>
     - flippedComponents : Set<ShipComponent>
     - unFlippedComponents : Set<ShipComponent>
@@ -553,6 +548,8 @@ class Game{
     - flightBoard: FlightBoard
     - currentCard: Card
     - deck: Deck
+    - totalResourceMap: Map<ResourceType, int>
+    - availableResourceMap: Map<ResourceType, int>
 
     + getCurrentPlayer() : Player
     + setCurrentPlayer(player : Player) : void
@@ -565,6 +562,12 @@ class Game{
     + getPlayers() : List<Player>
     + addPlayer(player : Player) : void
     + removePlayer(player : Player) : void
+    + getDeck() : Deck
+    + getTotalResourceMap(): Map<ResourceType, int>
+    + getAvailableResourceMap(): Map<ResourceType, int>
+    + getAvailableResourceType(resourceType : ResourceType): int
+    + getTotalResourceType(resourceType : ResourceType): int
+    + setAvailableResourceType(resourceType : ResourceType, quantity: int): void
 
     + getFlippedComponents() : Set<ShipComponent>
     + getUnFlippedComponents() : Set<ShipComponent>
@@ -587,10 +590,15 @@ class Game{
     /'FUNZIONI PER INTERFACCIA'/
 
 }
+Game --> ResourceType
 Game --> Player
 Game --> FlightBoard
 Game --> GameStatus
 Game --> Card
 Game --> Deck
+
+interface GameInterface {
+
+}
 
 @enduml
