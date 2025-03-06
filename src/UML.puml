@@ -10,7 +10,9 @@ class Player {
 - numCosmicCredits: int
 - rocket: Rocket
 - lap : int
+- game: Game
 
++ getGame(): Game
 + getNumCosmicCredits(): int
 + getPlayerId(): int
 + getName(): string
@@ -30,31 +32,28 @@ abstract Card{
 - usableOnce: bool
 - used: bool
 - usedBy: List<Player>
-- flightBoard: FlightBoard
+- game: Game
 
 + applyEffect(player: Player): void
 + stopEffect(player: Player): void
 
-
-
++ getGame(): Game
 + getName(): string
 + getDayToUse(): int
 + getQuantity(): int
 + getUsableOnce(): bool
 + getUsed(): bool
 + getUsedBy(): List<Player>
-
-+ setIdCard(idCard: int): void
 + setName(name: string): void
 + setDayToUse(dayToUse: int): void
 + setQuantity(quantity: int): void
 + setUsableOnce(usableOnce: bool): void
 + setUsed(used: bool): void
 + setUsedBy(usedBy: List<Player>): void
-+ setFlightBoard(FlightBoard): void
 
 }
 Player --> Card
+Card --> Game
 
 class PlanetsCard extends Card{
 - planetsMap: Map<Planet, Player>
@@ -297,8 +296,9 @@ class FlightBoard{
 - positionsPerLap : int
 - positions : Map <int , Rocket>
 - hourglassPositions : List<int>
+- game: Game
 
-
++ getGame(): Game
 + getFreePositions(): List<int>
 + getUsersPositions(): Map<int, Rocket>
 + setPlayerPosition(playerId: int, position: int): void
@@ -414,13 +414,13 @@ class CabinComponent extends ShipComponent{
 
     +getInhabitants() : List<InhabitantsType>
     +removeAnAstroDude() : void
+    +addAnAstroDude() : void
     +setInhabitants(inhabitants : List<InhabitantsType>) : CabinComponent
 }
 CabinComponent-->InhabitantsType
 
 class CentralCabinComponent extends CabinComponent{
     -color : RocketColor
-
     +getColor() : RocketColor
 }
 CentralCabinComponent-->RocketColor
@@ -433,7 +433,6 @@ class EnergyHolderComponent extends ShipComponent{
     +getNumOfComponents() : int
     +setN(numOfComponents : int) : EnergyHolderComponent
     +useBattery() : EnergyHolderComponent
-    +addBattery() : EnergyHolderComponent
 }
 
 class ShieldComponent extends ShipComponent{
@@ -560,13 +559,30 @@ class Game implements GameInterface{
     + stopEffect(player: Player): void
     + rollTheDices() : Int
     + turnUpsideDown() : void
+    + setHourglassPosition(position: int): void
     + leaveGame(player: Player): void
     + setTerminated(terminated: bool): void /'termina assemblaggio nave'/
     + setBookedComponent(component: ShipComponent): void
     + useBookedComponent(component: ShipComponent): void
     + flip(component: ShipComponent): void
-
-
+    + choosePlanet(planet: Planet, player: Player): void
+    + decline(player: Player): void
+    + accept(player: Player): void
+    + shuffle(): void
+    + placeShipComponent(component: ShipComponent, coordinates: ComponentCoordinates): void
+    + useBookedComponent(component: ShipComponent, coordinates): void
+    + setTerminatedAssembling(terminated: bool): void
+    + setHourglassPosition(position: int): void
+    + leftRotateShipComponent(component: ShipComponent): void
+    + rightRotateShipComponent(component: ShipComponent): void
+    + activateComponent(component: ShipComponent): void
+    + refuseComponentActivation(component: ShipComponent): void
+    + chooseComponentToBeAnalyzed(component: ShipComponent): void
+    + addAnAstroDude(component: ShipComponent): void
+    + removeAnAstroDude(component: ShipComponent): void
+    + useBattery(component: ShipComponent) : void
+    + removeResources(resourceType: ResourceType, n: int): void
+    + addResource(resourceType: ResourceType): void
 
     --
     + getCurrentPlayer() : Player
@@ -616,8 +632,38 @@ Game --> Hourglass
 
 interface GameInterface {
 + addPlayer(name: string) : void
-+ initGame() : void
-
+    + initGame() : void
+    + stopEffect(player: Player): void
+    + rollTheDices() : Int
+    + turnUpsideDown() : void
+    + setHourglassPosition(position: int): void
+    + leaveGame(player: Player): void
+    + setTerminated(terminated: bool): void /'termina assemblaggio nave'/
+    + setBookedComponent(component: ShipComponent): void
+    + useBookedComponent(component: ShipComponent): void
+    + flip(component: ShipComponent): void
+    + choosePlanet(planet: Planet, player: Player): void
+    + decline(player: Player): void
+    + accept(player: Player): void
+    + shuffle(): void
+    + placeShipComponent(component: ShipComponent, coordinates: ComponentCoordinates): void
+    + useBookedComponent(component: ShipComponent, coordinates): void
+    + setTerminatedAssembling(terminated: bool): void
+    + setHourglassPosition(position: int): void
+    + leftRotateShipComponent(component: ShipComponent): void
+    + rightRotateShipComponent(component: ShipComponent): void
+    + activateComponent(component: ShipComponent): void
+    + refuseComponentActivation(component: ShipComponent): void
+    + chooseComponentToBeAnalyzed(component: ShipComponent): void
+    + addAnAstroDude(component: ShipComponent): void
+    + removeAnAstroDude(component: ShipComponent): void
+    + useBattery(component: ShipComponent) : void
+    + removeResources(resourceType: ResourceType, n: int): void
+    + addResource(resourceType: ResourceType): void
 }
+
+class Controller {
+}
+Controller <-- GameInterface
 
 @enduml
