@@ -1,8 +1,8 @@
 {
-  "gameSettings" : {
+  "gameSettings": {
     "minPlayers": 2,
     "maxPlayers": 4,
-    "DefaultGameLevel" : 2
+    "DefaultGameLevel": 2
   },
   "boards": [
     {
@@ -12,22 +12,1612 @@
         "width": 7,
         "height": 5
       },
-      "cellsOffSet":
-        {
-            "x": 4,
-            "y": 5
-        },
+      "cellsOffSet": {
+        "x": 4,
+        "y": 5
+      },
       "notUsableGridCoordinates": {
         "x": [4, 4, 5, 7, 7, 9, 10, 10],
-        "y": [5, 6, 5, 5, 9, 5, 5, 6]
+        "y": [5, 6, 5, 5, 9, 5, 5, 6 ]
       }
+    },
+    {
+      "name": "FlightBoard",
+      "level": "2",
+      "numHourGlassPositions": 3,
+      "startingPositions": [ 1, 2, 4, 7],
+      "numOfPositions": 24
     }
   ],
+  "components": [
+    {
+      "singleEngine": [
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 2,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 2,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 2,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 2,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 0
+          }
+        }
+      ],
+      "doubleEngine": [
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 0
+          }
+        }
+      ],
+      "singleCannon": [
+        {
+          "num": 2,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 2,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 0,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 1,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 1,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 1,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 1,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 2,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 2,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 2,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 2,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 2
+          }
+        }
+      ],
+      "doubleCannon": [
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 1,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 2,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 2,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 3,
+            "EAST": 0
+          }
+        }
+      ],
+      "doubleEnergyHolder": [
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 2,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 2,
+            "WEST": 1,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 1,
+            "WEST": 1,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 2,
+            "WEST": 2,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 2,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 0
+          }
+        }
+      ],
+      "tripleEnergyHolder": [
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 2,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 0
+          }
+        }
+      ],
+      "component": [
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 3,
+            "WEST": 1,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 3,
+            "WEST": 1,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 1,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 3,
+            "WEST": 3,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 3,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 3,
+            "WEST": 3,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 3,
+            "WEST": 2,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 3,
+            "WEST": 1,
+            "EAST": 2
+          }
+        }
+      ],
+      "shield": [
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 1,
+            "EAST": 1
+          },
+          "shieldSides": {
+            "NORTH": true
 
+,
+            "SOUTH": false
+
+,
+            "WEST": false
+
+,
+            "EAST": true
+
+
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 1,
+            "WEST": 1,
+            "EAST": 0
+          },
+          "shieldSides": {
+            "NORTH": true
+
+,
+            "SOUTH": false
+
+,
+            "WEST": false
+
+,
+            "EAST": true
+
+
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 2,
+            "WEST": 1,
+            "EAST": 1
+          },
+          "shieldSides": {
+            "NORTH": true
+
+,
+            "SOUTH": false
+
+,
+            "WEST": false
+
+,
+            "EAST": true
+
+
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 2,
+            "EAST": 0
+          },
+          "shieldSides": {
+            "NORTH": true
+
+,
+            "SOUTH": false
+
+,
+            "WEST": false
+
+,
+            "EAST": true
+
+
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 2,
+            "EAST": 2
+          },
+          "shieldSides": {
+            "NORTH": true
+
+,
+            "SOUTH": false
+
+,
+            "WEST": false
+
+,
+            "EAST": true
+
+
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 1,
+            "WEST": 2,
+            "EAST": 2
+          },
+          "shieldSides": {
+            "NORTH": true
+
+,
+            "SOUTH": false
+
+,
+            "WEST": false
+
+,
+            "EAST": true
+
+
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 3,
+            "EAST": 0
+          },
+          "shieldSides": {
+            "NORTH": true
+
+,
+            "SOUTH": false
+
+,
+            "WEST": false
+
+,
+            "EAST": true
+
+
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 3,
+            "EAST": 2
+          },
+          "shieldSides": {
+            "NORTH": true
+
+,
+            "SOUTH": false
+
+,
+            "WEST": false
+
+,
+            "EAST": true
+
+
+          }
+        }
+      ],
+      "centralCabinComponent": [
+        {
+          "num": 1,
+          "color": "BLUE",
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 3,
+            "WEST": 3,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "color": "GREEN",
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 3,
+            "WEST": 3,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "color": "RED",
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 3,
+            "WEST": 3,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "color": "YELLOW",
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 3,
+            "WEST": 3,
+            "EAST": 3
+          }
+        }
+      ],
+      "cabinComponent": [
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 1,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 1,
+            "WEST": 1,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 2,
+            "WEST": 1,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 2,
+            "WEST": 1,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 2,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 2,
+            "WEST": 2,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 3,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 1,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 2,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 2,
+            "WEST": 3,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 2
+          }
+        }
+      ],
+      "vitalSupportComponent": [
+        {
+          "num": 1,
+          "color": "violet",
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 3,
+            "WEST": 3,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "color": "violet",
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "color": "violet",
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 2,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "color": "violet",
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 2,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "color": "violet",
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "color": "violet",
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "color": "violet",
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "color": "brown",
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 3,
+            "WEST": 3,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "color": "brown",
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "color": "brown",
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "color": "brown",
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 2,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "color": "brown",
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "color": "brown",
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "color": "brown",
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 0
+          }
+        }
+      ],
+      "tripleHoldComponent": [
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 2,
+            "WEST": 0,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 2,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 1
+          }
+        }
+      ],
+      "doubleHoldComponent": [
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 2,
+            "WEST": 1,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 1,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 2,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 3,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "special": false
+
+,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 2,
+            "WEST": 1,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "special": false,
+          "connectors": {
+            "NORTH": 3,
+            "SOUTH": 2,
+            "WEST": 1,
+            "EAST": 0
+          }
+        },
+        {
+          "num": 1,
+          "special": true
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 2
+          }
+        },
+        {
+          "num": 1,
+          "special": true
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 1
+          }
+        },
+        {
+          "num": 1,
+          "special": true
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 1
+          }
+        }
+      ],
+      "singleHoldComponent": [
+        {
+          "num": 1,
+          "special": true
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 3,
+            "WEST": 0,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "special": true
+
+,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 2,
+            "WEST": 2,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "special": true
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 1,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "special": true
+
+,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 1,
+            "WEST": 1,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "special": true
+
+,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 3
+          }
+        },
+        {
+          "num": 1,
+          "special": true,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 0,
+            "WEST": 2,
+            "EAST": 3
+          }
+        }
+      ]
+    }
+  ],
   "cards": [
     {
-
-      "slavers" : [
+      "slavers": [
         {
           "name": "Slavers",
           "dayToUse": 2,
@@ -53,58 +1643,80 @@
           "firePower": 6
         }
       ],
-
       "warZone": [
         {
-            "name": "WarZone",
-            "dayToUse": 0,
-            "usableOnce": true,
-            "used": false,
-            "usedBy": null,
-            "warZoneLines": [LESSCREWMAN, LESSENGINEPOWER, LESSFIREPOWER],
-            "penaltyLines": [DAYLOSS, CREWLOSS, METEOR],
-            "penaltyValues": [3, 2, 2],
-            "meteorsList": [
-              {
-                "size": 0,
-                "side": SOUTH
-              },
-              {
-                "size": 1,
-                "side": SOUTH
-              }
-            ]
+          "name": "WarZone",
+          "dayToUse": 0,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "warZoneLines": [
+            "LESSCREWMAN",
+            "LESSENGINEPOWER",
+            "LESSFIREPOWER"
+          ],
+          "penaltyLines": [
+            "DAYLOSS",
+            "CREWLOSS",
+            "METEOR"
+          ],
+          "penaltyValues": [
+            3,
+            2,
+            2
+          ],
+          "meteorsList": [
+            {
+              "size": 0,
+              "side": "SOUTH"
             },
+            {
+              "size": 1,
+              "side": "SOUTH"
+            }
+          ]
+        },
         {
-        "name": "WarZone",
-        "dayToUse": 0,
-        "usableOnce": true,
-        "used": false,
-        "usedBy": null,
-        "warZoneLines": [LESSFIREPOWER, LESSENGINEPOWER, LESSCREWMAN],
-        "penaltyLines": [DAYLOSS, RESOURCESLOSS, METEOR],
-        "penaltyValues": [4, 3, 4],
-        "meteorsList": [
-          {
-            "size": 0,
-            "side": NORTH
-          },
-          {
-            "size": 0,
-            "side": WEST
-          },
-          {
-            "size": 0,
-            "side": EAST
-          },
-          {
-            "size": 1,
-            "side": SOUTH
-          }
-        ]
+          "name": "WarZone",
+          "dayToUse": 0,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "warZoneLines": [
+            "LESSFIREPOWER",
+            "LESSENGINEPOWER",
+            "LESSCREWMAN"
+          ],
+          "penaltyLines": [
+            "DAYLOSS",
+            "RESOURCESLOSS",
+            "METEOR"
+          ],
+          "penaltyValues": [
+            4,
+            3,
+            4
+          ],
+          "meteorsList": [
+            {
+              "size": 0,
+              "side": "NORTH"
+            },
+            {
+              "size": 0,
+              "side": "WEST"
+            },
+            {
+              "size": 0,
+              "side": "EAST"
+            },
+            {
+              "size": 1,
+              "side": "SOUTH"
+            }
+          ]
         }
       ],
-
       "abandonedShip": [
         {
           "name": "AbandonedShip",
@@ -125,13 +1737,13 @@
           "numCosmicCredits": 3
         },
         {
-        "name": "AbandonedShip",
-        "dayToUse": 1,
-        "usableOnce": true,
-        "used": false,
-        "usedBy": null,
-        "priceInCrew": 4,
-        "numCosmicCredits": 6
+          "name": "AbandonedShip",
+          "dayToUse": 1,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "priceInCrew": 4,
+          "numCosmicCredits": 6
         },
         {
           "name": "AbandonedShip",
@@ -143,7 +1755,6 @@
           "numCosmicCredits": 4
         }
       ],
-
       "epidemy": [
         {
           "name": "Epidemy",
@@ -153,7 +1764,6 @@
           "usedBy": null
         }
       ],
-
       "meteorShower": [
         {
           "name": "MeteorShower",
@@ -164,23 +1774,23 @@
           "meteorsList": [
             {
               "size": 0,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 0,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 1,
-              "side": EAST
+              "side": "EAST"
             },
             {
               "size": 0,
-              "side": EAST
+              "side": "EAST"
             },
             {
               "size": 0,
-              "side": EAST
+              "side": "EAST"
             }
           ]
         },
@@ -193,19 +1803,19 @@
           "meteorsList": [
             {
               "size": 1,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 1,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 0,
-              "side": SOUTH
+              "side": "SOUTH"
             },
             {
               "size": 0,
-              "side": SOUTH
+              "side": "SOUTH"
             }
           ]
         },
@@ -218,15 +1828,15 @@
           "meteorsList": [
             {
               "size": 1,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 0,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 1,
-              "side": NORTH
+              "side": "NORTH"
             }
           ]
         },
@@ -239,23 +1849,23 @@
           "meteorsList": [
             {
               "size": 0,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 0,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 0,
-              "side": WEST
+              "side": "WEST"
             },
             {
               "size": 0,
-              "side": EAST
+              "side": "EAST"
             },
             {
               "size": 0,
-              "side": SOUTH
+              "side": "SOUTH"
             }
           ]
         },
@@ -268,23 +1878,23 @@
           "meteorsList": [
             {
               "size": 0,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 0,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 1,
-              "side": WEST
+              "side": "WEST"
             },
             {
               "size": 0,
-              "side": WEST
+              "side": "WEST"
             },
             {
               "size": 0,
-              "side": WEST
+              "side": "WEST"
             }
           ]
         },
@@ -297,20 +1907,19 @@
           "meteorsList": [
             {
               "size": 1,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 0,
-              "side": WEST
+              "side": "WEST"
             },
             {
               "size": 0,
-              "side": EAST
+              "side": "EAST"
             }
           ]
         }
       ],
-
       "pirates": [
         {
           "name": "Pirates",
@@ -325,15 +1934,15 @@
           "shotsList": [
             {
               "size": 1,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 0,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 1,
-              "side": NORTH
+              "side": "NORTH"
             }
           ]
         },
@@ -350,20 +1959,19 @@
           "shotsList": [
             {
               "size": 0,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 1,
-              "side": NORTH
+              "side": "NORTH"
             },
             {
               "size": 0,
-              "side": NORTH
+              "side": "NORTH"
             }
           ]
         }
       ],
-
       "starDust": [
         {
           "name": "StarDust",
@@ -380,7 +1988,6 @@
           "usedBy": null
         }
       ],
-
       "planets": [
         {
           "name": "Planets",
@@ -391,22 +1998,11 @@
           "planetsMap": [
             {
               "planet": {
-                  "resources": {
-                    RED: 0,
-                    YELLOW: 0,
-                    GREEN: 4,
-                    BLUE: 0
-                  }
-              },
-              "player": null
-            },
-            {
-              "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 2,
-                  GREEN: 0,
-                  BLUE: 0
+                  "RED": 0,
+                  "YELLOW": 0,
+                  "GREEN": 4,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -414,10 +2010,21 @@
             {
               "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 0,
-                  GREEN: 0,
-                  BLUE: 4
+                  "RED": 0,
+                  "YELLOW": 2,
+                  "GREEN": 0,
+                  "BLUE": 0
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  "RED": 0,
+                  "YELLOW": 0,
+                  "GREEN": 0,
+                  "BLUE": 4
                 }
               },
               "player": null
@@ -434,10 +2041,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 2,
-                  YELLOW: 0,
-                  GREEN: 0,
-                  BLUE: 0
+                  "RED": 2,
+                  "YELLOW": 0,
+                  "GREEN": 0,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -445,10 +2052,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 0,
-                  GREEN: 4,
-                  BLUE: 0
+                  "RED": 0,
+                  "YELLOW": 0,
+                  "GREEN": 4,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -465,10 +2072,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 1,
-                  YELLOW: 0,
-                  GREEN: 1,
-                  BLUE: 3
+                  "RED": 1,
+                  "YELLOW": 0,
+                  "GREEN": 1,
+                  "BLUE": 3
                 }
               },
               "player": null
@@ -476,10 +2083,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 1,
-                  YELLOW: 1,
-                  GREEN: 0,
-                  BLUE: 1
+                  "RED": 1,
+                  "YELLOW": 1,
+                  "GREEN": 0,
+                  "BLUE": 1
                 }
               },
               "player": null
@@ -487,10 +2094,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 1,
-                  YELLOW: 0,
-                  GREEN: 0,
-                  BLUE: 3
+                  "RED": 1,
+                  "YELLOW": 0,
+                  "GREEN": 0,
+                  "BLUE": 3
                 }
               },
               "player": null
@@ -498,10 +2105,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 1,
-                  YELLOW: 0,
-                  GREEN: 1,
-                  BLUE: 0
+                  "RED": 1,
+                  "YELLOW": 0,
+                  "GREEN": 1,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -518,10 +2125,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 3,
-                  YELLOW: 1,
-                  GREEN: 0,
-                  BLUE: 0
+                  "RED": 3,
+                  "YELLOW": 1,
+                  "GREEN": 0,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -529,10 +2136,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 2,
-                  YELLOW: 0,
-                  GREEN: 2,
-                  BLUE: 0
+                  "RED": 2,
+                  "YELLOW": 0,
+                  "GREEN": 2,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -540,10 +2147,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 1,
-                  YELLOW: 0,
-                  GREEN: 0,
-                  BLUE: 4
+                  "RED": 1,
+                  "YELLOW": 0,
+                  "GREEN": 0,
+                  "BLUE": 4
                 }
               },
               "player": null
@@ -560,10 +2167,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 1,
-                  YELLOW: 1,
-                  GREEN: 0,
-                  BLUE: 0
+                  "RED": 1,
+                  "YELLOW": 1,
+                  "GREEN": 0,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -571,10 +2178,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 1,
-                  GREEN: 1,
-                  BLUE: 1
+                  "RED": 0,
+                  "YELLOW": 1,
+                  "GREEN": 1,
+                  "BLUE": 1
                 }
               },
               "player": null
@@ -582,27 +2189,27 @@
             {
               "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 0,
-                  GREEN: 2,
-                  BLUE: 0
+                  "RED": 0,
+                  "YELLOW": 0,
+                  "GREEN": 2,
+                  "BLUE": 0
                 }
               },
               "player": null
-            }
+            },
             {
               "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 1,
-                  GREEN: 0,
-                  BLUE: 0
+                  "RED": 0,
+                  "YELLOW": 1,
+                  "GREEN": 0,
+                  "BLUE": 0
                 }
               },
               "player": null
             }
           ]
-        }
+        },
         {
           "name": "Planets",
           "dayToUse": 3,
@@ -613,10 +2220,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 1,
-                  GREEN: 1,
-                  BLUE: 2
+                  "RED": 0,
+                  "YELLOW": 1,
+                  "GREEN": 1,
+                  "BLUE": 2
                 }
               },
               "player": null
@@ -624,10 +2231,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 2,
-                  GREEN: 0,
-                  BLUE: 0
+                  "RED": 0,
+                  "YELLOW": 2,
+                  "GREEN": 0,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -644,10 +2251,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 0,
-                  GREEN: 2,
-                  BLUE: 0
+                  "RED": 0,
+                  "YELLOW": 0,
+                  "GREEN": 2,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -655,10 +2262,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 1,
-                  GREEN: 0,
-                  BLUE: 0
+                  "RED": 0,
+                  "YELLOW": 1,
+                  "GREEN": 0,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -666,10 +2273,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 0,
-                  GREEN: 0,
-                  BLUE: 3
+                  "RED": 0,
+                  "YELLOW": 0,
+                  "GREEN": 0,
+                  "BLUE": 3
                 }
               },
               "player": null
@@ -686,10 +2293,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 2,
-                  YELLOW: 0,
-                  GREEN: 0,
-                  BLUE: 0
+                  "RED": 2,
+                  "YELLOW": 0,
+                  "GREEN": 0,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -697,10 +2304,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 1,
-                  YELLOW: 0,
-                  GREEN: 0,
-                  BLUE: 2
+                  "RED": 1,
+                  "YELLOW": 0,
+                  "GREEN": 0,
+                  "BLUE": 2
                 }
               },
               "player": null
@@ -708,10 +2315,10 @@
             {
               "planet": {
                 "resources": {
-                  RED: 0,
-                  YELLOW: 1,
-                  GREEN: 0,
-                  BLUE: 0
+                  "RED": 0,
+                  "YELLOW": 1,
+                  "GREEN": 0,
+                  "BLUE": 0
                 }
               },
               "player": null
@@ -719,7 +2326,6 @@
           ]
         }
       ],
-
       "smugglers": [
         {
           "name": "Smugglers",
@@ -731,10 +2337,10 @@
           "firePower": 8,
           "penaltyPoints": 3,
           "reward": {
-            RED: 1,
-            YELLOW: 2,
-            GREEN: 0,
-            BLUE: 0
+            "RED": 1,
+            "YELLOW": 2,
+            "GREEN": 0,
+            "BLUE": 0
           }
         },
         {
@@ -747,14 +2353,13 @@
           "firePower": 4,
           "penaltyPoints": 2,
           "reward": {
-            RED: 0,
-            YELLOW: 1,
-            GREEN: 1,
-            BLUE: 1
+            "RED": 0,
+            "YELLOW": 1,
+            "GREEN": 1,
+            "BLUE": 1
           }
         }
       ],
-
       "openSpace": [
         {
           "name": "OpenSpace",
@@ -764,18 +2369,18 @@
           "usedBy": null
         },
         {
-        "name": "OpenSpace",
-        "dayToUse": 0,
-        "usableOnce": false,
-        "used": false,
-        "usedBy": null
+          "name": "OpenSpace",
+          "dayToUse": 0,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null
         },
         {
-        "name": "OpenSpace",
-        "dayToUse": 0,
-        "usableOnce": false,
-        "used": false,
-        "usedBy": null
+          "name": "OpenSpace",
+          "dayToUse": 0,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null
         },
         {
           "name": "OpenSpace",
@@ -806,7 +2411,6 @@
           "usedBy": null
         }
       ],
-
       "abandonedStation": [
         {
           "name": "AbandonedStation",
@@ -816,10 +2420,10 @@
           "usedBy": null,
           "crewNumberNeeded": 8,
           "resources": {
-            RED: 0,
-            YELLOW: 2,
-            GREEN: 1,
-            BLUE: 0
+            "RED": 0,
+            "YELLOW": 2,
+            "GREEN": 1,
+            "BLUE": 0
           }
         },
         {
@@ -830,10 +2434,10 @@
           "usedBy": null,
           "crewNumberNeeded": 7,
           "resources": {
-            RED: 1,
-            YELLOW: 1,
-            GREEN: 0,
-            BLUE: 0
+            "RED": 1,
+            "YELLOW": 1,
+            "GREEN": 0,
+            "BLUE": 0
           }
         },
         {
@@ -844,10 +2448,10 @@
           "usedBy": null,
           "crewNumberNeeded": 6,
           "resources": {
-            RED: 2,
-            YELLOW: 0,
-            GREEN: 0,
-            BLUE: 0
+            "RED": 2,
+            "YELLOW": 0,
+            "GREEN": 0,
+            "BLUE": 0
           }
         },
         {
@@ -858,58 +2462,13 @@
           "usedBy": null,
           "crewNumberNeeded": 5,
           "resources": {
-            RED: 0,
-            YELLOW: 1,
-            GREEN: 1,
-            BLUE: 0
+            "RED": 0,
+            "YELLOW": 1,
+            "GREEN": 1,
+            "BLUE": 0
           }
         }
       ]
     }
-  ],
-
-
-  "components": {
-    "cards": [
-      {
-        "id": 1,
-        "name": "Nome della Carta",
-        "type": "Attacco",
-        "description": "Descrizione dell'effetto",
-        "value": 10,
-        "rarity": "Comune",
-        "special": false
-      }
-    ],
-    "pawns": [
-      {
-        "id": 1,
-        "color": "Rosso",
-        "shape": "Cilindrica",
-        "owner": null
-      }
-    ],
-    "tokens": [
-      {
-        "id": 1,
-        "name": "Fiche Oro",
-        "value": 5,
-        "usage": "Moneta"
-      }
-    ],
-    "boards": [
-      {
-        "id": 1,
-        "name": "Tabellone Principale",
-        "size": "Grande",
-        "sections": [
-          {
-            "id": "zone1",
-            "name": "Zona di Partenza",
-            "rules": "Regole speciali per questa zona"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }
