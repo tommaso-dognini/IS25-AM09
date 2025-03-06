@@ -7,6 +7,7 @@
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/UML.puml" beforeDir="false" afterPath="$PROJECT_DIR$/src/UML.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/data.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/data.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -90,7 +91,8 @@
       <workItem from="1740738078571" duration="348000" />
       <workItem from="1740738447433" duration="58000" />
       <workItem from="1740738540924" duration="7567000" />
-      <workItem from="1741167434251" duration="431000" />
+      <workItem from="1741167434251" duration="552000" />
+      <workItem from="1741247793679" duration="5353000" />
     </task>
     <servers />
   </component>

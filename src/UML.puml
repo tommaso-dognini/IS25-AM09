@@ -27,20 +27,20 @@ Player --> Rocket
 abstract Card{
 - name: string
 - dayToUse : int
-- quantity: int
 - usableOnce: bool
 - used: bool
 - usedBy: List<Player>
 - flightBoard: FlightBoard
 
 + applyEffect(player: Player): void
++ stopEffect(player: Player): void
+
 + getName(): string
 + getDayToUse(): int
 + getQuantity(): int
 + getUsableOnce(): bool
 + getUsed(): bool
 + getUsedBy(): List<Player>
-+ get
 
 + setIdCard(idCard: int): void
 + setName(name: string): void
@@ -64,10 +64,8 @@ class PlanetsCard extends Card{
 }
 
 class Planet{
-- color: string
 - resources: Map<ResourceType, int>
 
-+ getColor(): string
 + getResourceQuantity(resourceType : ResourceType) : (quantity: int)
 
 }
@@ -144,36 +142,45 @@ enum WarZoneLine {
 LESSCREWMAN,
 LESSENGINEPOWER,
 LESSFIREPOWER
-
-+ getPenalty(): /'0 per il primo, 1 per la seconda e 2 per la terza'/
+'0 per il primo, 1 per la seconda e 2 per la terza'/
 }
 WarZoneCard --> WarZoneLine
 
+enum PenaltyLine {
+DAYLOSS,
+CREWLOSS,
+RESOURCESLOSS,
+METEOR
+}
+WarZoneCard --> PenaltyLine
+
 class WarZoneCard extends Card{
 - warZoneLines: WarZoneLine[3]
+- penaltyLines: PenaltyLine[3]
+- penaltyValues: int[3] /' in caso di meteor il numero di meteore'/
+- meteorsList: List<Meteor>
 
++ getWarZoneLines(): WarZoneLine[3]
++ getPenaltyLines(): PenaltyLine[3]
++ getPenaltyValues(): int[3]
++ getMeteorList(): List<Meteor>
 + findPlayerPenalty(penalty: int): Player
 + applyPenalty(player: Player): void
 }
+WarZoneCard --> Meteor
 
 class StarDustCard extends Card{
     + findPlayer(): Map<Player, int> /'int = numero componenti esposte = penalità '/
     + applyEffect(penaltyMap: Map<Player, int>): void
 }
 
-class BigWanderingMeteorsCard extends Card{
-- meteorsList: List<Meteor>
-
-+ getFirstMeteor(): Meteor
-+ attackResult(diceSum: int, player : Player): void
-}
-BigWanderingMeteorsCard --> Meteor
-
 abstract class AdvancedEnemiesCard extends Card {
 - numCosmicCredits: int
 - defeatedOrAllAttacked: bool
 - defeatedPlayers: List<Players>
+- firePower: int
 
++ getFirePower(): int
 + addDefeatedPlayer(player : Player): void
 + setDefeatedOrAllAttacked(): void
 + getNumCosmicCredits(): int
@@ -193,11 +200,9 @@ class Shot {
 Shot --> Side
 
 class PiratesCard extends AdvancedEnemiesCard{
-- defeatedPlayers: List<Player>
--shotsList: List<Shot>
+- shotsList: List<Shot>
 
 + shotResult(): void
-+ setDefeatedPlayers(defeatedPlayer: Player): void
 + getNextPlayer(): Player
 }
 PiratesCard --> Shot

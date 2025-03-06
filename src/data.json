@@ -24,10 +24,849 @@
     }
   ],
 
+  "cards": [
+    {
 
+      "slavers" : [
+        {
+          "name": "Slavers",
+          "dayToUse": 2,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "numCosmicCredits": 8,
+          "defeatedOrAllAttacked": false,
+          "defeatedPlayers": null,
+          "crewNumberToRemove": 4,
+          "firePower": 7
+        },
+        {
+          "name": "Slavers",
+          "dayToUse": 1,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "numCosmicCredits": 5,
+          "defeatedOrAllAttacked": false,
+          "defeatedPlayers": null,
+          "crewNumberToRemove": 3,
+          "firePower": 6
+        }
+      ],
 
+      "warZone": [
+        {
+            "name": "WarZone",
+            "dayToUse": 0,
+            "usableOnce": true,
+            "used": false,
+            "usedBy": null,
+            "warZoneLines": [LESSCREWMAN, LESSENGINEPOWER, LESSFIREPOWER],
+            "penaltyLines": [DAYLOSS, CREWLOSS, METEOR],
+            "penaltyValues": [3, 2, 2],
+            "meteorsList": [
+              {
+                "size": 0,
+                "side": SOUTH
+              },
+              {
+                "size": 1,
+                "side": SOUTH
+              }
+            ]
+            },
+        {
+        "name": "WarZone",
+        "dayToUse": 0,
+        "usableOnce": true,
+        "used": false,
+        "usedBy": null,
+        "warZoneLines": [LESSFIREPOWER, LESSENGINEPOWER, LESSCREWMAN],
+        "penaltyLines": [DAYLOSS, RESOURCESLOSS, METEOR],
+        "penaltyValues": [4, 3, 4],
+        "meteorsList": [
+          {
+            "size": 0,
+            "side": NORTH
+          },
+          {
+            "size": 0,
+            "side": WEST
+          },
+          {
+            "size": 0,
+            "side": EAST
+          },
+          {
+            "size": 1,
+            "side": SOUTH
+          }
+        ]
+        }
+      ],
 
+      "abandonedShip": [
+        {
+          "name": "AbandonedShip",
+          "dayToUse": 2,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "priceInCrew": 5,
+          "numCosmicCredits": 8
+        },
+        {
+          "name": "AbandonedShip",
+          "dayToUse": 1,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "priceInCrew": 2,
+          "numCosmicCredits": 3
+        },
+        {
+        "name": "AbandonedShip",
+        "dayToUse": 1,
+        "usableOnce": true,
+        "used": false,
+        "usedBy": null,
+        "priceInCrew": 4,
+        "numCosmicCredits": 6
+        },
+        {
+          "name": "AbandonedShip",
+          "dayToUse": 1,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "priceInCrew": 3,
+          "numCosmicCredits": 4
+        }
+      ],
 
+      "epidemy": [
+        {
+          "name": "Epidemy",
+          "dayToUse": 0,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null
+        }
+      ],
+
+      "meteorShower": [
+        {
+          "name": "MeteorShower",
+          "dayToUse": 0,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "meteorsList": [
+            {
+              "size": 0,
+              "side": NORTH
+            },
+            {
+              "size": 0,
+              "side": NORTH
+            },
+            {
+              "size": 1,
+              "side": EAST
+            },
+            {
+              "size": 0,
+              "side": EAST
+            },
+            {
+              "size": 0,
+              "side": EAST
+            }
+          ]
+        },
+        {
+          "name": "MeteorShower",
+          "dayToUse": 0,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "meteorsList": [
+            {
+              "size": 1,
+              "side": NORTH
+            },
+            {
+              "size": 1,
+              "side": NORTH
+            },
+            {
+              "size": 0,
+              "side": SOUTH
+            },
+            {
+              "size": 0,
+              "side": SOUTH
+            }
+          ]
+        },
+        {
+          "name": "MeteorShower",
+          "dayToUse": 0,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "meteorsList": [
+            {
+              "size": 1,
+              "side": NORTH
+            },
+            {
+              "size": 0,
+              "side": NORTH
+            },
+            {
+              "size": 1,
+              "side": NORTH
+            }
+          ]
+        },
+        {
+          "name": "MeteorShower",
+          "dayToUse": 0,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "meteorsList": [
+            {
+              "size": 0,
+              "side": NORTH
+            },
+            {
+              "size": 0,
+              "side": NORTH
+            },
+            {
+              "size": 0,
+              "side": WEST
+            },
+            {
+              "size": 0,
+              "side": EAST
+            },
+            {
+              "size": 0,
+              "side": SOUTH
+            }
+          ]
+        },
+        {
+          "name": "MeteorShower",
+          "dayToUse": 0,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "meteorsList": [
+            {
+              "size": 0,
+              "side": NORTH
+            },
+            {
+              "size": 0,
+              "side": NORTH
+            },
+            {
+              "size": 1,
+              "side": WEST
+            },
+            {
+              "size": 0,
+              "side": WEST
+            },
+            {
+              "size": 0,
+              "side": WEST
+            }
+          ]
+        },
+        {
+          "name": "MeteorShower",
+          "dayToUse": 0,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "meteorsList": [
+            {
+              "size": 1,
+              "side": NORTH
+            },
+            {
+              "size": 0,
+              "side": WEST
+            },
+            {
+              "size": 0,
+              "side": EAST
+            }
+          ]
+        }
+      ],
+
+      "pirates": [
+        {
+          "name": "Pirates",
+          "dayToUse": 2,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "numCosmicCredits": 7,
+          "defeatedOrAllAttacked": false,
+          "defeatedPlayers": null,
+          "firePower": 6,
+          "shotsList": [
+            {
+              "size": 1,
+              "side": NORTH
+            },
+            {
+              "size": 0,
+              "side": NORTH
+            },
+            {
+              "size": 1,
+              "side": NORTH
+            }
+          ]
+        },
+        {
+          "name": "Pirates",
+          "dayToUse": 1,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "numCosmicCredits": 4,
+          "defeatedOrAllAttacked": false,
+          "defeatedPlayers": null,
+          "firePower": 5,
+          "shotsList": [
+            {
+              "size": 0,
+              "side": NORTH
+            },
+            {
+              "size": 1,
+              "side": NORTH
+            },
+            {
+              "size": 0,
+              "side": NORTH
+            }
+          ]
+        }
+      ],
+
+      "starDust": [
+        {
+          "name": "StarDust",
+          "dayToUse": 0,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null
+        },
+        {
+          "name": "StarDust",
+          "dayToUse": 0,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null
+        }
+      ],
+
+      "planets": [
+        {
+          "name": "Planets",
+          "dayToUse": 3,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "planetsMap": [
+            {
+              "planet": {
+                  "resources": {
+                    RED: 0,
+                    YELLOW: 0,
+                    GREEN: 4,
+                    BLUE: 0
+                  }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 2,
+                  GREEN: 0,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 0,
+                  GREEN: 0,
+                  BLUE: 4
+                }
+              },
+              "player": null
+            }
+          ]
+        },
+        {
+          "name": "Planets",
+          "dayToUse": 3,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "planetsMap": [
+            {
+              "planet": {
+                "resources": {
+                  RED: 2,
+                  YELLOW: 0,
+                  GREEN: 0,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 0,
+                  GREEN: 4,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            }
+          ]
+        },
+        {
+          "name": "Planets",
+          "dayToUse": 3,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "planetsMap": [
+            {
+              "planet": {
+                "resources": {
+                  RED: 1,
+                  YELLOW: 0,
+                  GREEN: 1,
+                  BLUE: 3
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 1,
+                  YELLOW: 1,
+                  GREEN: 0,
+                  BLUE: 1
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 1,
+                  YELLOW: 0,
+                  GREEN: 0,
+                  BLUE: 3
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 1,
+                  YELLOW: 0,
+                  GREEN: 1,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            }
+          ]
+        },
+        {
+          "name": "Planets",
+          "dayToUse": 4,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "planetsMap": [
+            {
+              "planet": {
+                "resources": {
+                  RED: 3,
+                  YELLOW: 1,
+                  GREEN: 0,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 2,
+                  YELLOW: 0,
+                  GREEN: 2,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 1,
+                  YELLOW: 0,
+                  GREEN: 0,
+                  BLUE: 4
+                }
+              },
+              "player": null
+            }
+          ]
+        },
+        {
+          "name": "Planets",
+          "dayToUse": 2,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "planetsMap": [
+            {
+              "planet": {
+                "resources": {
+                  RED: 1,
+                  YELLOW: 1,
+                  GREEN: 0,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 1,
+                  GREEN: 1,
+                  BLUE: 1
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 0,
+                  GREEN: 2,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            }
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 1,
+                  GREEN: 0,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            }
+          ]
+        }
+        {
+          "name": "Planets",
+          "dayToUse": 3,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "planetsMap": [
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 1,
+                  GREEN: 1,
+                  BLUE: 2
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 2,
+                  GREEN: 0,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            }
+          ]
+        },
+        {
+          "name": "Planets",
+          "dayToUse": 1,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "planetsMap": [
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 0,
+                  GREEN: 2,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 1,
+                  GREEN: 0,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 0,
+                  GREEN: 0,
+                  BLUE: 3
+                }
+              },
+              "player": null
+            }
+          ]
+        },
+        {
+          "name": "Planets",
+          "dayToUse": 2,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "planetsMap": [
+            {
+              "planet": {
+                "resources": {
+                  RED: 2,
+                  YELLOW: 0,
+                  GREEN: 0,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 1,
+                  YELLOW: 0,
+                  GREEN: 0,
+                  BLUE: 2
+                }
+              },
+              "player": null
+            },
+            {
+              "planet": {
+                "resources": {
+                  RED: 0,
+                  YELLOW: 1,
+                  GREEN: 0,
+                  BLUE: 0
+                }
+              },
+              "player": null
+            }
+          ]
+        }
+      ],
+
+      "smugglers": [
+        {
+          "name": "Smugglers",
+          "dayToUse": 1,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "defeatedOrAllAttacked": false,
+          "firePower": 8,
+          "penaltyPoints": 3,
+          "reward": {
+            RED: 1,
+            YELLOW: 2,
+            GREEN: 0,
+            BLUE: 0
+          }
+        },
+        {
+          "name": "Smugglers",
+          "dayToUse": 1,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null,
+          "defeatedOrAllAttacked": false,
+          "firePower": 4,
+          "penaltyPoints": 2,
+          "reward": {
+            RED: 0,
+            YELLOW: 1,
+            GREEN: 1,
+            BLUE: 1
+          }
+        }
+      ],
+
+      "openSpace": [
+        {
+          "name": "OpenSpace",
+          "dayToUse": 0,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null
+        },
+        {
+        "name": "OpenSpace",
+        "dayToUse": 0,
+        "usableOnce": false,
+        "used": false,
+        "usedBy": null
+        },
+        {
+        "name": "OpenSpace",
+        "dayToUse": 0,
+        "usableOnce": false,
+        "used": false,
+        "usedBy": null
+        },
+        {
+          "name": "OpenSpace",
+          "dayToUse": 0,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null
+        },
+        {
+          "name": "OpenSpace",
+          "dayToUse": 0,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null
+        },
+        {
+          "name": "OpenSpace",
+          "dayToUse": 0,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null
+        },
+        {
+          "name": "OpenSpace",
+          "dayToUse": 0,
+          "usableOnce": false,
+          "used": false,
+          "usedBy": null
+        }
+      ],
+
+      "abandonedStation": [
+        {
+          "name": "AbandonedStation",
+          "dayToUse": 2,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "crewNumberNeeded": 8,
+          "resources": {
+            RED: 0,
+            YELLOW: 2,
+            GREEN: 1,
+            BLUE: 0
+          }
+        },
+        {
+          "name": "AbandonedStation",
+          "dayToUse": 1,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "crewNumberNeeded": 7,
+          "resources": {
+            RED: 1,
+            YELLOW: 1,
+            GREEN: 0,
+            BLUE: 0
+          }
+        },
+        {
+          "name": "AbandonedStation",
+          "dayToUse": 1,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "crewNumberNeeded": 6,
+          "resources": {
+            RED: 2,
+            YELLOW: 0,
+            GREEN: 0,
+            BLUE: 0
+          }
+        },
+        {
+          "name": "AbandonedStation",
+          "dayToUse": 1,
+          "usableOnce": true,
+          "used": false,
+          "usedBy": null,
+          "crewNumberNeeded": 5,
+          "resources": {
+            RED: 0,
+            YELLOW: 1,
+            GREEN: 1,
+            BLUE: 0
+          }
+        }
+      ]
+    }
+  ],
 
 
   "components": {
@@ -40,7 +879,7 @@
         "value": 10,
         "rarity": "Comune",
         "special": false
-      },
+      }
     ],
     "pawns": [
       {
