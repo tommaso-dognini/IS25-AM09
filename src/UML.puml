@@ -35,6 +35,8 @@ abstract Card{
 + applyEffect(player: Player): void
 + stopEffect(player: Player): void
 
+
+
 + getName(): string
 + getDayToUse(): int
 + getQuantity(): int
@@ -551,6 +553,22 @@ class Game implements GameInterface{
     - totalResourceMap: Map<ResourceType, int>
     - availableResourceMap: Map<ResourceType, int>
 
+    --
+
+    + addPlayer(name: string) : void
+    + initGame() : void
+    + stopEffect(player: Player): void
+    + rollTheDices() : Int
+    + turnUpsideDown() : void
+    + leaveGame(player: Player): void
+    + setTerminated(terminated: bool): void /'termina assemblaggio nave'/
+    + setBookedComponent(component: ShipComponent): void
+    + useBookedComponent(component: ShipComponent): void
+    + flip(component: ShipComponent): void
+
+
+
+    --
     + getCurrentPlayer() : Player
     + setCurrentPlayer(player : Player) : void
     + getFlightBoard() : FlightBoard
@@ -560,8 +578,8 @@ class Game implements GameInterface{
     + getGameStatus() : GameStatus
     + getGameLevel() : int
     + getPlayers() : List<Player>
-    + addPlayer(player : Player) : void
-    + removePlayer(player : Player) : void
+
+
     + getDeck() : Deck
     + getTotalResourceMap(): Map<ResourceType, int>
     + getAvailableResourceMap(): Map<ResourceType, int>
@@ -586,9 +604,6 @@ class Game implements GameInterface{
     + assignRewards(): void
     + calculateWinner(): List<Player>
     + endGame() : void
-
-    /'FUNZIONI PER INTERFACCIA'/
-
 }
 Game --> ResourceType
 Game --> Player
@@ -596,8 +611,12 @@ Game --> FlightBoard
 Game --> GameStatus
 Game --> Card
 Game --> Deck
+Game --> Dices
+Game --> Hourglass
 
 interface GameInterface {
++ addPlayer(name: string) : void
++ initGame() : void
 
 }
 
