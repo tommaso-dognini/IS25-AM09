@@ -215,10 +215,12 @@ class EpidemyCard extends Card{
 + applyPenalty(player : Player): void
 }
 
+/' SOLO LIVELLO 3
 class SabotageCard extends Card{
 + findPlayer(): Player
 + applyPenalty(player: Player): void
 }
+'/
 
 class Deck {
 - cards: List<Card>

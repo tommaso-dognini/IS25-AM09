@@ -1,0 +1,76 @@
+{
+  "gameSettings" : {
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "DefaultGameLevel" : 2
+  },
+  "boards": [
+    {
+      "name": "ShipBoard",
+      "level": "2",
+      "dimensions": {
+        "width": 7,
+        "height": 5
+      },
+      "cellsOffSet":
+        {
+            "x": 4,
+            "y": 5
+        },
+      "notUsableGridCoordinates": {
+        "x": [4, 4, 5, 7, 7, 9, 10, 10],
+        "y": [5, 6, 5, 5, 9, 5, 5, 6]
+      }
+    }
+  ],
+
+
+
+
+
+
+
+  "components": {
+    "cards": [
+      {
+        "id": 1,
+        "name": "Nome della Carta",
+        "type": "Attacco",
+        "description": "Descrizione dell'effetto",
+        "value": 10,
+        "rarity": "Comune",
+        "special": false
+      },
+    ],
+    "pawns": [
+      {
+        "id": 1,
+        "color": "Rosso",
+        "shape": "Cilindrica",
+        "owner": null
+      }
+    ],
+    "tokens": [
+      {
+        "id": 1,
+        "name": "Fiche Oro",
+        "value": 5,
+        "usage": "Moneta"
+      }
+    ],
+    "boards": [
+      {
+        "id": 1,
+        "name": "Tabellone Principale",
+        "size": "Grande",
+        "sections": [
+          {
+            "id": "zone1",
+            "name": "Zona di Partenza",
+            "rules": "Regole speciali per questa zona"
+          }
+        ]
+      }
+    ]
+  }
+}
