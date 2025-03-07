@@ -1,6 +1,7 @@
 module it.polimi.ingsw.is25am09 {
     requires javafx.controls;
     requires javafx.fxml;
+    requires com.fasterxml.jackson.databind;
 
 
     opens it.polimi.ingsw.is25am09 to javafx.fxml;
