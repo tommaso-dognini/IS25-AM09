@@ -26,7 +26,7 @@
       "level": "2",
       "numHourGlassPositions": 3,
       "startingPositions": [ 1, 2, 4, 7],
-      "numOfPositions": 24
+      "positionsPerLap": 24
     }
   ],
   "components": [

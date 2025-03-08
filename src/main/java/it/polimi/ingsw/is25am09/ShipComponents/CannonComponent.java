@@ -1,7 +1,5 @@
-package it.polimi.ingsw.is25am09.shipcomponents;
+package it.polimi.ingsw.is25am09.ShipComponents;
 
-import java.awt.*;
-import java.util.List;
 import java.util.Map;
 
 public class CannonComponent extends ShipComponent{

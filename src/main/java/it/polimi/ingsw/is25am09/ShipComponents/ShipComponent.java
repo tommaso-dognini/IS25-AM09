@@ -1,6 +1,4 @@
-package it.polimi.ingsw.is25am09.shipcomponents;
-
-import com.sun.jdi.StringReference;
+package it.polimi.ingsw.is25am09.ShipComponents;
 
 import java.util.*;
 

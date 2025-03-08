@@ -9,7 +9,6 @@ class Player {
 - shipBoard: ShipBoard
 - numCosmicCredits: int
 - rocket: Rocket
-- lap : int
 - game: Game
 
 + getGame(): Game
@@ -297,20 +296,28 @@ class ComponentCoordinates <X , Y> {
 class FlightBoard{
 - positionsPerLap : int
 - positions : Map <int , Rocket>
-- hourglassPositions : List<int>
+- numHourGlassPositions : int
+- hourglassPosition : int
+- startingPositions : List<int>
 - game: Game
 
++ initRocketPositions(rockets : List<Rockets>) : void
++ initRocketPositions(rocket : Rocket) : void
 + getGame(): Game
-+ getFreePositions(): List<int>
-+ getUsersPositions(): Map<int, Rocket>
-+ setPlayerPosition(playerId: int, position: int): void
-+ getPlayerPosition(playerId: int): int
-+ removePlayer(playerId: int): void
-+ getFirstPlayer(): Player
-+ isSomeoneDubbed(): bool
 
-+ setHourglassPosition(position: int): void
-+ getHourGlassPosition(): int
++ getFreePositions(): List<int>
++ getRocketsPositions(): Map<int, Rocket>
++ getRocketPosition(rocket : Rocket) : int
++ removeRocket(rocket : Rocket): void
++ getFirstRocket(): Rocket
+
+/'ci sono anche nel rocket e se chiamate triggerano queste '/
++ moveRocket(rocket: Rocket, nPositions: int): void
+
+/'la logica se dubbed e' gestita da rocket.'/
++ isDubbed(rocket:Rocket): bool
+
++ moveHourglass(): void
 }
 Rocket --> FlightBoard
 FlightBoard --> ResourceType
@@ -483,13 +490,19 @@ class PhysicalComponent {
 class Rocket extends PhysicalComponent {
     - color : RocketColor
     - player : Player
-    -flightBoard: FlightBoard
+    - lap : int
+    - flightBoard: FlightBoard
 
     + setFlightBoard(flightBoard: FlightBoard): void
     + getFlightBoard(): FlightBoard
     + getColor() : RocketColor
     + setPlayer(id : Player) : void
     + getPlayer() : Player
+
+    /'chiama le rispettive funzioni di FlightBoard'/
+    /'e comodo che ci siano anche qui '/
+    + moveRocket(rocket: Rocket, nPositions: int): void
+    + isDubbed(rocket:Rocket): bool
 }
 
 Rocket --> Player

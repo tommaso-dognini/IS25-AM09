@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is25am09.shipcomponents;
+package it.polimi.ingsw.is25am09.ShipComponents;
 
 import java.util.*;
 
