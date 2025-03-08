@@ -238,8 +238,8 @@ Deck --> Card
 
 class ShipBoard{
 - owner: Player
-- grid : Map<ComponentCoordinates, ShipComponent>
-- usableGrid : Map<ComponentCoordinates, bool>
+- grid : ShipComponent[7][5]
+- usableGrid : bool[7][5]
 - totalBattery : int
 - slushPile: List<ShipComponent>
 - bookedComponents: List<ShipComponent>
@@ -252,19 +252,20 @@ class ShipBoard{
 + getTotalInhabitants(): List<InhabitantsType>
 + setTotalBattery(totalBattery: int): void
 + getTotalBattery(): int
-+ removeComponent(coordinates: ComponentCoordinates): void
++ removeComponent(x : int, y : int): void
 + removeComponent(component: ShipComponent): void
-+ getComponentCoordinates(component: ShipComponent): ComponentCoordinates
-+ linkedWith(coordinates: ComponentCoordinates) : bool
++ getComponentCoordinates(component: ShipComponent): int[2]
++ linkedWith(x : int, y : int) : bool
 
-+ isValidCoordinates(coordinates: ComponentCoordinates): bool
++ isValidCoordinates(x : int, y : int): bool
++ isUsable(x : int, y : int): bool
 + setOwner(owner: Player): void
 + getFirepower(): int
 + getEnginePower(): int
 + getOwner(): Player
-+ getComponent(coordinates: ComponentCoordinates): ShipComponent
-+ setComponent(coordinates: ComponentCoordinates, component: ShipComponent): void
-+ getAllCoordinates(shipComponentType: ShipComponentType): List<ComponentCoordinates>
++ getComponent(x : int, y : int): ShipComponent
++ setComponent(x : int, y : int, component: ShipComponent): void
++ getAllCoordinates(shipComponentType: ShipComponentType): List<int[2]>
 
 + getBookedComponents(): List<ShipComponent>
 + useBookedComponent(component: ShipComponent): void
@@ -282,6 +283,7 @@ class ShipBoard{
 ShipBoard --> ShipComponent
 ShipBoard --> ShipComponentType
 
+/'
 class ComponentCoordinates <X , Y> {
 - x : int
 - y : int
@@ -289,8 +291,8 @@ class ComponentCoordinates <X , Y> {
 + setX(x: int): void
 + setY(y: int): void
 }
+'/
 
-ShipBoard --> ComponentCoordinates
 
 class FlightBoard{
 - positionsPerLap : int
@@ -358,11 +360,11 @@ enum RocketColor{
 }
 
 class ShipComponent{
-    -idShipComponent : int
     -name : String
     -type : ShipComponentType
     -connectorsMap : Map<Side, int>    /'Gli interi vanno da 0 (liscio) a 3 (universale)'/
-    -coordinates: ComponentCoordinates
+    -x : int
+    -y : int
     -flipped : bool
     -ownerShip: ShipBoard
 
@@ -373,37 +375,38 @@ class ShipComponent{
     +getType(): ShipComponentType
     +getConnectors(side: Side) : int
     +getConnectedComponents() : List<ShipComponent>
-    +getCoordinates() : ComponentCoordinates
-    +setCoordinates(coordinates : ComponentCoordinates) : void
+    +getCoordinates() : int[2]
+    +setCoordinates(x : int, y : int) : void
     +isFlipped() : bool
     +flip() : void
 }
 ShipComponentType-->ShipComponent
 ShipComponent-->Side
-ShipComponent-->ComponentCoordinates
 ShipComponent --> ShipBoard
 
 class CannonComponent extends ShipComponent{
-    -double : bool
+    -isdouble : bool
     -pointing : Side
 
-    +getFirePower() : int
+    +leftRotate(): void
+    +rightRotate(): void
+    +getFirePower() : double
     +isDouble(): bool
     +getPointing() : Side
-    +setPointing(side : Side) : CannonComponent
+    +setPointing(side : Side) : void
     +activate(): void
     +refuse(): void
 }
 CannonComponent-->Side
 
 class EngineComponent extends ShipComponent{
-    -double : bool
-    -pointing : Side
+    -isdouble : bool
+    -active : bool
 
+    +leftRotate() : void        /'Non possono ruotare (ovveride)'/
+    +rightRotate() : void       /'Non possono ruotare (ovveride)'/
     +getEnginePower() : int
     +isDouble(): bool
-    +getPointing() : Side
-    +setPointing(side : Side) : EngineComponent
     +activate(): void
     +refuse(): void
 }
@@ -414,8 +417,8 @@ class CabinComponent extends ShipComponent{
 
     +getInhabitants() : List<InhabitantsType>
     +removeAnAstroDude() : void
-    +addAnAstroDude() : void
-    +setInhabitants(inhabitants : List<InhabitantsType>) : CabinComponent
+    +addAnAstroDude(inhabitant : InhabitantsType) : void
+    +setInhabitants(inhabitants : List<InhabitantsType>) : void
 }
 CabinComponent-->InhabitantsType
 
@@ -430,16 +433,19 @@ class EnergyHolderComponent extends ShipComponent{
     -numOfBatteries : int       /'Da 0 a size'/
 
     +getSize() : int
-    +getNumOfComponents() : int
-    +setN(numOfComponents : int) : EnergyHolderComponent
-    +useBattery() : EnergyHolderComponent
+    +getNumOfBatteries() : int
+    +setN(numOfBatteries : int) : void
+    +useBattery() : void
+    +addBattery() : void
 }
 
 class ShieldComponent extends ShipComponent{
     -pointing : Side[2]
 
+    +leftRotate(): void
+    +rightRotate(): void
     +getPointingArray() : Side[2]
-    +setPointingArray(sides : Side[2]) : ShieldComponent
+    +setPointingArray(sides : Side[2]) : void
     +isSideProtected(side : Side) : bool
     +activate(): void
     +refuse(): void
@@ -453,16 +459,16 @@ class HoldComponent extends ShipComponent{
 
     +getSize() : int
     +getResourceMap() : Map<ResourceType, int>
-    +removeNResources(resourceType : ResourceType, n : int) : HoldComponent
+    +removeNResources(resourceType : ResourceType, n : int) : void
     +isSpecial() : bool
-    +addResource(resourceType : ResourceType) : HoldComponent
+    +addResources(resourceType : ResourceType, n : int) : void
 }
 HoldComponent-->ResourceType
 
 class VitalSupportComponent extends ShipComponent{
     -color: AlienType
 
-    +getColor() : color
+    +getColor() : AlienType
 }
 VitalSupportComponent-->AlienType
 
@@ -569,7 +575,7 @@ class Game implements GameInterface{
     + decline(player: Player): void
     + accept(player: Player): void
     + shuffle(): void
-    + placeShipComponent(component: ShipComponent, coordinates: ComponentCoordinates): void
+    + placeShipComponent(component: ShipComponent, x : int, y : int): void
     + useBookedComponent(component: ShipComponent, coordinates): void
     + setTerminatedAssembling(terminated: bool): void
     + setHourglassPosition(position: int): void
@@ -646,7 +652,7 @@ interface GameInterface {
     + decline(player: Player): void
     + accept(player: Player): void
     + shuffle(): void
-    + placeShipComponent(component: ShipComponent, coordinates: ComponentCoordinates): void
+    + placeShipComponent(component: ShipComponent, x : int, y : int): void
     + useBookedComponent(component: ShipComponent, coordinates): void
     + setTerminatedAssembling(terminated: bool): void
     + setHourglassPosition(position: int): void
