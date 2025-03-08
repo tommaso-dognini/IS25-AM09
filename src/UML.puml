@@ -77,6 +77,7 @@ YELLOW,
 GREEN,
 BLUE
 + getValue(): int
+
 }
 
 PlanetsCard --> Planet
@@ -343,6 +344,7 @@ enum InhabitantsType{
     BROWN_ALIEN
 
     + getSpaceOccupied() : int
+    + getAbilityBonus() : int
 }
 
 enum AlienType{
@@ -479,10 +481,8 @@ class Rocket extends PhysicalComponent {
     - player : Player
     -flightBoard: FlightBoard
 
-    + setFlightBoard(flightBoard: FlightBoard): void
     + getFlightBoard(): FlightBoard
     + getColor() : RocketColor
-    + setPlayer(id : Player) : void
     + getPlayer() : Player
 }
 
@@ -505,7 +505,10 @@ class Dices extends PhysicalComponent {
 class Hourglass extends PhysicalComponent {
     - timeLimit : Int
     - timePassed : Int
+    - timer : Timer
+    - expired : Bool
 
+    - startTimer() : void
     + turnUpsideDown() : void
     + remainingTime() : int
 }
@@ -520,7 +523,7 @@ class BatteryMarker extends PhysicalComponent {
 class Pawn extends PhysicalComponent {
     - type : InhabitantsType
 
-    + getType() : String
+    + getType() : InhabitantsType
     + getAbilityBonus() : int
 }
 
