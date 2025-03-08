@@ -1,0 +1,21 @@
+package it.polimi.ingsw.is25am09.Cards;
+import it.polimi.ingsw.is25am09.Cards.Card;
+import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.ResourceType;
+import java.util.Map;
+
+public class SmugglersCard extends Card {
+    public int penaltyPoints;
+    public int firePower;
+    public Map<ResourceType, Integer> reward;
+    public boolean defeatedOrAllAttacked;
+
+    public SmugglersCard(String name, int dayToUse, boolean usableOnce, Game game,
+                         int penaltyPoints, int firePower, Map<ResourceType, Integer> reward) {
+        super(name, dayToUse, usableOnce, game);
+        this.penaltyPoints = penaltyPoints;
+        this.firePower = firePower;
+        this.reward = reward;
+        this.defeatedOrAllAttacked = false;
+    }
+}
