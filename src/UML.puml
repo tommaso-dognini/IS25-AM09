@@ -305,6 +305,7 @@ class FlightBoard{
 + initRocketPositions(rocket : Rocket) : void
 + getGame(): Game
 
++ getAllRockets(): List<Rocket>
 + getFreePositions(): List<int>
 + getRocketsPositions(): Map<int, Rocket>
 + getRocketPosition(rocket : Rocket) : int
@@ -498,6 +499,9 @@ class Rocket extends PhysicalComponent {
     + getColor() : RocketColor
     + setPlayer(id : Player) : void
     + getPlayer() : Player
+
+    + getLap() : int
+    + increaseLap(step : int) : void
 
     /'chiama le rispettive funzioni di FlightBoard'/
     /'e comodo che ci siano anche qui '/

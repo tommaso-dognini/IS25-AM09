@@ -7,6 +7,10 @@ import java.util.Map;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.PhisicalComponents.Rocket;
 
+
+// NOTE:
+// DA FINIRE: tutte le eccezioni, metodo move da controllare e fare caso backwards
+
 public class FlightBoard {
     private int positionPerLap;
     private Map<Integer,Rocket> positions;
@@ -47,7 +51,19 @@ public class FlightBoard {
         return this.game;
     }
 
-    //positions KEYS go from 1 to positionPerLap, every position can be used only by one rocket
+    // returns a list of all the rockets on the flight board
+    public List<Rocket> getRockets() {
+        List<Rocket> rockets = new ArrayList<>();
+        for (int i = 0; i < this.positionPerLap; i++) {
+            if (!this.positions.isEmpty() && this.positions.get(i) != null) {
+                rockets.add(this.positions.get(i));
+            }
+        }
+        return rockets;
+    }
+
+    // returns the positions on the flight board that are free
+    // positions KEYS go from 1 to positionPerLap, every position can be used only by one rocket
     public List<Integer> getFreePositions() {
         List<Integer> freePositions = new ArrayList<>();
         for (int i = 0; i < this.positionPerLap; i++) {
@@ -73,5 +89,87 @@ public class FlightBoard {
         //throws rocket not found exception
     }
 
+    // removes rocket from the flight board
+    public void removeRocket(Rocket rocket) {
+        for (int i = 0; i < this.positionPerLap; i++) {
+            if (this.positions.get(i) == rocket){
+                this.positions.remove(i);
+            }
+        }
+    }
+
+    // returns the first rocket on the shipboard (leader)
+    public Rocket getFirstRocket() {
+        int candidateLeaderLap = 0;
+        Rocket candidateLeader = null;
+        for (int i = 0; i < this.positionPerLap; i++) {
+            if ( this.positions.get(i) != null && this.positions.get(i).getLap() >= candidateLeaderLap) {
+                candidateLeaderLap = this.positions.get(i).getLap();
+                candidateLeader = this.positions.get(i);
+
+            }
+        }
+        if (candidateLeader != null) {
+            return candidateLeader;
+        }else{
+            //throws no rocket found exception
+        }
+    }
+
+    // moves the rocket forward or backwards of a number of steps given the free positions
+    public void moveRocket(Rocket rocket, int steps) {
+        int currentPosition = this.getRocketPosition(rocket);
+        int newPosition = currentPosition;
+
+        List<Integer> freePositions = this.getFreePositions();
+
+        if (steps > 0) {
+            //move forward
+            int i = 0;
+            Boolean stop = false;
+            while (i < freePositions.size() && stop == false){
+                if (freePositions.get(i) > currentPosition){
+                    if (i + steps - 1 < freePositions.size()) {
+                        newPosition = freePositions.get(i + steps - 1);
+
+                    } else {
+                        newPosition = freePositions.get(i + steps - 1 - freePositions.size());
+                        rocket.increaseLap(1);
+                    }
+                    stop = true;
+                    this.positions.put(newPosition, rocket);
+                    this.positions.remove(currentPosition);
+                }
+                i++;
+            }
+        }else{
+            //move backwards
+
+
+        }
+    }
+
+    // returns a boolean value indicating if the rocket is dubbed
+    public boolean isDubbed(Rocket rocket) {
+        int rocketPosition = this.getRocketPosition(rocket);
+
+        for (int i = 0; i < this.positionPerLap; i++) {
+            if (!this.positions.isEmpty() && this.positions.get(i) != null){
+                if(this.positions.get(i).getLap() > rocket.getLap() && i > rocketPosition){
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // moves forward (one step) the hourglass on the flight board
+    public void moveHourGlass() {
+        if (this.hourGlassPosition + 1 < this.numHourGlassPositions) {
+            this.hourGlassPosition++;
+        } else {
+            //throws hourglass already at the end of the flight board exception
+        }
+    }
 
 }
