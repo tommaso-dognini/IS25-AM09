@@ -242,29 +242,38 @@ class ShipBoard{
 - totalBattery : int
 - slushPile: List<ShipComponent>
 - bookedComponents: List<ShipComponent>
-- terminated: bool
+- assemblingTerminated: bool
 - noConstructionErrors: bool
-
+---
+- xCellsOfSet : int
+- yCellsOfSet : int
+- width : int
+- height : int
+---
 + addSlushComponent(component: ShipComponent): void
 + getNumberSlushComponents(): int
+
 + setInhabitants(inhabitants: int): void
 + getTotalInhabitants(): List<InhabitantsType>
+
 + setTotalBattery(totalBattery: int): void
 + getTotalBattery(): int
+
++ setOwner(owner: Player): void
++ getOwner(): Player
+
 + removeComponent(x : int, y : int): void
 + removeComponent(component: ShipComponent): void
 + getComponentCoordinates(component: ShipComponent): int[2]
 + linkedWith(x : int, y : int) : bool
-
 + isValidCoordinates(x : int, y : int): bool
 + isUsable(x : int, y : int): bool
-+ setOwner(owner: Player): void
-+ getFirepower(): int
-+ getEnginePower(): int
-+ getOwner(): Player
 + getComponent(x : int, y : int): ShipComponent
 + setComponent(x : int, y : int, component: ShipComponent): void
 + getAllCoordinates(shipComponentType: ShipComponentType): List<int[2]>
+
++ getConnectedCabins() : List<cabinComponent>
++ getExposedConnectors(): int
 
 + getBookedComponents(): List<ShipComponent>
 + useBookedComponent(component: ShipComponent): void
@@ -272,11 +281,11 @@ class ShipBoard{
 
 + checkShipStructure(): bool
 + showSuggestion() : void
++ getNoConstructionErrors(): bool
++ setNoConstructionErrors(noConstructionErrors: bool): void
 
 + getTerminated(): bool
 + setTerminated(terminated: bool): void
-+ getNoConstructionErrors(): bool
-+ setNoConstructionErrors(noConstructionErrors: bool): void
 }
 
 ShipBoard --> ShipComponent
