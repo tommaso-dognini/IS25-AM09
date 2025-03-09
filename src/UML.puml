@@ -360,19 +360,15 @@ enum RocketColor{
 }
 
 class ShipComponent{
-    -name : String
-    -type : ShipComponentType
-    -connectorsMap : Map<Side, int>    /'Gli interi vanno da 0 (liscio) a 3 (universale)'/
-    -x : int
-    -y : int
-    -flipped : bool
-    -ownerShip: ShipBoard
+    #connectorsMap : Map<Side, int>    /'Gli interi vanno da 0 (liscio) a 3 (universale)'/
+    #x : int
+    #y : int
+    #flipped : bool
+    #ownerShip: ShipBoard
 
     'Da verificare se fare una funzione per lato
     +leftRotate() : void
     +rightRotate() : void
-    +getName() : String
-    +getType(): ShipComponentType
     +getConnectors(side: Side) : int
     +getConnectedComponents() : List<ShipComponent>
     +getCoordinates() : int[2]
@@ -380,7 +376,6 @@ class ShipComponent{
     +isFlipped() : bool
     +flip() : void
 }
-ShipComponentType-->ShipComponent
 ShipComponent-->Side
 ShipComponent --> ShipBoard
 
@@ -394,10 +389,11 @@ class CannonComponent extends ShipComponent{
     +isDouble(): bool
     +getPointing() : Side
     +setPointing(side : Side) : void
-    +activate(): void
+    +activate(energy : EnergyHolderComponent): void
     +refuse(): void
 }
 CannonComponent-->Side
+CannonComponent-->EnergyHolderComponent
 
 class EngineComponent extends ShipComponent{
     -isdouble : bool
@@ -407,10 +403,11 @@ class EngineComponent extends ShipComponent{
     +rightRotate() : void       /'Non possono ruotare (ovveride)'/
     +getEnginePower() : int
     +isDouble(): bool
-    +activate(): void
+    +activate(energy : EnergyHolderComponent): void
     +refuse(): void
 }
 EngineComponent-->Side
+EngineComponent-->EnergyHolderComponent
 
 class CabinComponent extends ShipComponent{
     -inhabitants : List<InhabitantsType>
@@ -445,12 +442,13 @@ class ShieldComponent extends ShipComponent{
     +leftRotate(): void
     +rightRotate(): void
     +getPointingArray() : Side[2]
-    +setPointingArray(sides : Side[2]) : void
+    +setPointingArray(sides : Side) : void
     +isSideProtected(side : Side) : bool
-    +activate(): void
+    +activate(energy : EnergyHolderComponent): void
     +refuse(): void
 }
 ShieldComponent-->Side
+ShieldComponent-->EnergyHolderComponent
 
 class HoldComponent extends ShipComponent{
     -size: final int

@@ -5,21 +5,21 @@ import java.util.*;
 public class CabinComponent extends ShipComponent{
     private List<InhabitantsType> inhabitants;
 
-    public CabinComponent(String name, ShipComponentType type,
-                          Map<Side, Integer> connectorsMap, int x, int y, boolean flipped,
+    public CabinComponent(Map<Side, Integer> connectorsMap,
+                          int x, int y, boolean flipped,
                           ShipBoard ownerShip, List<InhabitantsType> inhabitants) {
-        super(name, type, connectorsMap, x, y, flipped, ownerShip);
+        super(connectorsMap, x, y, flipped, ownerShip);
         this.inhabitants = inhabitants;
     }
 
     //+getInhabitants() : List<InhabitantsType>
-
+    @Override
     public List<InhabitantsType> getInhabitants(){
         return inhabitants;
     }
 
     //+removeAnAstroDude() : void
-
+    @Override
     public void removeAnAstroDude(){
         if(!inhabitants.isEmpty()){
             inhabitants.removeFirst();
@@ -27,7 +27,7 @@ public class CabinComponent extends ShipComponent{
     }
 
     //+addAnAstroDude() : void
-
+    @Override
     public void addAnAstroDude(InhabitantsType inhabitant){
         if(inhabitants.isEmpty()){
             inhabitants.add(inhabitant);
@@ -38,7 +38,7 @@ public class CabinComponent extends ShipComponent{
     }
 
     //+setInhabitants(inhabitants : List<InhabitantsType>) : void
-
+    @Override
     public void setInhabitants(List<InhabitantsType> inhabitants){
         this.inhabitants = inhabitants;
     }

@@ -6,46 +6,48 @@ public class EnergyHolderComponent extends ShipComponent{
     private final int size;
     private int numOfBatteries;
 
-    public EnergyHolderComponent(String name, ShipComponentType type,
-                                 Map<Side, Integer> connectorsMap, int x, int y, boolean flipped,
+    public EnergyHolderComponent(Map<Side, Integer> connectorsMap,
+                                 int x, int y, boolean flipped,
                                  ShipBoard ownerShip, int size, int numOfBatteries){
-        super(name, type, connectorsMap, x, y, flipped, ownerShip);
+        super(connectorsMap, x, y, flipped, ownerShip);
         this.size = size;
         this.numOfBatteries = numOfBatteries;
     }
 
     //+getSize() : int
-
+    @Override
     public int getSize(){
         return size;
     }
 
     //+getNumOfBatteries() : int
-
+    @Override
     public int getNumOfBatteries(){
         return numOfBatteries;
     }
 
     //+setN(numOfBatteries : int) : void
-
+    @Override
     public void setN(int numOfBatteries){
         this.numOfBatteries = numOfBatteries;
     }
 
     //+useBattery() : void
-
-    public void useBattery(){
+    @Override
+    public void useBattery() throws IllegalStateException{
         if(numOfBatteries > 0){
             numOfBatteries--;
         }
+        else throw new IllegalStateException("Non ci sono abbastanza batterie");
     }
 
     //+addBattery() : void
-
-    public void addBattery(){
+    @Override
+    public void addBattery() throws IllegalStateException{
         if(numOfBatteries < size){
             numOfBatteries++;
         }
+        else throw new IllegalStateException("Vano batterie pieno");
     }
 
 }

@@ -3,17 +3,23 @@ package it.polimi.ingsw.is25am09.shipcomponents;
 import java.util.*;
 
 public class ShieldComponent extends ShipComponent{
-    private Side[] pointing;
+    private Side[] pointing = new Side[2];
+    private boolean active;
 
-    public ShieldComponent(String name, ShipComponentType type,
-                           Map<Side, Integer> connectorsMap, int x, int y, boolean flipped,
-                           ShipBoard ownerShip, Side[] pointing){
-        super(name, type, connectorsMap, x, y, flipped, ownerShip);
-        this.pointing = pointing;
+    public ShieldComponent(Map<Side, Integer> connectorsMap,
+                           int x, int y, boolean flipped,
+                           ShipBoard ownerShip, Side pointing){
+        super(connectorsMap, x, y, flipped, ownerShip);
+        this.pointing[0] = pointing;
+        if(pointing == Side.NORTH) this.pointing[1] = Side.WEST;
+        else if(pointing == Side.WEST) this.pointing[1] = Side.SOUTH;
+        else if(pointing == Side.SOUTH) this.pointing[1] = Side.EAST;
+        else if(pointing == Side.EAST) this.pointing[1] = Side.NORTH;
+        this.active = false;
     }
 
     //+getPointingArray() : Side[2]
-
+    @Override
     public Side[] getPointingArray(){
         return pointing;
     }
@@ -54,27 +60,33 @@ public class ShieldComponent extends ShipComponent{
         }
     }
 
-    //+setPointingArray(sides : Side[2]) : void
-
-    public void setPointingArray(Side[] pointing){
-        this.pointing = pointing;
+    //+setPointingArray(sides : Side) : void
+    //imposta il lato passato e quello piu vicino in senso antiorario
+    @Override
+    public void setPointingArray(Side pointing ){
+        this.pointing[0] = pointing;
+        if(pointing == Side.NORTH) this.pointing[1] = Side.WEST;
+        else if(pointing == Side.WEST) this.pointing[1] = Side.SOUTH;
+        else if(pointing == Side.SOUTH) this.pointing[1] = Side.EAST;
+        else if(pointing == Side.EAST) this.pointing[1] = Side.NORTH;
     }
 
     //+isSideProtected(side : Side) : bool
-
+    @Override
     public boolean isSideProtected(Side side){
         return pointing[0] == side || pointing[1] == side;
     }
 
     //+activate(): void
-
-    public void activate(){
-        /*CHE SI FA?*/
+    @Override
+    public void activate(EnergyHolderComponent energy){
+        energy.useBattery();
+        this.active = true;
     }
 
     //+refuse(): void
-
+    @Override
     public void refuse(){
-        /*CHE SI FA?*/
+        this.active = false;
     }
 }

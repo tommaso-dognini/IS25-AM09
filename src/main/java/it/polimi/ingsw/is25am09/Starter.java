@@ -7,13 +7,15 @@ import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.Game.Game;
 
 import it.polimi.ingsw.is25am09.shipcomponents.*;
+import it.polimi.ingsw.is25am09.shipcomponents.Side;
 
 public class Starter {
     public static void main(String[] args) {
         Game game = new Game();
+        ShipBoard board = null;
 
         // JSON file path
-        String jsonFilePath = "C:/Users/amich/Desktop/IS25-AM09/src/data.json";
+        String jsonFilePath = "D:/Utente/Documents/Java/IS25-AM09/src/data.json";
 
         try {
             // load cards from JSON
@@ -27,6 +29,20 @@ public class Starter {
             }
         } catch (IOException e) {
             System.err.println("Errore nel caricamento delle carte: " + e.getMessage());
+        }
+
+        try {
+            // load shipComponents from JSON
+            List<ShipComponent> sComponents = ShipComponentLoader.loadShipComponents(jsonFilePath, board);
+
+            System.out.println("Componenti totali caricati: " + sComponents.size());
+            System.out.println("Componenti caricati dal JSON:");
+            for (ShipComponent sComp : sComponents) {
+                printSCompDetails(sComp);
+                System.out.println("---------------------------");
+            }
+        } catch (IOException e) {
+            System.err.println("Errore nel caricamento dei componenti: " + e.getMessage());
         }
     }
 
@@ -78,5 +94,12 @@ public class Starter {
         for (Map.Entry<K, V> entry : map.entrySet()) {
             System.out.println("  " + entry.getKey() + " : " + entry.getValue());
         }
+    }
+
+    public static void printSCompDetails(ShipComponent sComp) {
+        System.out.print(sComp.getConnectors(Side.NORTH));
+        System.out.print(sComp.getConnectors(Side.SOUTH));
+        System.out.print(sComp.getConnectors(Side.WEST));
+        System.out.println(sComp.getConnectors(Side.EAST));
     }
 }

@@ -6,10 +6,10 @@ public class EngineComponent extends ShipComponent{
     private boolean isdouble;
     private boolean active;
 
-    public EngineComponent(String name, ShipComponentType type,
-                           Map<Side, Integer> connectorsMap, int x, int y, boolean flipped,
+    public EngineComponent(Map<Side, Integer> connectorsMap,
+                           int x, int y, boolean flipped,
                            ShipBoard ownerShip, boolean isdouble){
-        super(name, type, connectorsMap, x, y, flipped, ownerShip);
+        super(connectorsMap, x, y, flipped, ownerShip);
         this.isdouble = isdouble;
         this.active = false;
     }
@@ -23,30 +23,34 @@ public class EngineComponent extends ShipComponent{
     public void rightRotate(){}
 
     //+getEnginePower() : int
-
+    @Override
     public int getEnginePower(){
+        if(isdouble && !active) return 0;
         return isdouble ? 2 : 1;
     }
 
     //+isDouble(): bool
-
+    @Override
     public boolean isDouble(){
         return isdouble;
     }
 
     //+activate(): void
-
-    public void activate(){
-        if(isdouble){
-            //CHE SI FA?
+    @Override
+    public void activate(EnergyHolderComponent energy){
+        if(isdouble) {
+            energy.useBattery();
+            this.active = true;
         }
     }
 
     //+refuse(): void
-
+    @Override
     public void refuse(){
         if(isdouble){
-            //CHE SI FA?
+            if(isdouble) {
+                this.active = false;
+            }
         }
     }
 

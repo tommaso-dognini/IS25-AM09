@@ -7,30 +7,30 @@ public class HoldComponent extends ShipComponent{
     private Map<ResourceType, Integer> resourceMap;
     private boolean special;
 
-    public HoldComponent(String name, ShipComponentType type,
-                         Map<Side, Integer> connectorsMap, int x, int y, boolean flipped,
+    public HoldComponent(Map<Side, Integer> connectorsMap,
+                         int x, int y, boolean flipped,
                          ShipBoard ownerShip, int size, Map<ResourceType, Integer> resourceMap,
                          boolean special) {
-        super(name, type, connectorsMap, x, y, flipped, ownerShip);
+        super(connectorsMap, x, y, flipped, ownerShip);
         this.size = size;
         this.resourceMap = resourceMap;
         this.special = special;
     }
 
     //+getSize() : int
-
+    @Override
     public int getSize() {
         return size;
     }
 
     //+getResourceMap() : Map<ResourceType, int>
-
+    @Override
     public Map<ResourceType, Integer> getResourceMap() {
         return resourceMap;
     }
 
     //+removeNResources(resourceType : ResourceType, n : int) : void
-
+    @Override
     public void removeNResources(ResourceType resourceType, int n) {
         if(resourceMap.get(resourceType) >= n){
             resourceMap.put(resourceType, resourceMap.get(resourceType) - n);
@@ -38,13 +38,13 @@ public class HoldComponent extends ShipComponent{
     }
 
     //+isSpecial() : bool
-
+    @Override
     public boolean isSpecial() {
         return special;
     }
 
     //+addResources(resourceType : ResourceType, n : int) : void
-
+    @Override
     public void addResources(ResourceType resourceType, int n) {
         if(size-n>=0){
             resourceMap.put(resourceType, resourceMap.get(resourceType) + n);
