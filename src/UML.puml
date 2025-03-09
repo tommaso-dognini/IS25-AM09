@@ -50,25 +50,30 @@ abstract Card{
 + setUsableOnce(usableOnce: bool): void
 + setUsed(used: bool): void
 + setUsedBy(usedBy: List<Player>): void
-
++ applyAlienBonus(player: Player, alien: InhabitantsType): int
 }
 Player --> Card
 Card --> Game
+Card --> InhabitantsType
 
 class PlanetsCard extends Card{
 - planetsMap: Map<Planet, Player>
 
 + getPlanetsMap(): Map<Planet, Player>
++ setPlanetsMap(planetsMap: Map<Planet, Player>): void
 + isBusy(planet: Planet): Player
-+ choosePlanet(planet: Planet, player: Player) : void
++ choosePlanet(player: Player) : void
 + decline(player: Player): void
+- manageResources(player: Player, planet: Planet): void
 }
 
 class Planet{
 - resources: Map<ResourceType, int>
 
++ getResourceMap(): Map<ResourceType, int>
 + getResourceQuantity(resourceType : ResourceType) : (quantity: int)
-
++ addResources(resourceType : ResourceType, quantity: int): void
++ removeResources(resourceType : ResourceType, quantity: int): void
 }
 
 enum ResourceType {
@@ -90,7 +95,9 @@ class AbandonedStationCard extends Card{
 + getResourceQuantity(resourceType : ResourceType) : (quantity: int)
 + accept(player : Player): void
 + decline(player: Player): void
-+ checkRequest((player : Player): void
++ checkRequest(player : Player): void
+- removeResources(resourceType : ResourceType, quantity: int): void
+- addResources(resourceType : ResourceType, quantity: int): void
 }
 
 class AbandonedShipCard extends Card {
@@ -118,6 +125,7 @@ class SmugglersCard extends Card{
 }
 
 class OpenSpaceCard extends Card{
++ showFirePower(players: List<Player>): void
 + accept(player: Player): void
 + decline(player: Player): void
 }
@@ -166,7 +174,13 @@ class WarZoneCard extends Card{
 + getPenaltyValues(): int[3]
 + getMeteorList(): List<Meteor>
 + findPlayerPenalty(penalty: int): Player
-+ applyPenalty(player: Player): void
++ applyPenalty(player: Player, penalty: int, penaltyType: PenaltyLine): void
+- findPlayerWithMinFirepower(): Player
+- findPlayerWithMinEnginePower(): Player
+- findPlayerWithMinCrew(): Player
+- buildOrderedPlayers(): List<Player>
+- enginePower(Player: player): int
+- firePower(Player: player): double
 }
 WarZoneCard --> Meteor
 
@@ -217,7 +231,6 @@ class SlaversCard extends AdvancedEnemiesCard{
 }
 
 class EpidemyCard extends Card{
-+ findPlayerPenalty(player : Player): int
 + applyPenalty(player : Player): void
 }
 
