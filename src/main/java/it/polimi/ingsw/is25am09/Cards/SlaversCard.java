@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.PhysicalComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Player.Player;
 
 import java.util.List;
@@ -20,9 +21,55 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
     public void defeat(Player player){
 
+        ShipBoard shipBoard = player.getShipBoard();
+        int remainingToRemove = crewNumberToRemove;
 
+        // Scanner for user input
+        Scanner scanner = new Scanner(System.in);
 
-        return;
+        // Get all the coordinates of the cabins
+        List<ComponentCoordinates> cabinCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CABIN);
+
+        for (ComponentCoordinates coord : cabinCoordinates) {
+            ShipComponent cabin = shipBoard.getComponent(coord);
+            totalAvailable += cabin.getInhabitants().size();
+        }
+
+        if(totalAvailable < crewNumberToRemove){
+            System.out.println("Not enough inhabitants available. Maximum removable inhabitants: " + totalAvailable);
+            remainingToRemove = totalAvailable;
+        }
+
+        // Loop over all cabins repeatedly until enough inhabitants are removed or no removal is made in a full round
+        while (remainingToRemove > 0) {
+            for (ComponentCoordinates coord : cabinCoordinates) {
+                if (remainingToRemove <= 0) {
+                    break;
+                }
+                ShipComponent cabin = shipBoard.getComponent(coord);
+                // Make a copy of the inhabitants list to avoid concurrent modification issues
+                List<InhabitantsType> inhabitants = new ArrayList<>(cabin.getInhabitants());
+
+                if (inhabitants.isEmpty()) {
+                    continue;
+                }
+
+                for (Inhabitant inhabitant : inhabitants) {
+                    if (remainingToRemove <= 0) {
+                        break;
+                    }
+                    System.out.println("Cabin at coordinate " + coord.toString() + " contains inhabitant: " + inhabitant.toString());
+                    System.out.println("Type 'r' to remove this inhabitant, or any other key to skip.");
+                    String input = scanner.nextLine();
+
+                    if (input.equals("r")) {
+                        cabin.removeAnAstroDude();
+                        remainingToRemove--;
+                        System.out.println("Inhabitant removed. Remaining to remove: " + remainingToRemove);
+                    }
+                }
+            }
+        }
     }
 
     public void attackResult(Player player) {
@@ -74,7 +121,6 @@ public class SlaversCard extends AdvancedEnemiesCard {
             addDefeatedPlayer(player);
             defeat(player);
         }
-        return;
     }
 
 }

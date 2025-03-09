@@ -160,7 +160,7 @@ public abstract class Card {
         return;
     }
 
-    public Player getNextPlayer(){
+    public List<Player> getDefeatedPlayers(){
         return null;
     }
 

@@ -185,7 +185,6 @@ abstract class AdvancedEnemiesCard extends Card {
 + acceptReward(player : Player): void
 + declineReward(player : Player): void
 + acceptOrDeclineReward(player : Player): void
-+ defeat(player : Player) : void
 }
 
 class Shot {
@@ -201,8 +200,9 @@ class PiratesCard extends AdvancedEnemiesCard{
 - shotsList: List<Shot>
 
 + shotResult(): void
-+ getNextPlayer(): Player
++ getDefeatedPlayers(): List<Player>
 + attackResult(player : Player): void
++ defeat(players : List<Player>) : void
 }
 PiratesCard --> Shot
 WarZoneCard --> Shot
@@ -212,6 +212,7 @@ class SlaversCard extends AdvancedEnemiesCard{
 
 + attackResult(player : Player): void
 + getCrewNumberToRemove(): int
++ defeat(player : Player) : void
 }
 
 class EpidemyCard extends Card{
