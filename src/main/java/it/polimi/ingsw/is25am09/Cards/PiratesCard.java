@@ -2,6 +2,8 @@ package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.AdvancedEnemiesCard;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
+import it.polimi.ingsw.is25am09.Player.Player;
+
 import java.util.List;
 
 public class PiratesCard extends AdvancedEnemiesCard {
@@ -12,4 +14,11 @@ public class PiratesCard extends AdvancedEnemiesCard {
         super(name, dayToUse, usableOnce, game, numCosmicCredits, firePower);
         this.shotsList = shotsList;
     }
+
+    public void defeat(List<Player> players){
+
+        return;
+    }
+
+
 }

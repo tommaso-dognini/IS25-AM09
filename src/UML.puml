@@ -40,15 +40,10 @@ abstract Card{
 + getGame(): Game
 + getName(): string
 + getDayToUse(): int
-+ getQuantity(): int
 + getUsableOnce(): bool
 + getUsed(): bool
 + getUsedBy(): List<Player>
-+ setName(name: string): void
-+ setDayToUse(dayToUse: int): void
-+ setQuantity(quantity: int): void
-+ setUsableOnce(usableOnce: bool): void
-+ setUsed(used: bool): void
++ setUsed(): void
 + setUsedBy(usedBy: List<Player>): void
 
 }
@@ -91,7 +86,7 @@ class AbandonedStationCard extends Card{
 + getResourceQuantity(resourceType : ResourceType) : (quantity: int)
 + accept(player : Player): void
 + decline(player: Player): void
-+ checkRequest((player : Player): void
++ checkRequest(player : Player): void
 }
 
 class AbandonedShipCard extends Card {
@@ -184,12 +179,13 @@ abstract class AdvancedEnemiesCard extends Card {
 
 + getFirePower(): int
 + addDefeatedPlayer(player : Player): void
-+ setDefeatedOrAllAttacked(): void
++ setDefeatedOrAllAttacked(value : bool): void
 + getNumCosmicCredits(): int
 + getDefeatedOrAllAttacked(): bool
 + acceptReward(player : Player): void
 + declineReward(player : Player): void
-+ attackResult(player : Player): void
++ acceptOrDeclineReward(player : Player): void
++ defeat(player : Player) : void
 }
 
 class Shot {
@@ -206,6 +202,7 @@ class PiratesCard extends AdvancedEnemiesCard{
 
 + shotResult(): void
 + getNextPlayer(): Player
++ attackResult(player : Player): void
 }
 PiratesCard --> Shot
 WarZoneCard --> Shot
@@ -213,7 +210,7 @@ WarZoneCard --> Shot
 class SlaversCard extends AdvancedEnemiesCard{
 - crewNumberToRemove: int
 
-+ attackResult(diceSum: int, player : Player): void
++ attackResult(player : Player): void
 + getCrewNumberToRemove(): int
 }
 
@@ -242,6 +239,7 @@ class ShipBoard{
 - grid : Map<ComponentCoordinates, ShipComponent>
 - usableGrid : Map<ComponentCoordinates, bool>
 - totalBattery : int
+- inhabitants : int
 - slushPile: List<ShipComponent>
 - bookedComponents: List<ShipComponent>
 - terminated: bool

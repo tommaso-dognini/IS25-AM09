@@ -12,4 +12,22 @@ public class AbandonedShipCard extends Card {
         this.priceInCrew = priceInCrew;
         this.numCosmicCredits = numCosmicCredits;
     }
+
+    public int getPriceInCrew() {
+        return priceInCrew;
+    }
+
+    public int getNumCosmicCredits() {
+        return numCosmicCredits;
+    }
+
+    public void acceptPaymentAndReward(Player player) {
+        player.payCrew(priceInCrew);
+        player.addCosmicCredits(numCosmicCredits);
+    }
+
+    public void decline(Player player) {
+        player.addCosmicCredits(numCosmicCredits);
+    }
+
 }

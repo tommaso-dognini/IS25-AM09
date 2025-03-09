@@ -1,12 +1,80 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.Player.Player;
+
+import java.util.List;
+import java.util.Scanner;
 
 public class SlaversCard extends AdvancedEnemiesCard {
-    public int crewNumberToRemove;
+    private final int crewNumberToRemove;
 
     public SlaversCard(String name, int dayToUse, boolean usableOnce, Game game,
                        int numCosmicCredits, int firePower, int crewNumberToRemove) {
         super(name, dayToUse, usableOnce, game, numCosmicCredits, firePower);
         this.crewNumberToRemove = crewNumberToRemove;
     }
+
+    public int getCrewNumberToRemove() {
+        return crewNumberToRemove;
+    }
+
+    public void defeat(Player player){
+
+
+
+        return;
+    }
+
+    public void attackResult(Player player) {
+        ShipBoard shipBoard = player.getShipBoard();
+        int playerFirePower = 0;
+
+        // Scanner for user input
+        Scanner scanner = new Scanner(System.in);
+
+        // Get all the coordinates of the cannons
+        List<ComponentCoordinates> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
+
+        // For each cannon, check if it is a double cannon and activate it
+        for (ComponentCoordinates coord : cannonCoordinates) {
+            // Get the cannon at the coordinate
+            ShipComponent cannon = shipBoard.getComponent(coord);
+
+            // Check if the cannon is double
+            if (cannon.isDouble()) {
+                System.out.println("Trovato cannone doppio alla coordinata: " + coord.toString());
+                System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
+
+                // Get the user's input
+                String input = scanner.nextLine();
+
+                // Activate the cannon if the user wants to
+                if (input.equals("a")) {
+                    cannon.activate();
+                    playerFirePower += 2;
+                    System.out.println("Cannone doppio attivato!, Potenza di fuoco + 2");
+
+                } else {
+                    System.out.println("Cannone doppio non attivato");
+                }
+            }
+            else{
+                playerFirePower += 1;
+            }
+        }
+
+        System.out.println("Potenza di fuoco complessiva: " + playerFirePower);
+        if(playerFirePower > getFirePower()){
+            System.out.println("Hai sconfitto l'avversario!");
+            setDefeatedOrAllAttacked(true);
+            acceptOrDeclineReward(player);
+        }
+        else if(playerFirePower < getFirePower()){
+            System.out.println("Non hai sconfitto l'avversario!");
+            addDefeatedPlayer(player);
+            defeat(player);
+        }
+        return;
+    }
+
 }

@@ -30,14 +30,14 @@ public class Starter {
     }
 
     public static void printCardDetails(Card card) {
-        System.out.println("Nome: " + card.name);
-        System.out.println("Giorno di utilizzo: " + card.dayToUse);
-        System.out.println("Usabile una volta sola: " + card.usableOnce);
+        System.out.println("Nome: " + card.getName());
+        System.out.println("Giorno di utilizzo: " + card.getDayToUse());
+        System.out.println("Usabile una volta sola: " + card.getUsableOnce());
         System.out.println("Tipo Carta: " + card.getClass().getSimpleName());
 
         if (card instanceof AdvancedEnemiesCard advancedCard) {
-            System.out.println("Crediti Cosmici: " + advancedCard.numCosmicCredits);
-            System.out.println("Potenza di fuoco: " + advancedCard.firePower);
+            System.out.println("Crediti Cosmici: " + advancedCard.getNumCosmicCredits());
+            System.out.println("Potenza di fuoco: " + advancedCard.getFirePower());
         }
 
         if (card instanceof SlaversCard slavers) {
