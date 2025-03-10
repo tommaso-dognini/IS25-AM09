@@ -5,7 +5,7 @@ import java.util.*;
 public class HoldComponent extends ShipComponent{
     private final int size;
     private Map<ResourceType, Integer> resourceMap;
-    private boolean special;
+    private final boolean special;
 
     public HoldComponent(Map<Side, Integer> connectorsMap,
                          int x, int y, boolean flipped,

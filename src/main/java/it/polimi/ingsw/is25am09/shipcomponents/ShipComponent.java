@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is25am09.shipcomponents;
 
 import java.util.*;
-import java.util.List;
 
 public class ShipComponent{
     protected Map<Side, Integer> connectorsMap;   //Gli interi vanno da 0 (liscio) a 3 (universale)
@@ -40,6 +39,20 @@ public class ShipComponent{
         connectorsMap.put(Side.WEST, connectorsMap.get(Side.SOUTH));
         connectorsMap.put(Side.SOUTH, connectorsMap.get(Side.EAST));
         connectorsMap.put(Side.EAST, mem);
+    }
+
+    //+getType() : ShipComponentType
+
+    public ShipComponentType getType() throws IllegalArgumentException{
+        if(this instanceof CabinComponent || this instanceof CentralCabinComponent){return ShipComponentType.CABIN;}
+        else if(this instanceof CannonComponent){return ShipComponentType.CANNON;}
+        else if(this instanceof EnergyHolderComponent){return ShipComponentType.ENERGY_HOLDER;}
+        else if(this instanceof EngineComponent){return ShipComponentType.ENGINE;}
+        else if(this instanceof HoldComponent){return ShipComponentType.HOLD;}
+        else if(this instanceof PipeComponent){return ShipComponentType.PIPE;}
+        else if(this instanceof ShieldComponent){return ShipComponentType.SHIELD;}
+        else if(this instanceof VitalSupportComponent){return ShipComponentType.VITAL_SUPPORT;}
+        else throw new IllegalStateException("The component is not well built");
     }
 
     //+getConnectors(side: Side) : int
@@ -105,7 +118,7 @@ public class ShipComponent{
     public boolean isDouble(){return this.isDouble();}
     public Side getPointing(){return this.getPointing();}
     public void setPointing(Side pointing){this.setPointing(pointing);}
-    public void activate(EnergyHolderComponent energy){this.activate(energy);}
+    public void activate(){this.activate();}
     public void refuse(){this.refuse();}
 
     public RocketColor getColor(){return this.getColor();}
