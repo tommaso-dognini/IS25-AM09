@@ -1,5 +1,4 @@
 package it.polimi.ingsw.is25am09.Cards;
-import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
@@ -9,7 +8,7 @@ import java.util.List;
 import java.util.ArrayList;
 import  java.util.Scanner;
 import java.util.Map;
-import it.polimi.ingsw.is25am09.PhisicalComponents.*;
+import it.polimi.ingsw.is25am09.PhysicalComponents.*;
 
 public class WarZoneCard extends Card {
     public final WarZoneLine[] warZoneLines;

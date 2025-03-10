@@ -6,8 +6,8 @@ import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.Game.Game;
 
-import it.polimi.ingsw.is25am09.shipcomponents.*;
-import it.polimi.ingsw.is25am09.shipcomponents.Side;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
+import it.polimi.ingsw.is25am09.Boards.*;
 
 public class Starter {
     public static void main(String[] args) {

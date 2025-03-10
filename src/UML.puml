@@ -423,23 +423,23 @@ ShipComponent-->Side
 ShipComponent --> ShipBoard
 ShipComponent --> ShipComponentType
 
-class PipeComponent extends ShipComponent{}
-
 class CannonComponent extends ShipComponent{
     -isdouble : bool
     -pointing : Side
 
     +leftRotate(): void
     +rightRotate(): void
-    +getFirePower() : double
-    +isDouble(): bool
     +getPointing() : Side
     +setPointing(side : Side) : void
-    +activate(): void
-    +refuse(): void
 }
 CannonComponent-->Side
-CannonComponent-->EnergyHolderComponent
+
+class DoubleCannonComponent extends CannonComponent{
+    +activate(): void
+    +refuse(): void
+    +isDouble(): bool
+}
+DoubleCannonComponent-->EnergyHolderComponent
 
 class EngineComponent extends ShipComponent{
     -isdouble : bool
@@ -447,13 +447,16 @@ class EngineComponent extends ShipComponent{
 
     +leftRotate() : void        /'Non possono ruotare (ovveride)'/
     +rightRotate() : void       /'Non possono ruotare (ovveride)'/
-    +getEnginePower() : int
     +isDouble(): bool
-    +activate(): void
-    +refuse(): void
 }
 EngineComponent-->Side
-EngineComponent-->EnergyHolderComponent
+
+class DoubleEngineComponent extends EngineComponent{
+    +activate(): void
+    +refuse(): void
+    +isDouble(): bool
+}
+DoubleEngineComponent-->EnergyHolderComponent
 
 class CabinComponent extends ShipComponent{
     -inhabitants : List<InhabitantsType>

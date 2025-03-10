@@ -35,10 +35,14 @@ public class ShipComponentLoader {
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
                 cMap.put(Side.EAST, mapNode.get("EAST").asInt());
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                                                    ShipComponentType.ENGINE, cMap, 0, 0,
-                                                    false, shipBoard, false);
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.ENGINE, cMap, 0, 0,
+                                false, shipBoard, false);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -54,10 +58,14 @@ public class ShipComponentLoader {
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
                 cMap.put(Side.EAST, mapNode.get("EAST").asInt());
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.ENGINE, cMap, 0, 0,
-                            false, shipBoard, true);
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.ENGINE, cMap, 0, 0,
+                                false, shipBoard, true);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -73,10 +81,14 @@ public class ShipComponentLoader {
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
                 cMap.put(Side.EAST, mapNode.get("EAST").asInt());
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.CANNON, cMap, 0, 0,
-                            false, shipBoard, false, Side.NORTH);
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.CANNON, cMap, 0, 0,
+                                false, shipBoard, false, Side.NORTH);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -92,10 +104,14 @@ public class ShipComponentLoader {
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
                 cMap.put(Side.EAST, mapNode.get("EAST").asInt());
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.CANNON, cMap, 0, 0,
-                            false, shipBoard, true, Side.NORTH);
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.CANNON, cMap, 0, 0,
+                                false, shipBoard, true, Side.NORTH);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -111,10 +127,14 @@ public class ShipComponentLoader {
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
                 cMap.put(Side.EAST, mapNode.get("EAST").asInt());
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.ENERGY_HOLDER, cMap, 0, 0,
-                            false, shipBoard, 2, 0);
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.ENERGY_HOLDER, cMap, 0, 0,
+                                false, shipBoard, 2, 0);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -130,10 +150,14 @@ public class ShipComponentLoader {
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
                 cMap.put(Side.EAST, mapNode.get("EAST").asInt());
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.ENERGY_HOLDER, cMap, 0, 0,
-                            false, shipBoard, 3, 0);
-                    shipComponents.add(shipComponent);
+                    try{
+                        ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
+                                ShipComponentType.ENERGY_HOLDER, cMap, 0, 0,
+                                false, shipBoard, 3, 0);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -149,10 +173,14 @@ public class ShipComponentLoader {
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
                 cMap.put(Side.EAST, mapNode.get("EAST").asInt());
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.PIPE, cMap, 0, 0,
-                            false, shipBoard);
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.PIPE, cMap, 0, 0,
+                                false, shipBoard);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -177,10 +205,14 @@ public class ShipComponentLoader {
                     else pointing=Side.SOUTH;
                 }
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.SHIELD, cMap, 0, 0,
-                            false, shipBoard, pointing);
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.SHIELD, cMap, 0, 0,
+                                false, shipBoard, pointing);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -196,10 +228,14 @@ public class ShipComponentLoader {
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
                 cMap.put(Side.EAST, mapNode.get("EAST").asInt());
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.CABIN, cMap, 0, 0,
-                            false, shipBoard, new ArrayList<>());
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.CABIN, cMap, 0, 0,
+                                false, shipBoard, new ArrayList<>());
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -218,10 +254,14 @@ public class ShipComponentLoader {
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
                 cMap.put(Side.EAST, mapNode.get("EAST").asInt());
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.VITAL_SUPPORT, cMap, 0, 0,
-                            false, shipBoard, color);
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.VITAL_SUPPORT, cMap, 0, 0,
+                                false, shipBoard, color);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -243,10 +283,14 @@ public class ShipComponentLoader {
                 rMap.put(ResourceType.GREEN, 0);
                 rMap.put(ResourceType.YELLOW, 0);
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.HOLD, cMap, 0, 0,
-                            false, shipBoard, 3, rMap, special);
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.HOLD, cMap, 0, 0,
+                                false, shipBoard, 3, rMap, special);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -268,10 +312,14 @@ public class ShipComponentLoader {
                 rMap.put(ResourceType.GREEN, 0);
                 rMap.put(ResourceType.YELLOW, 0);
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.HOLD, cMap, 0, 0,
-                            false, shipBoard, 2, rMap, special);
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.HOLD, cMap, 0, 0,
+                                false, shipBoard, 2, rMap, special);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }
@@ -293,10 +341,14 @@ public class ShipComponentLoader {
                 rMap.put(ResourceType.GREEN, 0);
                 rMap.put(ResourceType.YELLOW, 0);
                 for(int i=0; i<num; i++) {
-                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                            ShipComponentType.HOLD, cMap, 0, 0,
-                            false, shipBoard, 1, rMap, special);
-                    shipComponents.add(shipComponent);
+                    try {
+                        ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
+                                ShipComponentType.HOLD, cMap, 0, 0,
+                                false, shipBoard, 1, rMap, special);
+                        shipComponents.add(shipComponent);
+                    } catch (Exception e){
+                        System.err.println(e.getMessage());
+                    }
                 }
             }
         }

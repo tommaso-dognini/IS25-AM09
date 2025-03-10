@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import it.polimi.ingsw.is25am09.Game.Game;
-import it.polimi.ingsw.is25am09.PhisicalComponents.Rocket;
+import it.polimi.ingsw.is25am09.PhysicalComponents.Rocket;
 
 
 // NOTE:

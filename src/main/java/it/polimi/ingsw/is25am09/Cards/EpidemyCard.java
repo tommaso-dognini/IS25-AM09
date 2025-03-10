@@ -1,11 +1,9 @@
 package it.polimi.ingsw.is25am09.Cards;
-import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.Boards.*;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
-import it.polimi.ingsw.is25am09.PhisicalComponents.*;
-import it.polimi.ingsw.is25am09.Boards.*;
+
 import java.util.Scanner;
 import java.util.List;
 import java.util.ArrayList;

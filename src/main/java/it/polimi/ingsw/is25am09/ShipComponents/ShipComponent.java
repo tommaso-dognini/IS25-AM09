@@ -44,16 +44,15 @@ public class ShipComponent{
 
     //+getType() : ShipComponentType
 
-    public ShipComponentType getType() throws IllegalArgumentException{
-        if(this instanceof CabinComponent || this instanceof CentralCabinComponent){return ShipComponentType.CABIN;}
+    public ShipComponentType getType() {
+        if(this instanceof CabinComponent){return ShipComponentType.CABIN;}
         else if(this instanceof CannonComponent){return ShipComponentType.CANNON;}
         else if(this instanceof EnergyHolderComponent){return ShipComponentType.ENERGY_HOLDER;}
         else if(this instanceof EngineComponent){return ShipComponentType.ENGINE;}
         else if(this instanceof HoldComponent){return ShipComponentType.HOLD;}
-        else if(this instanceof PipeComponent){return ShipComponentType.PIPE;}
         else if(this instanceof ShieldComponent){return ShipComponentType.SHIELD;}
         else if(this instanceof VitalSupportComponent){return ShipComponentType.VITAL_SUPPORT;}
-        else throw new IllegalStateException("The component is not well built");
+        else return ShipComponentType.PIPE;
     }
 
     //+getConnectors(side: Side) : int
@@ -64,25 +63,12 @@ public class ShipComponent{
 
     //+getConnectedComponents() : List<ShipComponent>
 
-    public List<ShipComponent> getConnectedComponents() {
-        List<ShipComponent> connectedComponents = new ArrayList<>();
-        if(ownerShip.isValidCoordinates(x+1, y)){
-            if(ownerShip.isUsableCoordinates(x+1, y))
-                connectedComponents.add(ownerShip.getComponent(x+1, y));
+    public List<ShipComponent> getConnectedComponents() throws RuntimeException{
+        try {
+            return ownerShip.getConnectedComponents(x, y);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
-        if(ownerShip.isValidCoordinates(x-1, y)){
-            if(ownerShip.isUsableCoordinates(x-1, y))
-                connectedComponents.add(ownerShip.getComponent(x-1, y));
-        }
-        if(ownerShip.isValidCoordinates(x, y+1)){
-            if(ownerShip.isUsableCoordinates(x, y+1))
-                connectedComponents.add(ownerShip.getComponent(x, y+1));
-        }
-        if(ownerShip.isValidCoordinates(x, y-1)){
-            if(ownerShip.isUsableCoordinates(x, y-1))
-                connectedComponents.add(ownerShip.getComponent(x, y-1));
-        }
-        return connectedComponents;
     }
 
     //    +getCoordinates() : int[2]
@@ -123,7 +109,7 @@ public class ShipComponent{
     public boolean isDouble(){return this.isDouble();}
     public Side getPointing(){return this.getPointing();}
     public void setPointing(Side pointing){this.setPointing(pointing);}
-    public void activate(){this.activate();}
+    public void activate() throws Exception{this.activate();}
     public void refuse(){this.refuse();}
 
     public RocketColor getColor(){return this.getColor();}

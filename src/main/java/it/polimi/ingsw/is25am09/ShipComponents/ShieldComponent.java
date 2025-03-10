@@ -2,6 +2,7 @@ package it.polimi.ingsw.is25am09.ShipComponents;
 
 import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
+import java.util.concurrent.CancellationException;
 
 public class ShieldComponent extends ShipComponent{
     private Side[] pointing = new Side[2];
@@ -80,7 +81,7 @@ public class ShieldComponent extends ShipComponent{
 
     //+activate(): void
     @Override
-    public void activate(){
+    public void activate() throws CancellationException {
         Scanner in = new Scanner(System.in);
         int response=0;
         List<ShipComponent> energysources;
@@ -106,6 +107,9 @@ public class ShieldComponent extends ShipComponent{
             if(response!=0){
                 energysources.get(response-1).useBattery();
                 this.active = true;
+            }
+            else{
+                throw new CancellationException();
             }
         }
         else{
