@@ -1,9 +1,9 @@
-package it.polimi.ingsw.is25am09.shipcomponents;
+package it.polimi.ingsw.is25am09.ShipComponents;
 
+import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
-import java.util.stream.*;
 
-public class CannonComponent extends ShipComponent{
+public class CannonComponent extends ShipComponent {
     private final boolean isdouble;
     private Side pointing;
     private boolean active;
@@ -44,7 +44,7 @@ public class CannonComponent extends ShipComponent{
     //+getFirePower() : int
     @Override
     public double getFirePower(){
-        double power = 0;
+        double power;
         if(pointing==Side.NORTH) power=1;
         else power=0.5;
         if(isdouble && !active) return 0;
@@ -74,13 +74,14 @@ public class CannonComponent extends ShipComponent{
     public void activate(){
         Scanner in = new Scanner(System.in);
         int response=0;
-        List<EnergyHolderComponent> energysources=null;
+        List<ShipComponent> energysources;
         if(isdouble) {
-            energysources=ownerShip.getAllCoordinates(ShipComponentType.ENERGY_HOLDER).stream()
-                    .filter(x -> ownerShip.isUsable(x[0], x[1]))
+            energysources=
+                    ownerShip.getAllCoordinates(ShipComponentType.ENERGY_HOLDER).stream()
+                    .filter(x -> ownerShip.isUsableCoordinates(x[0], x[1]))
                     .map(x -> ownerShip.getComponent(x[0], x[1]))
                     .filter(comp -> comp.getNumOfBatteries()>0)
-                    .collect(Collectors.toList());
+                    .toList();
             if(!energysources.isEmpty()){
                 do {
                     System.out.println("Select the EnergyHolder you want to use (0 to exit):");

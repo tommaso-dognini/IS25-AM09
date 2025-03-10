@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.ShipComponents;
 
+import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
 
 public class CabinComponent extends ShipComponent{

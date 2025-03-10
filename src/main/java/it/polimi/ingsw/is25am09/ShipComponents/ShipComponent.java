@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.ShipComponents;
 
+import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
 
 public class ShipComponent{
@@ -66,19 +67,19 @@ public class ShipComponent{
     public List<ShipComponent> getConnectedComponents() {
         List<ShipComponent> connectedComponents = new ArrayList<>();
         if(ownerShip.isValidCoordinates(x+1, y)){
-            if(ownerShip.isUsable(x+1, y))
+            if(ownerShip.isUsableCoordinates(x+1, y))
                 connectedComponents.add(ownerShip.getComponent(x+1, y));
         }
         if(ownerShip.isValidCoordinates(x-1, y)){
-            if(ownerShip.isUsable(x-1, y))
+            if(ownerShip.isUsableCoordinates(x-1, y))
                 connectedComponents.add(ownerShip.getComponent(x-1, y));
         }
         if(ownerShip.isValidCoordinates(x, y+1)){
-            if(ownerShip.isUsable(x, y+1))
+            if(ownerShip.isUsableCoordinates(x, y+1))
                 connectedComponents.add(ownerShip.getComponent(x, y+1));
         }
         if(ownerShip.isValidCoordinates(x, y-1)){
-            if(ownerShip.isUsable(x, y-1))
+            if(ownerShip.isUsableCoordinates(x, y-1))
                 connectedComponents.add(ownerShip.getComponent(x, y-1));
         }
         return connectedComponents;
