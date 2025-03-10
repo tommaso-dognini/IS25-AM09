@@ -53,7 +53,7 @@ public class Starter {
         } else if (card instanceof PiratesCard pirates) {
             System.out.println("Numero di colpi: " + pirates.shotsList.size());
         } else if (card instanceof SmugglersCard smugglers) {
-            System.out.println("Punti penalità: " + smugglers.penaltyPoints);
+            System.out.println("Punti penalità: " + smugglers.getPenaltyPoints);
             System.out.println("Ricompense: ");
             printMap(smugglers.reward);
         } else if (card instanceof PlanetsCard planets) {

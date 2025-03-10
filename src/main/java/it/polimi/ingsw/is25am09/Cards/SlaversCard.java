@@ -113,7 +113,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
         System.out.println("Potenza di fuoco complessiva: " + playerFirePower);
         if(playerFirePower > getFirePower()){
             System.out.println("Hai sconfitto l'avversario!");
-            setDefeatedOrAllAttacked(true);
+            setDefeated(true);
             acceptOrDeclineReward(player);
         }
         else if(playerFirePower < getFirePower()){

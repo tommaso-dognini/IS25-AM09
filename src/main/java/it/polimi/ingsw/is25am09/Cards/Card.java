@@ -132,7 +132,7 @@ public abstract class Card {
         return 0;
     }
 
-    public boolean getDefeatedOrAllAttacked(){
+    public boolean getDefeated(){
         return false;
     }
 
@@ -154,10 +154,6 @@ public abstract class Card {
 
     public int getCrewNumberToRemove(){
         return 0;
-    }
-
-    public void shotResult(){
-        return;
     }
 
     public List<Player> getDefeatedPlayers(){
@@ -200,7 +196,7 @@ public abstract class Card {
         return null;
     }
 
-    public void setDefeatedOrAllAttacked(boolean value){
+    public void setDefeated(boolean value){
         return;
     }
 

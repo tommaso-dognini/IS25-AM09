@@ -1,5 +1,4 @@
 package it.polimi.ingsw.is25am09.Cards;
-import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
 import java.util.ArrayList;
@@ -9,7 +8,7 @@ import java.util.Scanner;
 
 public abstract class AdvancedEnemiesCard extends Card {
     protected final int numCosmicCredits;
-    protected boolean defeatedOrAllAttacked;
+    protected boolean defeated;
     protected List<Player> defeatedPlayers;
     protected final int firePower;
 
@@ -18,7 +17,7 @@ public abstract class AdvancedEnemiesCard extends Card {
         super(name, dayToUse, usableOnce, game);
         this.numCosmicCredits = numCosmicCredits;
         this.firePower = firePower;
-        this.defeatedOrAllAttacked = false;
+        this.defeated = false;
         this.defeatedPlayers = new ArrayList<>();
     }
 
@@ -30,12 +29,12 @@ public abstract class AdvancedEnemiesCard extends Card {
         defeatedPlayers.add(player);
     }
 
-    public boolean getDefeatedOrAllAttacked() {
-        return defeatedOrAllAttacked;
+    public boolean getDefeated() {
+        return defeated;
     }
 
-    public void setDefeatedOrAllAttacked(boolean value) {
-        defeatedOrAllAttacked = value;
+    public void setDefeated(boolean value) {
+        defeate = value;
     }
 
     public int getNumCosmicCredits() {
@@ -60,9 +59,8 @@ public abstract class AdvancedEnemiesCard extends Card {
     }
 
     public void acceptReward(Player player) {
-        player.setNumCosmicCredits(player.getNumCosmicCredits() + numCosmicCredits);
+        player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
-        return;
     }
 
     public abstract void attackResult(Player player);

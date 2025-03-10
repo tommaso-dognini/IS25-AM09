@@ -103,13 +103,13 @@ class SmugglersCard extends Card{
 - penaltyPoints: int
 - firepower: int
 - reward: map<ResourceType, int>
-- defeatedOrAllAttacked: bool
+- defeated: bool
 
 + getPenaltyPoints(): int
 + getFirepower(): int
 + getReward(): map<ResourceType, int>
-+ getDefeatedOrAllAttacked(): bool
-+ setDefeatedOrAllAttacked(value: bool): void
++ getDefeated(): bool
++ setDefeated(value: bool): void
 + attackResult(player: Player): void
 }
 
@@ -199,7 +199,6 @@ Shot --> Side
 class PiratesCard extends AdvancedEnemiesCard{
 - shotsList: List<Shot>
 
-+ shotResult(): void
 + getDefeatedPlayers(): List<Player>
 + attackResult(player : Player): void
 + defeat(players : List<Player>) : void

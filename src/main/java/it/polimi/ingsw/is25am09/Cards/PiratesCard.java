@@ -1,5 +1,4 @@
 package it.polimi.ingsw.is25am09.Cards;
-import it.polimi.ingsw.is25am09.Cards.AdvancedEnemiesCard;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Side;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
@@ -22,10 +21,6 @@ public class PiratesCard extends AdvancedEnemiesCard {
         return defeatedPlayers;
     }
 
-    public void shotResult(){
-
-    }
-
     public void defeated(List<Player> players) {
         if (players.isEmpty()) return;
 
@@ -44,8 +39,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
         int row = dice.rollTheDice();
         int col = dice.rollTheDice();
 
-        boolean validRow = shipBoard.isACoordinateInsideBoard(row);
-        boolean validCol = shipBoard.isACoordinateInsideBoard(col);
+        boolean validRow = shipBoard.isACoordinateInsideBoard(-1, row);
+        boolean validCol = shipBoard.isACoordinateInsideBoard(col, -1);
 
         if (!validRow && !validCol) {
             System.out.println("Le cannonate non sono andate a buon fine, che fortuna!");
@@ -157,7 +152,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         System.out.println("Potenza di fuoco complessiva: " + playerFirePower);
         if(playerFirePower > getFirePower()){
             System.out.println("Hai sconfitto l'avversario!");
-            setDefeatedOrAllAttacked(true);
+            setDefeated(true);
             acceptOrDeclineReward(player);
         }
         else if(playerFirePower < getFirePower()){
