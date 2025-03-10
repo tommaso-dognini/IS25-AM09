@@ -3,7 +3,7 @@ import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.shipcomponent.*;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Boards.*;
 
 import java.util.ArrayList;
@@ -131,10 +131,8 @@ public class AbandonedStationCard extends Card {
                     // Remove the resources from the planet.
                     this.removeResources(resourceType, units);
 
-                    // Add the resources to the HoldComponent.
-                    for (int i = 0; i < units; i++) {
-                        selectedHold.addResource(resourceType);
-                    }
+                    // Add the resources to the HoldComponent
+                    selectedHold.addResources(resourceType, units);
                     System.out.println("Caricate " + units + " unità di " + resourceType +
                             " nella componente " + compIndex);
                 }

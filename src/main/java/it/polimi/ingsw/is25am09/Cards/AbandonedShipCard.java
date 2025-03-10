@@ -2,14 +2,11 @@ package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.shipcomponent.*;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.List;
 import java.util.ArrayList;
 import  java.util.Scanner;
-import java.util.Map;
-import java.util.HashMap;
-import it.polimi.ingsw.is25am09.PhisicalComponents.Rocket;
 
 public class AbandonedShipCard extends Card {
     public final int priceInCrew;
@@ -59,7 +56,12 @@ public class AbandonedShipCard extends Card {
             // Print the list of cabins with crew members
             System.out.println("Lista delle cabine con equipaggio:");
             for (int i = 0; i < cabinsWithCrew.size(); i++) {
-                int[] cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
+                int[] cCoord = null;
+                try {
+                    cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
+                } catch (Exception e) {
+                    throw new RuntimeException("Errore nel recupero delle coordinate della cabina. Cabina non trovata");
+                }
                 System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
             }
 

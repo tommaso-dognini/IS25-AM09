@@ -2,7 +2,7 @@ package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.Boards.*;
-import it.polimi.ingsw.is25am09.shipcomponent.*;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,23 +39,23 @@ public abstract class Card {
             if (!inhabitants.isEmpty()) {
                 // Check if there are any purple or brown aliens
                 for (InhabitantsType inhabitant : inhabitants) {
-                    if (inhabitant == InhabitantsType.PURPLE) {
+                    if (inhabitant == InhabitantsType.PURPLE_ALIEN) {
                         bonusFire = true;
                     }
-                    if (inhabitant == InhabitantsType.BROWN) {
+                    if (inhabitant == InhabitantsType.BROWN_ALIEN) {
                         bonusEngine = true;
                     }
                 }
             }
         }
 
-        if (alien == InhabitantsType.PURPLE) {
+        if (alien == InhabitantsType.PURPLE_ALIEN) {
             if (bonusFire) {
                 return 2;
             }
         }
 
-        if (alien == InhabitantsType.BROWN) {
+        if (alien == InhabitantsType.BROWN_ALIEN) {
             if (bonusEngine) {
                 return 2;
             }

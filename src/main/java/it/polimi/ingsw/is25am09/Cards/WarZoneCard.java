@@ -3,7 +3,7 @@ import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.shipcomponent.*;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.List;
 import java.util.ArrayList;
@@ -221,7 +221,7 @@ public class WarZoneCard extends Card {
         List<Player> candidates = new ArrayList<>();
 
         for (Player p : players) {
-            int enginePower = (this.enginePower(p) + this.applyAlienBonus(InhabitantsType.BROWN));
+            int enginePower = (this.enginePower(p) + this.applyAlienBonus(p, InhabitantsType.BROWN_ALIEN));
             if (enginePower < minEngine) {
                 minEngine = enginePower;
                 candidates.clear();
@@ -251,7 +251,7 @@ public class WarZoneCard extends Card {
         List<Player> candidates = new ArrayList<>();
 
         for (Player p : players) {
-            double firepower = (firePower(p) + this.applyAlienBonus(InhabitantsType.PURPLE)); // Supponiamo esista questo metodo che restituisce un double
+            double firepower = (firePower(p) + this.applyAlienBonus(p, InhabitantsType.PURPLE_ALIEN)); // Supponiamo esista questo metodo che restituisce un double
             if (firepower < minFirepower) {
                 minFirepower = firepower;
                 candidates.clear();
@@ -348,7 +348,12 @@ public class WarZoneCard extends Card {
                     // Print the list of cabins with crew members
                     System.out.println("Lista delle cabine con equipaggio:");
                     for (int i = 0; i < cabinsWithCrew.size(); i++) {
-                        int[] cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
+                        int[] cCoord = null;
+                        try {
+                            cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
+                        } catch (Exception e) {
+                            throw new RuntimeException("Errore durante il recupero delle coordinate della cabina. Componente non trovata");
+                        }
                         System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabin.getInhabitants());
                     }
 
@@ -404,7 +409,12 @@ public class WarZoneCard extends Card {
                     System.out.println("Lista delle componenti HOLD con risorse:");
                     for (int i = 0; i < holdsWithResources.size(); i++) {
                         ShipComponent hold = holdsWithResources.get(i);
-                        int[] cCoord = board.getComponentCoordinates(hold);
+                        int[] cCoord = null;
+                        try {
+                            cCoord = board.getComponentCoordinates(hold);
+                        } catch (Exception e) {
+                            throw new RuntimeException("Errore durante il recupero delle coordinate della componente. Componente non trovata");
+                        }
                         System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
                     }
 
@@ -454,8 +464,14 @@ public class WarZoneCard extends Card {
                     // Remove the units from the selected hold
                     System.out.println("Risore precedenti: " + selectedHold.getResourceMap());
                     selectedHold.removeNResources(resType, units);
+                    int[] coord = null;
+                    try {
+                        coord = board.getComponentCoordinates(selectedHold);
+                    } catch (Exception e) {
+                        throw new RuntimeException("Errore durante il recupero delle coordinate della componente. Componente non trovata");
+                    }
                     System.out.println("Rimosse " + units + " unità di " + resType + " dalla componente in posizione " +
-                            "(" + board.getComponentCoordinates(selectedHold)[0] + ", " + board.getComponentCoordinates(selectedHold)[1] + ").");
+                            "(" + coord[0] + ", " + coord[1] + ").");
                     System.out.println("Risore attuali: " + selectedHold.getResourceMap());
                     removedUnits += units;
                 }
@@ -512,9 +528,17 @@ public class WarZoneCard extends Card {
 
                                 // Remove the component
                                 if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-                                    board.removeComponentAtColumn(direction, shotSide);
+                                    try {
+                                        board.removeComponentAtColumn(direction, shotSide);
+                                    } catch (Exception e) {
+                                        throw new RuntimeException("Errore durante la rimozione del componente. Componente non trovato");
+                                    }
                                 } else {
-                                    board.removeComponentAtRow(direction, shotSide);
+                                    try {
+                                        board.removeComponentAtRow(direction, shotSide);
+                                    } catch (Exception e) {
+                                        throw new RuntimeException("Errore durante la rimozione del componente. Componente non trovato");
+                                    }
                                 }
                                 continue;
                             }
@@ -537,9 +561,17 @@ public class WarZoneCard extends Card {
                             // Remove the component if the shot is not blocked
                             if (!isBlocked) {
                                 if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-                                    board.removeComponentAtColumn(direction, shotSide);
+                                    try {
+                                        board.removeComponentAtColumn(direction, shotSide);
+                                    } catch (Exception e) {
+                                        throw new RuntimeException("Errore durante la rimozione del componente. Componente non trovato");
+                                    }
                                 } else {
-                                    board.removeComponentAtRow(direction, shotSide);
+                                    try {
+                                        board.removeComponentAtRow(direction, shotSide);
+                                    } catch (Exception e) {
+                                        throw new RuntimeException("Errore durante la rimozione del componente. Componente non trovato");
+                                    }
                                 }
                                 System.out.println("Il colpo ha distrutto un componente");
                             }

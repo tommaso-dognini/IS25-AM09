@@ -5,7 +5,7 @@ import it.polimi.ingsw.is25am09.Player.Player;
 import java.util.List;
 import java.util.Scanner;
 import it.polimi.ingsw.is25am09.Boards.*;
-import it.polimi.ingsw.is25am09.shipcomponent.*;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.PhisicalComponents.*;
 
 import javax.swing.*;
@@ -63,7 +63,7 @@ public class OpenSpaceCard extends Card {
             }
         }
 
-        totalEnginePower += this.applyAlienBonus(InhabitantsType.BROWN);
+        totalEnginePower += this.applyAlienBonus(player, InhabitantsType.BROWN_ALIEN);
 
         // Move player's rocket
         System.out.println("Avanzamento di" + totalEnginePower + " caselle in corso... Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));

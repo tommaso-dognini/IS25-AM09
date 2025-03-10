@@ -3,7 +3,7 @@ import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.Boards.*;
-import it.polimi.ingsw.is25am09.shipcomponent.*;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.PhisicalComponents.*;
 import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.Scanner;
@@ -61,7 +61,12 @@ public class EpidemyCard extends Card {
         // For each interconnected cabin, ask the player to remove an inhabitant
         for (ShipComponent cabin : interconnectedCabins) {
             // Get the coordinates of the cabin and print the inhabitants
-            int[] cabinCoord = board.getComponentCoordinates(cabin);
+            int[] cabinCoord = null;
+            try {
+                cabinCoord = board.getComponentCoordinates(cabin);
+            } catch (Exception e) {
+                throw new RuntimeException("Errore nel reperire le coordinate della cabina. Cabina non trovata");
+            }
             System.out.println("Cabina in posizione (" + cabinCoord[0] + ", " + cabinCoord[1] + ") occupata da:");
             List<InhabitantsType> inhabitants = cabin.getInhabitants();
             for (int i = 0; i < inhabitants.size(); i++) {

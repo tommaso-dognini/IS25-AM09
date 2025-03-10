@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Cards.CardsObject;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Side;
+
+import it.polimi.ingsw.is25am09.ShipComponents.Side;
 
 public class Shot {
     public int size;
