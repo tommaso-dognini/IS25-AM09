@@ -9,4 +9,4 @@ Manca da gestire:
 
 - Controllare che in Card ci siano tutte le funzioni delle sottoclassi (anche le private). Poi aggiungere @override prima di ogni funzione
 
--Controllare tutte le nuove eccezioni
+- Controllare tutte le nuove eccezioni

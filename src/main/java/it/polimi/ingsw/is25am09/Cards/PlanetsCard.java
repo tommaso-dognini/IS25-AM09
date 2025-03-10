@@ -167,6 +167,12 @@ public class PlanetsCard extends Card {
                     continue;
                 }
 
+                // Check if the selected hold component can contain the resource
+                if (!selectedHold.isSpecial() && resourceType == ResourceType.RED) {
+                    System.out.println("La componente selezionata non può contenere risorse rosse. Riprova.");
+                    continue;
+                }
+
                 // Get the number of units to load/unload
                 System.out.println("Inserisci il numero di unità:");
                 int units = scanner.nextInt();
@@ -201,13 +207,17 @@ public class PlanetsCard extends Card {
                         continue;
                     }
 
-                    // Remove the resources from the planet.
-                    planet.removeResources(resourceType, units);
+                    try {
+                        // Add the resources to the HoldComponent
+                        selectedHold.addResources(resourceType, units);
+                        System.out.println("Caricate " + units + " unità di " + resourceType +
+                                " nella componente " + compIndex);
 
-                    // Add the resources to the HoldComponent.
-                    selectedHold.addResources(resourceType, units);
-                    System.out.println("Caricate " + units + " unità di " + resourceType +
-                            " nella componente " + compIndex);
+                        // Remove the resources from the planet.
+                        planet.removeResources(resourceType, units);
+                    } catch (IllegalStateException e) {
+                        System.err.println("Errore durante il caricamento: " + e.getMessage());
+                    }
                 }
             } else {
                 System.out.println("Comando non riconosciuto. Riprova.");

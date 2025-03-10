@@ -3,6 +3,7 @@ package it.polimi.ingsw.is25am09.ShipComponents;
 import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
 
+
 public class HoldComponent extends ShipComponent{
     private final int size;
     private Map<ResourceType, Integer> resourceMap;
@@ -47,8 +48,10 @@ public class HoldComponent extends ShipComponent{
     //+addResources(resourceType : ResourceType, n : int) : void
     @Override
     public void addResources(ResourceType resourceType, int n) {
-        if(size-n>=0){
+        if(resourceMap.get(resourceType) + n <= size){
             resourceMap.put(resourceType, resourceMap.get(resourceType) + n);
+        } else {
+            throw new IllegalStateException("Capacità massima superata per " + resourceType);
         }
     }
 }
