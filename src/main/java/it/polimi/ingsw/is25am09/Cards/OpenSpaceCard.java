@@ -46,10 +46,13 @@ public class OpenSpaceCard extends Card {
 
                     // Activate the engine if the user wants to
                     if (input.equals("a")) {
-                        engine.activate();
-                        System.out.println("Motore attivato!, Potenza motrice + 2");
-                        totalEnginePower += 1;
-
+                        try {
+                            engine.activate();
+                            System.out.println("Motore attivato!, Potenza motrice + 2");
+                            totalEnginePower += 1;
+                        } catch (Exception e) {
+                            System.err.println("Il giocatore ha rifiutato l'attivazione del motore.");
+                        }
                     } else {
                         System.out.println("Motore non attivato. Potenza motrice + 1");
                     }

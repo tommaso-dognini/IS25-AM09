@@ -16,3 +16,5 @@ Manca da gestire:
 - Quando un giocatore non ha abbastanza astronauti/risorse cosa succede? Per ora break e basta
 
 - WarZoneCard: penalty shot da implementare come pioggia di meteoriti, senza componente che scivola
+
+- Controllare che in Card ci siano tutte le funzioni delle sottoclassi (anche le private). Poi aggiungere @override prima di ogni funzione

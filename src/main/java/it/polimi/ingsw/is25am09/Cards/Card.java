@@ -23,6 +23,10 @@ public abstract class Card {
         this.usedBy = new ArrayList<>();
     }
 
+    public void applyPenalty(Player player) {
+
+    }
+
     public int applyAlienBonus(Player player, InhabitantsType alien) {
         ShipBoard board = player.getShipBoard();
 

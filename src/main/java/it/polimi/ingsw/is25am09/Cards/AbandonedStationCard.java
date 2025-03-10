@@ -117,18 +117,18 @@ public class AbandonedStationCard extends Card {
                     System.out.println("Scaricate " + units + " unità di " + resourceType +
                             " dalla componente " + compIndex);
 
-                    // Add the resources to the planet.
+                    // Add the resources to the station.
                     this.addResources(resourceType, units);
                     System.out.println("Aggiunte " + units + " unità di " + resourceType + " alla stazione.");
 
                 } else if (command.equals("c")) {
-                    // Load: first check if the planet has enough resources.
+                    // Load: first check if the station has enough resources.
                     if (units > this.getResourceQuantity(resourceType)) {
                         System.out.println("Non ci sono abbastanza risorse su questa stazione. Disponibili: " + this.getResourceQuantity(resourceType));
                         continue;
                     }
 
-                    // Remove the resources from the planet.
+                    // Remove the resources from the station.
                     this.removeResources(resourceType, units);
 
                     // Add the resources to the HoldComponent
@@ -156,7 +156,7 @@ public class AbandonedStationCard extends Card {
 
     public void checkRequest(Player player) {
         // Check if the player has enough crew members to accept the card
-       if(player.getShipBoard().getTotalInhabitants().size() >= crewNumberNeeded) {
+       if(player.getShipBoard().getNumTotalInhabitants() >= crewNumberNeeded) {
            System.out.println("Hai abbastanza equipaggio per accettare la carta");
            System.out.println("Vuoi accettare la carta (prezzo in termini di equipaggio: " + this.crewNumberNeeded + ")? (si/no)");
            Scanner scanner = new Scanner(System.in);

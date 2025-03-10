@@ -45,7 +45,7 @@ public class WarZoneCard extends Card {
     // return the ordered list of players based on the rockets' order
     private List<Player> buildOrderedPlayers() {
         // Get the map of rockets and their positions
-        Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getUsersPositions();
+        Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getRocketsPositions();
         List<Rocket> rockets = new ArrayList<>(usersPositions.keySet());
 
         // Order the rockets by lap, first, and position, secondly (already saw in StarDustCard)
@@ -81,7 +81,7 @@ public class WarZoneCard extends Card {
 
         // For each player, calculate the total crew
         for (Player p : players) {
-            int crew = p.getShipBoard().getTotalInhabitants().size();
+            int crew = p.getShipBoard().getNumTotalInhabitants();
 
             // If the crew is less than the minimum crew, update the minimum crew and the candidates list
             if (crew < minCrew) {
@@ -139,10 +139,13 @@ public class WarZoneCard extends Card {
 
                     // Activate the engine if the user wants to
                     if (input.equals("a")) {
-                        engine.activate();
-                        System.out.println("Motore attivato!, Potenza motrice + 2");
-                        totalEnginePower += 1;
-
+                        try {
+                            engine.activate();
+                            System.out.println("Motore attivato!, Potenza motrice + 2");
+                            totalEnginePower += 1;
+                        } catch (Exception e) {
+                            System.err.println("Il giocatore ha rifiutato l'attivazione del motore.");
+                        }
                     } else {
                         System.out.println("Motore non attivato. Potenza motrice + 1");
                     }
@@ -153,6 +156,7 @@ public class WarZoneCard extends Card {
         }
         return totalEnginePower;
     }
+
 
     private double firePower(Player player) {
         ShipBoard shipBoard = player.getShipBoard();
@@ -181,13 +185,23 @@ public class WarZoneCard extends Card {
 
                     // Activate the cannon if the user wants to
                     if (input.equals("a")) {
-                        cannon.activate();
-                        System.out.println("Cannone attivato!");
-                        if (side == Side.NORTH) {
-                            totalFirePower += 2;
-                        }
-                        else{
-                            totalFirePower += 1;
+                        try {
+                            cannon.activate();
+                            System.out.println("Cannone attivato!");
+                            if (side == Side.NORTH) {
+                                totalFirePower += 2;
+                            }
+                            else{
+                                totalFirePower += 1;
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Il giocatore ha rifiutato l'attivazione del cannone.");
+                            if (side == Side.NORTH) {
+                                totalFirePower += 1;
+                            }
+                            else{
+                                totalFirePower += 0.5;
+                            }
                         }
                     } else {
                         System.out.println("Cannone non attivato.");
@@ -273,7 +287,7 @@ public class WarZoneCard extends Card {
         return candidates.getFirst();
     }
 
-    public Player findPlayerPenalty(int penalty) {
+    public void findPlayerPenalty(int penalty) {
         // for each lines
         for (int i = 0; i < warZoneLines.length; i++) {
             WarZoneLine criterion = warZoneLines[i];
@@ -549,11 +563,15 @@ public class WarZoneCard extends Card {
                                     System.out.println(player.getName() + ", vuoi attivare lo scudo per bloccare il colpo? (y/n)");
                                     input = scanner.nextLine();
                                     if (input.equalsIgnoreCase("y")) {
-                                        shield.activate();
-                                        isBlocked = true;
-                                        System.out.println("Il colpo è stato bloccato!");
+                                        try {
+                                            shield.activate();
+                                            isBlocked = true;
+                                            System.out.println("Il colpo è stato bloccato!");
+                                            break;
+                                        } catch (Exception e) {
+                                            System.err.println("Il giocatore ha rifiutato l'attivazione dello scudo.");
+                                        }
                                     }
-                                    break;
                                 }
                             }
 

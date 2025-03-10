@@ -31,7 +31,7 @@ public class StarDustCard extends Card {
 
     public void applyEffect(Map<Player, Integer> penaltyMap) {
         // Get the map of rockets and their positions
-        Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getUsersPositions();
+        Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getRocketsPositions();
 
         // Create a list of rockets
         List<Rocket> rockets = new ArrayList<>(usersPositions.keySet());
