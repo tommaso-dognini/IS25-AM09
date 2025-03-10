@@ -4,6 +4,7 @@ module it.polimi.ingsw.is25am09 {
     requires com.fasterxml.jackson.databind;
     requires jdk.jdi;
     requires java.desktop;
+    requires annotations;
 
 
     opens it.polimi.ingsw.is25am09 to javafx.fxml;

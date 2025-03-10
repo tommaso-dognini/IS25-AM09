@@ -8,4 +8,12 @@ public class Shot {
         this.size = size;
         this.side = side;
     }
+
+    public int getSize() {
+        return size;
+    }
+
+    public Side getSide() {
+        return side;
+    }
 }
