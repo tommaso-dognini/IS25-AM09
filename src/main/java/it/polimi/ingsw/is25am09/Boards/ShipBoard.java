@@ -1,16 +1,19 @@
 package it.polimi.ingsw.is25am09.Boards;
 
 import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
-import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
+
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 // NOTE
 // 1) getnumberslushcomponent inutile? forse per conteggio finale serve che ritorni una lista di tutti i componenti nella pila
 // 2) quelli segnati come DA FARE ce da capire se servono
-// 3) mancano le eccezioni
+// 3) IMPLEMENTARE getType() in shipComponet
+// 4) public List<List<CabinComponent>> getConnectedCabins() throws Exception resa lista di liste!
 
 
 
@@ -70,14 +73,35 @@ public class ShipBoard {
         return this.slushPile.size();
     }
 
-    // DA FARE
-    public void setInhabitants(int number) {
 
+    public void setInhabitants(int number) {
+        // DA FARE
+        // come li setto?
     }
 
-    // DA FARE
-    public List<InhabitantsType> getTotalInahbitants() {
 
+    // returns a map with key = InhabitantsType and value = number of inhabitants of that type
+    public Map<InhabitantsType, Integer> getTotalInahbitants() {
+        Map <InhabitantsType, Integer> inhabitantsMap = new HashMap<InhabitantsType, Integer>();
+        inhabitantsMap.put(InhabitantsType.NORMAL, 0);
+        inhabitantsMap.put(InhabitantsType.PURPLE_ALIEN, 0);
+        inhabitantsMap.put(InhabitantsType.BROWN_ALIEN, 0);
+
+        List<ShipComponent> cabins =  getAllComponents(ShipComponentType.CABIN);
+        for (ShipComponent cabin : cabins) {
+            if (!cabin.getInhabitants().isEmpty()){
+                for (InhabitantsType inhabitant : cabin.getInhabitants()) {
+                    if (inhabitant == InhabitantsType.NORMAL) {
+                        inhabitantsMap.put(InhabitantsType.NORMAL, inhabitantsMap.get(InhabitantsType.NORMAL) + 1);
+                    } else if (inhabitant == InhabitantsType.PURPLE_ALIEN) {
+                        inhabitantsMap.put(InhabitantsType.PURPLE_ALIEN, inhabitantsMap.get(InhabitantsType.PURPLE_ALIEN) + 1);
+                    } else if (inhabitant == InhabitantsType.BROWN_ALIEN) {
+                        inhabitantsMap.put(InhabitantsType.BROWN_ALIEN, inhabitantsMap.get(InhabitantsType.BROWN_ALIEN) + 1);
+                    }
+                }
+            }
+        }
+        return inhabitantsMap;
     }
 
     // getter e setter per totalBattery
@@ -142,33 +166,109 @@ public class ShipBoard {
         return null;
     }
 
-    // returns a boolean value indicating whether the component is linked to others or not
-    // DA FARE
-    public boolean isLinked(int x, int y) throws Exception {
-
+    // Returns a list of all the ShipComponent that are connected to the component in the given coordinates
+    // ATTENTION: x and y here are as the user sees them. They are not the same as the coordinates in the grid (because of the x and y ofset)
+    public List<ShipComponent> getConnectedComponents(int x, int y) throws Exception {
         int xCoordinate = x - xCellsOfSet;
         int yCoordinate = y - yCellsOfSet;
         List<ShipComponent> neighbours = getNeighbours(xCoordinate, yCoordinate);
+        List<ShipComponent> connectedComponents = new ArrayList<ShipComponent>();
 
+        // check if the cell is empty
         if (grid[xCoordinate][yCoordinate] == null) {
             throw new Exception("Component not found - Cell is empty");
-            return false;
         }
 
         // if it doesn't have neighbours, it's not linked
         if (neighbours.isEmpty()) {
-            return false;
+           return connectedComponents; // is empty
         }
+
         // if it has neighbours, check if they are linked
-        for (int i=0; i<neighbours.size(); i++) {
-            if (neighbours.get(i) != null) {
-                if (neighbours.get(i).getConnectedComponents().contains(grid[xCoordinate][yCoordinate])) {
-                    // devo controllare anche se i vicini sono scollegati!!
-                    return true;
+        // first I need the connectors on every side of the component
+        int north = grid[xCoordinate][yCoordinate].getConnectors(Side.NORTH);
+        int east = grid[xCoordinate][yCoordinate].getConnectors(Side.EAST);
+        int south = grid[xCoordinate][yCoordinate].getConnectors(Side.SOUTH);
+        int west = grid[xCoordinate][yCoordinate].getConnectors(Side.WEST);
+
+        // so for each neighbour, check all the connectors on that side
+        for (ShipComponent neighbour : neighbours) {
+            int[] neighbourCoordinates = getComponentCoordinates(neighbour);
+            // set offset
+            neighbourCoordinates[0] = neighbourCoordinates[0] - xCellsOfSet;
+            neighbourCoordinates[1] = neighbourCoordinates[1] - yCellsOfSet;
+
+            // then I need the connectors on every side of the  neighbour component
+            int neighbourNorth = grid[xCoordinate][yCoordinate].getConnectors(Side.NORTH);
+            int neighbourEast = grid[xCoordinate][yCoordinate].getConnectors(Side.EAST);
+            int neighbourSouth = grid[xCoordinate][yCoordinate].getConnectors(Side.SOUTH);
+            int neighbourWest = grid[xCoordinate][yCoordinate].getConnectors(Side.WEST);
+
+            // depending on the side, check the connectors
+            if (neighbourCoordinates[0]==xCoordinate+1){
+                if(east == 3){
+                    if(neighbourWest > 0){
+                        connectedComponents.add(neighbour);
+                    }
+                } else if (east == 2) {
+                    if(neighbourWest == 2 || neighbourWest == 3){
+                        connectedComponents.add(neighbour);
+                    }
+                } else if (east == 1) {
+                    if(neighbourWest == 1 || neighbourWest == 3){
+                        connectedComponents.add(neighbour);
+                    }
+                }
+            }else if (neighbourCoordinates[0]==xCoordinate-1){
+                if(west == 3){
+                    if(neighbourEast > 0){
+                        connectedComponents.add(neighbour);
+                    }
+                } else if (west == 2) {
+                    if(neighbourEast == 2 || neighbourEast == 3){
+                        connectedComponents.add(neighbour);
+                    }
+                } else if (west == 1) {
+                    if(neighbourEast == 1 || neighbourEast == 3){
+                        connectedComponents.add(neighbour);
+                    }
+                }
+            }else if (neighbourCoordinates[1]==yCoordinate+1){
+                if(north == 3){
+                    if(neighbourSouth > 0){
+                        connectedComponents.add(neighbour);
+                    }
+                } else if (north == 2) {
+                    if(neighbourSouth == 2 || neighbourSouth == 3){
+                        connectedComponents.add(neighbour);
+                    }
+                } else if (north == 1) {
+                    if(neighbourSouth == 1 || neighbourSouth == 3){
+                        connectedComponents.add(neighbour);
+                    }
+                }
+            }else if (neighbourCoordinates[1]==yCoordinate-1){
+                if(south == 3){
+                    if(neighbourNorth > 0){
+                        connectedComponents.add(neighbour);
+                    }
+                } else if (south == 2) {
+                    if(neighbourNorth == 2 || neighbourNorth == 3){
+                        connectedComponents.add(neighbour);
+                    }
+                } else if (south == 1) {
+                    if(neighbourNorth == 1 || neighbourNorth == 3){
+                        connectedComponents.add(neighbour);
+                    }
                 }
             }
         }
+        return connectedComponents;
+    }
 
+    // Returns a boolean value indicating whether the component is linked to others or not
+    public boolean isLinked(int x, int y) throws Exception {
+        return getConnectedComponents(x, y).size() > 0;
     }
 
     // utility method to get neighbours of a component
@@ -188,6 +288,250 @@ public class ShipBoard {
         }
         return neighbours;
     }
-    
 
+
+    // Returns a boolean value indicating whether coordinates given are in usable grid
+    // if one of the coordinates is negative, it checks the entire row or column
+    public boolean isValidCoordinates(int x, int y) {
+        if (x > 0 && y > 0) {
+            return usableGrid[x - xCellsOfSet][y - yCellsOfSet];
+        }
+        if (x < 0 && y > 0) {
+            //check the entire row y
+            for (int i = 0; i < width; i++) {
+                if (usableGrid[i][y - yCellsOfSet] == true) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (x > 0 && y < 0) {
+            //check the entire column x
+            for (int i = 0; i < height; i++) {
+                if (usableGrid[x - xCellsOfSet][i] == true) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        //if x and y are negative, return false (something is wrong)
+        return false;
+    }
+
+    // Returns a boolean value indicating whether coordinates given are in usable grid and are not occupied
+    // if one of the coordinates is negative, it checks the entire row or column
+    public boolean isUsableCoordinates (int x, int y) {
+        if (isValidCoordinates(x,y)){
+            // check if cell is empty
+            if (x > 0 && y > 0) {
+                if (grid[x - xCellsOfSet][y - yCellsOfSet] == null){
+                    return true;
+                }
+                return false;
+            }
+            // check if row is empty
+            if (x < 0 && y > 0) {
+                for (int i = 0; i < width; i++) {
+                    if (grid[i][y - yCellsOfSet] != null) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            // check if column is empty
+            if (x > 0 && y < 0) {
+                for (int i = 0; i < height; i++) {
+                    if (grid[x -xCellsOfSet][i] != null) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+        }
+        // if not valid -> not usable
+        return false;
+    }
+
+    // Returns the ShipComponent at the given coordinates
+    public ShipComponent getComponent(int x, int y) {
+        return grid[x - xCellsOfSet][y - yCellsOfSet];
+    }
+
+    // Sets the ShipComponent at the given coordinates
+    public void setComponent(int x, int y, ShipComponent component) throws Exception {
+        // checks if the cell is usable (empty)
+        if (!isUsableCoordinates(x, y)) {
+            // raise exception
+            throw new Exception("Cell is not usable");
+        }
+        grid[x - xCellsOfSet][y - yCellsOfSet] = component;
+    }
+
+    // Returns a list of all the coordinates of the components of the given type
+    public List<int[]> getAllCoordinates(ShipComponentType componentType){
+        List<int[]> coordinates = new ArrayList<int[]>();
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                if (grid[i][j].getType() == componentType) {
+                    int[] coordinate = new int[2];
+                    coordinate[0] = i + xCellsOfSet;
+                    coordinate[1] = j + yCellsOfSet;
+                    coordinates.add(coordinate);
+                }
+            }
+        }
+        return coordinates;
+    }
+
+    // Returns a list of all the components of the given type
+    public List<ShipComponent> getAllComponents (ShipComponentType componentType){
+        List<ShipComponent> components = new ArrayList<ShipComponent>();
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                if (grid[i][j].getType() == componentType) {
+                    components.add(grid[i][j]);
+                }
+            }
+        }
+        return components;
+    }
+
+    // Removes the first component in the given row considering the side from which the attack is coming
+    public void removeComponentAtRow(int row , Side side) throws Exception {
+        // determine the side
+        if (side == Side.WEST){
+            // check if the row is empty and remove the first component found
+            for (int i = 0; i < width; i++) {
+                if (grid[i][row+yCellsOfSet] != null) {
+                    // remove the component
+                    grid[i][row+yCellsOfSet] = null;
+                    return;
+                }
+            }
+            throw new Exception("Row is empty");
+
+        } else if (side == Side.EAST){
+            // check if the row is empty and remove the first component found
+            for (int i = width-1; i >= 0; i--) {
+                if (grid[i][row+yCellsOfSet] != null) {
+                    // remove the component
+                    grid[i][row+yCellsOfSet] = null;
+                    return;
+                }
+            }
+            throw new Exception("Row is empty");
+
+        } else{
+            // raise incompatible side exception
+            throw new Exception("Incompatible side");
+        }
+    }
+
+    // Removes the first component in the given column considering the side from which the attack is coming
+    public void removeComponentAtColumn(int column , Side side) throws Exception {
+        // determine the side
+        if (side == Side.SOUTH){
+            // check if the row is empty and remove the first component found
+            for (int i = 0; i < height; i++) {
+                if (grid[column+xCellsOfSet][i] != null) {
+                    // remove the component
+                    grid[column+xCellsOfSet][i] = null;
+                    return;
+                }
+            }
+            throw new Exception("Column is empty");
+
+        } else if (side == Side.NORTH){
+            // check if the row is empty and remove the first component found
+            for (int i = width-1; i >= 0; i--) {
+                if (grid[column+xCellsOfSet][i] != null) {
+                    // remove the component
+                    grid[column+xCellsOfSet][i] = null;
+                    return;
+                }
+            }
+            throw new Exception("Column is empty");
+
+        } else{
+            // raise incompatible side exception
+            throw new Exception("Incompatible side");
+        }
+    }
+
+    // Returns a List of CabinComponents that are connected to each others
+    public List<List<CabinComponent>> getConnectedCabins() throws Exception {
+        List<List<CabinComponent>> listOfConnectedCabins = new ArrayList<List<CabinComponent>>();
+
+        List<CabinComponent> connectedCabins = new ArrayList<CabinComponent>();
+        List<ShipComponent> cabins =  getAllComponents(ShipComponentType.CABIN);
+        List<ShipComponent> tempComponents;
+
+        for (ShipComponent cabin : cabins) {
+            try {
+                tempComponents = getConnectedComponents(cabin.getCoordinates()[0], cabin.getCoordinates()[1]);
+            } catch (Exception e) {
+                throw new Exception(e); // component not found exception
+            }
+            for (ShipComponent tempCabin : tempComponents) {
+                if (tempCabin.getType() == ShipComponentType.CABIN && tempCabin != cabin) {
+                    connectedCabins.add((CabinComponent) tempCabin);
+                }
+            }
+            if (!connectedCabins.isEmpty()) {
+                listOfConnectedCabins.add(connectedCabins);
+            }
+        }
+        return listOfConnectedCabins;
+    }
+
+    public int getExposedConnectors(){
+        int exposedConnectors = 0;
+        // check every component
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+            // DA FARE
+
+            }
+        }
+        return exposedConnectors;
+    }
+
+    // getter and setter for bookedComponents
+    public List<ShipComponent> getBookedComponents() {
+        return bookedComponents;
+    }
+    public void setBookedComponents(ShipComponent component) {
+        this.bookedComponents.add(component);
+    }
+
+    // removes the given component from the bookedComponents list
+    public void useBookedComponent(ShipComponent component) {
+        this.bookedComponents.remove(component);
+    }
+
+
+    public void checkShipStructure() {
+        // DA FARE
+    }
+
+    public void ShowSuggestion(){
+        // DA FARE
+    }
+
+
+    // getter and setter for noConstructionErrors
+    public void setNoConstructionErrors(Boolean noConstructionErrors) {
+        this.noConstructionErrors = noConstructionErrors;
+    }
+    public Boolean getNoConstructionErrors() {
+        return noConstructionErrors;
+    }
+
+    // getter and setter for assemblingTerminated
+    public Boolean getAssemblingTerminated() {
+        return assemblingTerminated;
+    }
+    public void setAssemblingTerminated(Boolean assemblingTerminated) {
+        this.assemblingTerminated = assemblingTerminated;
+    }
 }

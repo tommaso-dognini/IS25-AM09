@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is25am09.shipcomponents;
+package it.polimi.ingsw.is25am09.ShipComponents;
 
 import java.util.*;
 import java.util.List;
@@ -53,16 +53,20 @@ public class ShipComponent{
     public List<ShipComponent> getConnectedComponents() {
         List<ShipComponent> connectedComponents = new ArrayList<>();
         if(ownerShip.isValidCoordinates(x+1, y)){
-            if(ownerShip.isUsable(x+1, y)) connectedComponents.add(ownerShip.getComponent(x+1, y));
+            if(ownerShip.isUsable(x+1, y))
+                connectedComponents.add(ownerShip.getComponent(x+1, y));
         }
         if(ownerShip.isValidCoordinates(x-1, y)){
-            if(ownerShip.isUsable(x-1, y)) connectedComponents.add(ownerShip.getComponent(x-1, y));
+            if(ownerShip.isUsable(x-1, y))
+                connectedComponents.add(ownerShip.getComponent(x-1, y));
         }
         if(ownerShip.isValidCoordinates(x, y+1)){
-            if(ownerShip.isUsable(x, y+1)) connectedComponents.add(ownerShip.getComponent(x, y+1));
+            if(ownerShip.isUsable(x, y+1))
+                connectedComponents.add(ownerShip.getComponent(x, y+1));
         }
         if(ownerShip.isValidCoordinates(x, y-1)){
-            if(ownerShip.isUsable(x, y-1)) connectedComponents.add(ownerShip.getComponent(x, y-1));
+            if(ownerShip.isUsable(x, y-1))
+                connectedComponents.add(ownerShip.getComponent(x, y-1));
         }
         return connectedComponents;
     }

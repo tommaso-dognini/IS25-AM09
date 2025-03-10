@@ -268,17 +268,20 @@ class ShipBoard{
 + removeComponent(x : int, y : int): void
 + removeComponent(component: ShipComponent): void
 + getComponentCoordinates(component: ShipComponent): int[2]
-+ linkedWith(x : int, y : int) : bool
++ getConnectedComponents (x: int, y: int): List<ShipComponent>
+
++ isLinked(x : int, y : int) : bool
 + isValidCoordinates(x : int, y : int): bool
-+ isUsable(x : int, y : int): bool
++ isUsableCoordinates(x : int, y : int): bool
 + getComponent(x : int, y : int): ShipComponent
 + setComponent(x : int, y : int, component: ShipComponent): void
 + getAllCoordinates(shipComponentType: ShipComponentType): List<int[2]>
++ getAllComponents(shipComponentType: ShipComponentType): List<ShipComponent>
 
 + removeComponentAtRow(row: int, Side : side): void
 + removeComponentAtColumn(column: int, Side : side): void
 
-+ getConnectedCabins() : List<cabinComponent>
++ getConnectedCabins() : List<List<cabinComponent>>
 + getExposedConnectors(): int
 
 + getBookedComponents(): List<ShipComponent>
@@ -287,11 +290,11 @@ class ShipBoard{
 
 + checkShipStructure(): bool
 + showSuggestion() : void
+
 + getNoConstructionErrors(): bool
 + setNoConstructionErrors(noConstructionErrors: bool): void
-
-+ getTerminated(): bool
-+ setTerminated(terminated: bool): void
++ getAssemblingTerminated(): bool
++ setAssemblingTerminated(terminated: bool): void
 }
 
 ShipBoard --> ShipComponent
@@ -398,6 +401,9 @@ class ShipComponent{
     +setCoordinates(x : int, y : int) : void
     +isFlipped() : bool
     +flip() : void
+    ---
+    // da implementare
+    +getType() : ShipComponentType
 }
 ShipComponent-->Side
 ShipComponent --> ShipBoard
@@ -516,6 +522,8 @@ class Rocket extends PhysicalComponent {
     + getLap() : int
     + increaseLap(step : int) : void
 
+    ---
+    //da implementare
     /'chiama le rispettive funzioni di FlightBoard'/
     /'e comodo che ci siano anche qui '/
     + moveRocket(rocket: Rocket, nPositions: int): void

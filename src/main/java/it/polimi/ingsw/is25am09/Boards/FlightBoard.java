@@ -81,17 +81,20 @@ public class FlightBoard {
 
     // getter for the position of a single rocket
     public int getRocketPosition(Rocket rocket) throws Exception {
-        try {
-            for (int i = 0; i < this.positionPerLap; i++) {
-                if (this.positions.get(i) == rocket) {
-                    return i;
-                }
+        int rocketPosition = -1;
+
+        for (int i = 0; i < this.positionPerLap; i++) {
+            if (this.positions.get(i) == rocket) {
+                rocketPosition = i;
             }
-        } catch (Exception e) {
+        }
+
+        if (rocketPosition == -1) {
             //throws rocket not found exception
             throw new Exception("Rocket not found");
+        }else {
+            return rocketPosition;
         }
-        return -1;
     }
 
 
@@ -116,15 +119,12 @@ public class FlightBoard {
 
             }
         }
-        try{
-            if (candidateLeader != null) {
-                return candidateLeader;
-            }
-        } catch (Exception e) {
+        if (candidateLeader != null) {
+            return candidateLeader;
+        } else{
             //throws no rocket found exception
             throw new Exception("Rocket not found");
         }
-        return null;
     }
 
     // moves the rocket forward or backwards of a number of steps given the free positions
@@ -176,11 +176,9 @@ public class FlightBoard {
 
     // moves forward (one step) the hourglass on the flight board
     public void moveHourGlass() throws Exception {
-        try{
-            if (this.hourGlassPosition + 1 < this.numHourGlassPositions) {
-                this.hourGlassPosition++;
-            }
-        } catch (Exception e) {
+        if (this.hourGlassPosition + 1 < this.numHourGlassPositions) {
+            this.hourGlassPosition++;
+        }else {
             //throws hourglass already at the end of the flight board exception
             throw new Exception("Hourglass already at the end of the flight board");
         }
