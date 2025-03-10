@@ -5,13 +5,15 @@ import java.util.Map;
 public class CannonComponent extends ShipComponent{
     private final boolean isdouble;
     private Side pointing;
+    private boolean active;
 
-    public CannonComponent(String name, ShipComponentType type,
-                           Map<Side, Integer> connectorsMap, int x, int y, boolean flipped,
+    public CannonComponent(Map<Side, Integer> connectorsMap,
+                           int x, int y, boolean flipped,
                            ShipBoard ownerShip, boolean isdouble, Side pointing){
-        super(name, type, connectorsMap, x, y, flipped, ownerShip);
+        super(connectorsMap, x, y, flipped, ownerShip);
         this.isdouble = isdouble;
         this.pointing = pointing;
+        this.active = false;
     }
 
     //+leftRotate() : void
@@ -39,45 +41,47 @@ public class CannonComponent extends ShipComponent{
     }
 
     //+getFirePower() : int
-
+    @Override
     public double getFirePower(){
         double power = 0;
         if(pointing==Side.NORTH) power=1;
         else power=0.5;
+        if(isdouble && !active) return 0;
         return isdouble ? power*2 : power;
     }
 
     //+isDouble(): bool
-
+    @Override
     public boolean isDouble(){
         return isdouble;
     }
 
     //+getPointing() : Side
-
+    @Override
     public Side getPointing(){
         return pointing;
     }
 
     //+setPointing(side : Side) : CannonComponent
-
+    @Override
     public void setPointing(Side pointing){
         this.pointing = pointing;
     }
 
     //+activate(): void
-
-    public void activate(){
+    @Override
+    public void activate(EnergyHolderComponent energy){
         if(isdouble) {
-            //CHE SI FA?
+            energy.useBattery();
+            this.active = true;
         }
     }
 
     //+refuse(): void
-
+    @Override
     public void refuse(){
         if(isdouble) {
-            //CHE SI FA?
+            this.active = false;
         }
     }
 

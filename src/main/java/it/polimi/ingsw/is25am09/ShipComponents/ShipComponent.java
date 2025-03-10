@@ -1,23 +1,20 @@
-package it.polimi.ingsw.is25am09.ShipComponents;
+package it.polimi.ingsw.is25am09.shipcomponents;
 
 import java.util.*;
+import java.util.List;
 
 public class ShipComponent{
-    protected String name;
-    protected ShipComponentType type;
     protected Map<Side, Integer> connectorsMap;   //Gli interi vanno da 0 (liscio) a 3 (universale)
     protected int x;
     protected int y;
     protected boolean flipped;
     protected ShipBoard ownerShip;
 
-    //Constructor method
+    //Constructor methods
 
-    public ShipComponent(String name, ShipComponentType type,
-                         Map<Side, Integer> connectorsMap, int x, int y, boolean flipped,
+    public ShipComponent(Map<Side, Integer> connectorsMap,
+                         int x, int y, boolean flipped,
                          ShipBoard ownerShip){
-        this.name = name;
-        this.type = type;
         this.connectorsMap = connectorsMap;
         this.x = x;
         this.y = y;
@@ -43,18 +40,6 @@ public class ShipComponent{
         connectorsMap.put(Side.WEST, connectorsMap.get(Side.SOUTH));
         connectorsMap.put(Side.SOUTH, connectorsMap.get(Side.EAST));
         connectorsMap.put(Side.EAST, mem);
-    }
-
-    //+getName() : String
-
-    public String getName(){
-        return name;
-    }
-
-    //+getType(): ShipComponentType
-
-    public ShipComponentType getType(){
-        return type;
     }
 
     //+getConnectors(side: Side) : int
@@ -109,4 +94,38 @@ public class ShipComponent{
     public void flip(){
         flipped = !flipped;
     }
+
+    //subclasses methods
+    public List<InhabitantsType> getInhabitants(){return this.getInhabitants();}
+    public void removeAnAstroDude(){this.removeAnAstroDude();}
+    public void addAnAstroDude(InhabitantsType inhabitant){this.addAnAstroDude(inhabitant);}
+    public void setInhabitants(List<InhabitantsType> inhabitants){this.setInhabitants(inhabitants);}
+
+    public double getFirePower(){return this.getFirePower();}
+    public boolean isDouble(){return this.isDouble();}
+    public Side getPointing(){return this.getPointing();}
+    public void setPointing(Side pointing){this.setPointing(pointing);}
+    public void activate(EnergyHolderComponent energy){this.activate(energy);}
+    public void refuse(){this.refuse();}
+
+    public RocketColor getColor(){return this.getColor();}
+
+    public int getSize(){return this.getSize();}
+    public int getNumOfBatteries(){return this.getNumOfBatteries();}
+    public void setN(int numOfBatteries){this.setN(numOfBatteries);}
+    public void useBattery(){this.useBattery();}
+    public void addBattery(){this.addBattery();}
+
+    public int getEnginePower(){return this.getEnginePower();}
+
+    public Map<ResourceType, Integer> getResourceMap(){return this.getResourceMap();}
+    public void removeNResources(ResourceType resourceType, int n) {this.removeNResources(resourceType, n);}
+    public boolean isSpecial(){return this.isSpecial();}
+    public void addResources(ResourceType resourceType, int n){this.addResources(resourceType, n);}
+
+    public Side[] getPointingArray(){return this.getPointingArray();}
+    public void setPointingArray(Side pointing){this.setPointingArray(pointing);}
+    public boolean isSideProtected(Side side){return this.isSideProtected(side);};
+
+    public AlienType getVitalColor(){return this.getVitalColor();}
 }
