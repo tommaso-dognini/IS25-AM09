@@ -24,7 +24,7 @@ public class ShipComponentFactory {
                 return new HoldComponent(connectorsMap, x, y, flipped, ownerShip,
                         (int) params[0], (Map<ResourceType, Integer>) params[1], (boolean) params[2]);
             case ShipComponentType.PIPE:
-                return new ShipComponent(connectorsMap, x, y, flipped, ownerShip);
+                return new PipeComponent(connectorsMap, x, y, flipped, ownerShip);
             case ShipComponentType.SHIELD:
                 return new ShieldComponent(connectorsMap, x, y, flipped, ownerShip,
                         (Side) params[0]);

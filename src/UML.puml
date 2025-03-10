@@ -393,6 +393,7 @@ class ShipComponent{
     #ownerShip: ShipBoard
 
     'Da verificare se fare una funzione per lato
+    +getType() : ShipComponentType
     +leftRotate() : void
     +rightRotate() : void
     +getConnectors(side: Side) : int
@@ -407,6 +408,9 @@ class ShipComponent{
 }
 ShipComponent-->Side
 ShipComponent --> ShipBoard
+ShipComponent --> ShipComponentType
+
+class PipeComponent extends ShipComponent{}
 
 class CannonComponent extends ShipComponent{
     -isdouble : bool
@@ -418,7 +422,7 @@ class CannonComponent extends ShipComponent{
     +isDouble(): bool
     +getPointing() : Side
     +setPointing(side : Side) : void
-    +activate(energy : EnergyHolderComponent): void
+    +activate(): void
     +refuse(): void
 }
 CannonComponent-->Side
@@ -432,7 +436,7 @@ class EngineComponent extends ShipComponent{
     +rightRotate() : void       /'Non possono ruotare (ovveride)'/
     +getEnginePower() : int
     +isDouble(): bool
-    +activate(energy : EnergyHolderComponent): void
+    +activate(): void
     +refuse(): void
 }
 EngineComponent-->Side
@@ -473,7 +477,7 @@ class ShieldComponent extends ShipComponent{
     +getPointingArray() : Side[2]
     +setPointingArray(sides : Side) : void
     +isSideProtected(side : Side) : bool
-    +activate(energy : EnergyHolderComponent): void
+    +activate(): void
     +refuse(): void
 }
 ShieldComponent-->Side

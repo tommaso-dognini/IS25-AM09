@@ -1,6 +1,7 @@
-package it.polimi.ingsw.is25am09.ShipComponents;
+package it.polimi.ingsw.is25am09.shipcomponents;
 
-import java.util.Map;
+import java.util.*;
+import java.util.stream.*;
 
 public class CannonComponent extends ShipComponent{
     private final boolean isdouble;
@@ -70,10 +71,42 @@ public class CannonComponent extends ShipComponent{
 
     //+activate(): void
     @Override
-    public void activate(EnergyHolderComponent energy){
+    public void activate(){
+        Scanner in = new Scanner(System.in);
+        int response=0;
+        List<EnergyHolderComponent> energysources=null;
         if(isdouble) {
-            energy.useBattery();
-            this.active = true;
+            energysources=ownerShip.getAllCoordinates(ShipComponentType.ENERGY_HOLDER).stream()
+                    .filter(x -> ownerShip.isUsable(x[0], x[1]))
+                    .map(x -> ownerShip.getComponent(x[0], x[1]))
+                    .filter(comp -> comp.getNumOfBatteries()>0)
+                    .collect(Collectors.toList());
+            if(!energysources.isEmpty()){
+                do {
+                    System.out.println("Select the EnergyHolder you want to use (0 to exit):");
+                    for (int i = 1; i <= energysources.size(); i++) {
+                        System.out.println(i + ". EnergyHolder in x=" + energysources.get(i - 1).getCoordinates()[0]
+                                + "; y=" + energysources.get(i - 1).getCoordinates()[1]);
+                    }
+                    try {
+                        response= Integer.parseInt(in.nextLine());
+                    } catch (Exception e) {System.err.println("Insert an integer!");}
+                    if(response<0 || response>energysources.size()+1){
+                        System.out.println("Insert a valid integer!");
+                    }
+                }while(response<0 || response>energysources.size()+1);
+                if(response!=0){
+                    energysources.get(response-1).useBattery();
+                    this.active = true;
+                }
+            }
+            else{
+                refuse();
+                System.out.println("No more batteries!");
+            }
+        }
+        else{
+            System.err.println("The Cannon is not a double one!");
         }
     }
 
