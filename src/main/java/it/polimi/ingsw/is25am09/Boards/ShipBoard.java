@@ -361,6 +361,10 @@ public class ShipBoard {
             throw new Exception("Cell is not usable");
         }
         grid[x - xCellsOfSet][y - yCellsOfSet] = component;
+
+        // DA FARE: CHIEDERE A MATTIA SE CHIAMARE FUNZIONE PRESENTE IN SHIPCOMPONET: SETCOORDINATES
+        //NEL CASO AGGIUNGERE ANCHE SU REMOVECOMPONENT
+
     }
 
     // Returns a list of all the coordinates of the components of the given type

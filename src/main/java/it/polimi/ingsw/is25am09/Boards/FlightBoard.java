@@ -153,7 +153,7 @@ public class FlightBoard {
                 }
                 i++;
             }
-        }else{
+        } else {
             //move backwards
             // DA FARE
 
