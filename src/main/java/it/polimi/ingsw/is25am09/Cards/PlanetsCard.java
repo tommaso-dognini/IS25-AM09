@@ -7,7 +7,6 @@ import it.polimi.ingsw.is25am09.shipcomponent.*;
 import it.polimi.ingsw.is25am09.Boards.*;
 import it.polimi.ingsw.is25am09.PhisicalComponents.*;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.ResourceType;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;

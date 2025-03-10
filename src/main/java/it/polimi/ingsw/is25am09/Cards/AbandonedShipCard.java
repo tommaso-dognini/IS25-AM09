@@ -12,8 +12,8 @@ import java.util.HashMap;
 import it.polimi.ingsw.is25am09.PhisicalComponents.Rocket;
 
 public class AbandonedShipCard extends Card {
-    public int priceInCrew;
-    public int numCosmicCredits;
+    public final int priceInCrew;
+    public final int numCosmicCredits;
 
     public AbandonedShipCard(String name, int dayToUse, boolean usableOnce, Game game,
                              int priceInCrew, int numCosmicCredits) {
@@ -60,7 +60,7 @@ public class AbandonedShipCard extends Card {
             System.out.println("Lista delle cabine con equipaggio:");
             for (int i = 0; i < cabinsWithCrew.size(); i++) {
                 int[] cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
-                System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabin.getInhabitants());
+                System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
             }
 
             // Ask the player to choose the cabin from which to remove a crew member

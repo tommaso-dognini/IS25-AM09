@@ -5,12 +5,15 @@ import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.shipcomponent.*;
 import it.polimi.ingsw.is25am09.Boards.*;
+
+import java.util.ArrayList;
+import java.util.List;
 import  java.util.Scanner;
 import java.util.Map;
 
 
 public class AbandonedStationCard extends Card {
-    public int crewNumberNeeded;
+    public final int crewNumberNeeded;
     public Map<ResourceType, Integer> resources;
 
     public AbandonedStationCard(String name, int dayToUse, boolean usableOnce, Game game,
@@ -30,6 +33,15 @@ public class AbandonedStationCard extends Card {
 
     public void accept(Player player) {
         System.out.println("Hai accettato la carta");
+        Scanner scanner = new Scanner(System.in);
+
+        List<int[]> holdCoordinates = player.getShipBoard().getAllCoordinates(ShipComponentType.HOLD);
+
+        // Create a list of the hold components by the coordinates
+        List<ShipComponent> holdComponents = new ArrayList<>();
+        for (int[] coord : holdCoordinates) {
+            holdComponents.add(player.getShipBoard().getComponent(coord[0], coord[1]));
+        }
 
         // Manage the resources
         while (true) {

@@ -7,12 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Card {
-    public String name;
-    public int dayToUse;
-    public boolean usableOnce;
+    public final String name;
+    public final int dayToUse;
+    public final boolean usableOnce;
     public boolean used;
     public List<Player> usedBy;
-    public Game game;
+    public final Game game;
 
     public Card(String name, int dayToUse, boolean usableOnce, Game game) {
         this.name = name;

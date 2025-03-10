@@ -13,4 +13,6 @@ Manca da gestire:
 
 - Card: applyAlienBonus() lo vogliamo mettere in shipboard?
 
+- Quando un giocatore non ha abbastanza astronauti/risorse cosa succede? Per ora break e basta
+
 - WarZoneCard: penalty shot da implementare come pioggia di meteoriti, senza componente che scivola

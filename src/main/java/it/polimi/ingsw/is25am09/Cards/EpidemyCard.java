@@ -7,6 +7,8 @@ import it.polimi.ingsw.is25am09.shipcomponent.*;
 import it.polimi.ingsw.is25am09.PhisicalComponents.*;
 import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.Scanner;
+import java.util.List;
+import java.util.ArrayList;
 
 public class EpidemyCard extends Card {
     public EpidemyCard(String name, int dayToUse, boolean usableOnce, Game game) {

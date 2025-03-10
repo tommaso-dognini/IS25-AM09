@@ -8,6 +8,8 @@ import it.polimi.ingsw.is25am09.Boards.*;
 import it.polimi.ingsw.is25am09.shipcomponent.*;
 import it.polimi.ingsw.is25am09.PhisicalComponents.*;
 
+import javax.swing.*;
+
 public class OpenSpaceCard extends Card {
     public OpenSpaceCard(String name, int dayToUse, boolean usableOnce, Game game) {
         super(name, dayToUse, usableOnce, game);
@@ -37,23 +39,27 @@ public class OpenSpaceCard extends Card {
             // Get the engine at the coordinate
             ShipComponent engine = shipBoard.getComponent(coord[0], coord[1]);
 
-            // Check if the engine is double
-            if (engine.isDouble()) {
-                System.out.println("Trovato motore doppio alla coordinata: x" + coord[0] + " y" + coord[1]);
-                System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
+            if (shipBoard.getTotalBattery() > 0) {
+                // Check if the engine is double
+                if (engine.isDouble()) {
+                    System.out.println("Trovato motore doppio alla coordinata: x" + coord[0] + " y" + coord[1]);
+                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
 
-                // Get the user's input
-                String input = scanner.nextLine();
+                    // Get the user's input
+                    String input = scanner.nextLine();
 
-                // Activate the engine if the user wants to
-                if (input.equals("a")) {
-                    engine.activate();
-                    System.out.println("Motore attivato!, Potenza motrice + 2");
-                    totalEnginePower += 1;
+                    // Activate the engine if the user wants to
+                    if (input.equals("a")) {
+                        engine.activate();
+                        System.out.println("Motore attivato!, Potenza motrice + 2");
+                        totalEnginePower += 1;
 
-                } else {
-                    System.out.println("Motore non attivato. Potenza motrice + 1");
+                    } else {
+                        System.out.println("Motore non attivato. Potenza motrice + 1");
+                    }
                 }
+            } else  {
+                System.out.println("Non hai abbastanza batterie per attivare i motori doppi.");
             }
         }
 

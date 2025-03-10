@@ -159,7 +159,7 @@ enum PenaltyLine {
 DAYLOSS,
 CREWLOSS,
 RESOURCESLOSS,
-METEOR
+SHOT
 }
 WarZoneCard --> PenaltyLine
 
@@ -167,12 +167,12 @@ class WarZoneCard extends Card{
 - warZoneLines: WarZoneLine[3]
 - penaltyLines: PenaltyLine[3]
 - penaltyValues: int[3] /' in caso di meteor il numero di meteore'/
-- meteorsList: List<Meteor>
+- shotsList: List<Shot>
 
 + getWarZoneLines(): WarZoneLine[3]
 + getPenaltyLines(): PenaltyLine[3]
 + getPenaltyValues(): int[3]
-+ getMeteorList(): List<Meteor>
++ getShotsList(): List<Shot>
 + findPlayerPenalty(penalty: int): Player
 + applyPenalty(player: Player, penalty: int, penaltyType: PenaltyLine): void
 - findPlayerWithMinFirepower(): Player
@@ -182,7 +182,7 @@ class WarZoneCard extends Card{
 - enginePower(Player: player): int
 - firePower(Player: player): double
 }
-WarZoneCard --> Meteor
+WarZoneCard --> Shot
 
 class StarDustCard extends Card{
     + findPlayer(): Map<Player, int> /'int = numero componenti esposte = penalità '/

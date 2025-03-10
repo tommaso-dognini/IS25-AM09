@@ -9,22 +9,22 @@ import java.util.List;
 import java.util.ArrayList;
 import  java.util.Scanner;
 import java.util.Map;
-import it.polimi.ingsw.is25am09.PhisicalComponents.Rocket;
+import it.polimi.ingsw.is25am09.PhisicalComponents.*;
 
 public class WarZoneCard extends Card {
-    public WarZoneLine[] warZoneLines;
-    public PenaltyLine[] penaltyLines;
-    public int[] penaltyValues;
-    public List<Meteor> meteorsList;
+    public final WarZoneLine[] warZoneLines;
+    public final PenaltyLine[] penaltyLines;
+    public final int[] penaltyValues;
+    public final List<Shot> shotsList;
 
     public WarZoneCard(String name, int dayToUse, boolean usableOnce, Game game,
                        WarZoneLine[] warZoneLines, PenaltyLine[] penaltyLines,
-                       int[] penaltyValues, List<Meteor> meteorsList) {
+                       int[] penaltyValues, List<Shot> shotsList) {
         super(name, dayToUse, usableOnce, game);
         this.warZoneLines = warZoneLines;
         this.penaltyLines = penaltyLines;
         this.penaltyValues = penaltyValues;
-        this.meteorsList = meteorsList;
+        this.shotsList = shotsList;
     }
 
     public WarZoneLine[] getWarZoneLines() {
@@ -39,8 +39,8 @@ public class WarZoneCard extends Card {
         return penaltyValues;
     }
 
-    public List<Meteor> getMeteorsList() {
-        return meteorsList;
+    public List<Shot> getShotsList() {
+        return shotsList;
     }
 
     // return the ordered list of players based on the rockets' order
@@ -129,23 +129,27 @@ public class WarZoneCard extends Card {
             // Get the engine at the coordinate
             ShipComponent engine = shipBoard.getComponent(coord[0], coord[1]);
 
-            // Check if the engine is double
-            if (engine.isDouble()) {
-                System.out.println("Trovato motore doppio alla coordinata: x" + coord[0] + " y" + coord[1]);
-                System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
+            if (shipBoard.getTotalBattery() > 0) {
+                // Check if the engine is double
+                if (engine.isDouble()) {
+                    System.out.println("Trovato motore doppio alla coordinata: x" + coord[0] + " y" + coord[1]);
+                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
 
-                // Get the user's input
-                String input = scanner.nextLine();
+                    // Get the user's input
+                    String input = scanner.nextLine();
 
-                // Activate the engine if the user wants to
-                if (input.equals("a")) {
-                    engine.activate();
-                    System.out.println("Motore attivato!, Potenza motrice + 2");
-                    totalEnginePower += 1;
+                    // Activate the engine if the user wants to
+                    if (input.equals("a")) {
+                        engine.activate();
+                        System.out.println("Motore attivato!, Potenza motrice + 2");
+                        totalEnginePower += 1;
 
-                } else {
-                    System.out.println("Motore non attivato. Potenza motrice + 1");
+                    } else {
+                        System.out.println("Motore non attivato. Potenza motrice + 1");
+                    }
                 }
+            } else  {
+                System.out.println("Non hai abbastanza batterie per attivare i motori doppi.");
             }
         }
         return totalEnginePower;
@@ -167,26 +171,35 @@ public class WarZoneCard extends Card {
             ShipComponent cannon = shipBoard.getComponent(coord[0], coord[1]);
             Side side = cannon.getPointing();
 
-            // Check if the cannon is double
-            if (cannon.isDouble()) {
-                System.out.println("Trovato cannone doppio alla coordinata: x" + coord[0] + " y" + coord[1] + ". Direzione: " + side);
-                System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
+            if (shipBoard.getTotalBattery() > 0) {
+                // Check if the cannon is double
+                if (cannon.isDouble()) {
+                    System.out.println("Trovato cannone doppio alla coordinata: x" + coord[0] + " y" + coord[1] + ". Direzione: " + side);
+                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
 
-                // Get the user's input
-                String input = scanner.nextLine();
+                    // Get the user's input
+                    String input = scanner.nextLine();
 
-                // Activate the cannon if the user wants to
-                if (input.equals("a")) {
-                    cannon.activate();
-                    System.out.println("Cannone attivato!");
-                    if (side == Side.NORTH) {
-                        totalFirePower += 2;
-                    }
-                    else{
-                        totalFirePower += 1;
+                    // Activate the cannon if the user wants to
+                    if (input.equals("a")) {
+                        cannon.activate();
+                        System.out.println("Cannone attivato!");
+                        if (side == Side.NORTH) {
+                            totalFirePower += 2;
+                        }
+                        else{
+                            totalFirePower += 1;
+                        }
+                    } else {
+                        System.out.println("Cannone non attivato.");
+                        if (side == Side.NORTH) {
+                            totalFirePower += 1;
+                        }
+                        else{
+                            totalFirePower += 0.5;
+                        }
                     }
                 } else {
-                    System.out.println("Cannone non attivato.");
                     if (side == Side.NORTH) {
                         totalFirePower += 1;
                     }
@@ -194,13 +207,8 @@ public class WarZoneCard extends Card {
                         totalFirePower += 0.5;
                     }
                 }
-            } else {
-                if (side == Side.NORTH) {
-                    totalFirePower += 1;
-                }
-                else{
-                    totalFirePower += 0.5;
-                }
+            } else  {
+                System.out.println("Non hai abbastanza batterie per attivare i cannoni doppi.");
             }
         }
         return totalFirePower;
@@ -307,10 +315,10 @@ public class WarZoneCard extends Card {
 
             case DAYLOSS:
                 // Remove 'penalty' days of flight
-                System.out.println(p.getName() + " posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
+                System.out.println(player.getName() + " posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
                 this.getGame().getFlightBoard().moveRocket(player.getRocket(), -penalty);
                 System.out.println(player.getName() + " perde " + penalty + " giorni di volo.");
-                System.out.println(p.getName() + " posizione aggiornata: " + this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
+                System.out.println(player.getName() + " posizione aggiornata: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
                 break;
 
             case CREWLOSS:
@@ -432,7 +440,7 @@ public class WarZoneCard extends Card {
                     }
 
                     // Ask the player how many units to remove
-                    int maxRemovable = Math.min(available, penalty - removedUnits);
+                    int maxRemovable = Math.min(selectedHold.getResourceMap().get(resType), penalty - removedUnits);
                     System.out.println("Quante unità vuoi rimuovere? (max " + maxRemovable + "):");
                     int units = scanner.nextInt();
                     scanner.nextLine();
@@ -453,9 +461,94 @@ public class WarZoneCard extends Card {
                 }
                 break;
 
-            case METEOR:
-                // Logica per la penalità meteorica (ad esempio, il numero di meteore viene usato per distruggere componenti)
-                System.out.println(player.getName() + " subisce una penalità meteorica per " + penalty + " meteore.");
+            case SHOT:
+                Dice dice = new Dice(Dado, semplicementeUnDado, 6);
+                int direction = 0;
+                boolean valid = true;
+                boolean isBlocked = false;
+                Side shotSide = null;
+                int shotSize = 0;
+
+                // Get the shields coordinates of the player
+                List<int[]> shieldsCoords = board.getAllCoordinates(ShipComponentType.SHIELD);
+
+                for (Shot shot : shotsList) {
+                    shotSize = shot.getSize();
+                    shotSide = shot.getSide();
+                    isBlocked = false;
+
+                    // Roll the dice
+                    System.out.println(player.getName()
+                            + ", premi \"d\" per lanciare i dadi per il tiro");
+                    String input;
+                    do {
+                        input = scanner.nextLine();
+                    } while (!input.equals("d"));
+
+                    // Save the dice roll
+                    direction = dice.rollTheDice();
+                    direction += dice.rollTheDice();
+                    System.out.println("Il tiro è " + direction);
+
+                    // Check if the shot is valid
+                    if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
+                        valid = board.isValidCoordinates(direction, -1);
+                    } else {
+                        valid = board.isValidCoordinates(-1, direction);
+                    }
+
+                    // Check if the shot is valid
+                    if (valid) {
+                        System.out.println("La cannonata non è andata a buon fine, che fortuna!");
+                    } else {
+                        System.out.println("La cannonata punterà in direzione " + direction + " direzione " + shotSide);
+
+                        // Check if there is a component in the row/column
+                        if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(direction, -1))
+                                || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, direction))) {
+
+                            if (shotSize >= 1) { // Heavy shot, it can't be blocked
+                                System.out.println("Cannonata pesante! Non puo essere difesa!");
+
+                                // Remove the component
+                                if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
+                                    board.removeComponentAtColumn(direction, shotSide);
+                                } else {
+                                    board.removeComponentAtRow(direction, shotSide);
+                                }
+                                continue;
+                            }
+
+                            // Light shot, it can be blocked
+                            for (int[] coord : shieldsCoords) {
+                                ShipComponent shield = board.getComponent(coord[0], coord[1]);
+                                if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
+                                    System.out.println(player.getName() + ", vuoi attivare lo scudo per bloccare il colpo? (y/n)");
+                                    input = scanner.nextLine();
+                                    if (input.equalsIgnoreCase("y")) {
+                                        shield.activate();
+                                        isBlocked = true;
+                                        System.out.println("Il colpo è stato bloccato!");
+                                    }
+                                    break;
+                                }
+                            }
+
+                            // Remove the component if the shot is not blocked
+                            if (!isBlocked) {
+                                if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
+                                    board.removeComponentAtColumn(direction, shotSide);
+                                } else {
+                                    board.removeComponentAtRow(direction, shotSide);
+                                }
+                                System.out.println("Il colpo ha distrutto un componente");
+                            }
+                        } else {
+                            System.out.println("Il colpo non è andato a buon fine, non avevi nessun componente in quella direzione!");
+                        }
+                    }
+                }
+
                 break;
 
             default:
