@@ -250,6 +250,9 @@ class ShipBoard{
 - width : int
 - height : int
 ---
+/' utility method (private) '/
+- getNeighbors(x : int, y : int): List<ShipComponent>
+
 + addSlushComponent(component: ShipComponent): void
 + getNumberSlushComponents(): int
 
@@ -271,6 +274,9 @@ class ShipBoard{
 + getComponent(x : int, y : int): ShipComponent
 + setComponent(x : int, y : int, component: ShipComponent): void
 + getAllCoordinates(shipComponentType: ShipComponentType): List<int[2]>
+
++ removeComponentAtRow(row: int, Side : side): void
++ removeComponentAtColumn(column: int, Side : side): void
 
 + getConnectedCabins() : List<cabinComponent>
 + getExposedConnectors(): int

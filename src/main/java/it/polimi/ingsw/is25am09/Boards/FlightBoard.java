@@ -9,15 +9,15 @@ import it.polimi.ingsw.is25am09.PhisicalComponents.Rocket;
 
 
 // NOTE:
-// DA FINIRE: tutte le eccezioni, metodo move da controllare e fare caso backwards
+// DA FINIRE: metodo move da controllare e fare caso backwards
 
 public class FlightBoard {
-    private int positionPerLap;
-    private Map<Integer,Rocket> positions;
+    private final int positionPerLap;
+    private final Map<Integer,Rocket> positions;
     private int hourGlassPosition;
     private int numHourGlassPositions;
-    private List<Integer> startingPositions;
-    private Game game;
+    private final List<Integer> startingPositions;
+    private final Game game;
 
     //Constructor
     public FlightBoard(int positionPerLap, int numHourGlassPositions, List<Integer> startingPositions, Game game) {
@@ -80,14 +80,21 @@ public class FlightBoard {
     }
 
     // getter for the position of a single rocket
-    public int getRocketPosition(Rocket rocket) {
-        for (int i = 0; i < this.positionPerLap; i++) {
-            if (this.positions.get(i) == rocket){
-                return i;
+    public int getRocketPosition(Rocket rocket) throws Exception {
+        try {
+            for (int i = 0; i < this.positionPerLap; i++) {
+                if (this.positions.get(i) == rocket) {
+                    return i;
+                }
             }
+        } catch (Exception e) {
+            //throws rocket not found exception
+            throw new Exception("Rocket not found");
         }
-        //throws rocket not found exception
+        return -1;
     }
+
+
 
     // removes rocket from the flight board
     public void removeRocket(Rocket rocket) {
@@ -99,7 +106,7 @@ public class FlightBoard {
     }
 
     // returns the first rocket on the shipboard (leader)
-    public Rocket getFirstRocket() {
+    public Rocket getFirstRocket() throws Exception {
         int candidateLeaderLap = 0;
         Rocket candidateLeader = null;
         for (int i = 0; i < this.positionPerLap; i++) {
@@ -109,11 +116,15 @@ public class FlightBoard {
 
             }
         }
-        if (candidateLeader != null) {
-            return candidateLeader;
-        }else{
+        try{
+            if (candidateLeader != null) {
+                return candidateLeader;
+            }
+        } catch (Exception e) {
             //throws no rocket found exception
+            throw new Exception("Rocket not found");
         }
+        return null;
     }
 
     // moves the rocket forward or backwards of a number of steps given the free positions
@@ -144,7 +155,7 @@ public class FlightBoard {
             }
         }else{
             //move backwards
-
+            // DA FARE
 
         }
     }
@@ -164,11 +175,14 @@ public class FlightBoard {
     }
 
     // moves forward (one step) the hourglass on the flight board
-    public void moveHourGlass() {
-        if (this.hourGlassPosition + 1 < this.numHourGlassPositions) {
-            this.hourGlassPosition++;
-        } else {
+    public void moveHourGlass() throws Exception {
+        try{
+            if (this.hourGlassPosition + 1 < this.numHourGlassPositions) {
+                this.hourGlassPosition++;
+            }
+        } catch (Exception e) {
             //throws hourglass already at the end of the flight board exception
+            throw new Exception("Hourglass already at the end of the flight board");
         }
     }
 

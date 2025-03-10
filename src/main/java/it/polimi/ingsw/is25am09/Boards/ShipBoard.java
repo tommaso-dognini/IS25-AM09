@@ -97,42 +97,64 @@ public class ShipBoard {
     }
 
     // removes the component from the ship
-    public void removeComponent(int x, int y) {
-        grid[x-xCellsOfSet][y-yCellsOfSet] = null;
-    }
-    // removes the component from the ship
-    public void removeComponent(ShipComponent component) {
-        for (int i = 0; i < width; i++) {
-            for (int j = 0; j < height; j++) {
-                if (grid[i][j] == component) {
-                    grid[i][j] = null;
-                    return;
-                }
-            }
+    public void removeComponent(int x, int y) throws Exception {
+        if (grid[x - xCellsOfSet][y - yCellsOfSet] != null){
+            grid[x - xCellsOfSet][y - yCellsOfSet] = null;
+        }else{
+            //raise component not found exception
+            throw new Exception("Component not found - Cell already empty");
         }
     }
 
-    public int[] getComponentCoordinates(ShipComponent component) {
-        int[] coordinates = new int[2];
-        for (int i = 0; i < width; i++) {
-            for (int j = 0; j < height; j++) {
-                if (grid[i][j] == component) {
-                    coordinates[0] = i + xCellsOfSet;
-                    coordinates[1] = j + yCellsOfSet;
-                    return coordinates;
+    // removes the component from the ship
+    public void removeComponent(ShipComponent component) throws Exception {
+        try {
+            for (int i = 0; i < width; i++) {
+                for (int j = 0; j < height; j++) {
+                    if (grid[i][j] == component) {
+                        grid[i][j] = null;
+                        return;
+                    }
                 }
             }
+        } catch (Exception e) {
+            //raise component not found exception
+            throw new Exception("Component not found");
         }
-        //raise component not found exception
+    }
+
+    public int[] getComponentCoordinates(ShipComponent component) throws Exception {
+        int[] coordinates = new int[2];
+        try{
+            for (int i = 0; i < width; i++) {
+                for (int j = 0; j < height; j++) {
+                    if (grid[i][j] == component) {
+                        coordinates[0] = i + xCellsOfSet;
+                        coordinates[1] = j + yCellsOfSet;
+                        return coordinates;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            //raise component not found exception
+            throw new Exception("Component not found");
+        }
+        return null;
     }
 
     // returns a boolean value indicating whether the component is linked to others or not
     // DA FARE
-    public boolean isLinked(int x, int y) {
+    public boolean isLinked(int x, int y) throws Exception {
 
         int xCoordinate = x - xCellsOfSet;
         int yCoordinate = y - yCellsOfSet;
         List<ShipComponent> neighbours = getNeighbours(xCoordinate, yCoordinate);
+
+        if (grid[xCoordinate][yCoordinate] == null) {
+            throw new Exception("Component not found - Cell is empty");
+            return false;
+        }
+
         // if it doesn't have neighbours, it's not linked
         if (neighbours.isEmpty()) {
             return false;
@@ -146,6 +168,7 @@ public class ShipBoard {
                 }
             }
         }
+
     }
 
     // utility method to get neighbours of a component
