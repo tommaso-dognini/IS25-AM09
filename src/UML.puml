@@ -108,9 +108,11 @@ class SmugglersCard extends Card{
 + getPenaltyPoints(): int
 + getFirepower(): int
 + getReward(): map<ResourceType, int>
++ setReward(reward: map<ResourceType, int): void
 + getDefeated(): bool
-+ setDefeated(value: bool): void
++ setDefeated(value : bool): void
 + attackResult(player: Player): void
++ loseResources(player : Player) : void
 }
 
 class OpenSpaceCard extends Card{
@@ -131,8 +133,8 @@ Meteor --> Side
 class MeteorShowerCard extends Card{
 - meteorsList: List<Meteor>
 
-+ getFirstMeteor(): Meteor
-+ attackResult(diceSum: int, (player : Player): void
++ getMeteorList(): List<Meteor>
++ attackResult(players : List<Player>): void
 }
 
 enum WarZoneLine {
@@ -173,15 +175,15 @@ class StarDustCard extends Card{
 
 abstract class AdvancedEnemiesCard extends Card {
 - numCosmicCredits: int
-- defeatedOrAllAttacked: bool
+- defeated: bool
 - defeatedPlayers: List<Players>
 - firePower: int
 
 + getFirePower(): int
 + addDefeatedPlayer(player : Player): void
-+ setDefeatedOrAllAttacked(value : bool): void
++ setDefeated(value : bool): void
 + getNumCosmicCredits(): int
-+ getDefeatedOrAllAttacked(): bool
++ getDefeated(): bool
 + acceptReward(player : Player): void
 + declineReward(player : Player): void
 + acceptOrDeclineReward(player : Player): void

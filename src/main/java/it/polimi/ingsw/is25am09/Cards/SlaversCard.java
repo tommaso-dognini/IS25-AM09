@@ -118,8 +118,10 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
         else if(playerFirePower < getFirePower()){
             System.out.println("Non hai sconfitto l'avversario!");
-            addDefeatedPlayer(player);
             defeat(player);
+        }
+        else{
+            System.out.println("Pareggio!");
         }
     }
 

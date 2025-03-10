@@ -2,9 +2,7 @@ package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public abstract class Card {
     protected final String name;
@@ -210,6 +208,10 @@ public abstract class Card {
     }
 
     public void defeat(List<Player> players){
+
+    }
+
+    public void loseResources(Player player) {
 
     }
 
