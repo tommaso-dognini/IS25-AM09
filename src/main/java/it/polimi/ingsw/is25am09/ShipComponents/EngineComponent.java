@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is25am09.ShipComponents;
 
+import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
-import java.util.stream.*;
 
 public class EngineComponent extends ShipComponent{
     private final boolean isdouble;
@@ -41,13 +41,13 @@ public class EngineComponent extends ShipComponent{
     public void activate(){
         Scanner in = new Scanner(System.in);
         int response=0;
-        List<EnergyHolderComponent> energysources=null;
+        List<ShipComponent> energysources;
         if(isdouble) {
             energysources=ownerShip.getAllCoordinates(ShipComponentType.ENERGY_HOLDER).stream()
-                    .filter(x -> ownerShip.isUsable(x[0], x[1]))
+                    .filter(x -> ownerShip.isUsableCoordinates(x[0], x[1]))
                     .map(x -> ownerShip.getComponent(x[0], x[1]))
                     .filter(comp -> comp.getNumOfBatteries()>0)
-                    .collect(Collectors.toList());
+                    .toList();
             if(!energysources.isEmpty()){
                 do {
                     System.out.println("Select the EnergyHolder you want to use (0 to exit):");

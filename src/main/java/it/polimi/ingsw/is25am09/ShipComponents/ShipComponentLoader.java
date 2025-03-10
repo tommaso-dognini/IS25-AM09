@@ -1,10 +1,8 @@
 package it.polimi.ingsw.is25am09.ShipComponents;
-import it.polimi.ingsw.is25am09.*;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.polimi.ingsw.is25am09.ShipComponents.Side;
-import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
-import it.polimi.ingsw.is25am09.Boards.ShipBoard;
+import it.polimi.ingsw.is25am09.Boards.*;
 import java.io.*;
 import java.util.*;
 
@@ -37,7 +35,7 @@ public class ShipComponentLoader {
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
                 cMap.put(Side.EAST, mapNode.get("EAST").asInt());
                 for(int i=0; i<num; i++) {
-                    shipComponent =  ShipComponentFactory.createShipComponent(
+                    ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
                                                     ShipComponentType.ENGINE, cMap, 0, 0,
                                                     false, shipBoard, false);
                     shipComponents.add(shipComponent);
