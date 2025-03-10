@@ -513,7 +513,7 @@ public class WarZoneCard extends Card {
                     }
 
                     // Check if the shot is valid
-                    if (valid) {
+                    if (!valid) {
                         System.out.println("La cannonata non è andata a buon fine, che fortuna!");
                     } else {
                         System.out.println("La cannonata punterà in direzione " + direction + " direzione " + shotSide);
