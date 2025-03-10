@@ -94,6 +94,11 @@ public class ShipBoard {
         }
         return inhabitantsMap;
     }
+    
+    public int getNumTotalInahabitants(){
+        Map<InhabitantsType, Integer> inhabitantsMap = getTotalInahbitants();
+        return inhabitantsMap.get(InhabitantsType.NORMAL) + inhabitantsMap.get(InhabitantsType.PURPLE_ALIEN) + inhabitantsMap.get(InhabitantsType.BROWN_ALIEN);
+    }
 
     // getter e setter per totalBattery
     public void setTotalBattery(int totalBattery) {
