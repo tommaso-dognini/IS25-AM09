@@ -18,7 +18,7 @@ public class CardFactory {
             case WAR_ZONE:
                 return new WarZoneCard(name, dayToUse, usableOnce, game,
                         (WarZoneLine[]) params[0], (PenaltyLine[]) params[1],
-                        (int[]) params[2], (List<Meteor>) params[3]);
+                        (int[]) params[2], (List<Shot>) params[3]);
 
             case ABANDONED_SHIP:
                 return new AbandonedShipCard(name, dayToUse, usableOnce, game,
