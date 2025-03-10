@@ -269,7 +269,6 @@ class ShipBoard{
 + addSlushComponent(component: ShipComponent): void
 + getNumberSlushComponents(): int
 
-+ setInhabitants(inhabitants: int): void
 + getTotalInhabitants(): List<InhabitantsType>
 
 + setTotalBattery(totalBattery: int): void
@@ -293,6 +292,9 @@ class ShipBoard{
 
 + removeComponentAtRow(row: int, Side : side): void
 + removeComponentAtColumn(column: int, Side : side): void
+
++ getAllComponentsAtRow(row: int, Side : side) : List<ShipComponent>
++ getAllComponentsAtColumn(column: int, Side : side) : List<ShipComponent>
 
 + getConnectedCabins() : List<List<cabinComponent>>
 + getExposedConnectors(): int
@@ -415,9 +417,7 @@ class ShipComponent{
     +setCoordinates(x : int, y : int) : void
     +isFlipped() : bool
     +flip() : void
-    ---
-    // da implementare
-    +getType() : ShipComponentType
+
 }
 ShipComponent-->Side
 ShipComponent --> ShipBoard

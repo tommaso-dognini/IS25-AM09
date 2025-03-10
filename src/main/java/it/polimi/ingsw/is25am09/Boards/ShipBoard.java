@@ -10,13 +10,8 @@ import java.util.Map;
 
 
 // NOTE
-// 1) getnumberslushcomponent inutile? forse per conteggio finale serve che ritorni una lista di tutti i componenti nella pila
 // 2) quelli segnati come DA FARE ce da capire se servono
-// 3) IMPLEMENTARE getType() in shipComponet
 // 4) public List<List<CabinComponent>> getConnectedCabins() throws Exception resa lista di liste!
-
-
-
 
 public class ShipBoard {
     private Player owner;
@@ -74,13 +69,9 @@ public class ShipBoard {
     }
 
 
-    public void setInhabitants(int number) {
-        // DA FARE
-        // come li setto?
-    }
-
-
     // returns a map with key = InhabitantsType and value = number of inhabitants of that type
+    // DA FARE
+    // vogliamo che ritorni una lista
     public Map<InhabitantsType, Integer> getTotalInahbitants() {
         Map <InhabitantsType, Integer> inhabitantsMap = new HashMap<InhabitantsType, Integer>();
         inhabitantsMap.put(InhabitantsType.NORMAL, 0);
@@ -456,6 +447,14 @@ public class ShipBoard {
             // raise incompatible side exception
             throw new Exception("Incompatible side");
         }
+    }
+
+    public List<ShipComponent> getAllComponentsAtRow(int row, Side side){
+        // DA FARE
+    }
+
+    public List<ShipComponent> getAllComponentsAtColumn(int column, Side side){
+        // DA FARE
     }
 
     // Returns a List of CabinComponents that are connected to each others
