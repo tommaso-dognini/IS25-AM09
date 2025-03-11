@@ -9,6 +9,7 @@ class Player {
 - shipBoard: ShipBoard
 - numCosmicCredits: int
 - rocket: Rocket
+- lap : int
 - game: Game
 
 + getGame(): Game
@@ -113,14 +114,16 @@ class SmugglersCard extends Card{
 - penaltyPoints: int
 - firepower: int
 - reward: map<ResourceType, int>
-- defeatedOrAllAttacked: bool
+- defeated: bool
 
 + getPenaltyPoints(): int
 + getFirepower(): int
 + getReward(): map<ResourceType, int>
-+ getDefeatedOrAllAttacked(): bool
-+ setDefeatedOrAllAttacked(value: bool): void
++ setReward(reward: map<ResourceType, int): void
++ getDefeated(): bool
++ setDefeated(value : bool): void
 + attackResult(player: Player): void
++ loseResources(player : Player) : void
 }
 
 class OpenSpaceCard extends Card{
@@ -142,8 +145,8 @@ Meteor --> Side
 class MeteorShowerCard extends Card{
 - meteorsList: List<Meteor>
 
-+ getFirstMeteor(): Meteor
-+ attackResult(diceSum: int, (player : Player): void
++ getMeteorList(): List<Meteor>
++ attackResult(players : List<Player>): void
 }
 
 enum WarZoneLine {
@@ -190,18 +193,18 @@ class StarDustCard extends Card{
 
 abstract class AdvancedEnemiesCard extends Card {
 - numCosmicCredits: int
-- defeatedOrAllAttacked: bool
+- defeated: bool
 - defeatedPlayers: List<Players>
 - firePower: int
 
 + getFirePower(): int
 + addDefeatedPlayer(player : Player): void
-+ setDefeatedOrAllAttacked(): void
++ setDefeated(value : bool): void
 + getNumCosmicCredits(): int
-+ getDefeatedOrAllAttacked(): bool
++ getDefeated(): bool
 + acceptReward(player : Player): void
 + declineReward(player : Player): void
-+ attackResult(player : Player): void
++ acceptOrDeclineReward(player : Player): void
 }
 
 class Shot {
@@ -216,8 +219,9 @@ Shot --> Side
 class PiratesCard extends AdvancedEnemiesCard{
 - shotsList: List<Shot>
 
-+ shotResult(): void
-+ getNextPlayer(): Player
++ getDefeatedPlayers(): List<Player>
++ attackResult(player : Player): void
++ defeat(players : List<Player>) : void
 }
 PiratesCard --> Shot
 WarZoneCard --> Shot
@@ -225,8 +229,9 @@ WarZoneCard --> Shot
 class SlaversCard extends AdvancedEnemiesCard{
 - crewNumberToRemove: int
 
-+ attackResult(diceSum: int, player : Player): void
++ attackResult(player : Player): void
 + getCrewNumberToRemove(): int
++ defeat(player : Player) : void
 }
 
 class EpidemyCard extends Card{
@@ -387,6 +392,7 @@ enum InhabitantsType{
     BROWN_ALIEN
 
     + getSpaceOccupied() : int
+    + getAbilityBonus() : int
 }
 
 enum AlienType{
@@ -534,10 +540,8 @@ class Rocket extends PhysicalComponent {
     - lap : int
     - flightBoard: FlightBoard
 
-    + setFlightBoard(flightBoard: FlightBoard): void
     + getFlightBoard(): FlightBoard
     + getColor() : RocketColor
-    + setPlayer(id : Player) : void
     + getPlayer() : Player
 
     + getLap() : int
@@ -570,7 +574,10 @@ class Dices extends PhysicalComponent {
 class Hourglass extends PhysicalComponent {
     - timeLimit : Int
     - timePassed : Int
+    - timer : Timer
+    - expired : Bool
 
+    - startTimer() : void
     + turnUpsideDown() : void
     + remainingTime() : int
 }
@@ -585,7 +592,7 @@ class BatteryMarker extends PhysicalComponent {
 class Pawn extends PhysicalComponent {
     - type : InhabitantsType
 
-    + getType() : String
+    + getType() : InhabitantsType
     + getAbilityBonus() : int
 }
 

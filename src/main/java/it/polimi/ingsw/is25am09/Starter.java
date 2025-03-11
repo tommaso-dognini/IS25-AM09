@@ -47,18 +47,18 @@ public class Starter {
     }
 
     public static void printCardDetails(Card card) {
-        System.out.println("Nome: " + card.name);
-        System.out.println("Giorno di utilizzo: " + card.dayToUse);
-        System.out.println("Usabile una volta sola: " + card.usableOnce);
+        System.out.println("Nome: " + card.getName());
+        System.out.println("Giorno di utilizzo: " + card.getDayToUse());
+        System.out.println("Usabile una volta sola: " + card.getUsableOnce());
         System.out.println("Tipo Carta: " + card.getClass().getSimpleName());
 
         if (card instanceof AdvancedEnemiesCard advancedCard) {
-            System.out.println("Crediti Cosmici: " + advancedCard.numCosmicCredits);
-            System.out.println("Potenza di fuoco: " + advancedCard.firePower);
+            System.out.println("Crediti Cosmici: " + advancedCard.getNumCosmicCredits());
+            System.out.println("Potenza di fuoco: " + advancedCard.getFirePower());
         }
 
         if (card instanceof SlaversCard slavers) {
-            System.out.println("Equipaggio da rimuovere: " + slavers.crewNumberToRemove);
+            System.out.println("Equipaggio da rimuovere: " + slavers.getCrewNumberToRemove());
         } else if (card instanceof WarZoneCard warZone) {
             System.out.println("Linee di WarZone: " + Arrays.toString(warZone.warZoneLines));
             System.out.println("Linee di Penalità: " + Arrays.toString(warZone.penaltyLines));
@@ -66,13 +66,13 @@ public class Starter {
             System.out.println("Prezzo in equipaggio: " + abandonedShip.priceInCrew);
             System.out.println("Crediti Cosmici: " + abandonedShip.numCosmicCredits);
         } else if (card instanceof MeteorShowerCard meteorShower) {
-            System.out.println("Numero di meteore: " + meteorShower.meteorsList.size());
+            System.out.println("Numero di meteore: " + meteorShower.getMeteorsList().size());
         } else if (card instanceof PiratesCard pirates) {
-            System.out.println("Numero di colpi: " + pirates.shotsList.size());
+            System.out.println("Numero di colpi: " + pirates.getShotsList().size());
         } else if (card instanceof SmugglersCard smugglers) {
-            System.out.println("Punti penalità: " + smugglers.penaltyPoints);
+            System.out.println("Punti penalità: " + smugglers.getPenaltyPoints());
             System.out.println("Ricompense: ");
-            printMap(smugglers.reward);
+            printMap(smugglers.getReward());
         } else if (card instanceof PlanetsCard planets) {
             System.out.println("Numero di pianeti: " + planets.planetsMap.size());
             System.out.println("Dettagli dei pianeti:");

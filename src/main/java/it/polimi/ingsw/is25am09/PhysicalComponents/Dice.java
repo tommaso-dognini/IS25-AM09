@@ -1,0 +1,14 @@
+package it.polimi.ingsw.is25am09.PhysicalComponents;
+
+public class Dice extends PhysicalComponent{
+    private final int numberOfFaces;
+
+    public Dice(String name, String description, int numberOfFaces) {
+        super(name, description);
+        this.numberOfFaces = numberOfFaces;
+    }
+
+    public int rollTheDice(){
+        return (int) (Math.random() * numberOfFaces) + 1;
+    }
+}
