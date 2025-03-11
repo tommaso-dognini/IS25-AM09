@@ -50,6 +50,63 @@ abstract Card{
 + setUsed(used: bool): void
 + setUsedBy(usedBy: List<Player>): void
 + applyAlienBonus(player: Player, alien: InhabitantsType): int
+# enginePower(Player: player): int
+# firePower(Player: player): double
+
+---
+
++ setShotsDirections(value: int): void
++ getShotsDirections(index: int): int
++ setValidShots(index: int): void
++ getValidShots(index: int): bool
++ accept(player : Player): void
++ decline(player: Player): void
++ getPlanetsMap(): Map<Planet, Player>
++ setPlanetsMap(planetsMap: Map<Planet, Player>): void
++ isBusy(planet: Planet): Player
++ findPlayer(): Map<Player, int>
++ applyEffect(penaltyMap: Map<Player, int>): void
++ applyPenalty(player : Player): void
++ getWarZoneLines(): WarZoneLine[3]
++ getPenaltyLines(): PenaltyLine[3]
++ getPenaltyValues(): int[3]
++ getFirePower(): int
+# findPlayerWithMinFirepower(): Player
+# findPlayerWithMinEnginePower(): Player
+# findPlayerWithMinCrew(): Player
++ getMeteorList(): List<Meteor>
++ attackResult(player: Player): void
++ showEnginePower(players: List<Player>): void
++ addDefeatedPlayer(player : Player): void
++ getNumCosmicCredits(): int
++ getDefeated(): bool
++ acceptReward(player : Player): void
++ declineReward(player : Player): void
++ attackResult(player: Player, pos: Int): void
++ getCrewNumberToRemove(): int
++ getDefeatedPlayers(): List<Player>
++ getResourceQuantity(resourceType : ResourceType) : quantity: int
++ checkRequest(player : Player): void
+# buildOrderedPlayers(): List<Player>
++ getPriceInCrew(): int
++ acceptPaymentAndReward(player : Player): void
++ getPenaltyPoints(): int
++ getReward(): map<ResourceType, int>
++ setDefeated(value : bool): void
++ acceptOrDeclineReward(player : Player): void
++ defeat(player : Player) : void
++ loseResources(player : Player) : void
+# removeResources(resourceType : ResourceType, quantity: int): void
+# addResources(resourceType : ResourceType, quantity: int): void
++ getShotsList(): List<Shot>
++ defeated(players : List<Player): void
+# manageResources(player: Player, planet: Planet): void
++ choosePlanet(player: Player): void
++ getPenaltyResources(): int
++ setDefeated(): void
++ setReward(reward: map<ResourceType, int): void
++ applyPenalty(player: Player, penalty: int, penaltyType: PenaltyLine): void
++ findPlayerPenalty(penalty: int): void
 }
 Player --> Card
 Card --> Game
@@ -63,7 +120,7 @@ class PlanetsCard extends Card{
 + isBusy(planet: Planet): Player
 + choosePlanet(player: Player) : void
 + decline(player: Player): void
-- manageResources(player: Player, planet: Planet): void
+# manageResources(player: Player, planet: Planet): void
 }
 
 class Planet{
@@ -95,8 +152,8 @@ class AbandonedStationCard extends Card{
 + accept(player : Player): void
 + decline(player: Player): void
 + checkRequest(player : Player): void
-- removeResources(resourceType : ResourceType, quantity: int): void
-- addResources(resourceType : ResourceType, quantity: int): void
+# removeResources(resourceType : ResourceType, quantity: int): void
+# addResources(resourceType : ResourceType, quantity: int): void
 }
 
 class AbandonedShipCard extends Card {
@@ -144,6 +201,10 @@ Meteor --> Side
 class MeteorShowerCard extends Card{
 - meteorsList: List<Meteor>
 
++ setShotsDirections(value: int): void
++ getShotsDirections(index: int): int
++ setValidShots(index: int): void
++ getValidShots(index: int): bool
 + getMeteorList(): List<Meteor>
 + attackResult(players : List<Player>): void
 }
@@ -176,12 +237,10 @@ class WarZoneCard extends Card{
 + getShotsList(): List<Shot>
 + findPlayerPenalty(penalty: int): Player
 + applyPenalty(player: Player, penalty: int, penaltyType: PenaltyLine): void
-- findPlayerWithMinFirepower(): Player
-- findPlayerWithMinEnginePower(): Player
-- findPlayerWithMinCrew(): Player
-- buildOrderedPlayers(): List<Player>
-- enginePower(Player: player): int
-- firePower(Player: player): double
+# findPlayerWithMinFirepower(): Player
+# findPlayerWithMinEnginePower(): Player
+# findPlayerWithMinCrew(): Player
+# buildOrderedPlayers(): List<Player>
 }
 WarZoneCard --> Shot
 
@@ -218,6 +277,10 @@ Shot --> Side
 class PiratesCard extends AdvancedEnemiesCard{
 - shotsList: List<Shot>
 
++ setShotsDirections(value: int): void
++ getShotsDirections(index: int): int
++ setValidShots(index: int): void
++ getValidShots(index: int): bool
 + getDefeatedPlayers(): List<Player>
 + attackResult(player : Player): void
 + defeat(players : List<Player>) : void
