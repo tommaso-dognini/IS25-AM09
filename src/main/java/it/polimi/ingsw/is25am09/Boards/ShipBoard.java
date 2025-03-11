@@ -627,15 +627,16 @@ public class ShipBoard {
 
     // Returns a map with ShipComponent as keys and an array of boolean indicating which of the rules the component is violating
     // RULES:
-    // 1) Engine should point south
-    // 2) Engine should not have a south component
-    // 3) Cannons should not have a component in the fire direction
-    // 4)
-    // 5)
-    // 6)
-    // 7)
+    // 1) Single connectors can go wih single or triple connectors
+    // 2) Double connectors can go with double or triple connectors
+    // 3) Connectors near to a plain side
+    // 4) Engine should point south
+    // 5) Engine should not have a south component
+    // 6) Cannons should not have a close component in the fire direction
+    // 7) Isolated parts of the should not exists
+
     public Map<ShipComponent,Boolean[]> checkShipStructure() {
-        // DA FARE
+        // DA FARE§
     }
 
     public void ShowSuggestion(){
