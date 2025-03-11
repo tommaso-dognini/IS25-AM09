@@ -269,7 +269,8 @@ class ShipBoard{
 + addSlushComponent(component: ShipComponent): void
 + getNumberSlushComponents(): int
 
-+ getTotalInhabitants(): List<InhabitantsType>
++ getTotalInhabitants(): Map<InhabitantsType, int>
++ getNumTotalInhabitants() : int
 
 + setTotalBattery(totalBattery: int): void
 + getTotalBattery(): int

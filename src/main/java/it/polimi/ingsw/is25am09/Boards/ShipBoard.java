@@ -10,8 +10,6 @@ import java.util.Map;
 
 
 // NOTE
-// 2) quelli segnati come DA FARE ce da capire se servono
-// 4) public List<List<CabinComponent>> getConnectedCabins() throws Exception resa lista di liste!
 
 public class ShipBoard {
     private Player owner;
@@ -70,9 +68,7 @@ public class ShipBoard {
 
 
     // returns a map with key = InhabitantsType and value = number of inhabitants of that type
-    // DA FARE
-    // vogliamo che ritorni una lista
-    public Map<InhabitantsType, Integer> getTotalInahbitants() {
+    public Map<InhabitantsType, Integer> getTotalInhabitants() {
         Map <InhabitantsType, Integer> inhabitantsMap = new HashMap<InhabitantsType, Integer>();
         inhabitantsMap.put(InhabitantsType.NORMAL, 0);
         inhabitantsMap.put(InhabitantsType.PURPLE_ALIEN, 0);
@@ -95,7 +91,7 @@ public class ShipBoard {
         return inhabitantsMap;
     }
     
-    public int getNumTotalInahabitants(){
+    public int getNumTotalInhabitants(){
         Map<InhabitantsType, Integer> inhabitantsMap = getTotalInahbitants();
         return inhabitantsMap.get(InhabitantsType.NORMAL) + inhabitantsMap.get(InhabitantsType.PURPLE_ALIEN) + inhabitantsMap.get(InhabitantsType.BROWN_ALIEN);
     }
