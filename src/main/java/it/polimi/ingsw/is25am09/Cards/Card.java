@@ -423,7 +423,28 @@ public abstract class Card {
 
     }
 
-    public void defeated(Player player) {
+    public void defeated(Player player, int pos) {
 
     }
+
+    public void setShotsDirections(int value){
+        return;
+    }
+
+    public int getShotsDirections(int index){
+        return 0;
+    }
+
+    public void setValidShots(boolean value){
+        return;
+    }
+
+    public boolean getValidShots(int index){
+        return false;
+    }
+
+    public void attackResult(Player player, int pos){
+        return;
+    }
+
 }

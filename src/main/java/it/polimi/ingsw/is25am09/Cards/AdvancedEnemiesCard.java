@@ -78,12 +78,36 @@ public abstract class AdvancedEnemiesCard extends Card {
 
     }
 
+    @Override
     public List<Shot> getShotsList() {
         return null;
     }
 
-    public void defeated(List<Player> players) {
+
+    @Override
+    public void defeated(Player player, int pos) {
 
     }
+
+    @Override
+    public void setShotsDirections(int value){
+
+    }
+
+    @Override
+    public int getShotsDirections(int index){
+        return 0;
+    }
+
+    @Override
+    public void setValidShots(boolean value){
+
+    }
+
+    @Override
+    public boolean getValidShots(int index){
+        return false;
+    }
+
 
 }

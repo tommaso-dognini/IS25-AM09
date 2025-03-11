@@ -99,7 +99,7 @@ abstract Card{
 # removeResources(resourceType : ResourceType, quantity: int): void
 # addResources(resourceType : ResourceType, quantity: int): void
 + getShotsList(): List<Shot>
-+ defeated(players : List<Player): void
++ defeated(player : Player, pos : int): void
 # manageResources(player: Player, planet: Planet): void
 + choosePlanet(player: Player): void
 + getPenaltyResources(): int
@@ -206,7 +206,7 @@ class MeteorShowerCard extends Card{
 + setValidShots(index: int): void
 + getValidShots(index: int): bool
 + getMeteorList(): List<Meteor>
-+ attackResult(players : List<Player>): void
++ attackResult(player : Player, pos : int): void
 }
 
 enum WarZoneLine {
@@ -255,6 +255,10 @@ abstract class AdvancedEnemiesCard extends Card {
 - defeatedPlayers: List<Players>
 - firePower: int
 
++ setShotsDirections(value: int): void
++ getShotsDirections(index: int): int
++ setValidShots(index: int): void
++ getValidShots(index: int): bool
 + getFirePower(): int
 + addDefeatedPlayer(player : Player): void
 + setDefeated(value : bool): void
@@ -283,13 +287,14 @@ class PiratesCard extends AdvancedEnemiesCard{
 + getValidShots(index: int): bool
 + getDefeatedPlayers(): List<Player>
 + attackResult(player : Player): void
-+ defeat(players : List<Player>) : void
++ defeat(player : Player, pos : int) : void
 }
 PiratesCard --> Shot
 WarZoneCard --> Shot
 
 class SlaversCard extends AdvancedEnemiesCard{
 - crewNumberToRemove: int
+
 
 + attackResult(player : Player): void
 + getCrewNumberToRemove(): int
