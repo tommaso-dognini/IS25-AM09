@@ -25,34 +25,42 @@ public class SmugglersCard extends Card {
         this.defeated = false;
     }
 
+    @Override
     public int getPenaltyPoints() {
         return penaltyPoints;
     }
 
+    @Override
     public int getPenaltyResources() {
         return penaltyResources;
     }
 
+    @Override
     public int getFirePower() {
         return firePower;
     }
 
+    @Override
     public Map<ResourceType, Integer> getReward() {
         return reward;
     }
 
+    @Override
     public void setReward(Map<ResourceType, Integer> reward) {
         this.reward = reward;
     }
 
+    @Override
     public boolean getDefeated() {
         return defeated;
     }
 
+    @Override
     public void setDefeated() {
         this.defeated = true;
     }
 
+    @Override
     public void acceptOrDeclineReward(Player player) {
 
         Scanner scanner = new Scanner(System.in);
@@ -67,6 +75,7 @@ public class SmugglersCard extends Card {
         }
     }
 
+    @Override
     public void acceptReward(Player player) {
 
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
@@ -191,73 +200,9 @@ public class SmugglersCard extends Card {
         }
     }
 
+    @Override
     public void attackResult(Player player) {
-        ShipBoard shipBoard = player.getShipBoard();
-        double totalFirePower = 0;
-
-        // Scanner for user input
-        Scanner scanner = new Scanner(System.in);
-
-        // Get all the coordinates of the cannons
-        List<int[]> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
-
-        // For each cannon, check if it is a double cannon and activate it
-        for (int[] coord : cannonCoordinates) {
-            // Get the cannon at the coordinate
-            ShipComponent cannon = shipBoard.getComponent(coord[0], coord[1]);
-            Side side = cannon.getPointing();
-
-            // Check if the cannon is double
-            if (shipBoard.getTotalBattery() > 0) {
-                // Check if the cannon is double
-                if (cannon.isDouble()) {
-                    System.out.println("Trovato cannone doppio alla coordinata: x" + coord[0] + " y" + coord[1] + ". Direzione: " + side);
-                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
-
-                    // Get the user's input
-                    String input = scanner.nextLine();
-
-                    // Activate the cannon if the user wants to
-                    if (input.equals("a")) {
-                        try {
-                            cannon.activate();
-                            System.out.println("Cannone attivato!");
-                            if (side == Side.NORTH) {
-                                totalFirePower += 2;
-                            }
-                            else{
-                                totalFirePower += 1;
-                            }
-                        } catch (Exception e) {
-                            System.err.println("Il giocatore ha rifiutato l'attivazione del cannone.");
-                            if (side == Side.NORTH) {
-                                totalFirePower += 1;
-                            }
-                            else{
-                                totalFirePower += 0.5;
-                            }
-                        }
-                    } else {
-                        System.out.println("Cannone non attivato.");
-                        if (side == Side.NORTH) {
-                            totalFirePower += 1;
-                        }
-                        else{
-                            totalFirePower += 0.5;
-                        }
-                    }
-                } else {
-                    if (side == Side.NORTH) {
-                        totalFirePower += 1;
-                    }
-                    else{
-                        totalFirePower += 0.5;
-                    }
-                }
-            } else  {
-                System.out.println("Non hai abbastanza batterie per attivare i cannoni doppi.");
-            }
-        }
+        double totalFirePower =super.firePower(player);
 
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
         if (totalFirePower > getFirePower()) {
@@ -272,6 +217,7 @@ public class SmugglersCard extends Card {
         }
     }
 
+    @Override
     public void loseResources(Player player) {
         ShipBoard shipBoard = player.getShipBoard();
         int remainingToRemove = getPenaltyResources();

@@ -13,6 +13,7 @@ public class EpidemyCard extends Card {
         super(name, dayToUse, usableOnce, game);
     }
 
+    @Override
     public void applyPenalty(Player player) {
         Scanner scanner = new Scanner(System.in);
 

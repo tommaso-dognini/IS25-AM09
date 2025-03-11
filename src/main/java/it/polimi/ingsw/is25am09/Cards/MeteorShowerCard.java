@@ -17,10 +17,12 @@ public class MeteorShowerCard extends Card {
         this.meteorsList = meteorsList;
     }
 
+    @Override
     public List<Meteor> getMeteorsList() {
         return meteorsList;
     }
 
+    @Override
     public void attackResult(List<Player> players){
 
         if (players.isEmpty()) return;
@@ -80,9 +82,17 @@ public class MeteorShowerCard extends Card {
 
                         List<ShipComponent> attackedList;
                         if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-                            attackedList = board.getAllComponentsAtColumn(directions[shotIndex], shotSide);
+                            try {
+                                attackedList = board.getAllComponentsAtColumn(directions[shotIndex], shotSide);
+                            } catch (Exception e) {
+                                throw new RuntimeException("Errore nella rimozione del componente");
+                            }
                         } else {
-                            attackedList = board.getAllComponentsAtRow(directions[shotIndex], shotSide);
+                            try {
+                                attackedList = board.getAllComponentsAtRow(directions[shotIndex], shotSide);
+                            } catch (Exception e) {
+                                throw new RuntimeException("Errore nella rimozione del componente");
+                            }
                         }
 
                         if (shotSize >= 1) { // Heavy shot, it can be blocked just by cannons pointing in the same direction

@@ -121,20 +121,12 @@ public abstract class Card {
         return null;
     }
 
-    public void choosePlanet(Planet planet, Player player){
-        return;
-    }
-
     public Map<Player, Integer> findPlayer(){
         return null;
     }
 
     public void applyEffect(Map<Player, Integer> penaltyMap){
         return;
-    }
-
-    public int findPlayerPenalty(Player player){
-        return 0;
     }
 
     public void applyPenalty(Player player){
@@ -153,17 +145,153 @@ public abstract class Card {
         return null;
     }
 
-    public List<Meteor> getMeteorList(){
-        return null;
-    }
-
-    public Player findPlayerPenalty(int penalty){
-        return null;
-    }
-
    public int getFirePower() {
        return 0;
    }
+
+    protected Player findPlayerWithMinFirepower() {
+        return null;
+    }
+
+    protected Player findPlayerWithMinEnginePower() {
+        return null;
+    }
+
+    protected double firePower(Player player) {
+        ShipBoard shipBoard = player.getShipBoard();
+        double totalFirePower = 0;
+
+        // Scanner for user input
+        Scanner scanner = new Scanner(System.in);
+
+        // Get all the coordinates of the engines
+        List<int[]> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
+
+        // For each cannon, check if it is a double engine and activate it
+        for (int[] coord : cannonCoordinates) {
+            // Get the cannon at the coordinate
+            ShipComponent cannon = shipBoard.getComponent(coord[0], coord[1]);
+            Side side = cannon.getPointing();
+
+            if (shipBoard.getTotalBattery() > 0) {
+                // Check if the cannon is double
+                if (cannon.isDouble()) {
+                    System.out.println("Trovato cannone doppio alla coordinata: x" + coord[0] + " y" + coord[1] + ". Direzione: " + side);
+                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
+
+                    // Get the user's input
+                    String input = scanner.nextLine();
+
+                    // Activate the cannon if the user wants to
+                    if (input.equals("a")) {
+                        try {
+                            cannon.activate();
+                            System.out.println("Cannone attivato!");
+                            if (side == Side.NORTH) {
+                                totalFirePower += 2;
+                            }
+                            else{
+                                totalFirePower += 1;
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Il giocatore ha rifiutato l'attivazione del cannone.");
+                            if (side == Side.NORTH) {
+                                totalFirePower += 1;
+                            }
+                            else{
+                                totalFirePower += 0.5;
+                            }
+                        }
+                    } else {
+                        System.out.println("Cannone non attivato.");
+                        if (side == Side.NORTH) {
+                            totalFirePower += 1;
+                        }
+                        else{
+                            totalFirePower += 0.5;
+                        }
+                    }
+                } else {
+                    if (side == Side.NORTH) {
+                        totalFirePower += 1;
+                    }
+                    else{
+                        totalFirePower += 0.5;
+                    }
+                }
+            } else  {
+                System.out.println("Non hai abbastanza batterie per attivare i cannoni doppi.");
+            }
+        }
+
+        totalFirePower += applyAlienBonus(player, InhabitantsType.PURPLE_ALIEN);
+
+        return totalFirePower;
+    }
+
+    protected int enginePower(Player player) {
+        ShipBoard shipBoard = player.getShipBoard();
+        int totalEnginePower = 0;
+
+        // Scanner for user input
+        Scanner scanner = new Scanner(System.in);
+
+        // Get all the coordinates of the engines
+        List<int[]> engineCoordinates = shipBoard.getAllCoordinates(ShipComponentType.ENGINE);
+        totalEnginePower += engineCoordinates.size();
+
+        // For each engine, check if it is a double engine and activate it
+        for (int[] coord : engineCoordinates) {
+            // Get the engine at the coordinate
+            ShipComponent engine = shipBoard.getComponent(coord[0], coord[1]);
+
+            if (shipBoard.getTotalBattery() > 0) {
+                // Check if the engine is double
+                if (engine.isDouble()) {
+                    System.out.println("Trovato motore doppio alla coordinata: x" + coord[0] + " y" + coord[1]);
+                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
+
+                    // Get the user's input
+                    String input = scanner.nextLine();
+
+                    // Activate the engine if the user wants to
+                    if (input.equals("a")) {
+                        try {
+                            engine.activate();
+                            System.out.println("Motore attivato!, Potenza motrice + 2");
+                            totalEnginePower += 1;
+                        } catch (Exception e) {
+                            System.err.println("Il giocatore ha rifiutato l'attivazione del motore.");
+                        }
+                    } else {
+                        System.out.println("Motore non attivato. Potenza motrice + 1");
+                    }
+                }
+            } else  {
+                System.out.println("Non hai abbastanza batterie per attivare i motori doppi.");
+            }
+        }
+
+        totalEnginePower += applyAlienBonus(player, InhabitantsType.BROWN_ALIEN);
+
+        return totalEnginePower;
+    }
+
+    protected Player findPlayerWithMinCrew() {
+        return null;
+    }
+
+    public List<Meteor> getMeteorsList() {
+        return null;
+    }
+
+    public void attackResult(List<Player> players){
+
+    }
+
+    public void showEnginePower(List<Player> players){
+
+    }
 
    public void addDefeatedPlayer(Player player){
        return;
@@ -181,15 +309,12 @@ public abstract class Card {
         return;
     }
 
+    // usato direttamente questo metodo senza override, da modificare direttamente qui
     public void declineReward(Player player){
         return;
     }
 
     public void attackResult(Player player){
-        return;
-    }
-
-    public void attackResult(int diceSum, Player player){
         return;
     }
 
@@ -213,6 +338,10 @@ public abstract class Card {
         return;
     }
 
+    protected List<Player> buildOrderedPlayers() {
+        return null;
+    }
+
     public int getPriceInCrew(){
         return 0;
     }
@@ -225,15 +354,7 @@ public abstract class Card {
         return 0;
     }
 
-    public int getFirepower(){
-        return 0;
-    }
-
     public Map<ResourceType, Integer> getReward(){
-        return null;
-    }
-
-    public Meteor getFirstMeteor(){
         return null;
     }
 
@@ -250,12 +371,55 @@ public abstract class Card {
 
     }
 
-    public void defeat(List<Player> players){
-
-    }
-
     public void loseResources(Player player) {
 
     }
 
+    protected void removeResources(ResourceType resourceType, int quantity) {
+
+    }
+
+    protected void addResources(ResourceType resourceType, int quantity) {
+
+    }
+
+    public List<Shot> getShotsList() {
+        return null;
+    }
+
+    public void defeated(List<Player> players) {
+
+    }
+
+    protected void manageResources(Player player, Planet planet) {
+
+    }
+
+    public void choosePlanet(Player player) {
+
+    }
+
+    public void setPlanetsMap(Map<Planet, Player> planetsMap) {
+
+    }
+
+    public int getPenaltyResources() {
+        return 0;
+    }
+
+    public void setDefeated() {
+
+    }
+
+    public void setReward(Map<ResourceType, Integer> reward) {
+
+    }
+
+    public void applyPenalty(Player player, int penalty, PenaltyLine penaltyType) {
+
+    }
+
+    public void findPlayerPenalty(int penalty) {
+
+    }
 }

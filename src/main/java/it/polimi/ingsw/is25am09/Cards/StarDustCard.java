@@ -15,6 +15,7 @@ public class StarDustCard extends Card {
         super(name, dayToUse, usableOnce, game);
     }
 
+    @Override
     public Map<Player, Integer> findPlayer(){
         Map<Player, Integer> penaltyMap = new HashMap<>();
 
@@ -29,6 +30,7 @@ public class StarDustCard extends Card {
         return penaltyMap;
     }
 
+    @Override
     public void applyEffect(Map<Player, Integer> penaltyMap) {
         // Get the map of rockets and their positions
         Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getRocketsPositions();

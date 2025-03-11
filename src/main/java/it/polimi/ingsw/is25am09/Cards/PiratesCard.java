@@ -16,14 +16,17 @@ public class PiratesCard extends AdvancedEnemiesCard {
         this.shotsList = shotsList;
     }
 
+    @Override
     public List<Player> getDefeatedPlayers() {
         return defeatedPlayers;
     }
 
+    @Override
     public List<Shot> getShotsList() {
         return shotsList;
     }
 
+    @Override
     public void defeated(List<Player> players) {
         if (players.isEmpty()) return;
 
@@ -149,81 +152,22 @@ public class PiratesCard extends AdvancedEnemiesCard {
         }
     }
 
-
+    @Override
     public void attackResult(Player player) {
         ShipBoard shipBoard = player.getShipBoard();
-        double totalFirePower = 0;
 
-        // Scanner for user input
-        Scanner scanner = new Scanner(System.in);
+        double totalFirePower = super.firePower(player);
 
-        // Get all the coordinates of the cannons
-        List<int[]> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
-
-        // For each cannon, check if it is a double cannon and activate it
-        for (int[] coord : cannonCoordinates) {
-            // Get the cannon at the coordinate
-            ShipComponent cannon = shipBoard.getComponent(coord[0], coord[1]);
-
-            Side side = cannon.getPointing();
-
-            // Check if the cannon is double
-            if (shipBoard.getTotalBattery() > 0) {
-                // Check if the cannon is double
-                if (cannon.isDouble()) {
-                    System.out.println("Trovato cannone doppio alla coordinata: x" + coord[0] + " y" + coord[1] + ". Direzione: " + side);
-                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
-
-                    // Get the user's input
-                    String input = scanner.nextLine();
-
-                    // Activate the cannon if the user wants to
-                    if (input.equals("a")) {
-                        try {
-                            cannon.activate();
-                            System.out.println("Cannone attivato!");
-                            if (side == Side.NORTH) {
-                                totalFirePower += 2;
-                            } else {
-                                totalFirePower += 1;
-                            }
-                        } catch (Exception e) {
-                            System.err.println("Il giocatore ha rifiutato l'attivazione del cannone.");
-                            if (side == Side.NORTH) {
-                                totalFirePower += 1;
-                            } else {
-                                totalFirePower += 0.5;
-                            }
-                        }
-                    } else {
-                        System.out.println("Cannone non attivato.");
-                        if (side == Side.NORTH) {
-                            totalFirePower += 1;
-                        } else {
-                            totalFirePower += 0.5;
-                        }
-                    }
-                } else {
-                    if (side == Side.NORTH) {
-                        totalFirePower += 1;
-                    } else {
-                        totalFirePower += 0.5;
-                    }
-                }
-            } else {
-                System.out.println("Non hai abbastanza batterie per attivare i cannoni doppi.");
-            }
-            System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
-            if (totalFirePower > getFirePower()) {
-                System.out.println("Hai sconfitto l'avversario!");
-                setDefeated(true);
-                acceptOrDeclineReward(player);
-            } else if (totalFirePower < getFirePower()) {
-                System.out.println("Non hai sconfitto l'avversario!");
-                addDefeatedPlayer(player);
-            } else {
-                System.out.println("Pareggio!");
-            }
+        System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
+        if (totalFirePower > getFirePower()) {
+            System.out.println("Hai sconfitto l'avversario!");
+            setDefeated(true);
+            acceptOrDeclineReward(player);
+        } else if (totalFirePower < getFirePower()) {
+            System.out.println("Non hai sconfitto l'avversario!");
+            addDefeatedPlayer(player);
+        } else {
+            System.out.println("Pareggio!");
         }
     }
 }

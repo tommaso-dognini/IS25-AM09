@@ -19,14 +19,17 @@ public class AbandonedShipCard extends Card {
         this.numCosmicCredits = numCosmicCredits;
     }
 
+    @Override
     public int getPriceInCrew() {
         return priceInCrew;
     }
 
+    @Override
     public int getNumCosmicCredits() {
         return numCosmicCredits;
     }
 
+    @Override
     public void acceptPaymentAndReward(Player player) {
         Scanner scanner = new Scanner(System.in);
         ShipBoard board = player.getShipBoard();
@@ -93,6 +96,7 @@ public class AbandonedShipCard extends Card {
         this.setUsed();
     }
 
+    @Override
     public void decline(Player player) {
         System.out.println("Hai rifiutato la carta");
     }

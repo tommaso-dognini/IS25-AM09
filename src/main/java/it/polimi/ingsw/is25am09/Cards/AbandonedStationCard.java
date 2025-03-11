@@ -23,14 +23,17 @@ public class AbandonedStationCard extends Card {
         this.resources = resources;
     }
 
+    @Override
     public int getCrewNumberNeeded() {
         return crewNumberNeeded;
     }
 
+    @Override
     public int getResourceQuantity(ResourceType resourceType) {
         return resources.get(resourceType);
     }
 
+    @Override
     public void accept(Player player) {
         System.out.println("Hai accettato la carta");
         Scanner scanner = new Scanner(System.in);
@@ -160,10 +163,12 @@ public class AbandonedStationCard extends Card {
         this.setUsed();
     }
 
+    @Override
     public void decline(Player player) {
         System.out.println("Hai rifiutato la carta o non hai i requisiti necessari");
     }
 
+    @Override
     public void checkRequest(Player player) {
         // Check if the player has enough crew members to accept the card
        if(player.getShipBoard().getNumTotalInhabitants() >= crewNumberNeeded) {
@@ -183,11 +188,13 @@ public class AbandonedStationCard extends Card {
        }
     }
 
-    private void removeResources(ResourceType resourceType, int quantity) {
+    @Override
+    protected void removeResources(ResourceType resourceType, int quantity) {
         resources.put(resourceType, resources.get(resourceType) - quantity);
     }
 
-    private void addResources(ResourceType resourceType, int quantity) {
+    @Override
+    protected void addResources(ResourceType resourceType, int quantity) {
         resources.put(resourceType, resources.get(resourceType) + quantity);
     }
 }

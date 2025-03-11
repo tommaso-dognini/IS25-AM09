@@ -26,24 +26,29 @@ public class WarZoneCard extends Card {
         this.shotsList = shotsList;
     }
 
+    @Override
     public WarZoneLine[] getWarZoneLines() {
         return warZoneLines;
     }
 
+    @Override
     public PenaltyLine[] getPenaltyLines() {
         return penaltyLines;
     }
 
+    @Override
     public int[] getPenaltyValues() {
         return penaltyValues;
     }
 
+    @Override
     public List<Shot> getShotsList() {
         return shotsList;
     }
 
     // return the ordered list of players based on the rockets' order
-    private List<Player> buildOrderedPlayers() {
+    @Override
+    protected List<Player> buildOrderedPlayers() {
         // Get the map of rockets and their positions
         Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getRocketsPositions();
         List<Rocket> rockets = new ArrayList<>(usersPositions.keySet());
@@ -70,7 +75,8 @@ public class WarZoneCard extends Card {
     }
 
     // return the player with the minimum crew
-    private Player findPlayerWithMinCrew() {
+    @Override
+    protected Player findPlayerWithMinCrew() {
         // Get the list of players in the game
         List<Player> players = this.getGame().getPlayers();
         // Initialize the minimum crew with the maximum value
@@ -112,129 +118,15 @@ public class WarZoneCard extends Card {
         return candidates.getFirst();
     }
 
-    private int enginePower(Player player) {
-        ShipBoard shipBoard = player.getShipBoard();
-        int totalEnginePower = 0;
-
-        // Scanner for user input
-        Scanner scanner = new Scanner(System.in);
-
-        // Get all the coordinates of the engines
-        List<int[]> engineCoordinates = shipBoard.getAllCoordinates(ShipComponentType.ENGINE);
-        totalEnginePower += engineCoordinates.size();
-
-        // For each engine, check if it is a double engine and activate it
-        for (int[] coord : engineCoordinates) {
-            // Get the engine at the coordinate
-            ShipComponent engine = shipBoard.getComponent(coord[0], coord[1]);
-
-            if (shipBoard.getTotalBattery() > 0) {
-                // Check if the engine is double
-                if (engine.isDouble()) {
-                    System.out.println("Trovato motore doppio alla coordinata: x" + coord[0] + " y" + coord[1]);
-                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
-
-                    // Get the user's input
-                    String input = scanner.nextLine();
-
-                    // Activate the engine if the user wants to
-                    if (input.equals("a")) {
-                        try {
-                            engine.activate();
-                            System.out.println("Motore attivato!, Potenza motrice + 2");
-                            totalEnginePower += 1;
-                        } catch (Exception e) {
-                            System.err.println("Il giocatore ha rifiutato l'attivazione del motore.");
-                        }
-                    } else {
-                        System.out.println("Motore non attivato. Potenza motrice + 1");
-                    }
-                }
-            } else  {
-                System.out.println("Non hai abbastanza batterie per attivare i motori doppi.");
-            }
-        }
-        return totalEnginePower;
-    }
-
-
-    private double firePower(Player player) {
-        ShipBoard shipBoard = player.getShipBoard();
-        double totalFirePower = 0;
-
-        // Scanner for user input
-        Scanner scanner = new Scanner(System.in);
-
-        // Get all the coordinates of the engines
-        List<int[]> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
-
-        // For each cannon, check if it is a double engine and activate it
-        for (int[] coord : cannonCoordinates) {
-            // Get the cannon at the coordinate
-            ShipComponent cannon = shipBoard.getComponent(coord[0], coord[1]);
-            Side side = cannon.getPointing();
-
-            if (shipBoard.getTotalBattery() > 0) {
-                // Check if the cannon is double
-                if (cannon.isDouble()) {
-                    System.out.println("Trovato cannone doppio alla coordinata: x" + coord[0] + " y" + coord[1] + ". Direzione: " + side);
-                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
-
-                    // Get the user's input
-                    String input = scanner.nextLine();
-
-                    // Activate the cannon if the user wants to
-                    if (input.equals("a")) {
-                        try {
-                            cannon.activate();
-                            System.out.println("Cannone attivato!");
-                            if (side == Side.NORTH) {
-                                totalFirePower += 2;
-                            }
-                            else{
-                                totalFirePower += 1;
-                            }
-                        } catch (Exception e) {
-                            System.err.println("Il giocatore ha rifiutato l'attivazione del cannone.");
-                            if (side == Side.NORTH) {
-                                totalFirePower += 1;
-                            }
-                            else{
-                                totalFirePower += 0.5;
-                            }
-                        }
-                    } else {
-                        System.out.println("Cannone non attivato.");
-                        if (side == Side.NORTH) {
-                            totalFirePower += 1;
-                        }
-                        else{
-                            totalFirePower += 0.5;
-                        }
-                    }
-                } else {
-                    if (side == Side.NORTH) {
-                        totalFirePower += 1;
-                    }
-                    else{
-                        totalFirePower += 0.5;
-                    }
-                }
-            } else  {
-                System.out.println("Non hai abbastanza batterie per attivare i cannoni doppi.");
-            }
-        }
-        return totalFirePower;
-    }
-
     // return the player with the minimum engine power (similiar to findPlayerWithMinCrew)
-    private Player findPlayerWithMinEnginePower() {
+    @Override
+    protected Player findPlayerWithMinEnginePower() {
         List<Player> players = this.getGame().getPlayers();
         int minEngine = Integer.MAX_VALUE;
         List<Player> candidates = new ArrayList<>();
 
         for (Player p : players) {
-            int enginePower = (this.enginePower(p) + this.applyAlienBonus(p, InhabitantsType.BROWN_ALIEN));
+            int enginePower = (super.enginePower(p) + this.applyAlienBonus(p, InhabitantsType.BROWN_ALIEN));
             if (enginePower < minEngine) {
                 minEngine = enginePower;
                 candidates.clear();
@@ -258,13 +150,14 @@ public class WarZoneCard extends Card {
     }
 
     // return the player with the minimum firepower (similiar to findPlayerWithMinCrew)
-    private Player findPlayerWithMinFirepower() {
+    @Override
+    protected Player findPlayerWithMinFirepower() {
         List<Player> players = this.getGame().getPlayers();
         double minFirepower = Double.MAX_VALUE;
         List<Player> candidates = new ArrayList<>();
 
         for (Player p : players) {
-            double firepower = (firePower(p) + this.applyAlienBonus(p, InhabitantsType.PURPLE_ALIEN)); // Supponiamo esista questo metodo che restituisce un double
+            double firepower = (super.firePower(p) + this.applyAlienBonus(p, InhabitantsType.PURPLE_ALIEN)); // Supponiamo esista questo metodo che restituisce un double
             if (firepower < minFirepower) {
                 minFirepower = firepower;
                 candidates.clear();
@@ -287,6 +180,7 @@ public class WarZoneCard extends Card {
         return candidates.getFirst();
     }
 
+    @Override
     public void findPlayerPenalty(int penalty) {
         // for each lines
         for (int i = 0; i < warZoneLines.length; i++) {
@@ -320,6 +214,7 @@ public class WarZoneCard extends Card {
         }
     }
 
+    @Override
     public void applyPenalty(Player player, int penalty, PenaltyLine penaltyType) {
         Scanner scanner = new Scanner(System.in);
         ShipBoard board = player.getShipBoard();

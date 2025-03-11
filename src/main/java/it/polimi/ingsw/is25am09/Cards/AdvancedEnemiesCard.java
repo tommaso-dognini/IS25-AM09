@@ -1,8 +1,11 @@
 package it.polimi.ingsw.is25am09.Cards;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 
@@ -21,26 +24,32 @@ public abstract class AdvancedEnemiesCard extends Card {
         this.defeatedPlayers = new ArrayList<>();
     }
 
+    @Override
     public int getFirePower() {
         return firePower;
     }
 
+    @Override
     public void addDefeatedPlayer(Player player) {
         defeatedPlayers.add(player);
     }
 
+    @Override
     public boolean getDefeated() {
         return defeated;
     }
 
+    @Override
     public void setDefeated(boolean value) {
         defeated = value;
     }
 
+    @Override
     public int getNumCosmicCredits() {
         return numCosmicCredits;
     }
 
+    @Override
     public void acceptOrDeclineReward(Player player){
 
         Scanner scanner = new Scanner(System.in);
@@ -58,11 +67,23 @@ public abstract class AdvancedEnemiesCard extends Card {
 
     }
 
+    @Override
     public void acceptReward(Player player) {
         player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
     }
 
-    public abstract void attackResult(Player player);
+    @Override
+    public void attackResult(Player player){
+
+    }
+
+    public List<Shot> getShotsList() {
+        return null;
+    }
+
+    public void defeated(List<Player> players) {
+
+    }
 
 }

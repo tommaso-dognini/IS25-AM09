@@ -17,19 +17,24 @@ public class PlanetsCard extends Card {
         super(name, dayToUse, usableOnce, game);
         this.planetsMap = new HashMap<>();
     }
+
+    @Override
     public void setPlanetsMap(Map<Planet, Player> planetsMap) {
         this.planetsMap = planetsMap;
     }
 
+    @Override
     public Map<Planet, Player> getPlanetsMap() {
         return planetsMap;
     }
 
     // return null if the planet is free, otherwise return the player that is on the planet
+    @Override
     public Player isBusy(Planet planet) {
         return planetsMap.get(planet);
     }
 
+    @Override
     public void choosePlanet(Player player) {
         Scanner scanner = new Scanner(System.in);
 
@@ -100,11 +105,13 @@ public class PlanetsCard extends Card {
         }
     }
 
+    @Override
     public void decline(Player player) {
         System.out.println(player.getName() + " ha deciso di non atterrare su nessun pianeta.");
     }
 
-    private void manageResources(Player player, Planet planet) {
+    @Override
+    protected void manageResources(Player player, Planet planet) {
         Scanner scanner = new Scanner(System.in);
 
         // Get the hold components of the ship
