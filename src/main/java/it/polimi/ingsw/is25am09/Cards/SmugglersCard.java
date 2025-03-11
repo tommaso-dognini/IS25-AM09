@@ -288,21 +288,19 @@ public class SmugglersCard extends Card {
         }
 
         // sort the resources from most expensive to least expensive
-        ResourceType[] sortedResources = ResourceType.values();
-        Arrays.sort(sortedResources, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+        ResourceType[] sortedResources = {ResourceType.RED, ResourceType.YELLOW, ResourceType.GREEN, ResourceType.BLUE};
 
         // Remove resources from the hold components until we have removed enough
         for (ResourceType resource : sortedResources) {
             if (remainingToRemove <= 0) break; // if we have removed enough, we can stop the loop
 
             while (true) {
-                // find all the hold components that have the resource we want to remove
-                List<Map<ShipComponent, Map<ResourceType, Integer>>> availableHolds = new ArrayList<>();
-                for (Map.Entry<ShipComponent, Map<ResourceType, Integer>> entry : holdResources.entrySet()) {
-                    if (entry.getValue().getOrDefault(resource, 0) > 0) {
-                        availableHolds.add(entry);
+                List<ShipComponent> availableHolds = new ArrayList<>();
+                holdResources.forEach((hold, resources) -> {
+                    if (resources.getOrDefault(resource, 0) > 0) {
+                        availableHolds.add(hold);
                     }
-                }
+                });
 
                 if (availableHolds.isEmpty()) break; // if there are no holds with the resource, we can jump to the next resource
 
@@ -344,7 +342,7 @@ public class SmugglersCard extends Card {
 
         // if we reach this point, we have not removed enough resources, hence we need to remove batteries
         if(remainingToRemove > 0){
-            System.out.println("Rimosse " + remainingToRemove + " unità di batteria.");
+            System.out.println("Non ci sono più risorse a disposizione. Vanno rimosse " + remainingToRemove + " unità di batteria.");
         }
 
         while (remainingToRemove > 0 && shipBoard.getTotalBattery() > 0) {

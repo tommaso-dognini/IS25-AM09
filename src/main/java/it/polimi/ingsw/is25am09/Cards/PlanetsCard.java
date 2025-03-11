@@ -118,6 +118,9 @@ public class PlanetsCard extends Card {
 
         // Manage the resources
         while (true) {
+
+
+
             // Show the hold components info
             System.out.println("Lista delle HoldComponent a bordo:");
             for (int i = 0; i < holdComponents.size(); i++) {

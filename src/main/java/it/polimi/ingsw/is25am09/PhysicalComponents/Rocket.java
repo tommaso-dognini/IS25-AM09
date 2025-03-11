@@ -7,6 +7,7 @@ public class Rocket extends PhysicalComponent {
     private final RocketColor color;
     private final Player player;
     private final FlightBoard flightBoard;
+    private int lap;
 
     public Rocket(String name, String description, RocketColor color, Player player, FlightBoard flightBoard) {
         super(name, description);
@@ -25,6 +26,14 @@ public class Rocket extends PhysicalComponent {
 
     public Player getPlayer(){
         return this.player;
+    }
+
+    public int getLap(){
+        return this.lap;
+    }
+
+    public void increaseLap(int n){
+        this.lap += n;
     }
 
 }

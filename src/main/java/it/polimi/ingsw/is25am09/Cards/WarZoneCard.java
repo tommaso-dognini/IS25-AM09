@@ -367,7 +367,7 @@ public class WarZoneCard extends Card {
                         } catch (Exception e) {
                             throw new RuntimeException("Errore durante il recupero delle coordinate della cabina. Componente non trovata");
                         }
-                        System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabin.getInhabitants());
+                        System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
                     }
 
                     // Ask the player to choose the cabin from which to remove a crew member
