@@ -422,4 +422,8 @@ public abstract class Card {
     public void findPlayerPenalty(int penalty) {
 
     }
+
+    public void defeated(Player player) {
+
+    }
 }

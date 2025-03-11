@@ -27,7 +27,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     }
 
     @Override
-    public void defeated(List<Player> players) {
+    public void defeated(Player player) {
         if (players.isEmpty()) return;
 
         List<Shot> shList = getShotsList();
