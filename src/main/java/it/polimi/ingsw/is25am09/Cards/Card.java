@@ -2,6 +2,8 @@ package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
+import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
 
 public abstract class Card {
@@ -60,6 +62,47 @@ public abstract class Card {
     public void setUsedBy(List<Player> usedBy) {
         this.usedBy = usedBy;
     }
+
+    public int applyAlienBonus(Player player, InhabitantsType alien) {
+        ShipBoard board = player.getShipBoard();
+
+        // Get all the coordinates of the cabins
+        List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
+
+        boolean bonusFire = false;
+        boolean bonusEngine = false;
+
+        // Check if there are any aliens in the cabins
+        for (int[] coord : cabinCoords) {
+            ShipComponent cabin = board.getComponent(coord[0], coord[1]);
+            List<InhabitantsType> inhabitants = cabin.getInhabitants();
+            if (!inhabitants.isEmpty()) {
+                // Check if there are any purple or brown aliens
+                for (InhabitantsType inhabitant : inhabitants) {
+                    if (inhabitant == InhabitantsType.PURPLE_ALIEN) {
+                        bonusFire = true;
+                    }
+                    if (inhabitant == InhabitantsType.BROWN_ALIEN) {
+                        bonusEngine = true;
+                    }
+                }
+            }
+        }
+
+        if (alien == InhabitantsType.PURPLE_ALIEN) {
+            if (bonusFire) {
+                return 2;
+            }
+        }
+
+        if (alien == InhabitantsType.BROWN_ALIEN) {
+            if (bonusEngine) {
+                return 2;
+            }
+        }
+        return 0;
+    }
+
 
 
     public void accept(Player player){

@@ -1,5 +1,5 @@
 package it.polimi.ingsw.is25am09.PhysicalComponents;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.ResourceType;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 
 public class CargoCube extends PhysicalComponent {
     private final ResourceType color;

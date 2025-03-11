@@ -11,9 +11,9 @@ public class OpenSpaceCard extends Card {
         super(name, dayToUse, usableOnce, game);
     }
 
-    public void showFirePower(List<Player> players){
+    public void showEnginePower(List<Player> players){
         for (Player player : players) {
-            System.out.println(player.getName() + " has a fire power of " + player.getShipBoard().getFirePower());
+            System.out.println(player.getName() + " has a engine power of " + player.getShipBoard().getAllComponents(ShipComponentType.ENGINE).size());
         }
     }
 
@@ -62,7 +62,7 @@ public class OpenSpaceCard extends Card {
             }
         }
 
-        totalEnginePower += this.applyAlienBonus(player, InhabitantsType.BROWN_ALIEN);
+        totalEnginePower += super.applyAlienBonus(player, InhabitantsType.BROWN_ALIEN);
 
         // Move player's rocket
         System.out.println("Avanzamento di" + totalEnginePower + " caselle in corso... Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));

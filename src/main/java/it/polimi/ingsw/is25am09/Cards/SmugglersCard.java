@@ -1,8 +1,11 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Game.Game;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.ResourceType;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Player.Player;
+import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
+import java.util.List;
+import java.util.ArrayList;
 
 
 public class SmugglersCard extends Card {
@@ -131,7 +134,7 @@ public class SmugglersCard extends Card {
                 }
 
                 // Check if the resource type is valid for the hold component
-                if (!selectedHold.isSpecial && resourceType.equals(ResourceType.RED)) {
+                if (!selectedHold.isSpecial() && resourceType.equals(ResourceType.RED)) {
                     System.out.println("La Componente scelta non puo' contenere risorse Rosse.");
                     continue;
                 }
@@ -160,7 +163,9 @@ public class SmugglersCard extends Card {
                             " dalla componente " + compIndex);
 
                     // Add the resources to the planet.
-                    planet.addResources(resourceType, units);
+                    Map<ResourceType, Integer> newReward = getReward();
+                    newReward.put(resourceType, newReward.get(resourceType) + units);
+                    setReward(newReward);
                     System.out.println("Aggiunte " + units + " unità di " + resourceType + " al pianeta.");
 
                 } else if (command.equals("c")) {
@@ -176,9 +181,7 @@ public class SmugglersCard extends Card {
                     setReward(newReward);
 
                     // Add the resources to the HoldComponent.
-                    for (int i = 0; i < units; i++) {
-                        selectedHold.addResource(resourceType);         // DA GESTIRE ECCEZIONI !!!
-                    }
+                    selectedHold.addResources(resourceType, units);         // DA GESTIRE ECCEZIONI !!!
                     System.out.println("Caricate " + units + " unità di " + resourceType +
                             " nella componente " + compIndex);
                 }
@@ -190,47 +193,78 @@ public class SmugglersCard extends Card {
 
     public void attackResult(Player player) {
         ShipBoard shipBoard = player.getShipBoard();
-        int playerFirePower = 0;
+        double totalFirePower = 0;
 
         // Scanner for user input
         Scanner scanner = new Scanner(System.in);
 
         // Get all the coordinates of the cannons
-        List<ComponentCoordinates> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
+        List<int[]> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
 
         // For each cannon, check if it is a double cannon and activate it
-        for (ComponentCoordinates coord : cannonCoordinates) {
+        for (int[] coord : cannonCoordinates) {
             // Get the cannon at the coordinate
-            ShipComponent cannon = shipBoard.getComponent(coord);
+            ShipComponent cannon = shipBoard.getComponent(coord[0], coord[1]);
+            Side side = cannon.getPointing();
 
             // Check if the cannon is double
-            if (cannon.isDouble()) {
-                System.out.println("Trovato cannone doppio alla coordinata: " + coord.toString());
-                System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
+            if (shipBoard.getTotalBattery() > 0) {
+                // Check if the cannon is double
+                if (cannon.isDouble()) {
+                    System.out.println("Trovato cannone doppio alla coordinata: x" + coord[0] + " y" + coord[1] + ". Direzione: " + side);
+                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
 
-                // Get the user's input
-                String input = scanner.nextLine();
+                    // Get the user's input
+                    String input = scanner.nextLine();
 
-                // Activate the cannon if the user wants to
-                if (input.equals("a")) {
-                    cannon.activate();
-                    playerFirePower += 2;
-                    System.out.println("Cannone doppio attivato!, Potenza di fuoco + 2");
-
+                    // Activate the cannon if the user wants to
+                    if (input.equals("a")) {
+                        try {
+                            cannon.activate();
+                            System.out.println("Cannone attivato!");
+                            if (side == Side.NORTH) {
+                                totalFirePower += 2;
+                            }
+                            else{
+                                totalFirePower += 1;
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Il giocatore ha rifiutato l'attivazione del cannone.");
+                            if (side == Side.NORTH) {
+                                totalFirePower += 1;
+                            }
+                            else{
+                                totalFirePower += 0.5;
+                            }
+                        }
+                    } else {
+                        System.out.println("Cannone non attivato.");
+                        if (side == Side.NORTH) {
+                            totalFirePower += 1;
+                        }
+                        else{
+                            totalFirePower += 0.5;
+                        }
+                    }
                 } else {
-                    System.out.println("Cannone doppio non attivato");
+                    if (side == Side.NORTH) {
+                        totalFirePower += 1;
+                    }
+                    else{
+                        totalFirePower += 0.5;
+                    }
                 }
-            } else {
-                playerFirePower += 1;
+            } else  {
+                System.out.println("Non hai abbastanza batterie per attivare i cannoni doppi.");
             }
         }
 
-        System.out.println("Potenza di fuoco complessiva: " + playerFirePower);
-        if (playerFirePower > getFirePower()) {
+        System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
+        if (totalFirePower > getFirePower()) {
             System.out.println("Hai sconfitto l'avversario!");
             setDefeated(true);
             acceptOrDeclineReward(player);
-        } else if (playerFirePower < getFirePower()) {
+        } else if (totalFirePower < getFirePower()) {
             System.out.println("Non hai sconfitto l'avversario!");
             loseResources(player);
         } else {
@@ -263,7 +297,7 @@ public class SmugglersCard extends Card {
 
             while (true) {
                 // find all the hold components that have the resource we want to remove
-                List<Map<ShipComponent, Map<ResourceType, Integer>>> availableHolds = new ArrayList<>().reversed();
+                List<Map<ShipComponent, Map<ResourceType, Integer>>> availableHolds = new ArrayList<>();
                 for (Map.Entry<ShipComponent, Map<ResourceType, Integer>> entry : holdResources.entrySet()) {
                     if (entry.getValue().getOrDefault(resource, 0) > 0) {
                         availableHolds.add(entry);

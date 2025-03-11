@@ -491,7 +491,7 @@ public class WarZoneCard extends Card {
                 break;
 
             case SHOT:
-                Dice dice = new Dice(Dado, semplicementeUnDado, 6);
+                Dice dice = new Dice("Dado", "semplicementeUnDado", 6);
                 int direction = 0;
                 boolean valid = true;
                 boolean isBlocked = false;

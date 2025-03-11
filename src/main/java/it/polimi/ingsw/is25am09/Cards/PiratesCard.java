@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Cards;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Side;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Game.Game;
+import  it.polimi.ingsw.is25am09.Boards.*;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
@@ -29,7 +30,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         List<Shot> shList = getShotsList();
         Player firstDefeated = players.getFirst();
         ShipBoard shipBoard = firstDefeated.getShipBoard();
-        Dice dice = new Dice(Dado, semplicementeUnDado, 6);
+        Dice dice = new Dice("Dado", "semplicementeUnDado", 6);
         Scanner scanner = new Scanner(System.in);
         // List of directions of shots and if it is valid
         int[] directions = new int[shList.size()];
@@ -48,13 +49,14 @@ public class PiratesCard extends AdvancedEnemiesCard {
                 Side shotSide = shot.getSide();
                 int shotSize = shot.getSize();
                 boolean isBlocked = false;
+                String input;
 
                 if (player == players.getFirst()) {
                     // Get the coordinates of the first defeated player, who will slice the dice
                     System.out.println(firstDefeated.getName()
                             + ", premi \"d\" per lanciare i dadi per il tiro "
                             + (shotIndex + 1) + "!");
-                    String input;
+
                     do {
                         input = scanner.nextLine();
                     } while (!input.equals("d"));
@@ -82,9 +84,17 @@ public class PiratesCard extends AdvancedEnemiesCard {
                             System.out.println("Cannonata pesante! Non puo essere difesa!");
 
                             if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-                                board.removeComponentAtColumn(directions[shotIndex], shotSide);
+                                try {
+                                    board.removeComponentAtColumn(directions[shotIndex], shotSide);
+                                } catch (Exception e) {
+                                    throw new RuntimeException("Errore nella rimozione del componente");
+                                }
                             } else {
-                                board.removeComponentAtRow(directions[shotIndex], shotSide);
+                                try {
+                                    board.removeComponentAtRow(directions[shotIndex], shotSide);
+                                } catch (Exception e) {
+                                    throw new RuntimeException("Errore nella rimozione del componente");
+                                }
                             }
 
                             continue;
@@ -100,9 +110,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
                                 input = scanner.nextLine();
 
                                 if (input.equalsIgnoreCase("y")) {
-                                    shield.activate();
-                                    isBlocked = true;
-                                    System.out.println("Il colpo è stato bloccato!");
+                                    try {
+                                        shield.activate();
+                                        isBlocked = true;
+                                        System.out.println("Il colpo è stato bloccato!");
+                                    } catch (Exception e) {
+                                        throw new RuntimeException("Attivazione annullata");
+                                    }
                                 }
                                 break;
                             }
@@ -110,9 +124,17 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
                         if (!isBlocked) {
                             if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-                                board.removeComponentAtColumn(col, shotSide);
+                                try {
+                                    board.removeComponentAtColumn(directions[shotIndex], shotSide);
+                                } catch (Exception e) {
+                                    throw new RuntimeException("Errore nella rimozione del componente");
+                                }
                             } else {
-                                board.removeComponentAtRow(row, shotSide);
+                                try {
+                                    board.removeComponentAtRow(directions[shotIndex], shotSide);
+                                } catch (Exception e) {
+                                    throw new RuntimeException("Errore nella rimozione del componente");
+                                }
                             }
 
                             System.out.println("Il colpo ha distrutto un componente");
@@ -130,56 +152,78 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     public void attackResult(Player player) {
         ShipBoard shipBoard = player.getShipBoard();
-        int playerFirePower = 0;
+        double totalFirePower = 0;
 
         // Scanner for user input
         Scanner scanner = new Scanner(System.in);
 
         // Get all the coordinates of the cannons
-        List<ComponentCoordinates> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
+        List<int[]> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
 
         // For each cannon, check if it is a double cannon and activate it
-        for (ComponentCoordinates coord : cannonCoordinates) {
+        for (int[] coord : cannonCoordinates) {
             // Get the cannon at the coordinate
-            ShipComponent cannon = shipBoard.getComponent(coord);
+            ShipComponent cannon = shipBoard.getComponent(coord[0], coord[1]);
+
+            Side side = cannon.getPointing();
 
             // Check if the cannon is double
-            if (cannon.isDouble()) {
-                System.out.println("Trovato cannone doppio alla coordinata: " + coord.toString());
-                System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
+            if (shipBoard.getTotalBattery() > 0) {
+                // Check if the cannon is double
+                if (cannon.isDouble()) {
+                    System.out.println("Trovato cannone doppio alla coordinata: x" + coord[0] + " y" + coord[1] + ". Direzione: " + side);
+                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
 
-                // Get the user's input
-                String input = scanner.nextLine();
+                    // Get the user's input
+                    String input = scanner.nextLine();
 
-                // Activate the cannon if the user wants to
-                if (input.equals("a")) {
-                    cannon.activate();
-                    playerFirePower += 2;
-                    System.out.println("Cannone doppio attivato!, Potenza di fuoco + 2");
-
+                    // Activate the cannon if the user wants to
+                    if (input.equals("a")) {
+                        try {
+                            cannon.activate();
+                            System.out.println("Cannone attivato!");
+                            if (side == Side.NORTH) {
+                                totalFirePower += 2;
+                            } else {
+                                totalFirePower += 1;
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Il giocatore ha rifiutato l'attivazione del cannone.");
+                            if (side == Side.NORTH) {
+                                totalFirePower += 1;
+                            } else {
+                                totalFirePower += 0.5;
+                            }
+                        }
+                    } else {
+                        System.out.println("Cannone non attivato.");
+                        if (side == Side.NORTH) {
+                            totalFirePower += 1;
+                        } else {
+                            totalFirePower += 0.5;
+                        }
+                    }
                 } else {
-                    System.out.println("Cannone doppio non attivato");
+                    if (side == Side.NORTH) {
+                        totalFirePower += 1;
+                    } else {
+                        totalFirePower += 0.5;
+                    }
                 }
+            } else {
+                System.out.println("Non hai abbastanza batterie per attivare i cannoni doppi.");
             }
-            else{
-                playerFirePower += 1;
+            System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
+            if (totalFirePower > getFirePower()) {
+                System.out.println("Hai sconfitto l'avversario!");
+                setDefeated(true);
+                acceptOrDeclineReward(player);
+            } else if (totalFirePower < getFirePower()) {
+                System.out.println("Non hai sconfitto l'avversario!");
+                addDefeatedPlayer(player);
+            } else {
+                System.out.println("Pareggio!");
             }
-        }
-
-        System.out.println("Potenza di fuoco complessiva: " + playerFirePower);
-        if(playerFirePower > getFirePower()){
-            System.out.println("Hai sconfitto l'avversario!");
-            setDefeated(true);
-            acceptOrDeclineReward(player);
-        }
-        else if(playerFirePower < getFirePower()){
-            System.out.println("Non hai sconfitto l'avversario!");
-            addDefeatedPlayer(player);
-        }
-        else{
-            System.out.println("Pareggio!");
         }
     }
-
-
 }

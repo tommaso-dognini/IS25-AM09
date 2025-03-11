@@ -23,7 +23,7 @@ public class StarDustCard extends Card {
 
         // For each player, calculate the penalty
         for (Player p : players) {
-            int penalty = p.getShipBoard().getExposedComponents();
+            int penalty = p.getShipBoard().getExposedConnectors();
             penaltyMap.put(p, penalty);
         }
         return penaltyMap;

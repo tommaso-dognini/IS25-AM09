@@ -1,10 +1,12 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Game.Game;
-import it.polimi.ingsw.is25am09.PhysicalComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Player.Player;
-
+import it.polimi.ingsw.is25am09.PhysicalComponents.*;
+import it.polimi.ingsw.is25am09.Boards.*;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 import java.util.List;
 import java.util.Scanner;
+import java.util.ArrayList;
 
 public class SlaversCard extends AdvancedEnemiesCard {
     private final int crewNumberToRemove;
@@ -23,15 +25,16 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
         ShipBoard shipBoard = player.getShipBoard();
         int remainingToRemove = crewNumberToRemove;
+        int totalAvailable = 0;
 
         // Scanner for user input
         Scanner scanner = new Scanner(System.in);
 
         // Get all the coordinates of the cabins
-        List<ComponentCoordinates> cabinCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CABIN);
+        List<int[]> cabinCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CABIN);
 
-        for (ComponentCoordinates coord : cabinCoordinates) {
-            ShipComponent cabin = shipBoard.getComponent(coord);
+        for (int[] coord : cabinCoordinates) {
+            ShipComponent cabin = shipBoard.getComponent(coord[0], coord[1]);
             totalAvailable += cabin.getInhabitants().size();
         }
 
@@ -42,11 +45,11 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
         // Loop over all cabins repeatedly until enough inhabitants are removed or no removal is made in a full round
         while (remainingToRemove > 0) {
-            for (ComponentCoordinates coord : cabinCoordinates) {
+            for (int[] coord : cabinCoordinates) {
                 if (remainingToRemove <= 0) {
                     break;
                 }
-                ShipComponent cabin = shipBoard.getComponent(coord);
+                ShipComponent cabin = shipBoard.getComponent(coord[0], coord[1]);
                 // Make a copy of the inhabitants list to avoid concurrent modification issues
                 List<InhabitantsType> inhabitants = new ArrayList<>(cabin.getInhabitants());
 
@@ -54,11 +57,11 @@ public class SlaversCard extends AdvancedEnemiesCard {
                     continue;
                 }
 
-                for (Inhabitant inhabitant : inhabitants) {
+                for (InhabitantsType inhabitant : inhabitants) {
                     if (remainingToRemove <= 0) {
                         break;
                     }
-                    System.out.println("Cabin at coordinate " + coord.toString() + " contains inhabitant: " + inhabitant.toString());
+                    System.out.println("Cabin at coordinate " + coord[0] + ", " + coord[1] + " contains inhabitant: " + inhabitant.toString());
                     System.out.println("Type 'r' to remove this inhabitant, or any other key to skip.");
                     String input = scanner.nextLine();
 
@@ -74,49 +77,79 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
     public void attackResult(Player player) {
         ShipBoard shipBoard = player.getShipBoard();
-        int playerFirePower = 0;
+        int totalFirePower = 0;
 
         // Scanner for user input
         Scanner scanner = new Scanner(System.in);
 
         // Get all the coordinates of the cannons
-        List<ComponentCoordinates> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
+        List<int[]> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
 
         // For each cannon, check if it is a double cannon and activate it
-        for (ComponentCoordinates coord : cannonCoordinates) {
+        for (int[] coord : cannonCoordinates) {
             // Get the cannon at the coordinate
-            ShipComponent cannon = shipBoard.getComponent(coord);
+            ShipComponent cannon = shipBoard.getComponent(coord[0], coord[1]);
+            Side side = cannon.getPointing();
 
             // Check if the cannon is double
-            if (cannon.isDouble()) {
-                System.out.println("Trovato cannone doppio alla coordinata: " + coord.toString());
-                System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
+            if (shipBoard.getTotalBattery() > 0) {
+                // Check if the cannon is double
+                if (cannon.isDouble()) {
+                    System.out.println("Trovato cannone doppio alla coordinata: x" + coord[0] + " y" + coord[1] + ". Direzione: " + side);
+                    System.out.println("Digita 'a' per attivarlo, altrimenti premi un altro tasto.");
 
-                // Get the user's input
-                String input = scanner.nextLine();
+                    // Get the user's input
+                    String input = scanner.nextLine();
 
-                // Activate the cannon if the user wants to
-                if (input.equals("a")) {
-                    cannon.activate();
-                    playerFirePower += 2;
-                    System.out.println("Cannone doppio attivato!, Potenza di fuoco + 2");
-
+                    // Activate the cannon if the user wants to
+                    if (input.equals("a")) {
+                        try {
+                            cannon.activate();
+                            System.out.println("Cannone attivato!");
+                            if (side == Side.NORTH) {
+                                totalFirePower += 2;
+                            }
+                            else{
+                                totalFirePower += 1;
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Il giocatore ha rifiutato l'attivazione del cannone.");
+                            if (side == Side.NORTH) {
+                                totalFirePower += 1;
+                            }
+                            else{
+                                totalFirePower += 0.5;
+                            }
+                        }
+                    } else {
+                        System.out.println("Cannone non attivato.");
+                        if (side == Side.NORTH) {
+                            totalFirePower += 1;
+                        }
+                        else{
+                            totalFirePower += 0.5;
+                        }
+                    }
                 } else {
-                    System.out.println("Cannone doppio non attivato");
+                    if (side == Side.NORTH) {
+                        totalFirePower += 1;
+                    }
+                    else{
+                        totalFirePower += 0.5;
+                    }
                 }
-            }
-            else{
-                playerFirePower += 1;
+            } else  {
+                System.out.println("Non hai abbastanza batterie per attivare i cannoni doppi.");
             }
         }
 
-        System.out.println("Potenza di fuoco complessiva: " + playerFirePower);
-        if(playerFirePower > getFirePower()){
+        System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
+        if(totalFirePower > getFirePower()){
             System.out.println("Hai sconfitto l'avversario!");
             setDefeated(true);
             acceptOrDeclineReward(player);
         }
-        else if(playerFirePower < getFirePower()){
+        else if(totalFirePower < getFirePower()){
             System.out.println("Non hai sconfitto l'avversario!");
             defeat(player);
         }

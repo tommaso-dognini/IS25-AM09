@@ -20,7 +20,6 @@ class Player {
 + getRocket(): Rocket
 
 + setNumCosmicCredits(value: int): void
-+ setName(name: string): void
 + setShipBoard(shipBoard: ShipBoard): void
 }
 Player --> ShipBoard
@@ -593,7 +592,6 @@ class Pawn extends PhysicalComponent {
     - type : InhabitantsType
 
     + getType() : InhabitantsType
-    + getAbilityBonus() : int
 }
 
 class CosmicCredit extends PhysicalComponent {
@@ -684,7 +682,6 @@ class Game implements GameInterface{
     + setGameStatus(gameStatus: GameStatus) : void
 
     /'initGame inizializza e instanzia il mazzo, le componenti e le risorse'/
-    + initGame() : void
     + starAssembling() : void
     + checkCorrectShips() : void /'chiama, per tutte le navi, la funzione di controllo'/
     + fillShips(): void /'piazzo batterie e umani'/

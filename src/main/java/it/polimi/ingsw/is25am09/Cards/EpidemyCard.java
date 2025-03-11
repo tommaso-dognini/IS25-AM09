@@ -77,7 +77,7 @@ public class EpidemyCard extends Card {
                     + cabinCoord[0] + ", " + cabinCoord[1] + ").");
         }
 
-    this.setUsed(true);
+    this.setUsed();
     }
 }
 

@@ -157,7 +157,7 @@ public class AbandonedStationCard extends Card {
         System.out.println("Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
 
         // Set the card as used
-        this.setUsed(true);
+        this.setUsed();
     }
 
     public void decline(Player player) {

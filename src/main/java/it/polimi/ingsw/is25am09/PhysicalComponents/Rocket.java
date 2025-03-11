@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.PhysicalComponents;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.Boards.FlightBoard;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 
 public class Rocket extends PhysicalComponent {
     private final RocketColor color;

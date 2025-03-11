@@ -1,8 +1,10 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
-import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
+import it.polimi.ingsw.is25am09.PhysicalComponents.*;
 import it.polimi.ingsw.is25am09.Player.Player;
+import it.polimi.ingsw.is25am09.Boards.*;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 
 import java.util.*;
 
@@ -26,7 +28,7 @@ public class MeteorShowerCard extends Card {
         List<Meteor> metList = getMeteorsList();
         Player firstDefeated = players.getFirst();
         ShipBoard shipBoard = firstDefeated.getShipBoard();
-        Dice dice = new Dice(Dado, semplicementeUnDado, 6);
+        Dice dice = new Dice("Dado", "semplicementeUnDado", 6);
         Scanner scanner = new Scanner(System.in);
         // List of directions of shots and if it is valid
         int[] directions = new int[metList.size()];
@@ -45,13 +47,13 @@ public class MeteorShowerCard extends Card {
                 Side shotSide = shot.getSide();
                 int shotSize = shot.getSize();
                 boolean isBlocked = false;
+                String input;
 
                 if (player == players.getFirst()) {
                     // Get the coordinates of the first defeated player, who will slice the dice
                     System.out.println(firstDefeated.getName()
                             + ", premi \"d\" per lanciare i dadi per il tiro "
                             + (shotIndex + 1) + "!");
-                    String input;
                     do {
                         input = scanner.nextLine();
                     } while (!input.equals("d"));
@@ -93,9 +95,13 @@ public class MeteorShowerCard extends Card {
                                         input = scanner.nextLine();
 
                                         if (input.equalsIgnoreCase("y")) {
-                                            component.activate();
-                                            isBlocked = true;
-                                            System.out.println("Il colpo è stato bloccato!");
+                                            try {
+                                                component.activate();
+                                                isBlocked = true;
+                                                System.out.println("Il colpo è stato bloccato!");
+                                            } catch (Exception e) {
+                                                throw new RuntimeException("Attivazione annullata");
+                                            }
                                         }
                                     } else {   // single cannon
                                         System.out.println("Meteorite gigante! Ma il tuo cannone ti difenderà la nave!");
@@ -109,9 +115,17 @@ public class MeteorShowerCard extends Card {
                             if (!isBlocked) {
                                 System.out.println("Meteorite gigante in arrivo! Non puoi evitarlo!");
                                 if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-                                    board.removeComponentAtColumn(directions[shotIndex], shotSide);
+                                    try {
+                                        board.removeComponentAtColumn(directions[shotIndex], shotSide);
+                                    } catch (Exception e) {
+                                        throw new RuntimeException("Errore nella rimozione del componente");
+                                    }
                                 } else {
-                                    board.removeComponentAtRow(directions[shotIndex], shotSide);
+                                    try {
+                                        board.removeComponentAtRow(directions[shotIndex], shotSide);
+                                    } catch (Exception e) {
+                                        throw new RuntimeException("Errore nella rimozione del componente");
+                                    }
                                 }
                             }
                             continue;
@@ -119,7 +133,7 @@ public class MeteorShowerCard extends Card {
 
                         // Light shot, it can be blocked:
                         // Check if the frontal component is a Pipe
-                        if(attackedList.getFirst().equals(ShipComponentType.PIPE)) {
+                        if(attackedList.getFirst().getType().equals(ShipComponentType.PIPE)) {
 
                             List<int[]> shieldCoords = playerShields.get(player);
                             for (int[] coord : shieldCoords) {
@@ -130,9 +144,13 @@ public class MeteorShowerCard extends Card {
                                     input = scanner.nextLine();
 
                                     if (input.equalsIgnoreCase("y")) {
-                                        shield.activate();
-                                        isBlocked = true;
-                                        System.out.println("Il colpo è stato bloccato!");
+                                        try {
+                                            shield.activate();
+                                            isBlocked = true;
+                                            System.out.println("Il colpo è stato bloccato!");
+                                        } catch (Exception e) {
+                                            throw new RuntimeException("Attivazione annullata");
+                                        }
                                     }
                                     break;
                                 }
@@ -141,9 +159,17 @@ public class MeteorShowerCard extends Card {
                             if (!isBlocked) {
                                 System.out.println("Meteorite in arrivo! Non puoi evitarlo!");
                                 if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-                                    board.removeComponentAtColumn(col, shotSide);
+                                    try {
+                                        board.removeComponentAtColumn(directions[shotIndex], shotSide);
+                                    } catch (Exception e) {
+                                        throw new RuntimeException("Errore nella rimozione del componente");
+                                    }
                                 } else {
-                                    board.removeComponentAtRow(row, shotSide);
+                                    try {
+                                        board.removeComponentAtRow(directions[shotIndex], shotSide);
+                                    } catch (Exception e) {
+                                        throw new RuntimeException("Errore nella rimozione del componente");
+                                    }
                                 }
                             }
                         }

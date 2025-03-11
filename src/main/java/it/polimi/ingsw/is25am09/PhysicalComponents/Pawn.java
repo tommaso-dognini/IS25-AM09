@@ -1,5 +1,7 @@
 package it.polimi.ingsw.is25am09.PhysicalComponents;
 
+import it.polimi.ingsw.is25am09.ShipComponents.*;
+
 public class Pawn extends PhysicalComponent {
     private final InhabitantsType type;
 
@@ -10,10 +12,6 @@ public class Pawn extends PhysicalComponent {
 
     public InhabitantsType getType() {
         return type;
-    }
-
-    public int getAbilityBonus() {
-        return type.getAbilityBonus();
     }
 
 }

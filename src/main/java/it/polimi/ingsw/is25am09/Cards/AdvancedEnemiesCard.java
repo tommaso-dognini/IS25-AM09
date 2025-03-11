@@ -34,7 +34,7 @@ public abstract class AdvancedEnemiesCard extends Card {
     }
 
     public void setDefeated(boolean value) {
-        defeate = value;
+        defeated = value;
     }
 
     public int getNumCosmicCredits() {

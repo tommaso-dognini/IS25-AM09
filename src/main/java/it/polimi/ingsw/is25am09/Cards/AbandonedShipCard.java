@@ -90,7 +90,7 @@ public class AbandonedShipCard extends Card {
         System.out.println("Numero attuale di crediti cosmici: " + player.getNumCosmicCredits());
 
         // Set the card as used
-        this.setUsed(true);
+        this.setUsed();
     }
 
     public void decline(Player player) {
