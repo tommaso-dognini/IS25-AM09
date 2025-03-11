@@ -92,7 +92,7 @@ public class ShipBoard {
     }
     
     public int getNumTotalInhabitants(){
-        Map<InhabitantsType, Integer> inhabitantsMap = getTotalInahbitants();
+        Map<InhabitantsType, Integer> inhabitantsMap = getTotalInhabitants();
         return inhabitantsMap.get(InhabitantsType.NORMAL) + inhabitantsMap.get(InhabitantsType.PURPLE_ALIEN) + inhabitantsMap.get(InhabitantsType.BROWN_ALIEN);
     }
 
@@ -115,6 +115,8 @@ public class ShipBoard {
     // removes the component from the ship
     public void removeComponent(int x, int y) throws Exception {
         if (grid[x - xCellsOfSet][y - yCellsOfSet] != null){
+            // verificare con mattia
+            grid[x - xCellsOfSet][y - yCellsOfSet].setCoordinates(0,0);
             grid[x - xCellsOfSet][y - yCellsOfSet] = null;
         }else{
             //raise component not found exception
@@ -128,6 +130,8 @@ public class ShipBoard {
             for (int i = 0; i < width; i++) {
                 for (int j = 0; j < height; j++) {
                     if (grid[i][j] == component) {
+                        // verificare con mattia
+                        grid[i][j].setCoordinates(0,0);
                         grid[i][j] = null;
                         return;
                     }
@@ -355,12 +359,10 @@ public class ShipBoard {
         if (!isUsableCoordinates(x, y)) {
             // raise exception
             throw new Exception("Cell is not usable");
+        } else{
+            grid[x - xCellsOfSet][y - yCellsOfSet] = component;
+            component.setCoordinates(x,y);
         }
-        grid[x - xCellsOfSet][y - yCellsOfSet] = component;
-
-        // DA FARE: CHIEDERE A MATTIA SE CHIAMARE FUNZIONE PRESENTE IN SHIPCOMPONET: SETCOORDINATES
-        //NEL CASO AGGIUNGERE ANCHE SU REMOVECOMPONENT
-
     }
 
     // Returns a list of all the coordinates of the components of the given type
@@ -400,6 +402,8 @@ public class ShipBoard {
             for (int i = 0; i < width; i++) {
                 if (grid[i][row+yCellsOfSet] != null) {
                     // remove the component
+                    // verificare con mattia
+                    grid[i][row+yCellsOfSet].setCoordinates(0,0);
                     grid[i][row+yCellsOfSet] = null;
                     return;
                 }
@@ -411,6 +415,8 @@ public class ShipBoard {
             for (int i = width-1; i >= 0; i--) {
                 if (grid[i][row+yCellsOfSet] != null) {
                     // remove the component
+                    // verificare con mattia
+                    grid[i][row+yCellsOfSet].setCoordinates(0,0);
                     grid[i][row+yCellsOfSet] = null;
                     return;
                 }
@@ -431,6 +437,8 @@ public class ShipBoard {
             for (int i = 0; i < height; i++) {
                 if (grid[column+xCellsOfSet][i] != null) {
                     // remove the component
+                    // verificare con mattia
+                    grid[column+xCellsOfSet][i].setCoordinates(0,0);
                     grid[column+xCellsOfSet][i] = null;
                     return;
                 }
@@ -442,6 +450,8 @@ public class ShipBoard {
             for (int i = width-1; i >= 0; i--) {
                 if (grid[column+xCellsOfSet][i] != null) {
                     // remove the component
+                    // verificare con mattia
+                    grid[column+xCellsOfSet][i].setCoordinates(0,0);
                     grid[column+xCellsOfSet][i] = null;
                     return;
                 }
