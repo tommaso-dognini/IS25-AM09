@@ -1,4 +1,29 @@
 package it.polimi.ingsw.is25am09.PhysicalComponents;
+import it.polimi.ingsw.is25am09.Player.Player;
+import it.polimi.ingsw.is25am09.Boards.FlightBoard;
 
-public class Rocket {
+public class Rocket extends PhysicalComponent {
+    private final RocketColor color;
+    private final Player player;
+    private final FlightBoard flightBoard;
+
+    public Rocket(String name, String description, RocketColor color, Player player, FlightBoard flightBoard) {
+        super(name, description);
+        this.color = color;
+        this.player = player;
+        this.flightBoard = flightBoard;
+    }
+
+    public FlightBoard getFlightBoard(){
+        return this.flightBoard;
+    }
+
+    public RocketColor getColor() {
+        return color;
+    }
+
+    public Player getPlayer(){
+        return this.player;
+    }
+
 }
