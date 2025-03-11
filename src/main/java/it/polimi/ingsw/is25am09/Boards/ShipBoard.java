@@ -447,7 +447,7 @@ public class ShipBoard {
 
         } else if (side == Side.NORTH){
             // check if the row is empty and remove the first component found
-            for (int i = width-1; i >= 0; i--) {
+            for (int i = height-1; i >= 0; i--) {
                 if (grid[column+xCellsOfSet][i] != null) {
                     // remove the component
                     // verificare con mattia
@@ -464,12 +464,56 @@ public class ShipBoard {
         }
     }
 
-    public List<ShipComponent> getAllComponentsAtRow(int row, Side side){
-        // DA FARE
+    // Returns all the components in the row given the selected row and side
+    public List<ShipComponent> getAllComponentsAtRow(int row, Side side) throws Exception {
+        List<ShipComponent> componentRow= new ArrayList<ShipComponent>();
+        // determine the side
+        if (side == Side.WEST){
+            // add all the row components to the componentColumn
+            for (int i = 0; i < width; i++) {
+                if (grid[i][row+yCellsOfSet] != null) {
+                    componentRow.add(grid[i][row+yCellsOfSet]);
+                }
+            }
+            return componentRow;
+        } else if (side == Side.EAST){
+            // add all the row components to the componentColumn
+            for (int i = width-1; i >= 0; i--) {
+                if (grid[i][row+yCellsOfSet] != null) {
+                    componentRow.add(grid[i][row+yCellsOfSet]);
+                }
+            }
+            return componentRow;
+        } else{
+            // raise incompatible side exception
+            throw new Exception("Incompatible side");
+        }
     }
 
-    public List<ShipComponent> getAllComponentsAtColumn(int column, Side side){
-        // DA FARE
+    // Returns all the components in the column given the selected column and side
+    public List<ShipComponent> getAllComponentsAtColumn(int column, Side side) throws Exception {
+        List<ShipComponent> componentColumn= new ArrayList<ShipComponent>();
+        // determine the side
+        if (side == Side.SOUTH){
+            // add all the column components to the componentColumn
+            for (int i = 0; i < height; i++) {
+                if (grid[column+xCellsOfSet][i] != null) {
+                    componentColumn.add(grid[column+xCellsOfSet][i]);
+                }
+            }
+            return componentColumn;
+        } else if (side == Side.NORTH){
+            // add all the column components to the componentColumn
+            for (int i = height-1; i >= 0; i--) {
+                if (grid[column+xCellsOfSet][i] != null) {
+                    componentColumn.add(grid[column+xCellsOfSet][i]);
+                }
+            }
+            return componentColumn;
+        } else{
+            // raise incompatible side exception
+            throw new Exception("Incompatible side");
+        }
     }
 
     // Returns a List of CabinComponents that are connected to each others
@@ -498,13 +542,71 @@ public class ShipBoard {
         return listOfConnectedCabins;
     }
 
+    // Returns the number of exposed connectors
+    // can be optimized: in the list of empty cell should not go empty cell sorrounded by other empty cells.
     public int getExposedConnectors(){
         int exposedConnectors = 0;
+        List<int[]> emptyCells = new ArrayList<int[]>();
+        List<int[]> perimeter = new ArrayList<int[]>();
+
         // check every component
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
-            // DA FARE
-
+                // if the cell is empty, add it to the list of empty cells
+                if(grid[i][j]==null){
+                    int[] coordinates = new int[2];
+                    coordinates[0] = i;
+                    coordinates[1] = j;
+                    emptyCells.add(coordinates);
+                }
+                // if the cell is on the perimeter add it to the perimeter list
+                if(i==0 || i==width-1 || j==0 || j==height-1){
+                    int[] coordinates = new int[2];
+                    coordinates[0] = i;
+                    coordinates[1] = j;
+                    perimeter.add(coordinates);
+                }
+            }
+        }
+        //Exposed connectors can be on the perimeter or in the empty cells
+        //Check the perimeter
+        for(int[] coordinates : perimeter){
+            if(coordinates[0]==0){
+                if(grid[coordinates[0]][coordinates[1]].getConnectors(Side.WEST) > 0){
+                    exposedConnectors++;
+                }
+            } else if (coordinates[0]==width-1) {
+                if(grid[coordinates[0]][coordinates[1]].getConnectors(Side.EAST) > 0){
+                    exposedConnectors++;
+                }
+            } else if (coordinates[1]==0) {
+                if(grid[coordinates[0]][coordinates[1]].getConnectors(Side.SOUTH) > 0){
+                    exposedConnectors++;
+                }
+            }else if (coordinates[1]==height-1) {
+                if(grid[coordinates[0]][coordinates[1]].getConnectors(Side.NORTH) > 0){
+                    exposedConnectors++;
+                }
+            }
+        }
+        //Check empty cells
+        for (int[] coordinates : emptyCells){
+            if(getComponent(coordinates[0]+1,coordinates[1])!=null){
+                if(getComponent(coordinates[0]+1,coordinates[1]).getConnectors(Side.WEST)>0){
+                    exposedConnectors++;
+                }
+            } else if (getComponent(coordinates[0]-1,coordinates[1])!=null) {
+                if(getComponent(coordinates[0]+1,coordinates[1]).getConnectors(Side.EAST)>0){
+                    exposedConnectors++;
+                }
+            }else if (getComponent(coordinates[0],coordinates[1]+1)!=null) {
+                if(getComponent(coordinates[0]+1,coordinates[1]).getConnectors(Side.SOUTH)>0){
+                    exposedConnectors++;
+                }
+            }else if (getComponent(coordinates[0]+1,coordinates[1]-1)!=null) {
+                if(getComponent(coordinates[0]+1,coordinates[1]).getConnectors(Side.NORTH)>0){
+                    exposedConnectors++;
+                }
             }
         }
         return exposedConnectors;
@@ -523,8 +625,16 @@ public class ShipBoard {
         this.bookedComponents.remove(component);
     }
 
-
-    public void checkShipStructure() {
+    // Returns a map with ShipComponent as keys and an array of boolean indicating which of the rules the component is violating
+    // RULES:
+    // 1) Engine should point south
+    // 2) Engine should not have a south component
+    // 3) Cannons should not have a component in the fire direction
+    // 4)
+    // 5)
+    // 6)
+    // 7)
+    public Map<ShipComponent,Boolean[]> checkShipStructure() {
         // DA FARE
     }
 
