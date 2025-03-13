@@ -14,17 +14,17 @@ public class Player {
     private final Rocket rocket;
     private final Game game;
 
-    public Player(int playerId, String name, Game game, RocketColor color, FlightBoard flightBoard) {
+    public Player(int playerId, String name, Game game, RocketColor color, FlightBoard flightBoard) throws Exception {
         this.playerId = playerId;
         this.name = name;
         this.game = game;
-        try {
-            this.shipBoard = BoardsLoader.loadShipBoard("src/data.json", this);
-        } catch (IOException e) {
-            throw new RuntimeException("errore nel caricamento della shipboard");
-        }
         this.numCosmicCredits = 0;
         this.rocket = new Rocket(name, name, color, this, flightBoard);
+        try{
+            this.shipBoard = BoardsLoader.loadShipBoard("src/data.json", this);
+        } catch (Exception e) {
+            throw new Exception("Error creating the player! : "+ e);
+        }
     }
 
     public int getPlayerId() {
