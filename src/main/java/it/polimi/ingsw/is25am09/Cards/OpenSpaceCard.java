@@ -23,15 +23,27 @@ public class OpenSpaceCard extends Card {
         int totalEnginePower = super.enginePower(player);
 
         // Move player's rocket
-        System.out.println("Avanzamento di" + totalEnginePower + " caselle in corso... Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        try {
+            System.out.println("Avanzamento di" + totalEnginePower + " caselle in corso... Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        } catch (Exception e) {
+            throw new RuntimeException("posizione del razzo non trovata");
+        }
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), totalEnginePower);
-        System.out.println("Avanzamento completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        try {
+            System.out.println("Avanzamento completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        } catch (Exception e) {
+            throw new RuntimeException("posizione del razzo non trovata");
+        }
     }
 
     @Override
     public void decline(Player player) {
 
-        System.out.println(player.getName() + " ha rifiutato la carta. Nessun avanzamento effettuato. Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        try {
+            System.out.println(player.getName() + " ha rifiutato la carta. Nessun avanzamento effettuato. Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        } catch (Exception e) {
+            throw new RuntimeException("posizione del razzo non trovata");
+        }
 
     }
 }

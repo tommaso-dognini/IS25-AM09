@@ -155,9 +155,17 @@ public class AbandonedStationCard extends Card {
         }
 
         // Move player's rocket
-        System.out.println("Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        try {
+            System.out.println("Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        } catch (Exception e) {
+            throw new RuntimeException("posizione del razzo non trovata");
+        }
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -this.dayToUse);
-        System.out.println("Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        try {
+            System.out.println("Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        } catch (Exception e) {
+            throw new RuntimeException("posizione del razzo non trovata");
+        }
 
         // Set the card as used
         this.setUsed();

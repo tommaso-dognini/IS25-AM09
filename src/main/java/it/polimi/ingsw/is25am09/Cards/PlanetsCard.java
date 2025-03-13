@@ -88,12 +88,20 @@ public class PlanetsCard extends Card {
 
             // If the selected planet is free, the player land on it
             planetsMap.put(selectedPlanet, player);
-            System.out.println(player.getName() + "sta per atterra sul pianeta " + selectedPlanet
-                    + "posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+            try {
+                System.out.println(player.getName() + "sta per atterra sul pianeta " + selectedPlanet
+                        + "posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+            } catch (Exception e) {
+                throw new RuntimeException("posizione del razzo non trovata");
+            }
 
             // Update the player's days
             this.getGame().getFlightBoard().moveRocket(player.getRocket(), -this.getDayToUse());
-            System.out.println("Atterraggio completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+            try {
+                System.out.println("Atterraggio completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+            } catch (Exception e) {
+                throw new RuntimeException("posizione del razzo non trovata");
+            }
 
             // Now he can unload and load the cargo
             System.out.println("Procedi con lo scarico e il carico delle merci.");
