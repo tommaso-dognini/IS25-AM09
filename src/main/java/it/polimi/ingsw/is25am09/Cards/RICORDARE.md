@@ -26,3 +26,11 @@ risorse viene iterata fino a che priceInResources non raggiunge 0).
 
 
 
+
+
+- La carta smugglers va avanti fino a che remainingToRemove > 0. Per quando vince gestione classica, per quando perde:
+1) chiamo loseResources, che mi restituisce la lista di magazzini da cui posso rimuovere la merce più preziosa. Dopo di che chiamo
+removeRare. Se il giocatore non ha più risorse, non passo i magazzini ma chiamo la funzione removeBattery.
+
+
+- MANCA DA IMPLEMENTARE LA FUNZIONE CHE FA SCEGLIERE ALL'UTENTE DA QUALE CABINA RIMUOVERE LA BATTERIA (smugglers)

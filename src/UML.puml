@@ -137,8 +137,8 @@ class PlanetsCard extends Card{
 + showPlanet(): void
 + choosePlanet(player: Player, selectedPlanet: Planet) : void
 + decline(player: Player): void
-+ removeResources(x: int, y: int, resourceType, quantity: int): void
-+ addResources(x: int, y: int, resourceType, quantity: int): void
++ removeResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
++ addResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 }
 
 class Planet{
@@ -168,10 +168,11 @@ class AbandonedStationCard extends Card{
 + getCrewNumberNeeded(): int
 + getResourceQuantity(resourceType : ResourceType) : (quantity: int)
 + accept(player : Player): void
++ stopEffect(player: Player): void
 + decline(player: Player): void
 + checkRequest(player : Player): void
-# removeResources(resourceType : ResourceType, quantity: int): void
-# addResources(resourceType : ResourceType, quantity: int): void
++ removeResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
++ addResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 }
 
 class AbandonedShipCard extends Card {
@@ -190,8 +191,11 @@ class AbandonedShipCard extends Card {
 class SmugglersCard extends Card{
 - penaltyPoints: int
 - firepower: int
+- penaltyResources: int
 - reward: map<ResourceType, int>
 - defeated: bool
+- rarest: ResourceType
+- remainingToRemove: int
 
 + getPenaltyPoints(): int
 + getFirepower(): int
@@ -199,12 +203,16 @@ class SmugglersCard extends Card{
 + setReward(reward: map<ResourceType, int): void
 + getDefeated(): bool
 + setDefeated(value : bool): void
++ acceptReward(player : Player): void
 + attackResult(player: Player): void
 + loseResources(player : Player) : void
++ removeBattery(remaining: int, player: Player): void
++ removeRare(x: int, y: int, quantity: int): void
++ removeResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
++ addResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 }
 
 class OpenSpaceCard extends Card{
-+ showFirePower(players: List<Player>): void
 + accept(player: Player): void
 + decline(player: Player): void
 }
@@ -251,12 +259,20 @@ class WarZoneCard extends Card{
 - penaltyLines: PenaltyLine[3]
 - penaltyValues: int[3] /' in caso di meteor il numero di meteore'/
 - shotsList: List<Shot>
+- enginePowerMap: Map<Player, int>
+- firepowerMap: Map<Player, int>
+- priceInCrew: int
+- priceInResources: int
 
 + getWarZoneLines(): WarZoneLine[3]
 + getPenaltyLines(): PenaltyLine[3]
 + getPenaltyValues(): int[3]
 + getShotsList(): List<Shot>
-+ findPlayerPenalty(penalty: int): Player
++ addEnginePowerValue(player : Player, value: int): void
++ addFirePowerValue(player : Player, value: int): void
++ removeAstro(x: int, y: int): void
++ removeResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
++ applyCardPenalty(penaltyLine: int): Player
 + applyPenalty(player: Player, penalty: int, penaltyType: PenaltyLine): void
 # findPlayerWithMinFirepower(): Player
 # findPlayerWithMinEnginePower(): Player
@@ -267,7 +283,6 @@ WarZoneCard --> Shot
 
 class StarDustCard extends Card{
     + findPlayer(): Map<Player, int> /'int = numero componenti esposte = penalità '/
-    + applyEffect(penaltyMap: Map<Player, int>): void
 }
 
 abstract class AdvancedEnemiesCard extends Card {
@@ -287,7 +302,9 @@ abstract class AdvancedEnemiesCard extends Card {
 + getDefeated(): bool
 + acceptReward(player : Player): void
 + declineReward(player : Player): void
-+ acceptOrDeclineReward(player : Player): void
++ getShotsList(): List<Shot>
++ defeated(player : Player, pos : int): void
++ attackResult(player : Player): void
 }
 
 class Shot {
@@ -720,6 +737,7 @@ class Game implements GameInterface{
     ---
     + addPlayer(name: string) : void
     -  initGame() : void
+    + applyEffect(player: Player): void
     + stopEffect(player: Player): void
     + rollTheDices() : Int
     + turnUpsideDown() : void
@@ -749,6 +767,14 @@ class Game implements GameInterface{
     + addResources(shipComponent: ShipComponent, resourceType: ResourceType, n: int): void
     + starAssembling() : void
     + removeAstro(x: int, y: int): void
+    + acceptEnginePower(x: int, y: int): void
+    + declineEnginePower(x: int, y: int): void
+    + acceptFirePower(x: int, y: int): void
+    + declineFirePower(x: int, y: int): void
+    + acceptReward(player: Player): void
+    + declineReward(player: Player): void
+    + acceptPaymentAndReward(player: Player): void
+    + removeRare(x: int, y: int, quantity: int): void
 
     --
     + getCurrentPlayer() : Player
