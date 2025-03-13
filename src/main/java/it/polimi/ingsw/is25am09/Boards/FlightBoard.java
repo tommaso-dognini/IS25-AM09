@@ -75,8 +75,19 @@ public class FlightBoard {
     }
 
     // getter for positions
-    public Map<Integer, Rocket> getRocketsPositions() {
+    public Map<Integer, Rocket> getFlightBoardPositions() {
         return this.positions;
+    }
+
+    // Returns a map with the rockets and their positions on the flight board
+    public Map<Rocket, Integer> getRocketsPositions() {
+        Map<Rocket, Integer> rocketsPositions = new HashMap<>();
+        for (int i = 0; i < this.positionPerLap; i++) {
+            if (!this.positions.isEmpty() && this.positions.get(i) != null) {
+                rocketsPositions.put(this.positions.get(i), i);
+            }
+        }
+        return rocketsPositions;
     }
 
     // getter for the position of a single rocket

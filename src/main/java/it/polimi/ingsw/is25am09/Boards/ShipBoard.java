@@ -10,7 +10,7 @@ import java.util.Map;
 
 
 // NOTE
-
+// Implementare usable grid come una classe shipBoard come iterable
 public class ShipBoard {
     private Player owner;
     private ShipComponent[][] grid; // 7x5
