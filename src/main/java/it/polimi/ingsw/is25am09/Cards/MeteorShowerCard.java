@@ -10,8 +10,8 @@ import java.util.*;
 
 public class MeteorShowerCard extends Card {
     private final List<Meteor> meteorsList;
-    private List<Integer> shotsDirections;
-    private List<Boolean> validShots;
+    public List<Integer> shotsDirections;
+    public List<Boolean> validShots;
 
     public MeteorShowerCard(String name, int dayToUse, boolean usableOnce, Game game,
                             List<Meteor> meteorsList) {

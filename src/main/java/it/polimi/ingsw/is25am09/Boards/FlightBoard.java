@@ -140,40 +140,91 @@ public class FlightBoard {
 
     // moves the rocket forward or backwards of a number of steps given the free positions
     public void moveRocket(Rocket rocket, int steps) {
-        int currentPosition = this.getRocketPosition(rocket);
-        int newPosition = currentPosition;
 
-        List<Integer> freePositions = this.getFreePositions();
+        int currentPosition;
+        try {
+            currentPosition = this.getRocketPosition(rocket);
+        } catch (Exception e) {
+            throw new RuntimeException("Rocket not found");
+        }
 
-        if (steps > 0) {
-            //move forward
-            int i = 0;
-            Boolean stop = false;
-            while (i < freePositions.size() && stop == false){
-                if (freePositions.get(i) > currentPosition){
-                    if (i + steps - 1 < freePositions.size()) {
-                        newPosition = freePositions.get(i + steps - 1);
+        int newPosition;
+        int totNumberPositions = this.positionPerLap;
 
-                    } else {
-                        newPosition = freePositions.get(i + steps - 1 - freePositions.size());
-                        rocket.increaseLap(1);
+        if (steps > 0) {    //move forward
+            int i = currentPosition + 1;
+            int j = 1;
+
+            while(i <= totNumberPositions){
+
+                if(!this.positions.containsKey(i)){
+                    steps--;
+                    if(steps == 0){
+                        this.positions.put(i, rocket);
+                        this.positions.remove(currentPosition);
+                        return;
                     }
-                    stop = true;
-                    this.positions.put(newPosition, rocket);
-                    this.positions.remove(currentPosition);
                 }
                 i++;
             }
-        } else {
-            //move backwards
-            // DA FARE
 
+            rocket.increaseLap(1);
+
+            while(j < currentPosition){
+
+                if(!this.positions.containsKey(j)){
+                    steps--;
+                    if(steps == 0){
+                        this.positions.put(j, rocket);
+                        this.positions.remove(currentPosition);
+                        return;
+                    }
+                }
+                j++;
+            }
+
+        } else {    //move backwards (steps < 0)
+            int i = currentPosition - 1;
+            int j = totNumberPositions;
+
+            while(i > 0){
+
+                if(!this.positions.containsKey(i)){
+                    steps++;
+                    if(steps == 0){
+                        this.positions.put(i, rocket);
+                        this.positions.remove(currentPosition);
+                        return;
+                    }
+                }
+                i--;
+            }
+
+            rocket.increaseLap(-1);
+
+            while(j > currentPosition){
+
+                if(!this.positions.containsKey(j)){
+                    steps++;
+                    if(steps == 0){
+                        this.positions.put(j, rocket);
+                        this.positions.remove(currentPosition);
+                        return;
+                    }
+                }
+                j--;
+            }
         }
     }
 
     // returns a boolean value indicating if the rocket is dubbed
-    public boolean isDubbed(Rocket rocket) {
-        int rocketPosition = this.getRocketPosition(rocket);
+    public boolean isDubbed(Rocket rocket) throws Exception{
+        int rocketPosition = 0;
+        try {
+            rocketPosition = this.getRocketPosition(rocket);
+        } catch (Exception e) {
+            throw new Exception("Rocket not found");
+        }
 
         for (int i = 0; i < this.positionPerLap; i++) {
             if (!this.positions.isEmpty() && this.positions.get(i) != null){

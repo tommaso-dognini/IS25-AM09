@@ -91,6 +91,8 @@ public class SmugglersCard extends Card {
             holdComponents.add(player.getShipBoard().getComponent(coord[0], coord[1]));
         }
 
+        super.checkAvailableResources(this.reward);
+
         // Manage the resources
         while (true) {
             // Show the hold components info
@@ -168,6 +170,7 @@ public class SmugglersCard extends Card {
 
                     // Remove the resources from the HoldComponent.
                     selectedHold.removeNResources(resourceType, units);
+                    super.getGame().addResources(resourceType, units);
                     System.out.println("Scaricate " + units + " unità di " + resourceType +
                             " dalla componente " + compIndex);
 
@@ -191,6 +194,7 @@ public class SmugglersCard extends Card {
 
                     // Add the resources to the HoldComponent.
                     selectedHold.addResources(resourceType, units);         // DA GESTIRE ECCEZIONI !!!
+                    super.getGame().removeResources(resourceType, units);
                     System.out.println("Caricate " + units + " unità di " + resourceType +
                             " nella componente " + compIndex);
                 }
@@ -277,6 +281,7 @@ public class SmugglersCard extends Card {
                 // determine how many units of the resource we can remove
                 int toRemove = Math.min(available, remainingToRemove);
                 selectedHold.removeNResources(resource, toRemove);
+                super.getGame().addResources(resource, toRemove);
                 holdResources.get(selectedHold).put(resource, available - toRemove);
                 remainingToRemove -= toRemove;
 
@@ -298,6 +303,4 @@ public class SmugglersCard extends Card {
 
         System.out.println("Rimozione completata con successo.");
     }
-
-
 }

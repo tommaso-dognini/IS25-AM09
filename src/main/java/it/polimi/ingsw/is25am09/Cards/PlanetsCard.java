@@ -88,15 +88,26 @@ public class PlanetsCard extends Card {
 
             // If the selected planet is free, the player land on it
             planetsMap.put(selectedPlanet, player);
-            System.out.println(player.getName() + "sta per atterra sul pianeta " + selectedPlanet
-                    + "posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+            try {
+                System.out.println(player.getName() + "sta per atterra sul pianeta " + selectedPlanet
+                        + "posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+            } catch (Exception e) {
+                throw new RuntimeException("posizione del razzo non trovata");
+            }
 
             // Update the player's days
             this.getGame().getFlightBoard().moveRocket(player.getRocket(), -this.getDayToUse());
-            System.out.println("Atterraggio completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+            try {
+                System.out.println("Atterraggio completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+            } catch (Exception e) {
+                throw new RuntimeException("posizione del razzo non trovata");
+            }
 
             // Now he can unload and load the cargo
             System.out.println("Procedi con lo scarico e il carico delle merci.");
+
+            // Check the available resources on the planet/bank
+            super.checkAvailableResources(selectedPlanet.getResourceMap());
 
             // Manage the resources on the planet and ship
             this.manageResources(player, selectedPlanet);
@@ -203,6 +214,7 @@ public class PlanetsCard extends Card {
 
                     // Remove the resources from the HoldComponent.
                     selectedHold.removeNResources(resourceType, units);
+                    super.getGame().addResources(resourceType, units);
                     System.out.println("Scaricate " + units + " unità di " + resourceType +
                             " dalla componente " + compIndex);
 
@@ -220,6 +232,7 @@ public class PlanetsCard extends Card {
                     try {
                         // Add the resources to the HoldComponent
                         selectedHold.addResources(resourceType, units);
+                        super.getGame().removeResources(resourceType, units);
                         System.out.println("Caricate " + units + " unità di " + resourceType +
                                 " nella componente " + compIndex);
 

@@ -289,6 +289,9 @@ public class ShipBoard {
     // Returns a boolean value indicating whether coordinates given are in usable grid
     // if one of the coordinates is negative, it checks the entire row or column
     public boolean isValidCoordinates(int x, int y) {
+        if (x > width + xCellsOfSet || y > height + yCellsOfSet || x < xCellsOfSet  || y < yCellsOfSet) {
+            return false;
+        }
         if (x > 0 && y > 0) {
             return usableGrid[x - xCellsOfSet][y - yCellsOfSet];
         }
@@ -637,6 +640,7 @@ public class ShipBoard {
 
     public Map<ShipComponent,Boolean[]> checkShipStructure() {
         // DA FARE§
+        return null;
     }
 
     public void ShowSuggestion(){
