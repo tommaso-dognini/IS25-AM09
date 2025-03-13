@@ -19,3 +19,10 @@ automatico troverà il giocatore che dovrà subire la penalità e la applicherà
 dev scegliere, devo gestre tale scelta nel game, come descritto nel secondo punto. Così come al secondo punto, anche la rimozione delle
 risorse viene iterata fino a che priceInResources non raggiunge 0).
 3) passo alla carta successiva (torno al punto 1)
+
+- La carta smugglers va avanti fino a che remainingToRemove > 0. Per quando vince gestione classica, per quando perde:
+1) chiamo loseResources, che mi restituisce la lista di magazzini da cui posso rimuovere la merce più preziosa. Dopo di che chiamo
+removeRare. Se il giocatore non ha più risorse, non passo i magazzini ma chiamo la funzione removeBattery.
+
+
+- MANCA DA IMPLEMENTARE LA FUNZIONE CHE FA SCEGLIERE ALL'UTENTE DA QUALE CABINA RIMUOVERE LA BATTERIA (smugglers)

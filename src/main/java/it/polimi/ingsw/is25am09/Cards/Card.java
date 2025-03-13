@@ -25,10 +25,6 @@ public abstract class Card {
         this.usedBy = new ArrayList<>();
     }
 
-    public void applyEffect(Player player){
-
-    }
-
     public void stopEffect(Player player) throws Exception{
 
     }

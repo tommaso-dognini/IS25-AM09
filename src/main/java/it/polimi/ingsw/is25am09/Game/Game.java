@@ -67,145 +67,138 @@ public class Game implements GameInterface{
     }
 
 
-    public void startAssembling(){
-    // remove resources from the current player
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
+
+        // remove resources from the current player
+    public void removeResources ( int x, int y, ResourceType resourceType,int quantity) throws Exception {
         if (currentCard.getName().equals("AbandonedStation") || currentCard.getName().equals("Planets") || currentCard.getName().equals("Smugglers")) {
             currentCard.removeResources(x, y, resourceType, quantity);
-        }else{
-                throw new Exception("This card cannot do this operation");
-        }
-    }
-
-    // add resources to the current player
-    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
-        if (currentCard.getName().equals("AbandonedStation") || currentCard.getName().equals("Planets") || currentCard.getName().equals("Smugglers")) {
-            currentCard.addResources(x, y, resourceType, quantity);
-        }else{
+        } else {
             throw new Exception("This card cannot do this operation");
         }
     }
 
-    // Start the ASSEMBLING phase
-    public void startAssembling() throws Exception{
-        // Exception handling
-        if (this.status != GameStatus.WAITING) {
-            throw new Exception("Already started assembling");
-        } else {
-            if (this.players.size() <= 2)
-            {
-                throw new Exception("Not enough players to start the game");
+        // add resources to the current player
+        public void addResources ( int x, int y, ResourceType resourceType,int quantity) throws Exception {
+            if (currentCard.getName().equals("AbandonedStation") || currentCard.getName().equals("Planets") || currentCard.getName().equals("Smugglers")) {
+                currentCard.addResources(x, y, resourceType, quantity);
+            } else {
+                throw new Exception("This card cannot do this operation");
             }
         }
 
-        // Set the game status to ASSEMBLING
-        this.status = GameStatus.ASSEMBLING;
-
-        // Turn the hourglass
-        this.getFlightBoard().getHourGlass().turnUpsideDown();
-    }
-    // ---------------------------------
-    // Game methods
-
-    // Getter and Setter for currentPlayer
-    public Player getCurrentPlayer() {
-        return this.currentPlayer;
-    }
-    public void setCurrentPlayer(Player currentPlayer) {
-        this.currentPlayer = currentPlayer;
-    }
-
-    // Getter and Setter for FlightBoard
-    public FlightBoard getFlightBoard() {
-        return this.flightBoard;
-    }
-
-    // Getter and setter for CurrentCard
-    public Card getCurrentCard() {
-        return this.currentCard;
-    }
-    public void setCurrentCard(Card currentCard) {
-        this.currentCard = currentCard;
-    }
-
-    // Getter and Setter for GameStatus
-    public GameStatus getStatus() {
-        return this.status;
-    }
-    public void setStatus(GameStatus status) {
-        this.status = status;
-    }
-
-    // Getter for gameLevel
-    public int getGameLevel() {
-        return this.gameLevel;
-    }
-
-    //Getter for players
-    public List<Player> getPlayers() {
-        return this.players;
-    }
-
-    // Getter for deck
-    public Deck getDeck() {
-        return this.deck;
-    }
-
-    // Getter for totalResourceMap
-    public Map<ResourceType, Integer> getTotalResourceMap() {
-        return this.totalResourceMap;
-    }
-
-    // Getter and Setter for availableResourceMap
-    public Map<ResourceType, Integer> getAvailableResourceMap() {
-        return this.availableResourceMap;
-    }
-    public int getAvailableResource(ResourceType resourceType) {
-        return this.availableResourceMap.get(resourceType);
-    }
-    public int getTotalResource(ResourceType resourceType) {
-        return this.totalResourceMap.get(resourceType);
-    }
-    public void addResources(ResourceType resourceType, int quantity) {
-        this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) + quantity);
-    }
-    public void removeResources(ResourceType resourceType, int quantity) {
-        this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) - quantity);
-
-    }
-
-    // Getter for flippedComponents
-    public Set<ShipComponent> getFlippedComponents() {
-        return this.flippedComponents;
-    }
-
-    // Getter for unFlippedComponents
-    public Set<ShipComponent> getUnFlippedComponents() {
-        return this.unFlippedComponents;
-    }
-
-    // Checks if there is a dubbed pleyer and if so, removes it from the game.
-    public void checkOverlap(){
-        for(Player player : players){
-            try {
-                if (player.getRocket().isDubbed(player.getRocket())){
-                    this.leaveGame(player);
+        // Start the ASSEMBLING phase
+        public void startAssembling () throws Exception {
+            // Exception handling
+            if (this.status != GameStatus.WAITING) {
+                throw new Exception("Already started assembling");
+            } else {
+                if (this.players.size() <= 2) {
+                    throw new Exception("Not enough players to start the game");
                 }
-            } catch (Exception e) {
-                throw new RuntimeException("error checking for overlap");
+            }
+
+            // Set the game status to ASSEMBLING
+            this.status = GameStatus.ASSEMBLING;
+
+            // Turn the hourglass
+            this.getFlightBoard().getHourGlass().turnUpsideDown();
+        }
+        // ---------------------------------
+        // Game methods
+
+        // Getter and Setter for currentPlayer
+        public Player getCurrentPlayer () {
+            return this.currentPlayer;
+        }
+        public void setCurrentPlayer (Player currentPlayer){
+            this.currentPlayer = currentPlayer;
+        }
+
+        // Getter and Setter for FlightBoard
+        public FlightBoard getFlightBoard () {
+            return this.flightBoard;
+        }
+
+        // Getter and setter for CurrentCard
+        public Card getCurrentCard () {
+            return this.currentCard;
+        }
+        public void setCurrentCard (Card currentCard){
+            this.currentCard = currentCard;
+        }
+
+        // Getter and Setter for GameStatus
+        public GameStatus getStatus () {
+            return this.status;
+        }
+        public void setStatus (GameStatus status){
+            this.status = status;
+        }
+
+        // Getter for gameLevel
+        public int getGameLevel () {
+            return this.gameLevel;
+        }
+
+        //Getter for players
+        public List<Player> getPlayers () {
+            return this.players;
+        }
+
+        // Getter for deck
+        public Deck getDeck () {
+            return this.deck;
+        }
+
+        // Getter for totalResourceMap
+        public Map<ResourceType, Integer> getTotalResourceMap () {
+            return this.totalResourceMap;
+        }
+
+        // Getter and Setter for availableResourceMap
+        public Map<ResourceType, Integer> getAvailableResourceMap () {
+            return this.availableResourceMap;
+        }
+        public int getAvailableResource (ResourceType resourceType){
+            return this.availableResourceMap.get(resourceType);
+        }
+        public int getTotalResource (ResourceType resourceType){
+            return this.totalResourceMap.get(resourceType);
+        }
+        public void addResources (ResourceType resourceType,int quantity){
+            this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) + quantity);
+        }
+        public void removeResources (ResourceType resourceType,int quantity){
+            this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) - quantity);
+
+        }
+
+        // Getter for flippedComponents
+        public Set<ShipComponent> getFlippedComponents () {
+            return this.flippedComponents;
+        }
+
+        // Getter for unFlippedComponents
+        public Set<ShipComponent> getUnFlippedComponents () {
+            return this.unFlippedComponents;
+        }
+
+        // Checks if there is a dubbed pleyer and if so, removes it from the game.
+        public void checkOverlap () {
+            for (Player player : players) {
+                try {
+                    if (player.getRocket().isDubbed(player.getRocket())) {
+                        this.leaveGame(player);
+                    }
+                } catch (Exception e) {
+                    throw new RuntimeException("error checking for overlap");
+                }
             }
         }
-    }
 
-    public void setGameStatus(GameStatus gameStatus){
-        this.status = gameStatus;
-    }
-
-
-
-
-
-
+        public void setGameStatus (GameStatus gameStatus){
+            this.status = gameStatus;
+        }
 
 
 }

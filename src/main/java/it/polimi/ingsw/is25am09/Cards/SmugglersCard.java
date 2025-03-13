@@ -15,6 +15,7 @@ public class SmugglersCard extends Card {
     private Map<ResourceType, Integer> reward;
     private boolean defeated;
     private ResourceType rarest;
+    private int remainingToRemove;
 
     public SmugglersCard(String name, int dayToUse, boolean usableOnce, Game game,
                          int penaltyPoints, int penaltyResources, int firePower, Map<ResourceType, Integer> reward) {
@@ -24,6 +25,7 @@ public class SmugglersCard extends Card {
         this.firePower = firePower;
         this.reward = reward;
         this.defeated = false;
+        this.remainingToRemove = penaltyResources;
     }
 
     @Override
@@ -79,7 +81,11 @@ public class SmugglersCard extends Card {
             setDefeated(true);
         } else if (totalFirePower < getFirePower()) {
             System.out.println("Non hai sconfitto l'avversario!");
-            loseResources(player);
+            try {
+                loseResources(player);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
         } else {
             System.out.println("Pareggio!");
         }
@@ -91,8 +97,11 @@ public class SmugglersCard extends Card {
         {
             throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
         }
+        if (this.remainingToRemove == 0) {
+            throw new Exception("Non ci sono più risorse da rimuovere");
+        }
+
         ShipBoard shipBoard = player.getShipBoard();
-        int remainingToRemove = getPenaltyResources();
 
         // Obtain all the coordinates of the hold components
         List<int[]> holdCoordinates = shipBoard.getAllCoordinates(ShipComponentType.HOLD);
@@ -109,24 +118,24 @@ public class SmugglersCard extends Card {
 
         // Remove resources from the hold components until we have removed enough
         for (ResourceType resource : sortedResources) {
-            if (remainingToRemove <= 0) break; // if we have removed enough, we can stop the loop
 
-            while (true) {
-                List<ShipComponent> availableHolds = new ArrayList<>();
-                holdResources.forEach((hold, resources) -> {
-                    if (resources.getOrDefault(resource, 0) > 0) {
-                        availableHolds.add(hold);
-                    }
-                });
+            List<ShipComponent> availableHolds = new ArrayList<>();
+            holdResources.forEach((hold, resources) -> {
+                if (resources.getOrDefault(resource, 0) > 0) {
+                    availableHolds.add(hold);
+                }
+            });
 
-                ; // if there are no holds with the resource, we can jump to the next resource
-                if (availableHolds.isEmpty()) {
-                    this.removeBattery(remainingToRemove, player);
+            ; // if there are no holds with the resource, we can jump to the next resource, if it is blu it means that the player has finished the resources
+            if (availableHolds.isEmpty()) {
+                if(resource == ResourceType.BLUE) {
+                    removeBattery(this.remainingToRemove, player);
+                    break;
                 }
-                else {
-                    System.out.println(availableHolds);
-                    rarest = resource;
-                }
+            }
+            else {
+                System.out.println(availableHolds);
+                rarest = resource;
             }
         }
     }
@@ -149,6 +158,9 @@ public class SmugglersCard extends Card {
 
     @Override
     public void removeRare(int x, int y, int quantity) throws Exception{
+        if (quantity > remainingToRemove) {
+            throw new Exception("Non puoi rimuovere più risorse di quelle richieste");
+        }
         if (this.defeated) {
             throw new Exception("I banditi sono stati sconfitti, non devi pagare nulla!");
         }
@@ -158,6 +170,7 @@ public class SmugglersCard extends Card {
                 throw new Exception("Il componente selezionato non è un deposito di merci");
             }
             this.removeResources(x, y, rarest, quantity);
+            this.remainingToRemove -= quantity;
         } catch (Exception e) {
             throw new Exception(e);
         }
