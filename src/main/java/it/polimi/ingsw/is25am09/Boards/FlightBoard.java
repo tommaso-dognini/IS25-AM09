@@ -129,7 +129,12 @@ public class FlightBoard {
 
     // moves the rocket forward or backwards of a number of steps given the free positions
     public void moveRocket(Rocket rocket, int steps) {
-        int currentPosition = this.getRocketPosition(rocket);
+        int currentPosition = 0;
+        try {
+            currentPosition = this.getRocketPosition(rocket);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         int newPosition = currentPosition;
 
         List<Integer> freePositions = this.getFreePositions();
@@ -161,8 +166,13 @@ public class FlightBoard {
     }
 
     // returns a boolean value indicating if the rocket is dubbed
-    public boolean isDubbed(Rocket rocket) {
-        int rocketPosition = this.getRocketPosition(rocket);
+    public boolean isDubbed(Rocket rocket) throws Exception{
+        int rocketPosition = 0;
+        try {
+            rocketPosition = this.getRocketPosition(rocket);
+        } catch (Exception e) {
+            throw new Exception("rocket not found");
+        }
 
         for (int i = 0; i < this.positionPerLap; i++) {
             if (!this.positions.isEmpty() && this.positions.get(i) != null){

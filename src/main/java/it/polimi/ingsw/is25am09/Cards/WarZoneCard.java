@@ -47,32 +47,7 @@ public class WarZoneCard extends Card {
     }
 
     // return the ordered list of players based on the rockets' order
-    @Override
-    protected List<Player> buildOrderedPlayers() {
-        // Get the map of rockets and their positions
-        Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getRocketsPositions();
-        List<Rocket> rockets = new ArrayList<>(usersPositions.keySet());
 
-        // Order the rockets by lap, first, and position, secondly (already saw in StarDustCard)
-        rockets.sort((r1, r2) -> {
-            int lapCompare = Integer.compare(r1.getLap(), r2.getLap());
-            if (lapCompare != 0) {
-                // If lap1 > lap2, return -1
-                return -lapCompare;
-            }
-
-            // If lap1 = lap2, compare the positions
-            int posCompare = Integer.compare(usersPositions.get(r1), usersPositions.get(r2));
-            return -posCompare;
-        });
-
-        // Build the list of players ordered by the rockets' order
-        List<Player> orderedPlayers = new ArrayList<>();
-        for (Rocket rocket : rockets) {
-            orderedPlayers.add(rocket.getPlayer());
-        }
-        return orderedPlayers;
-    }
 
     // return the player with the minimum crew
     @Override
@@ -223,10 +198,18 @@ public class WarZoneCard extends Card {
 
             case DAYLOSS:
                 // Remove 'penalty' days of flight
-                System.out.println(player.getName() + " posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+                try {
+                    System.out.println(player.getName() + " posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+                } catch (Exception e) {
+                    throw new RuntimeException("posizione del razzo non trovata");
+                }
                 this.getGame().getFlightBoard().moveRocket(player.getRocket(), -penalty);
                 System.out.println(player.getName() + " perde " + penalty + " giorni di volo.");
-                System.out.println(player.getName() + " posizione aggiornata: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+                try {
+                    System.out.println(player.getName() + " posizione aggiornata: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+                } catch (Exception e) {
+                    throw new RuntimeException("posizione del razzo non trovata");
+                }
                 break;
 
             case CREWLOSS:
