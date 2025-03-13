@@ -36,4 +36,12 @@ public class Rocket extends PhysicalComponent {
         this.lap += n;
     }
 
+    public boolean isDubbed(Rocket rocket){
+        return flightBoard.isDubbed(rocket);
+    }
+
+    public void moveRocket(Rocket rocket, int steps){
+        flightBoard.moveRocket(rocket, steps);
+    }
+
 }
