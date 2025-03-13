@@ -6,6 +6,7 @@ import it.polimi.ingsw.is25am09.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardLoader;
 import it.polimi.ingsw.is25am09.Cards.Deck;
+import it.polimi.ingsw.is25am09.PhysicalComponents.Rocket;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.ShipComponents.ShieldComponent;
@@ -52,7 +53,9 @@ public class Game implements GameInterface{
             BoardsLoader.loadFlightBoard(path, this);
             //load ShipComponents
             ShipComponentLoader.loadShipComponents(path,null);
-        } catch (IOException e) {
+            // load Physical components
+
+        } catch (Exception e) {
             throw new Exception("Game loading failed! : "+ e);
         }
     }
@@ -60,6 +63,13 @@ public class Game implements GameInterface{
     //---------------------------------
     // Methods exposed to the Controller
 
+
+    // Adds a player to the game
+    public void addPlayer(Player player) throws Exception {
+        this.players.add(player);
+    }
+
+    
     public void startAssembling(){
 
     }
