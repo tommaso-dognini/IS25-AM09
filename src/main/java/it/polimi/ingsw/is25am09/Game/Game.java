@@ -60,7 +60,9 @@ public class Game implements GameInterface{
     //---------------------------------
     // Methods exposed to the Controller
 
+    public void startAssembling(){
 
+    }
     // ---------------------------------
     // Game methods
 
@@ -141,9 +143,22 @@ public class Game implements GameInterface{
         return this.unFlippedComponents;
     }
 
+    // Checks if there is a dubbed pleyer and if so, removes it from the game.
     public void checkOverlap(){
-
+        for(Player player : players){
+            if (player.getRocket().isDubbed(player.getRocket())){
+                this.leaveGame(player);
+            }
+        }
     }
+
+    public void setGameStatus(GameStatus gameStatus){
+        this.status = gameStatus;
+    }
+
+
+
+
 
 
 

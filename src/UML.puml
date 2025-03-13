@@ -673,9 +673,12 @@ class CosmicCredit extends PhysicalComponent {
 enum GameStatus {
     WAITING,
     ASSEMBLING,
-    RUNNING,
+    CHECKING,
+    DRAWING,
+    TURN,
+    CHECK,
     REWARD,
-    ENDED
+    END
 }
 
 
@@ -724,7 +727,7 @@ class Game implements GameInterface{
     + useBattery(component: ShipComponent) : void
     + removeResources(resourceType: ResourceType, n: int): void
     + addResource(resourceType: ResourceType): void
-
+    + starAssembling() : void
     --
     + getCurrentPlayer() : Player
     + setCurrentPlayer(player : Player) : void
@@ -752,11 +755,8 @@ class Game implements GameInterface{
 
     + checkOverlap() : void
 
-    + setGameLevel(gameLevel: int) : void
     + setGameStatus(gameStatus: GameStatus) : void
 
-    /'initGame inizializza e instanzia il mazzo, le componenti e le risorse'/
-    + starAssembling() : void
     + checkCorrectShips() : void /'chiama, per tutte le navi, la funzione di controllo'/
     + fillShips(): void /'piazzo batterie e umani'/
     + newTurn() : void
