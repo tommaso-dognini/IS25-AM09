@@ -421,7 +421,7 @@ class FlightBoard{
 + getFirstRocket(): Rocket
 
 /'ci sono anche nel rocket e se chiamate triggerano queste '/
-+ moveRocket(rocket: Rocket, nPositions: int): void
++ moveRocket(rocket: Rocket, steps: int): void
 
 /'la logica se dubbed e' gestita da rocket.'/
 + isDubbed(rocket:Rocket): bool

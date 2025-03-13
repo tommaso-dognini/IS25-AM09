@@ -36,4 +36,16 @@ public class Rocket extends PhysicalComponent {
         this.lap += n;
     }
 
+    public boolean isDubbed(Rocket rocket){
+        try {
+            return flightBoard.isDubbed(rocket);
+        } catch (Exception e) {
+            throw new RuntimeException("Rocket not found");
+        }
+    }
+
+    public void moveRocket(Rocket rocket, int steps){
+        flightBoard.moveRocket(rocket, steps);
+    }
+
 }
