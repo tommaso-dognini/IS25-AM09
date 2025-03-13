@@ -413,7 +413,8 @@ class FlightBoard{
 
 + getAllRockets(): List<Rocket>
 + getFreePositions(): List<int>
-+ getRocketsPositions(): Map<int, Rocket>
++ getRocketsPositions(): Map<Rocket, int>
++ getFlightBoardPositions() : Map<int, Rocket>
 + getRocketPosition(rocket : Rocket) : int
 + removeRocket(rocket : Rocket): void
 + getFirstRocket(): Rocket
