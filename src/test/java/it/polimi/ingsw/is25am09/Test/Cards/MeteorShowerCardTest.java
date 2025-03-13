@@ -232,7 +232,7 @@ public class MeteorShowerCardTest {
 
     // Caso 1: Tiro non valido – il dado viene lanciato, ma le coordinate non sono valide per attaccare.
     @Test
-    public void testAttackResult_NoValidShot() {
+    public void testAttackResult_NoValidShot() throws Exception{
         // Meteorite leggero: size 0, direzione NORTH
         DummyMeteor meteor = new DummyMeteor(0, Side.NORTH);
         List<Meteor> meteorsList = new ArrayList<>();
@@ -258,7 +258,11 @@ public class MeteorShowerCardTest {
         card.validShots = new ArrayList<>();
 
         // Chiamata al metodo attackResult con pos=0 (primo turno)
-        card.attackResult(player, 0);
+        try {
+            card.attackResult(player, 0);
+        } catch (Exception e) {
+            throw new Exception("Errore nel metodo attackResult");
+        }
 
         String output = outContent.toString();
 
@@ -268,7 +272,7 @@ public class MeteorShowerCardTest {
 
     // Caso 2: Tiro valido con meteorite pesante bloccato da un cannone singolo.
     @Test
-    public void testAttackResult_HeavyShotBlockedByCannon() {
+    public void testAttackResult_HeavyShotBlockedByCannon() throws Exception{
         // Meteorite pesante: size 1, direzione NORTH
         DummyMeteor meteor = new DummyMeteor(1, Side.NORTH);
         List<Meteor> meteorsList = new ArrayList<>();
@@ -299,7 +303,11 @@ public class MeteorShowerCardTest {
         // "Meteorite gigante! Ma il tuo cannone ti difenderà la nave!"
 
         // Eseguiamo l'attacco
-        card.attackResult(player, 0);
+        try {
+            card.attackResult(player, 0);
+        } catch (Exception e) {
+            throw new Exception("Errore nel metodo attackResult");
+        }
         String output = outContent.toString();
         // Verifica che l'output contenga il messaggio relativo al cannone che difende la nave
         assertTrue(output.contains("Meteorite gigante! Ma il tuo cannone ti difenderà la nave!"));
@@ -307,7 +315,7 @@ public class MeteorShowerCardTest {
 
     // Caso 3: Tiro valido con meteorite leggero bloccato dallo scudo.
     @Test
-    public void testAttackResult_LightShotBlockedByShield() {
+    public void testAttackResult_LightShotBlockedByShield() throws Exception{
         // Meteorite leggero: size 0, direzione NORTH
         DummyMeteor meteor = new DummyMeteor(0, Side.NORTH);
         List<Meteor> meteorsList = new ArrayList<>();
@@ -332,7 +340,11 @@ public class MeteorShowerCardTest {
         card.validShots = new ArrayList<>();
 
         // Eseguiamo l'attacco
-        card.attackResult(player, 0);
+        try {
+            card.attackResult(player, 0);
+        } catch (Exception e) {
+            throw new Exception("Errore nel metodo attackResult");
+        }
         String output = outContent.toString();
         // Verifica che l'output contenga il messaggio per l'attivazione dello scudo e il blocco del colpo
         assertTrue(output.contains("vuoi attivare lo scudo per bloccare il colpo?"));

@@ -156,7 +156,7 @@ public class WarZoneCard extends Card {
     }
 
     @Override
-    public void findPlayerPenalty(int penalty) {
+    public void findPlayerPenalty(int penalty) throws Exception{
         // for each lines
         for (int i = 0; i < warZoneLines.length; i++) {
             WarZoneLine criterion = warZoneLines[i];
@@ -182,7 +182,11 @@ public class WarZoneCard extends Card {
 
             // Apply the penalty to the target player
             if (targetPlayer != null) {
-                applyPenalty(targetPlayer, penaltyValue, penaltyType);
+                try {
+                    applyPenalty(targetPlayer, penaltyValue, penaltyType);
+                } catch (Exception e) {
+                    throw new Exception("Errore durante l'applicazione della penalità al giocatore " + targetPlayer.getName());
+                }
             } else {
                 System.out.println("Nessun giocatore trovato per il criterio " + criterion);
             }
@@ -190,7 +194,7 @@ public class WarZoneCard extends Card {
     }
 
     @Override
-    public void applyPenalty(Player player, int penalty, PenaltyLine penaltyType) {
+    public void applyPenalty(Player player, int penalty, PenaltyLine penaltyType) throws Exception{
         Scanner scanner = new Scanner(System.in);
         ShipBoard board = player.getShipBoard();
         // Check the type of the penalty
@@ -201,14 +205,14 @@ public class WarZoneCard extends Card {
                 try {
                     System.out.println(player.getName() + " posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
                 } catch (Exception e) {
-                    throw new RuntimeException("posizione del razzo non trovata");
+                    throw new Exception("posizione del razzo non trovata");
                 }
                 this.getGame().getFlightBoard().moveRocket(player.getRocket(), -penalty);
                 System.out.println(player.getName() + " perde " + penalty + " giorni di volo.");
                 try {
                     System.out.println(player.getName() + " posizione aggiornata: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
                 } catch (Exception e) {
-                    throw new RuntimeException("posizione del razzo non trovata");
+                    throw new Exception("posizione del razzo non trovata");
                 }
                 break;
 
@@ -243,7 +247,7 @@ public class WarZoneCard extends Card {
                         try {
                             cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
                         } catch (Exception e) {
-                            throw new RuntimeException("Errore durante il recupero delle coordinate della cabina. Componente non trovata");
+                            throw new Exception("Errore durante il recupero delle coordinate della cabina. Componente non trovata");
                         }
                         System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
                     }
@@ -304,7 +308,7 @@ public class WarZoneCard extends Card {
                         try {
                             cCoord = board.getComponentCoordinates(hold);
                         } catch (Exception e) {
-                            throw new RuntimeException("Errore durante il recupero delle coordinate della componente. Componente non trovata");
+                            throw new Exception("Errore durante il recupero delle coordinate della componente. Componente non trovata");
                         }
                         System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
                     }
@@ -359,7 +363,7 @@ public class WarZoneCard extends Card {
                     try {
                         coord = board.getComponentCoordinates(selectedHold);
                     } catch (Exception e) {
-                        throw new RuntimeException("Errore durante il recupero delle coordinate della componente. Componente non trovata");
+                        throw new Exception("Errore durante il recupero delle coordinate della componente. Componente non trovata");
                     }
                     System.out.println("Rimosse " + units + " unità di " + resType + " dalla componente in posizione " +
                             "(" + coord[0] + ", " + coord[1] + ").");
@@ -422,13 +426,13 @@ public class WarZoneCard extends Card {
                                     try {
                                         board.removeComponentAtColumn(direction, shotSide);
                                     } catch (Exception e) {
-                                        throw new RuntimeException("Errore durante la rimozione del componente. Componente non trovato");
+                                        throw new Exception("Errore durante la rimozione del componente. Componente non trovato");
                                     }
                                 } else {
                                     try {
                                         board.removeComponentAtRow(direction, shotSide);
                                     } catch (Exception e) {
-                                        throw new RuntimeException("Errore durante la rimozione del componente. Componente non trovato");
+                                        throw new Exception("Errore durante la rimozione del componente. Componente non trovato");
                                     }
                                 }
                                 continue;
@@ -459,13 +463,13 @@ public class WarZoneCard extends Card {
                                     try {
                                         board.removeComponentAtColumn(direction, shotSide);
                                     } catch (Exception e) {
-                                        throw new RuntimeException("Errore durante la rimozione del componente. Componente non trovato");
+                                        throw new Exception("Errore durante la rimozione del componente. Componente non trovato");
                                     }
                                 } else {
                                     try {
                                         board.removeComponentAtRow(direction, shotSide);
                                     } catch (Exception e) {
-                                        throw new RuntimeException("Errore durante la rimozione del componente. Componente non trovato");
+                                        throw new Exception("Errore durante la rimozione del componente. Componente non trovato");
                                     }
                                 }
                                 System.out.println("Il colpo ha distrutto un componente");

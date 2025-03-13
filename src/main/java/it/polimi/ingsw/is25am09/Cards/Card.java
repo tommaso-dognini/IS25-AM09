@@ -105,11 +105,11 @@ public abstract class Card {
 
 
 
-    public void accept(Player player){
+    public void accept(Player player) throws Exception {
         return;
     }
 
-    public void decline(Player player){
+    public void decline(Player player) throws Exception {
         return;
     }
 
@@ -129,7 +129,7 @@ public abstract class Card {
         return;
     }
 
-    public void applyPenalty(Player player){
+    public void applyPenalty(Player player) throws Exception {
         return;
     }
 
@@ -305,7 +305,7 @@ public abstract class Card {
         return false;
     }
 
-    public void acceptReward(Player player){
+    public void acceptReward(Player player) throws Exception{
         return;
     }
 
@@ -334,7 +334,7 @@ public abstract class Card {
         return 0;
     }
 
-    public void checkRequest(Player player){
+    public void checkRequest(Player player) throws Exception {
         return;
     }
 
@@ -346,7 +346,7 @@ public abstract class Card {
         return 0;
     }
 
-    public void acceptPaymentAndReward(Player player){
+    public void acceptPaymentAndReward(Player player) throws Exception {
         return;
     }
 
@@ -395,7 +395,7 @@ public abstract class Card {
 
     }
 
-    public void choosePlanet(Player player) {
+    public void choosePlanet(Player player) throws Exception {
 
     }
 
@@ -415,15 +415,15 @@ public abstract class Card {
 
     }
 
-    public void applyPenalty(Player player, int penalty, PenaltyLine penaltyType) {
+    public void applyPenalty(Player player, int penalty, PenaltyLine penaltyType) throws Exception {
 
     }
 
-    public void findPlayerPenalty(int penalty) {
+    public void findPlayerPenalty(int penalty) throws Exception{
 
     }
 
-    public void defeated(Player player, int pos) {
+    public void defeated(Player player, int pos) throws Exception {
 
     }
 
@@ -443,7 +443,7 @@ public abstract class Card {
         return false;
     }
 
-    public void attackResult(Player player, int pos){
+    public void attackResult(Player player, int pos) throws Exception {
         return;
     }
 

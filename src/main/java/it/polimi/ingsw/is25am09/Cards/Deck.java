@@ -16,7 +16,7 @@ public class Deck {
         Collections.shuffle(cards);
     }
 
-    public Card getFirstCard() {
+    public Card getFirstCard() throws NoSuchElementException {
         if (cards.isEmpty()) {
             throw new NoSuchElementException("Il mazzo è vuoto!");
         }

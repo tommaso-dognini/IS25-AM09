@@ -34,7 +34,7 @@ public class AbandonedStationCard extends Card {
     }
 
     @Override
-    public void accept(Player player) {
+    public void accept(Player player) throws Exception{
         System.out.println("Hai accettato la carta");
         Scanner scanner = new Scanner(System.in);
 
@@ -158,13 +158,13 @@ public class AbandonedStationCard extends Card {
         try {
             System.out.println("Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
         } catch (Exception e) {
-            throw new RuntimeException("posizione del razzo non trovata");
+            throw new Exception("posizione del razzo non trovata");
         }
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -this.dayToUse);
         try {
             System.out.println("Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
         } catch (Exception e) {
-            throw new RuntimeException("posizione del razzo non trovata");
+            throw new Exception("posizione del razzo non trovata");
         }
 
         // Set the card as used
@@ -177,7 +177,7 @@ public class AbandonedStationCard extends Card {
     }
 
     @Override
-    public void checkRequest(Player player) {
+    public void checkRequest(Player player) throws Exception{
         // Check if the player has enough crew members to accept the card
        if(player.getShipBoard().getNumTotalInhabitants() >= crewNumberNeeded) {
            System.out.println("Hai abbastanza equipaggio per accettare la carta");
@@ -186,7 +186,11 @@ public class AbandonedStationCard extends Card {
            String answer = scanner.nextLine();
            // Check if the player wants to accept the card
            if(answer.equals("si")) {
-               accept(player);
+               try {
+                   accept(player);
+               } catch (Exception e) {
+                   throw new Exception("Errore nel metodo Accept");
+               }
            } else {
                decline(player);
            }

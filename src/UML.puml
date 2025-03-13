@@ -694,7 +694,7 @@ class Game implements GameInterface{
     --
 
     + addPlayer(name: string) : void
-    + initGame() : void
+    -  initGame() : void
     + stopEffect(player: Player): void
     + rollTheDices() : Int
     + turnUpsideDown() : void
