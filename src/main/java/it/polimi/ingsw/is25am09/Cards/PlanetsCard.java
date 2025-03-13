@@ -106,6 +106,9 @@ public class PlanetsCard extends Card {
             // Now he can unload and load the cargo
             System.out.println("Procedi con lo scarico e il carico delle merci.");
 
+            // Check the available resources on the planet/bank
+            super.checkAvailableResources(selectedPlanet.getResourceMap());
+
             // Manage the resources on the planet and ship
             this.manageResources(player, selectedPlanet);
 
@@ -211,6 +214,7 @@ public class PlanetsCard extends Card {
 
                     // Remove the resources from the HoldComponent.
                     selectedHold.removeNResources(resourceType, units);
+                    super.getGame().addResources(resourceType, units);
                     System.out.println("Scaricate " + units + " unità di " + resourceType +
                             " dalla componente " + compIndex);
 
@@ -228,6 +232,7 @@ public class PlanetsCard extends Card {
                     try {
                         // Add the resources to the HoldComponent
                         selectedHold.addResources(resourceType, units);
+                        super.getGame().removeResources(resourceType, units);
                         System.out.println("Caricate " + units + " unità di " + resourceType +
                                 " nella componente " + compIndex);
 

@@ -447,4 +447,22 @@ public abstract class Card {
         return;
     }
 
+    public void checkAvailableResources(Map<ResourceType, Integer> resources) {
+        // Get the available resources in the game
+        Map<ResourceType, Integer> available = this.getGame().getAvailableResources();
+
+        // For each type of resource in the planet
+        for (ResourceType type : resources.keySet()) {
+            int currentQuantity = resources.get(type);
+
+            // Get the maximum available quantity of the resource (default 0)
+            int maxAvailable = available.getOrDefault(type, 0);
+
+            // If the planet has more resources than the maximum available, set the quantity to the maximum available
+            if (currentQuantity > maxAvailable) {
+                resources.put(type, maxAvailable);
+            }
+        }
+    }
+
 }

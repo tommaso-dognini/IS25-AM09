@@ -46,6 +46,9 @@ public class AbandonedStationCard extends Card {
             holdComponents.add(player.getShipBoard().getComponent(coord[0], coord[1]));
         }
 
+        // Check the available resources
+        super.checkAvailableResources(this.resources);
+
         // Manage the resources
         while (true) {
             // Show the hold components info
@@ -123,6 +126,7 @@ public class AbandonedStationCard extends Card {
 
                     // Remove the resources from the HoldComponent.
                     selectedHold.removeNResources(resourceType, units);
+                    super.getGame().addResources(resourceType, units);
                     System.out.println("Scaricate " + units + " unità di " + resourceType +
                             " dalla componente " + compIndex);
 
@@ -140,6 +144,7 @@ public class AbandonedStationCard extends Card {
                     try {
                         // Add the resources to the HoldComponent
                         selectedHold.addResources(resourceType, units);
+                        super.getGame().removeResources(resourceType, units);
                         System.out.println("Caricate " + units + " unità di " + resourceType +
                                 " nella componente " + compIndex);
 
