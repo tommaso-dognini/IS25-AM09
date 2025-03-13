@@ -15,6 +15,10 @@ public class OpenSpaceCard extends Card {
     public void showEnginePower(List<Player> players){
         for (Player player : players) {
             System.out.println(player.getName() + " has a engine power of " + player.getShipBoard().getAllComponents(ShipComponentType.ENGINE).size());
+            if (player.getShipBoard().getAllComponents(ShipComponentType.ENGINE).size() == 0) {
+                System.out.println("You have no engine components, you lose the game!");
+                super.getGame().leaveGame(player);
+            }
         }
     }
 
