@@ -19,3 +19,10 @@ automatico troverà il giocatore che dovrà subire la penalità e la applicherà
 dev scegliere, devo gestre tale scelta nel game, come descritto nel secondo punto. Così come al secondo punto, anche la rimozione delle
 risorse viene iterata fino a che priceInResources non raggiunge 0).
 3) passo alla carta successiva (torno al punto 1)
+
+-In PiratesCard, il primo giocatore della lista degli sconfitti chiama la relativa funzione per salvare la direzione dei colpi, poi per ogni shot, per ogni giocatore, bisogna controllare se il colpo rientra nella matrice e se è valido (seguire commenti nel codice), per poi valutare se il colpo sia pesante o leggero e in base a quello chiamare la rimozione di un componente, attivazione dello scudo, o entrambi se uno scudo non viene attivato volutamente o non ce en sono di efficaci
+
+-In SlaversCard, seguire i commenti nel codice, quindi aggiungere nel Game il codice commentato e da lì chiamare gli opportuni metodi (removeAnInhabitant).
+
+
+

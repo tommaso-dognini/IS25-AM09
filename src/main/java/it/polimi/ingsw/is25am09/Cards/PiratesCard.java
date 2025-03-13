@@ -3,9 +3,9 @@ import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Game.Game;
 import  it.polimi.ingsw.is25am09.Boards.*;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
-import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import java.util.*;
+
 
 public class PiratesCard extends AdvancedEnemiesCard {
     private final List<Shot> shotsList;
@@ -48,128 +48,116 @@ public class PiratesCard extends AdvancedEnemiesCard {
         return validShots.get(index);
     }
 
+    // se non viene attivato lo scudo oppure il colpo è un heavyShot (da gestire nel main guardando la dimensione del colpo, altrimenti si usa lightShot e poi in caso questo metodo)
+    // nel main se il colpo è pesante bisogna aggiungere:         System.out.println("Cannonata pesante! Non puo essere difesa!");
+    // heavyShot quando shotSize >= 1, altrimenti lightShot
     @Override
-    public void defeated(Player player, int pos) throws Exception{
-        if (player != super.getGame().getCurrentPlayer())
+    public void removeComponent(Player player, int shotIndex) throws Exception {
+        if(player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
-        if(pos <= 0 || pos > 4){
-            throw new Exception("L'indice di posizione del giocatore è fuori dal range");
+        if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
+            throw new Exception("Indice del colpo non valido");
         }
-
-        List<Shot> shList = getShotsList();
-
-        // List of directions of shots and if it is valid
-        int shotIndex = 0;
-        Map<Player, List<int[]>> playerShields = new HashMap<>();
-
         ShipBoard board = player.getShipBoard();
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
 
-        List<int[]> shieldsCoords = board.getAllCoordinates(ShipComponentType.SHIELD);
-        playerShields.put(player, shieldsCoords);
-
-        for (Shot shot : shList) {
-            Side shotSide = shot.getSide();
-            int shotSize = shot.getSize();
-            boolean isBlocked = false;
-            String input;
-
-            /* da mettere nel game
-            if (pos == 0) {
-                // Get the coordinates of the first defeated player, who will slice the dice
-                System.out.println(player.getName()
-                        + ", premi \"d\" per lanciare i dadi per il tiro "
-                        + (shotIndex + 1) + "!");
-
-                do {
-                    input = scanner.nextLine();
-                } while (!input.equals("d"));
-
-                // Save the dice roll in the directions array
-               setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
-
-                if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
-                    setValidShots(board.isValidCoordinates(getShotsDirections(shotIndex), -1));
-                } else {
-                    setValidShots(board.isValidCoordinates(-1, getShotsDirections(shotIndex)));
-                }
-
-                if (!getValidShots(shotIndex)) {
-                    System.out.println("Le cannonate non sono andate a buon fine, che fortuna! (per tutti i giocatori)");
-                } else {
-                    System.out.println("Le cannonate punteranno in direzione " + getShotsDirections(shotIndex) + " direzione " + shotSide + " (per tutti i giocatori)");
-                }
+        if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
+            try {
+                board.removeComponentAtColumn(getShotsDirections(shotIndex), shotSide);
+            } catch (Exception e) {
+                throw new Exception("Errore nella rimozione del componente");
             }
-            */
-
-            if (getValidShots(shotIndex)) {
-                if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(getShotsDirections(shotIndex), -1))
-                        || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, getShotsDirections(shotIndex)))) {
-                    if (shotSize >= 1) { // Heavy shot, it can't be blocked
-                        System.out.println("Cannonata pesante! Non puo essere difesa!");
-
-                        if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-                            try {
-                                board.removeComponentAtColumn(getShotsDirections(shotIndex), shotSide);
-                            } catch (Exception e) {
-                                throw new Exception("Errore nella rimozione del componente");
-                            }
-                        } else {
-                            try {
-                                board.removeComponentAtRow(getShotsDirections(shotIndex), shotSide);
-                            } catch (Exception e) {
-                                throw new Exception("Errore nella rimozione del componente");
-                            }
-                        }
-
-                        continue;
-                    }
-
-                    // Light shot, it can be blocked
-                    List<int[]> shieldCoords = playerShields.get(player);
-                    for (int[] coord : shieldCoords) {
-                        ShipComponent shield = board.getComponent(coord[0], coord[1]);
-
-                        if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
-                            System.out.println(player.getName() + ", vuoi attivare lo scudo per bloccare il colpo? (y/n)");
-                            input = scanner.nextLine();
-
-                            if (input.equalsIgnoreCase("y")) {
-                                try {
-                                    shield.activate();
-                                    isBlocked = true;
-                                    System.out.println("Il colpo è stato bloccato!");
-                                } catch (Exception e) {
-                                    throw new RuntimeException("Attivazione annullata");
-                                }
-                            }
-                            break;
-                        }
-                    }
-
-                    if (!isBlocked) {
-                        if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-                            try {
-                                board.removeComponentAtColumn(getShotsDirections(shotIndex), shotSide);
-                            } catch (Exception e) {
-                                throw new Exception("Errore nella rimozione del componente");
-                            }
-                        } else {
-                            try {
-                                board.removeComponentAtRow(getShotsDirections(shotIndex), shotSide);
-                            } catch (Exception e) {
-                                throw new Exception("Errore nella rimozione del componente");
-                            }
-                        }
-
-                        System.out.println("Il colpo ha distrutto un componente");
-                    }
-                } else {
-                    System.out.println("Il colpo non è andato a buon fine, non avevi nessun componente in quella direzione!");
-                }
+        } else {
+            try {
+                board.removeComponentAtRow(getShotsDirections(shotIndex), shotSide);
+            } catch (Exception e) {
+                throw new Exception("Errore nella rimozione del componente");
             }
-            shotIndex++;
+        };
+    }
+
+    // it returns the shield that can block the light shot, null otherwise
+    @Override
+    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
+        if(player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+        }
+        if(shotIndex < 0 || shotIndex >= getShotsList().size())
+        {
+            throw new Exception("Indice del colpo non valido");
+        }
+        ShipBoard board = player.getShipBoard();
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
+        List<int[]> playerShields = board.getAllCoordinates(ShipComponentType.SHIELD);
+
+        for (int[] coord : playerShields) {
+            ShipComponent shield = board.getComponent(coord[0], coord[1]);
+
+            if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
+                return shield;
+            }
+        }
+        return null;
+    }
+
+    // gestire eccezione: se lo scudo viene attivato non succede niente, altrimenti viene rimosso il componente bersagliato (removeComponent)
+    @Override
+    public boolean activateShield(Player player, ShipComponent shield) throws Exception{
+        if(player != super.getGame().getCurrentPlayer()) {
+            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+        }
+        if(player.getShipBoard().getAllComponents(ShipComponentType.SHIELD).contains(shield) == false)
+        {
+            throw new Exception("Il componente non è presente nella plancia della nave del giocatore corrente");
+        }
+        if (shield.getType() != ShipComponentType.SHIELD) {
+            throw new Exception("il componente non è uno scudo");
+        }
+        try {
+            shield.activate();
+            System.out.println("Il colpo è stato bloccato!");
+            return true;
+        } catch (Exception e) {
+            throw new RuntimeException("Attivazione annullata");
+            return false;
+        }
+    }
+
+    // prima di valutare se un colpo è pesante o meno, bisogna fare il controllo che sia valido e colpisca effettivamente la nave:
+    // if (getValidShots(shotIndex)) {
+    //        if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(getShotsDirections(shotIndex), -1))
+    //                || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, getShotsDirections(shotIndex)))) {
+    //
+    //            System.out.println("Le cannonate punteranno in direzione " + getShotsDirections(shotIndex) + " direzione " + shotSide + " (per tutti i giocatori)");
+    //            // QUI INIZIA TUTTA LA LOGICA DELLE CHIAMATE AI METODI
+    //        } else {
+    //            System.out.println("Il colpo non è andato a buon fine, non avevi nessun componente in quella direzione!");
+    //        }
+    //  }else{
+    //        System.out.println("Le cannonate non sono andate a buon fine, che fortuna!");
+    //  }
+    @Override
+    public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception{
+        if(!player.equals(getDefeatedPlayers().getFirst())){
+            throw new Exception("Solo il primo giocatore sconfitto può eseguire l'azione richiesta");
+        }
+        if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
+            throw new Exception("Indice del colpo non valido");
+        }
+        ShipBoard board = player.getShipBoard();
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
+        setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
+
+        if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
+            setValidShots(board.isValidCoordinates(getShotsDirections(shotIndex), -1));
+        } else {
+            setValidShots(board.isValidCoordinates(-1, getShotsDirections(shotIndex)));
         }
     }
 
