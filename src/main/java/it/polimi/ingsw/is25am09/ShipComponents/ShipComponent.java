@@ -3,6 +3,9 @@ package it.polimi.ingsw.is25am09.ShipComponents;
 import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
 
+// NOTE
+// da RIMUOVERE LE coordinate e ownership : ne teniamo traccia nella shipBoard (altrimenti per ogni componte ce da settare tutto)
+
 public class ShipComponent{
     protected Map<Side, Integer> connectorsMap;   //Gli interi vanno da 0 (liscio) a 3 (universale)
     protected int x;
