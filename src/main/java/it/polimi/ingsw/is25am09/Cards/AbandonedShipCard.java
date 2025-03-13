@@ -9,8 +9,9 @@ import java.util.ArrayList;
 import  java.util.Scanner;
 
 public class AbandonedShipCard extends Card {
-    public int priceInCrew;
-    public final int numCosmicCredits;
+    private int priceInCrew;
+    private final int numCosmicCredits;
+    private int removedCount;
 
 
     public AbandonedShipCard(String name, int dayToUse, boolean usableOnce, Game game,
@@ -18,6 +19,7 @@ public class AbandonedShipCard extends Card {
         super(name, dayToUse, usableOnce, game);
         this.priceInCrew = priceInCrew;
         this.numCosmicCredits = numCosmicCredits;
+        this.removedCount = 0;
     }
 
     @Override
@@ -42,7 +44,16 @@ public class AbandonedShipCard extends Card {
 
     @Override
     public void acceptPaymentAndReward(Player player) throws Exception{
-        Scanner scanner = new Scanner(System.in);
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione");
+        }
+
+        if (this.removedCount >= this.priceInCrew)
+        {
+            throw new Exception("Hai già rimosso il giusto numero di equipaggio");
+        }
+
         ShipBoard board = player.getShipBoard();
         List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
         int removedCount = 0;
@@ -51,35 +62,32 @@ public class AbandonedShipCard extends Card {
         this.setUsed();
 
         // While the number of removed crew members is less than the penalty
-        while (removedCount < penalty) {
-            System.out.println("Devi rimuovere " + (penalty - removedCount) + " membri dell'equipaggio.");
+        System.out.println("Devi rimuovere " + (penalty - removedCount) + " membri dell'equipaggio.");
 
-            // Get the list of cabins with crew members
-            List<ShipComponent> cabinsWithCrew = new ArrayList<>();
-            for (int[] coord : cabinCoords) {
-                ShipComponent cabin = board.getComponent(coord[0], coord[1]);
-                if (!cabin.getInhabitants().isEmpty()) {
-                    cabinsWithCrew.add(cabin);
-                }
+        // Get the list of cabins with crew members
+        List<ShipComponent> cabinsWithCrew = new ArrayList<>();
+        for (int[] coord : cabinCoords) {
+            ShipComponent cabin = board.getComponent(coord[0], coord[1]);
+            if (!cabin.getInhabitants().isEmpty()) {
+                cabinsWithCrew.add(cabin);
             }
+        }
 
-            // If there are no cabins with crew members, break the loop
-            if (cabinsWithCrew.isEmpty()) {
-                System.out.println("Non ci sono cabine con equipaggio residuo.");
-                break;
-            }
+        // If there are no cabins with crew members, break the loop
+        if (cabinsWithCrew.isEmpty()) {
+            throw new Exception("L'utente non ha cabine con i giocatori, dovrebbe aver perso");
+        }
 
-            // Print the list of cabins with crew members
-            System.out.println("Lista delle cabine con equipaggio:");
-            for (int i = 0; i < cabinsWithCrew.size(); i++) {
-                int[] cCoord = null;
-                try {
-                    cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
-                } catch (Exception e) {
-                    throw new Exception("Errore nel recupero delle coordinate della cabina. Cabina non trovata");
-                }
-                System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+        // Print the list of cabins with crew members
+        System.out.println("Lista delle cabine con equipaggio:");
+        for (int i = 0; i < cabinsWithCrew.size(); i++) {
+            int[] cCoord = null;
+            try {
+                cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
+            } catch (Exception e) {
+                throw new Exception("Errore nel recupero delle coordinate della cabina. Cabina non trovata");
             }
+            System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
         }
 
     }
@@ -109,10 +117,15 @@ public class AbandonedShipCard extends Card {
         }
 
         selected.removeAnAstroDude();
+        this.removedCount++;
     }
 
     @Override
-    public void decline(Player player) {
+    public void decline(Player player) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         System.out.println("Hai rifiutato la carta");
     }
 }

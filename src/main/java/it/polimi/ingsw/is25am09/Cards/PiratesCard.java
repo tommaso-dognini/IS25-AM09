@@ -50,6 +50,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     @Override
     public void defeated(Player player, int pos) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+        }
+        if(pos <= 0 || pos > 4){
+            throw new Exception("L'indice di posizione del giocatore è fuori dal range");
+        }
 
         List<Shot> shList = getShotsList();
 
@@ -166,10 +173,12 @@ public class PiratesCard extends AdvancedEnemiesCard {
         }
     }
 
-    public int
-
     @Override
-    public void attackResult(Player player) {
+    public void attackResult(Player player) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+        }
         ShipBoard shipBoard = player.getShipBoard();
 
         double totalFirePower = super.getFireOrCannonPower();

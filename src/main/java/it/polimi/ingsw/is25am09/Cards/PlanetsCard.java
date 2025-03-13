@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class PlanetsCard extends Card {
-    public Map<Planet, Player> planetsMap;
+    private Map<Planet, Player> planetsMap;
 
     public PlanetsCard(String name, int dayToUse, boolean usableOnce, Game game) {
         super(name, dayToUse, usableOnce, game);
@@ -35,86 +35,66 @@ public class PlanetsCard extends Card {
     }
 
     @Override
-    public void choosePlanet(Player player) throws Exception{
-        Scanner scanner = new Scanner(System.in);
-
-        // Create a list of planets, util for the player to choose the planet by his index
+    public void showPlanet() {
         List<Planet> planetList = new ArrayList<>(planetsMap.keySet());
+        // Get the list of planets (free or not)
+        for (int i = 0; i < planetList.size(); i++) {
+            // Get the planet
+            Planet p = planetList.get(i);
 
-        while (true) {
-            System.out.println("Lista dei pianeti:");
-
-            // Get the list of planets (free or not)
-            for (int i = 0; i < planetList.size(); i++) {
-                // Get the planet
-                Planet p = planetList.get(i);
-
-                // Show the status of the planet (occupied by a player or free)
-                String status = (this.isBusy(p) != null)  ? " (occupato da " + planetsMap.get(p).getName() + ")" : " (libero)";
-                System.out.println(i + " - " + p + status);
-            }
-
-            System.out.println("Inserisci l'indice del pianeta su cui atterrare oppure -1 per non atterrare:");
-            int planetIndex = scanner.nextInt();
-            scanner.nextLine();
-
-            // The player has decided to not land on any planet
-            if (planetIndex == -1) {
-                this.decline(player);
-                return;
-            }
-
-            // Check if the index is valid
-            if (planetIndex < 0 || planetIndex >= planetList.size()) {
-                System.out.println("Scelta non valida. Riprova.");
-                continue;
-            }
-
-            // If the planet is valid, get the planet
-            Planet selectedPlanet = planetList.get(planetIndex);
-
-            // If the planet is already occupied, ask the player if he wants to retry
-            if (this.isBusy(selectedPlanet) != null) {
-                System.out.println("Il pianeta selezionato è già occupato.");
-                System.out.println("Vuoi riprovare? (S/N)");
-                String retry = scanner.next();
-                if (retry.equals("S")) {
-                    continue;
-                } else {
-                    decline(player);
-                    return;
-                }
-            }
-
-            // If the selected planet is free, the player land on it
-            planetsMap.put(selectedPlanet, player);
-            try {
-                System.out.println(player.getName() + "sta per atterra sul pianeta " + selectedPlanet
-                        + "posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
-            } catch (Exception e) {
-                throw new Exception("posizione del razzo non trovata");
-            }
-
-            // Update the player's days
-            this.getGame().getFlightBoard().moveRocket(player.getRocket(), -this.getDayToUse());
-            try {
-                System.out.println("Atterraggio completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
-            } catch (Exception e) {
-                throw new Exception("posizione del razzo non trovata");
-            }
-
-            // Now he can unload and load the cargo
-            System.out.println("Procedi con lo scarico e il carico delle merci.");
-
-            // Check the available resources on the planet/bank
-            super.checkAvailableResources(selectedPlanet.getResourceMap());
-
-            return;
+            // Show the status of the planet (occupied by a player or free)
+            String status = (this.isBusy(p) != null) ? " (occupato da " + planetsMap.get(p).getName() + ")" : " (libero)";
+            System.out.println(i + " - " + p + status);
         }
     }
 
     @Override
-    public void decline(Player player) {
+    public void choosePlanet(Player player, Planet selectedPlanet) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
+
+        if (!planetsMap.containsKey(selectedPlanet))
+        {
+            throw new Exception("Il pianeta selezionato non appartiene a questa carta");
+        }
+
+        if (this.isBusy(selectedPlanet) != null)
+        {
+            throw new Exception("Il pianeta selezionato è già occupato da un altro giocatore");
+        }
+
+        // If the selected planet is free, the player land on it
+        planetsMap.put(selectedPlanet, player);
+        try {
+            System.out.println(player.getName() + "sta per atterra sul pianeta " + selectedPlanet
+                    + "posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        } catch (Exception e) {
+            throw new Exception("posizione del razzo non trovata");
+        }
+
+        // Update the player's days
+        this.getGame().getFlightBoard().moveRocket(player.getRocket(), -this.getDayToUse());
+        try {
+            System.out.println("Atterraggio completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+        } catch (Exception e) {
+            throw new Exception("posizione del razzo non trovata");
+        }
+
+        // Now he can unload and load the cargo
+        System.out.println("Procedi con lo scarico e il carico delle merci.");
+
+        // Check the available resources on the planet/bank
+        super.checkAvailableResources(selectedPlanet.getResourceMap());
+    }
+
+    @Override
+    public void decline(Player player) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         System.out.println(player.getName() + " ha deciso di non atterrare su nessun pianeta.");
     }
 

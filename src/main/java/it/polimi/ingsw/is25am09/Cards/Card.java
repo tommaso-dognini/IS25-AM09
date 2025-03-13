@@ -13,7 +13,7 @@ public abstract class Card {
     protected boolean used;
     protected  List<Player> usedBy;
     protected Game game;
-    protected List<ShipComponent> fireOrCannonList;
+    protected List<int[]> fireOrCannonList;
     protected double fireOrCannonPower;
 
     public Card(String name, int dayToUse, boolean usableOnce, Game game) {
@@ -65,7 +65,7 @@ public abstract class Card {
         this.usedBy = usedBy;
     }
 
-    public int applyAlienBonus(Player player, InhabitantsType alien) {
+    public int applyAlienBonus(Player player, InhabitantsType alien) throws Exception{
         ShipBoard board = player.getShipBoard();
 
         // Get all the coordinates of the cabins
@@ -88,6 +88,9 @@ public abstract class Card {
                         bonusEngine = true;
                     }
                 }
+            }
+            else{
+                throw new Exception("Lista di cabine vuote, il giocatore dovrebbe aver perso");
             }
         }
 
@@ -127,16 +130,24 @@ public abstract class Card {
         return null;
     }
 
-    public void applyEffect(Map<Player, Integer> penaltyMap){
-        return;
-    }
-
     public void applyPenalty(Player player) throws Exception {
         return;
     }
 
+    public void applyCardPenalty(int penaltyLine) throws Exception{
+
+    }
+
     public WarZoneLine[] getWarZoneLines(){
         return null;
+    }
+
+    public void addFirePowerValue(Player player, double value) throws Exception{
+
+    }
+
+    public void addEnginePowerValue(Player player, int value) throws Exception{
+
     }
 
     public PenaltyLine[] getPenaltyLines(){
@@ -151,12 +162,16 @@ public abstract class Card {
        return 0;
    }
 
-    protected Player findPlayerWithMinFirepower() {
+    protected Player findPlayerWithMinFirepower() throws Exception{
         return null;
     }
 
-    protected Player findPlayerWithMinEnginePower() {
+    protected Player findPlayerWithMinEnginePower() throws Exception{
         return null;
+    }
+
+    public void setFireOrCannonList(List<int[]> fireOrCannonList) {
+        this.fireOrCannonList = fireOrCannonList;
     }
 
     public void resetFireOrEngine() {
@@ -296,12 +311,12 @@ public abstract class Card {
 
         // Get all the coordinates of the engines
         List<int[]> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
+        List<int[]> doublecannon = new ArrayList<>();
 
         // For each cannon, check if it is a double engine and activate it
         for (int[] coord : cannonCoordinates) {
             // Get the cannon at the coordinate
             ShipComponent cannon = shipBoard.getComponent(coord[0], coord[1]);
-            List<int[]> doublecannon = new ArrayList<>();
             Side side = cannon.getPointing();
 
             // Check if the cannon is double
@@ -318,8 +333,12 @@ public abstract class Card {
             }
         }
 
-        totalFirePower += applyAlienBonus(player, InhabitantsType.PURPLE_ALIEN);
-
+        try {
+            totalFirePower += applyAlienBonus(player, InhabitantsType.PURPLE_ALIEN);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        this.setFireOrCannonList(doublecannon);
         this.increaseFireOrEngine(totalFirePower);
     }
 
@@ -329,13 +348,14 @@ public abstract class Card {
 
         // Get all the coordinates of the engines
         List<int[]> engineCoordinates = shipBoard.getAllCoordinates(ShipComponentType.ENGINE);
+        List<int[]> doubleengine = new ArrayList<>();
         totalEnginePower += engineCoordinates.size();
 
         // For each engine, check if it is a double engine and activate it
         for (int[] coord : engineCoordinates) {
             // Get the engine at the coordinate
             ShipComponent engine = shipBoard.getComponent(coord[0], coord[1]);
-            List<int[]> doubleengine = new ArrayList<>();
+
 
             if (engine.isDouble()) {
                 System.out.println("Trovato motore doppio alla coordinata: x" + coord[0] + " y" + coord[1]);
@@ -343,25 +363,21 @@ public abstract class Card {
             }
         }
 
-        totalEnginePower += applyAlienBonus(player, InhabitantsType.BROWN_ALIEN);
+        try {
+            totalEnginePower += applyAlienBonus(player, InhabitantsType.BROWN_ALIEN);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        this.setFireOrCannonList(doubleengine);
         this.increaseFireOrEngine(totalEnginePower);
-
     }
 
-    protected Player findPlayerWithMinCrew() {
+    protected Player findPlayerWithMinCrew() throws Exception{
         return null;
     }
 
     public List<Meteor> getMeteorsList() {
         return null;
-    }
-
-    public void attackResult(List<Player> players){
-
-    }
-
-    public void showEnginePower(List<Player> players){
-
     }
 
    public void addDefeatedPlayer(Player player){
@@ -380,12 +396,11 @@ public abstract class Card {
         return;
     }
 
-    // usato direttamente questo metodo senza override, da modificare direttamente qui
     public void declineReward(Player player) throws Exception {
         return;
     }
 
-    public void attackResult(Player player){
+    public void attackResult(Player player) throws Exception{
         return;
     }
 
@@ -406,7 +421,7 @@ public abstract class Card {
     }
 
     public boolean checkRequest(Player player) throws Exception {
-        return;
+        return false;
     }
 
     protected List<Player> buildOrderedPlayers() {
@@ -433,7 +448,7 @@ public abstract class Card {
         return;
     }
 
-    public void defeat(Player player){
+    public void defeat(Player player) throws Exception{
 
     }
 
@@ -457,15 +472,15 @@ public abstract class Card {
         return null;
     }
 
-    public void defeated(List<Player> players) {
-
-    }
-
     public void removeBattery(int remainingToRemove, Player player) {
 
     }
 
-    public void choosePlanet(Player player) throws Exception {
+    public void choosePlanet(Player player, Planet planet) throws Exception {
+
+    }
+
+    public void showPlanet() {
 
     }
 
@@ -486,10 +501,6 @@ public abstract class Card {
     }
 
     public void applyPenalty(Player player, int penalty, PenaltyLine penaltyType) throws Exception {
-
-    }
-
-    public void findPlayerPenalty(int penalty) throws Exception{
 
     }
 

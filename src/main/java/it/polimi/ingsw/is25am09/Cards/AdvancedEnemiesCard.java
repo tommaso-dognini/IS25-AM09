@@ -51,6 +51,10 @@ public abstract class AdvancedEnemiesCard extends Card {
 
     @Override
     public void acceptReward(Player player) throws Exception {
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         if (defeated)
         {
             player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
@@ -62,6 +66,10 @@ public abstract class AdvancedEnemiesCard extends Card {
 
     @Override
     public void declineReward(Player player) throws Exception {
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         if (defeated)
         {
         } else {
@@ -70,15 +78,9 @@ public abstract class AdvancedEnemiesCard extends Card {
     }
 
     @Override
-    public void attackResult(Player player){
-
-    }
-
-    @Override
     public List<Shot> getShotsList() {
         return null;
     }
-
 
     @Override
     public void defeated(Player player, int pos) throws Exception {
@@ -105,5 +107,9 @@ public abstract class AdvancedEnemiesCard extends Card {
         return false;
     }
 
+    @Override
+    public void attackResult(Player player) throws Exception{
+
+    }
 
 }

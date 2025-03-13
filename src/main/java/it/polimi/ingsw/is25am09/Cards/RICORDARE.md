@@ -1,0 +1,21 @@
+IMPORTANTE!!! 
+
+- nel game, ogni volta che vengono chiamati dei metodi con un player, questo deve
+essere il current, altrimenti viene alzata un'eccezione
+
+- Per ogni giocatore, ogni volta che devo calcolare la sua potenza di fuoco/motrice, devo prendere i metodi in card.
+Dopo di ciò, prima di passare al player successivo, devo chiamare il metodo di reset.
+
+- In tutte le carte che rimuovono membri della crew, devo iterare fino a che gli elementi da rimuovere non arrivano a 0
+  (priceInCrew)
+
+- In WarZoneCard devo iterare nel main su ogni giocatore per fargli ottenere la rispettiva potenza
+motrice / di fuoco. Poi aggiungo questo valore alla mappa con il relativo metodo. Dopo di ciò chiamo 
+il resto dei metodi per gestire l'effetto:
+1) controllo la prima penalità: se è riguardo potenza motrice o di fuoco riempio la mappa come scritt sopra.
+Se riguarda l'equipaggio posso saltare questo passaggio.
+2) chiamo applyPenaltyCard(int idx), con indice la linea di penalità che ho appena analizzato: in
+automatico troverà il giocatore che dovrà subire la penalità e la applicherà (nel caso in cui il giocatore
+dev scegliere, devo gestre tale scelta nel game, come descritto nel secondo punto. Così come al secondo punto, anche la rimozione delle
+risorse viene iterata fino a che priceInResources non raggiunge 0).
+3) passo alla carta successiva (torno al punto 1)

@@ -9,12 +9,17 @@ import java.util.ArrayList;
 import  java.util.Scanner;
 import java.util.Map;
 import it.polimi.ingsw.is25am09.PhysicalComponents.*;
+import java.util.HashMap;
 
 public class WarZoneCard extends Card {
-    public final WarZoneLine[] warZoneLines;
-    public final PenaltyLine[] penaltyLines;
-    public final int[] penaltyValues;
-    public final List<Shot> shotsList;
+    private final WarZoneLine[] warZoneLines;
+    private final PenaltyLine[] penaltyLines;
+    private final int[] penaltyValues;
+    private final List<Shot> shotsList;
+    private Map<Player, Integer> enginePowerMap;
+    private Map<Player, Double> firePowerMap;
+    private int priceInCrew;
+    private int priceInResources;
 
     public WarZoneCard(String name, int dayToUse, boolean usableOnce, Game game,
                        WarZoneLine[] warZoneLines, PenaltyLine[] penaltyLines,
@@ -24,6 +29,8 @@ public class WarZoneCard extends Card {
         this.penaltyLines = penaltyLines;
         this.penaltyValues = penaltyValues;
         this.shotsList = shotsList;
+        this.priceInCrew = 0;
+        this.priceInResources = 0;
     }
 
     @Override
@@ -46,12 +53,68 @@ public class WarZoneCard extends Card {
         return shotsList;
     }
 
-    // return the ordered list of players based on the rockets' order
+    @Override
+    public void addEnginePowerValue(Player player, int value) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
+        if (value < 0)
+        {
+            throw new Exception("Il valore della potenza motrice non può essere minore di 0");
+        }
+        if (enginePowerMap == null) {
+            enginePowerMap = new HashMap<>();
+        }
+        enginePowerMap.put(player, value);
+    }
 
+    @Override
+    public void addFirePowerValue(Player player, double value) throws Exception {
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
+        if (value < 0)
+        {
+            throw new Exception("Il valore della potenza di fuoco non può essere minore di 0");
+        }
+        if (firePowerMap == null) {
+            firePowerMap = new HashMap<>();
+        }
+        firePowerMap.put(player, value);
+    }
+
+    @Override
+    protected List<Player> buildOrderedPlayers() {
+        // Get the map of rockets and their positions
+        Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getRocketsPositions();
+        List<Rocket> rockets = new ArrayList<>(usersPositions.keySet());
+
+        // Order the rockets by lap, first, and position, secondly (already saw in StarDustCard)
+        rockets.sort((r1, r2) -> {
+            int lapCompare = Integer.compare(r1.getLap(), r2.getLap());
+            if (lapCompare != 0) {
+                // If lap1 > lap2, return -1
+                return -lapCompare;
+            }
+
+            // If lap1 = lap2, compare the positions
+            int posCompare = Integer.compare(usersPositions.get(r1), usersPositions.get(r2));
+            return -posCompare;
+        });
+
+        // Build the list of players ordered by the rockets' order
+        List<Player> orderedPlayers = new ArrayList<>();
+        for (Rocket rocket : rockets) {
+            orderedPlayers.add(rocket.getPlayer());
+        }
+        return orderedPlayers;
+    }
 
     // return the player with the minimum crew
     @Override
-    protected Player findPlayerWithMinCrew() {
+    protected Player findPlayerWithMinCrew() throws Exception{
         // Get the list of players in the game
         List<Player> players = this.getGame().getPlayers();
         // Initialize the minimum crew with the maximum value
@@ -77,7 +140,9 @@ public class WarZoneCard extends Card {
             }
         }
 
-        if (candidates.isEmpty()) return null;
+        if (candidates.isEmpty()) {
+            throw new Exception("La lista dei giocatori è vuota");
+        };
 
         if (candidates.size() == 1) return candidates.getFirst();
 
@@ -95,26 +160,34 @@ public class WarZoneCard extends Card {
 
     // return the player with the minimum engine power (similiar to findPlayerWithMinCrew)
     @Override
-    protected Player findPlayerWithMinEnginePower() {
-        List<Player> players = this.getGame().getPlayers();
+    protected Player findPlayerWithMinEnginePower() throws Exception{
+        if (enginePowerMap == null || enginePowerMap.isEmpty()) {
+            throw new Exception("La mappa di giocatori e la potenza motrice non può essere vuota");
+        }
         int minEngine = Integer.MAX_VALUE;
         List<Player> candidates = new ArrayList<>();
 
-        for (Player p : players) {
-            int enginePower = (super.enginePower(p) + this.applyAlienBonus(p, InhabitantsType.BROWN_ALIEN));
-            if (enginePower < minEngine) {
-                minEngine = enginePower;
+        // Itera sulla mappa per trovare il valore minimo
+        for (Map.Entry<Player, Integer> entry : enginePowerMap.entrySet()) {
+            int power = entry.getValue();
+            if (power < minEngine) {
+                minEngine = power;
                 candidates.clear();
-                candidates.add(p);
-            } else if (enginePower == minEngine) {
-                candidates.add(p);
+                candidates.add(entry.getKey());
+            } else if (power == minEngine) {
+                candidates.add(entry.getKey());
             }
         }
 
-        if (candidates.isEmpty()) return null;
+        if (candidates.isEmpty()) {
+            throw new Exception("Nessun giocatore trovato con la minor potenza motrice");
+        }
 
-        if (candidates.size() == 1) return candidates.getFirst();
+        if (candidates.size() == 1) {
+            return candidates.getFirst();
+        }
 
+        // In caso di parità, utilizza l'ordine definito da buildOrderedPlayers()
         List<Player> ordered = buildOrderedPlayers();
         for (Player p : ordered) {
             if (candidates.contains(p)) {
@@ -126,26 +199,36 @@ public class WarZoneCard extends Card {
 
     // return the player with the minimum firepower (similiar to findPlayerWithMinCrew)
     @Override
-    protected Player findPlayerWithMinFirepower() {
-        List<Player> players = this.getGame().getPlayers();
+    protected Player findPlayerWithMinFirepower() throws Exception{
+        if (firePowerMap == null || firePowerMap.isEmpty()) {
+            throw new Exception("La mappa di giocatori e la potenza di fuoco non può essere vuota");
+        }
+
         double minFirepower = Double.MAX_VALUE;
         List<Player> candidates = new ArrayList<>();
 
-        for (Player p : players) {
-            double firepower = (super.firePower(p) + this.applyAlienBonus(p, InhabitantsType.PURPLE_ALIEN)); // Supponiamo esista questo metodo che restituisce un double
-            if (firepower < minFirepower) {
-                minFirepower = firepower;
+        // Itera sulla mappa per trovare il valore minimo
+        for (Map.Entry<Player, Double> entry : firePowerMap.entrySet()) {
+            double power = entry.getValue();
+            if (power < minFirepower) {
+                minFirepower = power;
                 candidates.clear();
-                candidates.add(p);
-            } else if (firepower == minFirepower) {
-                candidates.add(p);
+                candidates.add(entry.getKey());
+
+            } else if (power == minFirepower) {
+                candidates.add(entry.getKey());
             }
         }
 
-        if (candidates.isEmpty()) return null;
+        if (candidates.isEmpty()) {
+            throw new Exception("Nessun giocatore trovato con la minor potenza di fuoco");
+        }
 
-        if (candidates.size() == 1) return candidates.getFirst();
+        if (candidates.size() == 1) {
+            return candidates.getFirst();
+        }
 
+        // In caso di parità, utilizza l'ordine definito da buildOrderedPlayers()
         List<Player> ordered = buildOrderedPlayers();
         for (Player p : ordered) {
             if (candidates.contains(p)) {
@@ -156,47 +239,98 @@ public class WarZoneCard extends Card {
     }
 
     @Override
-    public void findPlayerPenalty(int penalty) throws Exception{
+    public void applyCardPenalty(int penaltyLine) throws Exception{
+        if (penaltyLine < 0 || penaltyLine >= 3)
+        {
+            throw new Exception("Indice di penalità fuori range");
+        }
         // for each lines
-        for (int i = 0; i < warZoneLines.length; i++) {
-            WarZoneLine criterion = warZoneLines[i];
-            PenaltyLine penaltyType = penaltyLines[i];
-            int penaltyValue = penaltyValues[i];
-            Player targetPlayer = null;
+        WarZoneLine criterion = warZoneLines[penaltyLine];
+        PenaltyLine penaltyType = penaltyLines[penaltyLine];
+        int penaltyValue = penaltyValues[penaltyLine];
 
-            // find the player with the minimum value of the criterion
-            switch (criterion) {
-                case LESSCREWMAN:
-                    targetPlayer = findPlayerWithMinCrew();
-                    break;
-                case LESSENGINEPOWER:
-                    targetPlayer = findPlayerWithMinEnginePower();
-                    break;
-                case LESSFIREPOWER:
-                    targetPlayer = findPlayerWithMinFirepower();
-                    break;
-                default:
-                    System.out.println("Criterio non riconosciuto per la linea " + i);
-                    break;
-            }
+        // find the player with the minimum value of the criterion
+        Player targetPlayer = switch (criterion) {
+            case LESSCREWMAN -> findPlayerWithMinCrew();
+            case LESSENGINEPOWER -> findPlayerWithMinEnginePower();
+            case LESSFIREPOWER -> findPlayerWithMinFirepower();
+            default -> throw new Exception("Criterio non riconosciuto per la linea " + penaltyLine);
+        };
 
-            // Apply the penalty to the target player
-            if (targetPlayer != null) {
-                try {
-                    applyPenalty(targetPlayer, penaltyValue, penaltyType);
-                } catch (Exception e) {
-                    throw new Exception("Errore durante l'applicazione della penalità al giocatore " + targetPlayer.getName());
-                }
-            } else {
-                System.out.println("Nessun giocatore trovato per il criterio " + criterion);
+        if  (targetPlayer == null) {
+            throw new Exception("Nessun giocatore trovato");
+        }
+        // Apply the penalty to the target player
+        else {
+            try {
+                applyPenalty(targetPlayer, penaltyValue, penaltyType);
+            } catch (Exception e) {
+                throw new Exception("Errore durante l'applicazione della penalità al giocatore " + targetPlayer.getName());
             }
         }
     }
 
     @Override
+    public void removeAstro(int x, int y) throws Exception{
+        ShipComponent selected;
+        try {
+            selected = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
+        } catch (Exception e) {
+            throw new Exception("Errore nel recupero della componente della nave");
+        }
+
+        if (selected.getType() != ShipComponentType.CABIN) {
+            throw new Exception("La componente selezionata non è una cabina");
+        }
+
+        if (selected.getInhabitants().isEmpty()) {
+            throw new Exception("La cabina selezionata non ha equipaggio");
+        }
+
+        try {
+            this.decreasePriceInCrew();
+        }
+        catch (Exception e) {
+            throw new Exception("Errore nel decremento del prezzo in equipaggio");
+        }
+
+        selected.removeAnAstroDude();
+        this.priceInCrew--;
+    }
+
+    @Override
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+        ShipComponent selectedComponent;
+
+        try {
+            selectedComponent = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+
+        if (selectedComponent.getType() != ShipComponentType.HOLD) {
+            throw new Exception("Cannot remove resources to a non-hold component");
+        }
+
+        if (!selectedComponent.isSpecial() && resourceType == ResourceType.RED) {
+            throw new Exception("Cannot remove red resources to a non-special component");
+        }
+
+        try {
+            selectedComponent.removeNResources(resourceType, quantity);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+        this.priceInResources--;
+        super.getGame().addResources(resourceType, quantity);
+    }
+
+    @Override
     public void applyPenalty(Player player, int penalty, PenaltyLine penaltyType) throws Exception{
+
         Scanner scanner = new Scanner(System.in);
         ShipBoard board = player.getShipBoard();
+
         // Check the type of the penalty
         switch (penaltyType) {
 
@@ -219,156 +353,71 @@ public class WarZoneCard extends Card {
             case CREWLOSS:
                 // Remove 'penalty' crew members
                 List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
-                int removedCount = 0;
 
-                // While the number of removed crew members is less than the penalty
-                while (removedCount < penalty) {
-                    System.out.println("Devi rimuovere " + (penalty - removedCount) + " membri dell'equipaggio.");
+                this.priceInCrew = penalty;
 
-                    // Get the list of cabins with crew members
-                    List<ShipComponent> cabinsWithCrew = new ArrayList<>();
-                    for (int[] coord : cabinCoords) {
-                        ShipComponent cabin = board.getComponent(coord[0], coord[1]);
-                        if (!cabin.getInhabitants().isEmpty()) {
-                            cabinsWithCrew.add(cabin);
-                        }
+                // Get the list of cabins with crew members
+                List<ShipComponent> cabinsWithCrew = new ArrayList<>();
+                for (int[] coord : cabinCoords) {
+                    ShipComponent cabin = board.getComponent(coord[0], coord[1]);
+                    if (!cabin.getInhabitants().isEmpty()) {
+                        cabinsWithCrew.add(cabin);
                     }
+                }
 
-                    // If there are no cabins with crew members, break the loop
-                    if (cabinsWithCrew.isEmpty()) {
-                        System.out.println("Non ci sono cabine con equipaggio residuo.");
-                        break;
+                // If there are no cabins with crew members, break the loop
+                if (cabinsWithCrew.isEmpty()) {
+                    throw new Exception("L'utente non ha cabine con i giocatori, dovrebbe aver perso");
+                }
+
+                // Print the list of cabins with crew members
+                System.out.println("Lista delle cabine con equipaggio:");
+                for (int i = 0; i < cabinsWithCrew.size(); i++) {
+                    int[] cCoord = null;
+                    try {
+                        cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
+                    } catch (Exception e) {
+                        throw new Exception("Errore nel recupero delle coordinate della cabina. Cabina non trovata");
                     }
-
-                    // Print the list of cabins with crew members
-                    System.out.println("Lista delle cabine con equipaggio:");
-                    for (int i = 0; i < cabinsWithCrew.size(); i++) {
-                        int[] cCoord = null;
-                        try {
-                            cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
-                        } catch (Exception e) {
-                            throw new Exception("Errore durante il recupero delle coordinate della cabina. Componente non trovata");
-                        }
-                        System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
-                    }
-
-                    // Ask the player to choose the cabin from which to remove a crew member
-                    System.out.println("Scegli l'indice della cabina da cui rimuovere un membro:");
-                    int idx = scanner.nextInt();
-                    scanner.nextLine();
-
-                    // Check if the index is valid
-                    if (idx < 0 || idx >= cabinsWithCrew.size()) {
-                        System.out.println("Indice non valido.");
-                        continue;
-                    }
-
-                    // Remove a crew member from the selected cabin
-                    System.out.println("Equipaggio precedente: " + cabinsWithCrew.get(idx).getInhabitants());
-                    cabinsWithCrew.get(idx).removeAnAstroDude();
-                    System.out.println("Rimosso un membro dall'equipaggio dalla cabina selezionata.");
-                    System.out.println("Equipaggio attuale: " + cabinsWithCrew.get(idx).getInhabitants());
-                    removedCount++;
+                    System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
                 }
                 break;
 
             case RESOURCESLOSS:
                 List<int[]> holdCoords = board.getAllCoordinates(ShipComponentType.HOLD);
-                int removedUnits = 0;
+                this.priceInResources = penalty;
 
-                // While the number of removed units is less than the penalty
-                while (removedUnits < penalty) {
-                    System.out.println("Devi rimuovere " + (penalty - removedUnits) + " unità di risorsa.");
+                // Get the list of holds with resources
+                List<ShipComponent> holdsWithResources = new ArrayList<>();
+                for (int[] coord : holdCoords) {
+                    ShipComponent hold = board.getComponent(coord[0], coord[1]);
 
-                    // Get the list of holds with resources
-                    List<ShipComponent> holdsWithResources = new ArrayList<>();
-                    for (int[] coord : holdCoords) {
-                        ShipComponent hold = board.getComponent(coord[0], coord[1]);
+                    // Check if the hold has resources
+                    boolean hasResource = hold.getResourceMap().values().stream().anyMatch(v -> v > 0);
 
-                        // Check if the hold has resources
-                        boolean hasResource = hold.getResourceMap().values().stream().anyMatch(v -> v > 0);
-
-                        // Add the hold to the list if it has resources
-                        if (hasResource) {
-                            holdsWithResources.add(hold);
-                        }
+                    // Add the hold to the list if it has resources
+                    if (hasResource) {
+                        holdsWithResources.add(hold);
                     }
+                }
 
-                    // If there are no holds with resources, break the loop
-                    if (holdsWithResources.isEmpty()) {
-                        System.out.println("Non ci sono componenti con risorse disponibili.");
-                        break;
-                    }
+                // If there are no holds with resources, break the loop
+                if (holdsWithResources.isEmpty()) {
+                    System.out.println("Non ci sono componenti con risorse disponibili.");
+                    break;
+                }
 
-                    // Print the list of holds with resources
-                    System.out.println("Lista delle componenti HOLD con risorse:");
-                    for (int i = 0; i < holdsWithResources.size(); i++) {
-                        ShipComponent hold = holdsWithResources.get(i);
-                        int[] cCoord = null;
-                        try {
-                            cCoord = board.getComponentCoordinates(hold);
-                        } catch (Exception e) {
-                            throw new Exception("Errore durante il recupero delle coordinate della componente. Componente non trovata");
-                        }
-                        System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
-                    }
-
-                    // Ask the player to choose the hold from which to remove resources
-                    System.out.println("Scegli l'indice della componente da cui rimuovere risorse:");
-                    int idx = scanner.nextInt();
-                    scanner.nextLine();
-
-                    // Check if the index is valid
-                    if (idx < 0 || idx >= holdsWithResources.size()) {
-                        System.out.println("Indice non valido.");
-                        continue;
-                    }
-
-                    // Ask the player to choose the type of resource to remove
-                    ShipComponent selectedHold = holdsWithResources.get(idx);
-                    System.out.println("Inserisci il tipo di risorsa da rimuovere (RED, YELLOW, GREEN, BLUE): (no case sensitive)");
-                    String resTypeStr = scanner.nextLine().trim();
-
-                    // Check if the resource type is valid
-                    ResourceType resType;
+                // Print the list of holds with resources
+                System.out.println("Lista delle componenti HOLD con risorse:");
+                for (int i = 0; i < holdsWithResources.size(); i++) {
+                    ShipComponent hold = holdsWithResources.get(i);
+                    int[] cCoord = null;
                     try {
-                        resType = ResourceType.valueOf(resTypeStr.toUpperCase());
-                    } catch (Exception e) {
-                        System.out.println("Tipo di risorsa non valido.");
-                        continue;
-                    }
-
-                    // Check if the selected hold has the resource type
-                    if (selectedHold.getResourceMap().getOrDefault(resType, 0) <= 0) {
-                        System.out.println("Nessuna unità di " + resType + " in quella componente.");
-                        continue;
-                    }
-
-                    // Ask the player how many units to remove
-                    int maxRemovable = Math.min(selectedHold.getResourceMap().get(resType), penalty - removedUnits);
-                    System.out.println("Quante unità vuoi rimuovere? (max " + maxRemovable + "):");
-                    int units = scanner.nextInt();
-                    scanner.nextLine();
-
-                    // Check if the number of units is valid
-                    if (units <= 0 || units > maxRemovable) {
-                        System.out.println("Numero non valido.");
-                        continue;
-                    }
-
-                    // Remove the units from the selected hold
-                    System.out.println("Risore precedenti: " + selectedHold.getResourceMap());
-                    selectedHold.removeNResources(resType, units);
-                    int[] coord = null;
-                    try {
-                        coord = board.getComponentCoordinates(selectedHold);
+                        cCoord = board.getComponentCoordinates(hold);
                     } catch (Exception e) {
                         throw new Exception("Errore durante il recupero delle coordinate della componente. Componente non trovata");
                     }
-                    System.out.println("Rimosse " + units + " unità di " + resType + " dalla componente in posizione " +
-                            "(" + coord[0] + ", " + coord[1] + ").");
-                    System.out.println("Risore attuali: " + selectedHold.getResourceMap());
-                    removedUnits += units;
+                    System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
                 }
                 break;
 
@@ -481,7 +530,6 @@ public class WarZoneCard extends Card {
                 }
 
                 break;
-
             default:
                 System.out.println("Tipo di penalità non riconosciuto.");
                 break;

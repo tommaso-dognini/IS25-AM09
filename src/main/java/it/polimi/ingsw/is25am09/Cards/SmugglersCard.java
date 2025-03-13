@@ -62,21 +62,6 @@ public class SmugglersCard extends Card {
     }
 
     @Override
-    public void acceptOrDeclineReward(Player player) {
-
-        Scanner scanner = new Scanner(System.in);
-
-        System.out.println("Vuoi accettare la ricompensa? (y/n)");
-        String input = scanner.nextLine();
-
-        if (input.equals("y")) {
-            acceptReward(player);
-        } else {
-            declineReward(player);
-        }
-    }
-
-    @Override
     public void acceptReward(Player player) {
 
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
@@ -86,13 +71,12 @@ public class SmugglersCard extends Card {
 
     @Override
     public void attackResult(Player player) {
-        double totalFirePower =super.getFireOrCannonPower();
+        double totalFirePower = super.getFireOrCannonPower();
 
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
         if (totalFirePower > getFirePower()) {
             System.out.println("Hai sconfitto l'avversario!");
             setDefeated(true);
-            acceptOrDeclineReward(player);
         } else if (totalFirePower < getFirePower()) {
             System.out.println("Non hai sconfitto l'avversario!");
             loseResources(player);
@@ -102,10 +86,13 @@ public class SmugglersCard extends Card {
     }
 
     @Override
-    public void loseResources(Player player) {
+    public void loseResources(Player player) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         ShipBoard shipBoard = player.getShipBoard();
         int remainingToRemove = getPenaltyResources();
-        Scanner scanner = new Scanner(System.in);
 
         // Obtain all the coordinates of the hold components
         List<int[]> holdCoordinates = shipBoard.getAllCoordinates(ShipComponentType.HOLD);
@@ -140,8 +127,6 @@ public class SmugglersCard extends Card {
                     System.out.println(availableHolds);
                     rarest = resource;
                 }
-
-                if (remainingToRemove <= 0) return; // if we have removed enough, we can stop the loop
             }
         }
     }
@@ -164,7 +149,14 @@ public class SmugglersCard extends Card {
 
     @Override
     public void removeRare(int x, int y, int quantity) throws Exception{
+        if (this.defeated) {
+            throw new Exception("I banditi sono stati sconfitti, non devi pagare nulla!");
+        }
         try {
+            if( super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y).getType() != ShipComponentType.HOLD)
+            {
+                throw new Exception("Il componente selezionato non è un deposito di merci");
+            }
             this.removeResources(x, y, rarest, quantity);
         } catch (Exception e) {
             throw new Exception(e);
@@ -204,7 +196,9 @@ public class SmugglersCard extends Card {
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         ShipComponent selectedComponent;
-
+        if(!this.defeated){
+            throw new Exception("I banditi non sono stati sconfitti, non puoi eseguire questa operazione");
+        }
         try {
             selectedComponent = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
         } catch (Exception e) {

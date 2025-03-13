@@ -16,9 +16,9 @@ public class Deck {
         Collections.shuffle(cards);
     }
 
-    public Card getFirstCard() throws NoSuchElementException {
+    public Card getFirstCard() throws Exception {
         if (cards.isEmpty()) {
-            throw new NoSuchElementException("Il mazzo è vuoto!");
+            throw new Exception("Il mazzo è vuoto!");
         }
 
         // poll() gives the first card of the deck and removes it from the deck

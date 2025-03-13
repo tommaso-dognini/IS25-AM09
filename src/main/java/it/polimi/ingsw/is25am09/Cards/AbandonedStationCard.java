@@ -13,8 +13,8 @@ import java.util.Map;
 
 
 public class AbandonedStationCard extends Card {
-    public final int crewNumberNeeded;
-    public Map<ResourceType, Integer> resources;
+    private final int crewNumberNeeded;
+    private Map<ResourceType, Integer> resources;
 
     public AbandonedStationCard(String name, int dayToUse, boolean usableOnce, Game game,
                                 int crewNumberNeeded, Map<ResourceType, Integer> resources) {
@@ -35,6 +35,10 @@ public class AbandonedStationCard extends Card {
 
     @Override
     public void accept(Player player) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         System.out.println("Hai accettato la carta");
 
         // Check the available resources
@@ -43,6 +47,11 @@ public class AbandonedStationCard extends Card {
 
     @Override
     public void stopEffect(Player player) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
+
         // Check if the card is usable once
         if(this.usableOnce) {
             this.setUsed();
@@ -65,12 +74,20 @@ public class AbandonedStationCard extends Card {
     }
 
     @Override
-    public void decline(Player player) {
+    public void decline(Player player) throws Exception {
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         System.out.println("Hai rifiutato la carta o non hai i requisiti necessari");
     }
 
     @Override
     public boolean checkRequest(Player player) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         // Check if the player has enough crew members to accept the card
        if(player.getShipBoard().getNumTotalInhabitants() >= crewNumberNeeded) {
             return true;

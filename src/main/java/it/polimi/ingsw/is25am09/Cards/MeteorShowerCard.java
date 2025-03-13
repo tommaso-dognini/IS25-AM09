@@ -10,8 +10,8 @@ import java.util.*;
 
 public class MeteorShowerCard extends Card {
     private final List<Meteor> meteorsList;
-    public List<Integer> shotsDirections;
-    public List<Boolean> validShots;
+    private List<Integer> shotsDirections;
+    private List<Boolean> validShots;
 
     public MeteorShowerCard(String name, int dayToUse, boolean usableOnce, Game game,
                             List<Meteor> meteorsList) {
@@ -45,6 +45,13 @@ public class MeteorShowerCard extends Card {
 
     @Override
     public void attackResult(Player player, int pos) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+        }
+        if(pos < 0 || pos >= 4){
+            throw new Exception("L'indice di posizione del giocatore è fuori dal range");
+        }
 
         List<Meteor> metList = getMeteorsList();
         Dice dice = new Dice("Dado", "semplicementeUnDado", 6);

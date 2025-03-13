@@ -12,21 +12,14 @@ public class OpenSpaceCard extends Card {
     }
 
     @Override
-    public void showEnginePower(List<Player> players){
-        for (Player player : players) {
-            System.out.println(player.getName() + " has a engine power of " + player.getShipBoard().getAllComponents(ShipComponentType.ENGINE).size());
-            if (player.getShipBoard().getAllComponents(ShipComponentType.ENGINE).size() == 0) {
-                System.out.println("You have no engine components, you lose the game!");
-                super.getGame().leaveGame(player);
-            }
-        }
-    }
-
-    @Override
     public void accept(Player player) throws Exception {
-        int totalEnginePower = (int)super.getFireOrCannonPower();
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
 
-        // Move player's rocket
+        int totalEnginePower = (int) super.getFireOrCannonPower();
+
         try {
             System.out.println("Avanzamento di" + totalEnginePower + " caselle in corso... Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
         } catch (Exception e) {
@@ -42,6 +35,10 @@ public class OpenSpaceCard extends Card {
 
     @Override
     public void decline(Player player) throws Exception {
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
 
         try {
             System.out.println(player.getName() + " ha rifiutato la carta. Nessun avanzamento effettuato. Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));

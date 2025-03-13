@@ -23,7 +23,11 @@ public class SlaversCard extends AdvancedEnemiesCard {
     }
 
     @Override
-    public void defeat(Player player){
+    public void defeat(Player player) throws Exception{
+        if(player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
 
         ShipBoard shipBoard = player.getShipBoard();
         int remainingToRemove = crewNumberToRemove;
@@ -78,7 +82,12 @@ public class SlaversCard extends AdvancedEnemiesCard {
     }
 
     @Override
-    public void attackResult(Player player) {
+    public void attackResult(Player player) throws Exception{
+        if(player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
+
         double totalFirePower = super.getFireOrCannonPower();
 
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);

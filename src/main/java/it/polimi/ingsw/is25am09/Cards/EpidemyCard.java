@@ -9,13 +9,16 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class EpidemyCard extends Card {
+
     public EpidemyCard(String name, int dayToUse, boolean usableOnce, Game game) {
         super(name, dayToUse, usableOnce, game);
     }
 
     @Override
     public void applyPenalty(Player player) throws Exception{
-        Scanner scanner = new Scanner(System.in);
+        if(player != super.getGame().getCurrentPlayer()){
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
 
         System.out.println("Applicazione dell'Epidemia per il giocatore: " + player.getName());
 
