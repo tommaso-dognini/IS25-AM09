@@ -85,7 +85,7 @@ public abstract class AdvancedEnemiesCard extends Card {
 
 
     @Override
-    public void defeated(Player player, int pos) {
+    public void defeated(Player player, int pos) throws Exception {
 
     }
 

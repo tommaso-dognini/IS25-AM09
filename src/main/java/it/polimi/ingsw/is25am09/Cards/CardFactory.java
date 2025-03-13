@@ -9,7 +9,7 @@ import java.util.Map;
 
 
 public class CardFactory {
-    public static Card createCard(CardType type, String name, int dayToUse, boolean usableOnce, Game game, Object... params) {
+    public static Card createCard(CardType type, String name, int dayToUse, boolean usableOnce, Game game, Object... params) throws IllegalStateException{
         switch (type) {
 
             case SLAVERS:

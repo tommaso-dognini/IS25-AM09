@@ -44,7 +44,7 @@ public class MeteorShowerCard extends Card {
     }
 
     @Override
-    public void attackResult(Player player, int pos){
+    public void attackResult(Player player, int pos) throws Exception{
 
         List<Meteor> metList = getMeteorsList();
         Dice dice = new Dice("Dado", "semplicementeUnDado", 6);
@@ -99,13 +99,13 @@ public class MeteorShowerCard extends Card {
                         try {
                             attackedList = board.getAllComponentsAtColumn(getShotsDirections(shotIndex), shotSide);
                         } catch (Exception e) {
-                            throw new RuntimeException("Errore nella rimozione del componente");
+                            throw new Exception("Errore nella rimozione del componente");
                         }
                     } else {
                         try {
                             attackedList = board.getAllComponentsAtRow(getShotsDirections(shotIndex), shotSide);
                         } catch (Exception e) {
-                            throw new RuntimeException("Errore nella rimozione del componente");
+                            throw new Exception("Errore nella rimozione del componente");
                         }
                     }
 
@@ -142,13 +142,13 @@ public class MeteorShowerCard extends Card {
                                 try {
                                     board.removeComponentAtColumn(getShotsDirections(shotIndex), shotSide);
                                 } catch (Exception e) {
-                                    throw new RuntimeException("Errore nella rimozione del componente");
+                                    throw new Exception("Errore nella rimozione del componente");
                                 }
                             } else {
                                 try {
                                     board.removeComponentAtRow(getShotsDirections(shotIndex), shotSide);
                                 } catch (Exception e) {
-                                    throw new RuntimeException("Errore nella rimozione del componente");
+                                    throw new Exception("Errore nella rimozione del componente");
                                 }
                             }
                         }
@@ -186,13 +186,13 @@ public class MeteorShowerCard extends Card {
                                 try {
                                     board.removeComponentAtColumn(getShotsDirections(shotIndex), shotSide);
                                 } catch (Exception e) {
-                                    throw new RuntimeException("Errore nella rimozione del componente");
+                                    throw new Exception("Errore nella rimozione del componente");
                                 }
                             } else {
                                 try {
                                     board.removeComponentAtRow(getShotsDirections(shotIndex), shotSide);
                                 } catch (Exception e) {
-                                    throw new RuntimeException("Errore nella rimozione del componente");
+                                    throw new Exception("Errore nella rimozione del componente");
                                 }
                             }
                         }

@@ -35,7 +35,7 @@ public class PlanetsCard extends Card {
     }
 
     @Override
-    public void choosePlanet(Player player) {
+    public void choosePlanet(Player player) throws Exception{
         Scanner scanner = new Scanner(System.in);
 
         // Create a list of planets, util for the player to choose the planet by his index
@@ -92,7 +92,7 @@ public class PlanetsCard extends Card {
                 System.out.println(player.getName() + "sta per atterra sul pianeta " + selectedPlanet
                         + "posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
             } catch (Exception e) {
-                throw new RuntimeException("posizione del razzo non trovata");
+                throw new Exception("posizione del razzo non trovata");
             }
 
             // Update the player's days
@@ -100,7 +100,7 @@ public class PlanetsCard extends Card {
             try {
                 System.out.println("Atterraggio completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
             } catch (Exception e) {
-                throw new RuntimeException("posizione del razzo non trovata");
+                throw new Exception("posizione del razzo non trovata");
             }
 
             // Now he can unload and load the cargo

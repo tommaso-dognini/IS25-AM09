@@ -49,7 +49,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     }
 
     @Override
-    public void defeated(Player player, int pos) {
+    public void defeated(Player player, int pos) throws Exception{
 
         List<Shot> shList = getShotsList();
         Dice dice = new Dice("Dado", "semplicementeUnDado", 6);
@@ -106,13 +106,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
                             try {
                                 board.removeComponentAtColumn(getShotsDirections(shotIndex), shotSide);
                             } catch (Exception e) {
-                                throw new RuntimeException("Errore nella rimozione del componente");
+                                throw new Exception("Errore nella rimozione del componente");
                             }
                         } else {
                             try {
                                 board.removeComponentAtRow(getShotsDirections(shotIndex), shotSide);
                             } catch (Exception e) {
-                                throw new RuntimeException("Errore nella rimozione del componente");
+                                throw new Exception("Errore nella rimozione del componente");
                             }
                         }
 
@@ -146,13 +146,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
                             try {
                                 board.removeComponentAtColumn(getShotsDirections(shotIndex), shotSide);
                             } catch (Exception e) {
-                                throw new RuntimeException("Errore nella rimozione del componente");
+                                throw new Exception("Errore nella rimozione del componente");
                             }
                         } else {
                             try {
                                 board.removeComponentAtRow(getShotsDirections(shotIndex), shotSide);
                             } catch (Exception e) {
-                                throw new RuntimeException("Errore nella rimozione del componente");
+                                throw new Exception("Errore nella rimozione del componente");
                             }
                         }
 

@@ -8,8 +8,7 @@ import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Rocket;
 
 
-// NOTE:
-// DA FINIRE: metodo move da controllare e fare caso backwards
+// NOTE: none
 
 public class FlightBoard {
     private final int positionPerLap;

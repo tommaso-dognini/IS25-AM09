@@ -30,7 +30,7 @@ public class AbandonedShipCard extends Card {
     }
 
     @Override
-    public void acceptPaymentAndReward(Player player) {
+    public void acceptPaymentAndReward(Player player) throws Exception{
         Scanner scanner = new Scanner(System.in);
         ShipBoard board = player.getShipBoard();
         List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
@@ -63,7 +63,7 @@ public class AbandonedShipCard extends Card {
                 try {
                     cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
                 } catch (Exception e) {
-                    throw new RuntimeException("Errore nel recupero delle coordinate della cabina. Cabina non trovata");
+                    throw new Exception("Errore nel recupero delle coordinate della cabina. Cabina non trovata");
                 }
                 System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
             }

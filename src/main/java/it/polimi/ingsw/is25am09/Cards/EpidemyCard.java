@@ -14,7 +14,7 @@ public class EpidemyCard extends Card {
     }
 
     @Override
-    public void applyPenalty(Player player) {
+    public void applyPenalty(Player player) throws Exception{
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("Applicazione dell'Epidemia per il giocatore: " + player.getName());
@@ -64,7 +64,7 @@ public class EpidemyCard extends Card {
             try {
                 cabinCoord = board.getComponentCoordinates(cabin);
             } catch (Exception e) {
-                throw new RuntimeException("Errore nel reperire le coordinate della cabina. Cabina non trovata");
+                throw new Exception("Errore nel reperire le coordinate della cabina. Cabina non trovata");
             }
             System.out.println("Cabina in posizione (" + cabinCoord[0] + ", " + cabinCoord[1] + ") occupata da:");
             List<InhabitantsType> inhabitants = cabin.getInhabitants();
