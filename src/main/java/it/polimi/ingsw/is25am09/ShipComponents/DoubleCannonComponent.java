@@ -40,9 +40,6 @@ public class DoubleCannonComponent extends CannonComponent{
                 energysources.get(response-1).useBattery();
                 this.active = true;
             }
-            else{
-                throw new Exception();
-            }
         }
         else{
             refuse();

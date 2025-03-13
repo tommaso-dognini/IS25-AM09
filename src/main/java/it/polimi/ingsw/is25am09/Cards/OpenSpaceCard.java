@@ -24,7 +24,7 @@ public class OpenSpaceCard extends Card {
 
     @Override
     public void accept(Player player) throws Exception {
-        int totalEnginePower = super.enginePower(player);
+        int totalEnginePower = (int)super.getFireOrCannonPower();
 
         // Move player's rocket
         try {

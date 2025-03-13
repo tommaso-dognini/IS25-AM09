@@ -103,36 +103,36 @@ public class ShipComponent{
     }
 
     //subclasses methods
-    public List<InhabitantsType> getInhabitants(){return this.getInhabitants();}
-    public void removeAnAstroDude(){this.removeAnAstroDude();}
-    public void addAnAstroDude(InhabitantsType inhabitant){this.addAnAstroDude(inhabitant);}
-    public void setInhabitants(List<InhabitantsType> inhabitants){this.setInhabitants(inhabitants);}
+    public List<InhabitantsType> getInhabitants(){return null;}
+    public void removeAnAstroDude(){}
+    public void addAnAstroDude(InhabitantsType inhabitant){}
+    public void setInhabitants(List<InhabitantsType> inhabitants){}
 
-    public double getFirePower(){return this.getFirePower();}
-    public boolean isDouble(){return this.isDouble();}
-    public Side getPointing(){return this.getPointing();}
-    public void setPointing(Side pointing){this.setPointing(pointing);}
-    public void activate() throws Exception{this.activate();}
-    public void refuse(){this.refuse();}
+    public double getFirePower(){return 0;}
+    public boolean isDouble(){return false; }
+    public Side getPointing(){return null;}
+    public void setPointing(Side pointing){}
+    public void activate() throws Exception{}
+    public void refuse(){}
 
-    public RocketColor getColor(){return this.getColor();}
+    public RocketColor getColor(){return null;}
 
-    public int getSize(){return this.getSize();}
-    public int getNumOfBatteries(){return this.getNumOfBatteries();}
-    public void setN(int numOfBatteries){this.setN(numOfBatteries);}
-    public void useBattery(){this.useBattery();}
-    public void addBattery(){this.addBattery();}
+    public int getSize(){return 0;}
+    public int getNumOfBatteries(){return 0;}
+    public void setN(int numOfBatteries){}
+    public void useBattery(){}
+    public void addBattery(){}
 
-    public int getEnginePower(){return this.getEnginePower();}
+    public int getEnginePower(){return 0;}
 
-    public Map<ResourceType, Integer> getResourceMap(){return this.getResourceMap();}
-    public void removeNResources(ResourceType resourceType, int n) {this.removeNResources(resourceType, n);}
-    public boolean isSpecial(){return this.isSpecial();}
-    public void addResources(ResourceType resourceType, int n){this.addResources(resourceType, n);}
+    public Map<ResourceType, Integer> getResourceMap(){return null;}
+    public void removeNResources(ResourceType resourceType, int n) throws Exception {}
+    public boolean isSpecial(){return false;}
+    public void addResources(ResourceType resourceType, int n) throws Exception {}
 
-    public Side[] getPointingArray(){return this.getPointingArray();}
-    public void setPointingArray(Side pointing){this.setPointingArray(pointing);}
-    public boolean isSideProtected(Side side){return this.isSideProtected(side);};
+    public Side[] getPointingArray(){return null;}
+    public void setPointingArray(Side pointing){}
+    public boolean isSideProtected(Side side){return false;};
 
-    public AlienType getVitalColor(){return this.getVitalColor();}
+    public AlienType getVitalColor(){return null;}
 }

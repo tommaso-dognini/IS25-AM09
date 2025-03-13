@@ -50,27 +50,23 @@ public abstract class AdvancedEnemiesCard extends Card {
     }
 
     @Override
-    public void acceptOrDeclineReward(Player player){
-
-        Scanner scanner = new Scanner(System.in);
-
-        System.out.println("Vuoi accettare la ricompensa? (y/n)");
-        String input = scanner.nextLine();
-
-        if (input.equals("y")) {
-            acceptReward(player);
+    public void acceptReward(Player player) throws Exception {
+        if (defeated)
+        {
+            player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
+            this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
+        } else {
+            throw new Exception("Advanced Enemy Card not defeated!");
         }
-
-        else {
-            declineReward(player);
-        }
-
     }
 
     @Override
-    public void acceptReward(Player player) {
-        player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
-        this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
+    public void declineReward(Player player) throws Exception {
+        if (defeated)
+        {
+        } else {
+            throw new Exception("Advanced Enemy Card not defeated!");
+        }
     }
 
     @Override

@@ -9,8 +9,9 @@ import java.util.ArrayList;
 import  java.util.Scanner;
 
 public class AbandonedShipCard extends Card {
-    public final int priceInCrew;
+    public int priceInCrew;
     public final int numCosmicCredits;
+
 
     public AbandonedShipCard(String name, int dayToUse, boolean usableOnce, Game game,
                              int priceInCrew, int numCosmicCredits) {
@@ -25,6 +26,16 @@ public class AbandonedShipCard extends Card {
     }
 
     @Override
+    public void decreasePriceInCrew() throws Exception {
+        if (priceInCrew > 0) {
+            priceInCrew--;
+        }
+        else {
+            throw new Exception("Già rimosso tutto");
+        }
+    }
+
+    @Override
     public int getNumCosmicCredits() {
         return numCosmicCredits;
     }
@@ -36,6 +47,8 @@ public class AbandonedShipCard extends Card {
         List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
         int removedCount = 0;
         int penalty = priceInCrew;
+        // Set the card as used
+        this.setUsed();
 
         // While the number of removed crew members is less than the penalty
         while (removedCount < penalty) {
@@ -67,33 +80,35 @@ public class AbandonedShipCard extends Card {
                 }
                 System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
             }
-
-            // Ask the player to choose the cabin from which to remove a crew member
-            System.out.println("Scegli l'indice della cabina da cui rimuovere un membro:");
-            int idx = scanner.nextInt();
-            scanner.nextLine();
-
-            // Check if the index is valid
-            if (idx < 0 || idx >= cabinsWithCrew.size()) {
-                System.out.println("Indice non valido.");
-                continue;
-            }
-
-            // Remove a crew member from the selected cabin
-            System.out.println("Equipaggio precedente: " + cabinsWithCrew.get(idx).getInhabitants());
-            cabinsWithCrew.get(idx).removeAnAstroDude();
-            System.out.println("Rimosso un membro dall'equipaggio dalla cabina selezionata.");
-            System.out.println("Equipaggio attuale: " + cabinsWithCrew.get(idx).getInhabitants());
-            removedCount++;
         }
 
-        // Add the cosmic credits to the player
-        System.out.println("Numero precedente di crediti cosmici: " + player.getNumCosmicCredits());
-        player.setNumCosmicCredits(player.getNumCosmicCredits() + this.getNumCosmicCredits());
-        System.out.println("Numero attuale di crediti cosmici: " + player.getNumCosmicCredits());
+    }
 
-        // Set the card as used
-        this.setUsed();
+    @Override
+    public void removeAstro(int x, int y) throws Exception{
+        ShipComponent selected;
+        try {
+            selected = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
+        } catch (Exception e) {
+            throw new Exception("Errore nel recupero della componente della nave");
+        }
+
+        if (selected.getType() != ShipComponentType.CABIN) {
+            throw new Exception("La componente selezionata non è una cabina");
+        }
+
+        if (selected.getInhabitants().isEmpty()) {
+            throw new Exception("La cabina selezionata non ha equipaggio");
+        }
+
+        try {
+            this.decreasePriceInCrew();
+        }
+        catch (Exception e) {
+            throw new Exception("Errore nel decremento del prezzo in equipaggio");
+        }
+
+        selected.removeAnAstroDude();
     }
 
     @Override

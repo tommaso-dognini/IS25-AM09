@@ -725,9 +725,11 @@ class Game implements GameInterface{
     + addAnAstroDude(component: ShipComponent): void
     + removeAnAstroDude(component: ShipComponent): void
     + useBattery(component: ShipComponent) : void
-    + removeResources(resourceType: ResourceType, n: int): void
-    + addResource(resourceType: ResourceType): void
+    + removeResources(shipComponent: ShipComponent, resourceType: ResourceType, n: int): void
+    + addResources(shipComponent: ShipComponent, resourceType: ResourceType, n: int): void
     + starAssembling() : void
+    + removeAstro(x: int, y: int): void
+
     --
     + getCurrentPlayer() : Player
     + setCurrentPlayer(player : Player) : void
