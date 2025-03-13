@@ -8,10 +8,7 @@ import it.polimi.ingsw.is25am09.Cards.CardLoader;
 import it.polimi.ingsw.is25am09.Cards.Deck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Rocket;
 import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
-import it.polimi.ingsw.is25am09.ShipComponents.ShieldComponent;
-import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
-import it.polimi.ingsw.is25am09.ShipComponents.ShipComponentLoader;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 
 import java.io.IOException;
 import java.util.List;
@@ -69,9 +66,43 @@ public class Game implements GameInterface{
         this.players.add(player);
     }
 
-    
-    public void startAssembling(){
 
+    public void startAssembling(){
+    // remove resources from the current player
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
+        if (currentCard.getName().equals("AbandonedStation") || currentCard.getName().equals("Planets") || currentCard.getName().equals("Smugglers")) {
+            currentCard.removeResources(x, y, resourceType, quantity);
+        }else{
+                throw new Exception("This card cannot do this operation");
+        }
+    }
+
+    // add resources to the current player
+    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
+        if (currentCard.getName().equals("AbandonedStation") || currentCard.getName().equals("Planets") || currentCard.getName().equals("Smugglers")) {
+            currentCard.addResources(x, y, resourceType, quantity);
+        }else{
+            throw new Exception("This card cannot do this operation");
+        }
+    }
+
+    // Start the ASSEMBLING phase
+    public void startAssembling() throws Exception{
+        // Exception handling
+        if (this.status != GameStatus.WAITING) {
+            throw new Exception("Already started assembling");
+        } else {
+            if (this.players.size() <= 2)
+            {
+                throw new Exception("Not enough players to start the game");
+            }
+        }
+
+        // Set the game status to ASSEMBLING
+        this.status = GameStatus.ASSEMBLING;
+
+        // Turn the hourglass
+        this.getFlightBoard().getHourGlass().turnUpsideDown();
     }
     // ---------------------------------
     // Game methods
@@ -156,8 +187,12 @@ public class Game implements GameInterface{
     // Checks if there is a dubbed pleyer and if so, removes it from the game.
     public void checkOverlap(){
         for(Player player : players){
-            if (player.getRocket().isDubbed(player.getRocket())){
-                this.leaveGame(player);
+            try {
+                if (player.getRocket().isDubbed(player.getRocket())){
+                    this.leaveGame(player);
+                }
+            } catch (Exception e) {
+                throw new RuntimeException("error checking for overlap");
             }
         }
     }

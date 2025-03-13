@@ -33,9 +33,12 @@ public class HoldComponent extends ShipComponent{
 
     //+removeNResources(resourceType : ResourceType, n : int) : void
     @Override
-    public void removeNResources(ResourceType resourceType, int n) {
-        if(resourceMap.get(resourceType) >= n){
+    public void removeNResources(ResourceType resourceType, int n) throws Exception {
+        if(resourceMap.get(resourceType) >= n || n <= 0){
             resourceMap.put(resourceType, resourceMap.get(resourceType) - n);
+        }
+        else {
+            throw new Exception("Risorse nulle o insufficienti per " + resourceType);
         }
     }
 
@@ -47,11 +50,11 @@ public class HoldComponent extends ShipComponent{
 
     //+addResources(resourceType : ResourceType, n : int) : void
     @Override
-    public void addResources(ResourceType resourceType, int n) {
-        if(resourceMap.get(resourceType) + n <= size){
+    public void addResources(ResourceType resourceType, int n) throws Exception {
+        if(resourceMap.get(resourceType) + n <= size || n <= 0){
             resourceMap.put(resourceType, resourceMap.get(resourceType) + n);
         } else {
-            throw new IllegalStateException("Capacità massima superata per " + resourceType);
+            throw new Exception("Risorse nulle o Capacità massima superata per " + resourceType);
         }
     }
 }

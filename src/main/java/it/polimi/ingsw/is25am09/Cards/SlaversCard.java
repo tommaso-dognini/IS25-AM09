@@ -79,7 +79,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
     @Override
     public void attackResult(Player player) {
-        double totalFirePower = super.firePower(player);
+        double totalFirePower = super.getFireOrCannonPower();
 
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
         if(totalFirePower > getFirePower()){

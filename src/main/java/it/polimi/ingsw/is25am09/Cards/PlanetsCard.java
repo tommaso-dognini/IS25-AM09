@@ -109,9 +109,6 @@ public class PlanetsCard extends Card {
             // Check the available resources on the planet/bank
             super.checkAvailableResources(selectedPlanet.getResourceMap());
 
-            // Manage the resources on the planet and ship
-            this.manageResources(player, selectedPlanet);
-
             return;
         }
     }
@@ -122,129 +119,80 @@ public class PlanetsCard extends Card {
     }
 
     @Override
-    protected void manageResources(Player player, Planet planet) {
-        Scanner scanner = new Scanner(System.in);
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+        ShipComponent selectedComponent;
 
-        // Get the hold components of the ship
-        List<int[]> holdCoordinates = player.getShipBoard().getAllCoordinates(ShipComponentType.HOLD);
-
-        // Create a list of the hold components by the coordinates
-        List<ShipComponent> holdComponents = new ArrayList<>();
-        for (int[] coord : holdCoordinates) {
-            holdComponents.add(player.getShipBoard().getComponent(coord[0], coord[1]));
+        try {
+            selectedComponent = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
         }
 
-        // Manage the resources
-        while (true) {
+        if (selectedComponent.getType() != ShipComponentType.HOLD) {
+            throw new Exception("Cannot remove resources to a non-hold component");
+        }
 
+        if (!selectedComponent.isSpecial() && resourceType == ResourceType.RED) {
+            throw new Exception("Cannot remove red resources to a non-special component");
+        }
 
+        try {
+            selectedComponent.removeNResources(resourceType, quantity);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
 
-            // Show the hold components info
-            System.out.println("Lista delle HoldComponent a bordo:");
-            for (int i = 0; i < holdComponents.size(); i++) {
-                ShipComponent hold = holdComponents.get(i);
-                System.out.println(i +
-                        " | Capacità massima: " + hold.getSize() +
-                        " | Risorse presenti: " + hold.getResourceMap() +
-                        " | Speciale: " + hold.isSpecial());
-            }
+        super.getGame().addResources(resourceType, quantity);
+        Planet selected = planetsMap.entrySet()
+                    .stream()
+                    .filter(entry -> entry.getValue().equals(super.getGame().getCurrentPlayer()))
+                    .map(Map.Entry::getKey)
+                    .findFirst()
+                    .orElse(null);
+        if (selected != null) {
+            selected.addResources(resourceType, quantity);
+        }
+        else {
+            throw new Exception("Player not found on any planet");
+        }
+    }
 
-            // Show the resources on the planet
-            System.out.println("Risorse disponibili sul pianeta: " + planet.getResourceMap());
+    @Override
+    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+        ShipComponent selectedComponent;
 
-            // Ask the player to unload or load the resources
-            System.out.println("Digita 's' per scaricare, 'c' per caricare, oppure 'f' per terminare la fase:");
-            String command = scanner.nextLine().trim();
+        try {
+            selectedComponent = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
 
-            // Check the command
-            if (command.equals("f")) {
-                System.out.println("Fase di scarico/carico merci terminata.");
-                break;
-            } else if (command.equals("s") || command.equals("c")) {
-                System.out.println("Inserisci l'indice della HoldComponent su cui operare:");
+        if (selectedComponent.getType() != ShipComponentType.HOLD) {
+            throw new Exception("Cannot add resources to a non-hold component");
+        }
 
-                // Get the index of the hold component
-                int compIndex = scanner.nextInt();
-                scanner.nextLine();
+        if (!selectedComponent.isSpecial() && resourceType == ResourceType.RED) {
+            throw new Exception("Cannot add red resources to a non-special component");
+        }
 
-                // Check if the index is valid
-                if (compIndex < 0 || compIndex >= holdComponents.size()) {
-                    System.out.println("Indice non valido. Riprova.");
-                    continue;
-                }
+        try {
+            selectedComponent.addResources(resourceType, quantity);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
 
-                // Get the selected hold component
-                ShipComponent selectedHold = holdComponents.get(compIndex);
-
-                System.out.println("Inserisci il tipo di risorsa (RED, YELLOW, GREEN, BLUE): (no case sensitive)");
-                String resourceTypeInput = scanner.nextLine().trim();
-
-                // Check if the resource type is valid
-                ResourceType resourceType;
-                try {
-                    resourceType = ResourceType.valueOf(resourceTypeInput.toUpperCase());
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Tipo di risorsa non valido. Riprova.");
-                    continue;
-                }
-
-                // Check if the selected hold component can contain the resource
-                if (!selectedHold.isSpecial() && resourceType == ResourceType.RED) {
-                    System.out.println("La componente selezionata non può contenere risorse rosse. Riprova.");
-                    continue;
-                }
-
-                // Get the number of units to load/unload
-                System.out.println("Inserisci il numero di unità:");
-                int units = scanner.nextInt();
-                scanner.nextLine();
-
-                // Check if the number of units is valid
-                if (units <= 0) {
-                    System.out.println("Numero non valido. Riprova.");
-                    continue;
-                }
-
-                if (command.equals("s")) {
-                    // Unload: first check if the component has enough resources.
-                    if (units > selectedHold.getResourceMap().getOrDefault(resourceType, 0)) { // If the resource is not present return 0
-                        System.out.println("Non hai abbastanza risorse nella componente. Disponibili: " + selectedHold.getResourceMap().getOrDefault(resourceType, 0));
-                        continue;
-                    }
-
-                    // Remove the resources from the HoldComponent.
-                    selectedHold.removeNResources(resourceType, units);
-                    super.getGame().addResources(resourceType, units);
-                    System.out.println("Scaricate " + units + " unità di " + resourceType +
-                            " dalla componente " + compIndex);
-
-                    // Add the resources to the planet.
-                    planet.addResources(resourceType, units);
-                    System.out.println("Aggiunte " + units + " unità di " + resourceType + " al pianeta.");
-
-                } else if (command.equals("c")) {
-                    // Load: first check if the planet has enough resources.
-                    if (units > planet.getResourceQuantity(resourceType)) {
-                        System.out.println("Non ci sono abbastanza risorse su questo pianeta. Disponibili: " + planet.getResourceQuantity(resourceType));
-                        continue;
-                    }
-
-                    try {
-                        // Add the resources to the HoldComponent
-                        selectedHold.addResources(resourceType, units);
-                        super.getGame().removeResources(resourceType, units);
-                        System.out.println("Caricate " + units + " unità di " + resourceType +
-                                " nella componente " + compIndex);
-
-                        // Remove the resources from the planet.
-                        planet.removeResources(resourceType, units);
-                    } catch (IllegalStateException e) {
-                        System.err.println("Errore durante il caricamento: " + e.getMessage());
-                    }
-                }
-            } else {
-                System.out.println("Comando non riconosciuto. Riprova.");
-            }
+        super.getGame().removeResources(resourceType, quantity);
+        Planet selected = planetsMap.entrySet()
+                .stream()
+                .filter(entry -> entry.getValue().equals(super.getGame().getCurrentPlayer()))
+                .map(Map.Entry::getKey)
+                .findFirst()
+                .orElse(null);
+        if (selected != null) {
+            selected.removeResources(resourceType, quantity);
+        }
+        else {
+            throw new Exception("Player not found on any planet");
         }
     }
 }

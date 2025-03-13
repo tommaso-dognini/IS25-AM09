@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.PhysicalComponents.HourGlass;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Rocket;
 
 
@@ -17,6 +18,7 @@ public class FlightBoard {
     private int numHourGlassPositions;
     private final List<Integer> startingPositions;
     private final Game game;
+    private final HourGlass hourGlass;
 
     //Constructor
     public FlightBoard(int positionPerLap, int numHourGlassPositions, List<Integer> startingPositions, Game game) {
@@ -26,6 +28,7 @@ public class FlightBoard {
         this.numHourGlassPositions = numHourGlassPositions;
         this.startingPositions = startingPositions;
         this.game = game;
+        this.hourGlass = new HourGlass("HourGlass", "HourGlass", 60);
     }
 
     // Initializes the flight board with the rockets in the starting positions
@@ -243,6 +246,10 @@ public class FlightBoard {
             //throws hourglass already at the end of the flight board exception
             throw new Exception("Hourglass already at the end of the flight board");
         }
+    }
+
+    public HourGlass getHourGlass() {
+        return this.hourGlass;
     }
 
 }

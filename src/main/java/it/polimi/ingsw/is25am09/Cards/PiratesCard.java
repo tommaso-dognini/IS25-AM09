@@ -52,10 +52,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
     public void defeated(Player player, int pos) throws Exception{
 
         List<Shot> shList = getShotsList();
-        Dice dice = new Dice("Dado", "semplicementeUnDado", 6);
-        Scanner scanner = new Scanner(System.in);
-        // List of directions of shots and if it is valid
 
+        // List of directions of shots and if it is valid
         int shotIndex = 0;
         Map<Player, List<int[]>> playerShields = new HashMap<>();
 
@@ -70,6 +68,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
             boolean isBlocked = false;
             String input;
 
+            /* da mettere nel game
             if (pos == 0) {
                 // Get the coordinates of the first defeated player, who will slice the dice
                 System.out.println(player.getName()
@@ -95,6 +94,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
                     System.out.println("Le cannonate punteranno in direzione " + getShotsDirections(shotIndex) + " direzione " + shotSide + " (per tutti i giocatori)");
                 }
             }
+            */
 
             if (getValidShots(shotIndex)) {
                 if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(getShotsDirections(shotIndex), -1))
@@ -166,17 +166,18 @@ public class PiratesCard extends AdvancedEnemiesCard {
         }
     }
 
+    public int
+
     @Override
     public void attackResult(Player player) {
         ShipBoard shipBoard = player.getShipBoard();
 
-        double totalFirePower = super.firePower(player);
+        double totalFirePower = super.getFireOrCannonPower();
 
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
         if (totalFirePower > getFirePower()) {
             System.out.println("Hai sconfitto l'avversario!");
             setDefeated(true);
-            acceptOrDeclineReward(player);
         } else if (totalFirePower < getFirePower()) {
             System.out.println("Non hai sconfitto l'avversario!");
             addDefeatedPlayer(player);
