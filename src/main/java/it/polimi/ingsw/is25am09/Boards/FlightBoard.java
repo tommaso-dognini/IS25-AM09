@@ -223,7 +223,7 @@ public class FlightBoard {
         try {
             rocketPosition = this.getRocketPosition(rocket);
         } catch (Exception e) {
-            throw new Exception("rocket not found");
+            throw new Exception("Rocket not found");
         }
 
         for (int i = 0; i < this.positionPerLap; i++) {
