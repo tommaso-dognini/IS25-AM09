@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Boards.*;
@@ -548,6 +549,44 @@ public abstract class Card {
 
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
 
+    }
+
+    public void  activateShield(Player player, int x, int y, int shotIndex) throws Exception{
+    }
+
+    public ShipComponent smallMeteor(Player player, int shotIndex, List<ShipComponent> attackedList) throws Exception {
+        return null;
+    }
+
+    public ShipComponent bigMeteor(Player player, int shotIndex, List<ShipComponent> attackedList) throws Exception {
+        return null;
+    }
+
+    public void removeComponent(Player player, int shotIndex) throws Exception {
+    }
+
+    public void rollMeteorDice(Player player, int shotIndex, Dice dice) throws Exception {
+    }
+    public void activateDoubleCannon(Player player, int x, int y, int shotIndex) throws Exception {
+    }
+
+    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
+        return null;
+    }
+
+    public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception {
+    }
+
+    public void setProperNumberToRemove(Player player) throws Exception {
+    }
+
+    public void removeAnInhabitant(Player player, int x, int y) throws Exception {
+    }
+
+    public void setRemainingToRemove(int remainingToRemove) {
+    }
+
+    public void applyEffect(Map<Player, Integer> penaltyMap) throws Exception {
     }
 
 }
