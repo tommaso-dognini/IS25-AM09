@@ -55,8 +55,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     // heavyShot quando shotSize >= 1, altrimenti lightShot
     @Override
     public void removeComponent(Player player, int shotIndex) throws Exception {
-        if(player != super.getGame().getCurrentPlayer())
-        {
+        if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
@@ -81,20 +80,24 @@ public class PiratesCard extends AdvancedEnemiesCard {
         };
     }
 
-    // it returns the shield that can block the light shot, null otherwise
+    // se ritorna uno scudo allora va chiamato il metodo activateShield, altrimenti nulla
     @Override
     public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
-        if(player != super.getGame().getCurrentPlayer())
-        {
+        if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
-        if(shotIndex < 0 || shotIndex >= getShotsList().size())
-        {
+        if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
             throw new Exception("Indice del colpo non valido");
         }
+
         ShipBoard board = player.getShipBoard();
         Shot shot = getShotsList().get(shotIndex);
         Side shotSide = shot.getSide();
+
+        if(shot.getSize() >= 1){
+            throw new Exception("Cannonata pesante, non leggera!");
+        }
+
         List<int[]> playerShields = board.getAllCoordinates(ShipComponentType.SHIELD);
 
         for (int[] coord : playerShields) {
@@ -104,45 +107,53 @@ public class PiratesCard extends AdvancedEnemiesCard {
                 return shield;
             }
         }
+        removeComponent(player, shotIndex);
         return null;
     }
 
-    // gestire eccezione: se lo scudo viene attivato non succede niente, altrimenti viene rimosso il componente bersagliato (removeComponent)
     @Override
-    public void activateShield(Player player, ShipComponent shield, int shotIndex) throws Exception{
-        ShipBoard board = player.getShipBoard();
-        Shot shot = getShotsList().get(shotIndex);
-        Side shotSide = shot.getSide();
+    public void activateShield(Player player, int x, int y, int shotIndex) throws Exception{
 
+        if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
+            throw new Exception("Indice del colpo non valido");
+        }
         if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
-        if(player.getShipBoard().getAllComponents(ShipComponentType.SHIELD).contains(shield) == false)
-        {
-            throw new Exception("Il componente non è presente nella plancia della nave del giocatore corrente");
+
+        ShipComponent shield = player.getShipBoard().getComponent(x, y);
+
+        if(player.getShipBoard().getAllComponents(ShipComponentType.SHIELD).contains(shield) == false) {
+            throw new Exception("Il componente selezionato non è presente nella plancia della nave del giocatore corrente");
         }
+
         if (shield.getType() != ShipComponentType.SHIELD) {
             throw new Exception("il componente non è uno scudo");
         }
+
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
+
         // if the shot is heavy
         if (shot.getSize()>=1){
             throw new Exception("Cannonata pesante! Non può essere difesa!");
         }
 
-        // if shot is in the right direction
-        if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
-            try {
-                shield.activate();
-            } catch (Exception e) {
-                // shield is not activated, the component is removed
-                removeComponent(player, shotIndex);
-                throw new Exception(e);
-            }
-            // the shield is activated, nothing happens
-            System.out.println("Il colpo è stato bloccato!");
-        }else{
-            removeComponent(player, shotIndex);
+        ShipBoard board = player.getShipBoard();
+
+        if (!shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
+            throw new Exception("Lo scudo selezionato non protegge la direzione del colpo");
         }
+
+        try {
+            shield.activate();
+        } catch (Exception e) {
+            // shield is not activated, the component is removed
+            removeComponent(player, shotIndex);
+            throw new Exception(e);
+        }
+        // the shield is activated, nothing happens
+        System.out.println("Il colpo è stato bloccato!");
     }
 
     // prima di valutare se un colpo è pesante o meno, bisogna fare il controllo che sia valido e colpisca effettivamente la nave:
@@ -158,6 +169,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     //  }else{
     //        System.out.println("Le cannonate non sono andate a buon fine, che fortuna!");
     //  }
+
     @Override
     public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception{
         if(numDicesRolled > getShotsList().size()) {

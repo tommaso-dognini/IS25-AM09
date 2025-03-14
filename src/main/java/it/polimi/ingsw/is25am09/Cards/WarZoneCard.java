@@ -20,6 +20,7 @@ public class WarZoneCard extends Card {
     private Map<Player, Double> firePowerMap;
     private int priceInCrew;
     private int priceInResources;
+    private int numDicesRolled;
 
     public WarZoneCard(String name, int dayToUse, boolean usableOnce, Game game,
                        WarZoneLine[] warZoneLines, PenaltyLine[] penaltyLines,
@@ -31,6 +32,7 @@ public class WarZoneCard extends Card {
         this.shotsList = shotsList;
         this.priceInCrew = 0;
         this.priceInResources = 0;
+        this.numDicesRolled = 0;
     }
 
     @Override
@@ -57,11 +59,11 @@ public class WarZoneCard extends Card {
     public void addEnginePowerValue(Player player, int value) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         if (value < 0)
         {
-            throw new Exception("Il valore della potenza motrice non può essere minore di 0");
+            throw new Exception("Enginepower value cannot be less than 0");
         }
         if (enginePowerMap == null) {
             enginePowerMap = new HashMap<>();
@@ -73,11 +75,11 @@ public class WarZoneCard extends Card {
     public void addFirePowerValue(Player player, double value) throws Exception {
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         if (value < 0)
         {
-            throw new Exception("Il valore della potenza di fuoco non può essere minore di 0");
+            throw new Exception("Firepower value cannot be less than 0");
         }
         if (firePowerMap == null) {
             firePowerMap = new HashMap<>();
@@ -141,7 +143,7 @@ public class WarZoneCard extends Card {
         }
 
         if (candidates.isEmpty()) {
-            throw new Exception("La lista dei giocatori è vuota");
+            throw new Exception("Empty list of candidates");
         };
 
         if (candidates.size() == 1) return candidates.getFirst();
@@ -162,7 +164,7 @@ public class WarZoneCard extends Card {
     @Override
     protected Player findPlayerWithMinEnginePower() throws Exception{
         if (enginePowerMap == null || enginePowerMap.isEmpty()) {
-            throw new Exception("La mappa di giocatori e la potenza motrice non può essere vuota");
+            throw new Exception("Player's engine power map cannot be empty");
         }
         int minEngine = Integer.MAX_VALUE;
         List<Player> candidates = new ArrayList<>();
@@ -180,7 +182,7 @@ public class WarZoneCard extends Card {
         }
 
         if (candidates.isEmpty()) {
-            throw new Exception("Nessun giocatore trovato con la minor potenza motrice");
+            throw new Exception("No player found with the minimum engine power");
         }
 
         if (candidates.size() == 1) {
@@ -201,7 +203,7 @@ public class WarZoneCard extends Card {
     @Override
     protected Player findPlayerWithMinFirepower() throws Exception{
         if (firePowerMap == null || firePowerMap.isEmpty()) {
-            throw new Exception("La mappa di giocatori e la potenza di fuoco non può essere vuota");
+            throw new Exception("Player's firepower map cannot be empty");
         }
 
         double minFirepower = Double.MAX_VALUE;
@@ -221,7 +223,7 @@ public class WarZoneCard extends Card {
         }
 
         if (candidates.isEmpty()) {
-            throw new Exception("Nessun giocatore trovato con la minor potenza di fuoco");
+            throw new Exception("No player found with the minimum firepower");
         }
 
         if (candidates.size() == 1) {
@@ -242,7 +244,7 @@ public class WarZoneCard extends Card {
     public void applyCardPenalty(int penaltyLine) throws Exception{
         if (penaltyLine < 0 || penaltyLine >= 3)
         {
-            throw new Exception("Indice di penalità fuori range");
+            throw new Exception("Penalty line index out of bounds");
         }
         // for each lines
         WarZoneLine criterion = warZoneLines[penaltyLine];
@@ -254,18 +256,18 @@ public class WarZoneCard extends Card {
             case LESSCREWMAN -> findPlayerWithMinCrew();
             case LESSENGINEPOWER -> findPlayerWithMinEnginePower();
             case LESSFIREPOWER -> findPlayerWithMinFirepower();
-            default -> throw new Exception("Criterio non riconosciuto per la linea " + penaltyLine);
+            default -> throw new Exception("Criterion not recognized");
         };
 
         if  (targetPlayer == null) {
-            throw new Exception("Nessun giocatore trovato");
+            throw new Exception("No player found with the minimum value of the criterion");
         }
         // Apply the penalty to the target player
         else {
             try {
                 applyPenalty(targetPlayer, penaltyValue, penaltyType);
             } catch (Exception e) {
-                throw new Exception("Errore durante l'applicazione della penalità al giocatore " + targetPlayer.getName());
+                throw new Exception("Error in applying the penalty");
             }
         }
     }
@@ -276,22 +278,22 @@ public class WarZoneCard extends Card {
         try {
             selected = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
         } catch (Exception e) {
-            throw new Exception("Errore nel recupero della componente della nave");
+            throw new Exception("Error in getting the selected component");
         }
 
         if (selected.getType() != ShipComponentType.CABIN) {
-            throw new Exception("La componente selezionata non è una cabina");
+            throw new Exception("Selected component is not a cabin");
         }
 
         if (selected.getInhabitants().isEmpty()) {
-            throw new Exception("La cabina selezionata non ha equipaggio");
+            throw new Exception("Selected cabin is empty");
         }
 
         try {
             this.decreasePriceInCrew();
         }
         catch (Exception e) {
-            throw new Exception("Errore nel decremento del prezzo in equipaggio");
+            throw new Exception("Error in decreasing the price in crew");
         }
 
         selected.removeAnAstroDude();
@@ -339,14 +341,14 @@ public class WarZoneCard extends Card {
                 try {
                     System.out.println(player.getName() + " posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
                 } catch (Exception e) {
-                    throw new Exception("posizione del razzo non trovata");
+                    throw new Exception("Rocket position not found");
                 }
                 this.getGame().getFlightBoard().moveRocket(player.getRocket(), -penalty);
                 System.out.println(player.getName() + " perde " + penalty + " giorni di volo.");
                 try {
                     System.out.println(player.getName() + " posizione aggiornata: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
                 } catch (Exception e) {
-                    throw new Exception("posizione del razzo non trovata");
+                    throw new Exception("Rocket position not found");
                 }
                 break;
 
@@ -367,7 +369,7 @@ public class WarZoneCard extends Card {
 
                 // If there are no cabins with crew members, break the loop
                 if (cabinsWithCrew.isEmpty()) {
-                    throw new Exception("L'utente non ha cabine con i giocatori, dovrebbe aver perso");
+                    throw new Exception("Player has no crew members");
                 }
 
                 // Print the list of cabins with crew members
@@ -377,7 +379,7 @@ public class WarZoneCard extends Card {
                     try {
                         cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
                     } catch (Exception e) {
-                        throw new Exception("Errore nel recupero delle coordinate della cabina. Cabina non trovata");
+                        throw new Exception("Error in getting the coordinates of the component. Component not found");
                     }
                     System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
                 }
@@ -415,124 +417,137 @@ public class WarZoneCard extends Card {
                     try {
                         cCoord = board.getComponentCoordinates(hold);
                     } catch (Exception e) {
-                        throw new Exception("Errore durante il recupero delle coordinate della componente. Componente non trovata");
+                        throw new Exception("Error in getting the coordinates of the component. Component not found");
                     }
                     System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
                 }
                 break;
 
             case SHOT:
-                Dice dice = new Dice("Dado", "semplicementeUnDado", 6);
-                int direction = 0;
-                boolean valid = true;
-                boolean isBlocked = false;
-                Side shotSide = null;
-                int shotSize = 0;
 
-                // Get the shields coordinates of the player
-                List<int[]> shieldsCoords = board.getAllCoordinates(ShipComponentType.SHIELD);
-
-                for (Shot shot : shotsList) {
-                    shotSize = shot.getSize();
-                    shotSide = shot.getSide();
-                    isBlocked = false;
-
-                    // Roll the dice
-                    System.out.println(player.getName()
-                            + ", premi \"d\" per lanciare i dadi per il tiro");
-                    String input;
-                    do {
-                        input = scanner.nextLine();
-                    } while (!input.equals("d"));
-
-                    // Save the dice roll
-                    direction = dice.rollTheDice();
-                    direction += dice.rollTheDice();
-                    System.out.println("Il tiro è " + direction);
-
-                    // Check if the shot is valid
-                    if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
-                        valid = board.isValidCoordinates(direction, -1);
-                    } else {
-                        valid = board.isValidCoordinates(-1, direction);
-                    }
-
-                    // Check if the shot is valid
-                    if (!valid) {
-                        System.out.println("La cannonata non è andata a buon fine, che fortuna!");
-                    } else {
-                        System.out.println("La cannonata punterà in direzione " + direction + " direzione " + shotSide);
-
-                        // Check if there is a component in the row/column
-                        if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(direction, -1))
-                                || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, direction))) {
-
-                            if (shotSize >= 1) { // Heavy shot, it can't be blocked
-                                System.out.println("Cannonata pesante! Non puo essere difesa!");
-
-                                // Remove the component
-                                if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-                                    try {
-                                        board.removeComponentAtColumn(direction, shotSide);
-                                    } catch (Exception e) {
-                                        throw new Exception("Errore durante la rimozione del componente. Componente non trovato");
-                                    }
-                                } else {
-                                    try {
-                                        board.removeComponentAtRow(direction, shotSide);
-                                    } catch (Exception e) {
-                                        throw new Exception("Errore durante la rimozione del componente. Componente non trovato");
-                                    }
-                                }
-                                continue;
-                            }
-
-                            // Light shot, it can be blocked
-                            for (int[] coord : shieldsCoords) {
-                                ShipComponent shield = board.getComponent(coord[0], coord[1]);
-                                if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
-                                    System.out.println(player.getName() + ", vuoi attivare lo scudo per bloccare il colpo? (y/n)");
-                                    input = scanner.nextLine();
-                                    if (input.equalsIgnoreCase("y")) {
-                                        try {
-                                            shield.activate();
-                                            isBlocked = true;
-                                            System.out.println("Il colpo è stato bloccato!");
-                                            break;
-                                        } catch (Exception e) {
-                                            System.err.println("Il giocatore ha rifiutato l'attivazione dello scudo.");
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Remove the component if the shot is not blocked
-                            if (!isBlocked) {
-                                if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-                                    try {
-                                        board.removeComponentAtColumn(direction, shotSide);
-                                    } catch (Exception e) {
-                                        throw new Exception("Errore durante la rimozione del componente. Componente non trovato");
-                                    }
-                                } else {
-                                    try {
-                                        board.removeComponentAtRow(direction, shotSide);
-                                    } catch (Exception e) {
-                                        throw new Exception("Errore durante la rimozione del componente. Componente non trovato");
-                                    }
-                                }
-                                System.out.println("Il colpo ha distrutto un componente");
-                            }
-                        } else {
-                            System.out.println("Il colpo non è andato a buon fine, non avevi nessun componente in quella direzione!");
-                        }
-                    }
+                System.out.println("L'utente subirà i seguenti colpi:");
+                for (int i = 0; i < this.shotsList.size(); i++) {
+                    Shot shot = this.getShotsList().get(i);
+                    System.out.println("Colpo " + (i + 1) + ": " + shot);
                 }
 
                 break;
             default:
-                System.out.println("Tipo di penalità non riconosciuto.");
-                break;
+                throw new Exception("Penalty type not recognized");
+        }
+    }
+
+    @Override
+    public void removeComponent(Player player, int shotIndex) throws Exception {
+        if(player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player cannot perform the requested action");
+        }
+        if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
+            throw new Exception("Shot index out of bounds");
+        }
+        ShipBoard board = player.getShipBoard();
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
+
+        if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
+            try {
+                board.removeComponentAtColumn(getShotsDirections(shotIndex), shotSide);
+            } catch (Exception e) {
+                throw new Exception("Error in removing the component");
+            }
+        } else {
+            try {
+                board.removeComponentAtRow(getShotsDirections(shotIndex), shotSide);
+            } catch (Exception e) {
+                throw new Exception("Error in removing the component");
+            }
+        };
+    }
+
+    @Override
+    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
+        if(player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player cannot perform the requested action");
+        }
+        if(shotIndex < 0 || shotIndex >= getShotsList().size())
+        {
+            throw new Exception("Shot index out of bounds");
+        }
+        ShipBoard board = player.getShipBoard();
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
+        List<int[]> playerShields = board.getAllCoordinates(ShipComponentType.SHIELD);
+
+        for (int[] coord : playerShields) {
+            ShipComponent shield = board.getComponent(coord[0], coord[1]);
+
+            if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
+                return shield;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void activateShield(Player player, ShipComponent shield, int shotIndex) throws Exception{
+        ShipBoard board = player.getShipBoard();
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
+
+        if(player != super.getGame().getCurrentPlayer()) {
+            throw new Exception("The selected player cannot perform the requested action");
+        }
+        if(player.getShipBoard().getAllComponents(ShipComponentType.SHIELD).contains(shield) == false)
+        {
+            throw new Exception("The selected shield is not in the player's shipboard");
+        }
+        if (shield.getType() != ShipComponentType.SHIELD) {
+            throw new Exception("The selected component is not a shield");
+        }
+        // if the shot is heavy
+        if (shot.getSize()>=1){
+            throw new Exception("Heavy shot, the shield cannot block it");
+        }
+
+        // if shot is in the right direction
+        if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
+            try {
+                shield.activate();
+            } catch (Exception e) {
+                // shield is not activated, the component is removed
+                removeComponent(player, shotIndex);
+                throw new Exception(e);
+            }
+            // the shield is activated, nothing happens
+            System.out.println("Il colpo è stato bloccato!");
+        }else{
+            removeComponent(player, shotIndex);
+        }
+    }
+
+    @Override
+    public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception{
+        if(numDicesRolled > getShotsList().size()) {
+            throw new Exception("You have already rolled the dice for all the shots");
+        }
+        if(!player.equals(getDefeatedPlayers().getFirst())){
+            throw new Exception("Only the first player who has lost the battle can roll the dice");
+        }
+        if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
+            throw new Exception("Shot index out of bounds");
+        }
+        ShipBoard board = player.getShipBoard();
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
+        setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
+        this.numDicesRolled++;
+
+        if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
+            setValidShots(board.isValidCoordinates(getShotsDirections(shotIndex), -1));
+        } else {
+            setValidShots(board.isValidCoordinates(-1, getShotsDirections(shotIndex)));
         }
     }
 }

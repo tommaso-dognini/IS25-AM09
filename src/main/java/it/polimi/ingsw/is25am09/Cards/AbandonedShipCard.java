@@ -46,12 +46,12 @@ public class AbandonedShipCard extends Card {
     public void acceptPaymentAndReward(Player player) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione");
+            throw new Exception("The selected player cannot perform the requested action");
         }
 
         if (this.removedCount >= this.priceInCrew)
         {
-            throw new Exception("Hai già rimosso il giusto numero di equipaggio");
+            throw new Exception("You have already removed the required number of crew members");
         }
 
         ShipBoard board = player.getShipBoard();
@@ -75,7 +75,7 @@ public class AbandonedShipCard extends Card {
 
         // If there are no cabins with crew members, break the loop
         if (cabinsWithCrew.isEmpty()) {
-            throw new Exception("L'utente non ha cabine con i giocatori, dovrebbe aver perso");
+            throw new Exception("The player has no crew members to remove");
         }
 
         // Print the list of cabins with crew members
@@ -85,7 +85,7 @@ public class AbandonedShipCard extends Card {
             try {
                 cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
             } catch (Exception e) {
-                throw new Exception("Errore nel recupero delle coordinate della cabina. Cabina non trovata");
+                throw new Exception("Error in getting the coordinates of the cabin");
             }
             System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
         }
@@ -98,22 +98,22 @@ public class AbandonedShipCard extends Card {
         try {
             selected = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
         } catch (Exception e) {
-            throw new Exception("Errore nel recupero della componente della nave");
+            throw new Exception("Errore in getComponent");
         }
 
         if (selected.getType() != ShipComponentType.CABIN) {
-            throw new Exception("La componente selezionata non è una cabina");
+            throw new Exception("The selected component is not a cabin");
         }
 
         if (selected.getInhabitants().isEmpty()) {
-            throw new Exception("La cabina selezionata non ha equipaggio");
+            throw new Exception("The selected cabin has no crew members");
         }
 
         try {
             this.decreasePriceInCrew();
         }
         catch (Exception e) {
-            throw new Exception("Errore nel decremento del prezzo in equipaggio");
+            throw new Exception("Error in decreasePriceInCrew");
         }
 
         selected.removeAnAstroDude();
@@ -124,7 +124,7 @@ public class AbandonedShipCard extends Card {
     public void decline(Player player) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         System.out.println("Hai rifiutato la carta");
     }
