@@ -33,10 +33,12 @@ public class SlaversCard extends AdvancedEnemiesCard {
     }
 
     @Override
-    public void removeAnInhabitant(Player player, ShipComponent cabin) throws Exception {
+    public void removeAnInhabitant(Player player, int x, int y) throws Exception {
         if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
+        ShipComponent cabin = player.getShipBoard().getComponent(x, y);
+
         if(player.getShipBoard().getAllComponents(ShipComponentType.CABIN).contains(cabin) == false){
             throw new Exception("Il componente non è presente nella plancia della nave del giocatore corrente");
         }
@@ -46,7 +48,14 @@ public class SlaversCard extends AdvancedEnemiesCard {
         if(getRemainingToRemove() <= 0 ){
             throw new Exception("metodo chiamato inutilmente: non c'è il bisogno di rimuovere altri abitanti");
         }
-        cabin.removeAnAstroDude();
+
+        //try to remove an inhabitant from the cabin
+        try{
+            cabin.removeAnAstroDude();
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+
         setRemainingToRemove(getRemainingToRemove() - 1);
         System.out.println("Inhabitant removed. Remaining to remove: " + getRemainingToRemove());
     }
