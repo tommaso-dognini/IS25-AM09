@@ -15,6 +15,8 @@ state = 3 -> add cosmic credits
 state = 4 -> card used
  */
 
+// ad occhio: fare il set di internal state solo quando si finsce l'azione di un metodo (altrimenti ci sarebbero incoerenze in caso di Exceptions)
+
 public class AbandonedShipCard extends Card {
     private int priceInCrew;
     private final int numCosmicCredits;

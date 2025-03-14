@@ -7,6 +7,25 @@ import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
 import it.polimi.ingsw.is25am09.Player.Player;
 import java.util.*;
 
+// COME GESTIRE L'ALTERNARSI DEI GIOCATORI?
+// QUANDO CAMBIA PLAYER BISOGNA RIPARTIRE DALLO STATO 1, NON 0
+
+/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
+OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
+state = 0 -> Roll dices: meteorList.size() times
+state = 1 -> apply effect: meteorList.size() times, per player
+state = 2 -> activation of the shield
+state = 3 -> activation of the double cannon
+state = 4 -> effect terminated
+ */
+
+/*
+if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
+                || super.getGame().getStatus() != GameStatus.TURN)
+ */
+
+// super.getGame().setInternalState(NUMERO STATO);
+
 
 public class PiratesCard extends AdvancedEnemiesCard {
     private final List<Shot> shotsList;
@@ -200,7 +219,6 @@ public class PiratesCard extends AdvancedEnemiesCard {
         {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
-        ShipBoard shipBoard = player.getShipBoard();
 
         double totalFirePower = super.getFireOrCannonPower();
 
@@ -214,5 +232,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         } else {
             System.out.println("Pareggio!");
         }
+
+
     }
 }
