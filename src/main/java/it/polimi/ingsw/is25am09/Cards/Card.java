@@ -468,7 +468,7 @@ public abstract class Card {
         return null;
     }
 
-    public void removeBattery(int remainingToRemove, Player player) {
+    public void removeBattery(int remainingToRemove, Player player) throws Exception{
 
     }
 

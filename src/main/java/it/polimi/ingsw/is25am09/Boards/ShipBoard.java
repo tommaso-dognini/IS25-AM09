@@ -43,12 +43,12 @@ public class ShipBoard {
     }
     public ShipBoard(Player owner, int width, int height, int xCellsOfSet, int yCellsOfSet, ShipComponent[][] grid, Boolean[][] usableGrid) {
         this.owner = owner;
-        this.totalBattery = 0;
         this.slushPile = new ArrayList<ShipComponent>();
         this.bookedComponents = new ArrayList<ShipComponent>();
         this.assemblingTerminated = false;
         this.noConstructionErrors = true;
         this.width = width;
+        this.totalBattery = 0;
         this.height = height;
         this.xCellsOfSet = xCellsOfSet;
         this.yCellsOfSet = yCellsOfSet;
@@ -97,9 +97,16 @@ public class ShipBoard {
     }
 
     // getter e setter per totalBattery
-    public void setTotalBattery(int totalBattery) {
-        this.totalBattery = totalBattery;
+    public void setTotalBattery() {
+        for (ShipComponent component : getAllComponents(ShipComponentType.ENERGY_HOLDER)) {
+            totalBattery += component.getNumOfBatteries();
+        }
     }
+
+    public void removeBattery() {
+        this.totalBattery -= 1;
+    }
+
     public int getTotalBattery() {
         return this.totalBattery;
     }

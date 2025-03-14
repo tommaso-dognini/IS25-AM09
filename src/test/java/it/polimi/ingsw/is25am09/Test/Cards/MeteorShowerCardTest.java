@@ -163,7 +163,7 @@ class DummyCannonComponent extends ShipComponent {
         return (side == pointing) ? 1 : 0;
     }
     @Override
-    public void activate() throws Exception {
+    public void activate(){
         System.out.println("Cannon activated");
     }
 }
@@ -207,7 +207,7 @@ class DummyShieldComponent extends ShipComponent {
         return true;
     }
     @Override
-    public void activate() throws Exception {
+    public void activate() {
         System.out.println("Shield activated");
     }
 }

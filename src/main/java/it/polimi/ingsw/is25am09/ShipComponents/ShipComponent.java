@@ -1,6 +1,8 @@
 package it.polimi.ingsw.is25am09.ShipComponents;
 
 import it.polimi.ingsw.is25am09.Boards.*;
+import it.polimi.ingsw.is25am09.Player.Player;
+
 import java.util.*;
 
 // NOTE
@@ -112,7 +114,46 @@ public class ShipComponent{
     public boolean isDouble(){return false; }
     public Side getPointing(){return null;}
     public void setPointing(Side pointing){}
-    public void activate() throws Exception{}
+
+    public void activate(){
+        List<ShipComponent> energysources;
+        energysources=ownerShip.getAllCoordinates(ShipComponentType.ENERGY_HOLDER).stream()
+                .filter(x -> ownerShip.isUsableCoordinates(x[0], x[1]))
+                .map(x -> ownerShip.getComponent(x[0], x[1]))
+                .filter(comp -> comp.getNumOfBatteries()>0)
+                .toList();
+
+        if(energysources.isEmpty()){
+            refuse();
+            System.out.println("Non hai più batterie da rimuovere");
+        }
+        else {
+            for(ShipComponent comp : energysources){
+                System.out.println("Componente: " + comp.getCoordinates()[0] + " " + comp.getCoordinates()[1]);
+            }
+        }
+    }
+
+    public void removeBattery(int x, int y, Player player) throws Exception
+    {
+        ShipComponent selected;
+        ShipBoard shipBoard = this.ownerShip;
+        if (player != this.ownerShip.getOwner().getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
+        try {
+            selected = shipBoard.getComponent(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+        if (selected.getType() != ShipComponentType.ENERGY_HOLDER) {
+            throw new Exception("Cannot remove battery from a non-energy holder component");
+        }
+
+        selected.useBattery();
+    }
+
     public void refuse(){}
 
     public RocketColor getColor(){return null;}
@@ -135,4 +176,7 @@ public class ShipComponent{
     public boolean isSideProtected(Side side){return false;};
 
     public AlienType getVitalColor(){return null;}
+    public void fillBattery(){
+
+    }
 }

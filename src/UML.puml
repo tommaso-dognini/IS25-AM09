@@ -382,8 +382,9 @@ class ShipBoard{
 + getTotalInhabitants(): Map<InhabitantsType, int>
 + getNumTotalInhabitants() : int
 
-+ setTotalBattery(totalBattery: int): void
++ setTotalBattery(): void
 + getTotalBattery(): int
++ public void removeBattery() {
 
 + setOwner(owner: Player): void
 + getOwner(): Player
@@ -524,6 +525,7 @@ class ShipComponent{
     +getType() : ShipComponentType
     +leftRotate() : void
     +rightRotate() : void
+    +fillBattery(): void
     +getConnectors(side: Side) : int
     +getConnectedComponents() : List<ShipComponent>
     +getCoordinates() : int[2]
@@ -589,9 +591,11 @@ CentralCabinComponent-->RocketColor
 
 class EnergyHolderComponent extends ShipComponent{
     -size : final int           /'Da 1 a 3'/
+    - totalNumOfBatteries : int
     -numOfBatteries : int       /'Da 0 a size'/
 
     +getSize() : int
+    +fillBattery(): void
     +getNumOfBatteries() : int
     +setN(numOfBatteries : int) : void
     +useBattery() : void

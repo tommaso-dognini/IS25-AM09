@@ -16,6 +16,7 @@ public class SmugglersCard extends Card {
     private boolean defeated;
     private ResourceType rarest;
     private int remainingToRemove;
+    int internalState = 0;
 
     public SmugglersCard(String name, int dayToUse, boolean usableOnce, Game game,
                          int penaltyPoints, int penaltyResources, int firePower, Map<ResourceType, Integer> reward) {
@@ -141,19 +142,40 @@ public class SmugglersCard extends Card {
     }
 
     @Override
-    public void removeBattery(int remainingToRemove, Player player) {
+    public void removeBattery(int remainingToRemove, Player player) throws Exception{
+        if(player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
+
         ShipBoard shipBoard = player.getShipBoard();
         // if we reach this point, we have not removed enough resources, hence we need to remove batteries
         if(remainingToRemove > 0){
             System.out.println("Non ci sono più risorse a disposizione. Vanno rimosse " + remainingToRemove + " unità di batteria.");
         }
-
-        while (remainingToRemove > 0 && shipBoard.getTotalBattery() > 0) {
-            shipBoard.setTotalBattery(shipBoard.getTotalBattery() - 1);
-            remainingToRemove--;
+        else
+        {
+            throw new Exception("Non ci sono batterie da rimuovere");
         }
 
-        System.out.println("Rimozione completata con successo.");
+        List<ShipComponent> energysources;
+        ShipBoard ownerShip = this.getGame().getCurrentPlayer().getShipBoard();
+        energysources = ownerShip.getAllCoordinates(ShipComponentType.ENERGY_HOLDER).stream()
+                .filter(x -> ownerShip.isUsableCoordinates(x[0], x[1]))
+                .map(x -> ownerShip.getComponent(x[0], x[1]))
+                .filter(comp -> comp.getNumOfBatteries()>0)
+                .toList();
+
+        if(energysources.isEmpty()){
+            System.out.println("Non hai più batterie da rimuovere");
+        } else {
+            for(ShipComponent comp : energysources){
+                System.out.println("Componente: " + comp.getCoordinates()[0] + " " + comp.getCoordinates()[1]);
+            }
+        }
+
+        // A QUESTO PUNTO L'UTENTE DOVRA' CHIAMARE IL METODO removeBattery(int x, int y, Player player)
+        // QUESTA FUNZIONE DEVE ESSERE CHIAMATA FINCHE' remainingToRemove > 0
     }
 
     @Override

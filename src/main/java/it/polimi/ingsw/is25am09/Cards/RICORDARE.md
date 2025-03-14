@@ -32,5 +32,6 @@ risorse viene iterata fino a che priceInResources non raggiunge 0).
 1) chiamo loseResources, che mi restituisce la lista di magazzini da cui posso rimuovere la merce più preziosa. Dopo di che chiamo
 removeRare. Se il giocatore non ha più risorse, non passo i magazzini ma chiamo la funzione removeBattery.
 
+- Macchina stati dentro ogni carta, con internal_state   
 
-- MANCA DA IMPLEMENTARE LA FUNZIONE CHE FA SCEGLIERE ALL'UTENTE DA QUALE CABINA RIMUOVERE LA BATTERIA (smugglers)
+- Smugglers commenti su funzione removeBatterys
