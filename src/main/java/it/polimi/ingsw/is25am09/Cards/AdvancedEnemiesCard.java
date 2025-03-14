@@ -2,10 +2,7 @@ package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
 import it.polimi.ingsw.is25am09.Game.Game;
-import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -54,10 +51,12 @@ public abstract class AdvancedEnemiesCard extends Card {
 
     @Override
     public void acceptReward(Player player) throws Exception {
-        if (player != super.getGame().getCurrentPlayer()) {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player cannot execute the requested action");
         }
-        if (defeated) {
+        if (defeated)
+        {
             player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
             this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
         } else {
@@ -67,10 +66,12 @@ public abstract class AdvancedEnemiesCard extends Card {
 
     @Override
     public void declineReward(Player player) throws Exception {
-        if (player != super.getGame().getCurrentPlayer()) {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player cannot execute the requested action");
         }
-        if (defeated) {
+        if (defeated)
+        {
         } else {
             throw new Exception("Advanced Enemy Card not defeated!");
         }

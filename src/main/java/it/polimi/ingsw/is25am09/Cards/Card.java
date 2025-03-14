@@ -14,7 +14,7 @@ public abstract class Card {
     protected boolean used;
     protected  List<Player> usedBy;
     protected Game game;
-    protected List<int[]> fireOrCannonList;
+    protected List<ShipComponent> fireOrCannonList;
     protected double fireOrCannonPower;
 
     public Card(String name, int dayToUse, boolean usableOnce, Game game) {
@@ -87,7 +87,7 @@ public abstract class Card {
                 }
             }
             else{
-                throw new Exception("Lista di cabine vuote, il giocatore dovrebbe aver perso");
+                throw new Exception("Empty cabin list");
             }
         }
 
@@ -167,7 +167,7 @@ public abstract class Card {
         return null;
     }
 
-    public void setFireOrCannonList(List<int[]> fireOrCannonList) {
+    public void setFireOrCannonList(List<ShipComponent> fireOrCannonList) {
         this.fireOrCannonList = fireOrCannonList;
     }
 
@@ -189,15 +189,15 @@ public abstract class Card {
         }
 
         if (!fireOrCannonList.contains(selected)) {
-            throw new Exception("Il cannone è gia stato usato.");
+            throw new Exception("The cannon has already been used.");
         }
 
         if (selected.getType() != ShipComponentType.CANNON || !selected.isDouble()) {
-            throw new Exception("Il componente selezionato non è un cannone.");
+            throw new Exception("The selected component is not a cannon.");
         }
 
         if (this.getGame().getCurrentPlayer().getShipBoard().getTotalBattery() <= 0) {
-            throw new Exception("Non hai abbastanza batterie per attivare il cannone.");
+            throw new Exception("You don't have enough batteries to activate the cannon.");
         }
 
         Side side = selected.getPointing();
@@ -211,6 +211,7 @@ public abstract class Card {
             totalFirePower += 1;
         }
 
+        fireOrCannonList.remove(selected);
         this.increaseFireOrEngine(totalFirePower);
     }
 
@@ -224,15 +225,15 @@ public abstract class Card {
         }
 
         if (!fireOrCannonList.contains(selected)) {
-            throw new Exception("Il cannone è gia stato usato.");
+            throw new Exception("The cannon has already been used.");
         }
 
         if (selected.getType() != ShipComponentType.CANNON || !selected.isDouble()) {
-            throw new Exception("Il componente selezionato non è un cannone.");
+            throw new Exception("The selected component is not a cannon.");
         }
 
         if (this.getGame().getCurrentPlayer().getShipBoard().getTotalBattery() <= 0) {
-            throw new Exception("Non hai abbastanza batterie per attivare il cannone.");
+            throw new Exception("You don't have enough batteries to activate the cannon.");
         }
 
         Side side = selected.getPointing();
@@ -245,6 +246,7 @@ public abstract class Card {
             totalFirePower += 0.5;
         }
 
+        fireOrCannonList.remove(selected);
         this.increaseFireOrEngine(totalFirePower);
     }
 
@@ -257,21 +259,20 @@ public abstract class Card {
         }
 
         if (!fireOrCannonList.contains(selected)) {
-            throw new Exception("Il cannone è gia stato usato.");
+            throw new Exception("The engine has already been used.");
         }
 
         if (selected.getType() != ShipComponentType.ENGINE || !selected.isDouble()) {
-            throw new Exception("Il componente selezionato non è un motore.");
+            throw new Exception("The selected component is not an engine.");
         }
 
         if (this.getGame().getCurrentPlayer().getShipBoard().getTotalBattery() <= 0) {
-            throw new Exception("Non hai abbastanza batterie per attivare il motore.");
+            throw new Exception("You don't have enough batteries to activate the engine.");
         }
 
         selected.activate();
-        System.out.println("Cannone attivato!");
-
-
+        fireOrCannonList.remove(selected);
+        System.out.println("Motore attivato!");
         this.increaseFireOrEngine(1);
     }
 
@@ -284,17 +285,18 @@ public abstract class Card {
         }
 
         if (!fireOrCannonList.contains(selected)) {
-            throw new Exception("Il cannone è gia stato usato.");
+            throw new Exception("The engine has already been used.");
         }
 
         if (selected.getType() != ShipComponentType.ENGINE || !selected.isDouble()) {
-            throw new Exception("Il componente selezionato non è un motore.");
+            throw new Exception("The selected component is not an engine.");
         }
 
         if (this.getGame().getCurrentPlayer().getShipBoard().getTotalBattery() <= 0) {
-            throw new Exception("Non hai abbastanza batterie per attivare il motore.");
+            throw new Exception("You don't have enough batteries to activate the engine.");
         }
 
+        fireOrCannonList.remove(selected);
     }
 
     public double getFireOrCannonPower()
@@ -308,7 +310,7 @@ public abstract class Card {
 
         // Get all the coordinates of the engines
         List<int[]> cannonCoordinates = shipBoard.getAllCoordinates(ShipComponentType.CANNON);
-        List<int[]> doublecannon = new ArrayList<>();
+        List<ShipComponent> doublecannon = new ArrayList<>();
 
         // For each cannon, check if it is a double engine and activate it
         for (int[] coord : cannonCoordinates) {
@@ -320,7 +322,8 @@ public abstract class Card {
             if (cannon.isDouble()) {
 
                 System.out.println("Trovato cannone doppio alla coordinata: x" + coord[0] + " y" + coord[1] + ". Direzione: " + side);
-                doublecannon.add(coord);
+
+                doublecannon.add(shipBoard.getComponent(coord[0], coord[1]));
             } else {
                 if (side == Side.NORTH) {
                     totalFirePower += 1;
@@ -345,7 +348,7 @@ public abstract class Card {
 
         // Get all the coordinates of the engines
         List<int[]> engineCoordinates = shipBoard.getAllCoordinates(ShipComponentType.ENGINE);
-        List<int[]> doubleengine = new ArrayList<>();
+        List<ShipComponent> doubleengine = new ArrayList<>();
         totalEnginePower += engineCoordinates.size();
 
         // For each engine, check if it is a double engine and activate it
@@ -356,7 +359,7 @@ public abstract class Card {
 
             if (engine.isDouble()) {
                 System.out.println("Trovato motore doppio alla coordinata: x" + coord[0] + " y" + coord[1]);
-                doubleengine.add(coord);
+                doubleengine.add(shipBoard.getComponent(coord[0], coord[1]));
             }
         }
 
@@ -469,7 +472,7 @@ public abstract class Card {
         return null;
     }
 
-    public void removeBattery(int remainingToRemove, Player player) {
+    public void removeBattery(int remainingToRemove, Player player) throws Exception{
 
     }
 

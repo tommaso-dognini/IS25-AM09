@@ -15,7 +15,7 @@ public class OpenSpaceCard extends Card {
     public void accept(Player player) throws Exception {
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player is not the current player");
         }
 
         int totalEnginePower = (int) super.getFireOrCannonPower();
@@ -23,13 +23,13 @@ public class OpenSpaceCard extends Card {
         try {
             System.out.println("Avanzamento di" + totalEnginePower + " caselle in corso... Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
         } catch (Exception e) {
-            throw new Exception("posizione del razzo non trovata");
+            throw new Exception("Rocket position not found");
         }
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), totalEnginePower);
         try {
             System.out.println("Avanzamento completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
         } catch (Exception e) {
-            throw new Exception("posizione del razzo non trovata");
+            throw new Exception("Rocket position not found");
         }
     }
 
@@ -37,7 +37,7 @@ public class OpenSpaceCard extends Card {
     public void decline(Player player) throws Exception {
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player is not the current player");
         }
 
         try {

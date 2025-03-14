@@ -5,6 +5,7 @@ import java.util.*;
 
 public class EnergyHolderComponent extends ShipComponent{
     private final int size;
+    private final int totalNumOfBatteries;
     private int numOfBatteries;
 
     public EnergyHolderComponent(Map<Side, Integer> connectorsMap,
@@ -12,7 +13,12 @@ public class EnergyHolderComponent extends ShipComponent{
                                  ShipBoard ownerShip, int size, int numOfBatteries){
         super(connectorsMap, x, y, flipped, ownerShip);
         this.size = size;
-        this.numOfBatteries = numOfBatteries;
+        this.totalNumOfBatteries = numOfBatteries;
+    }
+
+    @Override
+    public void fillBattery(){
+        this.numOfBatteries = this.totalNumOfBatteries;
     }
 
     //+getSize() : int
@@ -38,6 +44,7 @@ public class EnergyHolderComponent extends ShipComponent{
     public void useBattery() throws IllegalStateException{
         if(numOfBatteries > 0){
             numOfBatteries--;
+            super.ownerShip.removeBattery();
         }
         else throw new IllegalStateException("Non ci sono abbastanza batterie");
     }

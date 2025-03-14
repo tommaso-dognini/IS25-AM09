@@ -37,7 +37,7 @@ public class AbandonedStationCard extends Card {
     public void accept(Player player) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot execute the requested action");
         }
         System.out.println("Hai accettato la carta");
 
@@ -49,7 +49,7 @@ public class AbandonedStationCard extends Card {
     public void stopEffect(Player player) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot execute the requested action");
         }
 
         // Check if the card is usable once
@@ -61,7 +61,7 @@ public class AbandonedStationCard extends Card {
         try {
             System.out.println("Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
         } catch (Exception e) {
-            throw new Exception("posizione del razzo non trovata");
+            throw new Exception("Rocket position not found");
         }
 
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -this.dayToUse);
@@ -69,7 +69,7 @@ public class AbandonedStationCard extends Card {
         try {
             System.out.println("Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
         } catch (Exception e) {
-            throw new Exception("posizione del razzo non trovata");
+            throw new Exception("Rocket position not found");
         }
     }
 
@@ -77,7 +77,7 @@ public class AbandonedStationCard extends Card {
     public void decline(Player player) throws Exception {
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot execute the requested action");
         }
         System.out.println("Hai rifiutato la carta o non hai i requisiti necessari");
     }
@@ -86,7 +86,7 @@ public class AbandonedStationCard extends Card {
     public boolean checkRequest(Player player) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot execute the requested action");
         }
         // Check if the player has enough crew members to accept the card
        if(player.getShipBoard().getNumTotalInhabitants() >= crewNumberNeeded) {

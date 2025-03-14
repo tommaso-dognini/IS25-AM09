@@ -52,17 +52,17 @@ public class PlanetsCard extends Card {
     public void choosePlanet(Player player, Planet selectedPlanet) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player is not the current player");
         }
 
         if (!planetsMap.containsKey(selectedPlanet))
         {
-            throw new Exception("Il pianeta selezionato non appartiene a questa carta");
+            throw new Exception("The selected planet is not in the list of planets");
         }
 
         if (this.isBusy(selectedPlanet) != null)
         {
-            throw new Exception("Il pianeta selezionato è già occupato da un altro giocatore");
+            throw new Exception("The selected planet is already occupied by another player");
         }
 
         // If the selected planet is free, the player land on it
@@ -71,7 +71,7 @@ public class PlanetsCard extends Card {
             System.out.println(player.getName() + "sta per atterra sul pianeta " + selectedPlanet
                     + "posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
         } catch (Exception e) {
-            throw new Exception("posizione del razzo non trovata");
+            throw new Exception("Rocket position not found");
         }
 
         // Update the player's days
@@ -79,7 +79,7 @@ public class PlanetsCard extends Card {
         try {
             System.out.println("Atterraggio completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
         } catch (Exception e) {
-            throw new Exception("posizione del razzo non trovata");
+            throw new Exception("Rocket position not found");
         }
 
         // Now he can unload and load the cargo
@@ -93,7 +93,7 @@ public class PlanetsCard extends Card {
     public void decline(Player player) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player is not the current player");
         }
         System.out.println(player.getName() + " ha deciso di non atterrare su nessun pianeta.");
     }
