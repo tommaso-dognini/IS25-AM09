@@ -20,6 +20,7 @@ public class Game implements GameInterface{
     private final Set<ShipComponent> flippedComponents;
     private final Set<ShipComponent> unFlippedComponents;
     private final Map<Player,ShipComponent> handledComponents;
+    private int internalState;
     private final int gameLevel;
     private GameStatus status;
     private Player currentPlayer;
@@ -197,7 +198,16 @@ public class Game implements GameInterface{
     }
 
     public void setGameStatus (GameStatus gameStatus){
+        this.internalState = 0;
         this.status = gameStatus;
+    }
+
+    public void setInternalState (int internalState){
+        this.internalState = internalState;
+    }
+
+    public int getInternalState () {
+        return this.internalState;
     }
 
 

@@ -1,12 +1,19 @@
 package it.polimi.ingsw.is25am09.Cards;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
-import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.Game.*;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.List;
 import java.util.ArrayList;
-import  java.util.Scanner;
+
+/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
+OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
+state = 0 -> accept or decline reward
+state = 1 -> declined
+state = 2 -> remove astro
+state = 3 -> add cosmic credits
+state = 4 -> card used
+ */
 
 public class AbandonedShipCard extends Card {
     private int priceInCrew;
@@ -33,7 +40,7 @@ public class AbandonedShipCard extends Card {
             priceInCrew--;
         }
         else {
-            throw new Exception("Già rimosso tutto");
+            throw new Exception("Already removed the required number of crew members");
         }
     }
 
@@ -44,6 +51,15 @@ public class AbandonedShipCard extends Card {
 
     @Override
     public void acceptPaymentAndReward(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+        else {
+            super.getGame().setInternalState(2);
+        }
+
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot perform the requested action");
@@ -81,7 +97,7 @@ public class AbandonedShipCard extends Card {
         // Print the list of cabins with crew members
         System.out.println("Lista delle cabine con equipaggio:");
         for (int i = 0; i < cabinsWithCrew.size(); i++) {
-            int[] cCoord = null;
+            int[] cCoord;
             try {
                 cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
             } catch (Exception e) {
@@ -89,11 +105,35 @@ public class AbandonedShipCard extends Card {
             }
             System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
         }
+    }
 
+    @Override public void addCosmicCretidts(Player player) throws Exception{
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player cannot perform the requested action");
+        }
+        player.setNumCosmicCredits(getNumCosmicCredits() + this.numCosmicCredits);
+        super.getGame().setInternalState(4);
     }
 
     @Override
     public void removeAstro(int x, int y) throws Exception{
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+        else
+        {
+            if (removedCount == this.priceInCrew - 1)
+            {
+                super.getGame().setInternalState(3);
+            }
+        }
+        if (removedCount >= this.priceInCrew)
+        {
+            throw new Exception("You have already removed the required number of crew members");
+        }
         ShipComponent selected;
         try {
             selected = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
@@ -122,6 +162,14 @@ public class AbandonedShipCard extends Card {
 
     @Override
     public void decline(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+        else {
+            super.getGame().setInternalState(1);
+        }
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot perform the requested action");

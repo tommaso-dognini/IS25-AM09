@@ -3,10 +3,8 @@ import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
-
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Scanner;
 import java.util.List;
 import java.util.ArrayList;
 

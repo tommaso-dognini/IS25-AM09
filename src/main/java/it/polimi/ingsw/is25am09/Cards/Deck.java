@@ -1,9 +1,7 @@
 package it.polimi.ingsw.is25am09.Cards;
-import it.polimi.ingsw.is25am09.Cards.*;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 public class Deck {
     private LinkedList<Card> cards;
@@ -18,7 +16,7 @@ public class Deck {
 
     public Card getFirstCard() throws Exception {
         if (cards.isEmpty()) {
-            throw new Exception("Il mazzo è vuoto!");
+            throw new Exception("Deck is empty");
         }
 
         // poll() gives the first card of the deck and removes it from the deck

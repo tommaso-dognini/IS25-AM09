@@ -553,4 +553,8 @@ public abstract class Card {
 
     }
 
+    public void addCosmicCretidts(Player player) throws Exception{
+
+    }
+
 }

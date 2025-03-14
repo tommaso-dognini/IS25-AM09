@@ -1,10 +1,6 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
-import java.util.List;
-import java.util.Scanner;
-import it.polimi.ingsw.is25am09.Boards.*;
-import it.polimi.ingsw.is25am09.ShipComponents.*;
 
 public class OpenSpaceCard extends Card {
     public OpenSpaceCard(String name, int dayToUse, boolean usableOnce, Game game) {

@@ -1,12 +1,9 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.PhysicalComponents.*;
 import it.polimi.ingsw.is25am09.Boards.*;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 import java.util.List;
-import java.util.Scanner;
-import java.util.ArrayList;
 
 public class SlaversCard extends AdvancedEnemiesCard {
     private final int crewNumberToRemove;

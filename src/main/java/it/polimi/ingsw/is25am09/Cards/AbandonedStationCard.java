@@ -1,16 +1,17 @@
 package it.polimi.ingsw.is25am09.Cards;
-import it.polimi.ingsw.is25am09.Cards.Card;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.Game.GameStatus;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
-import it.polimi.ingsw.is25am09.Boards.*;
-
-import java.util.ArrayList;
-import java.util.List;
-import  java.util.Scanner;
 import java.util.Map;
 
+/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
+OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
+state = 0 -> accept or decline reward
+state = 1 -> declined
+state = 2 -> load / unload resources (or stop effect and move rocket)
+state = 3 -> card used
+ */
 
 public class AbandonedStationCard extends Card {
     private final int crewNumberNeeded;
@@ -35,6 +36,14 @@ public class AbandonedStationCard extends Card {
 
     @Override
     public void accept(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+        else {
+            super.getGame().setInternalState(2);
+        }
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot execute the requested action");
@@ -47,6 +56,14 @@ public class AbandonedStationCard extends Card {
 
     @Override
     public void stopEffect(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+        else {
+            super.getGame().setInternalState(3);
+        }
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot execute the requested action");
@@ -75,6 +92,14 @@ public class AbandonedStationCard extends Card {
 
     @Override
     public void decline(Player player) throws Exception {
+        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+        else {
+            super.getGame().setInternalState(1);
+        }
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot execute the requested action");
@@ -100,6 +125,12 @@ public class AbandonedStationCard extends Card {
 
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+
         ShipComponent selectedComponent;
 
         try {
@@ -129,6 +160,11 @@ public class AbandonedStationCard extends Card {
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         ShipComponent selectedComponent;
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
 
         try {
             selectedComponent = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);

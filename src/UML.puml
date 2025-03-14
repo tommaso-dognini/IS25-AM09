@@ -123,6 +123,7 @@ abstract Card{
 + applyPenalty(player: Player, penalty: int, penaltyType: PenaltyLine): void
 + defeated((player : Player, pos: int): void
 + attackResult(player : Player, pos: int): void
++ addCosmicCredits(player: Player): void
 }
 Player --> Card
 Card --> Game
@@ -181,6 +182,7 @@ class AbandonedShipCard extends Card {
 - removedCount: int
 
 + getPriceInCrew(): int
++ addCosmicCredits(player: Player): void
 + decreasePriceInCrew(): void
 + getNumCosmicCredits(): int
 + acceptPaymentAndReward(player : Player): void
@@ -736,12 +738,14 @@ class Game implements GameInterface{
     - deck: Deck
     - totalResourceMap: Map<ResourceType, int>
     - availableResourceMap: Map<ResourceType, int>
+    - internalState: int
 
     ---
     + check(class : string, name : string) :  bool
     ---
+
     + addPlayer(name: string) : void
-    -  initGame() : void
+    +  initGame() : void
     + applyEffect(player: Player): void
     + stopEffect(player: Player): void
     + rollTheDices() : Int
@@ -792,6 +796,8 @@ class Game implements GameInterface{
     + setGameStatus(gameStatus: GameStatus) : void
     + getGameLevel() : int
     + getPlayers() : List<Player>
+    + getInternalState() : int
+    + setInternalState(internalState : int) : void
 
 
     + getDeck() : Deck
