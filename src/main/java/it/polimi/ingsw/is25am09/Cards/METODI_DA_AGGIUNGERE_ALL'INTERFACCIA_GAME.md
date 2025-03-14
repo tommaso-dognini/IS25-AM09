@@ -4,3 +4,7 @@ MeteorShowerCard:
 - applyEffect
 - activateShield
 - activateDoubleCannon
+
+PiratesCard:
+-
+

@@ -1,4 +1,5 @@
 package it.polimi.ingsw.is25am09.Cards;
+import it.polimi.ingsw.is25am09.Game.GameStatus;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Game.Game;
@@ -12,15 +13,16 @@ import java.util.*;
 
 /* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
 OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
-state = 0 -> Roll dices: meteorList.size() times
-state = 1 -> apply effect: meteorList.size() times, per player
-state = 2 -> activation of the shield
-state = 3 -> activation of the double cannon
-state = 4 -> effect terminated
+state = 0 -> Pirates attack players (computation of firepowers)
+state = 1 -> Roll dices: meteorList.size() times
+state = 2 -> apply effect: meteorList.size() times, per player
+state = 3 -> activation of the shield
+state = 4 -> accept or decline the reward
+state = -1 -> effect terminated
  */
 
 /*
-if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
+if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Pirates")
                 || super.getGame().getStatus() != GameStatus.TURN)
  */
 
@@ -32,11 +34,18 @@ public class PiratesCard extends AdvancedEnemiesCard {
     private List<Integer> shotsDirections;
     private List<Boolean> validShots;
     private int numDicesRolled;
+    private List<Player> gamePlayersCopy;
+    private int shotIndex;
 
     public PiratesCard(String name, int dayToUse, boolean usableOnce, Game game,
                        int numCosmicCredits, int firePower, List<Shot> shotsList) {
         super(name, dayToUse, usableOnce, game, numCosmicCredits, firePower);
         this.shotsList = shotsList;
+        this.shotsDirections = new ArrayList<>();
+        this.validShots = new ArrayList<>();
+        this.numDicesRolled = 0;
+        this.gamePlayersCopy = game.getPlayers();
+        this.shotIndex = 0;
     }
 
     @Override
@@ -73,7 +82,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     // nel main se il colpo è pesante bisogna aggiungere:         System.out.println("Cannonata pesante! Non puo essere difesa!");
     // heavyShot quando shotSize >= 1, altrimenti lightShot
     @Override
-    public void removeComponent(Player player, int shotIndex) throws Exception {
+    public void removeComponent(Player player) throws Exception {
         if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
@@ -96,12 +105,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
             } catch (Exception e) {
                 throw new Exception("Errore nella rimozione del componente");
             }
-        };
+        }
+        System.out.println("Il componente colpito è stato rimosso!");
     }
 
     // se ritorna uno scudo allora va chiamato il metodo activateShield, altrimenti nulla
     @Override
-    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
+    public ShipComponent lightShot(Player player) throws Exception {
         if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
@@ -126,12 +136,18 @@ public class PiratesCard extends AdvancedEnemiesCard {
                 return shield;
             }
         }
-        removeComponent(player, shotIndex);
+
+        System.out.println("Cannonata leggera! Non hai scudi per difenderti!");
+        removeComponent(player);
         return null;
     }
 
     @Override
-    public void activateShield(Player player, int x, int y, int shotIndex) throws Exception{
+    public void activateShield(Player player, int x, int y) throws Exception{
+        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("Pirates")
+                || super.getGame().getStatus() != GameStatus.TURN) {
+            new Exception ("Invalid action");
+        }
 
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
             throw new Exception("Indice del colpo non valido");
@@ -168,29 +184,28 @@ public class PiratesCard extends AdvancedEnemiesCard {
             shield.activate();
         } catch (Exception e) {
             // shield is not activated, the component is removed
-            removeComponent(player, shotIndex);
+            removeComponent(player);
             throw new Exception(e);
         }
         // the shield is activated, nothing happens
-        System.out.println("Il colpo è stato bloccato!");
+        System.out.println("Il colpo è stato bloccato dallo scudo!");
+
+        shotIndex++;
+        if(shotIndex == getShotsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(-1);
+        }
+        else{
+            super.getGame().setInternalState(2);
+        }
     }
 
-    // prima di valutare se un colpo è pesante o meno, bisogna fare il controllo che sia valido e colpisca effettivamente la nave:
-    // if (getValidShots(shotIndex)) {
-    //        if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(getShotsDirections(shotIndex), -1))
-    //                || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, getShotsDirections(shotIndex)))) {
-    //
-    //            System.out.println("Le cannonate punteranno in direzione " + getShotsDirections(shotIndex) + " direzione " + shotSide + " (per tutti i giocatori)");
-    //            // QUI INIZIA TUTTA LA LOGICA DELLE CHIAMATE AI METODI
-    //        } else {
-    //            System.out.println("Il colpo non è andato a buon fine, non avevi nessun componente in quella direzione!");
-    //        }
-    //  }else{
-    //        System.out.println("Le cannonate non sono andate a buon fine, che fortuna!");
-    //  }
-
     @Override
-    public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception{
+    public void rollShotDice(Player player, Dice dice) throws Exception{
+        if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("Pirates")
+                || super.getGame().getStatus() != GameStatus.TURN) {
+            new Exception ("Invalid action");
+        }
         if(numDicesRolled > getShotsList().size()) {
             throw new Exception("Hai già lanciato tutti i dadi");
         }
@@ -200,39 +215,100 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
             throw new Exception("Indice del colpo non valido");
         }
+
         ShipBoard board = player.getShipBoard();
         Shot shot = getShotsList().get(shotIndex);
         Side shotSide = shot.getSide();
         setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
-        this.numDicesRolled++;
 
         if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
             setValidShots(board.isValidCoordinates(getShotsDirections(shotIndex), -1));
         } else {
             setValidShots(board.isValidCoordinates(-1, getShotsDirections(shotIndex)));
         }
+
+        this.numDicesRolled++;
+        this.shotIndex++;
+
+        if(numDicesRolled == getShotsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(2);
+        }
+    }
+
+    @Override
+    public void applyEffect(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
+                || super.getGame().getStatus() != GameStatus.TURN){
+            throw new Exception("Invalid action");
+        }
+
+        ShipBoard board = player.getShipBoard();
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
+
+        if (getValidShots(shotIndex)) {
+            if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(getShotsDirections(shotIndex), -1))
+                    || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, getShotsDirections(shotIndex)))) {
+
+                System.out.println("La cannonata punterà in " + getShotsDirections(shotIndex) + " direzione " + shotSide);
+
+                if(shot.getSize() < 1){
+                    ShipComponent shield = lightShot(player);
+                    if(shield != null){
+                        super.getGame().setInternalState(3);
+                        return;
+                    }
+                }else{
+                    System.out.println("Cannonata pesante! Non puo essere difesa!");
+                    removeComponent(player);
+                }
+
+            } else {
+                System.out.println("La cannonata non ha fatto danni: non avevi nessun componente in quella direzione!");
+            }
+        }else{
+            System.out.println("La cannonata ti ha mancato, che fortuna!");
+        }
+
+        shotIndex++;
+        if(shotIndex == getShotsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(-1);
+        }
     }
 
     @Override
     public void attackResult(Player player) throws Exception{
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Pirates")
+                || super.getGame().getStatus() != GameStatus.TURN) {
+            new Exception ("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
-
+        if(!gamePlayersCopy.contains(player)){
+            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+        }
+        gamePlayersCopy.remove(player);
         double totalFirePower = super.getFireOrCannonPower();
 
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
         if (totalFirePower > getFirePower()) {
             System.out.println("Hai sconfitto l'avversario!");
             setDefeated(true);
+
         } else if (totalFirePower < getFirePower()) {
             System.out.println("Non hai sconfitto l'avversario!");
             addDefeatedPlayer(player);
+            super.getGame().setInternalState(4);
         } else {
             System.out.println("Pareggio!");
         }
 
+        if(player == game.getPlayers().getLast()){
+            super.getGame().setInternalState(1);
+        }
 
     }
 }

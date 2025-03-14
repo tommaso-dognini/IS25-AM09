@@ -1,9 +1,13 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
 import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
+import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 
 public abstract class AdvancedEnemiesCard extends Card {
@@ -38,7 +42,7 @@ public abstract class AdvancedEnemiesCard extends Card {
 
     @Override
     public void setDefeated(boolean value) {
-        defeated = value;
+        super.setDefeated(value);
     }
 
     @Override
@@ -48,14 +52,18 @@ public abstract class AdvancedEnemiesCard extends Card {
 
     @Override
     public void acceptReward(Player player) throws Exception {
+        if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Pirates")
+                || super.getGame().getStatus() != GameStatus.TURN) {
+            new Exception ("Invalid action");
+        }
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot execute the requested action");
         }
-        if (defeated)
-        {
+        if (defeated) {
             player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
             this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
+            super.getGame().setInternalState(1);
         } else {
             throw new Exception("Advanced Enemy Card not defeated!");
         }
@@ -63,12 +71,15 @@ public abstract class AdvancedEnemiesCard extends Card {
 
     @Override
     public void declineReward(Player player) throws Exception {
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Pirates")
+                || super.getGame().getStatus() != GameStatus.TURN) {
+            new Exception ("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player cannot execute the requested action");
         }
-        if (defeated)
-        {
+        if (defeated) {
+            super.getGame().setInternalState(1);
         } else {
             throw new Exception("Advanced Enemy Card not defeated!");
         }

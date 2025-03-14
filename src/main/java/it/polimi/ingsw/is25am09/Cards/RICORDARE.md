@@ -37,3 +37,6 @@ removeRare. Se il giocatore non ha più risorse, non passo i magazzini ma chiamo
 - Macchina stati dentro ogni carta, con internal_state   
 
 - Smugglers commenti su funzione removeBatteries
+
+SI PUO' OTTIMIZZARE IL CODICE NELLE CARTE UTILIZZANDO "game" passato per parametro invece che fare player.getGame() ogni volta
+-
