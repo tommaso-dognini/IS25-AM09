@@ -104,7 +104,7 @@ public class ShipComponent{
 
     //subclasses methods
     public List<InhabitantsType> getInhabitants(){return null;}
-    public void removeAnAstroDude(){}
+    public void removeAnAstroDude() throws Exception {}
     public void addAnAstroDude(InhabitantsType inhabitant){}
     public void setInhabitants(List<InhabitantsType> inhabitants){}
 

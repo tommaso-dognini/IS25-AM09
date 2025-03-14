@@ -21,10 +21,13 @@ public class CabinComponent extends ShipComponent{
 
     //+removeAnAstroDude() : void
     @Override
-    public void removeAnAstroDude(){
+    public void removeAnAstroDude() throws Exception{
         if(!inhabitants.isEmpty()){
             inhabitants.removeFirst();
+        }else{
+            throw new Exception("The cabin is empty");
         }
+
     }
 
     //+addAnAstroDude() : void

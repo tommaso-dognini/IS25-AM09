@@ -90,7 +90,8 @@ public class ShipBoard {
         }
         return inhabitantsMap;
     }
-    
+
+    // Returns the total number of inhabitants
     public int getNumTotalInhabitants(){
         Map<InhabitantsType, Integer> inhabitantsMap = getTotalInhabitants();
         return inhabitantsMap.get(InhabitantsType.NORMAL) + inhabitantsMap.get(InhabitantsType.PURPLE_ALIEN) + inhabitantsMap.get(InhabitantsType.BROWN_ALIEN);
@@ -271,15 +272,19 @@ public class ShipBoard {
     private List<ShipComponent> getNeighbours(int x, int y) {
         List<ShipComponent> neighbours = new ArrayList<ShipComponent>();
         if (x > 0) {
+            // west
             neighbours.add(grid[x-1][y]);
         }
         if (x < width-1) {
+            // east
             neighbours.add(grid[x+1][y]);
         }
         if (y > 0) {
+            //south
             neighbours.add(grid[x][y-1]);
         }
         if (y < height-1) {
+            //north
             neighbours.add(grid[x][y+1]);
         }
         return neighbours;

@@ -1,4 +1,5 @@
 package it.polimi.ingsw.is25am09.Cards;
+import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Game.Game;
 import  it.polimi.ingsw.is25am09.Boards.*;
@@ -11,6 +12,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     private final List<Shot> shotsList;
     private List<Integer> shotsDirections;
     private List<Boolean> validShots;
+    private int numDicesRolled;
 
     public PiratesCard(String name, int dayToUse, boolean usableOnce, Game game,
                        int numCosmicCredits, int firePower, List<Shot> shotsList) {
@@ -107,7 +109,11 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     // gestire eccezione: se lo scudo viene attivato non succede niente, altrimenti viene rimosso il componente bersagliato (removeComponent)
     @Override
-    public boolean activateShield(Player player, ShipComponent shield) throws Exception{
+    public void activateShield(Player player, ShipComponent shield, int shotIndex) throws Exception{
+        ShipBoard board = player.getShipBoard();
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
+
         if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
@@ -118,13 +124,24 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if (shield.getType() != ShipComponentType.SHIELD) {
             throw new Exception("il componente non è uno scudo");
         }
-        try {
-            shield.activate();
+        // if the shot is heavy
+        if (shot.getSize()>=1){
+            throw new Exception("Cannonata pesante! Non può essere difesa!");
+        }
+
+        // if shot is in the right direction
+        if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
+            try {
+                shield.activate();
+            } catch (Exception e) {
+                // shield is not activated, the component is removed
+                removeComponent(player, shotIndex);
+                throw new Exception(e);
+            }
+            // the shield is activated, nothing happens
             System.out.println("Il colpo è stato bloccato!");
-            return true;
-        } catch (Exception e) {
-            throw new RuntimeException("Attivazione annullata");
-            return false;
+        }else{
+            removeComponent(player, shotIndex);
         }
     }
 
@@ -143,6 +160,9 @@ public class PiratesCard extends AdvancedEnemiesCard {
     //  }
     @Override
     public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception{
+        if(numDicesRolled > getShotsList().size()) {
+            throw new Exception("Hai già lanciato tutti i dadi");
+        }
         if(!player.equals(getDefeatedPlayers().getFirst())){
             throw new Exception("Solo il primo giocatore sconfitto può eseguire l'azione richiesta");
         }
@@ -153,6 +173,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         Shot shot = getShotsList().get(shotIndex);
         Side shotSide = shot.getSide();
         setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
+        this.numDicesRolled++;
 
         if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
             setValidShots(board.isValidCoordinates(getShotsDirections(shotIndex), -1));
