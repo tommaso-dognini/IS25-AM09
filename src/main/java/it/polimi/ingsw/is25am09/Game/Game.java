@@ -29,7 +29,10 @@ public class Game implements GameInterface{
     private Map<ResourceType, Integer> totalResourceMap;
     private Map<ResourceType, Integer> availableResourceMap;
 
-    //Constructor
+    //--------------------------------------------------------
+    // Constructors
+    //--------------------------------------------------------
+
     public Game() {
         this.gameLevel = 2; // hard coded for now
         try {
@@ -42,7 +45,7 @@ public class Game implements GameInterface{
     // Initializes the game loading FlightBoard, ShipComponents and Cards and resources
     private void initGame() throws Exception {
         // load json path
-        String path = "src/src/data.json";
+        String path = "src/data.json";
         try {
             // load cards
             CardLoader.loadCards(path, this);
@@ -57,9 +60,51 @@ public class Game implements GameInterface{
         }
     }
 
-    //---------------------------------
-    // Methods exposed to the Controller
+    //--------------------------------------------------------
+    // FSM
+    //--------------------------------------------------------
 
+    // Checks if the action is valid in the current game status
+    // Returns true if the action is valid, throws an exception otherwise
+    // To be called before executing any action
+    // This the code in every method:
+    /*
+    try{
+        checkGameStatus("methodName");
+    } catch (Exception e) {
+        throw new Exception(e);
+    }
+     */
+    private boolean checkGameStatus(String methodName) throws Exception {
+        switch (this.status) {
+            case WAITING:
+                if (methodName.equals("addPlayer")) {
+                    return true;
+                } else {
+                    throw new Exception("Invalid action");
+                }
+                break;
+            case ASSEMBLING:
+                break;
+            case CHECKING:
+                break;
+            case DRAWING:
+                break;
+            case TURN:
+                break;
+            case CHECK_TURN:
+                break;
+            case REWARD:
+                break;
+            case END:
+                break;
+        }
+    }
+}
+
+    //--------------------------------------------------------
+    // Methods exposed to the Controller
+    //--------------------------------------------------------
 
     // Adds a player to the game
     public void addPlayer(Player player) throws Exception {
@@ -110,8 +155,9 @@ public class Game implements GameInterface{
         this.getFlightBoard().getHourGlass().turnUpsideDown();
     }
 
-    // ---------------------------------
+    // ----------------------------------------------------
     // Game methods
+    // ----------------------------------------------------
 
     // Getter and Setter for currentPlayer
     public Player getCurrentPlayer () {

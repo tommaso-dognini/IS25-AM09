@@ -6,7 +6,7 @@ public enum GameStatus {
     CHECKING,
     DRAWING,
     TURN,
-    CHECK,
+    CHECK_TURN,
     REWARD,
     END
 }
