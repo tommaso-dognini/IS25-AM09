@@ -75,10 +75,14 @@ public class MeteorShowerCard extends Card {
                 || super.getGame().getStatus() != GameStatus.TURN){
             throw new Exception("Invalid action");
         }
+
+        if (player != super.getGame().getCurrentPlayer()) {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         if(numDicesRolled > getShotsList().size()) {
             throw new Exception("Hai già lanciato tutti i dadi");
         }
-        if(!player.equals(player.getRocket().getFlightBoard().getFirstRocket().getPlayer())) {
+        if(!player.equals(game.getPlayers().getFirst())) {
             throw new Exception("Solo il primo giocatore può eseguire l'azione richiesta");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
@@ -109,6 +113,9 @@ public class MeteorShowerCard extends Card {
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
                 || super.getGame().getStatus() != GameStatus.TURN){
             throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer()) {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
         }
 
         ShipBoard board = player.getShipBoard();
@@ -165,8 +172,7 @@ public class MeteorShowerCard extends Card {
 
     @Override
     public void removeComponent(Player player) throws Exception {
-        if(player != super.getGame().getCurrentPlayer())
-        {
+        if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {

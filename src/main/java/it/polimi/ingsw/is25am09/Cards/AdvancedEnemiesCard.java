@@ -42,7 +42,7 @@ public abstract class AdvancedEnemiesCard extends Card {
 
     @Override
     public void setDefeated(boolean value) {
-        super.setDefeated(value);
+        setDefeated(value);
     }
 
     @Override
