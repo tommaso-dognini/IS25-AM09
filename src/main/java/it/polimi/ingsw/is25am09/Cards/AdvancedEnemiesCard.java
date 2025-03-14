@@ -85,28 +85,53 @@ public abstract class AdvancedEnemiesCard extends Card {
     }
 
     @Override
-    public void setShotsDirections(int value){
+    public void setShotsDirections(int value) {
 
     }
 
     @Override
-    public int getShotsDirections(int index){
+    public int getShotsDirections(int index) {
         return 0;
     }
 
     @Override
-    public void setValidShots(boolean value){
-
+    public void setValidShots(boolean value) {
     }
 
     @Override
-    public boolean getValidShots(int index){
+    public boolean getValidShots(int index) {
         return false;
     }
 
-    @Override
-    public void attackResult(Player player) throws Exception{
 
+    @Override
+    public void activateShield(Player player, int x, int y, int shotIndex) throws Exception {
     }
+
+    @Override
+    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
+        return null;
+    }
+
+    @Override
+    public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception {
+    }
+
+    @Override
+    public void setProperNumberToRemove(Player player) throws Exception {
+    }
+
+    @Override
+    public void removeAnInhabitant(Player player, int x, int y) throws Exception {
+    }
+
+    @Override
+    public void setRemainingToRemove(int remainingToRemove) {
+    }
+
+    @Override
+    public void applyEffect(Map<Player, Integer> penaltyMap) {
+    }
+
 
 }

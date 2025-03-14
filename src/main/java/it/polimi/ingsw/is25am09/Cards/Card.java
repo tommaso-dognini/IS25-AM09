@@ -553,8 +553,42 @@ public abstract class Card {
 
     }
 
-    public void addCosmicCretidts(Player player) throws Exception{
+    public void  activateShield(Player player, int x, int y, int shotIndex) throws Exception{
+    }
 
+    public ShipComponent smallMeteor(Player player, int shotIndex, List<ShipComponent> attackedList) throws Exception {
+        return null;
+    }
+
+    public ShipComponent bigMeteor(Player player, int shotIndex, List<ShipComponent> attackedList) throws Exception {
+        return null;
+    }
+
+    public void removeComponent(Player player, int shotIndex) throws Exception {
+    }
+
+    public void rollMeteorDice(Player player, int shotIndex, Dice dice) throws Exception {
+    }
+    public void activateDoubleCannon(Player player, int x, int y, int shotIndex) throws Exception {
+    }
+
+    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
+        return null;
+    }
+
+    public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception {
+    }
+
+    public void setProperNumberToRemove(Player player) throws Exception {
+    }
+
+    public void removeAnInhabitant(Player player, int x, int y) throws Exception {
+    }
+
+    public void setRemainingToRemove(int remainingToRemove) {
+    }
+
+    public void applyEffect(Map<Player, Integer> penaltyMap) throws Exception {
     }
 
 }
