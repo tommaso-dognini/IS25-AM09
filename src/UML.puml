@@ -124,6 +124,9 @@ abstract Card{
 + defeated((player : Player, pos: int): void
 + attackResult(player : Player, pos: int): void
 + addCosmicCredits(player: Player): void
++ removeBatteryFromComponent( x: int, y: int, player: Player): void
++ activateShield(x: int, y: int): void
++ rollShotDice(player: Player, shot: Shot, dice: Dice): void
 }
 Player --> Card
 Card --> Game
@@ -140,6 +143,7 @@ class PlanetsCard extends Card{
 + decline(player: Player): void
 + removeResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 + addResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
++ stopEffect(player: Player): void
 }
 
 class Planet{
@@ -206,17 +210,18 @@ class SmugglersCard extends Card{
 + getDefeated(): bool
 + setDefeated(value : bool): void
 + acceptReward(player : Player): void
++ decline(player : Player): void
 + attackResult(player: Player): void
 + loseResources(player : Player) : void
 + removeBattery(remaining: int, player: Player): void
 + removeRare(x: int, y: int, quantity: int): void
 + removeResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 + addResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
++ removeBatteryFromComponent( x: int, y: int, player: Player): void
 }
 
 class OpenSpaceCard extends Card{
 + accept(player: Player): void
-+ decline(player: Player): void
 }
 
 class Meteor {
@@ -355,11 +360,14 @@ class SabotageCard extends Card{
 
 class Deck {
 - cards: List<Card>
+- game: Game
 
++ getGame(): Game
 + getFirstCard(): Card
 + shuffle(): void
 }
 Deck --> Card
+Deck --> Game
 
 class ShipBoard{
 - owner: Player
@@ -734,8 +742,9 @@ enum GameStatus {
 
 class Game implements GameInterface{
     - Players : List<Player>
-    - flippedComponents : Set<ShipComponent>
-    - unFlippedComponents : Set<ShipComponent>
+    - flippedComponents : List<ShipComponent>
+    - handledComponents : List<ShipComponent>
+    - unFlippedComponents : List<ShipComponent>
     - gameLevel: int
     - status: GameStatus
     - currentPlayer: Player
@@ -751,7 +760,7 @@ class Game implements GameInterface{
     ---
 
     + addPlayer(name: string) : void
-    +  initGame() : void
+    + initGame() : void
     + applyEffect(player: Player): void
     + stopEffect(player: Player): void
     + rollTheDices() : Int
@@ -765,7 +774,6 @@ class Game implements GameInterface{
     + choosePlanet(planet: Planet, player: Player): void
     + decline(player: Player): void
     + accept(player: Player): void
-    + shuffle(): void
     + placeShipComponent(component: ShipComponent, x : int, y : int): void
     + useBookedComponent(component: ShipComponent, coordinates): void
     + setTerminatedAssembling(terminated: bool): void
@@ -790,6 +798,13 @@ class Game implements GameInterface{
     + declineReward(player: Player): void
     + acceptPaymentAndReward(player: Player): void
     + removeRare(x: int, y: int, quantity: int): void
+    + acceptFirePower(x: int, y: int): void
+    + declineFirePower(x: int, y: int): void
+    + acceptEnginePower(x: int, y: int): void
+    + declineEnginePower(x: int, y: int): void
+    + removeBatteryFromComponent( x: int, y: int, player: Player): void
+    + activateShield(x: int, y: int): void
+    + rollShotDice(player: Player, shot: Shot, dice: Dice): void
 
     --
     + getCurrentPlayer() : Player

@@ -78,8 +78,6 @@ public class EpidemyCard extends Card {
             System.out.println("Rimosso automaticamente un membro dell'equipaggio dalla cabina in posizione ("
                     + cabinCoord[0] + ", " + cabinCoord[1] + ").");
         }
-
-    this.setUsed();
     }
 }
 

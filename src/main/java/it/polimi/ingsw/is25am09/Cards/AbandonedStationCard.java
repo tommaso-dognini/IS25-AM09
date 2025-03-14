@@ -8,9 +8,9 @@ import java.util.Map;
 /* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
 OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
 state = 0 -> accept or decline reward
-state = 1 -> declined
+state = -1 -> declined (card used)
 state = 2 -> load / unload resources (or stop effect and move rocket)
-state = 3 -> card used
+state = -1 -> card used
  */
 
 public class AbandonedStationCard extends Card {
@@ -41,9 +41,7 @@ public class AbandonedStationCard extends Card {
         {
             throw new Exception("Invalid action");
         }
-        else {
             super.getGame().setInternalState(2);
-        }
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot execute the requested action");
@@ -52,6 +50,7 @@ public class AbandonedStationCard extends Card {
 
         // Check the available resources
         super.checkAvailableResources(this.resources);
+        super.getGame().setInternalState(2);
     }
 
     @Override
@@ -60,9 +59,6 @@ public class AbandonedStationCard extends Card {
                 || super.getGame().getStatus() != GameStatus.TURN)
         {
             throw new Exception("Invalid action");
-        }
-        else {
-            super.getGame().setInternalState(3);
         }
         if (player != super.getGame().getCurrentPlayer())
         {
@@ -88,6 +84,7 @@ public class AbandonedStationCard extends Card {
         } catch (Exception e) {
             throw new Exception("Rocket position not found");
         }
+        super.getGame().setInternalState(-1);
     }
 
     @Override
@@ -97,14 +94,13 @@ public class AbandonedStationCard extends Card {
         {
             throw new Exception("Invalid action");
         }
-        else {
-            super.getGame().setInternalState(1);
-        }
+
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot execute the requested action");
         }
         System.out.println("Hai rifiutato la carta o non hai i requisiti necessari");
+        super.getGame().setInternalState(-1);
     }
 
     @Override

@@ -41,21 +41,21 @@ public class EnergyHolderComponent extends ShipComponent{
 
     //+useBattery() : void
     @Override
-    public void useBattery() throws IllegalStateException{
+    public void useBattery() throws Exception{
         if(numOfBatteries > 0){
             numOfBatteries--;
             super.ownerShip.removeBattery();
         }
-        else throw new IllegalStateException("Non ci sono abbastanza batterie");
+        else throw new Exception("No more batteries");
     }
 
     //+addBattery() : void
     @Override
-    public void addBattery() throws IllegalStateException{
+    public void addBattery() throws Exception{
         if(numOfBatteries < size){
             numOfBatteries++;
         }
-        else throw new IllegalStateException("Vano batterie pieno");
+        else throw new Exception("Already full of batteries");
     }
 
 }

@@ -1,12 +1,21 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
+import it.polimi.ingsw.is25am09.Game.GameStatus;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
+
+/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
+OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
+state = 0 -> show planets, then choose planet or decline
+state = -1 -> declined (card used)
+state = 2 -> load / unload resources (or stop effect)
+state = -1 -> card used
+ */
 
 public class PlanetsCard extends Card {
     private Map<Planet, Player> planetsMap;
@@ -48,6 +57,12 @@ public class PlanetsCard extends Card {
 
     @Override
     public void choosePlanet(Player player, Planet selectedPlanet) throws Exception{
+        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Planets")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player is not the current player");
@@ -85,19 +100,31 @@ public class PlanetsCard extends Card {
 
         // Check the available resources on the planet/bank
         super.checkAvailableResources(selectedPlanet.getResourceMap());
+        super.getGame().setInternalState(2);
     }
 
     @Override
     public void decline(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Planets")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player is not the current player");
         }
         System.out.println(player.getName() + " ha deciso di non atterrare su nessun pianeta.");
+        super.getGame().setInternalState(-1);
     }
 
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipComponent selectedComponent;
 
         try {
@@ -137,6 +164,11 @@ public class PlanetsCard extends Card {
 
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipComponent selectedComponent;
 
         try {
@@ -172,5 +204,20 @@ public class PlanetsCard extends Card {
         else {
             throw new Exception("Player not found on any planet");
         }
+    }
+
+    @Override
+    public void stopEffect(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
+        }
+        super.getGame().setInternalState(-1);
+        System.out.println(player.getName() + " ha deciso di interrompere l'effetto del pianeta.");
     }
 }

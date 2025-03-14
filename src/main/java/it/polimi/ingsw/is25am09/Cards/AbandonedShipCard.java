@@ -9,10 +9,10 @@ import java.util.ArrayList;
 /* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
 OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
 state = 0 -> accept or decline reward
-state = 1 -> declined
+state = -1 -> declined (card used)
 state = 2 -> remove astro
 state = 3 -> add cosmic credits
-state = 4 -> card used
+state = -1 -> card used
  */
 
 public class AbandonedShipCard extends Card {
@@ -56,10 +56,6 @@ public class AbandonedShipCard extends Card {
         {
             throw new Exception("Invalid action");
         }
-        else {
-            super.getGame().setInternalState(2);
-        }
-
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot perform the requested action");
@@ -74,8 +70,6 @@ public class AbandonedShipCard extends Card {
         List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
         int removedCount = 0;
         int penalty = priceInCrew;
-        // Set the card as used
-        this.setUsed();
 
         // While the number of removed crew members is less than the penalty
         System.out.println("Devi rimuovere " + (penalty - removedCount) + " membri dell'equipaggio.");
@@ -105,15 +99,18 @@ public class AbandonedShipCard extends Card {
             }
             System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
         }
+        super.getGame().setInternalState(2);
     }
 
-    @Override public void addCosmicCretidts(Player player) throws Exception{
+    @Override
+    public void addCosmicCretidts(Player player) throws Exception {
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot perform the requested action");
         }
         player.setNumCosmicCredits(getNumCosmicCredits() + this.numCosmicCredits);
-        super.getGame().setInternalState(4);
+        this.setUsed();
+        super.getGame().setInternalState(-1);
     }
 
     @Override
@@ -122,13 +119,6 @@ public class AbandonedShipCard extends Card {
                 || super.getGame().getStatus() != GameStatus.TURN)
         {
             throw new Exception("Invalid action");
-        }
-        else
-        {
-            if (removedCount == this.priceInCrew - 1)
-            {
-                super.getGame().setInternalState(3);
-            }
         }
         if (removedCount >= this.priceInCrew)
         {
@@ -158,6 +148,10 @@ public class AbandonedShipCard extends Card {
 
         selected.removeAnAstroDude();
         this.removedCount++;
+        if (removedCount == this.priceInCrew)
+        {
+            super.getGame().setInternalState(3);
+        }
     }
 
     @Override
@@ -167,13 +161,12 @@ public class AbandonedShipCard extends Card {
         {
             throw new Exception("Invalid action");
         }
-        else {
-            super.getGame().setInternalState(1);
-        }
+
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot perform the requested action");
         }
         System.out.println("Hai rifiutato la carta");
+        super.getGame().setInternalState(-1);
     }
 }
