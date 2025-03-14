@@ -418,8 +418,14 @@ class ShipBoard{
 + useBookedComponent(component: ShipComponent): void
 + setBookedComponent(component: ShipComponent): void
 
-+ checkShipStructure(): bool
-+ showSuggestion() : void
++ checkShipStructure(): Map<Integer,List<int[]>>
+- checkConnectors(x : int, y : int): bool[3]
+- checkEngineDirection(x : int, y : int): bool
+- checkEngineConnection(x : int, y : int): bool
+- checkCannons(x : int, y : int): bool
+- checkIsolatedParts(): bool
++ chooseIsolatedPart(int x, int y): void
++ showSuggestion(errors : Map<Integer,List<int[]>>) : void
 
 + getNoConstructionErrors(): bool
 + setNoConstructionErrors(noConstructionErrors: bool): void

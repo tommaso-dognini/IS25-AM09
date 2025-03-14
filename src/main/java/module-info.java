@@ -5,6 +5,7 @@ module it.polimi.ingsw.is25am09 {
     requires jdk.jdi;
     requires java.desktop;
     requires annotations;
+    requires java.naming;
 
 
     opens it.polimi.ingsw.is25am09 to javafx.fxml;
