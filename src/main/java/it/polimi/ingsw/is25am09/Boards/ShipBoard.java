@@ -3,10 +3,12 @@ package it.polimi.ingsw.is25am09.Boards;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 
+import javax.naming.PartialResultException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 
 // NOTE
@@ -643,13 +645,328 @@ public class ShipBoard {
     // 6) Cannons should not have a close component in the fire direction
     // 7) Isolated parts of the should not exists
 
-    public Map<ShipComponent,Boolean[]> checkShipStructure() {
-        // DA FARE§
-        return null;
+    public Map<Integer, List<int[]>> checkShipStructure() {
+        Map<Integer, List<int[]>> errors = new HashMap<Integer, List<int[]>>();
+
+        Boolean[] checkConnectors;
+        int [] temp = new int[2];
+        List<int[]> tempList;
+
+        // loop over all the components adn check rules 1,2,3,4,5,6
+        for(int i=0;i<width;i++){
+            for(int j=0;j<height;j++){
+                // check if the cell is empty
+                if(grid[i][j]!=null){
+
+                    // check connectors RULE 1 TO 3
+                    try {
+                        checkConnectors = checkConnectors(i,j);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                    if(!checkConnectors[0]){
+                        temp[0]=i+xCellsOfSet;
+                        temp[1]=j+yCellsOfSet;
+                        tempList = errors.get(1);
+                        tempList.add(temp);
+                        errors.put(1,tempList);
+                    }
+                    if(!checkConnectors[1]){
+                        temp[0]=i+xCellsOfSet;
+                        temp[1]=j+yCellsOfSet;
+                        tempList = errors.get(2);
+                        tempList.add(temp);
+                        errors.put(2,tempList);
+                    }
+                    if(!checkConnectors[2]){
+                        temp[0]=i+xCellsOfSet;
+                        temp[1]=j+yCellsOfSet;
+                        tempList = errors.get(3);
+                        tempList.add(temp);
+                        errors.put(3,tempList);
+                    }
+
+                    //check if it is an engine for RULE 4 and 5
+                    if (grid[i][j].getType() == ShipComponentType.ENGINE) {
+                        // check engine direction RULE 4
+                        if(!checkEngineDirection(i,j)){
+                            temp[0]=i+xCellsOfSet;
+                            temp[1]=j+yCellsOfSet;
+                            tempList = errors.get(4);
+                            tempList.add(temp);
+                            errors.put(4,tempList);
+                        }
+
+                        // check engine connection RULE 5
+                        if(!checkEngineConnection(i,j)){
+                            temp[0]=i+xCellsOfSet;
+                            temp[1]=j+yCellsOfSet;
+                            tempList = errors.get(5);
+                            tempList.add(temp);
+                            errors.put(5,tempList);
+                        }
+                    }
+
+                    // check if it is a cannon for RULE 6
+                    if (grid[i][j].getType() == ShipComponentType.CANNON) {
+                        // check cannons RULE 6
+                        if(!checkCannons(i,j)){
+                            temp[0]=i+xCellsOfSet;
+                            temp[1]=j+yCellsOfSet;
+                            tempList = errors.get(6);
+                            tempList.add(temp);
+                            errors.put(6,tempList);
+                        }
+                    }
+                }
+            }
+        }
+
+        // check isolated parts RULE 7
+        if(!checkIsolatedParts()){
+            // Set as cell the one in the left top corner
+            // it is not part of the ship --> it represents all the shipboard
+            temp[0]=0;
+            temp[1]=height;
+            tempList = errors.get(7);
+            tempList.add(temp);
+            errors.put(7,tempList);
+        }
+        if(errors.isEmpty() || errors.size()==0){
+            this.noConstructionErrors = true;
+        }
+        return errors;
     }
 
-    public void ShowSuggestion(){
-        // DA FARE
+    // RULE 1 and 2 and 3
+    // coordinates are given WHITOUT the offset
+    private Boolean[] checkConnectors(int x, int y) throws Exception {
+        ShipComponent component = getComponent(x,y);
+        Boolean[] okRules = new Boolean[3];
+
+        int north = component.getConnectors(Side.NORTH);
+        int east = component.getConnectors(Side.EAST);
+        int south = component.getConnectors(Side.SOUTH);
+        int west = component.getConnectors(Side.WEST);
+
+        List<ShipComponent> neighbours = getNeighbours(x,y);
+
+        //for each neighbour, check all the connectors
+        for (ShipComponent neighbour : neighbours) {
+            // if the neighbour is empty cell, skip
+            if (neighbour == null) {
+                continue;
+            }
+            // get the coordinates of the neighbour
+            int[] neighbourCoordinates;
+            try {
+                 neighbourCoordinates = getComponentCoordinates(neighbour);
+            } catch (Exception e) {
+                throw new Exception(e);
+            }
+            // then I need the connectors on every side of the  neighbour component
+            int neighbourNorth = grid[x][y].getConnectors(Side.NORTH);
+            int neighbourEast = grid[x][y].getConnectors(Side.EAST);
+            int neighbourSouth = grid[x][y].getConnectors(Side.SOUTH);
+            int neighbourWest = grid[x][y].getConnectors(Side.WEST);
+
+            // depending on the side, check ALL the connectors
+            if (neighbourCoordinates[0]==x+1){
+                if(east == 3){
+                    if(neighbourWest == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    }
+                } else if (east == 2) {
+                    if(neighbourWest == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    } else if (neighbourWest == 1){
+                        // violation of RULE 2
+                        okRules[1] = false;
+                    }
+                } else if (east == 1) {
+                    if(neighbourWest == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    } else if (neighbourWest == 2){
+                        // violation of RULE 1
+                        okRules[0] = false;
+                    }
+                } else if (east == 0) {
+                    if(neighbourWest > 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    }
+                }
+            }else if (neighbourCoordinates[0]==x-1){
+                if(west == 3){
+                    if(neighbourEast == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    }
+                } else if (west == 2) {
+                    if(neighbourEast == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    } else if (neighbourEast == 1){
+                        // violation of RULE 2
+                        okRules[1] = false;
+                    }
+                } else if (west == 1) {
+                    if(neighbourEast == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    } else if (neighbourEast == 2){
+                        // violation of RULE 1
+                        okRules[0] = false;
+                    }
+                } else if (west == 0) {
+                    if(neighbourEast > 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    }
+                }
+            }else if (neighbourCoordinates[1]==y+1){
+                if(north == 3){
+                    if(neighbourSouth == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    }
+                } else if (north == 2) {
+                    if(neighbourSouth == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    } else if (neighbourSouth == 1){
+                        // violation of RULE 2
+                        okRules[1] = false;
+                    }
+                } else if (north == 1) {
+                    if(neighbourSouth == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    } else if (neighbourSouth == 2){
+                        // violation of RULE 1
+                        okRules[0] = false;
+                    }
+                } else if (north == 0) {
+                    if(neighbourSouth > 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    }
+                }
+            }else if (neighbourCoordinates[1]==y-1){
+                if(south == 3){
+                    if(neighbourNorth == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    }
+                } else if (south == 2) {
+                    if(neighbourNorth == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    } else if (neighbourNorth == 1){
+                        // violation of RULE 2
+                        okRules[1] = false;
+                    }
+                } else if (south == 1) {
+                    if(neighbourNorth == 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    } else if (neighbourNorth == 2){
+                        // violation of RULE 1
+                        okRules[0] = false;
+                    }
+                } else if (south == 0) {
+                    if(neighbourNorth > 0){
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    }
+                }
+            }
+        }
+        return okRules;
+    }
+    // RULE 4
+    // coordinates are given WHITOUT the offset
+    private boolean checkEngineDirection(int x, int y){
+        // already checked if it is an engine
+        if(grid[x][y].getPointing() != Side.SOUTH){
+            //RULE 4 violation return not okey
+            return false;
+        }
+        return true;
+    }
+    // RULE 5
+    // coordinates are given WHITOUT the offset
+    private boolean checkEngineConnection(int x, int y){
+        // already checked if it is an engine
+        // already checked pointing direction = south
+        Side pointing = grid[x][y].getPointing();
+        if(pointing == Side.SOUTH){
+            if(grid[x][y-1]!=null){
+                //RULE 5 violation return not okey
+                return false;
+            }
+        }
+        return true;
+    }
+    // RULE 6
+    // coordinates are given WHITOUT the offset
+    private boolean checkCannons(int x, int y){
+        // already checked if it is a cannon
+        Side pointing = grid[x][y].getPointing();
+        if(pointing == Side.SOUTH){
+            for (int i = y-1; i > 0; i--) {
+                if(grid[x][i]!=null){
+                    //RULE 6 violation return not okey
+                    return false;
+                }
+            }
+        } else if(pointing == Side.NORTH){
+            for (int i = y+1; i < height; i++) {
+                if(grid[x][i]!=null){
+                    //RULE 6 violation return not okey
+                    return false;
+                }
+            }
+        } else if(pointing == Side.WEST){
+            for (int i = x-1; i > 0; i--) {
+                if(grid[i][y]!=null){
+                    //RULE 6 violation return not okey
+                    return false;
+                }
+            }
+        }else if(pointing == Side.EAST){
+            for (int i = x+1; i < width; i++) {
+                if(grid[i][y]!=null){
+                    //RULE 6 violation return not okey
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    // RULE 7
+    private boolean checkIsolatedParts(){
+
+    }
+
+    public void chooseIsolatedPart(int x, int y){
+
+    }
+
+    public void ShowSuggestion(Map<Integer,List<int[]>> errors){
+        // DA DEFINIRE COME LA VIEW MOSTRA LE COSE. PER ORA METTO PRINTF
+        for (Map.Entry<Integer, List<int[]>> entry : errors.entrySet()) {
+            Integer key = entry.getKey();
+            List<int[]> value = entry.getValue();
+            System.out.println("Violation of Rule: " + key);
+            for (int[] coordinates : value) {
+                System.out.println("Component at coordinates: " + coordinates[0] + " " + coordinates[1]);
+            }
+        }
     }
 
 
