@@ -96,10 +96,10 @@ public class SmugglersCard extends Card {
     public void loseResources(Player player) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The player selected cannot execute the requested action");
         }
         if (this.remainingToRemove == 0) {
-            throw new Exception("Non ci sono più risorse da rimuovere");
+            throw new Exception("There are no resources to remove");
         }
 
         ShipBoard shipBoard = player.getShipBoard();
@@ -145,7 +145,7 @@ public class SmugglersCard extends Card {
     public void removeBattery(int remainingToRemove, Player player) throws Exception{
         if(player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The player selected cannot execute the requested action");
         }
 
         ShipBoard shipBoard = player.getShipBoard();
@@ -155,7 +155,7 @@ public class SmugglersCard extends Card {
         }
         else
         {
-            throw new Exception("Non ci sono batterie da rimuovere");
+            throw new Exception("No batteries to remove");
         }
 
         List<ShipComponent> energysources;
@@ -167,7 +167,7 @@ public class SmugglersCard extends Card {
                 .toList();
 
         if(energysources.isEmpty()){
-            System.out.println("Non hai più batterie da rimuovere");
+            System.out.println("No batteries to remove, empty list");
         } else {
             for(ShipComponent comp : energysources){
                 System.out.println("Componente: " + comp.getCoordinates()[0] + " " + comp.getCoordinates()[1]);
@@ -181,15 +181,15 @@ public class SmugglersCard extends Card {
     @Override
     public void removeRare(int x, int y, int quantity) throws Exception{
         if (quantity > remainingToRemove) {
-            throw new Exception("Non puoi rimuovere più risorse di quelle richieste");
+            throw new Exception("You cannot remove more resources than the remaining amount");
         }
         if (this.defeated) {
-            throw new Exception("I banditi sono stati sconfitti, non devi pagare nulla!");
+            throw new Exception("The smugglers have already been defeated, you cannot remove resources anymore");
         }
         try {
             if( super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y).getType() != ShipComponentType.HOLD)
             {
-                throw new Exception("Il componente selezionato non è un deposito di merci");
+                throw new Exception("The selected component is not a hold");
             }
             this.removeResources(x, y, rarest, quantity);
             this.remainingToRemove -= quantity;
@@ -232,7 +232,7 @@ public class SmugglersCard extends Card {
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         ShipComponent selectedComponent;
         if(!this.defeated){
-            throw new Exception("I banditi non sono stati sconfitti, non puoi eseguire questa operazione");
+            throw new Exception("Smugglers have not been defeated yet");
         }
         try {
             selectedComponent = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);

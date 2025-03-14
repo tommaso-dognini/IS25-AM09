@@ -263,6 +263,7 @@ class WarZoneCard extends Card{
 - firepowerMap: Map<Player, int>
 - priceInCrew: int
 - priceInResources: int
+- numDicesRolled: int
 
 + getWarZoneLines(): WarZoneLine[3]
 + getPenaltyLines(): PenaltyLine[3]

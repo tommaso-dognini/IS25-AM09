@@ -53,7 +53,7 @@ public abstract class AdvancedEnemiesCard extends Card {
     public void acceptReward(Player player) throws Exception {
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot execute the requested action");
         }
         if (defeated)
         {
@@ -68,7 +68,7 @@ public abstract class AdvancedEnemiesCard extends Card {
     public void declineReward(Player player) throws Exception {
         if (player != super.getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot execute the requested action");
         }
         if (defeated)
         {

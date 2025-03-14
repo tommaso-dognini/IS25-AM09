@@ -158,6 +158,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     //  }else{
     //        System.out.println("Le cannonate non sono andate a buon fine, che fortuna!");
     //  }
+
     @Override
     public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception{
         if(numDicesRolled > getShotsList().size()) {

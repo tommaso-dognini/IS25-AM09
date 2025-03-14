@@ -140,7 +140,7 @@ public class ShipComponent{
         ShipBoard shipBoard = this.ownerShip;
         if (player != this.ownerShip.getOwner().getGame().getCurrentPlayer())
         {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player is not the current player");
         }
         try {
             selected = shipBoard.getComponent(x, y);
