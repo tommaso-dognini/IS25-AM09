@@ -273,22 +273,20 @@ public class MeteorShowerCard extends Card {
         }
 
         try {
+            // the double cannon is activated, nothing happens
+            System.out.println("Il colpo è stato bloccato!");
+
+            shotIndex++;
+            if(shotIndex == getShotsList().size()){
+                shotIndex = 0;
+                super.getGame().setInternalState(-1);
+            }
+            else{
+                super.getGame().setInternalState(1);
+            }
             dCannon.activate();
         } catch (Exception e) {
-            removeComponent(player);
             throw new Exception(e);
-        }
-
-        // the double cannon is activated, nothing happens
-        System.out.println("Il colpo è stato bloccato!");
-
-        shotIndex++;
-        if(shotIndex == getShotsList().size()){
-            shotIndex = 0;
-            super.getGame().setInternalState(-1);
-        }
-        else{
-            super.getGame().setInternalState(1);
         }
     }
 
@@ -383,22 +381,21 @@ public class MeteorShowerCard extends Card {
         }
 
         try {
+            // the shield is activated, nothing happens
+            System.out.println("Il colpo è stato bloccato dallo scudo!");
+
+            shotIndex++;
+            if(shotIndex == getShotsList().size()){
+                shotIndex = 0;
+                super.getGame().setInternalState(-1);
+            }
+            else{
+                super.getGame().setInternalState(1);
+            }
             shield.activate();
         } catch (Exception e) {
             // shield is not activated, the component is removed
-            removeComponent(player);
             throw new Exception(e);
-        }
-        // the shield is activated, nothing happens
-        System.out.println("Il colpo è stato bloccato dallo scudo!");
-
-        shotIndex++;
-        if(shotIndex == getShotsList().size()){
-            shotIndex = 0;
-            super.getGame().setInternalState(-1);
-        }
-        else{
-            super.getGame().setInternalState(1);
         }
     }
 

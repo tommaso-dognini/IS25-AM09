@@ -82,7 +82,11 @@ public class ShieldComponent extends ShipComponent{
     //+activate(): void
     @Override
     public void activate() throws CancellationException {
-        super.activate();
+        try {
+            super.activate();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         this.active = true;
     }
 

@@ -1,12 +1,12 @@
 package it.polimi.ingsw.is25am09.ShipComponents;
 
 import it.polimi.ingsw.is25am09.Boards.*;
+import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
 
 import java.util.*;
 
-// NOTE
-// da RIMUOVERE LE coordinate e ownership : ne teniamo traccia nella shipBoard (altrimenti per ogni componte ce da settare tutto)
+// CHIAMO removeBattery SOLO SE internalState == -5
 
 public class ShipComponent{
     protected Map<Side, Integer> connectorsMap;   //Gli interi vanno da 0 (liscio) a 3 (universale)
@@ -14,12 +14,14 @@ public class ShipComponent{
     protected int y;
     protected boolean flipped;
     protected ShipBoard ownerShip;
+    protected Game game;
+    protected int precState;
 
     //Constructor methods
 
     public ShipComponent(Map<Side, Integer> connectorsMap,
                          int x, int y, boolean flipped,
-                         ShipBoard ownerShip){
+                         ShipBoard ownerShip, Game game) {
         this.connectorsMap = connectorsMap;
         this.x = x;
         this.y = y;
@@ -117,6 +119,7 @@ public class ShipComponent{
 
     public void activate() throws Exception {
         List<ShipComponent> energysources;
+        ShipBoard ownerShip = this.game.getCurrentPlayer().getShipBoard();
         energysources=ownerShip.getAllCoordinates(ShipComponentType.ENERGY_HOLDER).stream()
                 .filter(x -> ownerShip.isUsableCoordinates(x[0], x[1]))
                 .map(x -> ownerShip.getComponent(x[0], x[1]))
@@ -130,29 +133,47 @@ public class ShipComponent{
         else {
             // sdiventera un upodate della view
             for(ShipComponent comp : energysources){
-                System.out.println("Componente: " + comp.getCoordinates()[0] + " " + comp.getCoordinates()[1]);
+                int[] coord;
+                try {
+                    coord = this.game.getCurrentPlayer().getShipBoard().getComponentCoordinates(comp);
+                } catch (Exception e) {
+                    throw new Exception(e);
+                }
+                System.out.println("Componente: " + coord[0] + " " + coord[1]);
             }
         }
+        this.precState = game.getInternalState();
+        this.game.setInternalState(-5);
     }
 
     public void removeBattery(int x, int y, Player player) throws Exception
     {
+        if (this.game.getInternalState() != -5)
+        {
+            throw new Exception("The game is not in the right state to remove a battery");
+        }
         ShipComponent selected;
-        ShipBoard shipBoard = this.ownerShip;
-        if (player != this.ownerShip.getOwner().getGame().getCurrentPlayer())
+        if (player != this.game.getCurrentPlayer())
         {
             throw new Exception("The selected player is not the current player");
         }
+
         try {
-            selected = shipBoard.getComponent(x, y);
+            selected = this.game.getCurrentPlayer().getShipBoard().getComponent(x, y);
         } catch (Exception e) {
             throw new Exception(e);
         }
+
         if (selected.getType() != ShipComponentType.ENERGY_HOLDER) {
             throw new Exception("Cannot remove battery from a non-energy holder component");
         }
 
-        selected.useBattery();
+        try {
+            selected.useBattery();
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+        this.game.setInternalState(this.precState);
     }
 
     public void refuse(){}

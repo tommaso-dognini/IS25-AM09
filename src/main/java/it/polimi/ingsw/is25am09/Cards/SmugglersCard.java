@@ -222,7 +222,13 @@ public class SmugglersCard extends Card {
             super.getGame().setInternalState(-1);
         } else {
             for(ShipComponent comp : energysources){
-                System.out.println("Componente: " + comp.getCoordinates()[0] + " " + comp.getCoordinates()[1]);
+                int[] coord;
+                try {
+                    coord = player.getShipBoard().getComponentCoordinates(comp);
+                } catch (Exception e) {
+                    throw new Exception(e);
+                }
+                System.out.println("Componente: " + coord[0] + " " + coord[1]);
                 super.getGame().setInternalState(3);
             }
         }

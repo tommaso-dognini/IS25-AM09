@@ -27,7 +27,7 @@ public class Deck {
         Collections.shuffle(cards);
     }
 
-    public Card getFirstCard() throws Exception {
+    public void getFirstCard() throws Exception {
         if(this.getGame().getStatus() != GameStatus.DRAWING)
         {
             throw new Exception("Invalid action");
@@ -37,7 +37,7 @@ public class Deck {
         }
 
         // poll() gives the first card of the deck and removes it from the deck
-        return cards.poll();
+        this.game.setCurrentCard(cards.poll());
     }
 }
 

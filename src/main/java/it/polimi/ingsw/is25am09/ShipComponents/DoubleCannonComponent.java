@@ -12,7 +12,11 @@ public class DoubleCannonComponent extends CannonComponent{
 
     @Override
     public void activate(){
-        super.activate();
+        try {
+            super.activate();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         this.active = true;
     }
 

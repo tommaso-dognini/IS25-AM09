@@ -12,7 +12,11 @@ public class DoubleEngineComponent extends EngineComponent{
 
     @Override
     public void activate(){
-        super.activate();
+        try {
+            super.activate();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         this.active = true;
     }
 

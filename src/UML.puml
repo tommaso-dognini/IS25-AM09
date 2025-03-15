@@ -26,14 +26,14 @@ Player --> ShipBoard
 Player --> Rocket
 
 abstract Card{
-- name: string
-- dayToUse : int
-- usableOnce: bool
-- used: bool
-- usedBy: List<Player>
-- game: Game
-- fireOrCannonList: List<int[]>
-- fireOrCannonPower: double
+# name: string
+# dayToUse : int
+# usableOnce: bool
+# used: bool
+# usedBy: List<Player>
+# game: Game
+# fireOrCannonList: List<int[]>
+# fireOrCannonPower: double
 
 + applyEffect(player: Player): void
 + stopEffect(player: Player): void
@@ -81,9 +81,9 @@ abstract Card{
 + setFireOrCannonList(fireOrCannonList: List<int[]>): void
 + resetFireOrEngine(): void
 + increaseFireOrEngine(value: double): void
-+ acceptFirePower(x: int, y: int): void
++ acceptFirePower(x: int, y: int): ShipComponent
 + declineFirePower(x: int, y: int): void
-+ acceptEnginePower(x: int, y: int): void
++ acceptEnginePower(x: int, y: int): ShipComponent
 + declineEnginePower(x: int, y: int): void
 + getFireOrCannonPower(): double
 # firePower(player : Player): void
@@ -553,6 +553,8 @@ class ShipComponent{
     #y : int
     #flipped : bool
     #ownerShip: ShipBoard
+    #game: Game
+    #precState: int
 
     'Da verificare se fare una funzione per lato
     +getType() : ShipComponentType
