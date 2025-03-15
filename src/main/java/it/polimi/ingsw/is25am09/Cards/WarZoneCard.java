@@ -578,7 +578,7 @@ public class WarZoneCard extends Card {
                 }
                 // the shield is activated, nothing happens
                 System.out.println("Il colpo è stato bloccato!");
-                shield.activate();
+                this.activate();
             } catch (Exception e) {
                 // shield is not activated, the component is removed
                 throw new Exception(e);

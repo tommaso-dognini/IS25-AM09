@@ -203,7 +203,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
                 super.getGame().setInternalState(2);
             }
 
-            shield.activate();
+            this.activate();
         } catch (Exception e) {
             // shield is not activated, the component is removed
             throw new Exception(e);

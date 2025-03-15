@@ -128,6 +128,7 @@ abstract Card{
 + activateShield(player: Player, x: int, y: int, shotIndex: ShotIndex): void
 + rollShotDice(player: Player, shot: Shot, dice: Dice): void
 + declineShield(player: Player): void
++ removeBattery(x: int, y: int, player: Player): void
 }
 Player --> Card
 Card --> Game
@@ -553,14 +554,13 @@ class ShipComponent{
     #y : int
     #flipped : bool
     #ownerShip: ShipBoard
-    #game: Game
-    #precState: int
 
     'Da verificare se fare una funzione per lato
     +getType() : ShipComponentType
     +leftRotate() : void
     +rightRotate() : void
     +fillBattery(): void
+    +activate(): void
     +getConnectors(side: Side) : int
     +getConnectedComponents() : List<ShipComponent>
     +getCoordinates() : int[2]

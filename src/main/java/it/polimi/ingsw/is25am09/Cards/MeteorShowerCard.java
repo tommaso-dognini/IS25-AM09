@@ -284,7 +284,7 @@ public class MeteorShowerCard extends Card {
             else{
                 super.getGame().setInternalState(1);
             }
-            dCannon.activate();
+            super.activate();
         } catch (Exception e) {
             throw new Exception(e);
         }
@@ -392,7 +392,7 @@ public class MeteorShowerCard extends Card {
             else{
                 super.getGame().setInternalState(1);
             }
-            shield.activate();
+            super.activate();
         } catch (Exception e) {
             // shield is not activated, the component is removed
             throw new Exception(e);
