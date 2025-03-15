@@ -13,6 +13,7 @@ import java.util.*;
 OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
 state = 0 -> accept or decline enginepower
 state = 1 -> accept or decline firepower
+state = 2 -> sum firepower or enginepower
 state = -1 -> activated/deactivated all. (Finished)
  */
 
@@ -25,6 +26,7 @@ public abstract class Card {
     protected Game game;
     protected List<ShipComponent> fireOrCannonList;
     protected double fireOrCannonPower;
+    protected int precState;
 
     public Card(String name, int dayToUse, boolean usableOnce, Game game) {
         this.name = name;
@@ -33,6 +35,9 @@ public abstract class Card {
         this.game = game;
         this.used = false;
         this.usedBy = new ArrayList<>();
+        this.fireOrCannonList = new ArrayList<>();
+        this.fireOrCannonPower = 0;
+        this.precState = 0;
     }
 
     public void stopEffect(Player player) throws Exception {
@@ -131,7 +136,7 @@ public abstract class Card {
     }
 
     public void findPlayer() {
-        return null;
+        return;
     }
 
     public void applyPenalty(Player player) throws Exception {
@@ -190,13 +195,11 @@ public abstract class Card {
         this.fireOrCannonPower += value;
     }
 
-    public void acceptFirePower(int x, int y) throws Exception {
-        if (this.getGame().getInternalState() != 1 || this.getGame().getStatus() != GameStatus.ACTIVATE)
-        {
+    public ShipComponent acceptFirePower(int x, int y) throws Exception {
+        if (this.getGame().getInternalState() != 1 || this.getGame().getStatus() != GameStatus.ACTIVATE) {
             throw new Exception("Invalid action");
         }
         ShipComponent selected;
-        double totalFirePower = 0;
         try {
             selected = this.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
         } catch (Exception e) {
@@ -215,22 +218,32 @@ public abstract class Card {
             throw new Exception("You don't have enough batteries to activate the cannon.");
         }
 
-        Side side = selected.getPointing();
+        try {
+            Side side = selected.getPointing();
+            double totalFirePower = 0;
+            System.out.println("Cannone attivato!");
+            if (side == Side.NORTH) {
+                totalFirePower += 2;
+            } else {
+                totalFirePower += 1;
+            }
 
-        selected.activate();
-        System.out.println("Cannone attivato!");
-        if (side == Side.NORTH) {
-            totalFirePower += 2;
-        } else {
-            totalFirePower += 1;
+            fireOrCannonList.remove(selected);
+            this.increaseFireOrEngine(totalFirePower);
+            if (this.fireOrCannonList.isEmpty())
+            {
+                this.getGame().setInternalState(-1);
+            }
+            else
+            {
+                this.getGame().setInternalState(1);
+            }
+            selected.activate();
+        } catch (Exception e) {
+            throw new Exception(e);
         }
 
-        fireOrCannonList.remove(selected);
-        this.increaseFireOrEngine(totalFirePower);
-        if (this.fireOrCannonList.isEmpty())
-        {
-            this.getGame().setInternalState(-1);
-        }
+        return selected;
     }
 
     public void declineFirePower(int x, int y) throws Exception {
@@ -299,13 +312,21 @@ public abstract class Card {
             throw new Exception("You don't have enough batteries to activate the engine.");
         }
 
-        selected.activate();
-        fireOrCannonList.remove(selected);
-        System.out.println("Motore attivato!");
-        this.increaseFireOrEngine(1);
-        if (this.fireOrCannonList.isEmpty())
-        {
-            this.getGame().setInternalState(-1);
+        try {
+            fireOrCannonList.remove(selected);
+            System.out.println("Motore attivato!");
+            this.increaseFireOrEngine(1);
+            if (this.fireOrCannonList.isEmpty())
+            {
+                this.getGame().setInternalState(-1);
+            }
+            else
+            {
+                this.getGame().setInternalState(0);
+            }
+            selected.activate();
+        } catch (Exception e) {
+            throw new Exception(e);
         }
     }
 
@@ -688,6 +709,10 @@ public abstract class Card {
     }
 
     public void declineShield(Player player, int shotIndex) throws Exception {
+
+    }
+
+    public void declineShield(Player player) throws Exception {
 
     }
 }

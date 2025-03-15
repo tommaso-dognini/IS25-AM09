@@ -44,7 +44,7 @@ public class EnergyHolderComponent extends ShipComponent{
     public void useBattery() throws Exception{
         if(numOfBatteries > 0){
             numOfBatteries--;
-            super.ownerShip.removeBattery();
+            super.game.getCurrentPlayer().getShipBoard().removeBattery();
         }
         else throw new Exception("No more batteries");
     }

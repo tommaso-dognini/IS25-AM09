@@ -573,20 +573,19 @@ public class WarZoneCard extends Card {
         // if shot is in the right direction
         if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
             try {
-                shield.activate();
                 if (shotIndex == getShotsList().size() - 1) {
                     super.getGame().setInternalState(-1);
                 }
                 // the shield is activated, nothing happens
                 System.out.println("Il colpo è stato bloccato!");
+                shield.activate();
             } catch (Exception e) {
                 // shield is not activated, the component is removed
-                removeComponent(player, shotIndex);
                 throw new Exception(e);
             }
         } else {
             System.out.println("Lo scudo selezionato non protegge la direzione del colpo");
-            removeComponent(player, shotIndex);
+            super.getGame().setInternalState(5);
         }
     }
 
