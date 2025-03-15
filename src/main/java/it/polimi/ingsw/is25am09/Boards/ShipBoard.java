@@ -4,10 +4,7 @@ import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 
 import javax.naming.PartialResultException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
@@ -141,7 +138,7 @@ public class ShipBoard {
                 for (int j = 0; j < height; j++) {
                     if (grid[i][j] == component) {
                         // verificare con mattia
-                        grid[i][j].setCoordinates(0,0);
+                        grid[i][j].setCoordinates(-1,-1);
                         grid[i][j] = null;
                         return;
                     }
@@ -731,10 +728,9 @@ public class ShipBoard {
 
         // check isolated parts RULE 7
         if(!checkIsolatedParts()){
-            // Set as cell the one in the left top corner
-            // it is not part of the ship --> it represents all the shipboard
-            temp[0]=0;
-            temp[1]=height;
+            // Set as cell [-width,-height] --> indicates the entire ship
+            temp[0]=-width;
+            temp[1]=-height;
             tempList = errors.get(7);
             tempList.add(temp);
             errors.put(7,tempList);
@@ -957,11 +953,85 @@ public class ShipBoard {
 
     // RULE 7
     private boolean checkIsolatedParts(){
-
+        int num =0;
+        int connected = 0;
+        Boolean done = false;
+        // get the first not empty cell
+        // get all the connected components
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                if(grid[i][j]!=null){
+                    // count the number of components
+                    num ++;
+                    if(!done){
+                        try {
+                            // get the number of connected components to the first not null;
+                            done = true;
+                            connected = getAllConnectedComponents(i,j).size();
+                        } catch (Exception e) {
+                            done = false;
+                            continue;
+                        }
+                    }
+                }
+            }
+        }
+        // if the number of components is different from the number of connected components
+        // there are isolated parts
+        if(num!=connected){
+            // not okey
+            return false;
+        }
+        //okey
+        return true;
     }
 
-    public void chooseIsolatedPart(int x, int y){
+    // Returns a list of all the reachable components from the given coordinates
+    // NOTE that the coordinates give should WITHOUT the offset
+    private List<ShipComponent> getAllConnectedComponents(int x, int y) throws Exception {
+        ShipComponent start = getComponent(x +xCellsOfSet, y+yCellsOfSet);
+        if(start == null) {
+            throw new Exception("The cell (" + x +xCellsOfSet + ", " + y+yCellsOfSet + ") is empty!");
+        }
+        // Usare un Set per evitare cicli e visite ripetute
+        Set<ShipComponent> visited = new HashSet<>();
+        List<ShipComponent> result = new ArrayList<>();
+        dfs(start, visited, result);
+        return result;
+    }
 
+    private void dfs(ShipComponent comp, Set<ShipComponent> visited, List<ShipComponent> result) throws Exception {
+        if(comp == null || visited.contains(comp)) {
+            return;
+        }
+        visited.add(comp);
+        result.add(comp);
+        // Otteniamo le coordinate del componente dal punto di vista dell'utente (con offset)
+        int[] coords = getComponentCoordinates(comp);
+        // Recuperiamo i componenti collegati a questo componente
+        List<ShipComponent> neighbours = getConnectedComponents(coords[0], coords[1]);
+        for (ShipComponent neighbour : neighbours) {
+            dfs(neighbour, visited, result);
+        }
+    }
+
+    // Given the coordinates of a component, it removes all the other components that are not linked to it
+    public void chooseIsolatedPart(int x, int y) throws Exception {
+        List<ShipComponent> connectedComponents = new ArrayList<ShipComponent>();
+        try {
+            connectedComponents = getAllConnectedComponents(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+        // remove all the other components that are not linked
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                if (!connectedComponents.contains(grid[i][j])) {
+                    grid[i][j].setCoordinates(-1,-1);
+                    grid[i][j] = null;
+                }
+            }
+        }
     }
 
     public void ShowSuggestion(Map<Integer,List<int[]>> errors){
