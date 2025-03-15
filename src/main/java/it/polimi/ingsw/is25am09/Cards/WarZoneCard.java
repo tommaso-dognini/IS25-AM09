@@ -510,7 +510,7 @@ public class WarZoneCard extends Card {
     }
 
     @Override
-    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
+    public ShipComponent lightShot(Player player) throws Exception {
         if(player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot perform the requested action");
@@ -538,7 +538,7 @@ public class WarZoneCard extends Card {
     }
 
     @Override
-    public void activateShield(Player player, int x, int y, int shotIndex) throws Exception{
+    public void activateShield(Player player, int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 5 || !super.getGame().getCurrentCard().getName().equals("WarZone")
                 || super.getGame().getStatus() != GameStatus.TURN)
         {
@@ -590,7 +590,7 @@ public class WarZoneCard extends Card {
     }
 
     @Override
-    public void declineShield(Player player, int shotIndex) throws Exception {
+    public void declineShield(Player player) throws Exception {
         if (super.getGame().getInternalState() != 5 || !super.getGame().getCurrentCard().getName().equals("WarZone")
                 || super.getGame().getStatus() != GameStatus.TURN)
         {
@@ -607,7 +607,7 @@ public class WarZoneCard extends Card {
     }
 
     @Override
-    public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception{
+    public void rollShotDice(Player player, Dice dice) throws Exception{
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("WarZone")
                 || super.getGame().getStatus() != GameStatus.TURN)
         {
@@ -683,19 +683,16 @@ public class WarZoneCard extends Card {
             shotIndex = 0;
             super.getGame().setInternalState(-1);
         }
-//        else {
-//            applyEffect(player);
-//        }
     }
 
     @Override
     public void setValidShots(boolean value){
-        this.validShots.add(Boolean.valueOf(value));
+        this.validShots.add(value);
     }
 
     @Override
     public void setShotsDirections(int value){
-        this.shotsDirections.add(Integer.valueOf(value));
+        this.shotsDirections.add(value);
     }
 
     @Override

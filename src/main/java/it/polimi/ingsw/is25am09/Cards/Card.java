@@ -195,7 +195,7 @@ public abstract class Card {
         this.fireOrCannonPower += value;
     }
 
-    public ShipComponent acceptFirePower(int x, int y) throws Exception {
+    public void acceptFirePower(int x, int y) throws Exception {
         if (this.getGame().getInternalState() != 1 || this.getGame().getStatus() != GameStatus.ACTIVATE) {
             throw new Exception("Invalid action");
         }
