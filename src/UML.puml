@@ -432,6 +432,8 @@ class ShipBoard{
 - checkEngineConnection(x : int, y : int): bool
 - checkCannons(x : int, y : int): bool
 - checkIsolatedParts(): bool
+- getAllConnectedComponents(x : int, y : int): List<ShipComponent>
+- dfs(component: ShipComponent, visited Set<ShipComponent>, result : List<ShipComponent>): void
 + chooseIsolatedPart(int x, int y): void
 + showSuggestion(errors : Map<Integer,List<int[]>>) : void
 
