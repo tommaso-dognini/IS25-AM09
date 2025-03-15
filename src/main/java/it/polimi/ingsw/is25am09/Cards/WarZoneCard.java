@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.Game.GameStatus;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Boards.*;
@@ -10,6 +11,19 @@ import  java.util.Scanner;
 import java.util.Map;
 import it.polimi.ingsw.is25am09.PhysicalComponents.*;
 import java.util.HashMap;
+
+/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
+OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
+state = 0 -> find player for first penalty (automatic)
+state = 1 -> apply penalty (automatic), if crew no more action needed
+state = 2 -> remove astro
+state = 3 -> remove resources
+state = 4 -> apply shots, rolls the dices (and other automatic actions)
+state = 5 -> activate / decline shield
+state = 6 -> remove component / analyze shot dimension in game
+state = -1 -> card used (for the current penalty)
+ */
+
 
 public class WarZoneCard extends Card {
     private final WarZoneLine[] warZoneLines;
@@ -21,6 +35,9 @@ public class WarZoneCard extends Card {
     private int priceInCrew;
     private int priceInResources;
     private int numDicesRolled;
+    private List<Boolean> validShots;
+    private List<Integer> shotsDirections;
+    int shotIndex;
 
     public WarZoneCard(String name, int dayToUse, boolean usableOnce, Game game,
                        WarZoneLine[] warZoneLines, PenaltyLine[] penaltyLines,
@@ -33,6 +50,9 @@ public class WarZoneCard extends Card {
         this.priceInCrew = 0;
         this.priceInResources = 0;
         this.numDicesRolled = 0;
+        this.validShots = new ArrayList<>();
+        this.shotsDirections = new ArrayList<>();
+        this.shotIndex = 0;
     }
 
     @Override
@@ -247,6 +267,7 @@ public class WarZoneCard extends Card {
             throw new Exception("Penalty line index out of bounds");
         }
         // for each lines
+        super.getGame().setInternalState(0);
         WarZoneLine criterion = warZoneLines[penaltyLine];
         PenaltyLine penaltyType = penaltyLines[penaltyLine];
         int penaltyValue = penaltyValues[penaltyLine];
@@ -265,6 +286,7 @@ public class WarZoneCard extends Card {
         // Apply the penalty to the target player
         else {
             try {
+                super.getGame().setInternalState(1);
                 applyPenalty(targetPlayer, penaltyValue, penaltyType);
             } catch (Exception e) {
                 throw new Exception("Error in applying the penalty");
@@ -274,6 +296,12 @@ public class WarZoneCard extends Card {
 
     @Override
     public void removeAstro(int x, int y) throws Exception{
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("WarZone")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+
         ShipComponent selected;
         try {
             selected = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
@@ -298,10 +326,18 @@ public class WarZoneCard extends Card {
 
         selected.removeAnAstroDude();
         this.priceInCrew--;
+        if (this.priceInCrew == 0) {
+            super.getGame().setInternalState(-1);
+        }
     }
 
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("WarZone")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipComponent selectedComponent;
 
         try {
@@ -325,12 +361,14 @@ public class WarZoneCard extends Card {
         }
         this.priceInResources--;
         super.getGame().addResources(resourceType, quantity);
+        if(this.priceInResources == 0) {
+            super.getGame().setInternalState(-1);
+        }
     }
 
     @Override
     public void applyPenalty(Player player, int penalty, PenaltyLine penaltyType) throws Exception{
 
-        Scanner scanner = new Scanner(System.in);
         ShipBoard board = player.getShipBoard();
 
         // Check the type of the penalty
@@ -350,6 +388,7 @@ public class WarZoneCard extends Card {
                 } catch (Exception e) {
                     throw new Exception("Rocket position not found");
                 }
+                super.getGame().setInternalState(-1);
                 break;
 
             case CREWLOSS:
@@ -383,6 +422,7 @@ public class WarZoneCard extends Card {
                     }
                     System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
                 }
+                super.getGame().setInternalState(2);
                 break;
 
             case RESOURCESLOSS:
@@ -421,6 +461,7 @@ public class WarZoneCard extends Card {
                     }
                     System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
                 }
+                super.getGame().setInternalState(3);
                 break;
 
             case SHOT:
@@ -430,7 +471,7 @@ public class WarZoneCard extends Card {
                     Shot shot = this.getShotsList().get(i);
                     System.out.println("Colpo " + (i + 1) + ": " + shot);
                 }
-
+                super.getGame().setInternalState(4);
                 break;
             default:
                 throw new Exception("Penalty type not recognized");
@@ -463,6 +504,9 @@ public class WarZoneCard extends Card {
                 throw new Exception("Error in removing the component");
             }
         };
+        if(shotIndex == getShotsList().size() - 1) {
+            super.getGame().setInternalState(-1);
+        }
     }
 
     @Override
@@ -484,20 +528,34 @@ public class WarZoneCard extends Card {
             ShipComponent shield = board.getComponent(coord[0], coord[1]);
 
             if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
+                System.out.println("Scudo trovato in posizione (" + coord[0] + ", " + coord[1] + ")");
+                super.getGame().setInternalState(5);
                 return shield;
             }
         }
+        removeComponent(player, shotIndex);
         return null;
     }
 
     @Override
-    public void activateShield(Player player, ShipComponent shield, int shotIndex) throws Exception{
+    public void activateShield(Player player, int x, int y, int shotIndex) throws Exception{
+        if (super.getGame().getInternalState() != 5 || !super.getGame().getCurrentCard().getName().equals("WarZone")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipBoard board = player.getShipBoard();
         Shot shot = getShotsList().get(shotIndex);
         Side shotSide = shot.getSide();
+        ShipComponent shield;
 
         if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player cannot perform the requested action");
+        }
+        try {
+            shield = board.getComponent(x, y);
+        } catch (Exception e) {
+            throw new Exception("Error in getting the selected shield");
         }
         if(player.getShipBoard().getAllComponents(ShipComponentType.SHIELD).contains(shield) == false)
         {
@@ -511,24 +569,51 @@ public class WarZoneCard extends Card {
             throw new Exception("Heavy shot, the shield cannot block it");
         }
 
+        super.getGame().setInternalState(6);
         // if shot is in the right direction
         if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
             try {
                 shield.activate();
+                if (shotIndex == getShotsList().size() - 1) {
+                    super.getGame().setInternalState(-1);
+                }
+                // the shield is activated, nothing happens
+                System.out.println("Il colpo è stato bloccato!");
             } catch (Exception e) {
                 // shield is not activated, the component is removed
                 removeComponent(player, shotIndex);
                 throw new Exception(e);
             }
-            // the shield is activated, nothing happens
-            System.out.println("Il colpo è stato bloccato!");
-        }else{
+        } else {
+            System.out.println("Lo scudo selezionato non protegge la direzione del colpo");
             removeComponent(player, shotIndex);
         }
     }
 
     @Override
+    public void declineShield(Player player, int shotIndex) throws Exception {
+        if (super.getGame().getInternalState() != 5 || !super.getGame().getCurrentCard().getName().equals("WarZone")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player cannot execute the requested action");
+        }
+        System.out.println("Hai rifiutato l'attivazione dello scudo'");
+        super.getGame().setInternalState(6);
+        removeComponent(player, shotIndex);
+    }
+
+    @Override
     public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception{
+        if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("WarZone")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
         if(numDicesRolled > getShotsList().size()) {
             throw new Exception("You have already rolled the dice for all the shots");
         }
@@ -544,10 +629,83 @@ public class WarZoneCard extends Card {
         setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
         this.numDicesRolled++;
 
+        if(numDicesRolled == getShotsList().size()) {
+            super.getGame().setInternalState(6);
+        }
+
         if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
             setValidShots(board.isValidCoordinates(getShotsDirections(shotIndex), -1));
         } else {
             setValidShots(board.isValidCoordinates(-1, getShotsDirections(shotIndex)));
         }
+    }
+
+    @Override
+    public void applyEffect(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 6 || !super.getGame().getCurrentCard().getName().equals("WarZone")
+                || super.getGame().getStatus() != GameStatus.TURN){
+            throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer()) {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
+
+        ShipBoard board = player.getShipBoard();
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
+
+        if (getValidShots(shotIndex)) {
+            if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(getShotsDirections(shotIndex), -1))
+                    || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, getShotsDirections(shotIndex)))) {
+
+                System.out.println("La cannonata punterà in " + getShotsDirections(shotIndex) + " direzione " + shotSide);
+
+                if(shot.getSize() < 1){
+                    ShipComponent shield = lightShot(player, shotIndex);
+                    if(shield != null){
+                        shotIndex++;
+                        super.getGame().setInternalState(5);
+                        return;
+                    }
+                }else{
+                    System.out.println("Cannonata pesante! Non puo essere difesa!");
+                    removeComponent(player, shotIndex);
+                }
+
+            } else {
+                System.out.println("La cannonata non ha fatto danni: non avevi nessun componente in quella direzione!");
+            }
+        }else{
+            System.out.println("La cannonata ti ha mancato, che fortuna!");
+        }
+
+        shotIndex++;
+        if(shotIndex == getShotsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(-1);
+        }
+//        else {
+//            applyEffect(player);
+//        }
+    }
+
+    @Override
+    public void setValidShots(boolean value){
+        this.validShots.add(Boolean.valueOf(value));
+    }
+
+    @Override
+    public void setShotsDirections(int value){
+        this.shotsDirections.add(Integer.valueOf(value));
+    }
+
+    @Override
+    public boolean getValidShots(int index){
+        return validShots.get(index);
+    }
+
+    @Override
+    public int getShotsDirections(int index){
+        return shotsDirections.get(index);
     }
 }

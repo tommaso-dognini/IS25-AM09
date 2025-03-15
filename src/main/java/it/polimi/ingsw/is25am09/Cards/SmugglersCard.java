@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.Game.GameStatus;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.Boards.*;
@@ -7,6 +8,15 @@ import java.util.*;
 import java.util.List;
 import java.util.ArrayList;
 
+/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
+OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
+state = 0 -> attack result
+state = 1 -> defeated enemy, so accept or decline.
+state = 2 -> remove rare (after the call of loseResources)
+state = 3 -> remove battery
+state = 4 -> load / unload resources or stop effect
+state = -1 -> card used / draw
+ */
 
 public class SmugglersCard extends Card {
     private final int penaltyPoints;
@@ -65,20 +75,59 @@ public class SmugglersCard extends Card {
     }
 
     @Override
-    public void acceptReward(Player player) {
+    public void accept(Player player) throws Exception {
+        if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+
+        if(!this.defeated)
+        {
+            throw new Exception("Not defeated yet");
+        }
+
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The player selected cannot execute the requested action");
+        }
 
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
 
         super.checkAvailableResources(this.reward);
+
+        super.getGame().setInternalState(4);
     }
 
     @Override
-    public void attackResult(Player player) {
+    public void decline(Player player) throws Exception {
+        if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player cannot execute the requested action");
+        }
+        System.out.println("Hai rifiutato la carta");
+        super.getGame().setInternalState(-1);
+    }
+
+    @Override
+    public void attackResult(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
         double totalFirePower = super.getFireOrCannonPower();
 
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
         if (totalFirePower > getFirePower()) {
             System.out.println("Hai sconfitto l'avversario!");
+            super.getGame().setInternalState(1);
             setDefeated(true);
         } else if (totalFirePower < getFirePower()) {
             System.out.println("Non hai sconfitto l'avversario!");
@@ -89,11 +138,13 @@ public class SmugglersCard extends Card {
             }
         } else {
             System.out.println("Pareggio!");
+            super.getGame().setInternalState(-1);
         }
     }
 
     @Override
     public void loseResources(Player player) throws Exception{
+
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The player selected cannot execute the requested action");
@@ -137,6 +188,7 @@ public class SmugglersCard extends Card {
             else {
                 System.out.println(availableHolds);
                 rarest = resource;
+                super.getGame().setInternalState(2);
             }
         }
     }
@@ -148,7 +200,6 @@ public class SmugglersCard extends Card {
             throw new Exception("The player selected cannot execute the requested action");
         }
 
-        ShipBoard shipBoard = player.getShipBoard();
         // if we reach this point, we have not removed enough resources, hence we need to remove batteries
         if(remainingToRemove > 0){
             System.out.println("Non ci sono più risorse a disposizione. Vanno rimosse " + remainingToRemove + " unità di batteria.");
@@ -168,18 +219,59 @@ public class SmugglersCard extends Card {
 
         if(energysources.isEmpty()){
             System.out.println("No batteries to remove, empty list");
+            super.getGame().setInternalState(-1);
         } else {
             for(ShipComponent comp : energysources){
                 System.out.println("Componente: " + comp.getCoordinates()[0] + " " + comp.getCoordinates()[1]);
+                super.getGame().setInternalState(3);
             }
         }
-
-        // A QUESTO PUNTO L'UTENTE DOVRA' CHIAMARE IL METODO removeBattery(int x, int y, Player player)
-        // QUESTA FUNZIONE DEVE ESSERE CHIAMATA FINCHE' remainingToRemove > 0
     }
 
     @Override
+    public void removeBatteryFromComponent(int x, int y, Player player) throws Exception{
+        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+        if (player != this.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
+        }
+        ShipComponent selected;
+        ShipBoard shipBoard = player.getShipBoard();
+        try {
+            selected = shipBoard.getComponent(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+
+        if (selected.getType() != ShipComponentType.ENERGY_HOLDER) {
+            throw new Exception("Cannot remove battery from a non-energy holder component");
+        }
+
+        try {
+            selected.useBattery();
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+
+        this.remainingToRemove--;
+        System.out.println("Remaining resources to remove: " + this.remainingToRemove);
+        if (this.remainingToRemove == 0) {
+            super.getGame().setInternalState(-1);
+        }
+    }
+
+
+    @Override
     public void removeRare(int x, int y, int quantity) throws Exception{
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
         if (quantity > remainingToRemove) {
             throw new Exception("You cannot remove more resources than the remaining amount");
         }
@@ -191,8 +283,40 @@ public class SmugglersCard extends Card {
             {
                 throw new Exception("The selected component is not a hold");
             }
-            this.removeResources(x, y, rarest, quantity);
+
+            // analogo a removeResources ma con tipo fisso, non posso chiamare la funzione perché diverso internalstate
+
+            ShipComponent selectedComponent;
+
+            try {
+                selectedComponent = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
+            } catch (Exception e) {
+                throw new Exception(e);
+            }
+
+            if (selectedComponent.getType() != ShipComponentType.HOLD) {
+                throw new Exception("Cannot remove resources to a non-hold component");
+            }
+
+            if (!selectedComponent.isSpecial() && this.rarest == ResourceType.RED) {
+                throw new Exception("Cannot remove red resources to a non-special component");
+            }
+
+            try {
+                selectedComponent.removeNResources(this.rarest, quantity);
+            } catch (Exception e) {
+                throw new Exception(e);
+            }
+
+            super.getGame().addResources(this.rarest, quantity);
+
+            // fine analogo
+
             this.remainingToRemove -= quantity;
+            System.out.println("Remaining resources to remove: " + this.remainingToRemove);
+            if (this.remainingToRemove == 0) {
+                super.getGame().setInternalState(-1);
+            }
         } catch (Exception e) {
             throw new Exception(e);
         }
@@ -200,6 +324,11 @@ public class SmugglersCard extends Card {
 
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+        if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipComponent selectedComponent;
 
         try {
@@ -230,6 +359,11 @@ public class SmugglersCard extends Card {
 
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+        if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipComponent selectedComponent;
         if(!this.defeated){
             throw new Exception("Smugglers have not been defeated yet");
@@ -258,6 +392,24 @@ public class SmugglersCard extends Card {
         Map<ResourceType, Integer> newReward = getReward();
         newReward.put(resourceType, newReward.get(resourceType) - quantity);
         setReward(newReward);
+    }
+
+    @Override
+    public void stopEffect(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
+                || super.getGame().getStatus() != GameStatus.TURN)
+        {
+            throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new RuntimeException("The player selected cannot execute the requested action");
+        }
+        if (this.defeated) {
+            throw new RuntimeException("The smugglers have already been defeated, you cannot remove resources anymore");
+        }
+        System.out.println("Stopped the effect of the smugglers card");
+        super.getGame().setInternalState(-1);
     }
 }
 

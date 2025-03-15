@@ -1,11 +1,19 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.Game.GameStatus;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
+
+/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
+OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
+state = 0 -> accept or decline enginepower
+state = 1 -> accept or decline firepower
+state = -1 -> activated/deactivated all. (Finished)
+ */
 
 public abstract class Card {
     protected final String name;
@@ -147,6 +155,10 @@ public abstract class Card {
 
     }
 
+    public void addCosmicCretidts(Player player) throws Exception {
+
+    }
+
     public PenaltyLine[] getPenaltyLines(){
         return null;
     }
@@ -180,6 +192,10 @@ public abstract class Card {
     }
 
     public void acceptFirePower(int x, int y) throws Exception {
+        if (this.getGame().getInternalState() != 1 || this.getGame().getStatus() != GameStatus.ACTIVATE)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipComponent selected;
         double totalFirePower = 0;
         try {
@@ -213,9 +229,17 @@ public abstract class Card {
 
         fireOrCannonList.remove(selected);
         this.increaseFireOrEngine(totalFirePower);
+        if (this.fireOrCannonList.isEmpty())
+        {
+            this.getGame().setInternalState(-1);
+        }
     }
 
     public void declineFirePower(int x, int y) throws Exception {
+        if (this.getGame().getInternalState() != 1 || this.getGame().getStatus() != GameStatus.ACTIVATE)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipComponent selected;
         double totalFirePower = 0;
         try {
@@ -248,9 +272,17 @@ public abstract class Card {
 
         fireOrCannonList.remove(selected);
         this.increaseFireOrEngine(totalFirePower);
+        if (this.fireOrCannonList.isEmpty())
+        {
+            this.getGame().setInternalState(-1);
+        }
     }
 
     public void acceptEnginePower(int x, int y) throws Exception {
+        if (this.getGame().getInternalState() != 0 || this.getGame().getStatus() != GameStatus.ACTIVATE)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipComponent selected;
         try {
             selected = this.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
@@ -274,9 +306,17 @@ public abstract class Card {
         fireOrCannonList.remove(selected);
         System.out.println("Motore attivato!");
         this.increaseFireOrEngine(1);
+        if (this.fireOrCannonList.isEmpty())
+        {
+            this.getGame().setInternalState(-1);
+        }
     }
 
     public void declineEnginePower(int x, int y) throws Exception {
+        if (this.getGame().getInternalState() != 0 || this.getGame().getStatus() != GameStatus.ACTIVATE)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipComponent selected;
         try {
             selected = this.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
@@ -297,6 +337,10 @@ public abstract class Card {
         }
 
         fireOrCannonList.remove(selected);
+        if (this.fireOrCannonList.isEmpty())
+        {
+            this.getGame().setInternalState(-1);
+        }
     }
 
     public double getFireOrCannonPower()
@@ -304,7 +348,11 @@ public abstract class Card {
         return fireOrCannonPower;
     }
 
-    protected void firePower(Player player) {
+    protected void firePower(Player player) throws Exception {
+        if (this.getGame().getInternalState() != 0 || this.getGame().getStatus() != GameStatus.ACTIVATE)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipBoard shipBoard = player.getShipBoard();
         double totalFirePower = 0;
 
@@ -340,9 +388,23 @@ public abstract class Card {
         }
         this.setFireOrCannonList(doublecannon);
         this.increaseFireOrEngine(totalFirePower);
+
+        // If there are no double cannons, set the internal state to -1
+        if (this.fireOrCannonList.isEmpty())
+        {
+            this.getGame().setInternalState(-1);
+        }
+        else
+        {
+            this.getGame().setInternalState(1);
+        }
     }
 
-    protected void enginePower(Player player) {
+    protected void enginePower(Player player) throws Exception {
+        if (this.getGame().getInternalState() != 0 || this.getGame().getStatus() != GameStatus.ACTIVATE)
+        {
+            throw new Exception("Invalid action");
+        }
         ShipBoard shipBoard = player.getShipBoard();
         int totalEnginePower = 0;
 
@@ -370,6 +432,16 @@ public abstract class Card {
         }
         this.setFireOrCannonList(doubleengine);
         this.increaseFireOrEngine(totalEnginePower);
+
+        // If there are no double engines, set the internal state to -1
+        if (this.fireOrCannonList.isEmpty())
+        {
+            this.getGame().setInternalState(-1);
+        }
+        else
+        {
+            this.getGame().setInternalState(0);
+        }
     }
 
     protected Player findPlayerWithMinCrew() throws Exception{
@@ -448,10 +520,6 @@ public abstract class Card {
         return;
     }
 
-    public void defeat(Player player) throws Exception{
-
-    }
-
     public void loseResources(Player player) throws Exception {
 
     }
@@ -524,10 +592,6 @@ public abstract class Card {
         return false;
     }
 
-    public void attackResult(Player player, int pos) throws Exception {
-        return;
-    }
-
     public void checkAvailableResources(Map<ResourceType, Integer> resources) {
         // Get the available resources in the game
         Map<ResourceType, Integer> available = this.getGame().getAvailableResources();
@@ -592,4 +656,11 @@ public abstract class Card {
     public void applyEffect(Map<Player, Integer> penaltyMap) throws Exception {
     }
 
+    public void removeBatteryFromComponent(int x, int y, Player player) throws Exception{
+
+    }
+
+    public void declineShield(Player player, int shotIndex) throws Exception {
+
+    }
 }

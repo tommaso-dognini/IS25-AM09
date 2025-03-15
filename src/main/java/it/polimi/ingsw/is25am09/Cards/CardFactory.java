@@ -1,12 +1,10 @@
 package it.polimi.ingsw.is25am09.Cards;
-import it.polimi.ingsw.is25am09.Cards.*;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 import java.util.List;
 import java.util.Map;
-
 
 public class CardFactory {
     public static Card createCard(CardType type, String name, int dayToUse, boolean usableOnce, Game game, Object... params) throws IllegalStateException{

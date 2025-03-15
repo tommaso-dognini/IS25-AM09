@@ -161,8 +161,8 @@ public class ShipComponent{
     public int getSize(){return 0;}
     public int getNumOfBatteries(){return 0;}
     public void setN(int numOfBatteries){}
-    public void useBattery(){}
-    public void addBattery(){}
+    public void useBattery() throws Exception{}
+    public void addBattery() throws Exception{}
 
     public int getEnginePower(){return 0;}
 

@@ -123,6 +123,11 @@ abstract Card{
 + applyPenalty(player: Player, penalty: int, penaltyType: PenaltyLine): void
 + defeated((player : Player, pos: int): void
 + attackResult(player : Player, pos: int): void
++ addCosmicCredits(player: Player): void
++ removeBatteryFromComponent( x: int, y: int, player: Player): void
++ activateShield(player: Player, x: int, y: int, shotIndex: ShotIndex): void
++ rollShotDice(player: Player, shot: Shot, dice: Dice): void
++ declineShield(player: Player): void
 }
 Player --> Card
 Card --> Game
@@ -139,6 +144,7 @@ class PlanetsCard extends Card{
 + decline(player: Player): void
 + removeResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 + addResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
++ stopEffect(player: Player): void
 }
 
 class Planet{
@@ -181,6 +187,7 @@ class AbandonedShipCard extends Card {
 - removedCount: int
 
 + getPriceInCrew(): int
++ addCosmicCredits(player: Player): void
 + decreasePriceInCrew(): void
 + getNumCosmicCredits(): int
 + acceptPaymentAndReward(player : Player): void
@@ -204,17 +211,18 @@ class SmugglersCard extends Card{
 + getDefeated(): bool
 + setDefeated(value : bool): void
 + acceptReward(player : Player): void
++ decline(player : Player): void
 + attackResult(player: Player): void
 + loseResources(player : Player) : void
 + removeBattery(remaining: int, player: Player): void
 + removeRare(x: int, y: int, quantity: int): void
 + removeResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 + addResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
++ removeBatteryFromComponent( x: int, y: int, player: Player): void
 }
 
 class OpenSpaceCard extends Card{
 + accept(player: Player): void
-+ decline(player: Player): void
 }
 
 class Meteor {
@@ -264,6 +272,9 @@ class WarZoneCard extends Card{
 - priceInCrew: int
 - priceInResources: int
 - numDicesRolled: int
+- validShots: List<bool>
+- shotsDirections: List<int>
+- shotIndex: int
 
 + getWarZoneLines(): WarZoneLine[3]
 + getPenaltyLines(): PenaltyLine[3]
@@ -279,6 +290,16 @@ class WarZoneCard extends Card{
 # findPlayerWithMinEnginePower(): Player
 # findPlayerWithMinCrew(): Player
 # buildOrderedPlayers(): List<Player>
++ setValidShots(value: boolean): void
++ rollShotDice(player: Player, shot: Shot, dice: Dice): void
++ activateShield(player: Player, x: int, y: int: shotIndex: int): void
++ lightShot(player: Player, shotIndex: int): ShipComponent
++ removeComponent(player: Player, shotIndex: int): void
++ declineShield(player : Player): void
++ getShotsDirections(index: int): int
++ setShotsDirections(value: int): void
++ getValidShots(index: int): bool
++ applyEffect(player: Player): void
 }
 WarZoneCard --> Shot
 
@@ -353,11 +374,14 @@ class SabotageCard extends Card{
 
 class Deck {
 - cards: List<Card>
+- game: Game
 
++ getGame(): Game
 + getFirstCard(): Card
 + shuffle(): void
 }
 Deck --> Card
+Deck --> Game
 
 class ShipBoard{
 - owner: Player
@@ -422,6 +446,8 @@ class ShipBoard{
 - checkEngineConnection(x : int, y : int): bool
 - checkCannons(x : int, y : int): bool
 - checkIsolatedParts(): bool
+- getAllConnectedComponents(x : int, y : int): List<ShipComponent>
+- dfs(component: ShipComponent, visited Set<ShipComponent>, result : List<ShipComponent>): void
 + chooseIsolatedPart(int x, int y): void
 + showSuggestion(errors : Map<Integer,List<int[]>>) : void
 
@@ -732,8 +758,9 @@ enum GameStatus {
 
 class Game implements GameInterface{
     - Players : List<Player>
-    - flippedComponents : Set<ShipComponent>
-    - unFlippedComponents : Set<ShipComponent>
+    - flippedComponents : List<ShipComponent>
+    - handledComponents : List<ShipComponent>
+    - unFlippedComponents : List<ShipComponent>
     - gameLevel: int
     - status: GameStatus
     - currentPlayer: Player
@@ -742,12 +769,14 @@ class Game implements GameInterface{
     - deck: Deck
     - totalResourceMap: Map<ResourceType, int>
     - availableResourceMap: Map<ResourceType, int>
+    - internalState: int
 
     ---
     + check(class : string, name : string) :  bool
     ---
+
     + addPlayer(name: string) : void
-    -  initGame() : void
+    + initGame() : void
     + applyEffect(player: Player): void
     + stopEffect(player: Player): void
     + rollTheDices() : Int
@@ -761,7 +790,6 @@ class Game implements GameInterface{
     + choosePlanet(planet: Planet, player: Player): void
     + decline(player: Player): void
     + accept(player: Player): void
-    + shuffle(): void
     + placeShipComponent(component: ShipComponent, x : int, y : int): void
     + useBookedComponent(component: ShipComponent, coordinates): void
     + setTerminatedAssembling(terminated: bool): void
@@ -786,6 +814,13 @@ class Game implements GameInterface{
     + declineReward(player: Player): void
     + acceptPaymentAndReward(player: Player): void
     + removeRare(x: int, y: int, quantity: int): void
+    + acceptFirePower(x: int, y: int): void
+    + declineFirePower(x: int, y: int): void
+    + acceptEnginePower(x: int, y: int): void
+    + declineEnginePower(x: int, y: int): void
+    + removeBatteryFromComponent( x: int, y: int, player: Player): void
+    + activateShield(x: int, y: int): void
+    + rollShotDice(player: Player, shot: Shot, dice: Dice): void
 
     --
     + getCurrentPlayer() : Player
@@ -798,6 +833,8 @@ class Game implements GameInterface{
     + setGameStatus(gameStatus: GameStatus) : void
     + getGameLevel() : int
     + getPlayers() : List<Player>
+    + getInternalState() : int
+    + setInternalState(internalState : int) : void
 
 
     + getDeck() : Deck

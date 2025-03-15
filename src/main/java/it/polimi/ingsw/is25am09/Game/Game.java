@@ -11,21 +11,20 @@ import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class Game implements GameInterface{
-    private final List<Player> players;
-    private final Set<ShipComponent> flippedComponents;
-    private final Set<ShipComponent> unFlippedComponents;
-    private final Map<Player,ShipComponent> handledComponents;
+    private List<Player> players;
+    private List<ShipComponent> flippedComponents;
+    private List<ShipComponent> unFlippedComponents;
+    private Map<Player,ShipComponent> handledComponents;
+    private int internalState;
     private final int gameLevel;
     private GameStatus status;
     private Player currentPlayer;
     private FlightBoard flightBoard;
     private Card currentCard;
-    private final Deck deck;
+    private Deck deck;
     private Map<ResourceType, Integer> totalResourceMap;
     private Map<ResourceType, Integer> availableResourceMap;
 
@@ -40,6 +39,11 @@ public class Game implements GameInterface{
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+        this.handledComponents = new HashMap<Player,ShipComponent>();
+        this.internalState = 0;
+        this.status = GameStatus.WAITING;
+        this.players = new ArrayList<>();
+        this.flippedComponents = new ArrayList<>();
     }
 
     // Initializes the game loading FlightBoard, ShipComponents and Cards and resources
@@ -48,12 +52,13 @@ public class Game implements GameInterface{
         String path = "src/data.json";
         try {
             // load cards
-            CardLoader.loadCards(path, this);
+            this.deck = new Deck(CardLoader.loadCards(path, this), this);
             //load flight board
-            BoardsLoader.loadFlightBoard(path, this);
+            this.flightBoard= BoardsLoader.loadFlightBoard(path, this);
             //load ShipComponents
-            ShipComponentLoader.loadShipComponents(path,null);
-            // load Physical components
+            this.unFlippedComponents = ShipComponentLoader.loadShipComponents(path,null);
+            // load Physical components and total resources (then available resources = total)
+
 
         } catch (Exception e) {
             throw new Exception("Game loading failed! : "+ e);
@@ -83,7 +88,6 @@ public class Game implements GameInterface{
                 } else {
                     throw new Exception("Invalid action");
                 }
-                break;
             case ASSEMBLING:
                 break;
             case CHECKING:
@@ -99,8 +103,8 @@ public class Game implements GameInterface{
             case END:
                 break;
         }
+        return false;
     }
-}
 
     //--------------------------------------------------------
     // Methods exposed to the Controller
@@ -220,12 +224,12 @@ public class Game implements GameInterface{
     }
 
     // Getter for flippedComponents
-    public Set<ShipComponent> getFlippedComponents () {
+    public List<ShipComponent> getFlippedComponents () {
         return this.flippedComponents;
     }
 
     // Getter for unFlippedComponents
-    public Set<ShipComponent> getUnFlippedComponents () {
+    public List<ShipComponent> getUnFlippedComponents () {
         return this.unFlippedComponents;
     }
 
@@ -243,7 +247,16 @@ public class Game implements GameInterface{
     }
 
     public void setGameStatus (GameStatus gameStatus){
+        this.internalState = 0;
         this.status = gameStatus;
+    }
+
+    public void setInternalState (int internalState){
+        this.internalState = internalState;
+    }
+
+    public int getInternalState () {
+        return this.internalState;
     }
 
 

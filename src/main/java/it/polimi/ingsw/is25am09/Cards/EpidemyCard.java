@@ -3,8 +3,6 @@ import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.Boards.*;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
-
-import java.util.Scanner;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -80,8 +78,6 @@ public class EpidemyCard extends Card {
             System.out.println("Rimosso automaticamente un membro dell'equipaggio dalla cabina in posizione ("
                     + cabinCoord[0] + ", " + cabinCoord[1] + ").");
         }
-
-    this.setUsed();
     }
 }
 
