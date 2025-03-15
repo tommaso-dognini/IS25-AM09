@@ -16,7 +16,7 @@ OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
 state = 0 -> Roll dices: meteorList.size() times
 state = 1 -> apply effect: meteorList.size() times, per player
 state = 2 -> activation of the shield
-state = 3 -> activation of the double cannon
+state = 3 -> activation or decline of the double cannon
 state = -1 -> effect terminated
  */
 
@@ -290,7 +290,19 @@ public class MeteorShowerCard extends Card {
         else{
             super.getGame().setInternalState(1);
         }
+    }
 
+    @Override
+    public void declineDoubleCannon(Player player) throws Exception {
+        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || super.getGame().getStatus() != GameStatus.TURN){
+            throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer()){
+            throw new Exception("The selected player cannot execute the requested action");
+        }
+
+        System.out.println("Hai rifiutato l'attivazione del cannone doppio");
+        removeComponent(player);
     }
 
     // se ritorna uno scudo allora va chiamato il metodo activateShield, altrimenti nulla
@@ -389,6 +401,20 @@ public class MeteorShowerCard extends Card {
             super.getGame().setInternalState(1);
         }
     }
+
+    @Override
+    public void declineShield(Player player) throws Exception {
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || super.getGame().getStatus() != GameStatus.TURN){
+            throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer()){
+            throw new Exception("The selected player cannot execute the requested action");
+        }
+
+        System.out.println("Hai rifiutato l'attivazione dello scudo'");
+        removeComponent(player);
+    }
+
 
 }
 

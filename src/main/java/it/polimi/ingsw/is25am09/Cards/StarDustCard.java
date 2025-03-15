@@ -4,15 +4,33 @@ import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Rocket;
 import java.util.*;
 
+// COME GESTIRE L'ALTERNARSI DEI GIOCATORI?
+// QUANDO CAMBIA PLAYER BISOGNA RIPARTIRE DALLO STATO 1, NON 0
 
+/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
+OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
+state = 0 -> Default state
+state = -1 -> effect terminated
+ */
+
+/*
+if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
+                || super.getGame().getStatus() != GameStatus.TURN)
+ */
+
+// super.getGame().setInternalState(NUMERO STATO);
 
 public class StarDustCard extends Card {
+    Map<Player, Integer> penaltyMap;
+
     public StarDustCard(String name, int dayToUse, boolean usableOnce, Game game) {
         super(name, dayToUse, usableOnce, game);
+        this.penaltyMap = new HashMap<>();
     }
 
+
     @Override
-    public Map<Player, Integer> findPlayer(){
+    public void findPlayer(){
         Map<Player, Integer> penaltyMap = new HashMap<>();
 
         // Get the list of players in the game
@@ -23,13 +41,12 @@ public class StarDustCard extends Card {
             int penalty = p.getShipBoard().getExposedConnectors();
             penaltyMap.put(p, penalty);
         }
-        return penaltyMap;
     }
 
     @Override
-    public void applyEffect(Map<Player, Integer> penaltyMap) throws Exception {
+    public void applyEffect() throws Exception {
         // Get the map of rockets and their positions
-        Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getUsersPositions();
+        Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getRocketsPositions();
 
         // Create a list of rockets
         List<Rocket> rockets = new ArrayList<>(usersPositions.keySet());
@@ -78,6 +95,7 @@ public class StarDustCard extends Card {
                 System.out.println(p.getName() + " non ha connettori esposti e non perde giorni di volo.");
             }
         }
+        super.getGame().setInternalState(-1);
     }
 
 }

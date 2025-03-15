@@ -86,7 +86,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
-        if(defeatedPlayers.contains(player) == false){
+        if(!defeatedPlayers.contains(player)){
             throw new Exception("Il giocatore non è tra gli sconfitti");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
@@ -119,7 +119,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
 
-        if(defeatedPlayers.contains(player) == false){
+        if(!defeatedPlayers.contains(player)){
             throw new Exception("Il giocatore non è tra gli sconfitti");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
@@ -162,7 +162,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
-        if(defeatedPlayers.contains(player) == false){
+        if(!defeatedPlayers.contains(player)){
             throw new Exception("Il giocatore non è tra gli sconfitti");
         }
 
@@ -211,6 +211,19 @@ public class PiratesCard extends AdvancedEnemiesCard {
     }
 
     @Override
+    public void declineShield(Player player) throws Exception {
+        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("Pirates") || super.getGame().getStatus() != GameStatus.TURN){
+            throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer())    {
+            throw new Exception("The selected player cannot execute the requested action");
+        }
+
+        System.out.println("Hai rifiutato l'attivazione dello scudo'");
+        removeComponent(player);
+    }
+
+    @Override
     public void rollShotDice(Player player, Dice dice) throws Exception{
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("Pirates")
                 || super.getGame().getStatus() != GameStatus.TURN) {
@@ -251,14 +264,14 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     @Override
     public void applyEffect(Player player) throws Exception{
-        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Pirates")
                 || super.getGame().getStatus() != GameStatus.TURN){
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
         }
-        if(defeatedPlayers.contains(player) == false){
+        if(!defeatedPlayers.contains(player)){
             throw new Exception("Il giocatore non è tra gli sconfitti");
         }
 
@@ -315,7 +328,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
         if (totalFirePower > getFirePower()) {
             System.out.println("Hai sconfitto l'avversario!");
-            setDefeated(true);
+            defeated = true;
             super.getGame().setInternalState(4);
 
         } else if (totalFirePower < getFirePower()) {
@@ -328,6 +341,41 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if(player == game.getPlayers().getLast()){
             super.getGame().setInternalState(1);
         }
-
     }
+
+    @Override
+    public void acceptReward(Player player) throws Exception {
+        if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Pirates")
+                || super.getGame().getStatus() != GameStatus.TURN) {
+            new Exception ("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player cannot execute the requested action");
+        }
+        if (defeated) {
+            player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
+            this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
+            super.getGame().setInternalState(1);
+        } else {
+            throw new Exception("Advanced Enemy Card not defeated!");
+        }
+    }
+
+    @Override
+    public void declineReward(Player player) throws Exception {
+        if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Pirates")
+                || super.getGame().getStatus() != GameStatus.TURN) {
+            new Exception ("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer()) {
+            throw new Exception("The selected player cannot execute the requested action");
+        }
+        if (defeated) {
+            super.getGame().setInternalState(1);
+        } else {
+            throw new Exception("Advanced Enemy Card not defeated!");
+        }
+    }
+
 }

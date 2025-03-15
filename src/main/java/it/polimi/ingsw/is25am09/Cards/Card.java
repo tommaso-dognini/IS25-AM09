@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Boards.*;
@@ -11,7 +12,7 @@ public abstract class Card {
     protected final int dayToUse;
     protected final boolean usableOnce;
     protected boolean used;
-    protected  List<Player> usedBy;
+    protected List<Player> usedBy;
     protected Game game;
     protected List<ShipComponent> fireOrCannonList;
     protected double fireOrCannonPower;
@@ -25,7 +26,7 @@ public abstract class Card {
         this.usedBy = new ArrayList<>();
     }
 
-    public void stopEffect(Player player) throws Exception{
+    public void stopEffect(Player player) throws Exception {
 
     }
 
@@ -61,7 +62,7 @@ public abstract class Card {
         this.usedBy = usedBy;
     }
 
-    public int applyAlienBonus(Player player, InhabitantsType alien) throws Exception{
+    public int applyAlienBonus(Player player, InhabitantsType alien) throws Exception {
         ShipBoard board = player.getShipBoard();
 
         // Get all the coordinates of the cabins
@@ -84,8 +85,7 @@ public abstract class Card {
                         bonusEngine = true;
                     }
                 }
-            }
-            else{
+            } else {
                 throw new Exception("Empty cabin list");
             }
         }
@@ -105,7 +105,6 @@ public abstract class Card {
     }
 
 
-
     public void accept(Player player) throws Exception {
         return;
     }
@@ -114,15 +113,15 @@ public abstract class Card {
         return;
     }
 
-    public Map<Planet, Player> getPlanetsMap(){
+    public Map<Planet, Player> getPlanetsMap() {
         return null;
     }
 
-    public Player isBusy(Planet planet){
+    public Player isBusy(Planet planet) {
         return null;
     }
 
-    public Map<Player, Integer> findPlayer(){
+    public void findPlayer() {
         return null;
     }
 
@@ -130,23 +129,23 @@ public abstract class Card {
         return;
     }
 
-    public void applyCardPenalty(int penaltyLine) throws Exception{
+    public void applyCardPenalty(int penaltyLine) throws Exception {
 
     }
 
-    public WarZoneLine[] getWarZoneLines(){
+    public WarZoneLine[] getWarZoneLines() {
         return null;
     }
 
-    public void addFirePowerValue(Player player, double value) throws Exception{
+    public void addFirePowerValue(Player player, double value) throws Exception {
 
     }
 
-    public void addEnginePowerValue(Player player, int value) throws Exception{
+    public void addEnginePowerValue(Player player, int value) throws Exception {
 
     }
 
-    public PenaltyLine[] getPenaltyLines(){
+    public PenaltyLine[] getPenaltyLines() {
         return null;
     }
 
@@ -154,15 +153,15 @@ public abstract class Card {
         return null;
     }
 
-   public int getFirePower() {
-       return 0;
-   }
+    public int getFirePower() {
+        return 0;
+    }
 
-    protected Player findPlayerWithMinFirepower() throws Exception{
+    protected Player findPlayerWithMinFirepower() throws Exception {
         return null;
     }
 
-    protected Player findPlayerWithMinEnginePower() throws Exception{
+    protected Player findPlayerWithMinEnginePower() throws Exception {
         return null;
     }
 
@@ -184,7 +183,7 @@ public abstract class Card {
         try {
             selected = this.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
         } catch (Exception e) {
-            throw new  Exception(e);
+            throw new Exception(e);
         }
 
         if (!fireOrCannonList.contains(selected)) {
@@ -205,8 +204,7 @@ public abstract class Card {
         System.out.println("Cannone attivato!");
         if (side == Side.NORTH) {
             totalFirePower += 2;
-        }
-        else {
+        } else {
             totalFirePower += 1;
         }
 
@@ -220,7 +218,7 @@ public abstract class Card {
         try {
             selected = this.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
         } catch (Exception e) {
-            throw new  Exception(e);
+            throw new Exception(e);
         }
 
         if (!fireOrCannonList.contains(selected)) {
@@ -240,8 +238,7 @@ public abstract class Card {
         System.out.println("Cannone attivato!");
         if (side == Side.NORTH) {
             totalFirePower += 1;
-        }
-        else {
+        } else {
             totalFirePower += 0.5;
         }
 
@@ -254,7 +251,7 @@ public abstract class Card {
         try {
             selected = this.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
         } catch (Exception e) {
-            throw new  Exception(e);
+            throw new Exception(e);
         }
 
         if (!fireOrCannonList.contains(selected)) {
@@ -280,7 +277,7 @@ public abstract class Card {
         try {
             selected = this.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
         } catch (Exception e) {
-            throw new  Exception(e);
+            throw new Exception(e);
         }
 
         if (!fireOrCannonList.contains(selected)) {
@@ -298,8 +295,7 @@ public abstract class Card {
         fireOrCannonList.remove(selected);
     }
 
-    public double getFireOrCannonPower()
-    {
+    public double getFireOrCannonPower() {
         return fireOrCannonPower;
     }
 
@@ -371,7 +367,7 @@ public abstract class Card {
         this.increaseFireOrEngine(totalEnginePower);
     }
 
-    protected Player findPlayerWithMinCrew() throws Exception{
+    protected Player findPlayerWithMinCrew() throws Exception {
         return null;
     }
 
@@ -379,19 +375,19 @@ public abstract class Card {
         return null;
     }
 
-   public void addDefeatedPlayer(Player player){
-       return;
-   }
+    public void addDefeatedPlayer(Player player) {
+        return;
+    }
 
-    public int getNumCosmicCredits(){
+    public int getNumCosmicCredits() {
         return 0;
     }
 
-    public boolean getDefeated(){
+    public boolean getDefeated() {
         return false;
     }
 
-    public void acceptReward(Player player) throws Exception{
+    public void acceptReward(Player player) throws Exception {
         return;
     }
 
@@ -399,23 +395,23 @@ public abstract class Card {
         return;
     }
 
-    public void attackResult(Player player) throws Exception{
+    public void attackResult(Player player) throws Exception {
         return;
     }
 
-    public int getCrewNumberToRemove(){
+    public int getCrewNumberToRemove() {
         return 0;
     }
 
-    public List<Player> getDefeatedPlayers(){
+    public List<Player> getDefeatedPlayers() {
         return null;
     }
 
-    public int getCrewNumberNeeded(){
+    public int getCrewNumberNeeded() {
         return 0;
     }
 
-    public int getResourceQuantity(ResourceType resourceType){
+    public int getResourceQuantity(ResourceType resourceType) {
         return 0;
     }
 
@@ -427,7 +423,7 @@ public abstract class Card {
         return null;
     }
 
-    public int getPriceInCrew(){
+    public int getPriceInCrew() {
         return 0;
     }
 
@@ -435,19 +431,19 @@ public abstract class Card {
         return;
     }
 
-    public int getPenaltyPoints(){
+    public int getPenaltyPoints() {
         return 0;
     }
 
-    public Map<ResourceType, Integer> getReward(){
+    public Map<ResourceType, Integer> getReward() {
         return null;
     }
 
-    public void setDefeated(boolean value){
+    public void setDefeated(boolean value) {
         return;
     }
 
-    public void defeat(Player player) throws Exception{
+    public void defeat(Player player) throws Exception {
 
     }
 
@@ -455,11 +451,11 @@ public abstract class Card {
 
     }
 
-    public void removeRare(int x, int y, int quantity) throws Exception{
+    public void removeRare(int x, int y, int quantity) throws Exception {
 
     }
 
-    public void removeAstro(int x, int y) throws Exception{
+    public void removeAstro(int x, int y) throws Exception {
 
     }
 
@@ -471,7 +467,7 @@ public abstract class Card {
         return null;
     }
 
-    public void removeBattery(int remainingToRemove, Player player) throws Exception{
+    public void removeBattery(int remainingToRemove, Player player) throws Exception {
 
     }
 
@@ -507,19 +503,19 @@ public abstract class Card {
 
     }
 
-    public void setShotsDirections(int value){
+    public void setShotsDirections(int value) {
         return;
     }
 
-    public int getShotsDirections(int index){
+    public int getShotsDirections(int index) {
         return 0;
     }
 
-    public void setValidShots(boolean value){
+    public void setValidShots(boolean value) {
         return;
     }
 
-    public boolean getValidShots(int index){
+    public boolean getValidShots(int index) {
         return false;
     }
 
@@ -545,38 +541,54 @@ public abstract class Card {
         }
     }
 
-    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
 
     }
 
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
 
     }
 
-    public void  activateShield(Player player, int x, int y, int shotIndex) throws Exception{
+    public void activateShield(Player player, int x, int y, int shotIndex) throws Exception {
     }
 
-    public ShipComponent smallMeteor(Player player, int shotIndex, List<ShipComponent> attackedList) throws Exception {
+
+    public void activateShield(Player player, int x, int y) throws Exception {
+    }
+
+    public ShipComponent smallMeteor(Player player, List<ShipComponent> attackedList) throws Exception {
         return null;
     }
 
-    public ShipComponent bigMeteor(Player player, int shotIndex, List<ShipComponent> attackedList) throws Exception {
+    public ShipComponent bigMeteor(Player player, List<ShipComponent> attackedList) throws Exception {
         return null;
+    }
+
+    public void removeComponent(Player player) throws Exception {
     }
 
     public void removeComponent(Player player, int shotIndex) throws Exception {
+
     }
 
-    public void rollMeteorDice(Player player, int shotIndex, Dice dice) throws Exception {
-    }
-    public void activateDoubleCannon(Player player, int x, int y, int shotIndex) throws Exception {
+    public void rollMeteorDice(Player player, Dice dice) throws Exception {
     }
 
-    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
+    public void activateDoubleCannon(Player player, int x, int y) throws Exception {
+    }
+
+    public ShipComponent lightShot(Player player) throws Exception {
         return null;
     }
 
+    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
+    }
+
+    public void rollShotDice(Player player, Dice dice) throws Exception {
+    }
+
     public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception {
+
     }
 
     public void setProperNumberToRemove(Player player) throws Exception {
@@ -588,7 +600,18 @@ public abstract class Card {
     public void setRemainingToRemove(int remainingToRemove) {
     }
 
-    public void applyEffect(Map<Player, Integer> penaltyMap) throws Exception {
+
+    public void applyEffect(Player player) throws Exception {
+
     }
+
+    public void applyEffect() throws Exception {
+
+    }
+
+    public void declineDoubleCannon(Player player) throws Exception {
+    }
+
+
 
 }
