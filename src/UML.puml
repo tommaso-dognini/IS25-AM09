@@ -125,8 +125,9 @@ abstract Card{
 + attackResult(player : Player, pos: int): void
 + addCosmicCredits(player: Player): void
 + removeBatteryFromComponent( x: int, y: int, player: Player): void
-+ activateShield(x: int, y: int): void
++ activateShield(player: Player, x: int, y: int, shotIndex: ShotIndex): void
 + rollShotDice(player: Player, shot: Shot, dice: Dice): void
++ declineShield(player: Player): void
 }
 Player --> Card
 Card --> Game
@@ -271,6 +272,9 @@ class WarZoneCard extends Card{
 - priceInCrew: int
 - priceInResources: int
 - numDicesRolled: int
+- validShots: List<bool>
+- shotsDirections: List<int>
+- shotIndex: int
 
 + getWarZoneLines(): WarZoneLine[3]
 + getPenaltyLines(): PenaltyLine[3]
@@ -286,6 +290,15 @@ class WarZoneCard extends Card{
 # findPlayerWithMinEnginePower(): Player
 # findPlayerWithMinCrew(): Player
 # buildOrderedPlayers(): List<Player>
++ setValidShots(value: boolean): void
++ rollShotDice(player: Player, shot: Shot, dice: Dice): void
++ activateShield(player: Player, x: int, y: int: shotIndex: int): void
++ lightShot(player: Player, shotIndex: int): ShipComponent
++ removeComponent(player: Player, shotIndex: int): void
++ declineShield(player : Player): void
++ getShotsDirections(index: int): int
++ setShotsDirections(value: int): void
++ applyEffect(player: Player): void
 }
 WarZoneCard --> Shot
 

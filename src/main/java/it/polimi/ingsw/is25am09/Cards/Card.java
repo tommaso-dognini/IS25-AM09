@@ -660,7 +660,7 @@ public abstract class Card {
 
     }
 
-    public void activateShield(Player player, ShipComponent shield, int shotIndex) throws Exception{
+    public void declineShield(Player player, int shotIndex) throws Exception {
 
     }
 }
