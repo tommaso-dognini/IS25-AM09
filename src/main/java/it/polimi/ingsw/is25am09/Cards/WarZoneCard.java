@@ -691,12 +691,17 @@ public class WarZoneCard extends Card {
 
     @Override
     public void setValidShots(boolean value){
-        this.validShots.add(value);
+        this.validShots.add(Boolean.valueOf(value));
     }
 
     @Override
     public void setShotsDirections(int value){
-        this.shotsDirections.add(value);
+        this.shotsDirections.add(Integer.valueOf(value));
+    }
+
+    @Override
+    public boolean getValidShots(int index){
+        return validShots.get(index);
     }
 
     @Override

@@ -298,6 +298,7 @@ class WarZoneCard extends Card{
 + declineShield(player : Player): void
 + getShotsDirections(index: int): int
 + setShotsDirections(value: int): void
++ getValidShots(index: int): bool
 + applyEffect(player: Player): void
 }
 WarZoneCard --> Shot
