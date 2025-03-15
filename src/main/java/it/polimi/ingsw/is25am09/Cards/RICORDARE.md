@@ -36,4 +36,13 @@ removeRare. Se il giocatore non ha più risorse, non passo i magazzini ma chiamo
 
 - Macchina stati dentro ogni carta, con internal_state   
 
-- Smugglers commenti su funzione removeBatterys
+- Smugglers commenti su funzione removeBatteries
+
+SI PUO' OTTIMIZZARE IL CODICE NELLE CARTE UTILIZZANDO "game" PASSATO PER PARAMETRO INVECE DI FARE "player.getGame()" OGNI VOLTA
+-
+
+COORDINARSI SE UTILIZZARE GET E SET DI ATTRIBUTI ALL'INTERNO DI UNA STESSA CLASSE OPPURE MODIFICARLI DIRETTAMENTE 
+-
+
+DECIDERE COME GESTIRE LE ECCEZIONI: QUELLE CRITICHE CHE BLOCANNO IL GIOCO O VANNO GESTITE IN MODO PARTICOLARE, CON UNO SWITCH CASE, QUELLE A CUI BASTA STAMPARE UN MESSAGGIO SENZA BLOCCARE IL GIOCO, CON "catch (Exception e) {System.out.printl(e);}"
+-

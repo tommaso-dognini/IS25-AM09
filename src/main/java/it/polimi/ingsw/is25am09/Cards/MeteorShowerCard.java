@@ -1,24 +1,48 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.Game.GameStatus;
 import it.polimi.ingsw.is25am09.PhysicalComponents.*;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.Boards.*;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
-
 import java.util.*;
+
+// COME GESTIRE L'ALTERNARSI DEI GIOCATORI?
+// QUANDO CAMBIA PLAYER BISOGNA RIPARTIRE DALLO STATO 1, NON 0
+
+/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
+OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
+state = 0 -> Roll dices: meteorList.size() times
+state = 1 -> apply effect: meteorList.size() times, per player
+state = 2 -> activation of the shield
+state = 3 -> activation or decline of the double cannon
+state = -1 -> effect terminated
+ */
+
+/*
+if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
+                || super.getGame().getStatus() != GameStatus.TURN)
+ */
+
+// super.getGame().setInternalState(NUMERO STATO);
 
 public class MeteorShowerCard extends Card {
     private final List<Meteor> meteorsList;
     private List<Integer> shotsDirections;
     private List<Boolean> validShots;
     private int numDicesRolled;
+    private int shotIndex;
 
 
     public MeteorShowerCard(String name, int dayToUse, boolean usableOnce, Game game,
                             List<Meteor> meteorsList) {
         super(name, dayToUse, usableOnce, game);
         this.meteorsList = meteorsList;
+        this.shotIndex = 0;
+        this.numDicesRolled = 0;
+        this.shotsDirections = new ArrayList<>();
+        this.validShots = new ArrayList<>();
     }
 
     @Override
@@ -46,11 +70,19 @@ public class MeteorShowerCard extends Card {
     }
 
     @Override
-    public void rollMeteorDice(Player player, int shotIndex, Dice dice) throws Exception{
+    public void rollMeteorDice(Player player, Dice dice) throws Exception{
+        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
+                || super.getGame().getStatus() != GameStatus.TURN){
+            throw new Exception("Invalid action");
+        }
+
+        if (player != super.getGame().getCurrentPlayer()) {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         if(numDicesRolled > getShotsList().size()) {
             throw new Exception("Hai già lanciato tutti i dadi");
         }
-        if(!player.equals(player.getRocket().getFlightBoard().getFirstRocket().getPlayer())) {
+        if(!player.equals(game.getPlayers().getFirst())) {
             throw new Exception("Solo il primo giocatore può eseguire l'azione richiesta");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
@@ -60,19 +92,87 @@ public class MeteorShowerCard extends Card {
         Shot shot = getShotsList().get(shotIndex);
         Side shotSide = shot.getSide();
         setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
-        this.numDicesRolled++;
 
         if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
             setValidShots(board.isValidCoordinates(getShotsDirections(shotIndex), -1));
         } else {
             setValidShots(board.isValidCoordinates(-1, getShotsDirections(shotIndex)));
         }
+
+        this.numDicesRolled++;
+        this.shotIndex++;
+
+        if(numDicesRolled == getShotsList().size()) {
+            shotIndex = 0;
+            super.getGame().setInternalState(1);
+        }
     }
 
     @Override
-    public void removeComponent(Player player, int shotIndex) throws Exception {
-        if(player != super.getGame().getCurrentPlayer())
-        {
+    public void applyEffect(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
+                || super.getGame().getStatus() != GameStatus.TURN){
+            throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer()) {
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
+
+        ShipBoard board = player.getShipBoard();
+        Shot shot = getShotsList().get(shotIndex);
+        Side shotSide = shot.getSide();
+
+        if (getValidShots(shotIndex)) {
+            if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(getShotsDirections(shotIndex), -1))
+                    || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, getShotsDirections(shotIndex)))) {
+
+                List<ShipComponent> attackedList;
+                if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
+                    try {
+                        attackedList = board.getAllComponentsAtColumn(getShotsDirections(shotIndex), shotSide);
+                    } catch (Exception e) {
+                        throw new Exception(e);
+                    }
+                } else {
+                    try {
+                        attackedList = board.getAllComponentsAtRow(getShotsDirections(shotIndex), shotSide);
+                    } catch (Exception e) {
+                        throw new Exception(e);
+                    }
+                }
+                System.out.println("Il meteorite punterà in  " + getShotsDirections(shotIndex) + " direzione " + shotSide);
+
+                if(shot.getSize() < 1){
+                    ShipComponent shield = smallMeteor(player, attackedList);
+                    if(shield != null){
+                        super.getGame().setInternalState(2);
+                        return;
+                    }
+                }else{
+                    ShipComponent dCannon = bigMeteor(player, attackedList);
+                    if(dCannon != null){
+                        super.getGame().setInternalState(3);
+                        return;
+                    }
+                }
+
+            } else {
+                System.out.println("Il meteorite non ha fatto danni: non avevi nessun componente in quella direzione!");
+            }
+        }else{
+            System.out.println("I meteoriti ti hanno mancato, che fortuna!");
+        }
+
+        shotIndex++;
+        if(shotIndex == getShotsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(-1);
+        }
+    }
+
+    @Override
+    public void removeComponent(Player player) throws Exception {
+        if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
@@ -94,12 +194,13 @@ public class MeteorShowerCard extends Card {
             } catch (Exception e) {
                 throw new Exception("Errore nella rimozione del componente");
             }
-        };
+        }
+        System.out.println("Il componente colpito è stato rimosso!");
     }
 
     // se ritorna un cannone doppio va chiamato il metodo activateDoubleCannon, altrimenti nulla (o non ci sono cannoni che possono difendere oppure un cannone singolo ha già difeso)
     @Override
-    public ShipComponent bigMeteor(Player player, int shotIndex, List<ShipComponent> attackedList) throws Exception {
+    public ShipComponent bigMeteor(Player player, List<ShipComponent> attackedList) throws Exception {
 
         if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
@@ -133,12 +234,16 @@ public class MeteorShowerCard extends Card {
             }
         }
         System.out.println("Meteorite gigante in arrivo! Non puoi evitarlo!");
-        removeComponent(player, shotIndex);
+        removeComponent(player);
         return null;
     }
 
     @Override
-    public void activateDoubleCannon(Player player, int x, int y, int shotIndex) throws Exception {
+    public void activateDoubleCannon(Player player, int x, int y) throws Exception {
+        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
+                || super.getGame().getStatus() != GameStatus.TURN){
+            throw new Exception("Invalid action");
+        }
 
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
             throw new Exception("Indice del colpo non valido");
@@ -170,17 +275,39 @@ public class MeteorShowerCard extends Card {
         try {
             dCannon.activate();
         } catch (Exception e) {
-            removeComponent(player, shotIndex);
+            removeComponent(player);
             throw new Exception(e);
         }
 
         // the double cannon is activated, nothing happens
         System.out.println("Il colpo è stato bloccato!");
+
+        shotIndex++;
+        if(shotIndex == getShotsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(-1);
+        }
+        else{
+            super.getGame().setInternalState(1);
+        }
+    }
+
+    @Override
+    public void declineDoubleCannon(Player player) throws Exception {
+        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || super.getGame().getStatus() != GameStatus.TURN){
+            throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer()){
+            throw new Exception("The selected player cannot execute the requested action");
+        }
+
+        System.out.println("Hai rifiutato l'attivazione del cannone doppio");
+        removeComponent(player);
     }
 
     // se ritorna uno scudo allora va chiamato il metodo activateShield, altrimenti nulla
     @Override
-    public ShipComponent smallMeteor(Player player, int shotIndex, List<ShipComponent> attackedList) throws Exception {
+    public ShipComponent smallMeteor(Player player, List<ShipComponent> attackedList) throws Exception {
         if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
@@ -199,7 +326,7 @@ public class MeteorShowerCard extends Card {
             throw new Exception("Meteorite gigante, non piccolo! (Errore di chiamata)");
         }
 
-        if (attackedList.getFirst().getType().equals(ShipComponentType.PIPE)) {
+        if (attackedList.getFirst().getConnectors(shotSide) != 0) {
             ShipBoard board = player.getShipBoard();
             List<int[]> playerShields = board.getAllCoordinates(ShipComponentType.SHIELD);
 
@@ -211,7 +338,8 @@ public class MeteorShowerCard extends Card {
                     return shield;
                 }
             }
-            removeComponent(player, shotIndex);
+            System.out.println("La cannonata ha colpito e distrutto un componente, fai attenzione ai connettori esposti ;) !");
+            removeComponent(player);
             return null;
         } else {
             System.out.println("Il colpo è rimbalzato senza causare alcun danno alla nave!");
@@ -220,7 +348,11 @@ public class MeteorShowerCard extends Card {
     }
 
     @Override
-    public void activateShield(Player player, int x, int y, int shotIndex) throws Exception{
+    public void activateShield(Player player, int x, int y) throws Exception{
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
+                || super.getGame().getStatus() != GameStatus.TURN){
+            throw new Exception("Invalid action");
+        }
 
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
             throw new Exception("Indice del colpo non valido");
@@ -254,45 +386,35 @@ public class MeteorShowerCard extends Card {
             shield.activate();
         } catch (Exception e) {
             // shield is not activated, the component is removed
-            removeComponent(player, shotIndex);
+            removeComponent(player);
             throw new Exception(e);
         }
         // the shield is activated, nothing happens
-        System.out.println("Il colpo è stato bloccato!");
+        System.out.println("Il colpo è stato bloccato dallo scudo!");
+
+        shotIndex++;
+        if(shotIndex == getShotsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(-1);
+        }
+        else{
+            super.getGame().setInternalState(1);
+        }
     }
 
+    @Override
+    public void declineShield(Player player) throws Exception {
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || super.getGame().getStatus() != GameStatus.TURN){
+            throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer()){
+            throw new Exception("The selected player cannot execute the requested action");
+        }
 
-    // prima di valutare se un colpo è pesante o meno, bisogna fare il controllo che sia valido e colpisca effettivamente la nave:
-    // ShipBoard board = player.getShipBoard();
-    // Shot shot = getShotsList().get(shotIndex);
-    // Side shotSide = shot.getSide();
-    //
-    // if (getValidShots(shotIndex)) {
-    //            if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(getShotsDirections(shotIndex), -1))
-    //                    || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, getShotsDirections(shotIndex)))) {
-    //
-    //                List<ShipComponent> attackedList;
-    //                if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
-    //                    try {
-    //                        attackedList = board.getAllComponentsAtColumn(getShotsDirections(shotIndex), shotSide);
-    //                    } catch (Exception e) {
-    //                        throw new Exception(e);
-    //                    }
-    //                } else {
-    //                    try {
-    //                        attackedList = board.getAllComponentsAtRow(getShotsDirections(shotIndex), shotSide);
-    //                    } catch (Exception e) {
-    //                        throw new Exception(e);
-    //                    }
-    //                }
-    //            System.out.println("Le cannonate punteranno in direzione " + getShotsDirections(shotIndex) + " direzione " + shotSide + " (per tutti i giocatori)");
-    //            // QUI INIZIA TUTTA LA LOGICA DELLE CHIAMATE AI METODI
-    //        } else {
-    //            System.out.println("Il meteorite non ha fatto danni: non avevi nessun componente in quella direzione!");
-    //        }
-    //  }else{
-    //        System.out.println("I meteoriti vi hanno mancati, che fortuna! (per tutti i giocatori)");
-    //  }
+        System.out.println("Hai rifiutato l'attivazione dello scudo'");
+        removeComponent(player);
+    }
+
 
 }
 

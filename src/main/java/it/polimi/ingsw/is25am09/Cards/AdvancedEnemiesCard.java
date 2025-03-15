@@ -4,6 +4,8 @@ import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
+import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +43,7 @@ public abstract class AdvancedEnemiesCard extends Card {
 
     @Override
     public void setDefeated(boolean value) {
-        defeated = value;
+        setDefeated(value);
     }
 
     @Override
@@ -49,32 +51,21 @@ public abstract class AdvancedEnemiesCard extends Card {
         return numCosmicCredits;
     }
 
+    // se non viene attivato lo scudo oppure il colpo è un heavyShot (da gestire nel main guardando la dimensione del colpo, altrimenti si usa lightShot e poi in caso questo metodo)
+    // nel main se il colpo è pesante bisogna aggiungere:         System.out.println("Cannonata pesante! Non puo essere difesa!");
+    // heavyShot quando shotSize >= 1, altrimenti lightShot
+    public void removeComponent(Player player) throws Exception{
+
+    }
+
     @Override
     public void acceptReward(Player player) throws Exception {
-        if (player != super.getGame().getCurrentPlayer())
-        {
-            throw new Exception("The selected player cannot execute the requested action");
-        }
-        if (defeated)
-        {
-            player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
-            this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
-        } else {
-            throw new Exception("Advanced Enemy Card not defeated!");
-        }
+
     }
 
     @Override
     public void declineReward(Player player) throws Exception {
-        if (player != super.getGame().getCurrentPlayer())
-        {
-            throw new Exception("The selected player cannot execute the requested action");
-        }
-        if (defeated)
-        {
-        } else {
-            throw new Exception("Advanced Enemy Card not defeated!");
-        }
+
     }
 
     @Override
@@ -112,12 +103,12 @@ public abstract class AdvancedEnemiesCard extends Card {
     }
 
     @Override
-    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
+    public ShipComponent lightShot(Player player) throws Exception {
         return null;
     }
 
     @Override
-    public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception {
+    public void rollShotDice(Player player, Dice dice) throws Exception {
     }
 
     @Override
@@ -133,7 +124,7 @@ public abstract class AdvancedEnemiesCard extends Card {
     }
 
     @Override
-    public void applyEffect(Map<Player, Integer> penaltyMap) {
+    public void applyEffect() {
     }
 
 
