@@ -5,7 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/RICORDARE.md" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/RICORDARE.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponent.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

@@ -147,7 +147,7 @@ public class ShipComponent{
 
     public void removeBattery(int x, int y, Player player) throws Exception
     {
-        if (this.ownerShip.getOwner().getGame().getInternalState() != -5)
+        if (this.game.getInternalState() != -5)
         {
             throw new Exception("The game is not in the right state to remove a battery");
         }
