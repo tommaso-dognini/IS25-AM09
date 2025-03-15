@@ -122,8 +122,7 @@ public class ShipBoard {
     // removes the component from the ship
     public void removeComponent(int x, int y) throws Exception {
         if (grid[x - xCellsOfSet][y - yCellsOfSet] != null){
-            // verificare con mattia
-            grid[x - xCellsOfSet][y - yCellsOfSet].setCoordinates(0,0);
+            // remove
             grid[x - xCellsOfSet][y - yCellsOfSet] = null;
         }else{
             //raise component not found exception
@@ -137,8 +136,7 @@ public class ShipBoard {
             for (int i = 0; i < width; i++) {
                 for (int j = 0; j < height; j++) {
                     if (grid[i][j] == component) {
-                        // verificare con mattia
-                        grid[i][j].setCoordinates(-1,-1);
+                        // remove
                         grid[i][j] = null;
                         return;
                     }
@@ -416,8 +414,6 @@ public class ShipBoard {
             for (int i = 0; i < width; i++) {
                 if (grid[i][row+yCellsOfSet] != null) {
                     // remove the component
-                    // verificare con mattia
-                    grid[i][row+yCellsOfSet].setCoordinates(0,0);
                     grid[i][row+yCellsOfSet] = null;
                     return;
                 }
@@ -429,8 +425,6 @@ public class ShipBoard {
             for (int i = width-1; i >= 0; i--) {
                 if (grid[i][row+yCellsOfSet] != null) {
                     // remove the component
-                    // verificare con mattia
-                    grid[i][row+yCellsOfSet].setCoordinates(0,0);
                     grid[i][row+yCellsOfSet] = null;
                     return;
                 }
@@ -451,8 +445,6 @@ public class ShipBoard {
             for (int i = 0; i < height; i++) {
                 if (grid[column+xCellsOfSet][i] != null) {
                     // remove the component
-                    // verificare con mattia
-                    grid[column+xCellsOfSet][i].setCoordinates(0,0);
                     grid[column+xCellsOfSet][i] = null;
                     return;
                 }
@@ -464,8 +456,6 @@ public class ShipBoard {
             for (int i = height-1; i >= 0; i--) {
                 if (grid[column+xCellsOfSet][i] != null) {
                     // remove the component
-                    // verificare con mattia
-                    grid[column+xCellsOfSet][i].setCoordinates(0,0);
                     grid[column+xCellsOfSet][i] = null;
                     return;
                 }
@@ -537,10 +527,12 @@ public class ShipBoard {
         List<CabinComponent> connectedCabins = new ArrayList<CabinComponent>();
         List<ShipComponent> cabins =  getAllComponents(ShipComponentType.CABIN);
         List<ShipComponent> tempComponents;
+        int [] coordinates;
 
         for (ShipComponent cabin : cabins) {
             try {
-                tempComponents = getConnectedComponents(cabin.getCoordinates()[0], cabin.getCoordinates()[1]);
+                coordinates = getComponentCoordinates(cabin);
+                tempComponents = getConnectedComponents(coordinates[0], coordinates[1]);
             } catch (Exception e) {
                 throw new Exception(e); // component not found exception
             }

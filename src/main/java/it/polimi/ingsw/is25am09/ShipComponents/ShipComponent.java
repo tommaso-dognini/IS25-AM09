@@ -115,7 +115,7 @@ public class ShipComponent{
     public Side getPointing(){return null;}
     public void setPointing(Side pointing){}
 
-    public void activate(){
+    public void activate() throws Exception {
         List<ShipComponent> energysources;
         energysources=ownerShip.getAllCoordinates(ShipComponentType.ENERGY_HOLDER).stream()
                 .filter(x -> ownerShip.isUsableCoordinates(x[0], x[1]))
@@ -125,9 +125,10 @@ public class ShipComponent{
 
         if(energysources.isEmpty()){
             refuse();
-            System.out.println("Non hai più batterie da rimuovere");
+            throw new Exception("You don't have any battery to remove");
         }
         else {
+            // sdiventera un upodate della view
             for(ShipComponent comp : energysources){
                 System.out.println("Componente: " + comp.getCoordinates()[0] + " " + comp.getCoordinates()[1]);
             }
