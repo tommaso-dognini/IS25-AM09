@@ -578,7 +578,7 @@ public class WarZoneCard extends Card {
                 }
                 // the shield is activated, nothing happens
                 System.out.println("Il colpo è stato bloccato!");
-                this.activate();
+                super.activate();
             } catch (Exception e) {
                 // shield is not activated, the component is removed
                 throw new Exception(e);
@@ -662,7 +662,6 @@ public class WarZoneCard extends Card {
                 if(shot.getSize() < 1){
                     ShipComponent shield = lightShot(player, shotIndex);
                     if(shield != null){
-                        shotIndex++;
                         super.getGame().setInternalState(5);
                         return;
                     }

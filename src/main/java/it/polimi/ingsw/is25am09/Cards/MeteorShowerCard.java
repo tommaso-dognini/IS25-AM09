@@ -105,6 +105,7 @@ public class MeteorShowerCard extends Card {
         if(numDicesRolled == getShotsList().size()) {
             shotIndex = 0;
             super.getGame().setInternalState(1);
+            this.applyEffect(player);
         }
     }
 
@@ -301,6 +302,14 @@ public class MeteorShowerCard extends Card {
 
         System.out.println("Hai rifiutato l'attivazione del cannone doppio");
         removeComponent(player);
+        shotIndex++;
+        if(shotIndex == getShotsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(-1);
+        }
+        else{
+            super.getGame().setInternalState(1);
+        }
     }
 
     // se ritorna uno scudo allora va chiamato il metodo activateShield, altrimenti nulla
@@ -410,6 +419,14 @@ public class MeteorShowerCard extends Card {
 
         System.out.println("Hai rifiutato l'attivazione dello scudo'");
         removeComponent(player);
+        shotIndex++;
+        if(shotIndex == getShotsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(-1);
+        }
+        else{
+            super.getGame().setInternalState(1);
+        }
     }
 
 

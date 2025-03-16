@@ -222,6 +222,14 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
         System.out.println("Hai rifiutato l'attivazione dello scudo'");
         removeComponent(player);
+        shotIndex++;
+        if(shotIndex == getShotsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(-1);
+        }
+        else{
+            super.getGame().setInternalState(2);
+        }
     }
 
     @Override

@@ -268,6 +268,9 @@ public class SmugglersCard extends Card {
         if (this.remainingToRemove == 0) {
             super.getGame().setInternalState(-1);
         }
+        else {
+            this.removeBattery(this.remainingToRemove, player);
+        }
     }
 
 
@@ -322,6 +325,9 @@ public class SmugglersCard extends Card {
             System.out.println("Remaining resources to remove: " + this.remainingToRemove);
             if (this.remainingToRemove == 0) {
                 super.getGame().setInternalState(-1);
+            }
+            else {
+                this.loseResources(super.getGame().getCurrentPlayer());
             }
         } catch (Exception e) {
             throw new Exception(e);
