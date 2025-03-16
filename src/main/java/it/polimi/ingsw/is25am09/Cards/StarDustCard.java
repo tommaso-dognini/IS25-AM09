@@ -104,4 +104,12 @@ public class StarDustCard extends Card {
         super.getGame().setInternalState(-1);
     }
 
+    @Override
+    public void applyEffectCard(){
+        try {
+            this.findPlayer();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

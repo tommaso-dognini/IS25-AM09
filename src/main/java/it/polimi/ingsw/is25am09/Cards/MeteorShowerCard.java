@@ -428,8 +428,6 @@ public class MeteorShowerCard extends Card {
             super.getGame().setInternalState(1);
         }
     }
-
-
 }
 
 

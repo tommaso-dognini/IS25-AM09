@@ -423,6 +423,15 @@ public class SmugglersCard extends Card {
         System.out.println("Stopped the effect of the smugglers card");
         super.getGame().setInternalState(-1);
     }
+
+    @Override
+    public void applyEffectCard(){
+        try {
+            this.attackResult(super.getGame().getCurrentPlayer());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
 
 

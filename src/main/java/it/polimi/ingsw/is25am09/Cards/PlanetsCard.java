@@ -220,4 +220,13 @@ public class PlanetsCard extends Card {
         super.getGame().setInternalState(-1);
         System.out.println(player.getName() + " ha deciso di interrompere l'effetto del pianeta.");
     }
+
+    @Override
+    public void applyEffectCard(){
+        try {
+            this.showPlanet();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

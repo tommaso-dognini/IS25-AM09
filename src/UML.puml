@@ -129,6 +129,7 @@ abstract Card{
 + rollShotDice(player: Player, shot: Shot, dice: Dice): void
 + declineShield(player: Player): void
 + removeBattery(x: int, y: int, player: Player): void
++ applyEffectCard(): void
 }
 Player --> Card
 Card --> Game
@@ -146,6 +147,7 @@ class PlanetsCard extends Card{
 + removeResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 + addResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 + stopEffect(player: Player): void
++ applyEffectCard(): void
 }
 
 class Planet{
@@ -180,6 +182,7 @@ class AbandonedStationCard extends Card{
 + checkRequest(player : Player): void
 + removeResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 + addResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
++ applyEffectCard(): void
 }
 
 class AbandonedShipCard extends Card {
@@ -220,10 +223,12 @@ class SmugglersCard extends Card{
 + removeResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 + addResources(x: int, y: int, resourceType: ResourceType, quantity: int): void
 + removeBatteryFromComponent( x: int, y: int, player: Player): void
++ applyEffectCard(): void
 }
 
 class OpenSpaceCard extends Card{
 + accept(player: Player): void
++ applyEffectCard(): void
 }
 
 class Meteor {
@@ -306,6 +311,7 @@ WarZoneCard --> Shot
 
 class StarDustCard extends Card{
     + findPlayer(): Map<Player, int> /'int = numero componenti esposte = penalità '/
+    + applyEffectCard(): void
 }
 
 abstract class AdvancedEnemiesCard extends Card {
@@ -328,6 +334,7 @@ abstract class AdvancedEnemiesCard extends Card {
 + getShotsList(): List<Shot>
 + defeated(player : Player, pos : int): void
 + attackResult(player : Player): void
++ applyEffectCard(): void
 }
 
 class Shot {
@@ -349,6 +356,7 @@ class PiratesCard extends AdvancedEnemiesCard{
 + getDefeatedPlayers(): List<Player>
 + attackResult(player : Player): void
 + defeat(player : Player, pos : int) : void
++ applyEffectCard(): void
 }
 PiratesCard --> Shot
 WarZoneCard --> Shot
@@ -360,10 +368,12 @@ class SlaversCard extends AdvancedEnemiesCard{
 + attackResult(player : Player): void
 + getCrewNumberToRemove(): int
 + defeat(player : Player) : void
++ applyEffectCard(): void
 }
 
 class EpidemyCard extends Card{
 + applyPenalty(player : Player): void
++ applyEffectCard(): void
 }
 
 /' SOLO LIVELLO 3

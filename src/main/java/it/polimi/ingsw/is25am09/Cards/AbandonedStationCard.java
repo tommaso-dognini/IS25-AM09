@@ -185,5 +185,14 @@ public class AbandonedStationCard extends Card {
         super.getGame().removeResources(resourceType, quantity);
         resources.put(resourceType, resources.get(resourceType) - quantity);
     }
+
+    @Override
+    public void applyEffectCard(){
+        try {
+            this.checkRequest(super.getGame().getCurrentPlayer());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
 

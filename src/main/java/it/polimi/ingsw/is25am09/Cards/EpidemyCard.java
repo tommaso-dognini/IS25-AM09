@@ -79,5 +79,14 @@ public class EpidemyCard extends Card {
                     + cabinCoord[0] + ", " + cabinCoord[1] + ").");
         }
     }
+
+    @Override
+    public void applyEffectCard(){
+        try {
+            this.applyPenalty(super.getGame().getCurrentPlayer());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
 

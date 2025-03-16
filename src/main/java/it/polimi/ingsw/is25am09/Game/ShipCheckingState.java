@@ -232,5 +232,10 @@ public class ShipCheckingState implements State {
     public void removeBattery(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
+
+    @Override
+    public void applyEffect(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
 }
 

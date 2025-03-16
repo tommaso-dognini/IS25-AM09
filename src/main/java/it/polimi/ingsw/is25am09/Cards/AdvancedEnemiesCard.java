@@ -127,5 +127,8 @@ public abstract class AdvancedEnemiesCard extends Card {
     public void applyEffect() {
     }
 
+    @Override
+    public void applyEffectCard(){
 
+    }
 }

@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is25am09.Game;
 
-import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
@@ -91,6 +90,7 @@ public interface State {
     void acceptReward(Player player) throws Exception;
     void declineReward(Player player) throws Exception;
     void removeAnInhabitant(Player player, int x, int y) throws Exception;
+    void applyEffect(Player player) throws Exception;
 
     // callable also from ACTIVATE //method of current card
     void removeBattery(Player player, int x, int y) throws Exception;
