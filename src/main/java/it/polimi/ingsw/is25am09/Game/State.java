@@ -95,6 +95,7 @@ public interface State {
     void acceptReward(Player player) throws Exception;
     void declineReward(Player player) throws Exception;
     void removeAnInhabitant(Player player, int x, int y) throws Exception;
+    void applyEffect(Player player) throws Exception;
 
     // callable also from ACTIVATE //method of current card
     void removeBattery(Player player, int x, int y) throws Exception;

@@ -670,6 +670,7 @@ public abstract class Card {
     }
 
     public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
+        return null;
     }
 
     public void rollShotDice(Player player, Dice dice) throws Exception {
@@ -769,5 +770,9 @@ public abstract class Card {
         }
         player.getShipBoard().removeBattery();
         this.game.setInternalState(this.precState);
+    }
+
+    public void applyEffectCard() throws Exception {
+        return;
     }
 }

@@ -41,4 +41,13 @@ public class OpenSpaceCard extends Card {
         }
         super.getGame().setInternalState(-1);
     }
+
+    @Override
+    public void applyEffectCard(){
+        try {
+            this.accept(super.getGame().getCurrentPlayer());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

@@ -72,6 +72,7 @@ public class AbandonedShipCard extends Card {
         List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
         int removedCount = 0;
         int penalty = priceInCrew;
+        int totalCrew = 0;
 
         // While the number of removed crew members is less than the penalty
         System.out.println("Devi rimuovere " + (penalty - removedCount) + " membri dell'equipaggio.");
@@ -82,12 +83,17 @@ public class AbandonedShipCard extends Card {
             ShipComponent cabin = board.getComponent(coord[0], coord[1]);
             if (!cabin.getInhabitants().isEmpty()) {
                 cabinsWithCrew.add(cabin);
+                totalCrew += cabin.getInhabitants().size();
             }
         }
 
         // If there are no cabins with crew members, break the loop
-        if (cabinsWithCrew.isEmpty()) {
+        if (cabinsWithCrew.isEmpty() ) {
             throw new Exception("The player has no crew members to remove");
+        }
+
+        if (totalCrew < priceInCrew) {
+            throw new Exception("The player does not have enough crew members to remove");
         }
 
         // Print the list of cabins with crew members
@@ -111,6 +117,9 @@ public class AbandonedShipCard extends Card {
             throw new Exception("The selected player cannot perform the requested action");
         }
         player.setNumCosmicCredits(getNumCosmicCredits() + this.numCosmicCredits);
+
+        this.getGame().getFlightBoard().moveRocket(player.getRocket(), -super.dayToUse);
+
         this.setUsed();
         super.getGame().setInternalState(-1);
     }
@@ -153,6 +162,7 @@ public class AbandonedShipCard extends Card {
         if (removedCount == this.priceInCrew)
         {
             super.getGame().setInternalState(3);
+            this.addCosmicCretidts(super.getGame().getCurrentPlayer());
         }
     }
 

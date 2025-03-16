@@ -41,6 +41,12 @@ public class StarDustCard extends Card {
             int penalty = p.getShipBoard().getExposedConnectors();
             penaltyMap.put(p, penalty);
         }
+
+        try {
+            this.applyEffect();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -98,4 +104,12 @@ public class StarDustCard extends Card {
         super.getGame().setInternalState(-1);
     }
 
+    @Override
+    public void applyEffectCard(){
+        try {
+            this.findPlayer();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

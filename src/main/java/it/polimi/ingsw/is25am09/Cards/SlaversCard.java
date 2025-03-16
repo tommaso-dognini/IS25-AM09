@@ -224,4 +224,12 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
     }
 
+    @Override
+    public void applyEffectCard(){
+        try {
+            this.attackResult(super.getGame().getCurrentPlayer());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
