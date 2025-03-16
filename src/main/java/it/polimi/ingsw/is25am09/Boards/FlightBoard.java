@@ -242,6 +242,7 @@ public class FlightBoard {
     public void moveHourGlass() throws Exception {
         if (this.hourGlassPosition + 1 < this.numHourGlassPositions) {
             this.hourGlassPosition++;
+            this.hourGlass.turnUpsideDown();
         }else {
             //throws hourglass already at the end of the flight board exception
             throw new Exception("Hourglass already at the end of the flight board");

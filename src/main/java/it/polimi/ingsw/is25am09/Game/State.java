@@ -4,52 +4,105 @@ import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
+import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
+import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
 public interface State {
 
+    // IN EVERY STATE
+    void quitGame(Player player); // leaves the game without being in the final ranking
+    // FROM DRAWING TO THE END
+    void leaveGame(Player player); // leaves the game and is in the final ranking
+
     //WAITING
-    void addPlayer(Player player);
+    void addPlayer(String name) throws Exception;
+    void startGame() throws Exception; // after checking goes to ASSEMBLING
 
     //ASSEMBLING
+    // gridX and gridY are the coordinates of the grid of components
+    // x, y are the coordinates of the grid of ShipBoard grid
+    void setBookedComponent(Player player, int gridX, int gridY) throws Exception;// max 2
+    void placeComponent(Player player,int gridX, int gridY, int x, int y) throws Exception;
+    void flipComponent(Player player, int gridX, int gridY) throws Exception; //Will call: component.flip()
+    void moveComponent(Player player, int xIn, int yIn, int xOut, int yOut) throws Exception; //Will call: remove and place again
+    void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception; //Will call: component.rotate()
 
+    // manca fase di controllo carte avventura in advance
+    //.......
 
-    //CHECKING
+    void moveHourglass(Player player) throws Exception; // check rules
+    void finishAssembling(Player  player) throws Exception; // sets terminated
+    // will call for every player
+    /*
+    void checkShipStructure(Player player);
+    void showSuggestions(Player player);
+     */
 
+    //SHIP_CHECKING
+    void removeComponent(Player player, int x, int y) throws Exception; //removes and add to the slush pile
+    void endChecking(Player player) throws Exception;
+    void finishChecking(Player player) throws Exception;
+    // if every player has finished checking, does:
+    /*
+    void setBatteries(Player player);
+    */
+    // goes to INHABITANTS_PLACING
+
+    // INHABITANTS_PLACING
+    void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception;
+    void finishPlacingInhabitants(Player player) throws Exception;
+    // if every player has finished placing, does:
+    // go to DRAWING
+
+    //USE_BOOKED_COMPONENT
+    void useBookedComponent(Player player, ShipComponent bookedComponent, int x, int y) throws Exception;
+    void declineToUseBookedComponent(Player player) throws Exception;
+    // when every player has decided, goes to DRAWING
 
     //DRAWING
-     void getFirstCard();
-
-    //TURN
-    void acceptPaymentAnReward(Player player);
-    void removeAstro(int x, int y);
-    void decline(Player player);
-    void accept(Player player);
-    void stopEffect(Player player);
-    void removeResources(int x, int y, ResourceType resourceType, int quantity);
-    void addResources(int x, int y, ResourceType resourceType, int quantity);
-    void choosePlanet(Player player, Planet planet);
-    void removeBatteryFromComponent(int x, int y, Player player);
-    void removeRare(int x, int y, Player player);
-    void rollShotDice(Player player, Dice dice);
-    void declineShield(Player player);
-    void activateShield(Player player, int x, int y);
-    void rollMeteorDice(Player player, Dice dice);
-    void activateDoubleCannon(Player player, int x, int y);
-    void declineDoubleCannon(Player player);
-    void acceptReward(Player player);
-    void declineReward(Player player);
-    void removeAnInhabitant(Player player, int x, int y);
-    void removeBattery(Player player, int x, int y); // callable also from ACTIVATE //method of current card
+    void getFirstCard() throws Exception; //Inside it does applyEffect()
+    // then goes to ACTIVATE or TURN based on the card
 
     //ACTIVATE
-    void acceptEnginePower(int x, int y);
-    void declineEnginePower(int x, int y);
-    void declineFirePower(int x, int y);
-    void acceptFirePower(int x, int y);
+    void acceptEnginePower(int x, int y) throws Exception;
+    void declineEnginePower(int x, int y) throws Exception;
+    void declineFirePower(int x, int y) throws Exception;
+    void acceptFirePower(int x, int y) throws Exception;
+    // goes to TURN after the needed number of activations (for all players)
 
-    //CHECK_TURN
+    //TURN
+    void acceptPaymentAnReward(Player player) throws Exception;
+    void removeAstro(int x, int y) throws Exception;
+    void decline(Player player) throws Exception;
+    void accept(Player player) throws Exception;
+    void stopEffect(Player player) throws Exception;
+    void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception;
+    void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception;
+    void choosePlanet(Player player, Planet planet) throws Exception;
+    void removeBatteryFromComponent(int x, int y, Player player) throws Exception;
+    void removeRare(int x, int y, Player player) throws Exception;
+    void rollShotDice(Player player, Dice dice) throws Exception;
+    void declineShield(Player player) throws Exception;
+    void activateShield(Player player, int x, int y) throws Exception;
+    void rollMeteorDice(Player player, Dice dice) throws Exception;
+    void activateDoubleCannon(Player player, int x, int y) throws Exception;
+    void declineDoubleCannon(Player player) throws Exception;
+    void acceptReward(Player player) throws Exception;
+    void declineReward(Player player) throws Exception;
+    void removeAnInhabitant(Player player, int x, int y) throws Exception;
 
+    // callable also from ACTIVATE //method of current card
+    void removeBattery(Player player, int x, int y) throws Exception;
+
+    // automatic function inside every method
+    // checks the InternalState of the card, and if it is -1 goes to CHECK_TURN
+
+    //CHECK_TURN it is not a state: it is a checker method in the game
+    // automatic
+    // change current player
+    // if last player, Stop effect and go to USE_BOOKED_COMPONENT
+    // if cards are finished move to REWARD
 
     //REWARD
 
