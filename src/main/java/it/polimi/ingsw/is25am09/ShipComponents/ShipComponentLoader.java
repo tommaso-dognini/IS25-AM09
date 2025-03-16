@@ -37,8 +37,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENGINE, cMap, 0, 0,
-                                false, shipBoard, false);
+                                ShipComponentType.ENGINE, cMap,
+                                false, false);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -60,8 +60,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENGINE, cMap, 0, 0,
-                                false, shipBoard, true);
+                                ShipComponentType.ENGINE, cMap,
+                                false, true);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -83,8 +83,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.CANNON, cMap, 0, 0,
-                                false, shipBoard, false, Side.NORTH);
+                                ShipComponentType.CANNON, cMap,
+                                false, false, Side.NORTH);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -106,8 +106,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.CANNON, cMap, 0, 0,
-                                false, shipBoard, true, Side.NORTH);
+                                ShipComponentType.CANNON, cMap,
+                                false, true, Side.NORTH);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -129,8 +129,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENERGY_HOLDER, cMap, 0, 0,
-                                false, shipBoard, 2, 0);
+                                ShipComponentType.ENERGY_HOLDER, cMap,
+                                false, 2, 0);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -152,8 +152,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try{
                         ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENERGY_HOLDER, cMap, 0, 0,
-                                false, shipBoard, 3, 0);
+                                ShipComponentType.ENERGY_HOLDER, cMap,
+                                false, 3, 0);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -175,8 +175,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.PIPE, cMap, 0, 0,
-                                false, shipBoard);
+                                ShipComponentType.PIPE, cMap,
+                                false);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -207,8 +207,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.SHIELD, cMap, 0, 0,
-                                false, shipBoard, pointing);
+                                ShipComponentType.SHIELD, cMap,
+                                false, pointing);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -230,8 +230,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.CABIN, cMap, 0, 0,
-                                false, shipBoard, new ArrayList<>());
+                                ShipComponentType.CABIN, cMap,
+                                false, new ArrayList<>());
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -256,8 +256,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.VITAL_SUPPORT, cMap, 0, 0,
-                                false, shipBoard, color);
+                                ShipComponentType.VITAL_SUPPORT, cMap,
+                                false, color);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -285,8 +285,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.HOLD, cMap, 0, 0,
-                                false, shipBoard, 3, rMap, special);
+                                ShipComponentType.HOLD, cMap,
+                                false, 3, rMap, special);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -314,8 +314,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.HOLD, cMap, 0, 0,
-                                false, shipBoard, 2, rMap, special);
+                                ShipComponentType.HOLD, cMap,
+                                false,  2, rMap, special);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -343,8 +343,8 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.HOLD, cMap, 0, 0,
-                                false, shipBoard, 1, rMap, special);
+                                ShipComponentType.HOLD, cMap,
+                                false, 1, rMap, special);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -359,14 +359,14 @@ public class ShipComponentLoader {
         cMap.put(Side.EAST, 3);
         cMap.put(Side.WEST, 3);
         cMap.put(Side.SOUTH, 3);
-        shipComponents.add(new CentralCabinComponent(cMap, 0, 0, false,
-                                                    shipBoard, new ArrayList<>(), RocketColor.BLUE));
-        shipComponents.add(new CentralCabinComponent(cMap, 0, 0, false,
-                                                    shipBoard, new ArrayList<>(), RocketColor.RED));
-        shipComponents.add(new CentralCabinComponent(cMap, 0, 0, false,
-                                                    shipBoard, new ArrayList<>(), RocketColor.YELLOW));
-        shipComponents.add(new CentralCabinComponent(cMap, 0, 0, false,
-                                                    shipBoard, new ArrayList<>(), RocketColor.GREEN));
+        shipComponents.add(new CentralCabinComponent(cMap, false,
+                new ArrayList<>(), RocketColor.BLUE));
+        shipComponents.add(new CentralCabinComponent(cMap, false,
+                new ArrayList<>(), RocketColor.RED));
+        shipComponents.add(new CentralCabinComponent(cMap, false,
+                new ArrayList<>(), RocketColor.YELLOW));
+        shipComponents.add(new CentralCabinComponent(cMap, false,
+                new ArrayList<>(), RocketColor.GREEN));
 
 
         return shipComponents;

@@ -1,30 +1,19 @@
 package it.polimi.ingsw.is25am09.ShipComponents;
 
-import it.polimi.ingsw.is25am09.Boards.*;
-import it.polimi.ingsw.is25am09.Game.Game;
-import it.polimi.ingsw.is25am09.Player.Player;
-
 import java.util.*;
 
 // CHIAMO removeBattery SOLO SE internalState == -5
 
-public class ShipComponent{
+public sealed class ShipComponent permits CabinComponent, CannonComponent, EnergyHolderComponent, EngineComponent, HoldComponent, ShieldComponent, VitalSupportComponent {
     protected Map<Side, Integer> connectorsMap;   //Gli interi vanno da 0 (liscio) a 3 (universale)
-    protected int x;
-    protected int y;
     protected boolean flipped;
-    protected ShipBoard ownerShip;
 
     //Constructor methods
 
     public ShipComponent(Map<Side, Integer> connectorsMap,
-                         int x, int y, boolean flipped,
-                         ShipBoard ownerShip) {
+                         boolean flipped) {
         this.connectorsMap = connectorsMap;
-        this.x = x;
-        this.y = y;
         this.flipped = flipped;
-        this.ownerShip = ownerShip;
     }
 
     //+leftRotate() : void
@@ -50,46 +39,22 @@ public class ShipComponent{
     //+getType() : ShipComponentType
 
     public ShipComponentType getType() {
-        if(this instanceof CabinComponent){return ShipComponentType.CABIN;}
-        else if(this instanceof CannonComponent){return ShipComponentType.CANNON;}
-        else if(this instanceof EnergyHolderComponent){return ShipComponentType.ENERGY_HOLDER;}
-        else if(this instanceof EngineComponent){return ShipComponentType.ENGINE;}
-        else if(this instanceof HoldComponent){return ShipComponentType.HOLD;}
-        else if(this instanceof ShieldComponent){return ShipComponentType.SHIELD;}
-        else if(this instanceof VitalSupportComponent){return ShipComponentType.VITAL_SUPPORT;}
-        else return ShipComponentType.PIPE;
+        return switch (this) {
+            case CabinComponent cabinComponent -> ShipComponentType.CABIN;
+            case CannonComponent cannonComponent -> ShipComponentType.CANNON;
+            case EnergyHolderComponent energyHolderComponent -> ShipComponentType.ENERGY_HOLDER;
+            case EngineComponent engineComponent -> ShipComponentType.ENGINE;
+            case HoldComponent holdComponent -> ShipComponentType.HOLD;
+            case ShieldComponent shieldComponent -> ShipComponentType.SHIELD;
+            case VitalSupportComponent vitalSupportComponent -> ShipComponentType.VITAL_SUPPORT;
+            default -> ShipComponentType.PIPE;
+        };
     }
 
     //+getConnectors(side: Side) : int
 
     public int getConnectors(Side side) throws NullPointerException{
         return connectorsMap.get(side);
-    }
-
-    //+getConnectedComponents() : List<ShipComponent>
-
-    public List<ShipComponent> getConnectedComponents() throws RuntimeException{
-        try {
-            return ownerShip.getConnectedComponents(x, y);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    //    +getCoordinates() : int[2]
-
-    public int[] getCoordinates(){
-        int[] coordinates = new int[2];
-        coordinates[0] = this.x;
-        coordinates[1] = this.y;
-        return coordinates;
-    }
-
-    //    +setCoordinates(x : int, y : int) : void
-
-    public void setCoordinates(int x, int y){
-        this.x = x;
-        this.y = y;
     }
 
     //    +isFlipped() : bool
@@ -115,9 +80,7 @@ public class ShipComponent{
     public Side getPointing(){return null;}
     public void setPointing(Side pointing){}
 
-    public void activate() throws Exception {
-
-    }
+    public void activate() throws Exception {}
 
     public void refuse(){}
 
@@ -128,8 +91,6 @@ public class ShipComponent{
     public void setN(int numOfBatteries){}
     public void useBattery() throws Exception{}
     public void addBattery() throws Exception{}
-
-    public int getEnginePower(){return 0;}
 
     public Map<ResourceType, Integer> getResourceMap(){return null;}
     public void removeNResources(ResourceType resourceType, int n) throws Exception {}

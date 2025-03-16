@@ -1,17 +1,15 @@
 package it.polimi.ingsw.is25am09.ShipComponents;
 
-import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
 
-public class EnergyHolderComponent extends ShipComponent{
+public final class EnergyHolderComponent extends ShipComponent{
     private final int size;
     private final int totalNumOfBatteries;
     private int numOfBatteries;
 
     public EnergyHolderComponent(Map<Side, Integer> connectorsMap,
-                                 int x, int y, boolean flipped,
-                                 ShipBoard ownerShip, int size, int numOfBatteries){
-        super(connectorsMap, x, y, flipped, ownerShip);
+                                 boolean flipped, int size, int numOfBatteries){
+        super(connectorsMap, flipped);
         this.size = size;
         this.totalNumOfBatteries = numOfBatteries;
     }

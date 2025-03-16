@@ -39,7 +39,7 @@ public class EpidemyCard extends Card {
             }
 
             // Check if the cabin is interconnected with another occupied cabin
-            List<ShipComponent> connected = cabin.getConnectedComponents();
+            List<ShipComponent> connected = board.getConnectedComponents(coord[0], coord[1]);
             boolean isInterconnected = false;
 
             // For each connected component, check if those are cabins and if they are occupied

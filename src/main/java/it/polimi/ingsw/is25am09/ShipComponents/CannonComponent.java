@@ -1,16 +1,14 @@
 package it.polimi.ingsw.is25am09.ShipComponents;
 
-import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
 
-public class CannonComponent extends ShipComponent {
+public sealed class CannonComponent extends ShipComponent permits DoubleCannonComponent {
     protected Side pointing;
     protected boolean active;
 
     public CannonComponent(Map<Side, Integer> connectorsMap,
-                           int x, int y, boolean flipped,
-                           ShipBoard ownerShip, Side pointing){
-        super(connectorsMap, x, y, flipped, ownerShip);
+                           boolean flipped, Side pointing){
+        super(connectorsMap, flipped);
         this.pointing = pointing;
         this.active = false;
     }

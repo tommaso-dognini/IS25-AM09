@@ -1,22 +1,17 @@
 package it.polimi.ingsw.is25am09.ShipComponents;
 
-import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
 
-
-public class HoldComponent extends ShipComponent{
+public sealed class HoldComponent extends ShipComponent permits SpecialHoldComponent {
     private final int size;
     private Map<ResourceType, Integer> resourceMap;
-    private final boolean special;
 
     public HoldComponent(Map<Side, Integer> connectorsMap,
-                         int x, int y, boolean flipped,
-                         ShipBoard ownerShip, int size, Map<ResourceType, Integer> resourceMap,
-                         boolean special) {
-        super(connectorsMap, x, y, flipped, ownerShip);
+                         boolean flipped,
+                         int size, Map<ResourceType, Integer> resourceMap) {
+        super(connectorsMap, flipped);
         this.size = size;
         this.resourceMap = resourceMap;
-        this.special = special;
     }
 
     //+getSize() : int
@@ -45,7 +40,7 @@ public class HoldComponent extends ShipComponent{
     //+isSpecial() : bool
     @Override
     public boolean isSpecial() {
-        return special;
+        return false;
     }
 
     //+addResources(resourceType : ResourceType, n : int) : void

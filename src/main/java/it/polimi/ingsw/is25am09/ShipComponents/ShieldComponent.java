@@ -1,17 +1,14 @@
 package it.polimi.ingsw.is25am09.ShipComponents;
 
-import it.polimi.ingsw.is25am09.Boards.*;
 import java.util.*;
-import java.util.concurrent.CancellationException;
 
-public class ShieldComponent extends ShipComponent{
+public final class ShieldComponent extends ShipComponent{
     private Side[] pointing = new Side[2];
     private boolean active;
 
     public ShieldComponent(Map<Side, Integer> connectorsMap,
-                           int x, int y, boolean flipped,
-                           ShipBoard ownerShip, Side pointing){
-        super(connectorsMap, x, y, flipped, ownerShip);
+                           boolean flipped, Side pointing){
+        super(connectorsMap, flipped);
         this.pointing[0] = pointing;
         if(pointing == Side.NORTH) this.pointing[1] = Side.WEST;
         else if(pointing == Side.WEST) this.pointing[1] = Side.SOUTH;
@@ -81,7 +78,7 @@ public class ShieldComponent extends ShipComponent{
 
     //+activate(): void
     @Override
-    public void activate() throws CancellationException {
+    public void activate() throws Exception {
         try {
             super.activate();
         } catch (Exception e) {

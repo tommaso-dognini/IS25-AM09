@@ -373,7 +373,6 @@ public class ShipBoard {
             throw new Exception("Cell is not usable");
         } else{
             grid[x - xCellsOfSet][y - yCellsOfSet] = component;
-            component.setCoordinates(x,y);
         }
     }
 
@@ -1019,7 +1018,6 @@ public class ShipBoard {
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
                 if (!connectedComponents.contains(grid[i][j])) {
-                    grid[i][j].setCoordinates(-1,-1);
                     grid[i][j] = null;
                 }
             }
