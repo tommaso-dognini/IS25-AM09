@@ -38,27 +38,57 @@ public class InhabitantsPlacingState implements State {
     }
 
     @Override
-    public void setBookedComponent(Player player, int gridX, int gridY) throws Exception {
+    public void setBookedComponent(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
-    public void placeComponent(Player player, int gridX, int gridY, int x, int y) throws Exception {
+    public void placeComponent(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
-    public void flipComponent(Player player, int gridX, int gridY) throws Exception {
+    public void pickComponent(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
-    public void moveComponent(Player player, int xIn, int yIn, int xOut, int yOut) throws Exception {
+    public void throwComponent(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void throwComponent(Player player, int gridX, int gridY) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void pickComponent(Player player, int gridX, int gridY) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void pickComponentFromShipBoard(Player player, int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
     public void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rotateComponent(Player player, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
 

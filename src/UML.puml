@@ -551,21 +551,16 @@ enum RocketColor{
 
 class ShipComponent{
     #connectorsMap : Map<Side, int>    /'Gli interi vanno da 0 (liscio) a 3 (universale)'/
-    #x : int
-    #y : int
     #flipped : bool
-    #ownerShip: ShipBoard
+    #welded : bool
 
     'Da verificare se fare una funzione per lato
     +getType() : ShipComponentType
     +leftRotate() : void
     +rightRotate() : void
-    +fillBattery(): void
-    +activate(): void
+    +isWelded() : bool
+    +weld() : void
     +getConnectors(side: Side) : int
-    +getConnectedComponents() : List<ShipComponent>
-    +getCoordinates() : int[2]
-    +setCoordinates(x : int, y : int) : void
     +isFlipped() : bool
     +flip() : void
 

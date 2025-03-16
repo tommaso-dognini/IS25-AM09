@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Game;
 
+import it.polimi.ingsw.is25am09.Boards.AssemblingBoard;
 import it.polimi.ingsw.is25am09.Boards.BoardsLoader;
 import it.polimi.ingsw.is25am09.Boards.FlightBoard;
 import it.polimi.ingsw.is25am09.Cards.Card;
@@ -13,15 +14,13 @@ import java.util.*;
 public class Game {
     private List<Player> players; //active players
     private List<Player> allPlayers; //all the players that took part
-    private List<ShipComponent> flippedComponents;
-    private List<ShipComponent> unFlippedComponents;
-    private Map<Player,ShipComponent> handledComponents;
     private int internalState;
     private final int gameLevel;
     private State currentState;
     private Map<String, State> statesMap;
     private Player currentPlayer;
     private FlightBoard flightBoard;
+    private AssemblingBoard assemblingBoard;
     private Card currentCard;
     private Deck deck;
     private Map<ResourceType, Integer> totalResourceMap;
@@ -38,12 +37,10 @@ public class Game {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-        this.handledComponents = new HashMap<Player,ShipComponent>();
         this.internalState = 0;
         this.currentState = null;
         this.statesMap = new HashMap<>();
         this.players = new ArrayList<>();
-        this.flippedComponents = new ArrayList<>();
     }
 
     // Initializes the game loading FlightBoard, ShipComponents and Cards and resources
@@ -55,8 +52,8 @@ public class Game {
             this.deck = new Deck(CardLoader.loadCards(path, this), this);
             //load flight board
             this.flightBoard= BoardsLoader.loadFlightBoard(path, this);
-            //load ShipComponents
-            this.unFlippedComponents = ShipComponentLoader.loadShipComponents(path,null);
+            //load ShipComponents into the assemblingBoard
+            this.assemblingBoard = new AssemblingBoard(flightBoard, ShipComponentLoader.loadShipComponents(path,null));
             // load Physical components and total resources (then available resources = total)
 
 
@@ -167,14 +164,9 @@ public class Game {
         this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) - quantity);
     }
 
-    // Getter for flippedComponents
-    public List<ShipComponent> getFlippedComponents () {
-        return this.flippedComponents;
-    }
-
-    // Getter for unFlippedComponents
-    public List<ShipComponent> getUnFlippedComponents () {
-        return this.unFlippedComponents;
+    // Getter for assemblingBoard
+    public AssemblingBoard getAssemblingBoard () {
+        return this.assemblingBoard;
     }
 
     // Checks if there is a dubbed pleyer and if so, removes it from the game.

@@ -136,10 +136,11 @@ public class ShipBoard {
     }
 
     // removes the component from the ship
-    public void removeComponent(int x, int y) throws Exception {
+    public ShipComponent removeComponent(int x, int y) throws Exception {
         if (grid[x - xCellsOfSet][y - yCellsOfSet] != null){
             // remove
-            grid[x - xCellsOfSet][y - yCellsOfSet] = null;
+            usableGrid[x - xCellsOfSet][y - yCellsOfSet] = true;
+            return grid[x - xCellsOfSet][y - yCellsOfSet];
         }else{
             //raise component not found exception
             throw new Exception("Component not found - Cell already empty");
@@ -153,7 +154,7 @@ public class ShipBoard {
                 for (int j = 0; j < height; j++) {
                     if (grid[i][j] == component) {
                         // remove
-                        grid[i][j] = null;
+                        usableGrid[i][j] = true;
                         return;
                     }
                 }
