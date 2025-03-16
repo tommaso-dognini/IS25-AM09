@@ -55,8 +55,24 @@ public class ShipBoard {
         this.usableGrid = usableGrid;
     }
 
+    //
+    public void placeComponent(ShipComponent component, int x, int y) throws Exception {
+        if (component == null){
+            throw new Exception("Empty cell cannot be added to the ship");
+        }
+        if (isUsableCoordinates(x, x)) {
+            setComponent(x, y, component);
+        } else {
+            throw new Exception("Coordinates are not usable");
+        }
+    }
+
+
     // adds a component to the slush pile
-    public void addComponentToSlushPile(ShipComponent component) {
+    public void addComponentToSlushPile(ShipComponent component) throws Exception {
+        if (component == null){
+            throw new Exception("Empty cell cannot be added to the slush pile");
+        }
         this.slushPile.add(component);
     }
 

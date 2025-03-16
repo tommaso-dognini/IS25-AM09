@@ -402,6 +402,7 @@ class ShipBoard{
 /' utility method (private) '/
 - getNeighbors(x : int, y : int): List<ShipComponent>
 
++ placeComponent(component: ShipComponent, x : int, y : int): void
 + addSlushComponent(component: ShipComponent): void
 + getNumberSlushComponents(): int
 
@@ -778,7 +779,8 @@ class Game implements GameInterface{
     ---
 
     + addPlayer(name: string) : void
-    + initGame() : void
+    //serve per costruire game e chiamare i loaders
+    - initGame() : void
     + applyEffect(player: Player): void
     + stopEffect(player: Player): void
     + rollTheDices() : Int
