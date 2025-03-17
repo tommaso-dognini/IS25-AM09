@@ -261,6 +261,14 @@ public class FlightBoard {
         }
     }
 
+    public int getHourGlassPosition() {
+        return this.hourGlassPosition;
+    }
+
+    public int getNumHourGlassPositions() {
+        return this.numHourGlassPositions;
+    }
+
     public HourGlass getHourGlass() {
         return this.hourGlass;
     }

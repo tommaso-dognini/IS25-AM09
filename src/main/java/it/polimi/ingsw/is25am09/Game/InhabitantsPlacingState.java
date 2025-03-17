@@ -31,11 +31,6 @@ public class InhabitantsPlacingState implements State {
         this.game.gameQuitGame(player);
     }
 
-    @Override
-    public void leaveGame(Player player) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
     // WAITING
     @Override
     public void addPlayer(String name) throws Exception {
@@ -140,7 +135,7 @@ public class InhabitantsPlacingState implements State {
     @Override
     public void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception {
         // Check if player is in game
-        if (!this.game.getPlayers.contains(player))
+        if (!this.game.getPlayers().contains(player))
         {
             throw new Exception("Player not in game!");
         }
@@ -253,16 +248,6 @@ public class InhabitantsPlacingState implements State {
         {
             throw new Exception("Not all players have finished placing inhabitants!");
         }
-    }
-
-    @Override
-    public void useBookedComponent(Player player, ShipComponent bookedComponent, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
-    @Override
-    public void declineToUseBookedComponent(Player player) throws Exception {
-        throw new Exception("Invalid action!");
     }
 
     @Override
@@ -392,6 +377,11 @@ public class InhabitantsPlacingState implements State {
 
     @Override
     public void checkTurn() throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void chooseBestShip(Player player, Player playerWithBestShip) throws Exception {
         throw new Exception("Invalid action!");
     }
 

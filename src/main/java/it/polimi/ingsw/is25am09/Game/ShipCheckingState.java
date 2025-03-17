@@ -26,11 +26,6 @@ public class ShipCheckingState implements State {
         this.game.gameQuitGame(player);
     }
 
-    @Override
-    public void leaveGame(Player player) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
     // WAITING
     @Override
     public void addPlayer(String name) throws Exception {
@@ -139,16 +134,6 @@ public class ShipCheckingState implements State {
 
     @Override
     public void finishPlacingInhabitants(Player player) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
-    @Override
-    public void useBookedComponent(Player player, ShipComponent bookedComponent, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
-    @Override
-    public void declineToUseBookedComponent(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -279,6 +264,11 @@ public class ShipCheckingState implements State {
 
     @Override
     public void checkTurn() throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void chooseBestShip(Player player, Player playerWithBestShip) throws Exception {
         throw new Exception("Invalid action!");
     }
 
