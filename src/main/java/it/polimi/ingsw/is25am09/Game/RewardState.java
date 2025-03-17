@@ -138,7 +138,7 @@ public class RewardState implements State {
     }
 
     @Override
-    public void getFirstCard() throws Exception {
+    public void getFirstCard(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -259,6 +259,11 @@ public class RewardState implements State {
 
     @Override
     public void removeBattery(int x, int y, Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void checkTurn() throws Exception {
         throw new Exception("Invalid action!");
     }
 

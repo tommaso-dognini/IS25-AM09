@@ -64,7 +64,7 @@ public interface State {
     // when every player has decided, goes to DRAWING
 
     //DRAWING
-    void getFirstCard() throws Exception; //Inside it does applyEffect()
+    void getFirstCard(Player player) throws Exception; //Inside it does applyEffect()
     // then goes to ACTIVATE or TURN based on the card
 
     //ACTIVATE

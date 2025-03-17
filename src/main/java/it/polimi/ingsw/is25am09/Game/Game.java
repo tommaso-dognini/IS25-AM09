@@ -30,6 +30,7 @@ public class Game {
     private Deck deck;
     private Map<ResourceType, Integer> totalResourceMap;
     private Map<ResourceType, Integer> availableResourceMap;
+    private List<Player> playerRankingBeforeDrawing;
 
     //--------------------------------------------------------
     // Constructors
@@ -509,6 +510,9 @@ public class Game {
     // ----------------------------------------------------
     // Game methods
     // ----------------------------------------------------
+    public void setPlayerRankingBeforeDrawing(List<Player> list){
+        this.playerRankingBeforeDrawing = list;
+    }
     public void setState(State state) {
         this.currentState = state;
     }
@@ -521,6 +525,7 @@ public class Game {
 
     public void gameLeaveGame(Player player) {
         this.players.remove(player);
+        this.flightBoard.removeRocket(player.getRocket());
     }
     public void gameQuitGame(Player player) {
         this.players.remove(player);

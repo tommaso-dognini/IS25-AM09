@@ -22,7 +22,7 @@ state = -1 -> effect terminated
 
 /*
 if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
  */
 
 // super.getGame().setInternalState(NUMERO STATO);
@@ -72,7 +72,7 @@ public class MeteorShowerCard extends Card {
     @Override
     public void rollMeteorDice(Player player, Dice dice) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || super.getGame().getStatus() != GameStatus.TURN){
+                || this.game.getStatesMap().get("TURN") == this.game.getState()){
             throw new Exception("Invalid action");
         }
 
@@ -112,7 +112,7 @@ public class MeteorShowerCard extends Card {
     @Override
     public void applyEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || super.getGame().getStatus() != GameStatus.TURN){
+                || this.game.getStatesMap().get("TURN") == this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()) {
@@ -242,7 +242,7 @@ public class MeteorShowerCard extends Card {
     @Override
     public void activateDoubleCannon(Player player, int x, int y) throws Exception {
         if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || super.getGame().getStatus() != GameStatus.TURN){
+                || this.game.getStatesMap().get("TURN") == this.game.getState()){
             throw new Exception("Invalid action");
         }
 
@@ -293,7 +293,7 @@ public class MeteorShowerCard extends Card {
 
     @Override
     public void declineDoubleCannon(Player player) throws Exception {
-        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || super.getGame().getStatus() != GameStatus.TURN){
+        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || this.game.getStatesMap().get("TURN") == this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()){
@@ -357,7 +357,7 @@ public class MeteorShowerCard extends Card {
     @Override
     public void activateShield(Player player, int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || super.getGame().getStatus() != GameStatus.TURN){
+                || this.game.getStatesMap().get("TURN") == this.game.getState()){
             throw new Exception("Invalid action");
         }
 
@@ -410,7 +410,7 @@ public class MeteorShowerCard extends Card {
 
     @Override
     public void declineShield(Player player) throws Exception {
-        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || super.getGame().getStatus() != GameStatus.TURN){
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || this.game.getStatesMap().get("TURN") == this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()){

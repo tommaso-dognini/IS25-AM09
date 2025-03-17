@@ -15,7 +15,7 @@ state = -1 -> effect terminated
 
 /*
 if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
  */
 
 // super.getGame().setInternalState(NUMERO STATO);

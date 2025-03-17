@@ -23,7 +23,7 @@ state = -1 -> effect terminated
 
 /*
 if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Pirates")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
  */
 
 // super.getGame().setInternalState(NUMERO STATO);
@@ -152,7 +152,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void activateShield(Player player, int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("Pirates")
-                || super.getGame().getStatus() != GameStatus.TURN) {
+                || this.game.getStatesMap().get("TURN") == this.game.getState()) {
             new Exception ("Invalid action");
         }
 
@@ -213,7 +213,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     @Override
     public void declineShield(Player player) throws Exception {
-        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("Pirates") || super.getGame().getStatus() != GameStatus.TURN){
+        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("Pirates") || this.game.getStatesMap().get("TURN") == this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer())    {
@@ -235,7 +235,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void rollShotDice(Player player, Dice dice) throws Exception{
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("Pirates")
-                || super.getGame().getStatus() != GameStatus.TURN) {
+                || this.game.getStatesMap().get("TURN") == this.game.getState()) {
             new Exception ("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()) {
@@ -274,7 +274,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void applyEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Pirates")
-                || super.getGame().getStatus() != GameStatus.TURN){
+                || this.game.getStatesMap().get("TURN") == this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()) {
@@ -322,7 +322,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void attackResult(Player player) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Pirates")
-                || super.getGame().getStatus() != GameStatus.TURN) {
+                || this.game.getStatesMap().get("TURN") == this.game.getState()) {
             new Exception ("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()) {
@@ -355,7 +355,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void acceptReward(Player player) throws Exception {
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Pirates")
-                || super.getGame().getStatus() != GameStatus.TURN) {
+                || this.game.getStatesMap().get("TURN") == this.game.getState()) {
             new Exception ("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer())
@@ -374,7 +374,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void declineReward(Player player) throws Exception {
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Pirates")
-                || super.getGame().getStatus() != GameStatus.TURN) {
+                || this.game.getStatesMap().get("TURN") == this.game.getState()) {
             new Exception ("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()) {

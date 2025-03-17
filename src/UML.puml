@@ -704,7 +704,7 @@ class Rocket extends PhysicalComponent {
     /'chiama le rispettive funzioni di FlightBoard'/
     /'e comodo che ci siano anche qui '/
     + moveRocket(rocket: Rocket, nPositions: int): void
-    + isDubbed(rocket:Rocket): bool
+    + isDubbed(): bool
 }
 
 Rocket --> Player

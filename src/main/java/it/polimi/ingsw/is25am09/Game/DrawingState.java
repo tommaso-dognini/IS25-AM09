@@ -145,8 +145,16 @@ public class DrawingState implements State {
         }
 
         Deck deck = this.game.getDeck();
-        deck.getFirstCard();
-
+        try {
+            deck.getFirstCard();
+        } catch (Exception e) {
+            if (e.toString().contains("Deck is empty")){
+                this.game.setState(this.game.getStatesMap().get("REWARD"));
+            }
+            else {
+                throw new Exception(e);
+            }
+        }
     }
 
     @Override
@@ -266,6 +274,11 @@ public class DrawingState implements State {
 
     @Override
     public void removeBattery(int x, int y, Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void checkTurn() throws Exception {
         throw new Exception("Invalid action!");
     }
 
