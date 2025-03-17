@@ -493,6 +493,7 @@ class FlightBoard{
 
 + initRocketPositions(rockets : List<Rockets>) : void
 + initRocketPositions(rocket : Rocket) : void
++ initRocketPositions(rocket : Rocket , position : int) : void
 + getGame(): Game
 
 + getAllRockets(): List<Rocket>

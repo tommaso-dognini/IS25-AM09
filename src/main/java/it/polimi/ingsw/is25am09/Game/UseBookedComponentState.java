@@ -110,7 +110,7 @@ public class UseBookedComponentState implements State {
     }
 
     @Override
-    public void finishAssembling(Player player) throws Exception {
+    public void finishAssembling(Player player, int position) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -198,7 +198,7 @@ public class UseBookedComponentState implements State {
     }
 
     @Override
-    public void acceptPaymentAnReward(Player player) throws Exception {
+    public void acceptPaymentAndReward(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -243,7 +243,7 @@ public class UseBookedComponentState implements State {
     }
 
     @Override
-    public void removeRare(int x, int y, Player player) throws Exception {
+    public void removeRare(int x, int y, int quantity) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -293,7 +293,7 @@ public class UseBookedComponentState implements State {
     }
 
     @Override
-    public void removeBattery(Player player, int x, int y) throws Exception {
+    public void removeBattery(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 

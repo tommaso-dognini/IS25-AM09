@@ -3,16 +3,24 @@ import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
-import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class InhabitantsPlacingState implements State {
     private Game game;
+    private Map<Player, Integer> filledCells;
+    private int finishedPlayers;
 
 
     // CONSTRUCTOR
     public InhabitantsPlacingState(Game game) {
         this.game = game;
+        this.filledCells = new HashMap<>();
+        this.finishedPlayers = 0;
     }
 
     // IN EVERY STATE
@@ -98,7 +106,7 @@ public class InhabitantsPlacingState implements State {
     }
 
     @Override
-    public void finishAssembling(Player player) throws Exception {
+    public void finishAssembling(Player player, int position) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -119,12 +127,74 @@ public class InhabitantsPlacingState implements State {
 
     @Override
     public void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+        // Check if player is in game
+        if (!this.game.getPlayers.contains(player))
+        {
+            throw new Exception("Player not in game!");
+        }
+
+        // Check if player has already placed all his inhabitants
+        if (player.getShipBoard().getComponent(x, y).getType() != ShipComponentType.CABIN)
+        {
+            throw new Exception("Selected cell is not a cabin!");
+        }
+
+        // Check if player has already placed all his inhabitants
+        ShipComponent selected;
+        try {
+            selected = player.getShipBoard().getComponent(x, y);
+            if (!selected.getInhabitants().isEmpty())
+            {
+                throw new Exception("Cell already occupied!");
+            }
+        }
+        catch (Exception e)
+        {
+            throw new Exception("Invalid cell!");
+        }
+
+        boolean found = false;
+        int [] coord = player.getShipBoard().getComponentCoordinates(selected);
+        List<ShipComponent> cabins = player.getShipBoard().getConnectedComponents(coord[0], coord[1]);
+
+        // Check if player has a vital support of the same color
+        if (inhabitantType == InhabitantsType.PURPLE_ALIEN)
+        {
+            for (ShipComponent cabin : cabins)
+            {
+                if (cabin.getType() == ShipComponentType.VITAL_SUPPORT && cabin.getVitalColor() == AlienType.PURPLE)
+                {
+                    found = true;
+                }
+            }
+        }
+        else if (inhabitantType == InhabitantsType.BROWN_ALIEN)
+        {
+            for (ShipComponent cabin : cabins)
+            {
+                if (cabin.getType() == ShipComponentType.VITAL_SUPPORT && cabin.getVitalColor() == AlienType.BROWN)
+                {
+                    found = true;
+                }
+            }
+        }
+        else if (inhabitantType == InhabitantsType.NORMAL){
+            found = true;
+        }
+        else {
+            throw new Exception("Invalid inhabitant type!");
+        }
+
+        // Check if player has a vital support of the same color
+        if (!found)
+        {
+            throw new Exception("You can't place this inhabitant here! You need a vital support of the same color!");
+        }
     }
 
     @Override
     public void finishPlacingInhabitants(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        this.game.setState(this.game.getStatesMap().get("DRAWING"));
     }
 
     @Override
@@ -163,7 +233,7 @@ public class InhabitantsPlacingState implements State {
     }
 
     @Override
-    public void acceptPaymentAnReward(Player player) throws Exception {
+    public void acceptPaymentAndReward(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -208,7 +278,7 @@ public class InhabitantsPlacingState implements State {
     }
 
     @Override
-    public void removeRare(int x, int y, Player player) throws Exception {
+    public void removeRare(int x, int y, int quantity) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -258,7 +328,7 @@ public class InhabitantsPlacingState implements State {
     }
 
     @Override
-    public void removeBattery(Player player, int x, int y) throws Exception {
+    public void removeBattery(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 

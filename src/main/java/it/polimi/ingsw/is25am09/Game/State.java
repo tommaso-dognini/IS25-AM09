@@ -34,7 +34,7 @@ public interface State {
     //.......
 
     void moveHourglass(Player player) throws Exception; // check rules
-    void finishAssembling(Player  player) throws Exception; // sets terminated
+    void finishAssembling(Player  player, int position) throws Exception; // sets terminated
     // will call for every player
     /*
     void checkShipStructure(Player player);
@@ -75,7 +75,7 @@ public interface State {
     // goes to TURN after the needed number of activations (for all players)
 
     //TURN
-    void acceptPaymentAnReward(Player player) throws Exception;
+    void acceptPaymentAndReward(Player player) throws Exception;
     void removeAstro(int x, int y) throws Exception;
     void decline(Player player) throws Exception;
     void accept(Player player) throws Exception;
@@ -84,7 +84,7 @@ public interface State {
     void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception;
     void choosePlanet(Player player, Planet planet) throws Exception;
     void removeBatteryFromComponent(int x, int y, Player player) throws Exception;
-    void removeRare(int x, int y, Player player) throws Exception;
+    void removeRare(int x, int y, int quantity) throws Exception;
     void rollShotDice(Player player, Dice dice) throws Exception;
     void declineShield(Player player) throws Exception;
     void activateShield(Player player, int x, int y) throws Exception;
@@ -97,7 +97,7 @@ public interface State {
     void applyEffect(Player player) throws Exception;
 
     // callable also from ACTIVATE //method of current card
-    void removeBattery(Player player, int x, int y) throws Exception;
+    void removeBattery(int x, int y, Player player) throws Exception;
 
     // automatic function inside every method
     // checks the InternalState of the card, and if it is -1 goes to CHECK_TURN
