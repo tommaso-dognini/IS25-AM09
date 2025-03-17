@@ -30,11 +30,21 @@ public sealed class CabinComponent extends ShipComponent permits CentralCabinCom
 
     //+addAnAstroDude() : void
     @Override
-    public void addAnAstroDude(InhabitantsType inhabitant){
+    public void addAnAstroDude(InhabitantsType inhabitant) throws Exception{
         if(inhabitants.isEmpty()){
             inhabitants.add(inhabitant);
         }
-        else if(inhabitants.size()==1 && inhabitant.equals(InhabitantsType.NORMAL)){
+        else if ((inhabitants.size() == 1 &&
+                 (inhabitants.getFirst().equals(InhabitantsType.BROWN_ALIEN) ||
+                  inhabitants.getFirst().equals(InhabitantsType.PURPLE_ALIEN))) ||
+                  inhabitants.size() == 2){
+            throw new Exception("The cabin is full");
+        } else if (inhabitants.size() == 1 &&
+                inhabitants.getFirst().equals(InhabitantsType.NORMAL) && !inhabitant.equals(InhabitantsType.NORMAL)) {
+            throw new Exception("You can't add this inhabitant to the cabin");
+        }
+        else if (inhabitants.size() == 1 &&
+                inhabitants.getFirst().equals(InhabitantsType.NORMAL) && inhabitant.equals(InhabitantsType.NORMAL)){
             inhabitants.add(inhabitant);
         }
     }

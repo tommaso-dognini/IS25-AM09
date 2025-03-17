@@ -28,6 +28,11 @@ public class OpenSpaceCard extends Card {
 
         int totalEnginePower = (int) super.getFireOrCannonPower();
 
+        if (totalEnginePower == 0)
+        {
+            super.game.gameLeaveGame(player);
+        }
+
         try {
             System.out.println("Avanzamento di" + totalEnginePower + " caselle in corso... Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
         } catch (Exception e) {

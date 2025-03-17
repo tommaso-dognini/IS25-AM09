@@ -6,21 +6,19 @@ import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+
 
 public class InhabitantsPlacingState implements State {
     private Game game;
-    private Map<Player, Integer> filledCells;
-    private int finishedPlayers;
+    private List<Player> finishedPlayers;
 
 
     // CONSTRUCTOR
     public InhabitantsPlacingState(Game game) {
         this.game = game;
-        this.filledCells = new HashMap<>();
-        this.finishedPlayers = 0;
+        this.finishedPlayers = new ArrayList<>();
     }
 
     // IN EVERY STATE
@@ -133,6 +131,11 @@ public class InhabitantsPlacingState implements State {
             throw new Exception("Player not in game!");
         }
 
+        if (this.finishedPlayers.contains(player))
+        {
+            throw new Exception("Player has already finished placing inhabitants!");
+        }
+
         // Check if player has already placed all his inhabitants
         if (player.getShipBoard().getComponent(x, y).getType() != ShipComponentType.CABIN)
         {
@@ -190,11 +193,52 @@ public class InhabitantsPlacingState implements State {
         {
             throw new Exception("You can't place this inhabitant here! You need a vital support of the same color!");
         }
+
+        // Apply the function
+        this.game.placeInhabitant(player, inhabitantType, x, y);
+
+        // Check if player has finished placing all his inhabitants
+        try {
+            cabins = player.getShipBoard().getAllComponents(ShipComponentType.CABIN);
+        } catch (Exception e)
+        {
+            throw new Exception(e);
+        }
+
+        found = true;
+
+        for (ShipComponent cabin : cabins)
+        {
+            if (cabin.getInhabitants().isEmpty())
+            {
+                found = false;
+            }
+            else if (cabin.getInhabitants().size() == 1 && cabin.getInhabitants().getFirst() == InhabitantsType.NORMAL)
+            {
+                found = false;
+            }
+        }
+
+        if (found)
+        {
+            this.finishedPlayers.add(player);
+        }
     }
 
     @Override
     public void finishPlacingInhabitants(Player player) throws Exception {
-        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+        if (!this.game.getPlayers().contains(player))
+        {
+            throw new Exception("Player not in game!");
+        }
+        if (this.finishedPlayers.size() == this.game.getPlayers().size())
+        {
+            this.game.setState(this.game.getStatesMap().get("DRAWING"));
+        }
+        else
+        {
+            throw new Exception("Not all players have finished placing inhabitants!");
+        }
     }
 
     @Override
