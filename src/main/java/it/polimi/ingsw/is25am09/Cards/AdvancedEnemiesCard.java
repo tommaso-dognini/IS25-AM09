@@ -16,6 +16,7 @@ public abstract class AdvancedEnemiesCard extends Card {
     protected boolean defeated;
     protected List<Player> defeatedPlayers;
     protected final int firePower;
+    protected Player firstDefeated;
 
     public AdvancedEnemiesCard(String name, int dayToUse, boolean usableOnce, Game game,
                                int numCosmicCredits, int firePower) {
@@ -24,6 +25,7 @@ public abstract class AdvancedEnemiesCard extends Card {
         this.firePower = firePower;
         this.defeated = false;
         this.defeatedPlayers = new ArrayList<>();
+        this.firstDefeated = null;
     }
 
     @Override
@@ -128,7 +130,13 @@ public abstract class AdvancedEnemiesCard extends Card {
     }
 
     @Override
-    public void applyEffectCard(){
+    public void applyEffectCard() throws Exception{
 
+    }
+
+    @Override
+    public Player getFirstDefeated()
+    {
+        return this.firstDefeated;
     }
 }

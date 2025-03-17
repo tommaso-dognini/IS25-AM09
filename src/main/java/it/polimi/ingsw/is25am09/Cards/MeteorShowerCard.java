@@ -82,9 +82,6 @@ public class MeteorShowerCard extends Card {
         if(numDicesRolled > getShotsList().size()) {
             throw new Exception("Hai già lanciato tutti i dadi");
         }
-        if(!player.equals(game.getPlayers().getFirst())) {
-            throw new Exception("Solo il primo giocatore può eseguire l'azione richiesta");
-        }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
             throw new Exception("Indice del colpo non valido");
         }

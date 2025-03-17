@@ -132,6 +132,7 @@ abstract Card{
 + declineShield(player: Player): void
 + removeBattery(x: int, y: int, player: Player): void
 + applyEffectCard(): void
++ getFirstDefeated(): void
 }
 Player --> Card
 Card --> Game
@@ -321,6 +322,7 @@ abstract class AdvancedEnemiesCard extends Card {
 - defeated: bool
 - defeatedPlayers: List<Players>
 - firePower: int
+- firstDefeated: Player
 
 + setShotsDirections(value: int): void
 + getShotsDirections(index: int): int
@@ -337,6 +339,7 @@ abstract class AdvancedEnemiesCard extends Card {
 + defeated(player : Player, pos : int): void
 + attackResult(player : Player): void
 + applyEffectCard(): void
++ getFirstDefeated(): void
 }
 
 class Shot {

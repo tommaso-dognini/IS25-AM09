@@ -203,6 +203,8 @@ public class InhabitantsPlacingState implements State {
             throw new Exception("You can't place this inhabitant here! You need a vital support of the same color!");
         }
 
+        // Check if there is another alien of the same type
+
         // Apply the function
         this.game.gamePlaceInhabitant(player, inhabitantType, x, y);
 

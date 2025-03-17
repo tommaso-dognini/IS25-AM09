@@ -248,9 +248,6 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if(numDicesRolled > getShotsList().size()) {
             throw new Exception("Hai già lanciato tutti i dadi");
         }
-        if(!player.equals(getDefeatedPlayers().getFirst())){
-            throw new Exception("Solo il primo giocatore sconfitto può eseguire l'azione richiesta");
-        }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
             throw new Exception("Indice del colpo non valido");
         }
@@ -348,13 +345,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
         } else if (totalFirePower < getFirePower()) {
             System.out.println("Non hai sconfitto l'avversario!");
+            if(super.firstDefeated == null)
+            {
+                super.firstDefeated = player;
+            }
             addDefeatedPlayer(player);
         } else {
             System.out.println("Pareggio!");
-        }
-
-        if(player == game.getPlayers().getLast()){
-            super.getGame().setInternalState(1);
         }
     }
 
@@ -371,7 +368,9 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if (defeated) {
             player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
             this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
-            super.getGame().setInternalState(1);
+            super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         } else {
             throw new Exception("Advanced Enemy Card not defeated!");
         }
@@ -387,7 +386,9 @@ public class PiratesCard extends AdvancedEnemiesCard {
             throw new Exception("The selected player cannot execute the requested action");
         }
         if (defeated) {
-            super.getGame().setInternalState(1);
+            super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         } else {
             throw new Exception("Advanced Enemy Card not defeated!");
         }

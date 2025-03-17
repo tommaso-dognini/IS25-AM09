@@ -20,7 +20,7 @@ state = 2 -> remove astro
 state = 3 -> remove resources
 state = 4 -> apply shots, rolls the dices (and other automatic actions)
 state = 5 -> activate / decline shield
-state = 6 -> remove component / analyze shot dimension in game
+state = 6 -> remove component
 state = -1 -> card used (for the current penalty)
  */
 
@@ -286,6 +286,7 @@ public class WarZoneCard extends Card {
         // Apply the penalty to the target player
         else {
             try {
+                super.game.setCurrentPlayer(targetPlayer);
                 super.getGame().setInternalState(1);
                 applyPenalty(targetPlayer, penaltyValue, penaltyType);
             } catch (Exception e) {
@@ -581,7 +582,8 @@ public class WarZoneCard extends Card {
         // if shot is in the right direction
         if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
             try {
-                if (shotIndex == getShotsList().size() - 1) {
+                shotIndex++;
+                if (shotIndex == getShotsList().size()) {
                     super.getGame().setInternalState(-1);
                     this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
                     this.game.getState().checkTurn();
@@ -612,8 +614,19 @@ public class WarZoneCard extends Card {
             throw new Exception("The selected player cannot execute the requested action");
         }
         System.out.println("Hai rifiutato l'attivazione dello scudo'");
-        super.getGame().setInternalState(6);
+
         removeComponent(player, shotIndex);
+
+        shotIndex++;
+        if(shotIndex == getShotsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
+        }
+        else {
+            super.getGame().setInternalState(6);
+        }
     }
 
     @Override
@@ -625,9 +638,6 @@ public class WarZoneCard extends Card {
         }
         if(numDicesRolled > getShotsList().size()) {
             throw new Exception("You have already rolled the dice for all the shots");
-        }
-        if(!player.equals(getDefeatedPlayers().getFirst())){
-            throw new Exception("Only the first player who has lost the battle can roll the dice");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
             throw new Exception("Shot index out of bounds");

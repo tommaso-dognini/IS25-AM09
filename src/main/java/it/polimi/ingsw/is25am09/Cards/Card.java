@@ -781,4 +781,8 @@ public abstract class Card {
     public void applyEffectCard() throws Exception {
         return;
     }
+
+    public Player getFirstDefeated(){
+        return null;
+    }
 }
