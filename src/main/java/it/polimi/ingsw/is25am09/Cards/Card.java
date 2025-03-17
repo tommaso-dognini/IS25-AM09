@@ -369,7 +369,7 @@ public abstract class Card {
         return fireOrCannonPower;
     }
 
-    protected void firePower(Player player) throws Exception {
+    public void firePower(Player player) throws Exception {
         if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") == this.game.getState())
         {
             throw new Exception("Invalid action");
@@ -421,7 +421,7 @@ public abstract class Card {
         }
     }
 
-    protected void enginePower(Player player) throws Exception {
+    public void enginePower(Player player) throws Exception {
         if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") == this.game.getState())
         {
             throw new Exception("Invalid action");

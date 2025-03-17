@@ -394,11 +394,11 @@ public class PiratesCard extends AdvancedEnemiesCard {
     }
 
     @Override
-    public void applyEffectCard(){
+    public void applyEffectCard() throws Exception{
         try {
             this.attackResult(super.getGame().getCurrentPlayer());
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new Exception(e);
         }
     }
 }

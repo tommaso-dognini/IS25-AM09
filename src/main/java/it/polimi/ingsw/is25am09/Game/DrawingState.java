@@ -170,49 +170,54 @@ public class DrawingState implements State {
             }
         }
 
-        Card thisCard = this.game.getCurrentCard.getName();
+        String thisCardName = this.game.getCurrentCard.getName();
+        Card thisCard = this.game.getCurrentCard;
 
-        switch (thisCard) {
+        switch (thisCardName) {
 
             case "AbandonedShip":
                 game.setState(this.game.getStatesMap().get("TURN"));
-                thisCard.applyEffectCard(); // first automatic call
                 break;
             case "AbandonedStation":
                 game.setState(this.game.getStatesMap().get("TURN"));
+                thisCard.applyEffectCard(); // first automatic call
                 break;
             case "Epidemy":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(this.game.getStatesMap().get("TURN"));
+                thisCard.applyEffectCard(); // first automatic call
                 break;
             case "MeteorShower":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(this.game.getStatesMap().get("TURN"));
                 break;
             case "OpenSpace":
-                game.setState(game.getUseBookedComponentState());
-                break;
-            case "Pirate":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                thisCard.enginePower(player);
                 break;
             case "Pirates":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                thisCard.firePower(player);
                 break;
             case "Planets":
-                game.setState(game.getUseBookedComponentState());
-                break;
+                game.setState(this.game.getStatesMap().get("TURN"));
+                thisCard.applyEffectCard(); // first automatic call
+                 break;
             case "Slavers":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                thisCard.firePower(player);
                 break;
             case "Smugglers":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                thisCard.firePower(player);
                 break;
             case "StarDust":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(this.game.getStatesMap().get("TURN"));
+                thisCard.applyEffectCard(); // first automatic call
                 break;
             case "WarZone":
-                game.setState(game.getUseBookedComponentState());
+                player
                 break;
             default:
-                game.setState(game.getDrawingState());
+                throw new Exception("The card does not exist!");
                 break;
         }
 

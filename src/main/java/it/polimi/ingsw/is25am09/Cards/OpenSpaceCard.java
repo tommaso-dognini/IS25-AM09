@@ -50,11 +50,11 @@ public class OpenSpaceCard extends Card {
     }
 
     @Override
-    public void applyEffectCard(){
+    public void applyEffectCard() throws Exception{
         try {
             this.accept(super.getGame().getCurrentPlayer());
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new Exception(e);
         }
     }
 }

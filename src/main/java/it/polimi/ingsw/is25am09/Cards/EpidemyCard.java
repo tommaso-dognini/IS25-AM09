@@ -84,11 +84,11 @@ public class EpidemyCard extends Card {
     }
 
     @Override
-    public void applyEffectCard(){
+    public void applyEffectCard() throws Exception{
         try {
             this.applyPenalty(super.getGame().getCurrentPlayer());
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new Exception(e);
         }
     }
 }
