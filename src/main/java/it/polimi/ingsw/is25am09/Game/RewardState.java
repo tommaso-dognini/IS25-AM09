@@ -2,18 +2,26 @@ package it.polimi.ingsw.is25am09.Game;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
+import it.polimi.ingsw.is25am09.PhysicalComponents.Rocket;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
+import java.util.*;
+import java.util.stream.Collectors;
+
 public class RewardState implements State {
     private Game game;
+    private Map<Player, Integer> votes;
+    private List<Player> playersWhoVoted;
 
 
     // CONSTRUCTOR
     public RewardState(Game game) {
         this.game = game;
+        votes = new HashMap<>();
+        playersWhoVoted = new ArrayList<>();
     }
 
     // IN EVERY STATE
@@ -265,7 +273,65 @@ public class RewardState implements State {
 
     @Override
     public void chooseBestShip(Player player, Player playerWithBestShip) throws Exception {
-        //
+        if(playersWhoVoted.contains(player)) {
+            throw new Exception("You have already voted");
+        }
+        playersWhoVoted.add(player);
+        votes.put(player, votes.get(player) + 1);
+
+        //  if every player has voted, then do the automatic cals for reward
+        if (playersWhoVoted.size()==this.game.getPlayers().size()) {
+            int numCosmicCredit;
+
+            // CHECK BEST SHIP
+            int maxVote = 0;
+            Player bestShipPlayer = null;
+            for(Player p : votes.keySet()) {
+                if (votes.get(p) > maxVote) {
+                    maxVote = votes.get(p);
+                    bestShipPlayer = p;
+                }
+            }
+            if (bestShipPlayer != null) {
+                numCosmicCredit = bestShipPlayer.getNumCosmicCredits();
+                bestShipPlayer.setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForBestShip());
+            }
+
+            // CHECK POSITIONS
+            // players who left still have a valid position
+            Map<Rocket, Integer> rocketsPositions = this.game.getFlightBoard().getRocketsPositions();
+            // put rockets in order
+            List<Rocket> sortedRockets = rocketsPositions.entrySet().stream()
+                    .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue())) // Ordine decrescente
+                    .map(Map.Entry::getKey)
+                    .toList();
+            Rocket rocket;
+            // assign reward to each player
+            for (int i = 0; i < sortedRockets.size(); i++) {
+                rocket = sortedRockets.get(i);
+                numCosmicCredit = rocket.getPlayer().getNumCosmicCredits();
+                rocket.getPlayer().setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForWinners().get(i));
+            }
+
+
+            // CHECK RESOURCES
+            Map<ResourceType, Integer> resourcesMap = new HashMap<>();
+            // check for active players
+            for (Player p : this.game.getPlayers()){
+                resourcesMap = p.getShipBoard().getTotalResourcesMap();
+                for (ResourceType r : resourcesMap.keySet()) {
+                        numCosmicCredit = p.getNumCosmicCredits();
+                        numCosmicCredit += resourcesMap.get(r) * this.game.getFlightBoard().getRewardForResources().get(r);
+                        p.setNumCosmicCredits(numCosmicCredit);
+                }
+            }
+            // check for inactive players (value/2)
+
+            // CHECK SLUSH PILE
+
+            // check exposed connectors
+
+        }
     }
 
     @Override

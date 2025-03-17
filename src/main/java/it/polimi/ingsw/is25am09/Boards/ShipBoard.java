@@ -1069,4 +1069,26 @@ public class ShipBoard {
     public void setAssemblingTerminated(Boolean assemblingTerminated) {
         this.assemblingTerminated = assemblingTerminated;
     }
+
+    public Map<ResourceType, Integer> getTotalResourcesMap() {
+        Map<ResourceType, Integer> resourcesMap = new HashMap<>();
+        Map<ResourceType, Integer> temMap = new HashMap<>();
+        for (int i=0; i<width; i++) {
+            for (int j=0; j<height; j++) {
+                if (grid[i][j] != null && grid[i][j].getType() == ShipComponentType.HOLD) {
+                    temMap = grid[i][j].getResourceMap();
+                    if (temMap != null && !temMap.isEmpty()) {
+                        for (ResourceType resourceType : temMap.keySet()) {
+                            if(resourcesMap.containsKey(resourceType)){
+                                resourcesMap.put(resourceType, resourcesMap.get(resourceType) + temMap.get(resourceType));
+                            }else {
+                                resourcesMap.put(resourceType, resourcesMap.get(resourceType));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return resourcesMap;
+    }
 }

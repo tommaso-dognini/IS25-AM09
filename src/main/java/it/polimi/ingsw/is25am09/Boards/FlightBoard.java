@@ -7,6 +7,7 @@ import java.util.Map;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.PhysicalComponents.HourGlass;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Rocket;
+import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 
 
 // NOTE: none
@@ -19,6 +20,9 @@ public class FlightBoard {
     private final List<Integer> startingPositions;
     private final Game game;
     private final HourGlass hourGlass;
+    private final List<Integer> rewardForWinners;
+    private final int rewardForBestShip;
+    private final Map<ResourceType, Integer> rewardForResources;
 
     //Constructor
     public FlightBoard(int positionPerLap, int numHourGlassPositions, List<Integer> startingPositions, Game game) {
@@ -29,6 +33,20 @@ public class FlightBoard {
         this.startingPositions = startingPositions;
         this.game = game;
         this.hourGlass = new HourGlass("HourGlass", "HourGlass", 60);
+        this.rewardForWinners = new ArrayList<>();
+        // hard coded for level 2
+        this.rewardForWinners.add(4);
+        this.rewardForWinners.add(3);
+        this.rewardForWinners.add(2);
+        this.rewardForWinners.add(1);
+        this.rewardForBestShip = 2;
+
+        this.rewardForResources = new HashMap<>();
+        this.rewardForResources.put(ResourceType.RED,4);
+        this.rewardForResources.put(ResourceType.YELLOW,3);
+        this.rewardForResources.put(ResourceType.GREEN,2);
+        this.rewardForResources.put(ResourceType.BLUE,1);
+
     }
 
     // Initializes the flight board with the rockets in the starting positions
@@ -271,6 +289,18 @@ public class FlightBoard {
 
     public HourGlass getHourGlass() {
         return this.hourGlass;
+    }
+
+    public List<Integer> getRewardForWinners() {
+        return this.rewardForWinners;
+    }
+
+    public int getRewardForBestShip() {
+        return this.rewardForBestShip;
+    }
+
+    public Map<ResourceType, Integer> getRewardForResources() {
+        return this.rewardForResources;
     }
 
 }
