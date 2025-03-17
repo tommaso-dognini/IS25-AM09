@@ -9,6 +9,7 @@ import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 
 public class InhabitantsPlacingState implements State {
@@ -204,6 +205,11 @@ public class InhabitantsPlacingState implements State {
         }
 
         // Check if there is another alien of the same type
+        Map<InhabitantsType, Integer> map = player.getShipBoard().getTotalInhabitants();
+        if (inhabitantType != InhabitantsType.NORMAL && map.get(inhabitantType) > 0)
+        {
+            throw new Exception("You can't place another alien of the same type!");
+        }
 
         // Apply the function
         this.game.gamePlaceInhabitant(player, inhabitantType, x, y);

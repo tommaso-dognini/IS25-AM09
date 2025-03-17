@@ -425,6 +425,7 @@ class ShipBoard{
 ---
 /' utility method (private) '/
 - getNeighbors(x : int, y : int): List<ShipComponent>
+- checkAlien(x : int, y : int): void
 
 + placeComponent(component: ShipComponent, x : int, y : int): void
 + addSlushComponent(component: ShipComponent): void
