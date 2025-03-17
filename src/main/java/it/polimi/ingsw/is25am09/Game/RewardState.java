@@ -313,24 +313,45 @@ public class RewardState implements State {
                 rocket.getPlayer().setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForWinners().get(i));
             }
 
-
             // CHECK RESOURCES
             Map<ResourceType, Integer> resourcesMap = new HashMap<>();
-            // check for active players
-            for (Player p : this.game.getPlayers()){
-                resourcesMap = p.getShipBoard().getTotalResourcesMap();
-                for (ResourceType r : resourcesMap.keySet()) {
+            for (Player p : this.game.getAllPlayers()){
+                if (this.game.getAllPlayers().contains(p)){
+                    // check for active players
+                    resourcesMap = p.getShipBoard().getTotalResourcesMap();
+                    for (ResourceType r : resourcesMap.keySet()) {
                         numCosmicCredit = p.getNumCosmicCredits();
                         numCosmicCredit += resourcesMap.get(r) * this.game.getFlightBoard().getRewardForResources().get(r);
                         p.setNumCosmicCredits(numCosmicCredit);
+                    }
+                }else{
+                    // check for inactive players (value/2)
+                    resourcesMap = p.getShipBoard().getTotalResourcesMap();
+                    for (ResourceType r : resourcesMap.keySet()) {
+                        numCosmicCredit = p.getNumCosmicCredits();
+                        numCosmicCredit += resourcesMap.get(r) * this.game.getFlightBoard().getRewardForResources().get(r) / 2 ;
+                        p.setNumCosmicCredits(numCosmicCredit);
+                    }
                 }
             }
-            // check for inactive players (value/2)
 
             // CHECK SLUSH PILE
+            for(Player p : this.game.getAllPlayers()){
+                numCosmicCredit = p.getNumCosmicCredits();
+                numCosmicCredit = numCosmicCredit - p.getShipBoard().getNumberOfSlushComponents();
+                p.setNumCosmicCredits(numCosmicCredit);
+            }
 
-            // check exposed connectors
+            // SHOW RANKING
+            List<Player> orderedPlayers =  this.game.getAllPlayers().stream()
+                    .sorted(Comparator.comparingInt(Player::getNumCosmicCredits).reversed())
+                    .toList();
 
+
+            System.out.println("The final RANKING IS: ");
+            for(int i=0; i<orderedPlayers.size();i++){
+                System.out.println(i+1 + ") " + orderedPlayers.get(i).getName() + "with " + orderedPlayers.get(i).getNumCosmicCredits() + "credits");
+            }
         }
     }
 

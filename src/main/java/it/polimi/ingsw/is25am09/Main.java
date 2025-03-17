@@ -21,8 +21,6 @@ public class Main {
         gameMap.put("TURN", new TurnState(game));
         gameMap.put("CHECK_TURN", new TurnState(game));
         gameMap.put("REWARD", new RewardState(game));
-        gameMap.put("END", new EndState(game));
-
         // other stuff
 
 

@@ -621,4 +621,8 @@ public class Game {
             throw new Exception("Resource not available");
         }
     }
+
+    public List<Player> getAllPlayers(){
+        return this.allPlayers;
+    }
 }
