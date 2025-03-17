@@ -198,6 +198,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
             if(shotIndex == getShotsList().size()){
                 shotIndex = 0;
                 super.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+                this.game.getState().checkTurn();
             }
             else{
                 super.getGame().setInternalState(2);
@@ -226,6 +228,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if(shotIndex == getShotsList().size()){
             shotIndex = 0;
             super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
         else{
             super.getGame().setInternalState(2);
@@ -316,6 +320,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if(shotIndex == getShotsList().size()){
             shotIndex = 0;
             super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
     }
 

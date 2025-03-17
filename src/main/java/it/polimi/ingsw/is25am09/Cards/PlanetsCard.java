@@ -116,6 +116,8 @@ public class PlanetsCard extends Card {
         }
         System.out.println(player.getName() + " ha deciso di non atterrare su nessun pianeta.");
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override
@@ -218,6 +220,8 @@ public class PlanetsCard extends Card {
             throw new Exception("The selected player is not the current player");
         }
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
         System.out.println(player.getName() + " ha deciso di interrompere l'effetto del pianeta.");
     }
 

@@ -122,6 +122,8 @@ public class AbandonedShipCard extends Card {
 
         this.setUsed();
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override
@@ -180,5 +182,7 @@ public class AbandonedShipCard extends Card {
         }
         System.out.println("Hai rifiutato la carta");
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 }

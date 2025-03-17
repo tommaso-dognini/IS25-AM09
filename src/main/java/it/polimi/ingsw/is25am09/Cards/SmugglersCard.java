@@ -113,6 +113,8 @@ public class SmugglersCard extends Card {
         }
         System.out.println("Hai rifiutato la carta");
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override
@@ -139,6 +141,8 @@ public class SmugglersCard extends Card {
         } else {
             System.out.println("Pareggio!");
             super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
     }
 
@@ -220,6 +224,8 @@ public class SmugglersCard extends Card {
         if(energysources.isEmpty()){
             System.out.println("No batteries to remove, empty list");
             super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         } else {
             for(ShipComponent comp : energysources){
                 int[] coord;
@@ -267,6 +273,8 @@ public class SmugglersCard extends Card {
         System.out.println("Remaining resources to remove: " + this.remainingToRemove);
         if (this.remainingToRemove == 0) {
             super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
         else {
             this.removeBattery(this.remainingToRemove, player);
@@ -325,6 +333,8 @@ public class SmugglersCard extends Card {
             System.out.println("Remaining resources to remove: " + this.remainingToRemove);
             if (this.remainingToRemove == 0) {
                 super.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+                this.game.getState().checkTurn();
             }
             else {
                 this.loseResources(super.getGame().getCurrentPlayer());
@@ -422,6 +432,8 @@ public class SmugglersCard extends Card {
         }
         System.out.println("Stopped the effect of the smugglers card");
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override

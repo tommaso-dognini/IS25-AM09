@@ -78,6 +78,9 @@ public class EpidemyCard extends Card {
             System.out.println("Rimosso automaticamente un membro dell'equipaggio dalla cabina in posizione ("
                     + cabinCoord[0] + ", " + cabinCoord[1] + ").");
         }
+        super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override

@@ -45,6 +45,8 @@ public class OpenSpaceCard extends Card {
             throw new Exception("Rocket position not found");
         }
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override
