@@ -135,9 +135,79 @@ public class ShipBoard {
         return this.owner;
     }
 
+    private void checkAlien(int x, int y){
+        // check if the component is a vital support
+        ShipComponent component = this.getComponent(x, y);
+        if (component.getType() == ShipComponentType.VITAL_SUPPORT){
+            List<ShipComponent> cabins = null;
+            try {
+                cabins = getConnectedComponents(x, y);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+
+            // per tutte le cabine interconnesse
+            for (ShipComponent cabin : cabins) {
+                boolean delete = false;
+
+                // se è una cabina con un abitante soltanto
+                if (cabin.getType() == ShipComponentType.CABIN && cabin.getInhabitants().size() == 1){
+                    List<InhabitantsType> inhabitants = cabin.getInhabitants();
+
+                    // se c'è un alieno dello stesso colore della cabina
+                    if ((inhabitants.getFirst() == InhabitantsType.BROWN_ALIEN &&
+                            component.getVitalColor() == AlienType.BROWN) ||
+                            ( inhabitants.getFirst() == InhabitantsType.PURPLE_ALIEN &&
+                                    component.getVitalColor() == AlienType.PURPLE))
+                    {
+                        delete = true;
+                        int[] coord = null;
+                        try {
+                            coord = getComponentCoordinates(cabin);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                        List<ShipComponent> connected = null;
+                        try {
+                            connected = getConnectedComponents(coord[0], coord[1]);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+
+                        // controllo se sono attaccate ad altri supporti vitali dello stesso colore
+                        for (ShipComponent connectedComponent : connected) {
+                            if ((inhabitants.getFirst() == InhabitantsType.BROWN_ALIEN &&
+                                    connectedComponent.getVitalColor() == AlienType.BROWN) ||
+                                    ( inhabitants.getFirst() == InhabitantsType.PURPLE_ALIEN &&
+                                            connectedComponent.getVitalColor() == AlienType.PURPLE))
+                            {
+                                delete = false;
+                            }
+                        }
+                    }
+                }
+
+                // remove the alien
+                if (delete){
+                    try {
+                        cabin.removeAnAstroDude();
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            }
+        }
+    }
+
     // removes the component from the ship
     public ShipComponent removeComponent(int x, int y) throws Exception {
         if (grid[x - xCellsOfSet][y - yCellsOfSet] != null){
+            try{
+                this.checkAlien(x, y);
+            } catch (Exception e) {
+                throw new Exception(e);
+            }
+
             // remove
             usableGrid[x - xCellsOfSet][y - yCellsOfSet] = true;
             return grid[x - xCellsOfSet][y - yCellsOfSet];
@@ -153,6 +223,13 @@ public class ShipBoard {
             for (int i = 0; i < width; i++) {
                 for (int j = 0; j < height; j++) {
                     if (grid[i][j] == component) {
+                        try {
+                            int[] coord = this.getComponentCoordinates(component);
+                            this.checkAlien(coord[0], coord[1]);
+                        } catch (Exception e) {
+                            throw new Exception(e);
+                        }
+
                         // remove
                         usableGrid[i][j] = true;
                         return;
@@ -429,6 +506,12 @@ public class ShipBoard {
             // check if the row is empty and remove the first component found
             for (int i = 0; i < width; i++) {
                 if (grid[i][row+yCellsOfSet] != null) {
+                    try {
+                        this.checkAlien(i+xCellsOfSet, row+yCellsOfSet);
+                    } catch (Exception e) {
+                        throw new Exception(e);
+                    }
+
                     // remove the component
                     grid[i][row+yCellsOfSet] = null;
                     return;
@@ -440,6 +523,12 @@ public class ShipBoard {
             // check if the row is empty and remove the first component found
             for (int i = width-1; i >= 0; i--) {
                 if (grid[i][row+yCellsOfSet] != null) {
+                    try {
+                        this.checkAlien(i+xCellsOfSet, row+yCellsOfSet);
+                    } catch (Exception e) {
+                        throw new Exception(e);
+                    }
+
                     // remove the component
                     grid[i][row+yCellsOfSet] = null;
                     return;
@@ -460,6 +549,12 @@ public class ShipBoard {
             // check if the row is empty and remove the first component found
             for (int i = 0; i < height; i++) {
                 if (grid[column+xCellsOfSet][i] != null) {
+                    try {
+                        this.checkAlien(column+xCellsOfSet, i+yCellsOfSet);
+                    } catch (Exception e) {
+                        throw new Exception(e);
+                    }
+
                     // remove the component
                     grid[column+xCellsOfSet][i] = null;
                     return;
@@ -471,6 +566,11 @@ public class ShipBoard {
             // check if the row is empty and remove the first component found
             for (int i = height-1; i >= 0; i--) {
                 if (grid[column+xCellsOfSet][i] != null) {
+                    try {
+                        this.checkAlien(column+xCellsOfSet, i+yCellsOfSet);
+                    } catch (Exception e) {
+                        throw new Exception(e);
+                    }
                     // remove the component
                     grid[column+xCellsOfSet][i] = null;
                     return;

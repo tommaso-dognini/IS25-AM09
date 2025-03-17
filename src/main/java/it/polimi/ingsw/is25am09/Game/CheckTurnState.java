@@ -2,16 +2,23 @@ package it.polimi.ingsw.is25am09.Game;
 
 
 import it.polimi.ingsw.is25am09.Cards.Card;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.PenaltyLine;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.WarZoneLine;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
+import it.polimi.ingsw.is25am09.ShipComponents.ShipComponentType;
+
+import java.util.List;
+import java.util.Map;
 
 public class CheckTurnState implements State {
     private Game game;
+    int numWarZonePenalty = 1;
 
     // CONSTRUCTOR
     public CheckTurnState(Game game) {
@@ -271,7 +278,7 @@ public class CheckTurnState implements State {
     @Override
     public void checkTurn() throws Exception {
         Player currentPlayer = game.getCurrentPlayer();
-        if (currentPlayer.getShipBoard().getNumTotalInhabitants() == 0)
+        if (currentPlayer.getShipBoard().getTotalInhabitants().get(InhabitantsType.NORMAL) == 0)
         {
             this.game.gameLeaveGame(currentPlayer);
         }
@@ -279,11 +286,17 @@ public class CheckTurnState implements State {
         {
             this.game.gameLeaveGame(currentPlayer);
         }
+        if (currentPlayer.getShipBoard().getAllComponents(ShipComponentType.ENGINE).isEmpty())
+        {
+            this.game.gameLeaveGame(currentPlayer);
+        }
         Card currentCard = game.getCurrentCard();
 
         switch (currentCard.getName())
         {
+            // Funziona come un or, fanno entrambi la stessa cosa
             case "AbandonedShip":
+            case "AbandonedStation":
                 if(currentCard.getUsed())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
@@ -294,54 +307,124 @@ public class CheckTurnState implements State {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                     this.game.getPlayerRankingBeforeDrawing().removeFirst();
                     this.game.setState(this.game.getStatesMap().get("TURN"));
+                    this.game.getCurrentCard().applyEffectCard();
                 }
                 break;
 
-            case "AbandonedStation":
-                game.setState(game.getStatesMap().get("DRAWING"));
-                break;
-
             case "Epidemy":
-                game.setState(game.getStatesMap().get("DRAWING"));
+            case "StarDust":
+                this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                this.game.setState(this.game.getStatesMap().get("DRAWING"));
                 break;
 
             case "MeteorShower":
-                game.setState(game.getStatesMap().get("DRAWING"));
+                if(this.game.getPlayerRankingBeforeDrawing().isEmpty())
+                {
+                    this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                }
+                else
+                {
+                    this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
+                    this.game.getPlayerRankingBeforeDrawing().removeFirst();
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    this.game.setInternalState(1);
+                    this.game.getCurrentCard().applyEffectCard();
+                }
                 break;
 
             case "OpenSpace":
-                game.setState(game.getStatesMap().get("DRAWING"));
+                if(this.game.getPlayerRankingBeforeDrawing().isEmpty())
+                {
+                    this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                }
+                else
+                {
+                    this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
+                    this.game.getPlayerRankingBeforeDrawing().removeFirst();
+                    this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                    this.game.getCurrentCard().enginePower(this.game.getCurrentPlayer());
+                }
                 break;
 
             case "Pirates":
-                game.setState(game.getStatesMap().get("DRAWING"));
+                if(currentCard.getDefeated() || this.game.getPlayerRankingBeforeDrawing().isEmpty())
+                {
+                    if(currentCard.getDefeatedPlayers().isEmpty())
+                    {
+                        this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    }
+                    else
+                    {
+                        this.game.setCurrentPlayer(currentCard.getDefeatedPlayers().getFirst());
+                        currentCard.getDefeatedPlayers().removeFirst();
+                        this.game.setState(this.game.getStatesMap().get("TURN"));
+                        if (currentPlayer == currentCard.getFirstDefeated())
+                        {
+                            this.game.setInternalState(1);
+                        }
+                        else
+                        {
+                            this.game.setInternalState(2);
+                        }
+                    }
+                }
+                else
+                {
+                    this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
+                    this.game.getPlayerRankingBeforeDrawing().removeFirst();
+                    this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                    this.game.getCurrentCard().enginePower(this.game.getCurrentPlayer());
+                }
                 break;
 
             case "Planets":
-                game.setState(game.getStatesMap().get("DRAWING"));
+                if(this.game.getPlayerRankingBeforeDrawing().isEmpty())
+                {
+                    this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                }
+                else
+                {
+                    this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
+                    this.game.getPlayerRankingBeforeDrawing().removeFirst();
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    this.game.getCurrentCard().applyEffectCard();
+                }
                 break;
 
             case "Slavers":
-                game.setState(game.getStatesMap().get("DRAWING"));
-                break;
-
             case "Smugglers":
-                game.setState(game.getStatesMap().get("DRAWING"));
-                break;
-
-            case "StarDust":
-                game.setState(game.getStatesMap().get("DRAWING"));
+                if(currentCard.getDefeated() || this.game.getPlayerRankingBeforeDrawing().isEmpty())
+                {
+                    this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                }
+                else
+                {
+                    this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
+                    this.game.getPlayerRankingBeforeDrawing().removeFirst();
+                    this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                    this.game.getCurrentCard().enginePower(this.game.getCurrentPlayer());
+                }
                 break;
 
             case "WarZone":
-                game.setState(game.getStatesMap().get("DRAWING"));
+                if (this.numWarZonePenalty == 3)
+                {
+                    this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                }
+                else {
+                        // TROVA UN MODO
+                }
                 break;
 
             default:
-                game.setState(game.getStatesMap().get("DRAWING"));
-                break;
+                throw new Exception("Card not recognized");
         }
-
     }
 
     @Override

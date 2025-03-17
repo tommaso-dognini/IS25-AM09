@@ -164,7 +164,7 @@ public class AbandonedShipCard extends Card {
         if (removedCount == this.priceInCrew)
         {
             super.getGame().setInternalState(3);
-            this.addCosmicCretidts(super.getGame().getCurrentPlayer());
+            this.addCosmicCredits(super.getGame().getCurrentPlayer());
         }
     }
 
