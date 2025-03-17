@@ -24,12 +24,12 @@ public class WaitingState implements State {
     // IN EVERY STATE
     @Override
     public void quitGame(Player player) {
-        this.game.quitGame(player);
+        this.game.gameQuitGame(player);
     }
 
     @Override
     public void leaveGame(Player player) {
-        this.game.leaveGame(player);
+        this.game.gameLeaveGame(player);
     }
 
     // WAITING
@@ -55,7 +55,7 @@ public class WaitingState implements State {
         // create shipboard
         ShipBoard  shipBoard = BoardsLoader.loadShipBoard("src/data.json", player);
         player.setShipBoard(shipBoard);
-        this.game.addPlayer(player);
+        this.game.gameAddPlayer(player);
     }
 
     @Override
