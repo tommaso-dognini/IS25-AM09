@@ -211,9 +211,9 @@ public class Game {
         }
     }
     // sets terminated
-    void finishAssembling(Player  player) throws Exception{
+    void finishAssembling(Player  player, int position) throws Exception{
         try {
-            this.currentState.finishAssembling(player);
+            this.currentState.finishAssembling(player, position);
         } catch (Exception e) {
             System.out.println(e);
         }

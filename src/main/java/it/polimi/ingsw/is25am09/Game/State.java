@@ -112,7 +112,13 @@ public interface State {
     void checkTurn() throws Exception;
 
     //REWARD
-
+    // every player has to declare the best.
+    // calculate wich has more votes
+    // set it as best
+    // automatically do the other reward actions
+    // set total reword for each player
+    void chooseBestShip(Player player, Player playerWithBestShip) throws Exception;
 
     //END
+
 }
