@@ -28,8 +28,8 @@ public class WaitingState implements State {
     }
 
     @Override
-    public void leaveGame(Player player) {
-        this.game.gameLeaveGame(player);
+    public void leaveGame(Player player) throws Exception{
+        throw new Exception("Invalid action!");
     }
 
     // WAITING
@@ -129,7 +129,7 @@ public class WaitingState implements State {
     }
 
     @Override
-    public void finishAssembling(Player player) throws Exception {
+    public void finishAssembling(Player player, int position) throws Exception {
         throw new Exception("Invalid action!");
     }
 

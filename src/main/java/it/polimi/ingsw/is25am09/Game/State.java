@@ -9,10 +9,8 @@ import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
 public interface State {
 
-    // IN EVERY STATE
-    void quitGame(Player player); // leaves the game without being in the final ranking
-    // FROM DRAWING TO THE END
-    void leaveGame(Player player); // leaves the game and is in the final ranking
+    // IN THE BEGINNING: in waiting, assembling, ship_checking and inhabitants_placing it is possible to quit the game.
+    void quitGame(Player player) throws Exception; // leaves the game without being in the final ranking
 
     //WAITING
     void addPlayer(String name) throws Exception;
@@ -36,7 +34,7 @@ public interface State {
     //.......
 
     void moveHourglass(Player player) throws Exception; // check rules
-    void finishAssembling(Player  player) throws Exception; // sets terminated
+    void finishAssembling(Player  player, int position) throws Exception; // sets terminated
     // will call for every player
     /*
     void checkShipStructure(Player player);
@@ -62,6 +60,7 @@ public interface State {
     //USE_BOOKED_COMPONENT
     void useBookedComponent(Player player, ShipComponent bookedComponent, int x, int y) throws Exception;
     void declineToUseBookedComponent(Player player) throws Exception;
+    void leaveGame(Player player) throws Exception; // the player can leave the game while being counted in the final ranking
     // when every player has decided, goes to DRAWING
 
     //DRAWING
@@ -105,9 +104,12 @@ public interface State {
 
     //CHECK_TURN it is not a state: it is a checker method in the game
     // automatic
+    // check humans: if zero player leaves the game
+    // check if dubbed , if yes player leaves the game
     // change current player
     // if last player, Stop effect and go to USE_BOOKED_COMPONENT
     // if cards are finished move to REWARD
+    void checkTurn() throws Exception;
 
     //REWARD
 

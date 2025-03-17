@@ -491,6 +491,14 @@ public class Game {
     // if last player, Stop effect and go to USE_BOOKED_COMPONENT
     // if cards are finished move to REWARD
 
+    public void checkTurn() throws Exception{
+        try {
+            this.currentState.checkTurn();
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+
     //REWARD
 
 
