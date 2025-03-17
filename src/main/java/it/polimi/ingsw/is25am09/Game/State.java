@@ -9,10 +9,8 @@ import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
 public interface State {
 
-    // IN EVERY STATE
+    // IN THE BEGINNING: in waiting, assembling, ship_checking and inhabitants_placing it is possible to quit the game.
     void quitGame(Player player); // leaves the game without being in the final ranking
-    // FROM DRAWING TO THE END
-    void leaveGame(Player player); // leaves the game and is in the final ranking
 
     //WAITING
     void addPlayer(String name) throws Exception;
@@ -62,6 +60,7 @@ public interface State {
     //USE_BOOKED_COMPONENT
     void useBookedComponent(Player player, ShipComponent bookedComponent, int x, int y) throws Exception;
     void declineToUseBookedComponent(Player player) throws Exception;
+    void leaveGame(Player player) throws Exception; // the player can leave the game while being counted in the final ranking
     // when every player has decided, goes to DRAWING
 
     //DRAWING

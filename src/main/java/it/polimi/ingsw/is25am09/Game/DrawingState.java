@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Game;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
+import it.polimi.ingsw.is25am09.Cards.Deck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
@@ -138,8 +139,14 @@ public class DrawingState implements State {
     }
 
     @Override
-    public void getFirstCard() throws Exception {
-        throw new Exception("Invalid action!");
+    public void getFirstCard(Player player) throws Exception {
+        if (player != this.game.getCurrentPlayer()){
+            throw new Exception("Invalid action!");
+        }
+
+        Deck deck = this.game.getDeck();
+        deck.getFirstCard();
+
     }
 
     @Override

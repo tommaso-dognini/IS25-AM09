@@ -1,4 +1,5 @@
 package it.polimi.ingsw.is25am09.Game;
+import it.polimi.ingsw.is25am09.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
@@ -6,13 +7,21 @@ import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class UseBookedComponentState implements State {
     private Game game;
+    private Map<Player, Integer> bookedComponentsCheck;
 
 
     // CONSTRUCTOR
     public UseBookedComponentState (Game game) {
         this.game = game;
+        this.bookedComponentsCheck = new HashMap<>();
+        for(Player player : game.getPlayers()) {
+            this.bookedComponentsCheck.put(player, 0);
+        }
     }
 
     // IN EVERY STATE
@@ -22,7 +31,10 @@ public class UseBookedComponentState implements State {
     }
 
     @Override
-    public void leaveGame(Player player) {
+    public void leaveGame(Player player) throws Exception{
+        if(player != this.game.getCurrentPlayer()) {
+            throw new Exception("Invalid action!");
+        }
         this.game.leaveGame(player);
     }
 
@@ -129,12 +141,35 @@ public class UseBookedComponentState implements State {
 
     @Override
     public void useBookedComponent(Player player, ShipComponent bookedComponent, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+        if(player != this.game.getCurrentPlayer()) {
+            throw new Exception("Invalid action!");
+        }
+
+        ShipBoard shipBoard = this.game.getCurrentPlayer().getShipBoard();
+
+        if(!shipBoard.getBookedComponents().contains(bookedComponent)) {
+            throw new Exception("Invalid action!");
+        }
+        if(!shipBoard.isUsableCoordinates(x, y)) {
+            throw new Exception("Invalid action!");
+        }
+        if(this.bookedComponentsCheck.get(player) != 0) {
+            throw new Exception("Invalid action!");
+        }
+        this.bookedComponentsCheck.put(player, 1);
+        shipBoard.useBookedComponent(bookedComponent);
+        shipBoard.placeComponent(bookedComponent, x, y);
     }
 
     @Override
     public void declineToUseBookedComponent(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        if(player != this.game.getCurrentPlayer()) {
+            throw new Exception("Invalid action!");
+        }
+        if(this.bookedComponentsCheck.get(player) != 0) {
+            throw new Exception("Invalid action!");
+        }
+        this.bookedComponentsCheck.put(player, 1);
     }
 
     @Override
