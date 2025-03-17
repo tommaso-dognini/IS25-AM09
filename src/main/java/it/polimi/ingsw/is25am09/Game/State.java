@@ -36,7 +36,7 @@ public interface State {
     //.......
 
     void moveHourglass(Player player) throws Exception; // check rules
-    void finishAssembling(Player  player) throws Exception; // sets terminated
+    void finishAssembling(Player  player, int position) throws Exception; // sets terminated
     // will call for every player
     /*
     void checkShipStructure(Player player);

@@ -1,13 +1,11 @@
 package it.polimi.ingsw.is25am09.Game;
 
-import it.polimi.ingsw.is25am09.Boards.AssemblingBoard;
-import it.polimi.ingsw.is25am09.Boards.ShipBoard;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
-import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
-import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
-import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
-import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
+import it.polimi.ingsw.is25am09.Boards.*;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
+import it.polimi.ingsw.is25am09.PhysicalComponents.*;
+import it.polimi.ingsw.is25am09.PhysicalComponents.Exceptions.HourGlassExpiredException;
+import it.polimi.ingsw.is25am09.Player.*;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
 
 public class AssemblingState implements State {
     private Game game;
@@ -208,12 +206,36 @@ public class AssemblingState implements State {
 
     @Override
     public void moveHourglass(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        HourGlass timer = game.getFlightBoard().getHourGlass();
+        FlightBoard flightBoard = game.getFlightBoard();
+        try{
+            timer.remainingTime();
+        } catch (HourGlassExpiredException e){
+            try {
+                flightBoard.moveHourGlass();
+            } catch (Exception ex) {
+                game.getPlayers().stream()
+                        .map(Player::getRocket)
+                        .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
+                        .forEach(flightBoard::initRocketPositions);
+                this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
+            }
+        }
     }
 
     @Override
-    public void finishAssembling(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+    public void finishAssembling(Player player, int position) throws Exception {
+        Rocket rocket = player.getRocket();
+        FlightBoard flightBoard = game.getFlightBoard();
+
+        if(flightBoard.getFlightBoardPositions().containsValue(rocket)){
+            throw new Exception("Rocket already placed");
+        }
+        try {
+            flightBoard.initRocketPositions(rocket, position);
+        } catch (Exception e) {
+            throw new Exception("Invalid position");
+        }
     }
 
     @Override

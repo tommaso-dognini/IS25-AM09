@@ -99,7 +99,7 @@ public class ShipCheckingState implements State {
     }
 
     @Override
-    public void finishAssembling(Player player) throws Exception {
+    public void finishAssembling(Player player, int position) throws Exception {
         throw new Exception("Invalid action!");
     }
 
