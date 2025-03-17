@@ -268,10 +268,16 @@ public class CheckTurnState implements State {
         throw new Exception("Invalid action!");
     }
 
-    // CHECK TURN
+    //CHECK_TURN it is not a state: it is a checker method in the game
+    // automatic
+    // check humans: if zero player leaves the game
+    // check if dubbed , if yes player leaves the game
+    // change current player
+    // if last player, Stop effect and go to USE_BOOKED_COMPONENT
+    // if cards are finished move to REWARD
     @Override
     public void checkTurn() throws Exception {
-        
+
     }
 
     @Override

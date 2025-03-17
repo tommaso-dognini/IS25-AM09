@@ -10,7 +10,7 @@ import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 public interface State {
 
     // IN THE BEGINNING: in waiting, assembling, ship_checking and inhabitants_placing it is possible to quit the game.
-    void quitGame(Player player); // leaves the game without being in the final ranking
+    void quitGame(Player player) throws Exception; // leaves the game without being in the final ranking
 
     //WAITING
     void addPlayer(String name) throws Exception;
