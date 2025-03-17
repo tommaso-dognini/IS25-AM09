@@ -7,6 +7,8 @@ import java.awt.*;
 import java.io.IOException;
 
 public class Player {
+    private ShipComponent handledComponent;
+    private ShipComponent lastHandledComponent;
     private final int playerId;
     private final String name;
     private ShipBoard shipBoard;
@@ -15,6 +17,8 @@ public class Player {
     private final Game game;
 
     public Player(int playerId, String name, Game game, RocketColor color, FlightBoard flightBoard) throws Exception {
+        this.handledComponent=null;
+        this.lastHandledComponent=null;
         this.playerId = playerId;
         this.name = name;
         this.game = game;
@@ -25,6 +29,17 @@ public class Player {
         } catch (Exception e) {
             throw new Exception("Error creating the player! : "+ e);
         }
+    }
+
+    public ShipComponent getHandledComponent(){return this.handledComponent;}
+
+    public void setHandledComponent(ShipComponent handledComponent){this.handledComponent=handledComponent;}
+
+    public ShipComponent getLastHandledComponent(){return this.lastHandledComponent;}
+
+    public void setLastHandledComponent(){
+        this.lastHandledComponent=handledComponent;
+        handledComponent=null;
     }
 
     public int getPlayerId() {

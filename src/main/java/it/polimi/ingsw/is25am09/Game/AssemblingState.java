@@ -1,5 +1,7 @@
 package it.polimi.ingsw.is25am09.Game;
 
+import it.polimi.ingsw.is25am09.Boards.AssemblingBoard;
+import it.polimi.ingsw.is25am09.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
@@ -9,7 +11,6 @@ import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
 public class AssemblingState implements State {
     private Game game;
-
 
     // CONSTRUCTOR
     public AssemblingState(Game game) {
@@ -39,28 +40,170 @@ public class AssemblingState implements State {
     }
 
     @Override
-    public void setBookedComponent(Player player, int gridX, int gridY) throws Exception {
-        throw new Exception("Invalid action!");
+    public void setBookedComponent(Player player) throws Exception {
+        ShipComponent handledComponent= player.getHandledComponent();
+        if(handledComponent != null){
+            if(player.getShipBoard().getBookedComponents().size()<2){
+                player.getShipBoard().getBookedComponents().add(handledComponent);
+                player.setHandledComponent(null);
+            }else throw new Exception("BookedComponents pile is full!");
+        }else throw new Exception("Select a component from the grid first!");
     }
 
     @Override
-    public void placeComponent(Player player, int gridX, int gridY, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+    public void placeComponent(Player player, int x, int y) throws Exception {
+        ShipBoard shipBoard= player.getShipBoard();
+        if(shipBoard.isUsableCoordinates(x,y) && x>0 && y>0){
+            shipBoard.placeComponent(player.getHandledComponent(), x, y);
+            player.setLastHandledComponent();
+        }else throw new Exception("Invalid coordinates");
     }
 
     @Override
-    public void flipComponent(Player player, int gridX, int gridY) throws Exception {
-        throw new Exception("Invalid action!");
+    public void pickComponent(Player player) throws Exception { //pick a random unflipped component
+        AssemblingBoard assemblingBoard= game.getAssemblingBoard();
+        ShipBoard shipBoard= player.getShipBoard();
+        if(player.getHandledComponent() != null){
+            throwComponent(player);
+        }
+        try{
+            player.setHandledComponent(assemblingBoard.removeComponent());
+        } catch (Exception e) {
+            throw new Exception("No more components to flip");
+        }
+        if(shipBoard.getComponentCoordinates(player.getLastHandledComponent())!=null){
+            player.getLastHandledComponent().weld();
+        }
     }
 
     @Override
-    public void moveComponent(Player player, int xIn, int yIn, int xOut, int yOut) throws Exception {
-        throw new Exception("Invalid action!");
+    public void throwComponent(Player player) throws Exception {
+        AssemblingBoard assemblingBoard= game.getAssemblingBoard();
+        if(player.getHandledComponent() != null){
+            assemblingBoard.placeComponent(player.getHandledComponent());
+            player.setHandledComponent(null);
+        }else throw new Exception("No handled component to throw");
+    }
+
+    @Override
+    public void throwComponent(Player player, int gridX, int gridY) throws Exception {
+        AssemblingBoard assemblingBoard= game.getAssemblingBoard();
+        if(player.getHandledComponent() != null){
+            try{
+                assemblingBoard.placeComponent(player.getHandledComponent(), gridX, gridY);
+            } catch (Exception e) {
+                throw new Exception("There is already a component in this position");
+            }
+            player.setHandledComponent(null);
+        }else throw new Exception("No handled component to throw");
+    }
+
+    @Override
+    public void pickComponent(Player player, int gridX, int gridY) throws Exception {
+        AssemblingBoard assemblingBoard= game.getAssemblingBoard();
+        ShipBoard shipBoard= player.getShipBoard();
+        if(gridX<0 || gridY<0 || gridX > 12 || gridY > 11){
+            throw new Exception("Invalid coordinates");
+        }
+        try{
+            player.setHandledComponent(assemblingBoard.pickComponent(gridX, gridY));
+        } catch (Exception e) {
+            throw new Exception("No more components to flip");
+        }
+        if(shipBoard.getComponentCoordinates(player.getLastHandledComponent())!=null){
+            player.getLastHandledComponent().weld();
+        }
+    }
+
+    @Override
+    public void pickComponentFromShipBoard(Player player, int x, int y) throws Exception {
+        ShipBoard shipBoard= player.getShipBoard();
+        if(player.getHandledComponent()!=null){
+            throw new Exception("You already have a handled component");
+        }
+        if(!shipBoard.isUsableCoordinates(x,y)){
+            throw new Exception("Invalid coordinates");
+        }
+        if(shipBoard.getComponent(x,y).isWelded()){
+            throw new Exception("You can't pick a welded component");
+        }
+        player.setHandledComponent(shipBoard.removeComponent(x,y));
+    }
+
+    @Override
+    public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception {
+        ShipBoard shipBoard= player.getShipBoard();
+        if(player.getHandledComponent()!=null){
+            throw new Exception("You can't rotate a component while handling another one");
+        }
+        if(!shipBoard.isUsableCoordinates(x,y)){
+            throw new Exception("Invalid coordinates");
+        }
+        if(shipBoard.getComponent(x,y).isWelded()){
+            throw new Exception("You can't rotate a welded component");
+        }
+        if(clockwise) {
+            for(int i=0; i<nTimes%4; i++){
+                shipBoard.getComponent(x, y).rightRotate();
+            }
+        }
+        else {
+            for(int i=0; i<nTimes%4; i++){
+                shipBoard.getComponent(x, y).leftRotate();
+            }
+        }
     }
 
     @Override
     public void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception {
-        throw new Exception("Invalid action!");
+        ShipBoard shipBoard= player.getShipBoard();
+        if(player.getHandledComponent()!=null){
+            throw new Exception("You can't rotate a component while handling another one");
+        }
+        if(!shipBoard.isUsableCoordinates(x,y)){
+            throw new Exception("Invalid coordinates");
+        }
+        if(shipBoard.getComponent(x,y).isWelded()){
+            throw new Exception("You can't rotate a welded component");
+        }
+        if(clockwise) {
+            shipBoard.getComponent(x, y).rightRotate();
+        }
+        else {
+            shipBoard.getComponent(x, y).leftRotate();
+        }
+    }
+
+    @Override
+    public void rotateComponent(Player player, boolean clockwise) throws Exception {
+        ShipComponent handledComponent= player.getHandledComponent();
+        if(handledComponent==null){
+            throw new Exception("Select a component from the grid first!");
+        }
+        if(clockwise) {
+            handledComponent.rightRotate();
+        }
+        else {
+            handledComponent.leftRotate();
+        }
+    }
+
+    @Override
+    public void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception {
+        ShipComponent handledComponent= player.getHandledComponent();
+        if(handledComponent==null){
+            throw new Exception("Select a component from the grid first!");
+        }
+        if(clockwise) {
+            for(int i=0; i<nTimes%4; i++){
+                handledComponent.rightRotate();
+            }
+        }
+        else {
+            for(int i=0; i<nTimes%4; i++){
+                handledComponent.leftRotate();
+            }
+        }
     }
 
     @Override

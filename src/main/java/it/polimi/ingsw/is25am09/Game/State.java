@@ -21,12 +21,17 @@ public interface State {
     //ASSEMBLING
     // gridX and gridY are the coordinates of the grid of components
     // x, y are the coordinates of the grid of ShipBoard grid
-    void setBookedComponent(Player player, int gridX, int gridY) throws Exception;// max 2
-    void placeComponent(Player player,int gridX, int gridY, int x, int y) throws Exception;
-    void flipComponent(Player player, int gridX, int gridY) throws Exception; //Will call: component.flip()
-    void moveComponent(Player player, int xIn, int yIn, int xOut, int yOut) throws Exception; //Will call: remove and place again
+    void setBookedComponent(Player player) throws Exception;// max 2
+    void pickComponent(Player player) throws Exception; //Pick a random unflipped component from the grid
+    void pickComponent(Player player, int gridX, int gridY) throws Exception; //Pick a specific component from the grid
+    void pickComponentFromShipBoard(Player player, int x, int y) throws Exception;
+    void placeComponent(Player player, int x, int y) throws Exception; //Place the handledComponent on the ShipBoard
+    void throwComponent(Player player) throws Exception; //Put back the handledComponent on the grid
+    void throwComponent(Player player, int gridX, int gridY) throws Exception; //Put back the handledComponent on the grid
+    void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception; //Will call: component.rotate()
     void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception; //Will call: component.rotate()
-
+    void rotateComponent(Player player, boolean clockwise) throws Exception; //Will call: component.rotate()
+    void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception; //Will call: component.rotate()
     // manca fase di controllo carte avventura in advance
     //.......
 

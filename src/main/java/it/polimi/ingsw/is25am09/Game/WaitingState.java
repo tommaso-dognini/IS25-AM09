@@ -24,12 +24,12 @@ public class WaitingState implements State {
     // IN EVERY STATE
     @Override
     public void quitGame(Player player) {
-        this.game.quitGame(player);
+        this.game.gameQuitGame(player);
     }
 
     @Override
     public void leaveGame(Player player) {
-        this.game.leaveGame(player);
+        this.game.gameLeaveGame(player);
     }
 
     // WAITING
@@ -55,7 +55,7 @@ public class WaitingState implements State {
         // create shipboard
         ShipBoard  shipBoard = BoardsLoader.loadShipBoard("src/data.json", player);
         player.setShipBoard(shipBoard);
-        this.game.addPlayer(player);
+        this.game.gameAddPlayer(player);
     }
 
     @Override
@@ -69,27 +69,57 @@ public class WaitingState implements State {
     // ----------------------------------------------------
     // NOT IMPLEMENTED
     @Override
-    public void setBookedComponent(Player player, int gridX, int gridY) throws Exception {
+    public void setBookedComponent(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
-    public void placeComponent(Player player, int gridX, int gridY, int x, int y) throws Exception {
+    public void placeComponent(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
-    public void flipComponent(Player player, int gridX, int gridY) throws Exception {
+    public void pickComponent(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
-    public void moveComponent(Player player, int xIn, int yIn, int xOut, int yOut) throws Exception {
+    public void throwComponent(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void throwComponent(Player player, int gridX, int gridY) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void pickComponent(Player player, int gridX, int gridY) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void pickComponentFromShipBoard(Player player, int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
     public void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rotateComponent(Player player, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
 
