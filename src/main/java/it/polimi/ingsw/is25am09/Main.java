@@ -20,6 +20,7 @@ public class Main {
         gameMap.put("DRAWING", new DrawingState(game));
         gameMap.put("ACTIVATE", new ActivateState(game));
         gameMap.put("TURN", new TurnState(game));
+        gameMap.put("CHECK_TURN", new TurnState(game));
         gameMap.put("REWARD", new RewardState(game));
         gameMap.put("END", new EndState(game));
 

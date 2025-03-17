@@ -15,7 +15,7 @@ state = -1 -> effect terminated
 
 /*
 if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
  */
 
 // super.getGame().setInternalState(NUMERO STATO);
@@ -102,6 +102,8 @@ public class StarDustCard extends Card {
             }
         }
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override

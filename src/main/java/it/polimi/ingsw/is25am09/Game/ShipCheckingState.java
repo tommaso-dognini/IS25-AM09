@@ -19,8 +19,11 @@ public class ShipCheckingState implements State {
 
     // IN EVERY STATE
     @Override
-    public void quitGame(Player player) {
-        this.game.quitGame(player);
+    public void quitGame(Player player) throws Exception{
+        if(player != this.game.getCurrentPlayer()){
+            throw new Exception("Invalid action!");
+        }
+        this.game.gameQuitGame(player);
     }
 
     @Override
@@ -150,7 +153,7 @@ public class ShipCheckingState implements State {
     }
 
     @Override
-    public void getFirstCard() throws Exception {
+    public void getFirstCard(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -271,6 +274,11 @@ public class ShipCheckingState implements State {
 
     @Override
     public void removeBattery(int x, int y, Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void checkTurn() throws Exception {
         throw new Exception("Invalid action!");
     }
 

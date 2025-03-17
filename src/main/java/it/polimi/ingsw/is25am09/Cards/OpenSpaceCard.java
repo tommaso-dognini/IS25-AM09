@@ -17,7 +17,7 @@ public class OpenSpaceCard extends Card {
     @Override
     public void accept(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("OpenSpace")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -27,6 +27,11 @@ public class OpenSpaceCard extends Card {
         }
 
         int totalEnginePower = (int) super.getFireOrCannonPower();
+
+        if (totalEnginePower == 0)
+        {
+            super.game.gameLeaveGame(player);
+        }
 
         try {
             System.out.println("Avanzamento di" + totalEnginePower + " caselle in corso... Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
@@ -40,6 +45,8 @@ public class OpenSpaceCard extends Card {
             throw new Exception("Rocket position not found");
         }
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override

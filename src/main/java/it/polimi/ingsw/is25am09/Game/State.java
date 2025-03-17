@@ -11,7 +11,7 @@ import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 public interface State {
 
     // IN THE BEGINNING: in waiting, assembling, ship_checking and inhabitants_placing it is possible to quit the game.
-    void quitGame(Player player); // leaves the game without being in the final ranking
+    void quitGame(Player player) throws Exception; // leaves the game without being in the final ranking
 
     //WAITING
     void addPlayer(String name) throws Exception;
@@ -64,7 +64,7 @@ public interface State {
     // when every player has decided, goes to DRAWING
 
     //DRAWING
-    void getFirstCard() throws Exception; //Inside it does applyEffect()
+    void getFirstCard(Player player) throws Exception; //Inside it does applyEffect()
     // then goes to ACTIVATE or TURN based on the card
 
     //ACTIVATE
@@ -104,9 +104,12 @@ public interface State {
 
     //CHECK_TURN it is not a state: it is a checker method in the game
     // automatic
+    // check humans: if zero player leaves the game
+    // check if dubbed , if yes player leaves the game
     // change current player
     // if last player, Stop effect and go to USE_BOOKED_COMPONENT
     // if cards are finished move to REWARD
+    void checkTurn() throws Exception;
 
     //REWARD
 
