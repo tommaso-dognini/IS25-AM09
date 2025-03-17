@@ -23,9 +23,9 @@ public class AbandonedShipCard extends Card {
     private int removedCount;
 
 
-    public AbandonedShipCard(String name, int dayToUse, boolean usableOnce, Game game,
+    public AbandonedShipCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
                              int priceInCrew, int numCosmicCredits) {
-        super(name, dayToUse, usableOnce, game);
+        super(name, dayToUse, usableOnce, game, level);
         this.priceInCrew = priceInCrew;
         this.numCosmicCredits = numCosmicCredits;
         this.removedCount = 0;

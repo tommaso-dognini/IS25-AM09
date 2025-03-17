@@ -23,8 +23,8 @@ if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard()
 public class StarDustCard extends Card {
     Map<Player, Integer> penaltyMap;
 
-    public StarDustCard(String name, int dayToUse, boolean usableOnce, Game game) {
-        super(name, dayToUse, usableOnce, game);
+    public StarDustCard(String name, int dayToUse, boolean usableOnce, Game game, int level) {
+        super(name, dayToUse, usableOnce, game, level);
         this.penaltyMap = new HashMap<>();
     }
 

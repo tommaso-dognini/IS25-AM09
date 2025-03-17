@@ -17,9 +17,9 @@ public class AbandonedStationCard extends Card {
     private final int crewNumberNeeded;
     private Map<ResourceType, Integer> resources;
 
-    public AbandonedStationCard(String name, int dayToUse, boolean usableOnce, Game game,
+    public AbandonedStationCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
                                 int crewNumberNeeded, Map<ResourceType, Integer> resources) {
-        super(name, dayToUse, usableOnce, game);
+        super(name, dayToUse, usableOnce, game, level);
         this.crewNumberNeeded = crewNumberNeeded;
         this.resources = resources;
     }
@@ -194,12 +194,13 @@ public class AbandonedStationCard extends Card {
 
     @Override
     public void applyEffectCard() throws Exception {
+        boolean check;
         try {
-            boolean check = this.checkRequest(super.getGame().getCurrentPlayer());
+            check = this.checkRequest(super.getGame().getCurrentPlayer());
         } catch (Exception e) {
             throw new Exception(e);
         }
-        if(check == true){
+        if(check){
             super.getGame().setInternalState(0);
         }
         else {

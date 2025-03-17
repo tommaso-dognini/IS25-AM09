@@ -18,9 +18,9 @@ public abstract class AdvancedEnemiesCard extends Card {
     protected final int firePower;
     protected Player firstDefeated;
 
-    public AdvancedEnemiesCard(String name, int dayToUse, boolean usableOnce, Game game,
+    public AdvancedEnemiesCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
                                int numCosmicCredits, int firePower) {
-        super(name, dayToUse, usableOnce, game);
+        super(name, dayToUse, usableOnce, game, level);
         this.numCosmicCredits = numCosmicCredits;
         this.firePower = firePower;
         this.defeated = false;

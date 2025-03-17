@@ -28,9 +28,9 @@ public class SmugglersCard extends Card {
     private int remainingToRemove;
     int internalState = 0;
 
-    public SmugglersCard(String name, int dayToUse, boolean usableOnce, Game game,
+    public SmugglersCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
                          int penaltyPoints, int penaltyResources, int firePower, Map<ResourceType, Integer> reward) {
-        super(name, dayToUse, usableOnce, game);
+        super(name, dayToUse, usableOnce, game, level);
         this.penaltyPoints = penaltyPoints;
         this.penaltyResources = penaltyResources;
         this.firePower = firePower;

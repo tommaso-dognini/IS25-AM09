@@ -20,8 +20,8 @@ state = -1 -> card used
 public class PlanetsCard extends Card {
     private Map<Planet, Player> planetsMap;
 
-    public PlanetsCard(String name, int dayToUse, boolean usableOnce, Game game) {
-        super(name, dayToUse, usableOnce, game);
+    public PlanetsCard(String name, int dayToUse, boolean usableOnce, Game game, int level) {
+        super(name, dayToUse, usableOnce, game, level);
         this.planetsMap = new HashMap<>();
     }
 

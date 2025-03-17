@@ -155,8 +155,8 @@ public class DrawingState implements State {
             }
         }
 
-        String thisCardName = this.game.getCurrentCard.getName();
-        Card thisCard = this.game.getCurrentCard;
+        String thisCardName = this.game.getCurrentCard().getName();
+        Card thisCard = this.game.getCurrentCard();
 
         switch (thisCardName) {
 

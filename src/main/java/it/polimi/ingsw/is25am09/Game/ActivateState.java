@@ -146,12 +146,12 @@ public class ActivateState implements State {
             throw new Exception(e);
         }
 
-        if()
+        //if()
 
         if(this.game.getInternalState() == -1) {
             this.game.setInternalState(0);
             game.setState(this.game.getStatesMap().get("TURN"));
-            this.game.getCurrentCard.applyEffectCard(); // first automatic call
+            this.game.getCurrentCard().applyEffectCard(); // first automatic call
         }
     }
 
@@ -166,7 +166,7 @@ public class ActivateState implements State {
         if(this.game.getInternalState() == -1) {
             this.game.setInternalState(0);
             game.setState(this.game.getStatesMap().get("TURN"));
-            this.game.getCurrentCard.applyEffectCard(); // first automatic call
+            this.game.getCurrentCard().applyEffectCard(); // first automatic call
         }
     }
 
@@ -181,7 +181,7 @@ public class ActivateState implements State {
         if(this.game.getInternalState() == -1) {
             this.game.setInternalState(0);
             game.setState(this.game.getStatesMap().get("TURN"));
-            this.game.getCurrentCard.applyEffectCard(); // first automatic call
+            this.game.getCurrentCard().applyEffectCard(); // first automatic call
         }
     }
 
@@ -196,7 +196,7 @@ public class ActivateState implements State {
         if(this.game.getInternalState() == -1) {
             this.game.setInternalState(0);
             game.setState(this.game.getStatesMap().get("TURN"));
-            this.game.getCurrentCard.applyEffectCard(); // first automatic call
+            this.game.getCurrentCard().applyEffectCard(); // first automatic call
         }
     }
 

@@ -625,4 +625,16 @@ public class Game {
     public List<Player> getAllPlayers(){
         return this.allPlayers;
     }
+
+    public Map<ResourceType, Integer> getAvailableResources() {
+        return this.availableResourceMap;
+    }
+
+    public int getGameLevel() {
+        return this.gameLevel;
+    }
+
+    public void setCurrentCard(Card card) {
+        this.currentCard = card;
+    }
 }
