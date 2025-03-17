@@ -17,13 +17,13 @@ public class ActivateState implements State {
 
     // IN EVERY STATE
     @Override
-    public void quitGame(Player player) {
-        this.game.quitGame(player);
+    public void quitGame(Player player) throws Exception{
+        throw new Exception("Invalid action!");
     }
 
     @Override
-    public void leaveGame(Player player) {
-        this.game.leaveGame(player);
+    public void leaveGame(Player player) throws Exception{
+        throw new Exception("Invalid action!");
     }
 
     // WAITING
@@ -138,7 +138,7 @@ public class ActivateState implements State {
     }
 
     @Override
-    public void getFirstCard() throws Exception {
+    public void getFirstCard(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
