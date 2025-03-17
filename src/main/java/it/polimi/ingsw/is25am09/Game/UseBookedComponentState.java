@@ -26,8 +26,8 @@ public class UseBookedComponentState implements State {
 
     // IN EVERY STATE
     @Override
-    public void quitGame(Player player) {
-        this.game.quitGame(player);
+    public void quitGame(Player player) throws Exception{
+        throw new Exception("Invalid action!");
     }
 
     @Override
@@ -35,7 +35,7 @@ public class UseBookedComponentState implements State {
         if(player != this.game.getCurrentPlayer()) {
             throw new Exception("Invalid action!");
         }
-        this.game.leaveGame(player);
+        this.game.gameLeaveGame(player);
     }
 
     // WAITING

@@ -102,6 +102,8 @@ public class StarDustCard extends Card {
             }
         }
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override

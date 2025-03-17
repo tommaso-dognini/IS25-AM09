@@ -17,8 +17,11 @@ public class AssemblingState implements State {
 
     // IN EVERY STATE
     @Override
-    public void quitGame(Player player) {
-        this.game.quitGame(player);
+    public void quitGame(Player player) throws Exception{
+        if(player != this.game.getCurrentPlayer()){
+            throw new Exception("Invalid action!");
+        }
+        this.game.gameQuitGame(player);
     }
 
     @Override

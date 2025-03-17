@@ -85,6 +85,8 @@ public class AbandonedStationCard extends Card {
             throw new Exception("Rocket position not found");
         }
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override
@@ -101,6 +103,8 @@ public class AbandonedStationCard extends Card {
         }
         System.out.println("Hai rifiutato la carta o non hai i requisiti necessari");
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override

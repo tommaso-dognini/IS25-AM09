@@ -88,6 +88,8 @@ public class SlaversCard extends AdvancedEnemiesCard {
         // if it starts with 0 inhabitants to remove, it will be -1 (it is ripristinated in setProperNumberToRemove for the next player)
         if(getRemainingToRemove() < 0){
             super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
     }
 
@@ -184,6 +186,8 @@ public class SlaversCard extends AdvancedEnemiesCard {
         else{
             System.out.println("Pareggio!");
             super.getGame().setInternalState(-1);   // next player will start from state 0
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
     }
 
@@ -202,6 +206,8 @@ public class SlaversCard extends AdvancedEnemiesCard {
             this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
             System.out.println("Reward accepted. Your total cosmic credits: " + player.getNumCosmicCredits());
             super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         } else {
             throw new Exception("Advanced Enemy Card not defeated!");
         }
@@ -219,6 +225,8 @@ public class SlaversCard extends AdvancedEnemiesCard {
         if (defeated) {
             System.out.println("Reward declined");
             super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         } else {
             throw new Exception("Advanced Enemy Card not defeated!");
         }

@@ -168,6 +168,8 @@ public class MeteorShowerCard extends Card {
         if(shotIndex == getShotsList().size()){
             shotIndex = 0;
             super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
     }
 
@@ -281,6 +283,8 @@ public class MeteorShowerCard extends Card {
             if(shotIndex == getShotsList().size()){
                 shotIndex = 0;
                 super.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+                this.game.getState().checkTurn();
             }
             else{
                 super.getGame().setInternalState(1);
@@ -306,6 +310,8 @@ public class MeteorShowerCard extends Card {
         if(shotIndex == getShotsList().size()){
             shotIndex = 0;
             super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
         else{
             super.getGame().setInternalState(1);
@@ -397,6 +403,8 @@ public class MeteorShowerCard extends Card {
             if(shotIndex == getShotsList().size()){
                 shotIndex = 0;
                 super.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+                this.game.getState().checkTurn();
             }
             else{
                 super.getGame().setInternalState(1);
@@ -423,6 +431,8 @@ public class MeteorShowerCard extends Card {
         if(shotIndex == getShotsList().size()){
             shotIndex = 0;
             super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
         else{
             super.getGame().setInternalState(1);
