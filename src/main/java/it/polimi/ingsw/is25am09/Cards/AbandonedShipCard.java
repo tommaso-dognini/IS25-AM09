@@ -111,7 +111,7 @@ public class AbandonedShipCard extends Card {
     }
 
     @Override
-    public void addCosmicCretidts(Player player) throws Exception {
+    public void addCosmicCredits(Player player) throws Exception {
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot perform the requested action");

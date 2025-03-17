@@ -1,4 +1,5 @@
 package it.polimi.ingsw.is25am09.Game;
+import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.Deck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
@@ -6,6 +7,8 @@ import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
+
+import java.util.List;
 
 public class DrawingState implements State {
     private Game game;
@@ -155,6 +158,58 @@ public class DrawingState implements State {
                 throw new Exception(e);
             }
         }
+
+        Card thisCard = this.game.getCurrentCard.getName();
+
+        switch (thisCard) {
+
+            case "AbandonedShip":
+                game.setState(this.game.getStatesMap().get("TURN"));
+                thisCard.applyEffectCard(); // first automatic call
+                break;
+            case "AbandonedStation":
+                game.setState(this.game.getStatesMap().get("TURN"));
+                break;
+            case "Epidemy":
+                game.setState(game.getUseBookedComponentState());
+                break;
+            case "MeteorShower":
+                game.setState(game.getUseBookedComponentState());
+                break;
+            case "OpenSpace":
+                game.setState(game.getUseBookedComponentState());
+                break;
+            case "Pirate":
+                game.setState(game.getUseBookedComponentState());
+                break;
+            case "Pirates":
+                game.setState(game.getUseBookedComponentState());
+                break;
+            case "Planets":
+                game.setState(game.getUseBookedComponentState());
+                break;
+            case "Slavers":
+                game.setState(game.getUseBookedComponentState());
+                break;
+            case "Smugglers":
+                game.setState(game.getUseBookedComponentState());
+                break;
+            case "StarDust":
+                game.setState(game.getUseBookedComponentState());
+                break;
+            case "WarZone":
+                game.setState(game.getUseBookedComponentState());
+                break;
+            default:
+                game.setState(game.getDrawingState());
+                break;
+        }
+
+        // remove the first player from the turn list
+        List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+        turnList.removeFirst();
+        this.game.setPlayerRankingBeforeDrawing(turnList);
+
     }
 
     @Override

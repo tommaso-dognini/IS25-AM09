@@ -9,7 +9,7 @@ import java.util.Map;
 OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
 state = 0 -> accept or decline reward
 state = -1 -> declined (card used)
-state = 2 -> load / unload resources (or stop effect and move rocket)
+state = 1 -> load / unload resources (or stop effect and move rocket)
 state = -1 -> card used
  */
 
@@ -41,7 +41,6 @@ public class AbandonedStationCard extends Card {
         {
             throw new Exception("Invalid action");
         }
-            super.getGame().setInternalState(2);
         if (player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot execute the requested action");
@@ -50,12 +49,12 @@ public class AbandonedStationCard extends Card {
 
         // Check the available resources
         super.checkAvailableResources(this.resources);
-        super.getGame().setInternalState(2);
+        super.getGame().setInternalState(1);
     }
 
     @Override
     public void stopEffect(Player player) throws Exception{
-        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
+        if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
                 || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
@@ -101,7 +100,7 @@ public class AbandonedStationCard extends Card {
         {
             throw new Exception("The selected player cannot execute the requested action");
         }
-        System.out.println("Hai rifiutato la carta o non hai i requisiti necessari");
+        System.out.println("Hai rifiutato la carta");
         super.getGame().setInternalState(-1);
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
         this.game.getState().checkTurn();
@@ -125,7 +124,7 @@ public class AbandonedStationCard extends Card {
 
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
-        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
+        if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
                 || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
@@ -160,7 +159,7 @@ public class AbandonedStationCard extends Card {
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         ShipComponent selectedComponent;
-        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
+        if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
                 || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
@@ -191,11 +190,20 @@ public class AbandonedStationCard extends Card {
     }
 
     @Override
-    public void applyEffectCard(){
+    public void applyEffectCard() throws Exception {
         try {
-            this.checkRequest(super.getGame().getCurrentPlayer());
+            boolean check = this.checkRequest(super.getGame().getCurrentPlayer());
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new Exception(e);
+        }
+        if(check == true){
+            super.getGame().setInternalState(0);
+        }
+        else {
+            System.out.println("Non hai i requisiti necessari per poter scegliere se usufruire di questa carta");
+            super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
     }
 }
