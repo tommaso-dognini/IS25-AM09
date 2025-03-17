@@ -16,7 +16,6 @@ public class Main {
         gameMap.put("ASSEMBLING", new AssemblingState(game));
         gameMap.put("SHIP_CHECKING", new ShipCheckingState(game));
         gameMap.put("INHABITANTS_PLACING", new InhabitantsPlacingState(game));
-        gameMap.put("USE_BOOKED_COMPONENT", new UseBookedComponentState(game));
         gameMap.put("DRAWING", new DrawingState(game));
         gameMap.put("ACTIVATE", new ActivateState(game));
         gameMap.put("TURN", new TurnState(game));

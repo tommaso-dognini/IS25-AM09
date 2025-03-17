@@ -35,6 +35,7 @@ public interface State {
     void checkCardPile(Player player, PileDeck pileDeck) throws Exception; // check one of the piles in advance
     void moveHourglass(Player player) throws Exception; // check rules
     void finishAssembling(Player  player, int position) throws Exception; // sets terminated
+
     // will call for every player
     /*
     void checkShipStructure(Player player);
@@ -57,11 +58,6 @@ public interface State {
     // if every player has finished placing, does:
     // go to DRAWING
 
-    //USE_BOOKED_COMPONENT
-    void useBookedComponent(Player player, ShipComponent bookedComponent, int x, int y) throws Exception;
-    void declineToUseBookedComponent(Player player) throws Exception;
-    void leaveGame(Player player) throws Exception; // the player can leave the game while being counted in the final ranking
-    // when every player has decided, goes to DRAWING
 
     //DRAWING
     void getFirstCard(Player player) throws Exception; //Inside it does applyEffect()

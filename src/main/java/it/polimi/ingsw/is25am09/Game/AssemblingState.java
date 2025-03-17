@@ -10,7 +10,6 @@ import it.polimi.ingsw.is25am09.ShipComponents.*;
 
 public class AssemblingState implements State {
     private Game game;
-
     // CONSTRUCTOR
     public AssemblingState(Game game) {
         this.game = game;
@@ -23,11 +22,6 @@ public class AssemblingState implements State {
             throw new Exception("Invalid action!");
         }
         this.game.gameQuitGame(player);
-    }
-
-    @Override
-    public void leaveGame(Player player) throws Exception {
-        throw new Exception("Invalid action!");
     }
 
     // WAITING
@@ -246,12 +240,28 @@ public class AssemblingState implements State {
     public void moveHourglass(Player player) throws Exception {
         HourGlass timer = game.getFlightBoard().getHourGlass();
         FlightBoard flightBoard = game.getFlightBoard();
+        Boolean canMove = flightBoard.getFlightBoardPositions().containsValue(player.getRocket());
         try{
             timer.remainingTime();
         } catch (HourGlassExpiredException e){
             try {
+                if(flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()-1 && !canMove){
+                    throw new Exception("You can't move the hourglass");
+                }
                 flightBoard.moveHourGlass();
             } catch (Exception ex) {
+                game.getPlayers().stream()
+                        .map(Player::getRocket)
+                        .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
+                        .forEach(flightBoard::initRocketPositions);
+                this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
+                this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
+            }
+            // se ultima posizione
+            // SCATTA TIMER
+            // DA MODIFICARE QUESTIONE TIMER SCADUTO
+            if(flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()){
+                wait(timer.remainingTime()*1000);
                 game.getPlayers().stream()
                         .map(Player::getRocket)
                         .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
@@ -299,16 +309,6 @@ public class AssemblingState implements State {
 
     @Override
     public void finishPlacingInhabitants(Player player) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
-    @Override
-    public void useBookedComponent(Player player, ShipComponent bookedComponent, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
-    @Override
-    public void declineToUseBookedComponent(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -439,6 +439,11 @@ public class AssemblingState implements State {
 
     @Override
     public void checkTurn() throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void chooseBestShip(Player player, Player playerWithBestShip) throws Exception {
         throw new Exception("Invalid action!");
     }
 

@@ -179,14 +179,17 @@ public class AbandonedStationCard extends Card {
             throw new Exception("Cannot add red resources to a non-special component");
         }
 
+        try{
+            super.getGame().removeResources(resourceType, quantity);
+            resources.put(resourceType, resources.get(resourceType) - quantity);
+        }catch (Exception e){
+            throw new Exception("Not enough resources to add");
+        }
         try {
             selectedComponent.addResources(resourceType, quantity);
         } catch (Exception e) {
             throw new Exception(e);
         }
-
-        super.getGame().removeResources(resourceType, quantity);
-        resources.put(resourceType, resources.get(resourceType) - quantity);
     }
 
     @Override

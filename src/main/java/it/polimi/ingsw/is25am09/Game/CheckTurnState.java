@@ -3,6 +3,7 @@ package it.polimi.ingsw.is25am09.Game;
 
 import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
+import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
@@ -20,11 +21,6 @@ public class CheckTurnState implements State {
     // IN EVERY STATE
     @Override
     public void quitGame(Player player) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
-    @Override
-    public void leaveGame(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -77,6 +73,11 @@ public class CheckTurnState implements State {
     }
 
     @Override
+    public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
@@ -93,6 +94,11 @@ public class CheckTurnState implements State {
 
     @Override
     public void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void checkCardPile(Player player, PileDeck pileDeck) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -128,16 +134,6 @@ public class CheckTurnState implements State {
 
     @Override
     public void finishPlacingInhabitants(Player player) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
-    @Override
-    public void useBookedComponent(Player player, ShipComponent bookedComponent, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
-    @Override
-    public void declineToUseBookedComponent(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -302,50 +298,55 @@ public class CheckTurnState implements State {
                 break;
 
             case "AbandonedStation":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(game.getStatesMap().get("DRAWING"));
                 break;
 
             case "Epidemy":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(game.getStatesMap().get("DRAWING"));
                 break;
 
             case "MeteorShower":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(game.getStatesMap().get("DRAWING"));
                 break;
 
             case "OpenSpace":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(game.getStatesMap().get("DRAWING"));
                 break;
 
             case "Pirates":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(game.getStatesMap().get("DRAWING"));
                 break;
 
             case "Planets":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(game.getStatesMap().get("DRAWING"));
                 break;
 
             case "Slavers":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(game.getStatesMap().get("DRAWING"));
                 break;
 
             case "Smugglers":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(game.getStatesMap().get("DRAWING"));
                 break;
 
             case "StarDust":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(game.getStatesMap().get("DRAWING"));
                 break;
 
             case "WarZone":
-                game.setState(game.getUseBookedComponentState());
+                game.setState(game.getStatesMap().get("DRAWING"));
                 break;
 
             default:
-                game.setState(game.getDrawingState());
+                game.setState(game.getStatesMap().get("DRAWING"));
                 break;
         }
 
+    }
+
+    @Override
+    public void chooseBestShip(Player player, Player playerWithBestShip) throws Exception {
+        throw new Exception("Invalid action!");
     }
 
     @Override
