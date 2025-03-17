@@ -2,6 +2,7 @@ package it.polimi.ingsw.is25am09.Game;
 
 import it.polimi.ingsw.is25am09.Boards.*;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
+import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.*;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Exceptions.HourGlassExpiredException;
 import it.polimi.ingsw.is25am09.Player.*;
@@ -129,6 +130,27 @@ public class AssemblingState implements State {
             throw new Exception("You can't pick a welded component");
         }
         player.setHandledComponent(shipBoard.removeComponent(x,y));
+        if(shipBoard.getComponentCoordinates(player.getLastHandledComponent())!=null){
+            player.getLastHandledComponent().weld();
+        }
+    }
+
+    @Override
+    public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
+        ShipBoard shipBoard= player.getShipBoard();
+        if(player.getHandledComponent()!=null){
+            throw new Exception("You already have a handled component");
+        }
+        if(index!= 1 && index!= 2){
+            throw new Exception("Invalid index");
+        }
+        if(shipBoard.getBookedComponents().get(index-1)==null){
+            throw new Exception("No booked component at this index");
+        }
+        player.setHandledComponent(shipBoard.getBookedComponents().remove(index-1));
+        if(shipBoard.getComponentCoordinates(player.getLastHandledComponent())!=null){
+            player.getLastHandledComponent().weld();
+        }
     }
 
     @Override
@@ -208,6 +230,19 @@ public class AssemblingState implements State {
     }
 
     @Override
+    public void checkCardPile(Player player, PileDeck pileDeck) throws Exception {
+        ShipComponent handledComponent= player.getHandledComponent();
+        ShipBoard shipBoard= player.getShipBoard();
+        if(handledComponent!=null){
+            throw new Exception("You can't check the card pile while handling a component");
+        }
+        if(shipBoard.getComponentCoordinates(player.getLastHandledComponent())!=null){
+            player.getLastHandledComponent().weld();
+        }
+        pileDeck.showAllCards(player);
+    }
+
+    @Override
     public void moveHourglass(Player player) throws Exception {
         HourGlass timer = game.getFlightBoard().getHourGlass();
         FlightBoard flightBoard = game.getFlightBoard();
@@ -221,6 +256,7 @@ public class AssemblingState implements State {
                         .map(Player::getRocket)
                         .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
                         .forEach(flightBoard::initRocketPositions);
+                this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
                 this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
             }
         }

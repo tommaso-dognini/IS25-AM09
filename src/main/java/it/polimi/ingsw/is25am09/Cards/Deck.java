@@ -11,8 +11,8 @@ OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
 */
 
 public class Deck {
-    private LinkedList<Card> cards;
-    private final Game game;
+    protected LinkedList<Card> cards;
+    protected final Game game;
 
     public Deck(List<Card> cards, Game game) {
         this.cards = new LinkedList<>(cards);
@@ -25,6 +25,9 @@ public class Deck {
 
     public void shuffle() {
         Collections.shuffle(cards);
+        if(cards.getFirst().getLevel() != game.getGameLevel()){
+            this.shuffle();
+        }
     }
 
     public void getFirstCard() throws Exception {
@@ -63,6 +66,29 @@ public class Deck {
         }
 
         this.game.setPlayerRankingBeforeDrawing(orderedPlayers);
+    }
+
+    public Card removeCardByLevel(int level) throws Exception{
+        for (Card card : this.cards) {
+            if(card.getLevel() == level){
+                this.cards.remove(card);
+                return card;
+            }
+        }
+        throw new Exception("Card with level " +level+ " not found");
+    }
+
+    public void addCards(List<Card> cards) {
+        this.cards.addAll(cards);
+        this.shuffle();
+    }
+
+    public void loadPileDeck(Deck deck, Map<Integer, Integer> cardsToLoad) throws Exception{
+        throw new Exception("Invalid action! This isn't a pile deck");
+    }
+
+    public void showAllCards(Player player) throws Exception {
+        throw new Exception("Invalid action! This isn't a pile deck");
     }
 }
 

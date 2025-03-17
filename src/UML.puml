@@ -34,10 +34,12 @@ abstract Card{
 # game: Game
 # fireOrCannonList: List<int[]>
 # fireOrCannonPower: double
+# level : final int
 
 + applyEffect(player: Player): void
 + stopEffect(player: Player): void
 
++ getLevel(): int
 + getGame(): Game
 + getName(): string
 + getDayToUse(): int
@@ -384,15 +386,24 @@ class SabotageCard extends Card{
 '/
 
 class Deck {
-- cards: List<Card>
-- game: Game
+# cards: List<Card>
+# game: Game
 
 + getGame(): Game
 + getFirstCard(): Card
 + shuffle(): void
++ removeCardByLevel(level: int): Card
++ addCards(cards: List<Card>): void
 }
 Deck --> Card
 Deck --> Game
+
+class PileDeck extends Deck {
++ loadPileDeck(deck: Deck, cardsToLoad: Map<Integer, Integer>): void
++ showAllCards(player: Player): void
+}
+PileDeck --> Deck
+PileDeck --> Player
 
 class ShipBoard{
 - owner: Player
