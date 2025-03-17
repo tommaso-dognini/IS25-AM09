@@ -144,26 +144,42 @@ public class ActivateState implements State {
 
     @Override
     public void acceptEnginePower(int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().acceptEnginePower(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void declineEnginePower(int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().declineEnginePower(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void declineFirePower(int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().declineFirePower(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void acceptFirePower(int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().acceptFirePower(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
-    public void acceptPaymentAnReward(Player player) throws Exception {
+    public void acceptPaymentAndReward(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -208,7 +224,7 @@ public class ActivateState implements State {
     }
 
     @Override
-    public void removeRare(int x, int y, Player player) throws Exception {
+    public void removeRare(int x, int y, int quantity) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -258,7 +274,7 @@ public class ActivateState implements State {
     }
 
     @Override
-    public void removeBattery(Player player, int x, int y) throws Exception {
+    public void removeBattery(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 

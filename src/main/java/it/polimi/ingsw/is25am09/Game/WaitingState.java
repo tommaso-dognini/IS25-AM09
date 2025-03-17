@@ -24,12 +24,12 @@ public class WaitingState implements State {
     // IN EVERY STATE
     @Override
     public void quitGame(Player player) {
-        this.game.quitGame(player);
+        this.game.gameQuitGame(player);
     }
 
     @Override
     public void leaveGame(Player player) {
-        this.game.leaveGame(player);
+        this.game.gameLeaveGame(player);
     }
 
     // WAITING
@@ -55,7 +55,7 @@ public class WaitingState implements State {
         // create shipboard
         ShipBoard  shipBoard = BoardsLoader.loadShipBoard("src/data.json", player);
         player.setShipBoard(shipBoard);
-        this.game.addPlayer(player);
+        this.game.gameAddPlayer(player);
     }
 
     @Override
@@ -194,7 +194,7 @@ public class WaitingState implements State {
     }
 
     @Override
-    public void acceptPaymentAnReward(Player player) throws Exception {
+    public void acceptPaymentAndReward(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -239,7 +239,7 @@ public class WaitingState implements State {
     }
 
     @Override
-    public void removeRare(int x, int y, Player player) throws Exception {
+    public void removeRare(int x, int y, int quantity) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -289,7 +289,7 @@ public class WaitingState implements State {
     }
 
     @Override
-    public void removeBattery(Player player, int x, int y) throws Exception {
+    public void removeBattery(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 

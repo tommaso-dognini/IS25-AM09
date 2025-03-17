@@ -163,108 +163,192 @@ public class TurnState implements State {
     }
 
     @Override
-    public void acceptPaymentAnReward(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+    public void acceptPaymentAndReward(Player player) throws Exception {
+        try {
+            this.game.getCurrentCard().acceptPaymentAndReward(player);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void removeAstro(int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().removeAstro(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void decline(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().decline(player);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void accept(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().accept(player);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void stopEffect(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().stopEffect(player);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().removeResources(x, y, resourceType, quantity);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().addResources(x, y, resourceType, quantity);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void choosePlanet(Player player, Planet planet) throws Exception {
-        throw new Exception("Invalid action!");
+        try{
+            this.game.getCurrentCard().choosePlanet(player, planet);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void removeBatteryFromComponent(int x, int y, Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().removeBatteryFromComponent(x, y, player);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
-    public void removeRare(int x, int y, Player player) throws Exception {
-        throw new Exception("Invalid action!");
+    public void removeRare(int x, int y, int quantity) throws Exception {
+        try {
+            this.game.getCurrentCard().removeRare(x, y, quantity);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void rollShotDice(Player player, Dice dice) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().rollShotDice(player, dice);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void declineShield(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().declineShield(player);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void activateShield(Player player, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().activateShield(player, x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void rollMeteorDice(Player player, Dice dice) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().rollMeteorDice(player, dice);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void activateDoubleCannon(Player player, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().activateDoubleCannon(player, x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void declineDoubleCannon(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().declineDoubleCannon(player);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void acceptReward(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().acceptReward(player);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void declineReward(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().declineReward(player);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void removeAnInhabitant(Player player, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().removeAnInhabitant(player, x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
-    public void removeBattery(Player player, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+    public void removeBattery(int x, int y, Player player) throws Exception {
+        try {
+            this.game.getCurrentCard().removeBattery(x, y, player);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 
     @Override
     public void applyEffect(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        try {
+            this.game.getCurrentCard().applyEffect(player);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
     }
 }
 
