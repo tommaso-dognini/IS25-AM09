@@ -288,41 +288,59 @@ public class CheckTurnState implements State {
         switch (currentCard.getName())
         {
             case "AbandonedShip":
-                game.setState(game.getUseBookedComponentState());
+                if(currentCard.getUsed())
+                {
+                    this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                }
+                else
+                {
+                    this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
+                    this.game.getPlayerRankingBeforeDrawing().removeFirst();
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                }
                 break;
+
             case "AbandonedStation":
                 game.setState(game.getUseBookedComponentState());
                 break;
+
             case "Epidemy":
                 game.setState(game.getUseBookedComponentState());
                 break;
+
             case "MeteorShower":
                 game.setState(game.getUseBookedComponentState());
                 break;
+
             case "OpenSpace":
                 game.setState(game.getUseBookedComponentState());
                 break;
-            case "Pirate":
-                game.setState(game.getUseBookedComponentState());
-                break;
+
             case "Pirates":
                 game.setState(game.getUseBookedComponentState());
                 break;
+
             case "Planets":
                 game.setState(game.getUseBookedComponentState());
                 break;
+
             case "Slavers":
                 game.setState(game.getUseBookedComponentState());
                 break;
+
             case "Smugglers":
                 game.setState(game.getUseBookedComponentState());
                 break;
+
             case "StarDust":
                 game.setState(game.getUseBookedComponentState());
                 break;
+
             case "WarZone":
                 game.setState(game.getUseBookedComponentState());
                 break;
+
             default:
                 game.setState(game.getDrawingState());
                 break;

@@ -513,8 +513,14 @@ public class Game {
     public void setPlayerRankingBeforeDrawing(List<Player> list){
         this.playerRankingBeforeDrawing = list;
     }
+
+    public List<Player> getPlayerRankingBeforeDrawing(){
+        return this.playerRankingBeforeDrawing;
+    }
+
     public void setState(State state) {
         this.currentState = state;
+        this.internalState = 0;
     }
     public State getState() {
         return this.currentState;

@@ -198,7 +198,7 @@ public class InhabitantsPlacingState implements State {
         }
 
         // Apply the function
-        this.game.placeInhabitant(player, inhabitantType, x, y);
+        this.game.gamePlaceInhabitant(player, inhabitantType, x, y);
 
         // Check if player has finished placing all his inhabitants
         try {
