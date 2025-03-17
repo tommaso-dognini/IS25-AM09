@@ -15,7 +15,7 @@ public class FlightBoard {
     private final int positionPerLap;
     private final Map<Integer,Rocket> positions;
     private int hourGlassPosition;
-    private int numHourGlassPositions;
+    private final int numHourGlassPositions;
     private final List<Integer> startingPositions;
     private final Game game;
     private final HourGlass hourGlass;
@@ -47,6 +47,18 @@ public class FlightBoard {
             }
         }
     }
+
+    //Put the rocket into the position, positions goes from 1 to 4
+    public void initRocketPositions(Rocket rocket, int position) throws Exception{
+        if(position < 1 || position > 4){
+            throw new Exception("Invalid position");
+        }
+        if(this.positions.containsKey(position)){
+            throw new Exception("Position already occupied");
+        }
+        this.positions.put(this.startingPositions.get(position-1), rocket);
+    }
+
 
     // getter for game
     public Game getGame() {
