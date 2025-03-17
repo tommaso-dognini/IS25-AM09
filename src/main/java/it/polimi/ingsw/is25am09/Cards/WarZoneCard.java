@@ -286,7 +286,7 @@ public class WarZoneCard extends Card {
         // Apply the penalty to the target player
         else {
             try {
-                super.game.setCurrentPlayer(targetPlayer);
+                this.game.setCurrentPlayer(targetPlayer);
                 super.getGame().setInternalState(1);
                 applyPenalty(targetPlayer, penaltyValue, penaltyType);
             } catch (Exception e) {
@@ -725,4 +725,14 @@ public class WarZoneCard extends Card {
     public int getShotsDirections(int index){
         return shotsDirections.get(index);
     }
+
+    @Override
+    public void applyEffectCard() throws Exception{
+        try {
+            this.findPlayerWithMinCrew();
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+    }
+
 }
