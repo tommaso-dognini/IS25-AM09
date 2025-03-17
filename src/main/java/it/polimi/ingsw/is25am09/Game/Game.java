@@ -474,9 +474,9 @@ public class Game {
     }
 
     // callable also from ACTIVATE //method of current card
-    void removeBattery(Player player, int x, int y) throws Exception{
+    void removeBattery(int x, int y, Player player) throws Exception{
         try {
-            this.currentState.removeBattery(player, x, y);
+            this.currentState.removeBattery(x, y, player);
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -490,6 +490,14 @@ public class Game {
     // change current player
     // if last player, Stop effect and go to USE_BOOKED_COMPONENT
     // if cards are finished move to REWARD
+
+    public void checkTurn() throws Exception{
+        try {
+            this.currentState.checkTurn();
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
 
     //REWARD
 
@@ -523,4 +531,17 @@ public class Game {
         this.allPlayers.add(player);
     }
 
+    public void gamePlaceInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception{
+        ShipComponent selected;
+        try {
+            selected = player.getShipBoard().getComponent(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+        try {
+            selected.addAnAstroDude(inhabitantType);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+    }
 }
