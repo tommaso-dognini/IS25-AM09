@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Game;
 import it.polimi.ingsw.is25am09.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
+import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
@@ -85,6 +86,11 @@ public class UseBookedComponentState implements State {
     }
 
     @Override
+    public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
@@ -101,6 +107,11 @@ public class UseBookedComponentState implements State {
 
     @Override
     public void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void checkCardPile(Player player, PileDeck pileDeck) throws Exception {
         throw new Exception("Invalid action!");
     }
 

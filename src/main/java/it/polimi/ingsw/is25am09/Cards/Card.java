@@ -27,8 +27,9 @@ public abstract class Card {
     protected List<ShipComponent> fireOrCannonList;
     protected double fireOrCannonPower;
     protected int precState;
+    protected final int level;
 
-    public Card(String name, int dayToUse, boolean usableOnce, Game game) {
+    public Card(String name, int dayToUse, boolean usableOnce, Game game, int level) {
         this.name = name;
         this.dayToUse = dayToUse;
         this.usableOnce = usableOnce;
@@ -38,6 +39,11 @@ public abstract class Card {
         this.fireOrCannonList = new ArrayList<>();
         this.fireOrCannonPower = 0;
         this.precState = 0;
+        this.level = level;
+    }
+
+    public int getLevel() {
+        return level;
     }
 
     public void stopEffect(Player player) throws Exception {
