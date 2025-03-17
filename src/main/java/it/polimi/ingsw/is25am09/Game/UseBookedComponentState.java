@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Game;
 import it.polimi.ingsw.is25am09.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
+import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
@@ -26,8 +27,8 @@ public class UseBookedComponentState implements State {
 
     // IN EVERY STATE
     @Override
-    public void quitGame(Player player) {
-        this.game.quitGame(player);
+    public void quitGame(Player player) throws Exception{
+        throw new Exception("Invalid action!");
     }
 
     @Override
@@ -35,7 +36,7 @@ public class UseBookedComponentState implements State {
         if(player != this.game.getCurrentPlayer()) {
             throw new Exception("Invalid action!");
         }
-        this.game.leaveGame(player);
+        this.game.gameLeaveGame(player);
     }
 
     // WAITING
@@ -85,6 +86,11 @@ public class UseBookedComponentState implements State {
     }
 
     @Override
+    public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
@@ -101,6 +107,11 @@ public class UseBookedComponentState implements State {
 
     @Override
     public void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void checkCardPile(Player player, PileDeck pileDeck) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -173,7 +184,7 @@ public class UseBookedComponentState implements State {
     }
 
     @Override
-    public void getFirstCard() throws Exception {
+    public void getFirstCard(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -294,6 +305,11 @@ public class UseBookedComponentState implements State {
 
     @Override
     public void removeBattery(int x, int y, Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void checkTurn() throws Exception {
         throw new Exception("Invalid action!");
     }
 

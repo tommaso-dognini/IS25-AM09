@@ -84,7 +84,7 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
     //subclasses methods
     public List<InhabitantsType> getInhabitants(){return null;}
     public void removeAnAstroDude() throws Exception {}
-    public void addAnAstroDude(InhabitantsType inhabitant){}
+    public void addAnAstroDude(InhabitantsType inhabitant) throws Exception{}
     public void setInhabitants(List<InhabitantsType> inhabitants){}
 
     public double getFirePower(){return 0;}

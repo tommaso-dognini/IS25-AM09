@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Game;
 
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
+import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
@@ -23,6 +24,7 @@ public interface State {
     void pickComponent(Player player) throws Exception; //Pick a random unflipped component from the grid
     void pickComponent(Player player, int gridX, int gridY) throws Exception; //Pick a specific component from the grid
     void pickComponentFromShipBoard(Player player, int x, int y) throws Exception;
+    void pickComponentFromBookedComponents(Player player, int index) throws Exception;
     void placeComponent(Player player, int x, int y) throws Exception; //Place the handledComponent on the ShipBoard
     void throwComponent(Player player) throws Exception; //Put back the handledComponent on the grid
     void throwComponent(Player player, int gridX, int gridY) throws Exception; //Put back the handledComponent on the grid
@@ -30,9 +32,7 @@ public interface State {
     void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception; //Will call: component.rotate()
     void rotateComponent(Player player, boolean clockwise) throws Exception; //Will call: component.rotate()
     void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception; //Will call: component.rotate()
-    // manca fase di controllo carte avventura in advance
-    //.......
-
+    void checkCardPile(Player player, PileDeck pileDeck) throws Exception; // check one of the piles in advance
     void moveHourglass(Player player) throws Exception; // check rules
     void finishAssembling(Player  player, int position) throws Exception; // sets terminated
     // will call for every player
@@ -64,7 +64,7 @@ public interface State {
     // when every player has decided, goes to DRAWING
 
     //DRAWING
-    void getFirstCard() throws Exception; //Inside it does applyEffect()
+    void getFirstCard(Player player) throws Exception; //Inside it does applyEffect()
     // then goes to ACTIVATE or TURN based on the card
 
     //ACTIVATE

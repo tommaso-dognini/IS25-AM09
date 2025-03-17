@@ -58,7 +58,7 @@ public class PlanetsCard extends Card {
     @Override
     public void choosePlanet(Player player, Planet selectedPlanet) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -106,7 +106,7 @@ public class PlanetsCard extends Card {
     @Override
     public void decline(Player player) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -116,12 +116,14 @@ public class PlanetsCard extends Card {
         }
         System.out.println(player.getName() + " ha deciso di non atterrare su nessun pianeta.");
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -165,7 +167,7 @@ public class PlanetsCard extends Card {
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -209,7 +211,7 @@ public class PlanetsCard extends Card {
     @Override
     public void stopEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -218,6 +220,8 @@ public class PlanetsCard extends Card {
             throw new Exception("The selected player is not the current player");
         }
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
         System.out.println(player.getName() + " ha deciso di interrompere l'effetto del pianeta.");
     }
 

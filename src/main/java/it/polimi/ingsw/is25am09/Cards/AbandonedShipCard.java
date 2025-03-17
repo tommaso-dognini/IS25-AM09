@@ -54,7 +54,7 @@ public class AbandonedShipCard extends Card {
     @Override
     public void acceptPaymentAndReward(Player player) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -122,12 +122,14 @@ public class AbandonedShipCard extends Card {
 
         this.setUsed();
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 
     @Override
     public void removeAstro(int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -169,7 +171,7 @@ public class AbandonedShipCard extends Card {
     @Override
     public void decline(Player player) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
-                || super.getGame().getStatus() != GameStatus.TURN)
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -180,5 +182,8 @@ public class AbandonedShipCard extends Card {
         }
         System.out.println("Hai rifiutato la carta");
         super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
     }
 }
+

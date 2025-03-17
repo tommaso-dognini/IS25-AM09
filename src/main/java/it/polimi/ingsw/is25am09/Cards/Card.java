@@ -27,8 +27,9 @@ public abstract class Card {
     protected List<ShipComponent> fireOrCannonList;
     protected double fireOrCannonPower;
     protected int precState;
+    protected final int level;
 
-    public Card(String name, int dayToUse, boolean usableOnce, Game game) {
+    public Card(String name, int dayToUse, boolean usableOnce, Game game, int level) {
         this.name = name;
         this.dayToUse = dayToUse;
         this.usableOnce = usableOnce;
@@ -38,6 +39,11 @@ public abstract class Card {
         this.fireOrCannonList = new ArrayList<>();
         this.fireOrCannonPower = 0;
         this.precState = 0;
+        this.level = level;
+    }
+
+    public int getLevel() {
+        return level;
     }
 
     public void stopEffect(Player player) throws Exception {
@@ -196,7 +202,7 @@ public abstract class Card {
     }
 
     public void acceptFirePower(int x, int y) throws Exception {
-        if (this.getGame().getInternalState() != 1 || this.getGame().getStatus() != GameStatus.ACTIVATE) {
+        if (this.getGame().getInternalState() != 1 || this.game.getStatesMap().get("ACTIVATE") == this.game.getState()) {
             throw new Exception("Invalid action");
         }
         ShipComponent selected;
@@ -245,7 +251,7 @@ public abstract class Card {
     }
 
     public void declineFirePower(int x, int y) throws Exception {
-        if (this.getGame().getInternalState() != 1 || this.getGame().getStatus() != GameStatus.ACTIVATE)
+        if (this.getGame().getInternalState() != 1 || this.game.getStatesMap().get("ACTIVATE") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -287,7 +293,7 @@ public abstract class Card {
     }
 
     public void acceptEnginePower(int x, int y) throws Exception {
-        if (this.getGame().getInternalState() != 0 || this.getGame().getStatus() != GameStatus.ACTIVATE)
+        if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -329,7 +335,7 @@ public abstract class Card {
     }
 
     public void declineEnginePower(int x, int y) throws Exception {
-        if (this.getGame().getInternalState() != 0 || this.getGame().getStatus() != GameStatus.ACTIVATE)
+        if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -364,7 +370,7 @@ public abstract class Card {
     }
 
     protected void firePower(Player player) throws Exception {
-        if (this.getGame().getInternalState() != 0 || this.getGame().getStatus() != GameStatus.ACTIVATE)
+        if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -416,7 +422,7 @@ public abstract class Card {
     }
 
     protected void enginePower(Player player) throws Exception {
-        if (this.getGame().getInternalState() != 0 || this.getGame().getStatus() != GameStatus.ACTIVATE)
+        if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") == this.game.getState())
         {
             throw new Exception("Invalid action");
         }

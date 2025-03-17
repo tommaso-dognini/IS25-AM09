@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Game;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.Deck;
+import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
@@ -18,13 +19,13 @@ public class DrawingState implements State {
 
     // IN EVERY STATE
     @Override
-    public void quitGame(Player player) {
-        this.game.quitGame(player);
+    public void quitGame(Player player) throws Exception{
+        throw new Exception("Invalid action!");
     }
 
     @Override
-    public void leaveGame(Player player) {
-        this.game.leaveGame(player);
+    public void leaveGame(Player player) throws Exception {
+        throw new Exception("Invalid action!");
     }
 
     // WAITING
@@ -74,6 +75,11 @@ public class DrawingState implements State {
     }
 
     @Override
+    public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
@@ -90,6 +96,11 @@ public class DrawingState implements State {
 
     @Override
     public void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void checkCardPile(Player player, PileDeck pileDeck) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -145,8 +156,16 @@ public class DrawingState implements State {
         }
 
         Deck deck = this.game.getDeck();
-        deck.getFirstCard();
-
+        try {
+            deck.getFirstCard();
+        } catch (Exception e) {
+            if (e.toString().contains("Deck is empty")){
+                this.game.setState(this.game.getStatesMap().get("REWARD"));
+            }
+            else {
+                throw new Exception(e);
+            }
+        }
     }
 
     @Override
@@ -266,6 +285,11 @@ public class DrawingState implements State {
 
     @Override
     public void removeBattery(int x, int y, Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void checkTurn() throws Exception {
         throw new Exception("Invalid action!");
     }
 

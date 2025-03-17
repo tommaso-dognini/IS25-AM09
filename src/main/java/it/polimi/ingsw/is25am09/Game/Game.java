@@ -7,6 +7,7 @@ import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardLoader;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.Deck;
+import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
@@ -28,8 +29,10 @@ public class Game {
     private AssemblingBoard assemblingBoard;
     private Card currentCard;
     private Deck deck;
+    private PileDeck[] pileDecks;
     private Map<ResourceType, Integer> totalResourceMap;
     private Map<ResourceType, Integer> availableResourceMap;
+    private List<Player> playerRankingBeforeDrawing;
 
     //--------------------------------------------------------
     // Constructors
@@ -55,6 +58,19 @@ public class Game {
         try {
             // load cards
             this.deck = new Deck(CardLoader.loadCards(path, this), this);
+            // load pile decks
+            Map<Integer, Integer> cardsToLoad = new HashMap<>();
+            if(gameLevel==2){
+                cardsToLoad.put(1, 1);
+                cardsToLoad.put(2, 2);
+            }
+            this.pileDecks = new PileDeck[3];
+            this.pileDecks[0] = new PileDeck(new ArrayList<Card>(), this);
+            this.pileDecks[1] = new PileDeck(new ArrayList<Card>(), this);
+            this.pileDecks[2] = new PileDeck(new ArrayList<Card>(), this);
+            this.pileDecks[0].loadPileDeck(this.deck, cardsToLoad);
+            this.pileDecks[1].loadPileDeck(this.deck, cardsToLoad);
+            this.pileDecks[2].loadPileDeck(this.deck, cardsToLoad);
             //load flight board
             this.flightBoard= BoardsLoader.loadFlightBoard(path, this);
             //load ShipComponents into the assemblingBoard
@@ -109,6 +125,17 @@ public class Game {
     }
 
     //ASSEMBLING
+    //will call: checkCardPile()
+    void checkCardPile(Player player, int i) throws Exception {
+        if(i<1 || i>3){
+            throw new Exception("Invalid pile index");
+        }
+        try {
+            this.currentState.checkCardPile(player, this.pileDecks[i-1]);
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
     // gridX and gridY are the coordinates of the grid of components
     // x, y are the coordinates of the grid of ShipBoard grid
     // max 2
@@ -138,6 +165,13 @@ public class Game {
     void pickComponentFromShipBoard(Player player, int x, int y) throws Exception{
         try{
             this.currentState.pickComponentFromShipBoard(player, x, y);
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+    void pickComponentFromBookedComponents(Player player, int index) throws Exception {
+        try {
+            this.currentState.pickComponentFromBookedComponents(player, index);
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -474,9 +508,9 @@ public class Game {
     }
 
     // callable also from ACTIVATE //method of current card
-    void removeBattery(Player player, int x, int y) throws Exception{
+    void removeBattery(int x, int y, Player player) throws Exception{
         try {
-            this.currentState.removeBattery(player, x, y);
+            this.currentState.removeBattery(x, y, player);
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -509,8 +543,17 @@ public class Game {
     // ----------------------------------------------------
     // Game methods
     // ----------------------------------------------------
+    public void setPlayerRankingBeforeDrawing(List<Player> list){
+        this.playerRankingBeforeDrawing = list;
+    }
+
+    public List<Player> getPlayerRankingBeforeDrawing(){
+        return this.playerRankingBeforeDrawing;
+    }
+
     public void setState(State state) {
         this.currentState = state;
+        this.internalState = 0;
     }
     public State getState() {
         return this.currentState;
@@ -521,6 +564,7 @@ public class Game {
 
     public void gameLeaveGame(Player player) {
         this.players.remove(player);
+        this.flightBoard.removeRocket(player.getRocket());
     }
     public void gameQuitGame(Player player) {
         this.players.remove(player);
@@ -531,4 +575,17 @@ public class Game {
         this.allPlayers.add(player);
     }
 
+    public void gamePlaceInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception{
+        ShipComponent selected;
+        try {
+            selected = player.getShipBoard().getComponent(x, y);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+        try {
+            selected.addAnAstroDude(inhabitantType);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+    }
 }

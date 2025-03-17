@@ -1,14 +1,12 @@
 package it.polimi.ingsw.is25am09.Game;
 
 
-import it.polimi.ingsw.is25am09.Boards.BoardsLoader;
-import it.polimi.ingsw.is25am09.Boards.ShipBoard;
+import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
-import it.polimi.ingsw.is25am09.ShipComponents.RocketColor;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
 public class CheckTurnState implements State {
@@ -104,7 +102,7 @@ public class CheckTurnState implements State {
     }
 
     @Override
-    public void finishAssembling(Player player) throws Exception {
+    public void finishAssembling(Player player, int position) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -144,7 +142,7 @@ public class CheckTurnState implements State {
     }
 
     @Override
-    public void getFirstCard() throws Exception {
+    public void getFirstCard(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -273,10 +271,80 @@ public class CheckTurnState implements State {
     // check humans: if zero player leaves the game
     // check if dubbed , if yes player leaves the game
     // change current player
-    // if last player, Stop effect and go to USE_BOOKED_COMPONENT
-    // if cards are finished move to REWARD
+    // if last player, Stop effect and go to DRAWING
     @Override
     public void checkTurn() throws Exception {
+        Player currentPlayer = game.getCurrentPlayer();
+        if (currentPlayer.getShipBoard().getNumTotalInhabitants() == 0)
+        {
+            this.game.gameLeaveGame(currentPlayer);
+        }
+        if (currentPlayer.getRocket().isDubbed())
+        {
+            this.game.gameLeaveGame(currentPlayer);
+        }
+        Card currentCard = game.getCurrentCard();
+
+        switch (currentCard.getName())
+        {
+            case "AbandonedShip":
+                if(currentCard.getUsed())
+                {
+                    this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                }
+                else
+                {
+                    this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
+                    this.game.getPlayerRankingBeforeDrawing().removeFirst();
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                }
+                break;
+
+            case "AbandonedStation":
+                game.setState(game.getUseBookedComponentState());
+                break;
+
+            case "Epidemy":
+                game.setState(game.getUseBookedComponentState());
+                break;
+
+            case "MeteorShower":
+                game.setState(game.getUseBookedComponentState());
+                break;
+
+            case "OpenSpace":
+                game.setState(game.getUseBookedComponentState());
+                break;
+
+            case "Pirates":
+                game.setState(game.getUseBookedComponentState());
+                break;
+
+            case "Planets":
+                game.setState(game.getUseBookedComponentState());
+                break;
+
+            case "Slavers":
+                game.setState(game.getUseBookedComponentState());
+                break;
+
+            case "Smugglers":
+                game.setState(game.getUseBookedComponentState());
+                break;
+
+            case "StarDust":
+                game.setState(game.getUseBookedComponentState());
+                break;
+
+            case "WarZone":
+                game.setState(game.getUseBookedComponentState());
+                break;
+
+            default:
+                game.setState(game.getDrawingState());
+                break;
+        }
 
     }
 
