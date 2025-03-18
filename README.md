@@ -8,6 +8,8 @@ This project is a Java-based implementation of the table game GALAXY TRUCKER dev
 - Filippo Di Fiore
 
 **Group code:** AM09 
+
+
 The implementation features both:
 - A **Command-Line Interface (CLI)** for direct interaction.
 - A **Graphical User Interface (GUI)** developed using JavaFX for an enhanced user experience.
@@ -19,7 +21,6 @@ The implementation features both:
 - **Data Persistence:** Saves and loads game states to ensure continuity.
 - **Multiplayer Support:** Allows multiple players to interact within the game session.
 
-## How to Run the Project from Command Line
 
 ### Prerequisites
 Ensure you have the following installed:
