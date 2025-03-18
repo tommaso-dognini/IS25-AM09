@@ -39,6 +39,10 @@ public class Game {
     //--------------------------------------------------------
 
     public Game() {
+        this.allPlayers = new ArrayList<>();
+        this.totalResourceMap = new HashMap<>();
+        this.availableResourceMap = new HashMap<>();
+        this.playerRankingBeforeDrawing = new ArrayList<>();
         this.gameLevel = 2; // hard coded for now
         try {
             initGame();
@@ -109,7 +113,7 @@ public class Game {
     }
 
     //WAITING
-    public void gameAddPlayer(String name) throws Exception{
+    public void addPlayer(String name) throws Exception{
         try{
             this.currentState.addPlayer(name);
         } catch (Exception e) {
