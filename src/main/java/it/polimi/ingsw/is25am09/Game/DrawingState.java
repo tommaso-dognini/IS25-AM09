@@ -204,7 +204,6 @@ public class DrawingState implements State {
                 break;
             default:
                 throw new Exception("The card does not exist!");
-                break;
         }
 
         // remove the first player from the turn list

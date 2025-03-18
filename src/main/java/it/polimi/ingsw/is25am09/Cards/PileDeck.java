@@ -6,8 +6,10 @@ import it.polimi.ingsw.is25am09.Player.*;
 import java.util.*;
 
 public class PileDeck extends Deck{
-    public PileDeck(List<Card> cards, Game game) {
+    final boolean visible;
+    public PileDeck(List<Card> cards, Game game, boolean visible) {
         super(cards, game);
+        this.visible = visible;
     }
 
     @Override
@@ -31,10 +33,15 @@ public class PileDeck extends Deck{
     }
 
     @Override
-    public void showAllCards(Player player) {
+    public void showAllCards(Player player) throws Exception {
         //TO player (to be implemented)
+        if(!visible) throw new Exception("Invalid action! You can't see the cards of this pile deck");
         for (Card card : this.cards) {
             System.out.println(card.getName());  //temporary
         }
+    }
+
+    public List<Card> getCards(){
+        return this.cards;
     }
 }

@@ -2,6 +2,7 @@ package it.polimi.ingsw.is25am09.Game;
 
 import it.polimi.ingsw.is25am09.Boards.*;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
+import it.polimi.ingsw.is25am09.Cards.Deck;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.*;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Exceptions.HourGlassExpiredException;
@@ -123,7 +124,8 @@ public class AssemblingState implements State {
         if(shipBoard.getComponent(x,y).isWelded()){
             throw new Exception("You can't pick a welded component");
         }
-        player.setHandledComponent(shipBoard.removeComponent(x,y));
+        player.setHandledComponent(shipBoard.getComponent(x, y));
+        shipBoard.removeComponent(x,y);
         if(shipBoard.getComponentCoordinates(player.getLastHandledComponent())!=null){
             player.getLastHandledComponent().weld();
         }
@@ -256,18 +258,22 @@ public class AssemblingState implements State {
                         .forEach(flightBoard::initRocketPositions);
                 this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
                 this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
+                this.game.setDeck(new Deck(game.getPileCards(), game));
+                this.game.getDeck().shuffle();
             }
             // se ultima posizione
             // SCATTA TIMER
             // DA MODIFICARE QUESTIONE TIMER SCADUTO
             if(flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()){
-                wait(timer.remainingTime()*1000);
+                wait(timer.remainingTime()* 1000L);
                 game.getPlayers().stream()
                         .map(Player::getRocket)
                         .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
                         .forEach(flightBoard::initRocketPositions);
                 this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
                 this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
+                this.game.setDeck(new Deck(game.getPileCards(), game));
+                this.game.getDeck().shuffle();
             }
         }
     }
