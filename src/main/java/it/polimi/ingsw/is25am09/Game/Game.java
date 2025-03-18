@@ -277,9 +277,9 @@ public class Game {
             System.out.println(e);
         }
     }
-    public void finishChecking(Player player) throws Exception{
+    public void startChecking(Player player) throws Exception{
         try {
-            this.currentState.finishChecking(player);
+            this.currentState.startChecking(player);
         } catch (Exception e) {
             System.out.println(e);
         }

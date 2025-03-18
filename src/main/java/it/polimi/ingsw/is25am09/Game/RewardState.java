@@ -27,7 +27,10 @@ public class RewardState implements State {
     // IN EVERY STATE
     @Override
     public void quitGame(Player player) throws Exception{
-        throw new Exception("Invalid action!");
+        if(player != this.game.getCurrentPlayer()){
+            throw new Exception("Invalid action!");
+        }
+        this.game.gameQuitGame(player);
     }
 
     // WAITING
@@ -117,17 +120,17 @@ public class RewardState implements State {
     }
 
     @Override
+    public void startChecking(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
     public void removeComponent(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
     public void endChecking(Player player) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
-    @Override
-    public void finishChecking(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 

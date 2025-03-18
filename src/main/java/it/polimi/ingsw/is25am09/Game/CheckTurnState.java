@@ -119,17 +119,17 @@ public class CheckTurnState implements State {
     }
 
     @Override
+    public void startChecking(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
     public void removeComponent(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
     public void endChecking(Player player) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
-    @Override
-    public void finishChecking(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 

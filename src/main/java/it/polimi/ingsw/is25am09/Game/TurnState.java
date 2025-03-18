@@ -109,6 +109,11 @@ public class TurnState implements State {
     }
 
     @Override
+    public void startChecking(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
     public void removeComponent(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
@@ -118,10 +123,6 @@ public class TurnState implements State {
         throw new Exception("Invalid action!");
     }
 
-    @Override
-    public void finishChecking(Player player) throws Exception {
-        throw new Exception("Invalid action!");
-    }
 
     @Override
     public void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception {

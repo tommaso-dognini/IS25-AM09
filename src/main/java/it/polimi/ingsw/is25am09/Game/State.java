@@ -43,9 +43,10 @@ public interface State {
      */
 
     //SHIP_CHECKING
+    void startChecking(Player player) throws Exception;
     void removeComponent(Player player, int x, int y) throws Exception; //removes and add to the slush pile
     void endChecking(Player player) throws Exception;
-    void finishChecking(Player player) throws Exception;
+
     // if every player has finished checking, does:
     /*
     void setBatteries(Player player);
