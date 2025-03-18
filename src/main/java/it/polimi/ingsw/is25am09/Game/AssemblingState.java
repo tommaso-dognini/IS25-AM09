@@ -265,7 +265,7 @@ public class AssemblingState implements State {
             // SCATTA TIMER
             // DA MODIFICARE QUESTIONE TIMER SCADUTO
             if(flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()){
-                wait(timer.remainingTime()* 1000L);
+//                wait(timer.remainingTime()* 1000L);
                 game.getPlayers().stream()
                         .map(Player::getRocket)
                         .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))

@@ -4,41 +4,41 @@ import java.util.*;
 
 public class ShipComponentFactory {
     public static ShipComponent createShipComponent(
-            ShipComponentType type, Map<Side, Integer> connectorsMap,
-            boolean flipped, Object... params) throws Exception {
+            ShipComponentType type, Map<Side, Integer> connectorsMap, Object... params) throws Exception {
         switch (type) {
             case ShipComponentType.CABIN :
-                return new CabinComponent(connectorsMap, flipped,
+                return new CabinComponent(connectorsMap,
                         (List<InhabitantsType>) params[0]);
             case ShipComponentType.CANNON :
                     if((boolean) params[0]) {
-                        new DoubleCannonComponent(connectorsMap, flipped, Side.NORTH);
+                        return new DoubleCannonComponent(connectorsMap);
                     }
                     else{
-                        new CannonComponent(connectorsMap, flipped, Side.NORTH);
+                        return new CannonComponent(connectorsMap);
                     }
-            case ShipComponentType.ENERGY_HOLDER : return new EnergyHolderComponent(connectorsMap, flipped,
+            case ShipComponentType.ENERGY_HOLDER :
+                return new EnergyHolderComponent(connectorsMap,
                     (int) params[0], (int) params[1]);
             case ShipComponentType.ENGINE :
                 if((boolean) params[0]) {
-                    return new DoubleEngineComponent(connectorsMap, flipped);
+                    return new DoubleEngineComponent(connectorsMap);
                 }
                 else{
-                    return new EngineComponent(connectorsMap, flipped);
+                    return new EngineComponent(connectorsMap);
                 }
             case ShipComponentType.HOLD :
                 if((boolean) params[2]) {
-                    return new SpecialHoldComponent(connectorsMap, flipped,
+                    return new SpecialHoldComponent(connectorsMap,
                             (int) params[0], (Map<ResourceType, Integer>) params[1]);
                 }
                 else{
-                    return new HoldComponent(connectorsMap, flipped,
+                    return new HoldComponent(connectorsMap,
                             (int) params[0], (Map<ResourceType, Integer>) params[1]);
                 }
-            case ShipComponentType.PIPE : return new ShipComponent(connectorsMap, flipped);
-            case ShipComponentType.SHIELD : return new ShieldComponent(connectorsMap, flipped, (Side) params[0]);
+            case ShipComponentType.PIPE : return new ShipComponent(connectorsMap);
+            case ShipComponentType.SHIELD : return new ShieldComponent(connectorsMap, (Side) params[0]);
             case ShipComponentType.VITAL_SUPPORT : return new VitalSupportComponent(connectorsMap,
-                    flipped, (AlienType) params[0]);
+                    (AlienType) params[0]);
         }
         throw new Exception("Failed to build");
     }

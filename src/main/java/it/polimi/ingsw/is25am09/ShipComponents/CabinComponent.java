@@ -5,9 +5,9 @@ import java.util.*;
 public sealed class CabinComponent extends ShipComponent permits CentralCabinComponent {
     private List<InhabitantsType> inhabitants;
 
-    public CabinComponent(Map<Side, Integer> connectorsMap, boolean flipped,
-                          List<InhabitantsType> inhabitants) {
-        super(connectorsMap, flipped);
+    public CabinComponent(Map<Side, Integer> connectorsMap, List<InhabitantsType> inhabitants) {
+        super(connectorsMap);
+        this.flipped=false;
         this.inhabitants = inhabitants;
     }
 

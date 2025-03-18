@@ -7,8 +7,9 @@ public final class ShieldComponent extends ShipComponent{
     private boolean active;
 
     public ShieldComponent(Map<Side, Integer> connectorsMap,
-                           boolean flipped, Side pointing){
-        super(connectorsMap, flipped);
+                           Side pointing){
+        super(connectorsMap);
+        this.flipped=false;
         this.pointing[0] = pointing;
         if(pointing == Side.NORTH) this.pointing[1] = Side.WEST;
         else if(pointing == Side.WEST) this.pointing[1] = Side.SOUTH;

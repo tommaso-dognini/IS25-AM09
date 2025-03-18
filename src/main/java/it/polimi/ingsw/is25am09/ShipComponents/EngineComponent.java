@@ -5,9 +5,9 @@ import java.util.*;
 public sealed class EngineComponent extends ShipComponent permits DoubleEngineComponent {
     protected boolean active;
 
-    public EngineComponent(Map<Side, Integer> connectorsMap,
-                           boolean flipped){
-        super(connectorsMap, flipped);
+    public EngineComponent(Map<Side, Integer> connectorsMap){
+        super(connectorsMap);
+        this.flipped=false;
         this.active = false;
     }
 

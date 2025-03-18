@@ -4,25 +4,10 @@ import java.util.*;
 
 public final class DoubleCannonComponent extends CannonComponent{
 
-    public DoubleCannonComponent(Map<Side, Integer> connectorsMap, boolean flipped,
-                                 Side pointing) {
-        super(connectorsMap, flipped, pointing);
-    }
-
-    @Override
-    public void activate(){
-        try {
-            super.activate();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        this.active = true;
-    }
-
-    //+refuse(): void
-    @Override
-    public void refuse(){
-        this.active = false;
+    public DoubleCannonComponent(Map<Side, Integer> connectorsMap) {
+        super(connectorsMap);
+        this.flipped=false;
+        this.pointing = Side.NORTH;
     }
 
     //+isDouble(): bool

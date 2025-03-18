@@ -7,9 +7,9 @@ public sealed class HoldComponent extends ShipComponent permits SpecialHoldCompo
     private Map<ResourceType, Integer> resourceMap;
 
     public HoldComponent(Map<Side, Integer> connectorsMap,
-                         boolean flipped,
                          int size, Map<ResourceType, Integer> resourceMap) {
-        super(connectorsMap, flipped);
+        super(connectorsMap);
+        this.flipped=false;
         this.size = size;
         this.resourceMap = resourceMap;
     }

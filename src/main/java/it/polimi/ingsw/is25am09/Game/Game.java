@@ -78,7 +78,7 @@ public class Game {
             this.flightBoard= BoardsLoader.loadFlightBoard(path, this);
             //load ShipComponents into the assemblingBoard
 
-            this.assemblingBoard = new AssemblingBoard(flightBoard, ShipComponentLoader.loadShipComponents(path,null));
+            this.assemblingBoard = new AssemblingBoard(flightBoard, ShipComponentLoader.loadShipComponents(path));
             // load Physical components and total resources (then available resources = total)
         } catch (Exception e) {
             throw new Exception("Game loading failed! : "+ e);
@@ -91,7 +91,7 @@ public class Game {
 
     // IN EVERY STATE
     // leaves the game without being in the final ranking
-    public void quitGame(Player player){
+    public void quitGame(Player player) throws Exception {
         try{
             this.currentState.quitGame(player);
         } catch (Exception e) {
@@ -100,7 +100,7 @@ public class Game {
     }
     // FROM DRAWING TO THE END
     // leaves the game and is in the final ranking
-    public void leaveGame(Player player){
+    public void leaveGame(Player player) throws Exception {
         try{
             this.currentState.quitGame(player);
         } catch (Exception e) {
@@ -539,7 +539,9 @@ public class Game {
 
     public void setState(State state) {
         this.currentState = state;
-        this.currentCard.resetFireOrEngine();
+        if(this.currentCard!=null) {
+            this.currentCard.resetFireOrEngine();
+        }
         this.internalState = 0;
     }
     public State getState() {
@@ -566,13 +568,13 @@ public class Game {
         ShipComponent selected;
         try {
             selected = player.getShipBoard().getComponent(x, y);
+            try {
+                selected.addAnAstroDude(inhabitantType);
+            } catch (Exception e) {
+                System.out.println(e);
+            }
         } catch (Exception e) {
-            throw new Exception(e);
-        }
-        try {
-            selected.addAnAstroDude(inhabitantType);
-        } catch (Exception e) {
-            throw new Exception(e);
+            System.out.println(e);
         }
     }
 

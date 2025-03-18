@@ -4,8 +4,9 @@ import java.util.*;
 
 public final class DoubleEngineComponent extends EngineComponent{
 
-    public DoubleEngineComponent(Map<Side, Integer> connectorsMap, boolean flipped) {
-        super(connectorsMap, flipped);
+    public DoubleEngineComponent(Map<Side, Integer> connectorsMap) {
+        super(connectorsMap);
+        this.flipped=false;
     }
 
     @Override
