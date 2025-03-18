@@ -11,7 +11,6 @@ public class ShipComponentLoader {
         List<ShipComponent> shipComponents = new ArrayList<>();
 
         ObjectMapper mapper = new ObjectMapper();
-        System.out.println("qui");
         JsonNode root = mapper.readTree(new File(filePath));
         JsonNode shipComponentNode = root.get("components");
 
@@ -84,7 +83,7 @@ public class ShipComponentLoader {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
                                 ShipComponentType.CANNON, cMap,
-                                false, false, Side.NORTH);
+                                false, false);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -107,7 +106,7 @@ public class ShipComponentLoader {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
                                 ShipComponentType.CANNON, cMap,
-                                false, true, Side.NORTH);
+                                false, true);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());

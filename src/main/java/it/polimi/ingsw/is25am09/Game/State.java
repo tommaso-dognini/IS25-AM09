@@ -109,7 +109,7 @@ public interface State {
 
     //REWARD
     // every player has to declare the best.
-    // calculate wich has more votes
+    // calculate which has more votes
     // set it as best
     // automatically do the other reward actions
     // set total reword for each player

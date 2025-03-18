@@ -4,6 +4,5 @@ public enum PenaltyLine {
     DAYLOSS,
     CREWLOSS,
     RESOURCESLOSS,
-    SHOT,
-    METEOR
+    SHOT
 }

@@ -12,10 +12,10 @@ public class ShipComponentFactory {
                         (List<InhabitantsType>) params[0]);
             case ShipComponentType.CANNON :
                     if((boolean) params[0]) {
-                        new DoubleCannonComponent(connectorsMap, flipped, (Side) params[1]);
+                        new DoubleCannonComponent(connectorsMap, flipped, Side.NORTH);
                     }
                     else{
-                        new CannonComponent(connectorsMap, flipped, (Side) params[1]);
+                        new CannonComponent(connectorsMap, flipped, Side.NORTH);
                     }
             case ShipComponentType.ENERGY_HOLDER : return new EnergyHolderComponent(connectorsMap, flipped,
                     (int) params[0], (int) params[1]);

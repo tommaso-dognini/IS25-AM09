@@ -21,7 +21,6 @@ state = -1 -> card used / draw
 public class SmugglersCard extends Card {
     private final int penaltyPoints;
     private final int firePower;
-    private final int penaltyResources;
     private Map<ResourceType, Integer> reward;
     private boolean defeated;
     private ResourceType rarest;
@@ -29,24 +28,18 @@ public class SmugglersCard extends Card {
     int internalState = 0;
 
     public SmugglersCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
-                         int penaltyPoints, int penaltyResources, int firePower, Map<ResourceType, Integer> reward) {
+                         int penaltyPoints, int firePower, Map<ResourceType, Integer> reward) {
         super(name, dayToUse, usableOnce, game, level);
         this.penaltyPoints = penaltyPoints;
-        this.penaltyResources = penaltyResources;
         this.firePower = firePower;
         this.reward = reward;
         this.defeated = false;
-        this.remainingToRemove = penaltyResources;
+        this.remainingToRemove = penaltyPoints;
     }
 
     @Override
     public int getPenaltyPoints() {
         return penaltyPoints;
-    }
-
-    @Override
-    public int getPenaltyResources() {
-        return penaltyResources;
     }
 
     @Override

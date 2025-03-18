@@ -14,7 +14,6 @@ public class CardLoader {
         List<Card> cards = new ArrayList<>();
 
         ObjectMapper mapper = new ObjectMapper();
-        System.out.println("qui");
         JsonNode root = mapper.readTree(new File(filePath));
         JsonNode cardsNode = root.get("cards");
 
@@ -48,6 +47,8 @@ public class CardLoader {
                 cards.add(card);
             }
         }
+
+
 
         // WAR_ZONE
         if (cardsNode.has("warZone")) {
@@ -92,6 +93,8 @@ public class CardLoader {
                 cards.add(card);
             }
         }
+
+
 
         // ABANDONED_SHIP
         if (cardsNode.has("abandonedShip")) {
@@ -253,6 +256,7 @@ public class CardLoader {
                     int val = rewardNode.get(field).asInt();
                     reward.put(ResourceType.valueOf(field), val);
                 }
+
                 Card card = CardFactory.createCard(
                         CardType.SMUGGLERS,
                         name,
@@ -260,7 +264,7 @@ public class CardLoader {
                         usableOnce,
                         game,
                         level,
-                        penaltyPoints, firePower, reward);
+                        penaltyPoints , firePower, reward);
                 cards.add(card);
             }
         }
@@ -282,7 +286,6 @@ public class CardLoader {
                 cards.add(card);
             }
         }
-
         // ABANDONED_STATION
         if (cardsNode.has("abandonedStation")) {
             for (JsonNode node : cardsNode.get("abandonedStation")) {
