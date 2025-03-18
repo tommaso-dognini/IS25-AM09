@@ -27,6 +27,6 @@ Ensure you have the following installed:
 - Java Development Kit (JDK) 21 or higher
 - Apache Maven (if using Maven for dependencies)
 
-### 4. Contact
+## Contact
 For any questions or contributions, please contact **tommaso.dognini@mail.polimi.it** or open an issue in the repository.
 
