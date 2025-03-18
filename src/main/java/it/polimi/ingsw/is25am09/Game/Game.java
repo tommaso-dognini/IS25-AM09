@@ -58,6 +58,7 @@ public class Game {
         try {
             // load cards
             this.deck = new Deck(CardLoader.loadCards(path, this), this);
+
             // load pile decks
             Map<Integer, Integer> cardsToLoad = new HashMap<>();
             if(gameLevel==2){
@@ -76,10 +77,9 @@ public class Game {
             //load flight board
             this.flightBoard= BoardsLoader.loadFlightBoard(path, this);
             //load ShipComponents into the assemblingBoard
+
             this.assemblingBoard = new AssemblingBoard(flightBoard, ShipComponentLoader.loadShipComponents(path,null));
             // load Physical components and total resources (then available resources = total)
-
-
         } catch (Exception e) {
             throw new Exception("Game loading failed! : "+ e);
         }

@@ -44,7 +44,7 @@ public class CardFactory {
 
             case SMUGGLERS:
                 return new SmugglersCard(name, dayToUse, usableOnce, game, level,
-                        (int) params[0], (int) params[1], (int) params[2], (Map<ResourceType, Integer>) params[3]);
+                        (int) params[0], (int) params[1], (Map<ResourceType, Integer>) params[2]);
 
             case OPEN_SPACE:
                 return new OpenSpaceCard(name, dayToUse, usableOnce, game, level);

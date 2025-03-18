@@ -246,14 +246,26 @@ MeteorShowerCard --> Meteor
 Meteor --> Side
 
 class MeteorShowerCard extends Card{
-- meteorsList: List<Meteor>
+- meteorsList : List<Meteor>
+- shotsDirections : List<Integer>
+- validShots : List<Boolean>
+- numDicesRolled : int
+- shotIndex : int
 
-+ setShotsDirections(value: int): void
-+ getShotsDirections(index: int): int
-+ setValidShots(index: int): void
-+ getValidShots(index: int): bool
-+ getMeteorList(): List<Meteor>
-+ attackResult(player : Player, pos : int): void
++ getMeteorsList() : List<Meteor>
++ setShotsDirections(value: int) : void
++ getShotsDirections(index: int) : int
++ setValidShots(value: boolean) : void
++ getValidShots(index: int) : boolean
++ rollMeteorDice(player: Player, dice: Dice) : void
++ applyEffect(player: Player) : void
++ removeComponent(player: Player) : void
++ bigMeteor(player: Player, attackedList: List<ShipComponent>) : ShipComponent
++ activateDoubleCannon(player: Player, x: int, y: int) : void
++ declineDoubleCannon(player: Player) : void
++ smallMeteor(player: Player, attackedList: List<ShipComponent>) : ShipComponent
++ activateShield(player: Player, x: int, y: int) : void
++ declineShield(player: Player) : void
 }
 
 enum WarZoneLine {
@@ -315,8 +327,12 @@ class WarZoneCard extends Card{
 WarZoneCard --> Shot
 
 class StarDustCard extends Card{
+    - penaltyMap : Map<Player, Integer>
+
     + findPlayer(): Map<Player, int> /'int = numero componenti esposte = penalità '/
     + applyEffectCard(): void
+    + applyEffect : void
+
 }
 
 abstract class AdvancedEnemiesCard extends Card {
@@ -354,28 +370,48 @@ class Shot {
 Shot --> Side
 
 class PiratesCard extends AdvancedEnemiesCard{
-- shotsList: List<Shot>
+- final List<Shot> shotsList
+- List<Integer> shotsDirections
+- List<Boolean> validShots
+- int numDicesRolled
+- List<Player> gamePlayersCopy
+- int shotIndex
 
-+ setShotsDirections(value: int): void
-+ getShotsDirections(index: int): int
-+ setValidShots(index: int): void
-+ getValidShots(index: int): bool
-+ getDefeatedPlayers(): List<Player>
-+ attackResult(player : Player): void
-+ defeat(player : Player, pos : int) : void
-+ applyEffectCard(): void
++ List<Player> getDefeatedPlayers()
++ List<Shot> getShotsList()
++ void setShotsDirections(int value)
++ int getShotsDirections(int index)
++ void setValidShots(boolean value)
++ boolean getValidShots(int index)
++ void removeComponent(Player player) throws Exception
++ ShipComponent lightShot(Player player) throws Exception
++ void activateShield(Player player, int x, int y) throws Exception
++ void declineShield(Player player) throws Exception
++ void rollShotDice(Player player, Dice dice) throws Exception
++ void applyEffect(Player player) throws Exception
++ void attackResult(Player player) throws Exception
++ void acceptReward(Player player) throws Exception
++ void declineReward(Player player) throws Exception
++ void applyEffectCard() throws Exception
 }
 PiratesCard --> Shot
 WarZoneCard --> Shot
 
 class SlaversCard extends AdvancedEnemiesCard{
-- crewNumberToRemove: int
+ - crewNumberToRemove : int
+- remainingToRemove : int
+- defeated : boolean
 
-
-+ attackResult(player : Player): void
-+ getCrewNumberToRemove(): int
-+ defeat(player : Player) : void
-+ applyEffectCard(): void
++ SlaversCard(name: String, dayToUse: int, usableOnce: boolean, game: Game, level: int, numCosmicCredits: int, firePower: int, crewNumberToRemove: int)
++ getCrewNumberToRemove() : int
++ getRemainingToRemove() : int
++ setRemainingToRemove(remainingToRemove: int) : void
++ removeAnInhabitant(player: Player, x: int, y: int) : void
++ setProperNumberToRemove(player: Player) : void
++ attackResult(player: Player) : void
++ acceptReward(player: Player) : void
++ declineReward(player: Player) : void
++ applyEffectCard() : void
 }
 
 class EpidemyCard extends Card{
@@ -410,80 +446,74 @@ class PileDeck extends Deck {
 PileDeck --> Deck
 PileDeck --> Player
 
-class ShipBoard{
-- owner: Player
-- grid : ShipComponent[7][5]
-- usableGrid : bool[7][5]
-- totalBattery : int
-- slushPile: List<ShipComponent>
-- bookedComponents: List<ShipComponent>
-- assemblingTerminated: bool
-- noConstructionErrors: bool
----
-- xCellsOfSet : int
-- yCellsOfSet : int
-- width : int
-- height : int
----
-/' utility method (private) '/
-- getNeighbors(x : int, y : int): List<ShipComponent>
-- checkAlien(x : int, y : int): void
+class ShipBoard {
+  - owner : Player
+  - grid : ShipComponent[][]
+  - usableGrid : Boolean[][]
+  - totalBattery : int
+  - slushPile : List<ShipComponent>
+  - bookedComponents : List<ShipComponent>
+  - assemblingTerminated : Boolean
+  - noConstructionErrors : Boolean
+  - xCellsOfSet : int
+  - yCellsOfSet : int
+  - width : int
+  - height : int
 
-+ placeComponent(component: ShipComponent, x : int, y : int): void
-+ addSlushComponent(component: ShipComponent): void
-+ getNumberSlushComponents(): int
+  ' Costruttori
+  + ShipBoard(width: int, height: int, xCellsOfSet: int, yCellsOfSet: int, grid: ShipComponent[][], usableGrid: Boolean[][])
+  + ShipBoard(owner: Player, width: int, height: int, xCellsOfSet: int, yCellsOfSet: int, grid: ShipComponent[][], usableGrid: Boolean[][])
 
-+ getTotalInhabitants(): Map<InhabitantsType, int>
-+ getNumTotalInhabitants() : int
+  ' Metodi pubblici
+  + placeComponent(component: ShipComponent, x: int, y: int) : void <<throws Exception>>
+  + addComponentToSlushPile(component: ShipComponent) : void <<throws Exception>>
+  + getNumberOfSlushComponents() : int
+  + getTotalInhabitants() : Map<InhabitantsType, Integer>
+  + getNumTotalInhabitants() : int
+  + setTotalBattery() : void
+  + removeBattery() : void
+  + getTotalBattery() : int
+  + setOwner(owner: Player) : void
+  + getOwner() : Player
+  + removeComponent(x: int, y: int) : void <<throws Exception>>
+  + removeComponent(component: ShipComponent) : void <<throws Exception>>
+  + getComponentCoordinates(component: ShipComponent) : int[] <<throws Exception>>
+  + getConnectedComponents(x: int, y: int) : List<ShipComponent> <<throws Exception>>
+  + isLinked(x: int, y: int) : boolean <<throws Exception>>
+  + isValidCoordinates(x: int, y: int) : boolean
+  + isUsableCoordinates(x: int, y: int) : boolean
+  + getComponent(x: int, y: int) : ShipComponent
+  + setComponent(x: int, y: int, component: ShipComponent) : void <<throws Exception>>
+  + getAllCoordinates(componentType: ShipComponentType) : List<int[]>
+  + getAllComponents(componentType: ShipComponentType) : List<ShipComponent>
+  + removeComponentAtRow(row: int, side: Side) : void <<throws Exception>>
+  + removeComponentAtColumn(column: int, side: Side) : void <<throws Exception>>
+  + getAllComponentsAtRow(row: int, side: Side) : List<ShipComponent> <<throws Exception>>
+  + getAllComponentsAtColumn(column: int, side: Side) : List<ShipComponent> <<throws Exception>>
+  + getConnectedCabins() : List<List<CabinComponent>> <<throws Exception>>
+  + getExposedConnectors() : int
+  + getBookedComponents() : List<ShipComponent>
+  + setBookedComponents(component: ShipComponent) : void
+  + useBookedComponent(component: ShipComponent) : void
+  + checkShipStructure() : Map<Integer, List<int[]>>
+  + chooseIsolatedPart(x: int, y: int) : void <<throws Exception>>
+  + ShowSuggestion(errors: Map<Integer, List<int[]>>) : void
+  + setNoConstructionErrors(noConstructionErrors: Boolean) : void
+  + getNoConstructionErrors() : Boolean
+  + getAssemblingTerminated() : Boolean
+  + setAssemblingTerminated(assemblingTerminated: Boolean) : void
+  + getTotalResourcesMap() : Map<ResourceType, Integer>
 
-+ setTotalBattery(): void
-+ getTotalBattery(): int
-+ public void removeBattery() {
-
-+ setOwner(owner: Player): void
-+ getOwner(): Player
-
-+ removeComponent(x : int, y : int): void
-+ removeComponent(component: ShipComponent): void
-+ getComponentCoordinates(component: ShipComponent): int[2]
-+ getConnectedComponents (x: int, y: int): List<ShipComponent>
-
-+ isLinked(x : int, y : int) : bool
-+ isValidCoordinates(x : int, y : int): bool
-+ isUsableCoordinates(x : int, y : int): bool
-+ getComponent(x : int, y : int): ShipComponent
-+ setComponent(x : int, y : int, component: ShipComponent): void
-+ getAllCoordinates(shipComponentType: ShipComponentType): List<int[2]>
-+ getAllComponents(shipComponentType: ShipComponentType): List<ShipComponent>
-
-+ removeComponentAtRow(row: int, Side : side): void
-+ removeComponentAtColumn(column: int, Side : side): void
-
-+ getAllComponentsAtRow(row: int, Side : side) : List<ShipComponent>
-+ getAllComponentsAtColumn(column: int, Side : side) : List<ShipComponent>
-
-+ getConnectedCabins() : List<List<cabinComponent>>
-+ getExposedConnectors(): int
-
-+ getBookedComponents(): List<ShipComponent>
-+ useBookedComponent(component: ShipComponent): void
-+ setBookedComponent(component: ShipComponent): void
-
-+ checkShipStructure(): Map<Integer,List<int[]>>
-- checkConnectors(x : int, y : int): bool[3]
-- checkEngineDirection(x : int, y : int): bool
-- checkEngineConnection(x : int, y : int): bool
-- checkCannons(x : int, y : int): bool
-- checkIsolatedParts(): bool
-- getAllConnectedComponents(x : int, y : int): List<ShipComponent>
-- dfs(component: ShipComponent, visited Set<ShipComponent>, result : List<ShipComponent>): void
-+ chooseIsolatedPart(int x, int y): void
-+ showSuggestion(errors : Map<Integer,List<int[]>>) : void
-
-+ getNoConstructionErrors(): bool
-+ setNoConstructionErrors(noConstructionErrors: bool): void
-+ getAssemblingTerminated(): bool
-+ setAssemblingTerminated(terminated: bool): void
+  ' Metodi privati
+  - checkAlien(x: int, y: int) : void
+  - getNeighbours(x: int, y: int) : List<ShipComponent>
+  - checkConnectors(x: int, y: int) : Boolean[] <<throws Exception>>
+  - checkEngineDirection(x: int, y: int) : boolean
+  - checkEngineConnection(x: int, y: int) : boolean
+  - checkCannons(x: int, y: int) : boolean
+  - checkIsolatedParts() : boolean
+  - getAllConnectedComponents(x: int, y: int) : List<ShipComponent> <<throws Exception>>
+  - dfs(comp: ShipComponent, visited: Set<ShipComponent>, result: List<ShipComponent>) : void <<throws Exception>>
 }
 
 ShipBoard --> ShipComponent
@@ -500,35 +530,43 @@ class ComponentCoordinates <X , Y> {
 '/
 
 
-class FlightBoard{
-- positionsPerLap : int
-- positions : Map <int , Rocket>
-- numHourGlassPositions : int
-- hourglassPosition : int
-- startingPositions : List<int>
-- game: Game
+class FlightBoard {
+  - positionPerLap : int
+  - positions : Map<Integer, Rocket>
+  - hourGlassPosition : int
+  - numHourGlassPositions : int
+  - startingPositions : List<Integer>
+  - game : Game
+  - hourGlass : HourGlass
+  - rewardForWinners : List<Integer>
+  - rewardForBestShip : int
+  - rewardForResources : Map<ResourceType, Integer>
 
-+ initRocketPositions(rockets : List<Rockets>) : void
-+ initRocketPositions(rocket : Rocket) : void
-+ initRocketPositions(rocket : Rocket , position : int) : void
-+ getGame(): Game
+  + FlightBoard(positionPerLap: int, numHourGlassPositions: int, startingPositions: List<Integer>, game: Game)
 
-+ getAllRockets(): List<Rocket>
-+ getFreePositions(): List<int>
-+ getRocketsPositions(): Map<Rocket, int>
-+ getFlightBoardPositions() : Map<int, Rocket>
-+ getRocketPosition(rocket : Rocket) : int
-+ removeRocket(rocket : Rocket): void
-+ getFirstRocket(): Rocket
+  + initRocketPositions(rockets: List<Rocket>) : void
+  + initRocketPositions(rocket: Rocket) : void
+  + initRocketPositions(rocket: Rocket, position: int) : void <<throws Exception>>
 
-/'ci sono anche nel rocket e se chiamate triggerano queste '/
-+ moveRocket(rocket: Rocket, steps: int): void
-
-/'la logica se dubbed e' gestita da rocket.'/
-+ isDubbed(rocket:Rocket): bool
-
-+ moveHourglass(): void
+  + getGame() : Game
+  + getRockets() : List<Rocket>
+  + getFreePositions() : List<Integer>
+  + getFlightBoardPositions() : Map<Integer, Rocket>
+  + getRocketsPositions() : Map<Rocket, Integer>
+  + getRocketPosition(rocket: Rocket) : int <<throws Exception>>
+  + removeRocket(rocket: Rocket) : void
+  + getFirstRocket() : Rocket <<throws Exception>>
+  + moveRocket(rocket: Rocket, steps: int) : void
+  + isDubbed(rocket: Rocket) : boolean <<throws Exception>>
+  + moveHourGlass() : void <<throws Exception>>
+  + getHourGlassPosition() : int
+  + getNumHourGlassPositions() : int
+  + getHourGlass() : HourGlass
+  + getRewardForWinners() : List<Integer>
+  + getRewardForBestShip() : int
+  + getRewardForResources() : Map<ResourceType, Integer>
 }
+
 Rocket --> FlightBoard
 FlightBoard --> ResourceType
 
@@ -781,111 +819,114 @@ enum GameStatus {
     END
 }
 
-
-class Game implements GameInterface{
-    - Players : List<Player>
+class Game implements State {
+    - players : List<Player>
+    - allPlayers : List<Player>
     - flippedComponents : List<ShipComponent>
-    - handledComponents : List<ShipComponent>
     - unFlippedComponents : List<ShipComponent>
-    - gameLevel: int
-    - status: GameStatus
-    - currentPlayer: Player
-    - flightBoard: FlightBoard
-    - currentCard: Card
-    - deck: Deck
-    - totalResourceMap: Map<ResourceType, int>
-    - availableResourceMap: Map<ResourceType, int>
-    - internalState: int
+    - handledComponents : Map<Player, ShipComponent>
+    - internalState : int
+    - gameLevel : int
+    - currentState : State
+    - statesMap : Map<String, State>
+    - currentPlayer : Player
+    - flightBoard : FlightBoard
+    - assemblingBoard : AssemblingBoard
+    - currentCard : Card
+    - deck : Deck
+    - pileDecks : PileDeck[]
+    - totalResourceMap : Map<ResourceType, Integer>
+    - availableResourceMap : Map<ResourceType, Integer>
+    - playerRankingBeforeDrawing : List<Player>
 
-    ---
-    + check(class : string, name : string) :  bool
-    ---
+    + Game()
+    - initGame() : void <<throws Exception>>
 
-    + addPlayer(name: string) : void
-    //serve per costruire game e chiamare i loaders
-    - initGame() : void
-    + applyEffect(player: Player): void
-    + stopEffect(player: Player): void
-    + rollTheDices() : Int
-    + turnUpsideDown() : void
-    + setHourglassPosition(position: int): void
-    + leaveGame(player: Player): void
-    + setTerminated(terminated: bool): void /'termina assemblaggio nave'/
-    + setBookedComponent(component: ShipComponent): void
-    + useBookedComponent(component: ShipComponent): void
-    + flip(component: ShipComponent): void
-    + choosePlanet(planet: Planet, player: Player): void
-    + decline(player: Player): void
-    + accept(player: Player): void
-    + placeShipComponent(component: ShipComponent, x : int, y : int): void
-    + useBookedComponent(component: ShipComponent, coordinates): void
-    + setTerminatedAssembling(terminated: bool): void
-    + setHourglassPosition(position: int): void
-    + leftRotateShipComponent(component: ShipComponent): void
-    + rightRotateShipComponent(component: ShipComponent): void
-    + activateComponent(component: ShipComponent): void
-    + refuseComponentActivation(component: ShipComponent): void
-    + chooseComponentToBeAnalyzed(component: ShipComponent): void
-    + addAnAstroDude(component: ShipComponent): void
-    + removeAnAstroDude(component: ShipComponent): void
-    + useBattery(component: ShipComponent) : void
-    + removeResources(shipComponent: ShipComponent, resourceType: ResourceType, n: int): void
-    + addResources(shipComponent: ShipComponent, resourceType: ResourceType, n: int): void
-    + starAssembling() : void
-    + removeAstro(x: int, y: int): void
-    + acceptEnginePower(x: int, y: int): void
-    + declineEnginePower(x: int, y: int): void
-    + acceptFirePower(x: int, y: int): void
-    + declineFirePower(x: int, y: int): void
-    + acceptReward(player: Player): void
-    + declineReward(player: Player): void
-    + acceptPaymentAndReward(player: Player): void
-    + removeRare(x: int, y: int, quantity: int): void
-    + acceptFirePower(x: int, y: int): void
-    + declineFirePower(x: int, y: int): void
-    + acceptEnginePower(x: int, y: int): void
-    + declineEnginePower(x: int, y: int): void
-    + removeBatteryFromComponent( x: int, y: int, player: Player): void
-    + activateShield(x: int, y: int): void
-    + rollShotDice(player: Player, shot: Shot, dice: Dice): void
+    + quitGame(player: Player) : void
+    + leaveGame(player: Player) : void
+    + gameAddPlayer(name: String) : void <<throws Exception>>
+    + startGame() : void <<throws Exception>>
+    + checkCardPile(player: Player, i: int) : void <<throws Exception>>
+    + setBookedComponent(player: Player) : void <<throws Exception>>
+    + pickComponent(player: Player) : void <<throws Exception>>
+    + pickComponent(player: Player, gridX: int, gridY: int) : void <<throws Exception>>
+    + pickComponentFromShipBoard(player: Player, x: int, y: int) : void <<throws Exception>>
+    + pickComponentFromBookedComponents(player: Player, index: int) : void <<throws Exception>>
+    + placeComponent(player: Player, x: int, y: int) : void <<throws Exception>>
+    + throwComponent(player: Player) : void <<throws Exception>>
+    + throwComponent(player: Player, gridX: int, gridY: int) : void <<throws Exception>>
+    + rotateComponent(player: Player, x: int, y: int, nTimes: int, clockwise: boolean) : void <<throws Exception>>
+    + rotateComponent(player: Player, x: int, y: int, clockwise: boolean) : void <<throws Exception>>
+    + rotateComponent(player: Player, clockwise: boolean) : void <<throws Exception>>
+    + rotateComponent(player: Player, nTimes: int, clockwise: boolean) : void <<throws Exception>>
+    + moveHourglass(player: Player) : void <<throws Exception>>
+    + finishAssembling(player: Player, position: int) : void <<throws Exception>>
 
-    --
+    + removeComponent(player: Player, x: int, y: int) : void <<throws Exception>>
+    + endChecking(player: Player) : void <<throws Exception>>
+    + finishChecking(player: Player) : void <<throws Exception>>
+
+    + placeInhabitant(player: Player, inhabitantType: InhabitantsType, x: int, y: int) : void <<throws Exception>>
+    + finishPlacingInhabitants(player: Player) : void <<throws Exception>>
+
+    + getFirstCard(player: Player) : void <<throws Exception>>
+
+    + acceptEnginePower(x: int, y: int) : void <<throws Exception>>
+    + declineEnginePower(x: int, y: int) : void <<throws Exception>>
+    + declineFirePower(x: int, y: int) : void <<throws Exception>>
+    + acceptFirePower(x: int, y: int) : void <<throws Exception>>
+
+    + acceptPaymentAndReward(player: Player) : void <<throws Exception>>
+    + removeAstro(x: int, y: int) : void <<throws Exception>>
+    + decline(player: Player) : void <<throws Exception>>
+    + accept(player: Player) : void <<throws Exception>>
+    + stopEffect(player: Player) : void <<throws Exception>>
+    + removeResources(x: int, y: int, resourceType: ResourceType, quantity: int) : void <<throws Exception>>
+    + addResources(x: int, y: int, resourceType: ResourceType, quantity: int) : void <<throws Exception>>
+    + choosePlanet(player: Player, planet: Planet) : void <<throws Exception>>
+    + removeBatteryFromComponent(x: int, y: int, player: Player) : void <<throws Exception>>
+    + removeRare(x: int, y: int, quantity: int) : void <<throws Exception>>
+    + rollShotDice(player: Player, dice: Dice) : void <<throws Exception>>
+    + declineShield(player: Player) : void <<throws Exception>>
+    + activateShield(player: Player, x: int, y: int) : void <<throws Exception>>
+    + rollMeteorDice(player: Player, dice: Dice) : void <<throws Exception>>
+    + activateDoubleCannon(player: Player, x: int, y: int) : void <<throws Exception>>
+    + declineDoubleCannon(player: Player) : void <<throws Exception>>
+    + acceptReward(player: Player) : void <<throws Exception>>
+    + declineReward(player: Player) : void <<throws Exception>>
+    + removeAnInhabitant(player: Player, x: int, y: int) : void <<throws Exception>>
+    + applyEffect(player: Player) : void <<throws Exception>>
+
+    + removeBattery(x: int, y: int, player: Player) : void <<throws Exception>>
+    + checkTurn() : void <<throws Exception>>
+
+    + setPlayerRankingBeforeDrawing(list: List<Player>) : void
+    + getPlayerRankingBeforeDrawing() : List<Player>
+    + setState(state: State) : void
+    + getState() : State
+    + getStatesMap() : Map<String, State>
+    + gameLeaveGame(player: Player) : void
+    + gameQuitGame(player: Player) : void
+    + gameAddPlayer(player: Player) : void
+    + gamePlaceInhabitant(player: Player, inhabitantType: InhabitantsType, x: int, y: int) : void <<throws Exception>>
+
     + getCurrentPlayer() : Player
-    + setCurrentPlayer(player : Player) : void
+    + getAssemblingBoard() : AssemblingBoard
     + getFlightBoard() : FlightBoard
-    + setFlightBoard(flightBoard : FlightBoard) : void
-    + getCurrentCard() : Card
-    + setCurrentCard(card : Card) : void
-    + getGameStatus() : GameStatus
-    + setGameStatus(gameStatus: GameStatus) : void
-    + getGameLevel() : int
     + getPlayers() : List<Player>
-    + getInternalState() : int
-    + setInternalState(internalState : int) : void
-
-
+    + setCurrentPlayer(player: Player) : void
     + getDeck() : Deck
-    + getTotalResourceMap(): Map<ResourceType, int>
-    + getAvailableResourceMap(): Map<ResourceType, int>
-    + getAvailableResourceType(resourceType : ResourceType): int
-    + getTotalResourceType(resourceType : ResourceType): int
-    + setAvailableResourceType(resourceType : ResourceType, quantity: int): void
-    + addResources(resourceType : ResourceType, quantity: int): void
-    + removeResources(resourceType : ResourceType, quantity: int): void
-
-    + getFlippedComponents() : Set<ShipComponent>
-    + getUnFlippedComponents() : Set<ShipComponent>
-
-    + checkOverlap() : void
-
-    + setGameStatus(gameStatus: GameStatus) : void
-
-    + checkCorrectShips() : void /'chiama, per tutte le navi, la funzione di controllo'/
-    + fillShips(): void /'piazzo batterie e umani'/
-    + newTurn() : void
-    + assignRewards(): void
-    + calculateWinner(): List<Player>
-    + endGame() : void
+    + setDeck(deck: Deck) : void
+    + getCurrentCard() : Card
+    + getInternalState() : int
+    + setInternalState(i: int) : void
+    + addResources(resourceType: ResourceType, quantity: int) : void
+    + removeResources(resourceType: ResourceType, quantity: int) : void <<throws Exception>>
+    + getAllPlayers() : List<Player>
+    + getAvailableResources() : Map<ResourceType, Integer>
+    + getGameLevel() : int
+    + setCurrentCard(card: Card) : void
+    + getPileCards() : List<Card>
 }
 Game --> ResourceType
 Game --> Player
@@ -896,40 +937,84 @@ Game --> Deck
 Game --> Dices
 Game --> Hourglass
 
-interface GameInterface {
-+ addPlayer(name: string) : void
-    + initGame() : void
-    + stopEffect(player: Player): void
-    + rollTheDices() : Int
-    + turnUpsideDown() : void
-    + setHourglassPosition(position: int): void
-    + leaveGame(player: Player): void
-    + setTerminated(terminated: bool): void /'termina assemblaggio nave'/
-    + setBookedComponent(component: ShipComponent): void
-    + useBookedComponent(component: ShipComponent): void
-    + flip(component: ShipComponent): void
-    + choosePlanet(planet: Planet, player: Player): void
-    + decline(player: Player): void
-    + accept(player: Player): void
-    + shuffle(): void
-    + placeShipComponent(component: ShipComponent, x : int, y : int): void
-    + useBookedComponent(component: ShipComponent, coordinates): void
-    + setTerminatedAssembling(terminated: bool): void
-    + setHourglassPosition(position: int): void
-    + leftRotateShipComponent(component: ShipComponent): void
-    + rightRotateShipComponent(component: ShipComponent): void
-    + activateComponent(component: ShipComponent): void
-    + refuseComponentActivation(component: ShipComponent): void
-    + chooseComponentToBeAnalyzed(component: ShipComponent): void
-    + addAnAstroDude(component: ShipComponent): void
-    + removeAnAstroDude(component: ShipComponent): void
-    + useBattery(component: ShipComponent) : void
-    + removeResources(resourceType: ResourceType, n: int): void
-    + addResource(resourceType: ResourceType): void
+interface State {
+    ---
+    // ALL STATES
+    +quitGame(player: Player) : void <<throws Exception>>
+
+    //WAITING
+    +addPlayer(name: String) : void <<throws Exception>>
+    +startGame() : void <<throws Exception>>
+
+    //ASSEMBLING
+    +setBookedComponent(player: Player) : void <<throws Exception>>
+    +pickComponent(player: Player) : void <<throws Exception>>
+    +pickComponent(player: Player, gridX: int, gridY: int) : void <<throws Exception>>
+    +pickComponentFromShipBoard(player: Player, x: int, y: int) : void <<throws Exception>>
+    +pickComponentFromBookedComponents(player: Player, index: int) : void <<throws Exception>>
+    +placeComponent(player: Player, x: int, y: int) : void <<throws Exception>>
+    +throwComponent(player: Player) : void <<throws Exception>>
+    +throwComponent(player: Player, gridX: int, gridY: int) : void <<throws Exception>>
+    +rotateComponent(player: Player, x: int, y: int, nTimes: int, clockwise: boolean) : void <<throws Exception>>
+    +rotateComponent(player: Player, x: int, y: int, clockwise: boolean) : void <<throws Exception>>
+    +rotateComponent(player: Player, clockwise: boolean) : void <<throws Exception>>
+    +rotateComponent(player: Player, nTimes: int, clockwise: boolean) : void <<throws Exception>>
+    +checkCardPile(player: Player, pileDeck: PileDeck) : void <<throws Exception>>
+    +moveHourglass(player: Player) : void <<throws Exception>>
+    +finishAssembling(player: Player, position: int) : void <<throws Exception>>
+
+    //SHIP_CHECKING
+    +removeComponent(player: Player, x: int, y: int) : void <<throws Exception>>
+    +endChecking(player: Player) : void <<throws Exception>>
+    +finishChecking(player: Player) : void <<throws Exception>>
+
+    //INHABITANTS_PLACING
+    +placeInhabitant(player: Player, inhabitantType: InhabitantsType, x: int, y: int) : void <<throws Exception>>
+    +finishPlacingInhabitants(player: Player) : void <<throws Exception>>
+
+    //DRAWING
+    +getFirstCard(player: Player) : void <<throws Exception>>
+
+    //ACTIVATE
+    +acceptEnginePower(x: int, y: int) : void <<throws Exception>>
+    +declineEnginePower(x: int, y: int) : void <<throws Exception>>
+    +declineFirePower(x: int, y: int) : void <<throws Exception>>
+    +acceptFirePower(x: int, y: int) : void <<throws Exception>>
+
+    //TURN
+    +acceptPaymentAndReward(player: Player) : void <<throws Exception>>
+    +removeAstro(x: int, y: int) : void <<throws Exception>>
+    +decline(player: Player) : void <<throws Exception>>
+    +accept(player: Player) : void <<throws Exception>>
+    +stopEffect(player: Player) : void <<throws Exception>>
+    +removeResources(x: int, y: int, resourceType: ResourceType, quantity: int) : void <<throws Exception>>
+    +addResources(x: int, y: int, resourceType: ResourceType, quantity: int) : void <<throws Exception>>
+    +choosePlanet(player: Player, planet: Planet) : void <<throws Exception>>
+    +removeBatteryFromComponent(x: int, y: int, player: Player) : void <<throws Exception>>
+    +removeRare(x: int, y: int, quantity: int) : void <<throws Exception>>
+    +rollShotDice(player: Player, dice: Dice) : void <<throws Exception>>
+    +declineShield(player: Player) : void <<throws Exception>>
+    +activateShield(player: Player, x: int, y: int) : void <<throws Exception>>
+    +rollMeteorDice(player: Player, dice: Dice) : void <<throws Exception>>
+    +activateDoubleCannon(player: Player, x: int, y: int) : void <<throws Exception>>
+    +declineDoubleCannon(player: Player) : void <<throws Exception>>
+    +acceptReward(player: Player) : void <<throws Exception>>
+    +declineReward(player: Player) : void <<throws Exception>>
+    +removeAnInhabitant(player: Player, x: int, y: int) : void <<throws Exception>>
+    +applyEffect(player: Player) : void <<throws Exception>>
+
+    ' Metodo chiamabile anche da ACTIVATE (metodo della carta corrente)
+    +removeBattery(x: int, y: int, player: Player) : void <<throws Exception>>
+
+    //CHECK_TURN (metodo di controllo interno)
+    +checkTurn() : void <<throws Exception>>
+
+    //REWARD
+    +chooseBestShip(player: Player, playerWithBestShip: Player) : void <<throws Exception>>
 }
 
 class Controller {
 }
-Controller <-- GameInterface
+Controller <-- State
 
 @enduml
