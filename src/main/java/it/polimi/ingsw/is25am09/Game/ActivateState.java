@@ -1,4 +1,5 @@
 package it.polimi.ingsw.is25am09.Game;
+import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
@@ -143,84 +144,141 @@ public class ActivateState implements State {
 
     @Override
     public void acceptEnginePower(int x, int y) throws Exception {
+        Card currentCard = this.game.getCurrentCard();
         try {
-            this.game.getCurrentCard().acceptEnginePower(x, y);
+            currentCard.acceptEnginePower(x, y);
         } catch (Exception e) {
             throw new Exception(e);
         }
 
-        if(Objects.equals(this.game.getCurrentCard().getName(), "WarZone")){
-           //if(this.game.getInternalState() == -1) {
-            //    this.game.setInternalState(0);
-            //    this.game.getCurrentCard().addEnginePowerValue(this.game.getCurrentPlayer(), this.game.getCurrentPlayer.getEnginePower());
+        if(Objects.equals(currentCard.getName(), "WarZone")) {
+            if (this.game.getInternalState() == -1) {
+                this.game.setInternalState(0);
+                currentCard.addEnginePowerValue(this.game.getCurrentPlayer(), currentCard.getEnginePower());
+                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                if (turnList.isEmpty()) {
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    currentCard.applyCardPenalty(currentCard.getPenaltyLine());
+                } else {
+                    Player currentPlayer = turnList.getFirst();
+                    turnList.removeFirst();
+                    this.game.setPlayerRankingBeforeDrawing(turnList);
+                    this.game.setInternalState(0);
+                    currentCard.enginePower(currentPlayer);
 
-            //    List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
-
-           //    if(!turnList.isEmpty()){
-           //        this.game.setState(this.game.getStatesMap().get("TURN"));
-           //        this.game.getCurrentCard().applyCardPenalty(this.game.getCurrentCard().getPenaltyLine());
-           //    }
-           //    else{
-           //        Player currentPlayer = turnList.getFirst();
-           //        turnList.removeFirst();
-           //        this.game.setPlayerRankingBeforeDrawing(turnList);
-           //        this.game.setInternalState(0);
-           //        this.game.getCurrentCard().enginePower(currentPlayer);
-
-           //    }
-
-           //}
+                }
+            }
         }
 
         else if(this.game.getInternalState() == -1) {
             this.game.setInternalState(0);
             game.setState(this.game.getStatesMap().get("TURN"));
-            this.game.getCurrentCard().applyEffectCard(); // first automatic call
+            currentCard.applyEffectCard(); // first automatic call
         }
     }
 
     @Override
     public void declineEnginePower(int x, int y) throws Exception {
+        Card currentCard = this.game.getCurrentCard();
         try {
-            this.game.getCurrentCard().declineEnginePower(x, y);
+            currentCard.declineEnginePower(x, y);
         } catch (Exception e) {
             throw new Exception(e);
         }
 
-        if(this.game.getInternalState() == -1) {
+        if(Objects.equals(currentCard.getName(), "WarZone")) {
+            if (this.game.getInternalState() == -1) {
+                this.game.setInternalState(0);
+                currentCard.addEnginePowerValue(this.game.getCurrentPlayer(), currentCard.getEnginePower());
+                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                if (turnList.isEmpty()) {
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    currentCard.applyCardPenalty(currentCard.getPenaltyLine());
+                } else {
+                    Player currentPlayer = turnList.getFirst();
+                    turnList.removeFirst();
+                    this.game.setPlayerRankingBeforeDrawing(turnList);
+                    this.game.setInternalState(0);
+                    currentCard.enginePower(currentPlayer);
+
+                }
+            }
+        }
+
+        else if(this.game.getInternalState() == -1) {
             this.game.setInternalState(0);
             game.setState(this.game.getStatesMap().get("TURN"));
-            this.game.getCurrentCard().applyEffectCard(); // first automatic call
+            currentCard.applyEffectCard(); // first automatic call
         }
     }
 
     @Override
     public void declineFirePower(int x, int y) throws Exception {
+        Card currentCard = this.game.getCurrentCard();
         try {
-            this.game.getCurrentCard().declineFirePower(x, y);
+            currentCard.declineFirePower(x, y);
         } catch (Exception e) {
             throw new Exception(e);
         }
 
-        if(this.game.getInternalState() == -1) {
+        if(Objects.equals(currentCard.getName(), "WarZone")) {
+            if (this.game.getInternalState() == -1) {
+                this.game.setInternalState(0);
+                currentCard.addFirePowerValue(this.game.getCurrentPlayer(), currentCard.getFirePower());
+                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                if (turnList.isEmpty()) {
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    currentCard.applyCardPenalty(currentCard.getPenaltyLine());
+                } else {
+                    Player currentPlayer = turnList.getFirst();
+                    turnList.removeFirst();
+                    this.game.setPlayerRankingBeforeDrawing(turnList);
+                    this.game.setInternalState(0);
+                    currentCard.FirePower(currentPlayer);
+
+                }
+            }
+        }
+
+        else if(this.game.getInternalState() == -1) {
             this.game.setInternalState(0);
             game.setState(this.game.getStatesMap().get("TURN"));
-            this.game.getCurrentCard().applyEffectCard(); // first automatic call
+            currentCard.applyEffectCard(); // first automatic call
         }
     }
 
     @Override
     public void acceptFirePower(int x, int y) throws Exception {
+        Card currentCard = this.game.getCurrentCard();
         try {
-            this.game.getCurrentCard().acceptFirePower(x, y);
+            currentCard.acceptFirePower(x, y);
         } catch (Exception e) {
             throw new Exception(e);
         }
 
-        if(this.game.getInternalState() == -1) {
+        if(Objects.equals(currentCard.getName(), "WarZone")) {
+            if (this.game.getInternalState() == -1) {
+                this.game.setInternalState(0);
+                currentCard.addFirePowerValue(this.game.getCurrentPlayer(), currentCard.getFirePower());
+                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                if (turnList.isEmpty()) {
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    currentCard.applyCardPenalty(currentCard.getPenaltyLine());
+                } else {
+                    Player currentPlayer = turnList.getFirst();
+                    turnList.removeFirst();
+                    this.game.setPlayerRankingBeforeDrawing(turnList);
+                    this.game.setInternalState(0);
+                    currentCard.FirePower(currentPlayer);
+
+                }
+            }
+        }
+
+        else if(this.game.getInternalState() == -1) {
             this.game.setInternalState(0);
             game.setState(this.game.getStatesMap().get("TURN"));
-            this.game.getCurrentCard().applyEffectCard(); // first automatic call
+            currentCard.applyEffectCard(); // first automatic call
         }
     }
 
@@ -338,5 +396,6 @@ public class ActivateState implements State {
     public void applyEffect(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
+
 }
 
