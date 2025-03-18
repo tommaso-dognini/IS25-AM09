@@ -864,7 +864,7 @@ class Game implements State {
 
     + removeComponent(player: Player, x: int, y: int) : void <<throws Exception>>
     + endChecking(player: Player) : void <<throws Exception>>
-    + finishChecking(player: Player) : void <<throws Exception>>
+    + startChecking(player: Player) : void <<throws Exception>>
 
     + placeInhabitant(player: Player, inhabitantType: InhabitantsType, x: int, y: int) : void <<throws Exception>>
     + finishPlacingInhabitants(player: Player) : void <<throws Exception>>
@@ -966,7 +966,7 @@ interface State {
     //SHIP_CHECKING
     +removeComponent(player: Player, x: int, y: int) : void <<throws Exception>>
     +endChecking(player: Player) : void <<throws Exception>>
-    +finishChecking(player: Player) : void <<throws Exception>>
+    +startChecking(player: Player) : void <<throws Exception>>
 
     //INHABITANTS_PLACING
     +placeInhabitant(player: Player, inhabitantType: InhabitantsType, x: int, y: int) : void <<throws Exception>>

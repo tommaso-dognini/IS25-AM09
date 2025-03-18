@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Game;
 
+import it.polimi.ingsw.is25am09.Boards.BoardsLoader;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
@@ -8,13 +9,23 @@ import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class ShipCheckingState implements State {
     private Game game;
-
+    private boolean start_checking_pressed;
+    private Map<Player, List<int[]>> wrongComponentsMap;
+    private Map<Player, Boolean> finishedCheckingMap;
 
     // CONSTRUCTOR
     public ShipCheckingState(Game game) {
         this.game = game;
+        this.start_checking_pressed = false;
+        this.wrongComponentsMap = new HashMap<>();
+        this.finishedCheckingMap = new HashMap<>();
     }
 
     // IN EVERY STATE
@@ -22,6 +33,10 @@ public class ShipCheckingState implements State {
     public void quitGame(Player player) throws Exception{
         if(player != this.game.getCurrentPlayer()){
             throw new Exception("Invalid action!");
+        }
+        // remove player from the wrongComponentsMap
+        if (wrongComponentsMap.containsKey(player)) {
+            wrongComponentsMap.remove(player);
         }
         this.game.gameQuitGame(player);
     }
@@ -113,18 +128,64 @@ public class ShipCheckingState implements State {
     }
 
     @Override
+    public void startChecking(Player player) throws Exception {
+        Map<Integer, List<int[]>> errors;
+        List<int[]> wrongComponents = new ArrayList<>();
+
+        if (start_checking_pressed == false){
+            start_checking_pressed = true;
+            for(Player p : game.getPlayers()){
+                errors = p.getShipBoard().checkShipStructure();
+                wrongComponents.clear();
+                for (int i = 0; i < errors.keySet().size(); i++) {
+                    for(int[] component : errors.get(i)){
+                        wrongComponents.add(component);
+                    }
+                }
+                if (!errors.isEmpty()){
+                    this.wrongComponentsMap.put(p, wrongComponents);
+                }
+            }
+        }
+    }
+    @Override
     public void removeComponent(Player player, int x, int y) throws Exception {
-        throw new Exception("Invalid action!");
+        List<int[]> wrongComponents;
+        ShipComponent componentToRemove = player.getShipBoard().getComponent(x, y);
+        if(start_checking_pressed == false){
+            throw new Exception("Invalid action!");
+        }
+
+        // check if the component is empty
+        if(componentToRemove == null){
+            throw new Exception("Invalid action! Cannot remove an empty cell");
+        }
+        // else
+        // remove only if the component is wrong
+        wrongComponents = this.wrongComponentsMap.get(player);
+        if(wrongComponents.contains(componentToRemove)){
+            player.getShipBoard().removeComponent(x, y);
+            wrongComponents.remove(componentToRemove);
+            wrongComponentsMap.put(player, wrongComponents);
+
+            if (wrongComponents.size() == 0){
+                this.wrongComponentsMap.remove(player);
+            }
+        }else{
+            throw new Exception("Invalid action! Cannot remove a correct component");
+        }
     }
 
     @Override
     public void endChecking(Player player) throws Exception {
-        throw new Exception("Invalid action!");
-    }
-
-    @Override
-    public void finishChecking(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        if (start_checking_pressed == false){
+            throw new Exception("Invalid action!");
+        }
+        if(!wrongComponentsMap.isEmpty()){
+            throw new Exception("Invalid action!");
+        }
+        // I can change state to DRAWING
+        this.game.setState(this.game.getStatesMap().get("INHABITANTS_PLACING"));
     }
 
     @Override
