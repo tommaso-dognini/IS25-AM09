@@ -46,7 +46,7 @@ public class MeteorShowerCard extends Card {
     }
 
     @Override
-    public List<Meteor> getMeteorsList() {
+    public List<Meteor> getMeteorsList(){
         return meteorsList;
     }
 
@@ -77,25 +77,25 @@ public class MeteorShowerCard extends Card {
     public int getShotIndex(){
         return shotIndex;
     }
-
+    
     @Override
     public void rollMeteorDice(Player player, Dice dice) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()){
+                || this.game.getStatesMap().get("TURN") != this.game.getState()){
             throw new Exception("Invalid action");
         }
 
         if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
         }
-        if(numDicesRolled > getShotsList().size()) {
+        if(numDicesRolled > getMeteorsList().size()) {
             throw new Exception("Hai già lanciato tutti i dadi");
         }
-        if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
+        if(shotIndex < 0 || shotIndex >= getMeteorsList().size()) {
             throw new Exception("Indice del colpo non valido");
         }
         ShipBoard board = player.getShipBoard();
-        Shot shot = getShotsList().get(shotIndex);
+        Meteor shot = getMeteorsList().get(shotIndex);
         Side shotSide = shot.getSide();
         setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
 
@@ -108,7 +108,7 @@ public class MeteorShowerCard extends Card {
         this.numDicesRolled++;
         this.shotIndex++;
 
-        if(numDicesRolled == getShotsList().size()) {
+        if(numDicesRolled == getMeteorsList().size()) {
             shotIndex = 0;
             super.getGame().setInternalState(1);
             this.applyEffect(player);
@@ -118,7 +118,7 @@ public class MeteorShowerCard extends Card {
     @Override
     public void applyEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()){
+                || this.game.getStatesMap().get("TURN") != this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()) {
@@ -126,7 +126,7 @@ public class MeteorShowerCard extends Card {
         }
 
         ShipBoard board = player.getShipBoard();
-        Shot shot = getShotsList().get(shotIndex);
+        Meteor shot = getMeteorsList().get(shotIndex);
         Side shotSide = shot.getSide();
 
         if (getValidShots(shotIndex)) {
@@ -171,7 +171,7 @@ public class MeteorShowerCard extends Card {
         }
 
         shotIndex++;
-        if(shotIndex == getShotsList().size()){
+        if(shotIndex == getMeteorsList().size()){
             shotIndex = 0;
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -184,11 +184,11 @@ public class MeteorShowerCard extends Card {
         if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
         }
-        if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
+        if(shotIndex < 0 || shotIndex >= getMeteorsList().size()) {
             throw new Exception("Indice del colpo non valido");
         }
         ShipBoard board = player.getShipBoard();
-        Shot shot = getShotsList().get(shotIndex);
+        Meteor shot = getMeteorsList().get(shotIndex);
         Side shotSide = shot.getSide();
 
         if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
@@ -223,7 +223,7 @@ public class MeteorShowerCard extends Card {
         }
 
         ShipBoard board = player.getShipBoard();
-        Shot shot = getShotsList().get(shotIndex);
+        Meteor shot = getMeteorsList().get(shotIndex);
         Side shotSide = shot.getSide();
 
         if(shot.getSize() < 1){
@@ -250,11 +250,11 @@ public class MeteorShowerCard extends Card {
     @Override
     public void activateDoubleCannon(Player player, int x, int y) throws Exception {
         if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()){
+                || this.game.getStatesMap().get("TURN") != this.game.getState()){
             throw new Exception("Invalid action");
         }
 
-        if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
+        if(shotIndex < 0 || shotIndex >= getMeteorsList().size()) {
             throw new Exception("Indice del colpo non valido");
         }
         if(player != super.getGame().getCurrentPlayer()) {
@@ -270,7 +270,7 @@ public class MeteorShowerCard extends Card {
             throw new Exception("Il componente selezionato non è un cannone doppio");
         }
 
-        Shot shot = getShotsList().get(shotIndex);
+        Meteor shot = getMeteorsList().get(shotIndex);
         Side shotSide = shot.getSide();
 
         // if the shot is heavy
@@ -286,7 +286,7 @@ public class MeteorShowerCard extends Card {
             System.out.println("Il colpo è stato bloccato!");
 
             shotIndex++;
-            if(shotIndex == getShotsList().size()){
+            if(shotIndex == getMeteorsList().size()){
                 shotIndex = 0;
                 super.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -303,7 +303,7 @@ public class MeteorShowerCard extends Card {
 
     @Override
     public void declineDoubleCannon(Player player) throws Exception {
-        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || this.game.getStatesMap().get("TURN") == this.game.getState()){
+        if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || this.game.getStatesMap().get("TURN") != this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()){
@@ -313,7 +313,7 @@ public class MeteorShowerCard extends Card {
         System.out.println("Hai rifiutato l'attivazione del cannone doppio");
         removeComponent(player);
         shotIndex++;
-        if(shotIndex == getShotsList().size()){
+        if(shotIndex == getMeteorsList().size()){
             shotIndex = 0;
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -369,11 +369,11 @@ public class MeteorShowerCard extends Card {
     @Override
     public void activateShield(Player player, int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()){
+                || this.game.getStatesMap().get("TURN") != this.game.getState()){
             throw new Exception("Invalid action");
         }
 
-        if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
+        if(shotIndex < 0 || shotIndex >= getMeteorsList().size()) {
             throw new Exception("Indice del colpo non valido");
         }
         if(player != super.getGame().getCurrentPlayer()) {
@@ -390,7 +390,7 @@ public class MeteorShowerCard extends Card {
             throw new Exception("il componente non è uno scudo");
         }
 
-        Shot shot = getShotsList().get(shotIndex);
+        Meteor shot = getMeteorsList().get(shotIndex);
         Side shotSide = shot.getSide();
 
         // if the shot is heavy
@@ -406,7 +406,7 @@ public class MeteorShowerCard extends Card {
             System.out.println("Il colpo è stato bloccato dallo scudo!");
 
             shotIndex++;
-            if(shotIndex == getShotsList().size()){
+            if(shotIndex == getMeteorsList().size()){
                 shotIndex = 0;
                 super.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -424,7 +424,7 @@ public class MeteorShowerCard extends Card {
 
     @Override
     public void declineShield(Player player) throws Exception {
-        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || this.game.getStatesMap().get("TURN") == this.game.getState()){
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || this.game.getStatesMap().get("TURN") != this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()){
@@ -434,7 +434,7 @@ public class MeteorShowerCard extends Card {
         System.out.println("Hai rifiutato l'attivazione dello scudo'");
         removeComponent(player);
         shotIndex++;
-        if(shotIndex == getShotsList().size()){
+        if(shotIndex == getMeteorsList().size()){
             shotIndex = 0;
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));

@@ -4,7 +4,7 @@ import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Meteor;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
 import it.polimi.ingsw.is25am09.Cards.MeteorShowerCard;
-import it.polimi.ingsw.is25am09.Game.Game;
+import it.polimi.ingsw.is25am09.Game.*;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.RocketColor;
@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 class MeteorShowerCardTest {
 
@@ -36,7 +37,7 @@ class MeteorShowerCardTest {
         this.game = new Game();
         {
             try {
-                this.player = new Player(0, "player", game, RocketColor.BLUE, game.getFlightBoard());
+                this.player = new Player(0, "Filippo", game, RocketColor.BLUE, game.getFlightBoard());
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -48,9 +49,21 @@ class MeteorShowerCardTest {
         this.meteors = List.of(met1, met2, met3);
         this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2, meteors);
         game.setCurrentPlayer(player);
-        game.getState()
+        Map<String, State> gameMap = game.getStatesMap();
+        gameMap.put("WAITING", new WaitingState(game));
+        gameMap.put("ASSEMBLING", new AssemblingState(game));
+        gameMap.put("SHIP_CHECKING", new ShipCheckingState(game));
+        gameMap.put("INHABITANTS_PLACING", new InhabitantsPlacingState(game));
+        gameMap.put("DRAWING", new DrawingState(game));
+        gameMap.put("ACTIVATE", new ActivateState(game));
+        gameMap.put("TURN", new TurnState(game));
+        gameMap.put("CHECK_TURN", new CheckTurnState(game));
+        gameMap.put("REWARD", new RewardState(game));
+
+        game.setState(game.getStatesMap().get("TURN"));
         game.setInternalState(0);
         game.setCurrentCard(meteorShower);
+
     }
 
     @Test
