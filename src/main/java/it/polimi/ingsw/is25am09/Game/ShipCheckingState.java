@@ -9,7 +9,7 @@ import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
 public class ShipCheckingState implements State {
-    private Game game;
+    private final Game game;
 
 
     // CONSTRUCTOR

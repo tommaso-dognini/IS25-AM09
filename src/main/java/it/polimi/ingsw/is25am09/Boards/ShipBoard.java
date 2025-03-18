@@ -60,7 +60,7 @@ public class ShipBoard {
         if (component == null){
             throw new Exception("Empty cell cannot be added to the ship");
         }
-        if (isUsableCoordinates(x, x)) {
+        if (isUsableCoordinates(x, y)) {
             setComponent(x, y, component);
         } else {
             throw new Exception("Coordinates are not usable");

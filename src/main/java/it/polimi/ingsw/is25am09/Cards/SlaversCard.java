@@ -57,7 +57,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     public void removeAnInhabitant(Player player, int x, int y) throws Exception {
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("Slavers")
                 || this.game.getStatesMap().get("TURN") == this.game.getState()) {
-            new Exception ("Invalid action");
+            throw new Exception ("Invalid action");
         }
         if(player != super.getGame().getCurrentPlayer()) {
             throw new Exception("Il giocatore non può eseguire l'azione richiesta");
@@ -164,7 +164,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     public void attackResult(Player player) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Slavers")
                 || this.game.getStatesMap().get("TURN") == this.game.getState()) {
-            new Exception ("Invalid action");
+            throw new Exception ("Invalid action");
         }
         if(player != super.getGame().getCurrentPlayer())
         {
@@ -195,7 +195,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     public void acceptReward(Player player) throws Exception {
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Slavers")
                 || this.game.getStatesMap().get("TURN") == this.game.getState()) {
-            new Exception ("Invalid action");
+            throw new Exception ("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer())
         {
@@ -217,7 +217,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     public void declineReward(Player player) throws Exception {
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Slavers")
                 || this.game.getStatesMap().get("TURN") == this.game.getState()) {
-            new Exception ("Invalid action");
+            throw new Exception ("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player cannot execute the requested action");

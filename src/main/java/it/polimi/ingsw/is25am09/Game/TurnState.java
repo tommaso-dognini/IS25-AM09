@@ -8,7 +8,7 @@ import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
 public class TurnState implements State {
-    private Game game;
+    private final Game game;
 
 
     // CONSTRUCTOR

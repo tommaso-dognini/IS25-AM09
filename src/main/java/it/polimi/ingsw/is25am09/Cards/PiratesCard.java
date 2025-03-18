@@ -153,7 +153,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     public void activateShield(Player player, int x, int y) throws Exception{
         if (this.game.getInternalState() != 3 || !this.game.getCurrentCard().getName().equals("Pirates")
                 || this.game.getStatesMap().get("TURN") == this.game.getState()) {
-            new Exception ("Invalid action");
+            throw new Exception ("Invalid action");
         }
 
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
@@ -240,7 +240,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     public void rollShotDice(Player player, Dice dice) throws Exception{
         if (this.game.getInternalState() != 1 || !this.game.getCurrentCard().getName().equals("Pirates")
                 || this.game.getStatesMap().get("TURN") == this.game.getState()) {
-            new Exception ("Invalid action");
+            throw new Exception ("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {
             throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
@@ -326,7 +326,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     public void attackResult(Player player) throws Exception{
         if (this.game.getInternalState() != 0 || !this.game.getCurrentCard().getName().equals("Pirates")
                 || this.game.getStatesMap().get("TURN") == this.game.getState()) {
-            new Exception ("Invalid action");
+            throw new Exception ("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {
             throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
@@ -359,7 +359,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     public void acceptReward(Player player) throws Exception {
         if (this.game.getInternalState() != 4 || !this.game.getCurrentCard().getName().equals("Pirates")
                 || this.game.getStatesMap().get("TURN") == this.game.getState()) {
-            new Exception ("Invalid action");
+            throw new Exception ("Invalid action");
         }
         if (player != this.game.getCurrentPlayer())
         {
@@ -380,7 +380,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     public void declineReward(Player player) throws Exception {
         if (this.game.getInternalState() != 4 || !this.game.getCurrentCard().getName().equals("Pirates")
                 || this.game.getStatesMap().get("TURN") == this.game.getState()) {
-            new Exception ("Invalid action");
+            throw new Exception ("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {
             throw new Exception("The selected player cannot execute the requested action");

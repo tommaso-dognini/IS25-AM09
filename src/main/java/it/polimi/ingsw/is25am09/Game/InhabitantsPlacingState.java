@@ -13,7 +13,7 @@ import java.util.Map;
 
 
 public class InhabitantsPlacingState implements State {
-    private Game game;
+    private final Game game;
     private List<Player> finishedPlayers;
 
 
