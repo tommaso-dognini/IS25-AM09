@@ -7,6 +7,9 @@ import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
+import java.util.List;
+import java.util.Objects;
+
 public class ActivateState implements State {
     private Game game;
 
@@ -146,9 +149,30 @@ public class ActivateState implements State {
             throw new Exception(e);
         }
 
-        //if()
+        if(Objects.equals(this.game.getCurrentCard().getName(), "WarZone")){
+           //if(this.game.getInternalState() == -1) {
+            //    this.game.setInternalState(0);
+            //    this.game.getCurrentCard().addEnginePowerValue(this.game.getCurrentPlayer(), this.game.getCurrentPlayer.getEnginePower());
 
-        if(this.game.getInternalState() == -1) {
+            //    List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+
+           //    if(!turnList.isEmpty()){
+           //        this.game.setState(this.game.getStatesMap().get("TURN"));
+           //        this.game.getCurrentCard().applyCardPenalty(this.game.getCurrentCard().getPenaltyLine());
+           //    }
+           //    else{
+           //        Player currentPlayer = turnList.getFirst();
+           //        turnList.removeFirst();
+           //        this.game.setPlayerRankingBeforeDrawing(turnList);
+           //        this.game.setInternalState(0);
+           //        this.game.getCurrentCard().enginePower(currentPlayer);
+
+           //    }
+
+           //}
+        }
+
+        else if(this.game.getInternalState() == -1) {
             this.game.setInternalState(0);
             game.setState(this.game.getStatesMap().get("TURN"));
             this.game.getCurrentCard().applyEffectCard(); // first automatic call

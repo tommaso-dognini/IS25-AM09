@@ -173,6 +173,10 @@ public abstract class Card {
         return null;
     }
 
+    public int getPenaltyLine() {
+        return 0;
+    }
+
     public int[] getPenaltyValues() {
         return null;
     }

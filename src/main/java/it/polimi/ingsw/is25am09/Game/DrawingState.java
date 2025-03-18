@@ -199,12 +199,11 @@ public class DrawingState implements State {
                 thisCard.applyEffectCard(); // first automatic call
                 break;
             case "WarZone":
-                game.setState(this.game.getStatesMap().get("ACTIVATE"));
-                thisCard.enginePower(player);
+                game.setState(this.game.getStatesMap().get("TURN"));
+                thisCard.applyCardPenalty(0); // first call
                 break;
             default:
                 throw new Exception("The card does not exist!");
-                break;
         }
 
         // remove the first player from the turn list

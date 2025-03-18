@@ -37,7 +37,8 @@ public class WarZoneCard extends Card {
     private int numDicesRolled;
     private List<Boolean> validShots;
     private List<Integer> shotsDirections;
-    int shotIndex;
+    private int shotIndex;
+    private int penaltyLine;
 
     public WarZoneCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
                        WarZoneLine[] warZoneLines, PenaltyLine[] penaltyLines,
@@ -53,6 +54,7 @@ public class WarZoneCard extends Card {
         this.validShots = new ArrayList<>();
         this.shotsDirections = new ArrayList<>();
         this.shotIndex = 0;
+        this.penaltyLine = 0;
     }
 
     @Override
@@ -73,6 +75,11 @@ public class WarZoneCard extends Card {
     @Override
     public List<Shot> getShotsList() {
         return shotsList;
+    }
+
+    @Override
+    public int getPenaltyLine() {
+        return penaltyLine;
     }
 
     @Override
