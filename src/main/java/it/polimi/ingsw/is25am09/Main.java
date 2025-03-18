@@ -24,8 +24,8 @@ public class Main {
 
         game.setState(game.getStatesMap().get("WAITING"));
         // other stuff
-        game.gameAddPlayer("MATTIA");
-        game.gameAddPlayer("TOMMI");
+        game.addPlayer("MATTIA");
+        game.addPlayer("TOMMI");
         game.startGame();
 
     }
