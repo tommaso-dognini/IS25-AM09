@@ -109,7 +109,7 @@ public class Game {
     }
 
     //WAITING
-    public void gameAddPlayer(String name) throws Exception{
+    public void addPlayer(String name) throws Exception{
         try{
             this.currentState.addPlayer(name);
         } catch (Exception e) {
