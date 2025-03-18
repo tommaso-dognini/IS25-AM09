@@ -23,6 +23,10 @@ public class DrawingState implements State {
     // IN EVERY STATE
     @Override
     public void quitGame(Player player) throws Exception{
+        if(player != this.game.getCurrentPlayer()){
+            throw new Exception("Invalid action!");
+        }
+
         throw new Exception("Invalid action!");
     }
 
@@ -199,8 +203,8 @@ public class DrawingState implements State {
                 thisCard.applyEffectCard(); // first automatic call
                 break;
             case "WarZone":
-                game.setState(this.game.getStatesMap().get("ACTIVATE"));
-                thisCard.enginePower(player);
+                game.setState(this.game.getStatesMap().get("TURN"));
+                thisCard.applyCardPenalty(0); // first call
                 break;
             default:
                 throw new Exception("The card does not exist!");

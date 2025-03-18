@@ -133,6 +133,7 @@ abstract Card{
 + removeBattery(x: int, y: int, player: Player): void
 + applyEffectCard(): void
 + getFirstDefeated(): void
+# rebuildListOfPlayers(): void
 }
 Player --> Card
 Card --> Game
@@ -245,14 +246,26 @@ MeteorShowerCard --> Meteor
 Meteor --> Side
 
 class MeteorShowerCard extends Card{
-- meteorsList: List<Meteor>
+- meteorsList : List<Meteor>
+- shotsDirections : List<Integer>
+- validShots : List<Boolean>
+- numDicesRolled : int
+- shotIndex : int
 
-+ setShotsDirections(value: int): void
-+ getShotsDirections(index: int): int
-+ setValidShots(index: int): void
-+ getValidShots(index: int): bool
-+ getMeteorList(): List<Meteor>
-+ attackResult(player : Player, pos : int): void
++ getMeteorsList() : List<Meteor>
++ setShotsDirections(value: int) : void
++ getShotsDirections(index: int) : int
++ setValidShots(value: boolean) : void
++ getValidShots(index: int) : boolean
++ rollMeteorDice(player: Player, dice: Dice) : void
++ applyEffect(player: Player) : void
++ removeComponent(player: Player) : void
++ bigMeteor(player: Player, attackedList: List<ShipComponent>) : ShipComponent
++ activateDoubleCannon(player: Player, x: int, y: int) : void
++ declineDoubleCannon(player: Player) : void
++ smallMeteor(player: Player, attackedList: List<ShipComponent>) : ShipComponent
++ activateShield(player: Player, x: int, y: int) : void
++ declineShield(player: Player) : void
 }
 
 enum WarZoneLine {
@@ -309,12 +322,17 @@ class WarZoneCard extends Card{
 + setShotsDirections(value: int): void
 + getValidShots(index: int): bool
 + applyEffect(player: Player): void
+# rebuildListOfPlayers(): void
 }
 WarZoneCard --> Shot
 
 class StarDustCard extends Card{
+    - penaltyMap : Map<Player, Integer>
+
     + findPlayer(): Map<Player, int> /'int = numero componenti esposte = penalità '/
     + applyEffectCard(): void
+    + applyEffect : void
+
 }
 
 abstract class AdvancedEnemiesCard extends Card {
@@ -352,28 +370,48 @@ class Shot {
 Shot --> Side
 
 class PiratesCard extends AdvancedEnemiesCard{
-- shotsList: List<Shot>
+- final List<Shot> shotsList
+- List<Integer> shotsDirections
+- List<Boolean> validShots
+- int numDicesRolled
+- List<Player> gamePlayersCopy
+- int shotIndex
 
-+ setShotsDirections(value: int): void
-+ getShotsDirections(index: int): int
-+ setValidShots(index: int): void
-+ getValidShots(index: int): bool
-+ getDefeatedPlayers(): List<Player>
-+ attackResult(player : Player): void
-+ defeat(player : Player, pos : int) : void
-+ applyEffectCard(): void
++ List<Player> getDefeatedPlayers()
++ List<Shot> getShotsList()
++ void setShotsDirections(int value)
++ int getShotsDirections(int index)
++ void setValidShots(boolean value)
++ boolean getValidShots(int index)
++ void removeComponent(Player player) throws Exception
++ ShipComponent lightShot(Player player) throws Exception
++ void activateShield(Player player, int x, int y) throws Exception
++ void declineShield(Player player) throws Exception
++ void rollShotDice(Player player, Dice dice) throws Exception
++ void applyEffect(Player player) throws Exception
++ void attackResult(Player player) throws Exception
++ void acceptReward(Player player) throws Exception
++ void declineReward(Player player) throws Exception
++ void applyEffectCard() throws Exception
 }
 PiratesCard --> Shot
 WarZoneCard --> Shot
 
 class SlaversCard extends AdvancedEnemiesCard{
-- crewNumberToRemove: int
+ - crewNumberToRemove : int
+- remainingToRemove : int
+- defeated : boolean
 
-
-+ attackResult(player : Player): void
-+ getCrewNumberToRemove(): int
-+ defeat(player : Player) : void
-+ applyEffectCard(): void
++ SlaversCard(name: String, dayToUse: int, usableOnce: boolean, game: Game, level: int, numCosmicCredits: int, firePower: int, crewNumberToRemove: int)
++ getCrewNumberToRemove() : int
++ getRemainingToRemove() : int
++ setRemainingToRemove(remainingToRemove: int) : void
++ removeAnInhabitant(player: Player, x: int, y: int) : void
++ setProperNumberToRemove(player: Player) : void
++ attackResult(player: Player) : void
++ acceptReward(player: Player) : void
++ declineReward(player: Player) : void
++ applyEffectCard() : void
 }
 
 class EpidemyCard extends Card{
