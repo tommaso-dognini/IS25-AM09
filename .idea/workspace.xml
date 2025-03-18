@@ -5,9 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCardTest.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/Game.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCard.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -70,11 +70,12 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "Application.Starter.executor": "Run",
-    "JUnit.AssemblingStateTest.executor": "Run",
     "JUnit.GameTest.gameShouldNotBeNull.executor": "Run",
     "JUnit.MeteorShowerCardTest.executor": "Run",
     "JUnit.MeteorShowerCardTest.testAttackResult_HeavyShotBlockedByCannon.executor": "Debug",
     "JUnit.MeteorShowerCardTest.testAttackResult_NoValidShot.executor": "Debug",
+    "JUnit.MeteorShowerCardTest.testRollMeteorDice_Success (1).executor": "Run",
+    "JUnit.MeteorShowerCardTest.testRollMeteorDice_Success.executor": "Run",
     "Maven.IS25AM09 [install].executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -108,6 +109,8 @@
       <recent name="" />
     </key>
     <key name="CreateTestDialog.RecentsKey">
+      <recent name="it.polimi.ingsw.is25am09.PhysicalComponents" />
+      <recent name="it.polimi.ingsw.is25am09.Cards" />
       <recent name="it.polimi.ingsw.is25am09.Game" />
     </key>
   </component>
@@ -116,22 +119,7 @@
       <command value="mvn install" />
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.AssemblingStateTest">
-    <configuration name="AssemblingStateTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Game.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Game" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Game.AssemblingStateTest" />
-      <option name="TEST_OBJECT" value="class" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
+  <component name="RunManager" selected="JUnit.MeteorShowerCardTest.testRollMeteorDice_Success">
     <configuration name="GameTest.gameShouldNotBeNull" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
@@ -152,12 +140,12 @@
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Test.Cards.*" />
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Test.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Test.Cards.MeteorShowerCardTest" />
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
       <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -179,17 +167,27 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="MeteorShowerCardTest.testAttackResult_NoValidShot" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="MeteorShowerCardTest.testRollMeteorDice_Success (1)" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <option name="PACKAGE_NAME" value="" />
+      <option name="MAIN_CLASS_NAME" value="MeteorShowerCardTest" />
+      <option name="METHOD_NAME" value="testRollMeteorDice_Success" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="MeteorShowerCardTest.testRollMeteorDice_Success" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Test.Cards.*" />
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Test.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Test.Cards.MeteorShowerCardTest" />
-      <option name="METHOD_NAME" value="testAttackResult_NoValidShot" />
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
+      <option name="METHOD_NAME" value="testRollMeteorDice_Success" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -197,11 +195,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.AssemblingStateTest" />
+        <item itemvalue="JUnit.MeteorShowerCardTest.testRollMeteorDice_Success" />
+        <item itemvalue="JUnit.MeteorShowerCardTest" />
+        <item itemvalue="JUnit.MeteorShowerCardTest.testRollMeteorDice_Success (1)" />
         <item itemvalue="JUnit.GameTest.gameShouldNotBeNull" />
         <item itemvalue="JUnit.MeteorShowerCardTest.testAttackResult_HeavyShotBlockedByCannon" />
-        <item itemvalue="JUnit.MeteorShowerCardTest.testAttackResult_NoValidShot" />
-        <item itemvalue="JUnit.MeteorShowerCardTest" />
       </list>
     </recent_temporary>
   </component>

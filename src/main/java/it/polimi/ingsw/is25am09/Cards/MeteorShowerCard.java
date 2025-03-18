@@ -69,6 +69,15 @@ public class MeteorShowerCard extends Card {
         return validShots.get(index);
     }
 
+
+    public int getNumDicesRolled(){
+        return numDicesRolled;
+    }
+
+    public int getShotIndex(){
+        return shotIndex;
+    }
+
     @Override
     public void rollMeteorDice(Player player, Dice dice) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
