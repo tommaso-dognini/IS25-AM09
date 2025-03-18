@@ -6,8 +6,9 @@ public final class VitalSupportComponent extends ShipComponent{
     private final AlienType color;
 
     public VitalSupportComponent(Map<Side, Integer> connectorsMap,
-                                 boolean flipped, AlienType color){
-        super(connectorsMap, flipped);
+                                 AlienType color){
+        super(connectorsMap);
+        this.flipped=false;
         this.color = color;
     }
 

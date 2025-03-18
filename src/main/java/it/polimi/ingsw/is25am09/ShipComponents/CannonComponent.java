@@ -4,13 +4,11 @@ import java.util.*;
 
 public sealed class CannonComponent extends ShipComponent permits DoubleCannonComponent {
     protected Side pointing;
-    protected boolean active;
 
-    public CannonComponent(Map<Side, Integer> connectorsMap,
-                           boolean flipped, Side pointing){
-        super(connectorsMap, flipped);
-        this.pointing = pointing;
-        this.active = false;
+    public CannonComponent(Map<Side, Integer> connectorsMap){
+        super(connectorsMap);
+        this.flipped=false;
+        this.pointing = Side.NORTH;
     }
 
     //+leftRotate() : void

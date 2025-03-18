@@ -11,10 +11,9 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
 
     //Constructor methods
 
-    public ShipComponent(Map<Side, Integer> connectorsMap,
-                         boolean flipped) {
+    public ShipComponent(Map<Side, Integer> connectorsMap) {
         this.connectorsMap = connectorsMap;
-        this.flipped = flipped;
+        this.flipped = false;
         this.welded = false;
     }
 

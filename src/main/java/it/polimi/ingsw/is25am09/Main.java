@@ -5,7 +5,7 @@ import it.polimi.ingsw.is25am09.Game.*;
 import java.util.Map;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         // create game
         // it will also create:
         // cards - components - resources - flight board
@@ -21,10 +21,12 @@ public class Main {
         gameMap.put("TURN", new TurnState(game));
         gameMap.put("CHECK_TURN", new TurnState(game));
         gameMap.put("REWARD", new RewardState(game));
+
+        game.setState(game.getStatesMap().get("WAITING"));
         // other stuff
-
-
-
+        game.gameAddPlayer("MATTIA");
+        game.gameAddPlayer("TOMMI");
+        game.startGame();
 
     }
 }

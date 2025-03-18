@@ -6,8 +6,9 @@ public final class CentralCabinComponent extends CabinComponent{
     private final RocketColor color;
 
     public CentralCabinComponent(Map<Side, Integer> connectorsMap,
-                                 boolean flipped, List<InhabitantsType> inhabitants , RocketColor color) {
-        super(connectorsMap, flipped, inhabitants);
+                                 List<InhabitantsType> inhabitants , RocketColor color) {
+        super(connectorsMap, inhabitants);
+        this.flipped=true;
         this.color = color;
     }
 
