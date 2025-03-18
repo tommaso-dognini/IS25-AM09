@@ -175,7 +175,7 @@ public class SmugglersCard extends Card {
                 }
             });
 
-            ; // if there are no holds with the resource, we can jump to the next resource, if it is blu it means that the player has finished the resources
+            // if there are no holds with the resource, we can jump to the next resource, if it is blu it means that the player has finished the resources
             if (availableHolds.isEmpty()) {
                 if(resource == ResourceType.BLUE) {
                     removeBattery(this.remainingToRemove, player);

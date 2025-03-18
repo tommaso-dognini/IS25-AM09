@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class ActivateState implements State {
-    private Game game;
+    private final Game game;
 
 
     // CONSTRUCTOR

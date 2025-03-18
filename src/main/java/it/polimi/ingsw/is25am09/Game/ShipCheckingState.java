@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 public class ShipCheckingState implements State {
-    private Game game;
+    private final Game game;
     private boolean start_checking_pressed;
     private Map<Player, List<int[]>> wrongComponentsMap;
     private Map<Player, Boolean> finishedCheckingMap;

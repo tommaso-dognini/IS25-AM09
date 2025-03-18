@@ -17,8 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 public class CheckTurnState implements State {
-    private Game game;
-    int numWarZonePenalty = 1;
+    private final Game game;
 
     // CONSTRUCTOR
     public CheckTurnState(Game game) {

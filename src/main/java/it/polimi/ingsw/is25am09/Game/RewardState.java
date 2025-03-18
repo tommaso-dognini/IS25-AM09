@@ -12,7 +12,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class RewardState implements State {
-    private Game game;
+    private final Game game;
     private Map<Player, Integer> votes;
     private List<Player> playersWhoVoted;
 

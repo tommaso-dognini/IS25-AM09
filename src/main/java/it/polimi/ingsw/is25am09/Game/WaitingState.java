@@ -13,7 +13,7 @@ import it.polimi.ingsw.is25am09.ShipComponents.RocketColor;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
 public class WaitingState implements State {
-    private Game game;
+    private final Game game;
     private int playerID = 0;
     private RocketColor[] color = {RocketColor.BLUE, RocketColor.GREEN, RocketColor.RED, RocketColor.YELLOW};
 

@@ -10,7 +10,7 @@ import it.polimi.ingsw.is25am09.Player.*;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 
 public class AssemblingState implements State {
-    private Game game;
+    private final Game game;
     // CONSTRUCTOR
     public AssemblingState(Game game) {
         this.game = game;

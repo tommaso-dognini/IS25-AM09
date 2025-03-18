@@ -171,7 +171,7 @@ public class WarZoneCard extends Card {
 
         if (candidates.isEmpty()) {
             throw new Exception("Empty list of candidates");
-        };
+        }
 
         if (candidates.size() == 1) return candidates.getFirst();
 
@@ -523,7 +523,7 @@ public class WarZoneCard extends Card {
             } catch (Exception e) {
                 throw new Exception("Error in removing the component");
             }
-        };
+        }
     }
 
     @Override
