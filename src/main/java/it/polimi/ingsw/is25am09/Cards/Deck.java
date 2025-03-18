@@ -31,10 +31,10 @@ public class Deck {
     }
 
     public void getFirstCard() throws Exception {
-        if(this.getGame().getStatus() != GameStatus.DRAWING)
-        {
-            throw new Exception("Invalid action");
-        }
+//        if(this.getGame().getStatus() != GameStatus.DRAWING)
+//        {
+//            throw new Exception("Invalid action");
+//        }
         if (cards.isEmpty()) {
             throw new Exception("Deck is empty");
         }

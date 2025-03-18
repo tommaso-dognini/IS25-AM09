@@ -1650,6 +1650,7 @@
           "name": "Slavers",
           "dayToUse": 2,
           "usableOnce": false,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "numCosmicCredits": 8,
@@ -1662,6 +1663,7 @@
           "name": "Slavers",
           "dayToUse": 1,
           "usableOnce": false,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "numCosmicCredits": 5,
@@ -1676,6 +1678,7 @@
           "name": "WarZone",
           "dayToUse": 0,
           "usableOnce": true,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "warZoneLines": [
@@ -1708,6 +1711,7 @@
           "name": "WarZone",
           "dayToUse": 0,
           "usableOnce": true,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "warZoneLines": [
@@ -1750,6 +1754,7 @@
           "name": "AbandonedShip",
           "dayToUse": 2,
           "usableOnce": true,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "priceInCrew": 5,
@@ -1759,6 +1764,7 @@
           "name": "AbandonedShip",
           "dayToUse": 1,
           "usableOnce": true,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "priceInCrew": 2,
@@ -1768,6 +1774,7 @@
           "name": "AbandonedShip",
           "dayToUse": 1,
           "usableOnce": true,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "priceInCrew": 4,
@@ -1777,6 +1784,7 @@
           "name": "AbandonedShip",
           "dayToUse": 1,
           "usableOnce": true,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "priceInCrew": 3,
@@ -1788,6 +1796,7 @@
           "name": "Epidemy",
           "dayToUse": 0,
           "usableOnce": true,
+          "level" : 2,
           "used": false,
           "usedBy": null
         }
@@ -1797,6 +1806,7 @@
           "name": "MeteorShower",
           "dayToUse": 0,
           "usableOnce": true,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "meteorsList": [
@@ -1826,6 +1836,7 @@
           "name": "MeteorShower",
           "dayToUse": 0,
           "usableOnce": true,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "meteorsList": [
@@ -1851,6 +1862,7 @@
           "name": "MeteorShower",
           "dayToUse": 0,
           "usableOnce": true,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "meteorsList": [
@@ -1872,6 +1884,7 @@
           "name": "MeteorShower",
           "dayToUse": 0,
           "usableOnce": true,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "meteorsList": [
@@ -1901,6 +1914,7 @@
           "name": "MeteorShower",
           "dayToUse": 0,
           "usableOnce": true,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "meteorsList": [
@@ -1930,6 +1944,7 @@
           "name": "MeteorShower",
           "dayToUse": 0,
           "usableOnce": true,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "meteorsList": [
@@ -1953,6 +1968,7 @@
           "name": "Pirates",
           "dayToUse": 2,
           "usableOnce": false,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "numCosmicCredits": 7,
@@ -1978,6 +1994,7 @@
           "name": "Pirates",
           "dayToUse": 1,
           "usableOnce": false,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "numCosmicCredits": 4,
@@ -2005,6 +2022,7 @@
           "name": "StarDust",
           "dayToUse": 0,
           "usableOnce": true,
+          "level" : 1,
           "used": false,
           "usedBy": null
         },
@@ -2012,6 +2030,7 @@
           "name": "StarDust",
           "dayToUse": 0,
           "usableOnce": true,
+          "level" : 2,
           "used": false,
           "usedBy": null
         }
@@ -2021,6 +2040,7 @@
           "name": "Planets",
           "dayToUse": 3,
           "usableOnce": false,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "planetsMap": [
@@ -2063,6 +2083,7 @@
           "name": "Planets",
           "dayToUse": 3,
           "usableOnce": false,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "planetsMap": [
@@ -2094,6 +2115,7 @@
           "name": "Planets",
           "dayToUse": 3,
           "usableOnce": false,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "planetsMap": [
@@ -2147,6 +2169,7 @@
           "name": "Planets",
           "dayToUse": 4,
           "usableOnce": false,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "planetsMap": [
@@ -2189,6 +2212,7 @@
           "name": "Planets",
           "dayToUse": 2,
           "usableOnce": false,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "planetsMap": [
@@ -2242,6 +2266,7 @@
           "name": "Planets",
           "dayToUse": 3,
           "usableOnce": false,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "planetsMap": [
@@ -2273,6 +2298,7 @@
           "name": "Planets",
           "dayToUse": 1,
           "usableOnce": false,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "planetsMap": [
@@ -2315,6 +2341,7 @@
           "name": "Planets",
           "dayToUse": 2,
           "usableOnce": false,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "planetsMap": [
@@ -2359,6 +2386,7 @@
           "name": "Smugglers",
           "dayToUse": 1,
           "usableOnce": false,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "defeatedOrAllAttacked": false,
@@ -2375,6 +2403,7 @@
           "name": "Smugglers",
           "dayToUse": 1,
           "usableOnce": false,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "defeatedOrAllAttacked": false,
@@ -2393,6 +2422,7 @@
           "name": "OpenSpace",
           "dayToUse": 0,
           "usableOnce": false,
+          "level" : 1,
           "used": false,
           "usedBy": null
         },
@@ -2400,6 +2430,7 @@
           "name": "OpenSpace",
           "dayToUse": 0,
           "usableOnce": false,
+          "level" : 1,
           "used": false,
           "usedBy": null
         },
@@ -2407,6 +2438,7 @@
           "name": "OpenSpace",
           "dayToUse": 0,
           "usableOnce": false,
+          "level" : 1,
           "used": false,
           "usedBy": null
         },
@@ -2414,6 +2446,7 @@
           "name": "OpenSpace",
           "dayToUse": 0,
           "usableOnce": false,
+          "level" : 1,
           "used": false,
           "usedBy": null
         },
@@ -2421,6 +2454,7 @@
           "name": "OpenSpace",
           "dayToUse": 0,
           "usableOnce": false,
+          "level" : 2,
           "used": false,
           "usedBy": null
         },
@@ -2428,6 +2462,7 @@
           "name": "OpenSpace",
           "dayToUse": 0,
           "usableOnce": false,
+          "level" : 2,
           "used": false,
           "usedBy": null
         },
@@ -2435,6 +2470,7 @@
           "name": "OpenSpace",
           "dayToUse": 0,
           "usableOnce": false,
+          "level" : 2,
           "used": false,
           "usedBy": null
         }
@@ -2444,6 +2480,7 @@
           "name": "AbandonedStation",
           "dayToUse": 2,
           "usableOnce": true,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "crewNumberNeeded": 8,
@@ -2458,6 +2495,7 @@
           "name": "AbandonedStation",
           "dayToUse": 1,
           "usableOnce": true,
+          "level" : 2,
           "used": false,
           "usedBy": null,
           "crewNumberNeeded": 7,
@@ -2472,6 +2510,7 @@
           "name": "AbandonedStation",
           "dayToUse": 1,
           "usableOnce": true,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "crewNumberNeeded": 6,
@@ -2486,6 +2525,7 @@
           "name": "AbandonedStation",
           "dayToUse": 1,
           "usableOnce": true,
+          "level" : 1,
           "used": false,
           "usedBy": null,
           "crewNumberNeeded": 5,

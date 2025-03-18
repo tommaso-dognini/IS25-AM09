@@ -64,13 +64,15 @@ public class Game {
                 cardsToLoad.put(1, 1);
                 cardsToLoad.put(2, 2);
             }
-            this.pileDecks = new PileDeck[3];
-            this.pileDecks[0] = new PileDeck(new ArrayList<Card>(), this);
-            this.pileDecks[1] = new PileDeck(new ArrayList<Card>(), this);
-            this.pileDecks[2] = new PileDeck(new ArrayList<Card>(), this);
+            this.pileDecks = new PileDeck[4];
+            this.pileDecks[0] = new PileDeck(new ArrayList<Card>(), this, false);
+            this.pileDecks[1] = new PileDeck(new ArrayList<Card>(), this, true);
+            this.pileDecks[2] = new PileDeck(new ArrayList<Card>(), this, true);
+            this.pileDecks[3] = new PileDeck(new ArrayList<Card>(), this, true);
             this.pileDecks[0].loadPileDeck(this.deck, cardsToLoad);
             this.pileDecks[1].loadPileDeck(this.deck, cardsToLoad);
             this.pileDecks[2].loadPileDeck(this.deck, cardsToLoad);
+            this.pileDecks[3].loadPileDeck(this.deck, cardsToLoad);
             //load flight board
             this.flightBoard= BoardsLoader.loadFlightBoard(path, this);
             //load ShipComponents into the assemblingBoard
@@ -597,6 +599,9 @@ public class Game {
         return this.deck;
     }
 
+    public void setDeck(Deck deck) {
+        this.deck = deck;
+    }
 
     public Card getCurrentCard() {
         return this.currentCard;
@@ -636,5 +641,13 @@ public class Game {
 
     public void setCurrentCard(Card card) {
         this.currentCard = card;
+    }
+
+    public List<Card> getPileCards(){
+        List<Card> cards = new ArrayList<>();
+        for(PileDeck pileDeck : this.pileDecks){
+            cards.addAll(pileDeck.getCards());
+        }
+        return cards;
     }
 }
