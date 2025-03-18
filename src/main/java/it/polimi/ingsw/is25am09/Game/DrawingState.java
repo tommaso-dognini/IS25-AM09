@@ -23,6 +23,10 @@ public class DrawingState implements State {
     // IN EVERY STATE
     @Override
     public void quitGame(Player player) throws Exception{
+        if(player != this.game.getCurrentPlayer()){
+            throw new Exception("Invalid action!");
+        }
+
         throw new Exception("Invalid action!");
     }
 
