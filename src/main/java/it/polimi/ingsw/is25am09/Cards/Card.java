@@ -789,4 +789,8 @@ public abstract class Card {
     public Player getFirstDefeated(){
         return null;
     }
+
+    protected void rebuildListOfPlayers() {
+
+    }
 }

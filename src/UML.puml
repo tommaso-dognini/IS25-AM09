@@ -133,6 +133,7 @@ abstract Card{
 + removeBattery(x: int, y: int, player: Player): void
 + applyEffectCard(): void
 + getFirstDefeated(): void
+# rebuildListOfPlayers(): void
 }
 Player --> Card
 Card --> Game
@@ -309,6 +310,7 @@ class WarZoneCard extends Card{
 + setShotsDirections(value: int): void
 + getValidShots(index: int): bool
 + applyEffect(player: Player): void
+# rebuildListOfPlayers(): void
 }
 WarZoneCard --> Shot
 
