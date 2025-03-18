@@ -27,8 +27,8 @@ public class DrawingState implements State {
         if(player != this.game.getCurrentPlayer()){
             throw new Exception("Invalid action!");
         }
+        this.game.gameLeaveGame(player);
 
-        throw new Exception("Invalid action!");
     }
 
     // WAITING
