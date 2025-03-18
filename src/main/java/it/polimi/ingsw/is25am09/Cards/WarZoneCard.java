@@ -743,7 +743,7 @@ public class WarZoneCard extends Card {
     @Override
     public void applyEffectCard() throws Exception{
         try {
-            this.findPlayerWithMinCrew();
+            this.applyCardPenalty(this.penaltyLine);
         } catch (Exception e) {
             throw new Exception(e);
         }
@@ -779,5 +779,4 @@ public class WarZoneCard extends Card {
         orderedPlayers.removeFirst();
         super.game.setPlayerRankingBeforeDrawing(orderedPlayers);
     }
-
 }

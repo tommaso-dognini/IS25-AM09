@@ -412,13 +412,37 @@ public class CheckTurnState implements State {
                 break;
 
             case "WarZone":
-                if (this.numWarZonePenalty == 3)
+                if (this.game.getCurrentCard().getPenaltyLine() == 3)
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
                     this.game.setState(this.game.getStatesMap().get("DRAWING"));
                 }
                 else {
+                    // get the current penalty
+                    Card current = this.game.getCurrentCard();
+                    int penaltyLine = current.getPenaltyLine();
+                    WarZoneLine type = current.getWarZoneLines()[penaltyLine];
 
+                    if(type == WarZoneLine.LESSCREWMAN)
+                    {
+                        this.game.setState(this.game.getStatesMap().get("TURN"));
+                        current.applyEffectCard();
+
+                    }
+                    else if (type == WarZoneLine.LESSENGINEPOWER)
+                    {
+                        this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                        this.game.getCurrentCard().enginePower(this.game.getCurrentPlayer());
+                    }
+                    else if (type == WarZoneLine.LESSFIREPOWER)
+                    {
+                        this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                        this.game.getCurrentCard().firePower(this.game.getCurrentPlayer());
+                    }
+                    else
+                    {
+                        throw new Exception("Invalid type of penalty");
+                    }
                 }
                 break;
 

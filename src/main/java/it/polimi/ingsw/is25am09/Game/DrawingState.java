@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Game;
 import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.WarZoneLine;
 import it.polimi.ingsw.is25am09.Cards.Deck;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
@@ -162,6 +163,11 @@ public class DrawingState implements State {
         String thisCardName = this.game.getCurrentCard().getName();
         Card thisCard = this.game.getCurrentCard();
 
+        // remove the first player from the turn list
+        List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+        turnList.removeFirst();
+        this.game.setPlayerRankingBeforeDrawing(turnList);
+
         switch (thisCardName) {
 
             case "AbandonedShip":
@@ -203,18 +209,35 @@ public class DrawingState implements State {
                 thisCard.applyEffectCard(); // first automatic call
                 break;
             case "WarZone":
-                game.setState(this.game.getStatesMap().get("TURN"));
-                thisCard.applyCardPenalty(0); // first call
+                // get the current penalty
+                Card current = this.game.getCurrentCard();
+                int penaltyLine = current.getPenaltyLine();
+                WarZoneLine type = current.getWarZoneLines()[penaltyLine];
+
+                if(type == WarZoneLine.LESSCREWMAN)
+                {
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    current.applyEffectCard();
+
+                }
+                else if (type == WarZoneLine.LESSENGINEPOWER)
+                {
+                    this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                    this.game.getCurrentCard().enginePower(this.game.getCurrentPlayer());
+                }
+                else if (type == WarZoneLine.LESSFIREPOWER)
+                {
+                    this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                    this.game.getCurrentCard().firePower(this.game.getCurrentPlayer());
+                }
+                else
+                {
+                    throw new Exception("Invalid type of penalty");
+                }
                 break;
             default:
                 throw new Exception("The card does not exist!");
         }
-
-        // remove the first player from the turn list
-        List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
-        turnList.removeFirst();
-        this.game.setPlayerRankingBeforeDrawing(turnList);
-
     }
 
     @Override

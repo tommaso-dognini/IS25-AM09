@@ -539,6 +539,7 @@ public class Game {
 
     public void setState(State state) {
         this.currentState = state;
+        this.currentCard.resetFireOrEngine();
         this.internalState = 0;
     }
     public State getState() {

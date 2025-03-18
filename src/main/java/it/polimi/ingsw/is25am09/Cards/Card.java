@@ -199,6 +199,7 @@ public abstract class Card {
 
     public void resetFireOrEngine() {
         this.fireOrCannonPower = 0;
+        this.fireOrCannonList = null;
     }
 
     public void increaseFireOrEngine(double value) {
@@ -242,7 +243,28 @@ public abstract class Card {
             this.increaseFireOrEngine(totalFirePower);
             if (this.fireOrCannonList.isEmpty())
             {
-                this.getGame().setInternalState(-1);
+                if(Objects.equals(this.getName(), "WarZone")) {
+                    this.game.getCurrentCard().addFirePowerValue(this.game.getCurrentPlayer(), this.getFireOrCannonPower());
+                    List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                    if (turnList.isEmpty()) {
+                        this.getGame().setInternalState(-1);
+                        this.game.setState(this.game.getStatesMap().get("TURN"));
+                        this.game.getCurrentCard().applyEffectCard();
+                    } else {
+                        this.game.setCurrentPlayer(turnList.getFirst());
+                        turnList.removeFirst();
+                        this.game.setPlayerRankingBeforeDrawing(turnList);
+                        this.game.setInternalState(0);
+                        this.resetFireOrEngine();
+                        this.firePower(this.game.getCurrentPlayer());
+                    }
+                }
+                else
+                {
+                    this.getGame().setInternalState(-1);
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    this.game.getCurrentCard().applyEffectCard();
+                }
             }
             else
             {
@@ -292,7 +314,28 @@ public abstract class Card {
         this.increaseFireOrEngine(totalFirePower);
         if (this.fireOrCannonList.isEmpty())
         {
-            this.getGame().setInternalState(-1);
+            if(Objects.equals(this.getName(), "WarZone")) {
+                this.game.getCurrentCard().addFirePowerValue(this.game.getCurrentPlayer(), this.getFireOrCannonPower());
+                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                if (turnList.isEmpty()) {
+                    this.getGame().setInternalState(-1);
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    this.game.getCurrentCard().applyEffectCard();
+                } else {
+                    this.game.setCurrentPlayer(turnList.getFirst());
+                    turnList.removeFirst();
+                    this.game.setPlayerRankingBeforeDrawing(turnList);
+                    this.game.setInternalState(0);
+                    this.resetFireOrEngine();
+                    this.firePower(this.game.getCurrentPlayer());
+                }
+            }
+            else
+            {
+                this.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("TURN"));
+                this.game.getCurrentCard().applyEffectCard();
+            }
         }
     }
 
@@ -326,11 +369,28 @@ public abstract class Card {
             this.increaseFireOrEngine(1);
             if (this.fireOrCannonList.isEmpty())
             {
-                this.getGame().setInternalState(-1);
-            }
-            else
-            {
-                this.getGame().setInternalState(0);
+                if(Objects.equals(this.getName(), "WarZone")) {
+                    this.game.getCurrentCard().addEnginePowerValue(this.game.getCurrentPlayer(), (int) this.getFireOrCannonPower());
+                    List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                    if (turnList.isEmpty()) {
+                        this.getGame().setInternalState(-1);
+                        this.game.setState(this.game.getStatesMap().get("TURN"));
+                        this.game.getCurrentCard().applyEffectCard();
+                    } else {
+                        this.game.setCurrentPlayer(turnList.getFirst());
+                        turnList.removeFirst();
+                        this.game.setPlayerRankingBeforeDrawing(turnList);
+                        this.game.setInternalState(0);
+                        this.resetFireOrEngine();
+                        this.enginePower(this.game.getCurrentPlayer());
+                    }
+                }
+                else
+                {
+                    this.getGame().setInternalState(-1);
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    this.game.getCurrentCard().applyEffectCard();
+                }
             }
             this.activate();
         } catch (Exception e) {
@@ -365,7 +425,28 @@ public abstract class Card {
         fireOrCannonList.remove(selected);
         if (this.fireOrCannonList.isEmpty())
         {
-            this.getGame().setInternalState(-1);
+            if(Objects.equals(this.getName(), "WarZone")) {
+                this.game.getCurrentCard().addEnginePowerValue(this.game.getCurrentPlayer(), (int) this.getFireOrCannonPower());
+                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                if (turnList.isEmpty()) {
+                    this.getGame().setInternalState(-1);
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    this.game.getCurrentCard().applyEffectCard();
+                } else {
+                    this.game.setCurrentPlayer(turnList.getFirst());
+                    turnList.removeFirst();
+                    this.game.setPlayerRankingBeforeDrawing(turnList);
+                    this.game.setInternalState(0);
+                    this.resetFireOrEngine();
+                    this.enginePower(this.game.getCurrentPlayer());
+                }
+            }
+            else
+            {
+                this.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("TURN"));
+                this.game.getCurrentCard().applyEffectCard();
+            }
         }
     }
 
@@ -417,7 +498,22 @@ public abstract class Card {
         // If there are no double cannons, set the internal state to -1
         if (this.fireOrCannonList.isEmpty())
         {
-            this.getGame().setInternalState(-1);
+            if(Objects.equals(this.getName(), "WarZone")) {
+                this.game.getCurrentCard().addFirePowerValue(this.game.getCurrentPlayer(), (int) this.getFireOrCannonPower());
+                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                if (turnList.isEmpty()) {
+                    this.getGame().setInternalState(-1);
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    this.game.getCurrentCard().applyEffectCard();
+                } else {
+                    this.game.setCurrentPlayer(turnList.getFirst());
+                    turnList.removeFirst();
+                    this.game.setPlayerRankingBeforeDrawing(turnList);
+                    this.game.setInternalState(0);
+                    this.resetFireOrEngine();
+                    this.firePower(this.game.getCurrentPlayer());
+                }
+            }
         }
         else
         {
@@ -461,7 +557,22 @@ public abstract class Card {
         // If there are no double engines, set the internal state to -1
         if (this.fireOrCannonList.isEmpty())
         {
-            this.getGame().setInternalState(-1);
+            if(Objects.equals(this.getName(), "WarZone")) {
+                this.game.getCurrentCard().addEnginePowerValue(this.game.getCurrentPlayer(), (int) this.getFireOrCannonPower());
+                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                if (turnList.isEmpty()) {
+                    this.getGame().setInternalState(-1);
+                    this.game.setState(this.game.getStatesMap().get("TURN"));
+                    this.game.getCurrentCard().applyEffectCard();
+                } else {
+                    this.game.setCurrentPlayer(turnList.getFirst());
+                    turnList.removeFirst();
+                    this.game.setPlayerRankingBeforeDrawing(turnList);
+                    this.game.setInternalState(0);
+                    this.resetFireOrEngine();
+                    this.firePower(this.game.getCurrentPlayer());
+                }
+            }
         }
         else
         {

@@ -150,31 +150,6 @@ public class ActivateState implements State {
         } catch (Exception e) {
             throw new Exception(e);
         }
-
-        if(Objects.equals(currentCard.getName(), "WarZone")) {
-            if (this.game.getInternalState() == -1) {
-                this.game.setInternalState(0);
-                currentCard.addEnginePowerValue(this.game.getCurrentPlayer(), currentCard.getEnginePower());
-                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
-                if (turnList.isEmpty()) {
-                    this.game.setState(this.game.getStatesMap().get("TURN"));
-                    currentCard.applyCardPenalty(currentCard.getPenaltyLine());
-                } else {
-                    Player currentPlayer = turnList.getFirst();
-                    turnList.removeFirst();
-                    this.game.setPlayerRankingBeforeDrawing(turnList);
-                    this.game.setInternalState(0);
-                    currentCard.enginePower(currentPlayer);
-
-                }
-            }
-        }
-
-        else if(this.game.getInternalState() == -1) {
-            this.game.setInternalState(0);
-            game.setState(this.game.getStatesMap().get("TURN"));
-            currentCard.applyEffectCard(); // first automatic call
-        }
     }
 
     @Override
@@ -184,31 +159,6 @@ public class ActivateState implements State {
             currentCard.declineEnginePower(x, y);
         } catch (Exception e) {
             throw new Exception(e);
-        }
-
-        if(Objects.equals(currentCard.getName(), "WarZone")) {
-            if (this.game.getInternalState() == -1) {
-                this.game.setInternalState(0);
-                currentCard.addEnginePowerValue(this.game.getCurrentPlayer(), currentCard.getEnginePower());
-                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
-                if (turnList.isEmpty()) {
-                    this.game.setState(this.game.getStatesMap().get("TURN"));
-                    currentCard.applyCardPenalty(currentCard.getPenaltyLine());
-                } else {
-                    Player currentPlayer = turnList.getFirst();
-                    turnList.removeFirst();
-                    this.game.setPlayerRankingBeforeDrawing(turnList);
-                    this.game.setInternalState(0);
-                    currentCard.enginePower(currentPlayer);
-
-                }
-            }
-        }
-
-        else if(this.game.getInternalState() == -1) {
-            this.game.setInternalState(0);
-            game.setState(this.game.getStatesMap().get("TURN"));
-            currentCard.applyEffectCard(); // first automatic call
         }
     }
 
@@ -220,31 +170,6 @@ public class ActivateState implements State {
         } catch (Exception e) {
             throw new Exception(e);
         }
-
-        if(Objects.equals(currentCard.getName(), "WarZone")) {
-            if (this.game.getInternalState() == -1) {
-                this.game.setInternalState(0);
-                currentCard.addFirePowerValue(this.game.getCurrentPlayer(), currentCard.getFirePower());
-                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
-                if (turnList.isEmpty()) {
-                    this.game.setState(this.game.getStatesMap().get("TURN"));
-                    currentCard.applyCardPenalty(currentCard.getPenaltyLine());
-                } else {
-                    Player currentPlayer = turnList.getFirst();
-                    turnList.removeFirst();
-                    this.game.setPlayerRankingBeforeDrawing(turnList);
-                    this.game.setInternalState(0);
-                    currentCard.FirePower(currentPlayer);
-
-                }
-            }
-        }
-
-        else if(this.game.getInternalState() == -1) {
-            this.game.setInternalState(0);
-            game.setState(this.game.getStatesMap().get("TURN"));
-            currentCard.applyEffectCard(); // first automatic call
-        }
     }
 
     @Override
@@ -254,31 +179,6 @@ public class ActivateState implements State {
             currentCard.acceptFirePower(x, y);
         } catch (Exception e) {
             throw new Exception(e);
-        }
-
-        if(Objects.equals(currentCard.getName(), "WarZone")) {
-            if (this.game.getInternalState() == -1) {
-                this.game.setInternalState(0);
-                currentCard.addFirePowerValue(this.game.getCurrentPlayer(), currentCard.getFirePower());
-                List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
-                if (turnList.isEmpty()) {
-                    this.game.setState(this.game.getStatesMap().get("TURN"));
-                    currentCard.applyCardPenalty(currentCard.getPenaltyLine());
-                } else {
-                    Player currentPlayer = turnList.getFirst();
-                    turnList.removeFirst();
-                    this.game.setPlayerRankingBeforeDrawing(turnList);
-                    this.game.setInternalState(0);
-                    currentCard.FirePower(currentPlayer);
-
-                }
-            }
-        }
-
-        else if(this.game.getInternalState() == -1) {
-            this.game.setInternalState(0);
-            game.setState(this.game.getStatesMap().get("TURN"));
-            currentCard.applyEffectCard(); // first automatic call
         }
     }
 
