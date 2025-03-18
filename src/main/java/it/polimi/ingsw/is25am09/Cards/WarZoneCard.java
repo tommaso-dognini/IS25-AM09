@@ -335,6 +335,8 @@ public class WarZoneCard extends Card {
         selected.removeAnAstroDude();
         this.priceInCrew--;
         if (this.priceInCrew == 0) {
+            this.penaltyLine++;
+            this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
@@ -372,6 +374,8 @@ public class WarZoneCard extends Card {
         this.priceInResources--;
         super.getGame().addResources(resourceType, quantity);
         if(this.priceInResources == 0) {
+            this.penaltyLine++;
+            this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
@@ -400,6 +404,8 @@ public class WarZoneCard extends Card {
                 } catch (Exception e) {
                     throw new Exception("Rocket position not found");
                 }
+                this.penaltyLine++;
+                this.rebuildListOfPlayers();
                 super.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
                 this.game.getState().checkTurn();
@@ -518,11 +524,6 @@ public class WarZoneCard extends Card {
                 throw new Exception("Error in removing the component");
             }
         };
-        if(shotIndex == getShotsList().size() - 1) {
-            super.getGame().setInternalState(-1);
-            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-            this.game.getState().checkTurn();
-        }
     }
 
     @Override
@@ -589,15 +590,17 @@ public class WarZoneCard extends Card {
         // if shot is in the right direction
         if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
             try {
+                // the shield is activated, nothing happens
+                System.out.println("Il colpo è stato bloccato!");
+                super.activate();
                 shotIndex++;
                 if (shotIndex == getShotsList().size()) {
+                    this.penaltyLine++;
+                    this.rebuildListOfPlayers();
                     super.getGame().setInternalState(-1);
                     this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
                     this.game.getState().checkTurn();
                 }
-                // the shield is activated, nothing happens
-                System.out.println("Il colpo è stato bloccato!");
-                super.activate();
             } catch (Exception e) {
                 // shield is not activated, the component is removed
                 throw new Exception(e);
@@ -627,6 +630,8 @@ public class WarZoneCard extends Card {
         shotIndex++;
         if(shotIndex == getShotsList().size()){
             shotIndex = 0;
+            this.penaltyLine++;
+            this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
@@ -707,6 +712,8 @@ public class WarZoneCard extends Card {
         shotIndex++;
         if(shotIndex == getShotsList().size()){
             shotIndex = 0;
+            this.penaltyLine++;
+            this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
@@ -740,6 +747,37 @@ public class WarZoneCard extends Card {
         } catch (Exception e) {
             throw new Exception(e);
         }
+    }
+
+    @Override
+    protected void rebuildListOfPlayers() {
+
+        // Create a list of rockets
+        Map<Rocket, Integer> usersPositions = super.getGame().getFlightBoard().getRocketsPositions();
+        List<Rocket> rockets = new ArrayList<>(usersPositions.keySet());
+
+        // Order the rockets by lap, first, and position, secondly
+        rockets.sort((r1, r2) -> {
+            int lapCompare = Integer.compare(r1.getLap(), r2.getLap());
+            if (lapCompare != 0) {
+                // If lap1 > lap2, return -1
+                return -lapCompare;
+            }
+
+            // If lap1 = lap2, compare the positions
+            int posCompare = Integer.compare(usersPositions.get(r1), usersPositions.get(r2));
+            return -posCompare;
+        });
+
+        // Build a list of players ordered by the rockets' order
+        List<Player> orderedPlayers = new ArrayList<>();
+        for (Rocket rocket : rockets) {
+            orderedPlayers.add(rocket.getPlayer());
+        }
+
+        super.getGame().setCurrentPlayer(orderedPlayers.getFirst());
+        orderedPlayers.removeFirst();
+        super.game.setPlayerRankingBeforeDrawing(orderedPlayers);
     }
 
 }
