@@ -161,7 +161,13 @@ public class InhabitantsPlacingState implements State {
                 throw new Exception("Cell already occupied!");
             }
         }
+
         catch (Exception e)
+        {
+            throw new Exception("Invalid cell!");
+        }
+
+        if(selected instanceof CentralCabinComponent && inhabitantType != InhabitantsType.NORMAL)
         {
             throw new Exception("Invalid cell!");
         }
@@ -227,10 +233,6 @@ public class InhabitantsPlacingState implements State {
         for (ShipComponent cabin : cabins)
         {
             if (cabin.getInhabitants().isEmpty())
-            {
-                found = false;
-            }
-            else if (cabin.getInhabitants().size() == 1 && cabin.getInhabitants().getFirst() == InhabitantsType.NORMAL)
             {
                 found = false;
             }

@@ -58,7 +58,7 @@ public class PlanetsCard extends Card {
     @Override
     public void choosePlanet(Player player, Planet selectedPlanet) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -106,7 +106,7 @@ public class PlanetsCard extends Card {
     @Override
     public void decline(Player player) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -123,7 +123,7 @@ public class PlanetsCard extends Card {
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -167,7 +167,7 @@ public class PlanetsCard extends Card {
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -211,7 +211,7 @@ public class PlanetsCard extends Card {
     @Override
     public void stopEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }

@@ -305,7 +305,7 @@ public class WarZoneCard extends Card {
     @Override
     public void removeAstro(int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -346,7 +346,7 @@ public class WarZoneCard extends Card {
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -557,7 +557,7 @@ public class WarZoneCard extends Card {
     @Override
     public void activateShield(Player player, int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 5 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -614,7 +614,7 @@ public class WarZoneCard extends Card {
     @Override
     public void declineShield(Player player) throws Exception {
         if (super.getGame().getInternalState() != 5 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -644,7 +644,7 @@ public class WarZoneCard extends Card {
     @Override
     public void rollShotDice(Player player, Dice dice) throws Exception{
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -674,7 +674,7 @@ public class WarZoneCard extends Card {
     @Override
     public void applyEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 6 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()){
+                || this.game.getStatesMap().get("TURN") != this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()) {

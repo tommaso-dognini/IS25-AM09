@@ -177,12 +177,13 @@ public class ShipBoard {
 
                         // controllo se sono attaccate ad altri supporti vitali dello stesso colore
                         for (ShipComponent connectedComponent : connected) {
-                            if ((inhabitants.getFirst() == InhabitantsType.BROWN_ALIEN &&
-                                    connectedComponent.getVitalColor() == AlienType.BROWN) ||
-                                    ( inhabitants.getFirst() == InhabitantsType.PURPLE_ALIEN &&
-                                            connectedComponent.getVitalColor() == AlienType.PURPLE))
-                            {
-                                delete = false;
+                            if (connectedComponent != component) {
+                                if ((inhabitants.getFirst() == InhabitantsType.BROWN_ALIEN &&
+                                        connectedComponent.getVitalColor() == AlienType.BROWN) ||
+                                        (inhabitants.getFirst() == InhabitantsType.PURPLE_ALIEN &&
+                                                connectedComponent.getVitalColor() == AlienType.PURPLE)) {
+                                    delete = false;
+                                }
                             }
                         }
                     }
@@ -226,7 +227,7 @@ public class ShipBoard {
                     if (grid[i][j] == component) {
                         try {
                             int[] coord = this.getComponentCoordinates(component);
-                            this.checkAlien(coord[0]-xCellsOfSet, coord[1]=yCellsOfSet);
+                            this.checkAlien(coord[0] - xCellsOfSet, coord[1] - yCellsOfSet);
                         } catch (Exception e) {
                             throw new Exception(e);
                         }
@@ -493,8 +494,12 @@ public class ShipBoard {
         List<ShipComponent> components = new ArrayList<ShipComponent>();
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
-                if (grid[i][j].getType() == componentType) {
-                    components.add(grid[i][j]);
+                if (!this.isUsableCoordinates(i + this.xCellsOfSet, j + this.yCellsOfSet)) {
+                   if (getComponent(i + this.xCellsOfSet, j + this.yCellsOfSet) != null){
+                       if (grid[i][j].getType() == componentType) {
+                           components.add(grid[i][j]);
+                       }
+                   }
                 }
             }
         }

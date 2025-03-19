@@ -17,7 +17,7 @@ public class OpenSpaceCard extends Card {
     @Override
     public void accept(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("OpenSpace")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }

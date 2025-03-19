@@ -37,7 +37,7 @@ public class AbandonedStationCard extends Card {
     @Override
     public void accept(Player player) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -55,7 +55,7 @@ public class AbandonedStationCard extends Card {
     @Override
     public void stopEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -91,7 +91,7 @@ public class AbandonedStationCard extends Card {
     @Override
     public void decline(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -125,7 +125,7 @@ public class AbandonedStationCard extends Card {
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -160,7 +160,7 @@ public class AbandonedStationCard extends Card {
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         ShipComponent selectedComponent;
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }

@@ -152,7 +152,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void activateShield(Player player, int x, int y) throws Exception{
         if (this.game.getInternalState() != 3 || !this.game.getCurrentCard().getName().equals("Pirates")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()) {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception ("Invalid action");
         }
 
@@ -215,7 +215,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     @Override
     public void declineShield(Player player) throws Exception {
-        if (this.game.getInternalState() != 3 || !this.game.getCurrentCard().getName().equals("Pirates") || this.game.getStatesMap().get("TURN") == this.game.getState()){
+        if (this.game.getInternalState() != 3 || !this.game.getCurrentCard().getName().equals("Pirates") || this.game.getStatesMap().get("TURN") != this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != this.game.getCurrentPlayer())    {
@@ -239,7 +239,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void rollShotDice(Player player, Dice dice) throws Exception{
         if (this.game.getInternalState() != 1 || !this.game.getCurrentCard().getName().equals("Pirates")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()) {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception ("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {
@@ -275,7 +275,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void applyEffect(Player player) throws Exception{
         if (this.game.getInternalState() != 2 || !this.game.getCurrentCard().getName().equals("Pirates")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()){
+                || this.game.getStatesMap().get("TURN") != this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {
@@ -325,7 +325,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void attackResult(Player player) throws Exception{
         if (this.game.getInternalState() != 0 || !this.game.getCurrentCard().getName().equals("Pirates")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()) {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception ("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {
@@ -358,7 +358,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void acceptReward(Player player) throws Exception {
         if (this.game.getInternalState() != 4 || !this.game.getCurrentCard().getName().equals("Pirates")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()) {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception ("Invalid action");
         }
         if (player != this.game.getCurrentPlayer())
@@ -379,7 +379,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void declineReward(Player player) throws Exception {
         if (this.game.getInternalState() != 4 || !this.game.getCurrentCard().getName().equals("Pirates")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()) {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception ("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {

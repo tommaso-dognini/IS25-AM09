@@ -574,6 +574,9 @@ public class Game {
             selected = player.getShipBoard().getComponent(x, y);
             try {
                 selected.addAnAstroDude(inhabitantType);
+                if (inhabitantType == InhabitantsType.NORMAL) {
+                    selected.addAnAstroDude(inhabitantType);
+                }
             } catch (Exception e) {
                 System.out.println(e);
             }

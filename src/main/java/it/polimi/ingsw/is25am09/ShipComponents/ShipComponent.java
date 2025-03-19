@@ -7,14 +7,13 @@ import java.util.*;
 public sealed class ShipComponent permits CabinComponent, CannonComponent, EnergyHolderComponent, EngineComponent, HoldComponent, ShieldComponent, VitalSupportComponent {
     protected Map<Side, Integer> connectorsMap;   //Gli interi vanno da 0 (liscio) a 3 (universale)
     protected boolean flipped;
-    protected boolean welded;
+    protected boolean welded = false;
 
     //Constructor methods
 
     public ShipComponent(Map<Side, Integer> connectorsMap) {
         this.connectorsMap = connectorsMap;
         this.flipped = false;
-        this.welded = false;
     }
 
     //+isWelded() : bool
