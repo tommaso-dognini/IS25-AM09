@@ -107,6 +107,10 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
     public boolean isSpecial(){return false;}
     public void addResources(ResourceType resourceType, int n) throws Exception {}
 
+    protected int getNumTotalResources() {
+        return 0;
+    }
+
     public Side[] getPointingArray(){return null;}
     public void setPointingArray(Side pointing){}
     public boolean isSideProtected(Side side){return false;};

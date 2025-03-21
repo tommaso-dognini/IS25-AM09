@@ -5,26 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/BoardsLoader.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/BoardsLoader.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/FlightBoard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/FlightBoard.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedShipCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedShipCard.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedStationCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedStationCard.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Deck.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Deck.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/OpenSpaceCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/OpenSpaceCard.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/PiratesCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/PiratesCard.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/PlanetsCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/PlanetsCard.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/SlaversCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/SlaversCard.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/SmugglersCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/SmugglersCard.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/Game.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/ShipCheckingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/ShipCheckingState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/WaitingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/WaitingState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/HoldComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/HoldComponent.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponent.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponentLoader.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponentLoader.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/SpecialHoldComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/SpecialHoldComponent.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Boards/ShipBoardTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Boards/ShipBoardTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -39,8 +25,8 @@
         <option value="Interface" />
         <option value="Kotlin Class" />
         <option value="package-info" />
-        <option value="Class" />
         <option value="JUnit5 Test Class" />
+        <option value="Class" />
       </list>
     </option>
   </component>
@@ -89,6 +75,11 @@
   "keyToString": {
     "Application.Starter.executor": "Run",
     "JUnit.AssemblingStateTest.shouldBeUsed.executor": "Run",
+    "JUnit.FlightBoardTest.shouldGetFirstRocket.executor": "Run",
+    "JUnit.FlightBoardTest.shouldGetRocketsPositions.executor": "Run",
+    "JUnit.FlightBoardTest.shouldMoveRocket.executor": "Debug",
+    "JUnit.FlightBoardTest.shouldRemoveRocket.executor": "Run",
+    "JUnit.FlightBoardTest.shouldSetUpPosition.executor": "Run",
     "JUnit.GameTest.gameShouldNotBeNull.executor": "Run",
     "JUnit.MeteorShowerCardTest.executor": "Run",
     "JUnit.MeteorShowerCardTest.testAttackResult_HeavyShotBlockedByCannon.executor": "Debug",
@@ -98,9 +89,15 @@
     "JUnit.ShipBoardTest.placeComponentTest.executor": "Run",
     "JUnit.ShipBoardTest.setUp.executor": "Run",
     "JUnit.ShipBoardTest.shouldChecKAlien.executor": "Run",
+    "JUnit.ShipBoardTest.shouldGetAllComponentsAtColumn.executor": "Run",
+    "JUnit.ShipBoardTest.shouldGetAllComponentsAtRow.executor": "Run",
+    "JUnit.ShipBoardTest.shouldGetConnectedComponents.executor": "Run",
     "JUnit.ShipBoardTest.shouldGetNumberOfSlushComponent.executor": "Run",
     "JUnit.ShipBoardTest.shouldGetTotalInhabitants.executor": "Debug",
+    "JUnit.ShipBoardTest.shouldGetTotalResourcesMap.executor": "Debug",
+    "JUnit.ShipBoardTest.shouldIsUsableCoordinates.executor": "Debug",
     "JUnit.ShipBoardTest.shouldPlaceAllComponents.executor": "Run",
+    "JUnit.ShipBoardTest.shouldRemoveComponentAtRow.executor": "Run",
     "Maven.IS25AM09 [install].executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -144,40 +141,8 @@
       <command value="mvn install" />
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.GameTest.gameShouldNotBeNull">
-    <configuration name="AssemblingStateTest.shouldBeUsed" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Game.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Game" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Game.AssemblingStateTest" />
-      <option name="METHOD_NAME" value="shouldBeUsed" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="GameTest.gameShouldNotBeNull" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Game.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Game" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Game.GameTest" />
-      <option name="METHOD_NAME" value="gameShouldNotBeNull" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="ShipBoardTest.shouldChecKAlien" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="JUnit.FlightBoardTest.shouldIsDubbed">
+    <configuration name="FlightBoardTest.shouldGetFirstRocket" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -186,14 +151,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.ShipBoardTest" />
-      <option name="METHOD_NAME" value="shouldChecKAlien" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.FlightBoardTest" />
+      <option name="METHOD_NAME" value="shouldGetFirstRocket" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="ShipBoardTest.shouldGetTotalInhabitants" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="FlightBoardTest.shouldGetRocketsPositions" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -202,14 +167,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.ShipBoardTest" />
-      <option name="METHOD_NAME" value="shouldGetTotalInhabitants" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.FlightBoardTest" />
+      <option name="METHOD_NAME" value="shouldGetRocketsPositions" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="ShipBoardTest.shouldPlaceAllComponents" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="FlightBoardTest.shouldIsDubbed" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -218,8 +183,40 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.ShipBoardTest" />
-      <option name="METHOD_NAME" value="shouldPlaceAllComponents" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.FlightBoardTest" />
+      <option name="METHOD_NAME" value="shouldIsDubbed" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="FlightBoardTest.shouldMoveRocket" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Boards.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.FlightBoardTest" />
+      <option name="METHOD_NAME" value="shouldMoveRocket" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="FlightBoardTest.shouldRemoveRocket" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Boards.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.FlightBoardTest" />
+      <option name="METHOD_NAME" value="shouldRemoveRocket" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -227,11 +224,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.GameTest.gameShouldNotBeNull" />
-        <item itemvalue="JUnit.AssemblingStateTest.shouldBeUsed" />
-        <item itemvalue="JUnit.ShipBoardTest.shouldChecKAlien" />
-        <item itemvalue="JUnit.ShipBoardTest.shouldGetTotalInhabitants" />
-        <item itemvalue="JUnit.ShipBoardTest.shouldPlaceAllComponents" />
+        <item itemvalue="JUnit.FlightBoardTest.shouldIsDubbed" />
+        <item itemvalue="JUnit.FlightBoardTest.shouldMoveRocket" />
+        <item itemvalue="JUnit.FlightBoardTest.shouldGetFirstRocket" />
+        <item itemvalue="JUnit.FlightBoardTest.shouldRemoveRocket" />
+        <item itemvalue="JUnit.FlightBoardTest.shouldGetRocketsPositions" />
       </list>
     </recent_temporary>
   </component>
@@ -297,7 +294,12 @@
       <workItem from="1742196292458" duration="3314000" />
       <workItem from="1742210718068" duration="2184000" />
       <workItem from="1742288621103" duration="6140000" />
-      <workItem from="1742381464443" duration="9914000" />
+      <workItem from="1742381464443" duration="10545000" />
+      <workItem from="1742398416673" duration="655000" />
+      <workItem from="1742567030014" duration="4110000" />
+      <workItem from="1742571328915" duration="2274000" />
+      <workItem from="1742573647210" duration="5896000" />
+      <workItem from="1742579603878" duration="1543000" />
     </task>
     <servers />
   </component>
