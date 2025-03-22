@@ -475,7 +475,10 @@ public class ShipBoard {
     }
 
     // Returns the ShipComponent at the given coordinates
-    public ShipComponent getComponent(int x, int y) {
+    public ShipComponent getComponent(int x, int y){
+        if (x >= width + xCellsOfSet || y >= height + yCellsOfSet || x < xCellsOfSet || y < yCellsOfSet) {
+            return null;
+        }
         return grid[x - xCellsOfSet][y - yCellsOfSet];
     }
 

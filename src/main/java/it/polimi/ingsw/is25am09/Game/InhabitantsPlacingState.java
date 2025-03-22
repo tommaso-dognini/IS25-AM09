@@ -1,5 +1,4 @@
 package it.polimi.ingsw.is25am09.Game;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
@@ -321,7 +320,7 @@ public class InhabitantsPlacingState implements State {
     }
 
     @Override
-    public void choosePlanet(Player player, Planet planet) throws Exception {
+    public void choosePlanet(Player player, int planetIndex) throws Exception {
         throw new Exception("Invalid action!");
     }
 

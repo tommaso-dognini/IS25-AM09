@@ -31,22 +31,26 @@ public class OpenSpaceCard extends Card {
         if (totalEnginePower == 0)
         {
             super.game.gameLeaveGame(player);
+            super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
-
-        try {
-            System.out.println("Avanzamento di" + totalEnginePower + " caselle in corso... Posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
-        } catch (Exception e) {
-            throw new Exception("Rocket position not found");
+        else {
+            try {
+                System.out.println("Avanzamento di" + totalEnginePower + " caselle in corso... Posizione attuale: " + super.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+            } catch (Exception e) {
+                throw new Exception("Rocket position not found");
+            }
+            super.getGame().getFlightBoard().moveRocket(player.getRocket(), totalEnginePower);
+            try {
+                System.out.println("Avanzamento completato! Nuova posizione: " + super.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+            } catch (Exception e) {
+                throw new Exception("Rocket position not found");
+            }
+            super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
-        this.getGame().getFlightBoard().moveRocket(player.getRocket(), totalEnginePower);
-        try {
-            System.out.println("Avanzamento completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
-        } catch (Exception e) {
-            throw new Exception("Rocket position not found");
-        }
-        super.getGame().setInternalState(-1);
-        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-        this.game.getState().checkTurn();
     }
 
     @Override

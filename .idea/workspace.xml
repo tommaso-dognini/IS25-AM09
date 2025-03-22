@@ -5,14 +5,34 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_15_03_2025_15_05_[Changes]/shelved.patch" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_15_03_2025_15_05__Changes_.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_15_03_2025_15_06_[Changes]/shelved.patch" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_15_03_2025_15_06__Changes_.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedShipCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedShipCard.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedStationCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedStationCard.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/CardsObject/Planet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/CardsObject/Planet.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Deck.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Deck.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/OpenSpaceCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/OpenSpaceCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/PlanetsCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/PlanetsCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/SmugglersCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/SmugglersCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/StarDustCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/StarDustCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/ActivateState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/ActivateState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/AssemblingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/AssemblingState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/CheckTurnState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/CheckTurnState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/DrawingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/DrawingState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/Game.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/RewardState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/RewardState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/ShipCheckingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/ShipCheckingState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/State.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/State.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/TurnState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/TurnState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/WaitingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/WaitingState.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/HoldComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/HoldComponent.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponentLoader.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponentLoader.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Boards/ShipBoardTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Boards/ShipBoardTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -82,6 +102,9 @@
     "JUnit.AssemblingStateTest.shouldBeUsed.executor": "Run",
     "JUnit.CardTest.shouldCannonPower.executor": "Run",
     "JUnit.CardTest.shouldEnginePower.executor": "Debug",
+    "JUnit.DeckTest.shouldAll.executor": "Run",
+    "JUnit.DeckTest.shouldCreateDeck.executor": "Run",
+    "JUnit.EpidemyCardTest.shouldAll.executor": "Run",
     "JUnit.FlightBoardTest.shouldGetFirstRocket.executor": "Run",
     "JUnit.FlightBoardTest.shouldGetRocketsPositions.executor": "Run",
     "JUnit.FlightBoardTest.shouldIsDubbed.executor": "Run",
@@ -94,6 +117,22 @@
     "JUnit.MeteorShowerCardTest.testAttackResult_NoValidShot.executor": "Debug",
     "JUnit.MeteorShowerCardTest.testRollMeteorDice_Success (1).executor": "Run",
     "JUnit.MeteorShowerCardTest.testRollMeteorDice_Success.executor": "Run",
+    "JUnit.OpenSpaceCardTest.shouldApplyEffectCard.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldAddResources.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldAddResourcesInvalidAction.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldAddResourcesWrongComponent.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldAddResourcesWrongResource.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldChoosePlanet.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldChoosePlanetAlreadyOccupied.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldChoosePlanetNotInMap.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldDecline.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldRemoveResources.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldRemoveResourcesInvalidAction.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldRemoveResourcesWrongComponent.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldRemoveResourcesWrongResource.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldStopEffect.executor": "Run",
+    "JUnit.PlanetsCardTest.testRemoveResourcesInvalidAction.executor": "Run",
+    "JUnit.PlanetsCardTest.testRemoveResourcesWrongResource.executor": "Run",
     "JUnit.ShipBoardTest.placeComponentTest.executor": "Run",
     "JUnit.ShipBoardTest.setUp.executor": "Run",
     "JUnit.ShipBoardTest.shouldChecKAlien.executor": "Run",
@@ -106,6 +145,37 @@
     "JUnit.ShipBoardTest.shouldIsUsableCoordinates.executor": "Debug",
     "JUnit.ShipBoardTest.shouldPlaceAllComponents.executor": "Run",
     "JUnit.ShipBoardTest.shouldRemoveComponentAtRow.executor": "Run",
+    "JUnit.SmugglersCardTest.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAcceptInvalidInternalState.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAcceptNotDefeatedException.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAcceptSuccess.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAcceptWrongPlayer.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAddResourcesNotDefeated.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAddResourcesWrongComponent.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAddResourcesWrongResource.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAttackResultDefeatAndLoseResources.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAttackResultTie.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAttackResultVictory.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldDeclineInvalidState.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldDeclineSuccess.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldDeclineWrongPlayer.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldHandleVictoryResourceOperations.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldLoseResourcesNoResourcesToRemove.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldLoseResourcesWrongPlayer.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveBatteryFromComponentInvalidState.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveBatteryFromComponentWrongComponentType.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveBatteryWrongPlayer.executor": "Debug",
+    "JUnit.SmugglersCardTest.shouldRemoveRareAlreadyDefeated.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveRareQuantityExceeds.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveRareWrongComponent.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveResourcesInvalidState.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveResourcesWrongComponent.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldSimulateFullPenaltyChain.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldStopEffectAlreadyDefeated.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldStopEffectInvalidState.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldStopEffectWrongPlayer.executor": "Run",
+    "JUnit.StarDustCardTest.shouldApplyEffectCardWithNormalPenalties.executor": "Run",
+    "JUnit.StarDustCardTest.shouldApplyEffectCardWithZeroPenalty.executor": "Run",
     "Maven.IS25AM09 [install].executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -149,8 +219,8 @@
       <command value="mvn install" />
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.CardTest.shouldCannonPower">
-    <configuration name="AbandonedStationCardTest.shouldAllExceptDecline" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="JUnit.StarDustCardTest.shouldApplyEffectCardWithZeroPenalty">
+    <configuration name="SmugglersCardTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -159,14 +229,29 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedStationCardTest" />
-      <option name="METHOD_NAME" value="shouldAllExceptDecline" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.SmugglersCardTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="SmugglersCardTest.shouldHandleVictoryResourceOperations" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.SmugglersCardTest" />
+      <option name="METHOD_NAME" value="shouldHandleVictoryResourceOperations" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="AbandonedStationCard.shouldAllExceptDecline" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="SmugglersCardTest.shouldSimulateFullPenaltyChain" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -175,14 +260,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedStationCard" />
-      <option name="METHOD_NAME" value="shouldAllExceptDecline" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.SmugglersCardTest" />
+      <option name="METHOD_NAME" value="shouldSimulateFullPenaltyChain" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="AbandonedStationCard.shouldAllExceptDeclinee" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="StarDustCardTest.shouldApplyEffectCardWithNormalPenalties" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -191,14 +276,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedStationCard" />
-      <option name="METHOD_NAME" value="shouldAllExceptDeclinee" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.StarDustCardTest" />
+      <option name="METHOD_NAME" value="shouldApplyEffectCardWithNormalPenalties" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="CardTest.shouldCannonPower" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="StarDustCardTest.shouldApplyEffectCardWithZeroPenalty" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -207,24 +292,8 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.CardTest" />
-      <option name="METHOD_NAME" value="shouldCannonPower" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="CardTest.shouldEnginePower" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.CardTest" />
-      <option name="METHOD_NAME" value="shouldEnginePower" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.StarDustCardTest" />
+      <option name="METHOD_NAME" value="shouldApplyEffectCardWithZeroPenalty" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -232,11 +301,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.CardTest.shouldCannonPower" />
-        <item itemvalue="JUnit.CardTest.shouldEnginePower" />
-        <item itemvalue="JUnit.AbandonedStationCardTest.shouldAllExceptDecline" />
-        <item itemvalue="JUnit.AbandonedStationCard.shouldAllExceptDeclinee" />
-        <item itemvalue="JUnit.AbandonedStationCard.shouldAllExceptDecline" />
+        <item itemvalue="JUnit.StarDustCardTest.shouldApplyEffectCardWithZeroPenalty" />
+        <item itemvalue="JUnit.StarDustCardTest.shouldApplyEffectCardWithNormalPenalties" />
+        <item itemvalue="JUnit.SmugglersCardTest.shouldHandleVictoryResourceOperations" />
+        <item itemvalue="JUnit.SmugglersCardTest" />
+        <item itemvalue="JUnit.SmugglersCardTest.shouldSimulateFullPenaltyChain" />
       </list>
     </recent_temporary>
   </component>
@@ -309,7 +378,8 @@
       <workItem from="1742573647210" duration="5896000" />
       <workItem from="1742579603878" duration="1640000" />
       <workItem from="1742629810256" duration="78000" />
-      <workItem from="1742635889892" duration="8618000" />
+      <workItem from="1742635889892" duration="8797000" />
+      <workItem from="1742652646640" duration="12030000" />
     </task>
     <servers />
   </component>
@@ -323,14 +393,19 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/HoldComponent.java</url>
-          <line>31</line>
-          <option name="timeStamp" value="48" />
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
+          <line>478</line>
+          <option name="timeStamp" value="93" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/HoldComponent.java</url>
-          <line>32</line>
-          <option name="timeStamp" value="49" />
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/StarDustCard.java</url>
+          <line>75</line>
+          <option name="timeStamp" value="103" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/StarDustCard.java</url>
+          <line>79</line>
+          <option name="timeStamp" value="104" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

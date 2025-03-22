@@ -144,7 +144,7 @@ public class AbandonedShipCard extends Card {
             throw new Exception("Errore in getComponent");
         }
 
-        if (selected.getType() != ShipComponentType.CABIN) {
+        if (selected == null || selected.getType() != ShipComponentType.CABIN) {
             throw new Exception("The selected component is not a cabin");
         }
 

@@ -223,9 +223,9 @@ public class TurnState implements State {
     }
 
     @Override
-    public void choosePlanet(Player player, Planet planet) throws Exception {
+    public void choosePlanet(Player player, int planetIndex) throws Exception {
         try{
-            this.game.getCurrentCard().choosePlanet(player, planet);
+            this.game.getCurrentCard().choosePlanet(player, planetIndex);
         } catch (Exception e) {
             throw new Exception(e);
         }

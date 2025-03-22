@@ -317,7 +317,7 @@ public class WarZoneCard extends Card {
             throw new Exception("Error in getting the selected component");
         }
 
-        if (selected.getType() != ShipComponentType.CABIN) {
+        if (selected == null || selected.getType() != ShipComponentType.CABIN) {
             throw new Exception("Selected component is not a cabin");
         }
 
@@ -358,7 +358,7 @@ public class WarZoneCard extends Card {
             throw new Exception(e);
         }
 
-        if (selectedComponent.getType() != ShipComponentType.HOLD) {
+        if (selectedComponent == null || selectedComponent.getType() != ShipComponentType.HOLD) {
             throw new Exception("Cannot remove resources to a non-hold component");
         }
 

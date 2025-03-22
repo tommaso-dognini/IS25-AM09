@@ -14,6 +14,7 @@ public class Deck {
     protected LinkedList<Card> cards;
     protected final Game game;
 
+
     public Deck(List<Card> cards, Game game) {
         this.cards = new LinkedList<>(cards);
         this.game = game;

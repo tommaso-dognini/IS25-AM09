@@ -5,7 +5,6 @@ import it.polimi.ingsw.is25am09.Boards.BoardsLoader;
 import it.polimi.ingsw.is25am09.Boards.FlightBoard;
 import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardLoader;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.Deck;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
@@ -405,9 +404,9 @@ public class Game {
             System.out.println(e);
         }
     }
-    public void choosePlanet(Player player, Planet planet) throws Exception{
+    public void choosePlanet(Player player, int planetIndex) throws Exception{
         try {
-            this.currentState.choosePlanet(player, planet);
+            this.currentState.choosePlanet(player, planetIndex);
         } catch (Exception e) {
             System.out.println(e);
         }

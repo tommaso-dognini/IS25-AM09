@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is25am09.Game;
 
 import it.polimi.ingsw.is25am09.Boards.*;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Cards.Deck;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.*;
@@ -379,7 +378,7 @@ public class AssemblingState implements State {
     }
 
     @Override
-    public void choosePlanet(Player player, Planet planet) throws Exception {
+    public void choosePlanet(Player player, int planetIndex) throws Exception {
         throw new Exception("Invalid action!");
     }
 

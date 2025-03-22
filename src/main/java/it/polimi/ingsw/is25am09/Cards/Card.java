@@ -217,7 +217,7 @@ public abstract class Card {
             throw new Exception(e);
         }
 
-        if (!fireOrCannonList.contains(selected)) {
+        if (selected == null || !fireOrCannonList.contains(selected)) {
             throw new Exception("The cannon has already been used or the component is not a cannon.");
         }
 
@@ -285,7 +285,7 @@ public abstract class Card {
             throw new Exception(e);
         }
 
-        if (!fireOrCannonList.contains(selected)) {
+        if (selected == null || !fireOrCannonList.contains(selected)) {
             throw new Exception("The cannon has already been used or the component is not a cannon.");
         }
 
@@ -342,7 +342,7 @@ public abstract class Card {
             throw new Exception(e);
         }
 
-        if (!fireOrCannonList.contains(selected)) {
+        if (selected == null || !fireOrCannonList.contains(selected)) {
             throw new Exception("The engine has already been used or the component is not an engine.");
         }
 
@@ -397,7 +397,7 @@ public abstract class Card {
             throw new Exception(e);
         }
 
-        if (!fireOrCannonList.contains(selected)) {
+        if (selected == null || !fireOrCannonList.contains(selected)) {
             throw new Exception("The engine has already been used or the component is not an engine.");
         }
 
@@ -667,7 +667,7 @@ public abstract class Card {
 
     }
 
-    public void choosePlanet(Player player, Planet planet) throws Exception {
+    public void choosePlanet(Player player, int planetIndex) throws Exception {
 
     }
 
@@ -863,7 +863,7 @@ public abstract class Card {
             throw new Exception(e);
         }
 
-        if (selected.getType() != ShipComponentType.ENERGY_HOLDER) {
+        if (selected == null || selected.getType() != ShipComponentType.ENERGY_HOLDER) {
             throw new Exception("Cannot remove battery from a non-energy holder component");
         }
 
@@ -886,5 +886,21 @@ public abstract class Card {
 
     protected void rebuildListOfPlayers() {
 
+    }
+
+    public Planet getPlanetByIndex(int index) throws Exception {
+        return null;
+    }
+
+    public ResourceType getRarest(){
+        return null;
+    }
+
+    public int getRemainingToRemove() {
+        return 0;
+    }
+
+    public void setRarest(ResourceType rarest) {
+        return;
     }
 }

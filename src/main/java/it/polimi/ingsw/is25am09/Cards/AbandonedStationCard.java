@@ -138,7 +138,7 @@ public class AbandonedStationCard extends Card {
             throw new Exception(e);
         }
 
-        if (selectedComponent.getType() != ShipComponentType.HOLD) {
+        if (selectedComponent == null || selectedComponent.getType() != ShipComponentType.HOLD) {
             throw new Exception("Cannot remove resources to a non-hold component");
         }
 
@@ -153,7 +153,13 @@ public class AbandonedStationCard extends Card {
         }
 
         super.getGame().addResources(resourceType, quantity);
-        resources.put(resourceType, resources.get(resourceType) + quantity);
+        if (!resources.containsKey(resourceType))
+        {
+            resources.put(resourceType, quantity);
+        }
+        else {
+            resources.put(resourceType, resources.get(resourceType) + quantity);
+        }
     }
 
     @Override
@@ -171,7 +177,7 @@ public class AbandonedStationCard extends Card {
             throw new Exception(e);
         }
 
-        if (selectedComponent.getType() != ShipComponentType.HOLD) {
+        if (selectedComponent == null || selectedComponent.getType() != ShipComponentType.HOLD) {
             throw new Exception("Cannot add resources to a non-hold component");
         }
 
@@ -179,7 +185,7 @@ public class AbandonedStationCard extends Card {
             throw new Exception("Cannot add red resources to a non-special component");
         }
 
-        if (resources.get(resourceType) < quantity) {
+        if (!resources.containsKey(resourceType) || resources.get(resourceType) < quantity) {
             throw new Exception("Not enough resources to add");
         }
 

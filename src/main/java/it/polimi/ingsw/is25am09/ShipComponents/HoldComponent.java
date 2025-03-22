@@ -29,7 +29,10 @@ public sealed class HoldComponent extends ShipComponent permits SpecialHoldCompo
     //+removeNResources(resourceType : ResourceType, n : int) : void
     @Override
     public void removeNResources(ResourceType resourceType, int n) throws Exception {
-        if(resourceMap.get(resourceType) >= n || n <= 0){
+        if (n < 0){
+            throw new Exception("You can't remove negative resources");
+        }
+        if(resourceMap.containsKey(resourceType) && (resourceMap.get(resourceType) >= n)){
             resourceMap.put(resourceType, resourceMap.get(resourceType) - n);
         }
         else {
