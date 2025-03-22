@@ -33,7 +33,7 @@ public sealed class HoldComponent extends ShipComponent permits SpecialHoldCompo
             resourceMap.put(resourceType, resourceMap.get(resourceType) - n);
         }
         else {
-            throw new Exception("Risorse nulle o insufficienti per " + resourceType);
+            throw new Exception("Risorse nulle o insufficienti");
         }
     }
 

@@ -124,7 +124,12 @@ public class ShipBoard {
     }
 
     public int getTotalBattery() {
-        return this.totalBattery;
+        List<ShipComponent> components = getAllComponents(ShipComponentType.ENERGY_HOLDER);
+        int total = 0;
+        for (ShipComponent component : components) {
+            total += component.getNumOfBatteries();
+        }
+        return total;
     }
 
     // getter e setter per owner

@@ -124,7 +124,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENERGY_HOLDER, cMap, 2, 0);
+                                ShipComponentType.ENERGY_HOLDER, cMap, 2, 2);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -146,7 +146,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try{
                         ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENERGY_HOLDER, cMap, 3, 0);
+                                ShipComponentType.ENERGY_HOLDER, cMap, 3, 3);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());

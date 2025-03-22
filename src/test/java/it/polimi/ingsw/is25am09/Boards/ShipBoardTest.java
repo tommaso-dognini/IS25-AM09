@@ -81,6 +81,8 @@ class ShipBoardTest {
     @Test
     void shouldPlaceComponents (){
         try {
+            shipBoard.removeComponent(7,9);
+            shipBoard.removeComponent(8,9);
             shipBoard.placeComponent(shipComponent, 7,9);
             shipBoard.placeComponent(shipComponent, 8,9);
             shipBoard.placeComponent(shipComponent, 4,6);

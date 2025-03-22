@@ -6,11 +6,12 @@
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/FlightBoard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/FlightBoard.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedShipCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedShipCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedStationCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedStationCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/HoldComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/HoldComponent.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponent.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/SpecialHoldComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/SpecialHoldComponent.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponentLoader.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/ShipComponentLoader.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Boards/ShipBoardTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Boards/ShipBoardTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -74,9 +75,16 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "Application.Starter.executor": "Run",
+    "JUnit.AbandonedShipCardTest.shouldAcceptPaymentAndReward.executor": "Run",
+    "JUnit.AbandonedShipCardTest.shouldAllExceptDecline.executor": "Run",
+    "JUnit.AbandonedShipCardTest.shouldDecline.executor": "Debug",
+    "JUnit.AbandonedStationCardTest.shouldAllExceptDecline.executor": "Run",
     "JUnit.AssemblingStateTest.shouldBeUsed.executor": "Run",
+    "JUnit.CardTest.shouldCannonPower.executor": "Run",
+    "JUnit.CardTest.shouldEnginePower.executor": "Debug",
     "JUnit.FlightBoardTest.shouldGetFirstRocket.executor": "Run",
     "JUnit.FlightBoardTest.shouldGetRocketsPositions.executor": "Run",
+    "JUnit.FlightBoardTest.shouldIsDubbed.executor": "Run",
     "JUnit.FlightBoardTest.shouldMoveRocket.executor": "Debug",
     "JUnit.FlightBoardTest.shouldRemoveRocket.executor": "Run",
     "JUnit.FlightBoardTest.shouldSetUpPosition.executor": "Run",
@@ -141,82 +149,82 @@
       <command value="mvn install" />
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.FlightBoardTest.shouldIsDubbed">
-    <configuration name="FlightBoardTest.shouldGetFirstRocket" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="JUnit.CardTest.shouldCannonPower">
+    <configuration name="AbandonedStationCardTest.shouldAllExceptDecline" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Boards.*" />
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.FlightBoardTest" />
-      <option name="METHOD_NAME" value="shouldGetFirstRocket" />
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedStationCardTest" />
+      <option name="METHOD_NAME" value="shouldAllExceptDecline" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="FlightBoardTest.shouldGetRocketsPositions" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="AbandonedStationCard.shouldAllExceptDecline" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Boards.*" />
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.FlightBoardTest" />
-      <option name="METHOD_NAME" value="shouldGetRocketsPositions" />
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedStationCard" />
+      <option name="METHOD_NAME" value="shouldAllExceptDecline" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="FlightBoardTest.shouldIsDubbed" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="AbandonedStationCard.shouldAllExceptDeclinee" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Boards.*" />
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.FlightBoardTest" />
-      <option name="METHOD_NAME" value="shouldIsDubbed" />
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedStationCard" />
+      <option name="METHOD_NAME" value="shouldAllExceptDeclinee" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="FlightBoardTest.shouldMoveRocket" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="CardTest.shouldCannonPower" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Boards.*" />
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.FlightBoardTest" />
-      <option name="METHOD_NAME" value="shouldMoveRocket" />
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.CardTest" />
+      <option name="METHOD_NAME" value="shouldCannonPower" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="FlightBoardTest.shouldRemoveRocket" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="CardTest.shouldEnginePower" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Boards.*" />
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.FlightBoardTest" />
-      <option name="METHOD_NAME" value="shouldRemoveRocket" />
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.CardTest" />
+      <option name="METHOD_NAME" value="shouldEnginePower" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -224,11 +232,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.FlightBoardTest.shouldIsDubbed" />
-        <item itemvalue="JUnit.FlightBoardTest.shouldMoveRocket" />
-        <item itemvalue="JUnit.FlightBoardTest.shouldGetFirstRocket" />
-        <item itemvalue="JUnit.FlightBoardTest.shouldRemoveRocket" />
-        <item itemvalue="JUnit.FlightBoardTest.shouldGetRocketsPositions" />
+        <item itemvalue="JUnit.CardTest.shouldCannonPower" />
+        <item itemvalue="JUnit.CardTest.shouldEnginePower" />
+        <item itemvalue="JUnit.AbandonedStationCardTest.shouldAllExceptDecline" />
+        <item itemvalue="JUnit.AbandonedStationCard.shouldAllExceptDeclinee" />
+        <item itemvalue="JUnit.AbandonedStationCard.shouldAllExceptDecline" />
       </list>
     </recent_temporary>
   </component>
@@ -299,7 +307,9 @@
       <workItem from="1742567030014" duration="4110000" />
       <workItem from="1742571328915" duration="2274000" />
       <workItem from="1742573647210" duration="5896000" />
-      <workItem from="1742579603878" duration="1543000" />
+      <workItem from="1742579603878" duration="1640000" />
+      <workItem from="1742629810256" duration="78000" />
+      <workItem from="1742635889892" duration="8618000" />
     </task>
     <servers />
   </component>
@@ -310,6 +320,25 @@
     <option name="LAST_COMMIT_MESSAGE" value="" />
   </component>
   <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/HoldComponent.java</url>
+          <line>31</line>
+          <option name="timeStamp" value="48" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/HoldComponent.java</url>
+          <line>32</line>
+          <option name="timeStamp" value="49" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+    <pin-to-top-manager>
+      <pinned-members>
+        <PinnedItemInfo parentTag="it.polimi.ingsw.is25am09.Cards.AbandonedStationCard" memberName="resources" />
+      </pinned-members>
+    </pin-to-top-manager>
     <watches-manager>
       <configuration name="JUnit">
         <watch expression="dice" />

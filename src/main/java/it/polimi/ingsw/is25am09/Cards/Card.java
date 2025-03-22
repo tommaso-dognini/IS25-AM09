@@ -218,11 +218,7 @@ public abstract class Card {
         }
 
         if (!fireOrCannonList.contains(selected)) {
-            throw new Exception("The cannon has already been used.");
-        }
-
-        if (selected.getType() != ShipComponentType.CANNON || !selected.isDouble()) {
-            throw new Exception("The selected component is not a cannon.");
+            throw new Exception("The cannon has already been used or the component is not a cannon.");
         }
 
         if (this.getGame().getCurrentPlayer().getShipBoard().getTotalBattery() <= 0) {
@@ -290,11 +286,7 @@ public abstract class Card {
         }
 
         if (!fireOrCannonList.contains(selected)) {
-            throw new Exception("The cannon has already been used.");
-        }
-
-        if (selected.getType() != ShipComponentType.CANNON || !selected.isDouble()) {
-            throw new Exception("The selected component is not a cannon.");
+            throw new Exception("The cannon has already been used or the component is not a cannon.");
         }
 
         if (this.getGame().getCurrentPlayer().getShipBoard().getTotalBattery() <= 0) {
@@ -303,7 +295,6 @@ public abstract class Card {
 
         Side side = selected.getPointing();
 
-        System.out.println("Cannone attivato!");
         if (side == Side.NORTH) {
             totalFirePower += 1;
         } else {
@@ -352,11 +343,7 @@ public abstract class Card {
         }
 
         if (!fireOrCannonList.contains(selected)) {
-            throw new Exception("The engine has already been used.");
-        }
-
-        if (selected.getType() != ShipComponentType.ENGINE || !selected.isDouble()) {
-            throw new Exception("The selected component is not an engine.");
+            throw new Exception("The engine has already been used or the component is not an engine.");
         }
 
         if (this.getGame().getCurrentPlayer().getShipBoard().getTotalBattery() <= 0) {
@@ -411,11 +398,7 @@ public abstract class Card {
         }
 
         if (!fireOrCannonList.contains(selected)) {
-            throw new Exception("The engine has already been used.");
-        }
-
-        if (selected.getType() != ShipComponentType.ENGINE || !selected.isDouble()) {
-            throw new Exception("The selected component is not an engine.");
+            throw new Exception("The engine has already been used or the component is not an engine.");
         }
 
         if (this.getGame().getCurrentPlayer().getShipBoard().getTotalBattery() <= 0) {
@@ -475,7 +458,7 @@ public abstract class Card {
             // Check if the cannon is double
             if (cannon.isDouble()) {
 
-                System.out.println("Trovato cannone doppio alla coordinata: x" + coord[0] + " y" + coord[1] + ". Direzione: " + side);
+                System.out.println("Trovato cannone doppio alla coordinata: " + coord[0] + ", " + coord[1] + ". Direzione: " + side);
 
                 doublecannon.add(shipBoard.getComponent(coord[0], coord[1]));
             } else {
@@ -541,7 +524,7 @@ public abstract class Card {
 
 
             if (engine.isDouble()) {
-                System.out.println("Trovato motore doppio alla coordinata: x" + coord[0] + " y" + coord[1]);
+                System.out.println("Trovato motore doppio alla coordinata: " + coord[0] + ", " + coord[1]);
                 doubleengine.add(shipBoard.getComponent(coord[0], coord[1]));
             }
         }
@@ -840,9 +823,9 @@ public abstract class Card {
         List<ShipComponent> energysources;
         ShipBoard ownerShip = this.game.getCurrentPlayer().getShipBoard();
         energysources=ownerShip.getAllCoordinates(ShipComponentType.ENERGY_HOLDER).stream()
-                .filter(x -> ownerShip.isUsableCoordinates(x[0], x[1]))
+                .filter(x -> !ownerShip.isUsableCoordinates(x[0], x[1]))
                 .map(x -> ownerShip.getComponent(x[0], x[1]))
-                .filter(comp -> comp.getNumOfBatteries()>0)
+                .filter(comp -> comp.getNumOfBatteries() > 0)
                 .toList();
 
         if(energysources.isEmpty()){
@@ -856,7 +839,7 @@ public abstract class Card {
                 } catch (Exception e) {
                     throw new Exception(e);
                 }
-                System.out.println("Componente: " + coord[0] + " " + coord[1]);
+                System.out.println("Magazzino batteria: " + coord[0] + ", " + coord[1]);
             }
         }
         this.precState = game.getInternalState();

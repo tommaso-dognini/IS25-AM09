@@ -116,7 +116,7 @@ public class AbandonedShipCard extends Card {
         {
             throw new Exception("The selected player cannot perform the requested action");
         }
-        player.setNumCosmicCredits(getNumCosmicCredits() + this.numCosmicCredits);
+        player.setNumCosmicCredits(player.getNumCosmicCredits() + this.numCosmicCredits);
 
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -super.dayToUse);
 
@@ -150,13 +150,6 @@ public class AbandonedShipCard extends Card {
 
         if (selected.getInhabitants().isEmpty()) {
             throw new Exception("The selected cabin has no crew members");
-        }
-
-        try {
-            this.decreasePriceInCrew();
-        }
-        catch (Exception e) {
-            throw new Exception("Error in decreasePriceInCrew");
         }
 
         selected.removeAnAstroDude();
