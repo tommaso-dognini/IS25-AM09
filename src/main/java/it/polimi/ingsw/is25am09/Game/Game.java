@@ -32,6 +32,17 @@ public class Game {
     private Map<ResourceType, Integer> totalResourceMap;
     private Map<ResourceType, Integer> availableResourceMap;
     private List<Player> playerRankingBeforeDrawing;
+    private State waitingState;
+    private State assemblingState;
+    private State shipCheckingState;
+    private State inhabitantsPlacingState;
+    private State drawingState;
+    private State activateState;
+    private State turnState;
+    private State checkTurnState;
+    private State rewardState;
+
+
 
     //--------------------------------------------------------
     // Constructors
@@ -43,14 +54,14 @@ public class Game {
         this.availableResourceMap = new HashMap<>();
         this.playerRankingBeforeDrawing = new ArrayList<>();
         this.gameLevel = 2; // hard coded for now
+        this.currentState = null;
+        this.statesMap = new HashMap<>();
         try {
             initGame();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
         this.internalState = 0;
-        this.currentState = null;
-        this.statesMap = new HashMap<>();
         this.players = new ArrayList<>();
     }
 
@@ -83,6 +94,32 @@ public class Game {
 
             this.assemblingBoard = new AssemblingBoard(flightBoard, ShipComponentLoader.loadShipComponents(path));
             // load Physical components and total resources (then available resources = total)
+
+            //load states
+            this.waitingState = new WaitingState(this);
+            this.assemblingState = new AssemblingState(this);
+            this.shipCheckingState = new ShipCheckingState(this);
+            this.inhabitantsPlacingState = new InhabitantsPlacingState(this);
+            this.drawingState = new DrawingState(this);
+            this.activateState = new ActivateState(this);
+            this.turnState = new TurnState(this);
+            this.checkTurnState = new CheckTurnState(this);
+            this.rewardState = new RewardState(this);
+
+            // load states map
+            this.statesMap.put("WAITING", this.waitingState);
+            this.statesMap.put("ASSEMBLING", this.assemblingState);
+            this.statesMap.put("SHIP_CHECKING", this.shipCheckingState);
+            this.statesMap.put("INHABITANTS_PLACING", this.inhabitantsPlacingState);
+            this.statesMap.put("DRAWING", this.drawingState);
+            this.statesMap.put("ACTIVATE", this.activateState);
+            this.statesMap.put("TURN", this.turnState);
+            this.statesMap.put("CHECK_TURN", this.checkTurnState);
+            this.statesMap.put("REWARD", this.rewardState);
+
+            // set state in waiting
+            this.currentState = this.waitingState;
+
         } catch (Exception e) {
             throw new Exception("Game loading failed! : "+ e);
         }

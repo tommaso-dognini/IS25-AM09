@@ -903,4 +903,16 @@ public abstract class Card {
     public void setRarest(ResourceType rarest) {
         return;
     }
+
+    public void setPriceInResources(int priceInResources){
+        return;
+    }
+
+    public int getPriceInResources(){
+        return 0;
+    }
+
+    public int setPriceInCrew(int priceInCrew) {
+        return 0;
+    }
 }

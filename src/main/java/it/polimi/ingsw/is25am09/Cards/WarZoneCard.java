@@ -83,6 +83,26 @@ public class WarZoneCard extends Card {
     }
 
     @Override
+    public int getPriceInCrew() {
+        return priceInCrew;
+    }
+
+    @Override
+    public int setPriceInCrew(int priceInCrew) {
+        return this.priceInCrew = priceInCrew;
+    }
+
+    @Override
+    public int getPriceInResources(){
+        return priceInResources;
+    }
+
+    @Override
+    public void setPriceInResources(int priceInResources){
+        this.priceInResources = priceInResources;
+    }
+
+    @Override
     public void addEnginePowerValue(Player player, int value) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
         {
@@ -527,7 +547,7 @@ public class WarZoneCard extends Card {
     }
 
     @Override
-    public ShipComponent lightShot(Player player) throws Exception {
+    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
         if(player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot perform the requested action");

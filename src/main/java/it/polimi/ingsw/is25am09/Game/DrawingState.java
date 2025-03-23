@@ -207,6 +207,10 @@ public class DrawingState implements State {
                 thisCard.applyEffectCard(); // first automatic call
                 break;
             case "WarZone":
+                if (this.game.getPlayers().size() == 1)
+                {
+                    throw new Exception("Only one player in the game, skipping the card");
+                }
                 // get the current penalty
                 Card current = this.game.getCurrentCard();
                 int penaltyLine = current.getPenaltyLine();
