@@ -5,11 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCard.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/DrawingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/DrawingState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/Game.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCardTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCardTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/WarZoneCardTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/WarZoneCardTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -91,10 +92,19 @@
     "JUnit.GameTest.gameShouldNotBeNull.executor": "Run",
     "JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants.executor": "Run",
     "JUnit.MeteorShowerCardTest.executor": "Run",
+    "JUnit.MeteorShowerCardTest.testApplyEffect.executor": "Run",
     "JUnit.MeteorShowerCardTest.testAttackResult_HeavyShotBlockedByCannon.executor": "Debug",
     "JUnit.MeteorShowerCardTest.testAttackResult_NoValidShot.executor": "Debug",
+    "JUnit.MeteorShowerCardTest.testBigMeteor.executor": "Run",
+    "JUnit.MeteorShowerCardTest.testBigMeteorBlockedByDoubleCannon.executor": "Run",
+    "JUnit.MeteorShowerCardTest.testBigMeteorBlockedBySingleCannon.executor": "Run",
+    "JUnit.MeteorShowerCardTest.testMeteoMissed.executor": "Run",
+    "JUnit.MeteorShowerCardTest.testMeteorMissed.executor": "Run",
+    "JUnit.MeteorShowerCardTest.testRollMeteorDice.executor": "Run",
     "JUnit.MeteorShowerCardTest.testRollMeteorDice_Success (1).executor": "Run",
     "JUnit.MeteorShowerCardTest.testRollMeteorDice_Success.executor": "Run",
+    "JUnit.MeteorShowerCardTest.testSmallMeteor.executor": "Run",
+    "JUnit.MeteorShowerCardTest.testSmallMeteorBlockedByShield.executor": "Run",
     "JUnit.OpenSpaceCardTest.shouldApplyEffectCard.executor": "Run",
     "JUnit.PlanetsCardTest.shouldAddResources.executor": "Run",
     "JUnit.PlanetsCardTest.shouldAddResourcesInvalidAction.executor": "Run",
@@ -207,24 +217,8 @@
       <command value="mvn install" />
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants">
-    <configuration name="InhabitantsPlacingStateTest.shouldPlaceInhabitants" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Game.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Game" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Game.InhabitantsPlacingStateTest" />
-      <option name="METHOD_NAME" value="shouldPlaceInhabitants" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="WarZoneCardTest.testCompleteExecutionPenaltyChain" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="JUnit.MeteorShowerCardTest.testBigMeteorBlockedBySingleCannon">
+    <configuration name="MeteorShowerCardTest.testBigMeteor" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -233,14 +227,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
-      <option name="METHOD_NAME" value="testCompleteExecutionPenaltyChain" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
+      <option name="METHOD_NAME" value="testBigMeteor" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="WarZoneCardTest.testRollShotDice" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="MeteorShowerCardTest.testBigMeteorBlockedByDoubleCannon" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -249,14 +243,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
-      <option name="METHOD_NAME" value="testRollShotDice" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
+      <option name="METHOD_NAME" value="testBigMeteorBlockedByDoubleCannon" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="WarZoneCardTest.testShotHeavy" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="MeteorShowerCardTest.testBigMeteorBlockedBySingleCannon" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -265,14 +259,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
-      <option name="METHOD_NAME" value="testShotHeavy" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
+      <option name="METHOD_NAME" value="testBigMeteorBlockedBySingleCannon" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="WarZoneCardTest.testShotMiss" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="MeteorShowerCardTest.testSmallMeteor" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -281,8 +275,24 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
-      <option name="METHOD_NAME" value="testShotMiss" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
+      <option name="METHOD_NAME" value="testSmallMeteor" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="MeteorShowerCardTest.testSmallMeteorBlockedByShield" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
+      <option name="METHOD_NAME" value="testSmallMeteorBlockedByShield" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -290,19 +300,19 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants" />
-        <item itemvalue="JUnit.WarZoneCardTest.testCompleteExecutionPenaltyChain" />
-        <item itemvalue="JUnit.WarZoneCardTest.testRollShotDice" />
-        <item itemvalue="JUnit.WarZoneCardTest.testShotHeavy" />
-        <item itemvalue="JUnit.WarZoneCardTest.testShotMiss" />
+        <item itemvalue="JUnit.MeteorShowerCardTest.testBigMeteorBlockedBySingleCannon" />
+        <item itemvalue="JUnit.MeteorShowerCardTest.testBigMeteorBlockedByDoubleCannon" />
+        <item itemvalue="JUnit.MeteorShowerCardTest.testBigMeteor" />
+        <item itemvalue="JUnit.MeteorShowerCardTest.testSmallMeteor" />
+        <item itemvalue="JUnit.MeteorShowerCardTest.testSmallMeteorBlockedByShield" />
       </list>
     </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.24978.46" />
-        <option value="bundled-js-predefined-d6986cc7102b-76f8388c3a79-JavaScript-IU-243.24978.46" />
+        <option value="bundled-jdk-9823dce3aa75-b114ca120d71-intellij.indexing.shared.core-IU-242.21829.227" />
+        <option value="bundled-js-predefined-d6986cc7102b-7c0b70fcd90d-JavaScript-IU-242.21829.227" />
       </set>
     </attachedChunks>
   </component>
@@ -397,7 +407,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java</url>
-          <line>714</line>
+          <line>715</line>
           <option name="timeStamp" value="116" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -407,7 +417,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java</url>
-          <line>765</line>
+          <line>766</line>
           <option name="timeStamp" value="125" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">

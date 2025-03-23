@@ -612,7 +612,6 @@ public class WarZoneCard extends Card {
             try {
                 // the shield is activated, nothing happens
                 System.out.println("Il colpo è stato bloccato!");
-                super.activate();
                 shotIndex++;
                 if (shotIndex == getShotsList().size()) {
                     this.penaltyLine++;
@@ -621,6 +620,8 @@ public class WarZoneCard extends Card {
                     this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
                     this.game.getState().checkTurn();
                 }
+                super.activate();
+
             } catch (Exception e) {
                 // shield is not activated, the component is removed
                 throw new Exception(e);

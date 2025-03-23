@@ -192,8 +192,8 @@ public class WarZoneCardTest {
 
         assertEquals(5, game.getInternalState());
 
-        wzCard.declineShield(player1);
-        //wzCard.activateShield(player1, 8, 8);
+        //wzCard.declineShield(player1);
+        wzCard.activateShield(player1, 8, 8);
 
         assertEquals(-1, game.getInternalState());
 

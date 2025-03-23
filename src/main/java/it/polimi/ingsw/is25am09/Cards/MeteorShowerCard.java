@@ -147,7 +147,7 @@ public class MeteorShowerCard extends Card {
                         throw new Exception(e);
                     }
                 }
-                System.out.println("Il meteorite punterà in  " + getShotsDirections(shotIndex) + " direzione " + shotSide);
+                System.out.println("Il meteorite punterà in " + getShotsDirections(shotIndex) + ", direzione " + shotSide);
 
                 if(shot.getSize() < 1){
                     ShipComponent shield = smallMeteor(player, attackedList);
@@ -237,7 +237,7 @@ public class MeteorShowerCard extends Card {
                     return component;
                 }
                 else if(!component.isDouble()){   // single cannon
-                    System.out.println("Meteorite gigante! Ma il tuo cannone ti difenderà la nave!");
+                    System.out.println("Meteorite gigante! Ma il cannone singolo difenderà la tua nave!");
                     return null;
                 }
             }
@@ -283,7 +283,7 @@ public class MeteorShowerCard extends Card {
 
         try {
             // the double cannon is activated, nothing happens
-            System.out.println("Il colpo è stato bloccato!");
+            System.out.println("Il colpo è stato bloccato dal cannone doppio!");
 
             shotIndex++;
             if(shotIndex == getMeteorsList().size()){
@@ -357,7 +357,7 @@ public class MeteorShowerCard extends Card {
                     return shield;
                 }
             }
-            System.out.println("La cannonata ha colpito e distrutto un componente, fai attenzione ai connettori esposti ;) !");
+            System.out.println("La cannonata ha colpito e distrutto un componente, fai attenzione ai connettori esposti!");
             removeComponent(player);
             return null;
         } else {
@@ -403,6 +403,7 @@ public class MeteorShowerCard extends Card {
 
         try {
             // the shield is activated, nothing happens
+
             System.out.println("Il colpo è stato bloccato dallo scudo!");
 
             shotIndex++;
@@ -416,6 +417,7 @@ public class MeteorShowerCard extends Card {
                 super.getGame().setInternalState(1);
             }
             super.activate();
+
         } catch (Exception e) {
             // shield is not activated, the component is removed
             throw new Exception(e);
