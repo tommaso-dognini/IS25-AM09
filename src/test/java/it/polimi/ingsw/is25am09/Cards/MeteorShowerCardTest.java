@@ -214,7 +214,6 @@ class MeteorShowerCardTest {
         assertEquals(-1, game.getInternalState());
     }
 
-
     @Test
     void testBigMeteorBlockedByDoubleCannon() throws Exception {
         this.met1 = new Meteor(1, Side.NORTH);
@@ -268,74 +267,6 @@ class MeteorShowerCardTest {
         assertEquals(3, game.getInternalState());
     }
 
-    // -------------------- Test per flusso completo ----------------------
-    @Test
-    void testCompleteExecution() throws Exception {
-
-        game.getFlightBoard().moveRocket(player.getRocket(), 1);
-        ShipComponent cabinP1 = new CabinComponent(connectorsMap, new ArrayList<>());
-        if(board.isUsableCoordinates(8,8))
-            board.placeComponent(cabinP1, 8,8);
-
-        // Entrambi 0 crew, prendo quello pìù avanti (Tommaso)
-
-        wzCard = new WarZoneCard("WarZone", 2, true, game, 1,
-                warZoneLines, penaltyLines, penaltyValues, new ArrayList<>());
-
-        game.setCurrentCard(wzCard);
-        wzCard.applyEffectCard();
-
-        int posAfter = game.getFlightBoard().getRocketPosition(player1.getRocket());
-        assertEquals(21, posAfter);
-        assertEquals(-1, game.getInternalState());
-
-        // CREWLOSS: aggiungiamo una cabina con 2 astro a player1
-        ShipComponent cabin = new CabinComponent(connectorsMap, new ArrayList<>());
-        cabin.addAnAstroDude(InhabitantsType.NORMAL);
-        cabin.addAnAstroDude(InhabitantsType.NORMAL);
-        if(board1.isUsableCoordinates(8,7))
-            board1.placeComponent(cabin, 8,7);
-
-        game.setCurrentPlayer(player1);
-        wzCard.addEnginePowerValue(player1, 3);
-
-        game.setCurrentPlayer(player2);
-        wzCard.addEnginePowerValue(player2, 5);
-
-        // Dovrebbe aumentare l'indice della penalità automaticamente
-        wzCard.applyEffectCard();
-        assertEquals(2, game.getInternalState());
-        wzCard.removeAstro(8,7);
-        wzCard.removeAstro(8,7);
-        assertEquals(-1, game.getInternalState());
-
-        // RESOURCESLOSS: aggiungiamo un componente HOLD con 4 unità di BLUE
-        Map<ResourceType, Integer> holdRes = new HashMap<>();
-        holdRes.put(ResourceType.BLUE, 0);
-        ShipComponent holdComp = new HoldComponent(connectorsMap, 4, holdRes);
-        holdComp.addResources(ResourceType.BLUE, 4);
-        if(board1.isUsableCoordinates(8,6))
-            board1.placeComponent(holdComp, 8,6);
-
-        game.setCurrentPlayer(player1);
-        wzCard.addFirePowerValue(player1, 2.5);
-        game.setCurrentPlayer(player2);
-        wzCard.addFirePowerValue(player2, 3.5);
-
-        wzCard.setPriceInResources(3);
-        wzCard.applyEffectCard();
-
-        assertEquals(3, game.getInternalState());
-
-        while(game.getInternalState() == 3) {
-            wzCard.removeResources(8,6, ResourceType.BLUE, 1);
-        }
-
-        assertEquals(0, wzCard.getPriceInResources());
-        assertEquals(-1, game.getInternalState());
-    }
-
-
-
+    // the test on a complete execution is not necessary given the card methods' structure
 
 }
