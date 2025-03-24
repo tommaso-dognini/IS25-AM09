@@ -12,19 +12,6 @@ public class AssemblingBoard {
         this.flightBoard=flightBoard;
         this.unflippedComponents=unflippedComponents;
         this.flippedGrid = new ShipComponent[13][12];
-        shuffleComponents();
-    }
-
-    public void shuffleComponents(){
-        for(int i=0; i<13; i++){
-            for(int j=0; j<12; j++){
-                int randomX = (int) (Math.random() * 12);
-                int randomY = (int) (Math.random() * 11);
-                ShipComponent temp = flippedGrid[i][j];
-                flippedGrid[i][j] = flippedGrid[randomX][randomY];
-                flippedGrid[randomX][randomY] = temp;
-            }
-        }
     }
 
     public FlightBoard getFlightBoard(){
@@ -42,7 +29,9 @@ public class AssemblingBoard {
     public int getFlippedGridSize(){
         int somma=0;
         for(int i=0; i<flippedGrid.length; i++){
-            somma += flippedGrid[i].length;
+            for(ShipComponent component : flippedGrid[i]){
+                if(component!=null) somma++;
+            }
         }
         return somma;
     }
