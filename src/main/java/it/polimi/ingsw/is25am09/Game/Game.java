@@ -259,6 +259,15 @@ public class Game {
         }
     }
 
+    // ends assembling state
+    public void finishAssembling() throws Exception{
+        try {
+            this.currentState.finishAssembling();
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+
     // will call for every player
     /*
     public void checkShipStructure(Player player);

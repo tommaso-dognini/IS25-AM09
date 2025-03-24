@@ -25,9 +25,6 @@ public class WaitingState implements State {
     // IN EVERY STATE
     @Override
     public void quitGame(Player player) throws Exception{
-        if(player != this.game.getCurrentPlayer()){
-            throw new Exception("Invalid action!");
-        }
         this.game.gameQuitGame(player);
     }
 
@@ -61,6 +58,7 @@ public class WaitingState implements State {
     public void startGame() {
         //check if possible
         if(this.game.getPlayers().size() >= 2) {
+            //TODO: CONTROLLER START TIMER
             this.game.setState(this.game.getStatesMap().get("ASSEMBLING"));
         }
     }
@@ -139,6 +137,11 @@ public class WaitingState implements State {
 
     @Override
     public void finishAssembling(Player player, int position) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void finishAssembling() throws Exception {
         throw new Exception("Invalid action!");
     }
 

@@ -5,7 +5,6 @@ import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Cards.Deck;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.*;
-import it.polimi.ingsw.is25am09.PhysicalComponents.Exceptions.HourGlassExpiredException;
 import it.polimi.ingsw.is25am09.Player.*;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 
@@ -242,40 +241,12 @@ public class AssemblingState implements State {
     public void moveHourglass(Player player) throws Exception {
         HourGlass timer = game.getFlightBoard().getHourGlass();
         FlightBoard flightBoard = game.getFlightBoard();
-        Boolean canMove = flightBoard.getFlightBoardPositions().containsValue(player.getRocket());
-        try{
-            timer.remainingTime();
-        } catch (HourGlassExpiredException e){
-            try {
-                if(flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()-1 && !canMove){
-                    throw new Exception("You can't move the hourglass");
-                }
-                flightBoard.moveHourGlass();
-            } catch (Exception ex) {
-                game.getPlayers().stream()
-                        .map(Player::getRocket)
-                        .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
-                        .forEach(flightBoard::initRocketPositions);
-                this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
-                this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
-                this.game.setDeck(new Deck(game.getPileCards(), game));
-                this.game.getDeck().shuffle();
-            }
-            // se ultima posizione
-            // SCATTA TIMER
-            // DA MODIFICARE QUESTIONE TIMER SCADUTO
-            if(flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()){
-//                wait(timer.remainingTime()* 1000L);
-                game.getPlayers().stream()
-                        .map(Player::getRocket)
-                        .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
-                        .forEach(flightBoard::initRocketPositions);
-                this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
-                this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
-                this.game.setDeck(new Deck(game.getPileCards(), game));
-                this.game.getDeck().shuffle();
-            }
+        boolean canMove = flightBoard.getFlightBoardPositions().containsValue(player.getRocket());
+        if((flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()-1 && !canMove) ||
+                !timer.isExpired()){
+            throw new Exception("You can't move the hourglass");
         }
+        flightBoard.moveHourGlass();
     }
 
     @Override
@@ -292,6 +263,22 @@ public class AssemblingState implements State {
             throw new Exception("Invalid position");
         }
     }
+
+    @Override
+    public void finishAssembling() throws Exception {
+        FlightBoard flightBoard = game.getFlightBoard();
+        if(flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()){
+            game.getPlayers().stream()
+                    .map(Player::getRocket)
+                    .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
+                    .forEach(flightBoard::initRocketPositions);
+            this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
+            this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
+            this.game.setDeck(new Deck(game.getPileCards(), game));
+            this.game.getDeck().shuffle();
+        }
+    }
+
 
     @Override
     public void startChecking(Player player) throws Exception {
