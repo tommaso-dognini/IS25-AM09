@@ -1,13 +1,13 @@
 package it.polimi.ingsw.is25am09.Game;
 
-import it.polimi.ingsw.is25am09.Boards.BoardsLoader;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
+import it.polimi.ingsw.is25am09.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
+import it.polimi.ingsw.is25am09.ShipComponents.ShipComponentType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -189,6 +189,20 @@ public class ShipCheckingState implements State {
         if(!wrongComponentsMap.isEmpty()){
             throw new Exception("Invalid action!");
         }
+
+        // Fill every battery holder
+        List<Player> players = this.game.getPlayers();
+
+        for (Player p : players){
+            ShipBoard shipBoard = player.getShipBoard();
+
+            List<ShipComponent> cabins = shipBoard.getAllComponents(ShipComponentType.ENERGY_HOLDER);
+
+            for (ShipComponent cabin : cabins) {
+                cabin.fillBattery();
+            }
+        }
+
         // I can change state to DRAWING
         this.game.setState(this.game.getStatesMap().get("INHABITANTS_PLACING"));
     }
@@ -264,7 +278,7 @@ public class ShipCheckingState implements State {
     }
 
     @Override
-    public void choosePlanet(Player player, Planet planet) throws Exception {
+    public void choosePlanet(Player player, int planetIndex) throws Exception {
         throw new Exception("Invalid action!");
     }
 

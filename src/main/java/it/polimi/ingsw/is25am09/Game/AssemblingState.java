@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is25am09.Game;
 
 import it.polimi.ingsw.is25am09.Boards.*;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Cards.Deck;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.*;
@@ -38,12 +37,12 @@ public class AssemblingState implements State {
     @Override
     public void setBookedComponent(Player player) throws Exception {
         ShipComponent handledComponent= player.getHandledComponent();
-        if(handledComponent != null){
+        if(handledComponent != null && !(player.getHandledComponent() instanceof CentralCabinComponent)){
             if(player.getShipBoard().getBookedComponents().size()<2){
                 player.getShipBoard().getBookedComponents().add(handledComponent);
                 player.setHandledComponent(null);
             }else throw new Exception("BookedComponents pile is full!");
-        }else throw new Exception("Select a component from the grid first!");
+        }else throw new Exception("Select a component different from the central cabin from the grid first!");
     }
 
     @Override
@@ -75,23 +74,23 @@ public class AssemblingState implements State {
     @Override
     public void throwComponent(Player player) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
-        if(player.getHandledComponent() != null){
+        if(player.getHandledComponent() != null && !(player.getHandledComponent() instanceof CentralCabinComponent)){
             assemblingBoard.placeComponent(player.getHandledComponent());
             player.setHandledComponent(null);
-        }else throw new Exception("No handled component to throw");
+        }else throw new Exception("No handled component that are not the central cabin to throw");
     }
 
     @Override
     public void throwComponent(Player player, int gridX, int gridY) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
-        if(player.getHandledComponent() != null){
+        if(player.getHandledComponent() != null  && !(player.getHandledComponent() instanceof CentralCabinComponent)){
             try{
                 assemblingBoard.placeComponent(player.getHandledComponent(), gridX, gridY);
             } catch (Exception e) {
                 throw new Exception("There is already a component in this position");
             }
             player.setHandledComponent(null);
-        }else throw new Exception("No handled component to throw");
+        }else throw new Exception("Select a component different from the central cabin from the grid first!");
     }
 
     @Override
@@ -366,7 +365,7 @@ public class AssemblingState implements State {
     }
 
     @Override
-    public void choosePlanet(Player player, Planet planet) throws Exception {
+    public void choosePlanet(Player player, int planetIndex) throws Exception {
         throw new Exception("Invalid action!");
     }
 

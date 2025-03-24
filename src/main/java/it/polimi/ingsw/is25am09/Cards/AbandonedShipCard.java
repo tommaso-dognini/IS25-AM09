@@ -54,7 +54,7 @@ public class AbandonedShipCard extends Card {
     @Override
     public void acceptPaymentAndReward(Player player) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -116,7 +116,7 @@ public class AbandonedShipCard extends Card {
         {
             throw new Exception("The selected player cannot perform the requested action");
         }
-        player.setNumCosmicCredits(getNumCosmicCredits() + this.numCosmicCredits);
+        player.setNumCosmicCredits(player.getNumCosmicCredits() + this.numCosmicCredits);
 
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -super.dayToUse);
 
@@ -129,7 +129,7 @@ public class AbandonedShipCard extends Card {
     @Override
     public void removeAstro(int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -144,19 +144,12 @@ public class AbandonedShipCard extends Card {
             throw new Exception("Errore in getComponent");
         }
 
-        if (selected.getType() != ShipComponentType.CABIN) {
+        if (selected == null || selected.getType() != ShipComponentType.CABIN) {
             throw new Exception("The selected component is not a cabin");
         }
 
         if (selected.getInhabitants().isEmpty()) {
             throw new Exception("The selected cabin has no crew members");
-        }
-
-        try {
-            this.decreasePriceInCrew();
-        }
-        catch (Exception e) {
-            throw new Exception("Error in decreasePriceInCrew");
         }
 
         selected.removeAnAstroDude();
@@ -171,7 +164,7 @@ public class AbandonedShipCard extends Card {
     @Override
     public void decline(Player player) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }

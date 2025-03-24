@@ -37,6 +37,10 @@ public class Player {
 
     public ShipComponent getLastHandledComponent(){return this.lastHandledComponent;}
 
+    public void setLastHandledComponent(ShipComponent lastHandledComponent){
+        this.lastHandledComponent=lastHandledComponent;
+    }
+
     public void setLastHandledComponent(){
         this.lastHandledComponent=handledComponent;
         handledComponent=null;

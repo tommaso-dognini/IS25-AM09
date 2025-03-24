@@ -25,7 +25,6 @@ public class SmugglersCard extends Card {
     private boolean defeated;
     private ResourceType rarest;
     private int remainingToRemove;
-    int internalState = 0;
 
     public SmugglersCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
                          int penaltyPoints, int firePower, Map<ResourceType, Integer> reward) {
@@ -68,9 +67,29 @@ public class SmugglersCard extends Card {
     }
 
     @Override
+    public int getRemainingToRemove() {
+        return remainingToRemove;
+    }
+
+    @Override
+    public void setRemainingToRemove(int remainingToRemove) {
+        this.remainingToRemove = remainingToRemove;
+    }
+
+    @Override
+    public ResourceType getRarest(){
+        return rarest;
+    }
+
+    @Override
+    public void setRarest(ResourceType rarest) {
+        this.rarest = rarest;
+    }
+
+    @Override
     public void accept(Player player) throws Exception {
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -95,7 +114,7 @@ public class SmugglersCard extends Card {
     @Override
     public void decline(Player player) throws Exception {
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -113,7 +132,7 @@ public class SmugglersCard extends Card {
     @Override
     public void attackResult(Player player) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -123,7 +142,7 @@ public class SmugglersCard extends Card {
         if (totalFirePower > getFirePower()) {
             System.out.println("Hai sconfitto l'avversario!");
             super.getGame().setInternalState(1);
-            setDefeated(true);
+            this.defeated = true;
         } else if (totalFirePower < getFirePower()) {
             System.out.println("Non hai sconfitto l'avversario!");
             try {
@@ -186,6 +205,7 @@ public class SmugglersCard extends Card {
                 System.out.println(availableHolds);
                 rarest = resource;
                 super.getGame().setInternalState(2);
+                break;
             }
         }
     }
@@ -209,7 +229,7 @@ public class SmugglersCard extends Card {
         List<ShipComponent> energysources;
         ShipBoard ownerShip = this.getGame().getCurrentPlayer().getShipBoard();
         energysources = ownerShip.getAllCoordinates(ShipComponentType.ENERGY_HOLDER).stream()
-                .filter(x -> ownerShip.isUsableCoordinates(x[0], x[1]))
+                .filter(x -> !ownerShip.isUsableCoordinates(x[0], x[1]))
                 .map(x -> ownerShip.getComponent(x[0], x[1]))
                 .filter(comp -> comp.getNumOfBatteries()>0)
                 .toList();
@@ -227,7 +247,7 @@ public class SmugglersCard extends Card {
                 } catch (Exception e) {
                     throw new Exception(e);
                 }
-                System.out.println("Componente: " + coord[0] + " " + coord[1]);
+                System.out.println("Componente: " + coord[0] + ", " + coord[1]);
                 super.getGame().setInternalState(3);
             }
         }
@@ -236,7 +256,7 @@ public class SmugglersCard extends Card {
     @Override
     public void removeBatteryFromComponent(int x, int y, Player player) throws Exception{
         if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -252,7 +272,7 @@ public class SmugglersCard extends Card {
             throw new Exception(e);
         }
 
-        if (selected.getType() != ShipComponentType.ENERGY_HOLDER) {
+        if (selected == null || selected.getType() != ShipComponentType.ENERGY_HOLDER) {
             throw new Exception("Cannot remove battery from a non-energy holder component");
         }
 
@@ -278,7 +298,7 @@ public class SmugglersCard extends Card {
     @Override
     public void removeRare(int x, int y, int quantity) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -289,7 +309,8 @@ public class SmugglersCard extends Card {
             throw new Exception("The smugglers have already been defeated, you cannot remove resources anymore");
         }
         try {
-            if( super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y).getType() != ShipComponentType.HOLD)
+            ShipComponent selected = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
+            if (selected == null || selected.getType() != ShipComponentType.HOLD)
             {
                 throw new Exception("The selected component is not a hold");
             }
@@ -304,7 +325,7 @@ public class SmugglersCard extends Card {
                 throw new Exception(e);
             }
 
-            if (selectedComponent.getType() != ShipComponentType.HOLD) {
+            if (selectedComponent == null || selectedComponent.getType() != ShipComponentType.HOLD) {
                 throw new Exception("Cannot remove resources to a non-hold component");
             }
 
@@ -340,7 +361,7 @@ public class SmugglersCard extends Card {
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -352,7 +373,7 @@ public class SmugglersCard extends Card {
             throw new Exception(e);
         }
 
-        if (selectedComponent.getType() != ShipComponentType.HOLD) {
+        if (selectedComponent == null || selectedComponent.getType() != ShipComponentType.HOLD) {
             throw new Exception("Cannot remove resources to a non-hold component");
         }
 
@@ -367,15 +388,20 @@ public class SmugglersCard extends Card {
         }
 
         super.getGame().addResources(resourceType, quantity);
-        Map<ResourceType, Integer> newReward = getReward();
-        newReward.put(resourceType, newReward.get(resourceType) + quantity);
-        setReward(newReward);
+
+        if (!reward.containsKey(resourceType))
+        {
+            reward.put(resourceType, quantity);
+        }
+        else {
+            reward.put(resourceType, reward.get(resourceType) + quantity);
+        }
     }
 
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -389,12 +415,16 @@ public class SmugglersCard extends Card {
             throw new Exception(e);
         }
 
-        if (selectedComponent.getType() != ShipComponentType.HOLD) {
+        if (selectedComponent == null || selectedComponent.getType() != ShipComponentType.HOLD) {
             throw new Exception("Cannot add resources to a non-hold component");
         }
 
         if (!selectedComponent.isSpecial() && resourceType == ResourceType.RED) {
             throw new Exception("Cannot add red resources to a non-special component");
+        }
+
+        if (!reward.containsKey(resourceType) || reward.get(resourceType) < quantity) {
+            throw new Exception("Not enough resources to add");
         }
 
         try {
@@ -412,7 +442,7 @@ public class SmugglersCard extends Card {
     @Override
     public void stopEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }

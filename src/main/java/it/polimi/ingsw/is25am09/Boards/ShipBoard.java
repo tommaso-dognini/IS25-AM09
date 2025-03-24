@@ -124,7 +124,12 @@ public class ShipBoard {
     }
 
     public int getTotalBattery() {
-        return this.totalBattery;
+        List<ShipComponent> components = getAllComponents(ShipComponentType.ENERGY_HOLDER);
+        int total = 0;
+        for (ShipComponent component : components) {
+            total += component.getNumOfBatteries();
+        }
+        return total;
     }
 
     // getter e setter per owner
@@ -177,12 +182,13 @@ public class ShipBoard {
 
                         // controllo se sono attaccate ad altri supporti vitali dello stesso colore
                         for (ShipComponent connectedComponent : connected) {
-                            if ((inhabitants.getFirst() == InhabitantsType.BROWN_ALIEN &&
-                                    connectedComponent.getVitalColor() == AlienType.BROWN) ||
-                                    ( inhabitants.getFirst() == InhabitantsType.PURPLE_ALIEN &&
-                                            connectedComponent.getVitalColor() == AlienType.PURPLE))
-                            {
-                                delete = false;
+                            if (connectedComponent != component) {
+                                if ((inhabitants.getFirst() == InhabitantsType.BROWN_ALIEN &&
+                                        connectedComponent.getVitalColor() == AlienType.BROWN) ||
+                                        (inhabitants.getFirst() == InhabitantsType.PURPLE_ALIEN &&
+                                                connectedComponent.getVitalColor() == AlienType.PURPLE)) {
+                                    delete = false;
+                                }
                             }
                         }
                     }
@@ -226,7 +232,7 @@ public class ShipBoard {
                     if (grid[i][j] == component) {
                         try {
                             int[] coord = this.getComponentCoordinates(component);
-                            this.checkAlien(coord[0]-xCellsOfSet, coord[1]=yCellsOfSet);
+                            this.checkAlien(coord[0] - xCellsOfSet, coord[1] - yCellsOfSet);
                         } catch (Exception e) {
                             throw new Exception(e);
                         }
@@ -290,6 +296,10 @@ public class ShipBoard {
 
         // so for each neighbour, check all the connectors on that side
         for (ShipComponent neighbour : neighbours) {
+            if (neighbour == null)
+            {
+                continue;
+            }
             int[] neighbourCoordinates = getComponentCoordinates(neighbour);
             // set offset
             neighbourCoordinates[0] = neighbourCoordinates[0] - xCellsOfSet;
@@ -373,19 +383,27 @@ public class ShipBoard {
         List<ShipComponent> neighbours = new ArrayList<ShipComponent>();
         if (x > 0) {
             // west
-            neighbours.add(grid[x-1][y]);
+            if (grid[x - 1][y] != null) {
+                neighbours.add(grid[x - 1][y]);
+            }
         }
         if (x < width-1) {
             // east
-            neighbours.add(grid[x+1][y]);
+            if (grid[x + 1][y] != null) {
+                neighbours.add(grid[x+1][y]);
+            }
         }
         if (y > 0) {
             //south
-            neighbours.add(grid[x][y-1]);
+            if (grid[x][y - 1] != null) {
+                neighbours.add(grid[x][y - 1]);
+            }
         }
         if (y < height-1) {
             //north
-            neighbours.add(grid[x][y+1]);
+            if (grid[x][y + 1] != null) {
+                neighbours.add(grid[x][y + 1]);
+            }
         }
         return neighbours;
     }
@@ -394,7 +412,7 @@ public class ShipBoard {
     // Returns a boolean value indicating whether coordinates given are in usable grid
     // if one of the coordinates is negative, it checks the entire row or column
     public boolean isValidCoordinates(int x, int y) {
-        if (x > width + xCellsOfSet || y > height + yCellsOfSet || x < xCellsOfSet  || y < yCellsOfSet) {
+        if (x > width + xCellsOfSet || y > height + yCellsOfSet || ( x >= 0 && x < xCellsOfSet)  || ( y >= 0 && y < yCellsOfSet)) {
             return false;
         }
         if (x > 0 && y > 0) {
@@ -457,7 +475,10 @@ public class ShipBoard {
     }
 
     // Returns the ShipComponent at the given coordinates
-    public ShipComponent getComponent(int x, int y) {
+    public ShipComponent getComponent(int x, int y){
+        if (x >= width + xCellsOfSet || y >= height + yCellsOfSet || x < xCellsOfSet || y < yCellsOfSet) {
+            return null;
+        }
         return grid[x - xCellsOfSet][y - yCellsOfSet];
     }
 
@@ -474,14 +495,18 @@ public class ShipBoard {
 
     // Returns a list of all the coordinates of the components of the given type
     public List<int[]> getAllCoordinates(ShipComponentType componentType){
-        List<int[]> coordinates = new ArrayList<int[]>();
+        List<int[]> coordinates = new ArrayList<>();
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
-                if (grid[i][j].getType() == componentType) {
-                    int[] coordinate = new int[2];
-                    coordinate[0] = i + xCellsOfSet;
-                    coordinate[1] = j + yCellsOfSet;
-                    coordinates.add(coordinate);
+                if (!this.isUsableCoordinates(i + this.xCellsOfSet, j + this.yCellsOfSet)) {
+                    if (getComponent(i + this.xCellsOfSet, j + this.yCellsOfSet) != null) {
+                        if (grid[i][j].getType() == componentType) {
+                            int[] coordinate = new int[2];
+                            coordinate[0] = i + xCellsOfSet;
+                            coordinate[1] = j + yCellsOfSet;
+                            coordinates.add(coordinate);
+                        }
+                    }
                 }
             }
         }
@@ -490,11 +515,15 @@ public class ShipBoard {
 
     // Returns a list of all the components of the given type
     public List<ShipComponent> getAllComponents (ShipComponentType componentType){
-        List<ShipComponent> components = new ArrayList<ShipComponent>();
+        List<ShipComponent> components = new ArrayList<>();
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
-                if (grid[i][j].getType() == componentType) {
-                    components.add(grid[i][j]);
+                if (!this.isUsableCoordinates(i + this.xCellsOfSet, j + this.yCellsOfSet)) {
+                   if (getComponent(i + this.xCellsOfSet, j + this.yCellsOfSet) != null){
+                       if (grid[i][j].getType() == componentType) {
+                           components.add(grid[i][j]);
+                       }
+                   }
                 }
             }
         }
@@ -674,8 +703,8 @@ public class ShipBoard {
     // can be optimized: in the list of empty cell should not go empty cell sorrounded by other empty cells.
     public int getExposedConnectors(){
         int exposedConnectors = 0;
-        List<int[]> emptyCells = new ArrayList<int[]>();
-        List<int[]> perimeter = new ArrayList<int[]>();
+        List<int[]> emptyCells = new ArrayList<>();
+        List<int[]> perimeter = new ArrayList<>();
 
         // check every component
         for (int i = 0; i < width; i++) {
@@ -688,7 +717,7 @@ public class ShipBoard {
                     emptyCells.add(coordinates);
                 }
                 // if the cell is on the perimeter add it to the perimeter list
-                if(i==0 || i==width-1 || j==0 || j==height-1){
+                else if(i==0 || i==width-1 || j==0 || j==height-1){
                     int[] coordinates = new int[2];
                     coordinates[0] = i;
                     coordinates[1] = j;
@@ -1179,7 +1208,7 @@ public class ShipBoard {
 
     public Map<ResourceType, Integer> getTotalResourcesMap() {
         Map<ResourceType, Integer> resourcesMap = new HashMap<>();
-        Map<ResourceType, Integer> temMap = new HashMap<>();
+        Map<ResourceType, Integer> temMap;
         for (int i=0; i<width; i++) {
             for (int j=0; j<height; j++) {
                 if (grid[i][j] != null && grid[i][j].getType() == ShipComponentType.HOLD) {
@@ -1189,7 +1218,7 @@ public class ShipBoard {
                             if(resourcesMap.containsKey(resourceType)){
                                 resourcesMap.put(resourceType, resourcesMap.get(resourceType) + temMap.get(resourceType));
                             }else {
-                                resourcesMap.put(resourceType, resourcesMap.get(resourceType));
+                                resourcesMap.put(resourceType, temMap.get(resourceType));
                             }
                         }
                     }

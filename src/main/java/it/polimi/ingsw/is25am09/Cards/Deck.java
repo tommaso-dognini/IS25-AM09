@@ -14,6 +14,7 @@ public class Deck {
     protected LinkedList<Card> cards;
     protected final Game game;
 
+
     public Deck(List<Card> cards, Game game) {
         this.cards = new LinkedList<>(cards);
         this.game = game;
@@ -31,10 +32,10 @@ public class Deck {
     }
 
     public void getFirstCard() throws Exception {
-//        if(this.getGame().getStatus() != GameStatus.DRAWING)
-//        {
-//            throw new Exception("Invalid action");
-//        }
+        if(this.game.getStatesMap().get("DRAWING") != this.game.getState())
+        {
+            throw new Exception("Invalid action");
+        }
         if (cards.isEmpty()) {
             throw new Exception("Deck is empty");
         }

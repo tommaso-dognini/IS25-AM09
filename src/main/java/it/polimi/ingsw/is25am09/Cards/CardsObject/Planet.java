@@ -13,15 +13,28 @@ public class Planet {
         return resources;
     }
 
-    public int getResourceQuantity(ResourceType resourceType) {
-        return resources.get(resourceType);
+    public void removeResources(ResourceType resourceType, int n) throws Exception{
+        if (n < 0){
+            throw new Exception("You can't remove negative resources");
+        }
+        if(resources.containsKey(resourceType) && resources.get(resourceType) >= n){
+            resources.put(resourceType, resources.get(resourceType) - n);
+        }
+        else {
+            throw new Exception("No more resources");
+        }
     }
 
-    public void removeResources(ResourceType resourceType, int quantity) {
-        resources.put(resourceType, resources.get(resourceType) - quantity);
-    }
-
-    public void addResources(ResourceType resourceType, int quantity) {
-        resources.put(resourceType, resources.get(resourceType) + quantity);
+    public void addResources(ResourceType resourceType, int n) throws  Exception{
+        if (n < 0){
+            throw new Exception("You can't add negative resources");
+        }
+        if (!resources.containsKey(resourceType))
+        {
+            resources.put(resourceType, n);
+        }
+        else {
+            resources.put(resourceType, resources.get(resourceType) + n);
+        }
     }
 }

@@ -15,4 +15,23 @@ public final class SpecialHoldComponent extends HoldComponent{
     public boolean isSpecial() {
         return true;
     }
+
+    //+addResources(resourceType : ResourceType, n : int) : void
+    @Override
+    public void addResources(ResourceType resourceType, int n) throws Exception {
+        if (n < 0){
+            throw new Exception("You can't add negative resources");
+        }
+
+        if (getNumTotalResources() + n > size){
+            throw new Exception("Max capacity exceeded");
+        }
+        if (!resourceMap.containsKey(resourceType))
+        {
+            resourceMap.put(resourceType, n);
+        }
+        else {
+            resourceMap.put(resourceType, resourceMap.get(resourceType) + n);
+        }
+    }
 }

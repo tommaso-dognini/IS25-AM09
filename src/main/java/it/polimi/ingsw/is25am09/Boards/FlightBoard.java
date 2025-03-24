@@ -60,8 +60,9 @@ public class FlightBoard {
     // Places the rocket in the first available starting position
     public void initRocketPositions(Rocket rocket) {
         for (int i = 0; i < startingPositions.size(); i++) {
-            if (!this.positions.containsKey(startingPositions.get(i)) || this.positions.get(i) == null ) {
+            if (!this.positions.containsKey(startingPositions.get(i))) {
                 this.positions.put(this.startingPositions.get(i), rocket);
+                break;
             }
         }
     }
@@ -71,7 +72,7 @@ public class FlightBoard {
         if(position < 1 || position > 4){
             throw new Exception("Invalid position");
         }
-        if(this.positions.containsKey(position)){
+        if(this.positions.containsKey(this.startingPositions.get(position-1))){
             throw new Exception("Position already occupied");
         }
         this.positions.put(this.startingPositions.get(position-1), rocket);
@@ -126,9 +127,10 @@ public class FlightBoard {
     public int getRocketPosition(Rocket rocket) throws Exception {
         int rocketPosition = -1;
 
-        for (int i = 0; i < this.positionPerLap; i++) {
+        for (int i = 0; i <= this.positionPerLap; i++) {
             if (this.positions.get(i) == rocket) {
                 rocketPosition = i;
+                break;
             }
         }
 
@@ -200,9 +202,10 @@ public class FlightBoard {
                 i++;
             }
 
+            this.positions.remove(currentPosition);
             rocket.increaseLap(1);
 
-            while(j < currentPosition){
+            while(j < currentPosition + 5){
 
                 if(!this.positions.containsKey(j)){
                     steps--;
@@ -232,9 +235,10 @@ public class FlightBoard {
                 i--;
             }
 
+            this.positions.remove(currentPosition);
             rocket.increaseLap(-1);
 
-            while(j > currentPosition){
+            while(j > currentPosition - 5){
 
                 if(!this.positions.containsKey(j)){
                     steps++;

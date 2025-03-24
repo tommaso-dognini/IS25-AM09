@@ -3,14 +3,14 @@ package it.polimi.ingsw.is25am09.Game;
 
 import it.polimi.ingsw.is25am09.Boards.BoardsLoader;
 import it.polimi.ingsw.is25am09.Boards.ShipBoard;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
-import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
-import it.polimi.ingsw.is25am09.ShipComponents.RocketColor;
-import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class WaitingState implements State {
     private final Game game;
@@ -60,6 +60,25 @@ public class WaitingState implements State {
         if(this.game.getPlayers().size() >= 2) {
             //TODO: CONTROLLER START TIMER
             this.game.setState(this.game.getStatesMap().get("ASSEMBLING"));
+            Map<Side, Integer> cmap = new HashMap<>();
+            cmap.put(Side.EAST,3);
+            cmap.put(Side.NORTH,3);
+            cmap.put(Side.SOUTH,3);
+            cmap.put(Side.WEST,3);
+            this.game.getPlayers().stream()
+                    .map(Player::getShipBoard)
+                    .forEach(shipBoard -> {
+                        try {
+                            shipBoard.placeComponent(new CentralCabinComponent(cmap,
+                                    new ArrayList<>(), shipBoard.getOwner().getRocket().getColor()), 7, 7);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+            this.game.getPlayers().stream()
+                    .forEach(player -> {
+                        player.setLastHandledComponent(player.getShipBoard().getComponent(7, 7));
+                    });
         }
     }
 
@@ -231,7 +250,7 @@ public class WaitingState implements State {
     }
 
     @Override
-    public void choosePlanet(Player player, Planet planet) throws Exception {
+    public void choosePlanet(Player player, int planetIndex) throws Exception {
         throw new Exception("Invalid action!");
     }
 

@@ -37,7 +37,7 @@ public class AbandonedStationCard extends Card {
     @Override
     public void accept(Player player) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -55,7 +55,7 @@ public class AbandonedStationCard extends Card {
     @Override
     public void stopEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -91,7 +91,7 @@ public class AbandonedStationCard extends Card {
     @Override
     public void decline(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -125,7 +125,7 @@ public class AbandonedStationCard extends Card {
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -138,7 +138,7 @@ public class AbandonedStationCard extends Card {
             throw new Exception(e);
         }
 
-        if (selectedComponent.getType() != ShipComponentType.HOLD) {
+        if (selectedComponent == null || selectedComponent.getType() != ShipComponentType.HOLD) {
             throw new Exception("Cannot remove resources to a non-hold component");
         }
 
@@ -153,14 +153,20 @@ public class AbandonedStationCard extends Card {
         }
 
         super.getGame().addResources(resourceType, quantity);
-        resources.put(resourceType, resources.get(resourceType) + quantity);
+        if (!resources.containsKey(resourceType))
+        {
+            resources.put(resourceType, quantity);
+        }
+        else {
+            resources.put(resourceType, resources.get(resourceType) + quantity);
+        }
     }
 
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         ShipComponent selectedComponent;
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -171,12 +177,16 @@ public class AbandonedStationCard extends Card {
             throw new Exception(e);
         }
 
-        if (selectedComponent.getType() != ShipComponentType.HOLD) {
+        if (selectedComponent == null || selectedComponent.getType() != ShipComponentType.HOLD) {
             throw new Exception("Cannot add resources to a non-hold component");
         }
 
         if (!selectedComponent.isSpecial() && resourceType == ResourceType.RED) {
             throw new Exception("Cannot add red resources to a non-special component");
+        }
+
+        if (!resources.containsKey(resourceType) || resources.get(resourceType) < quantity) {
+            throw new Exception("Not enough resources to add");
         }
 
         try{

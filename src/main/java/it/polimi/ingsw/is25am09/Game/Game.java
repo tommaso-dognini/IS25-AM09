@@ -5,7 +5,6 @@ import it.polimi.ingsw.is25am09.Boards.BoardsLoader;
 import it.polimi.ingsw.is25am09.Boards.FlightBoard;
 import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardLoader;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.Deck;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
@@ -33,6 +32,17 @@ public class Game {
     private Map<ResourceType, Integer> totalResourceMap;
     private Map<ResourceType, Integer> availableResourceMap;
     private List<Player> playerRankingBeforeDrawing;
+    private State waitingState;
+    private State assemblingState;
+    private State shipCheckingState;
+    private State inhabitantsPlacingState;
+    private State drawingState;
+    private State activateState;
+    private State turnState;
+    private State checkTurnState;
+    private State rewardState;
+
+
 
     //--------------------------------------------------------
     // Constructors
@@ -44,14 +54,14 @@ public class Game {
         this.availableResourceMap = new HashMap<>();
         this.playerRankingBeforeDrawing = new ArrayList<>();
         this.gameLevel = 2; // hard coded for now
+        this.currentState = null;
+        this.statesMap = new HashMap<>();
         try {
             initGame();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
         this.internalState = 0;
-        this.currentState = null;
-        this.statesMap = new HashMap<>();
         this.players = new ArrayList<>();
     }
 
@@ -84,6 +94,32 @@ public class Game {
 
             this.assemblingBoard = new AssemblingBoard(flightBoard, ShipComponentLoader.loadShipComponents(path));
             // load Physical components and total resources (then available resources = total)
+
+            //load states
+            this.waitingState = new WaitingState(this);
+            this.assemblingState = new AssemblingState(this);
+            this.shipCheckingState = new ShipCheckingState(this);
+            this.inhabitantsPlacingState = new InhabitantsPlacingState(this);
+            this.drawingState = new DrawingState(this);
+            this.activateState = new ActivateState(this);
+            this.turnState = new TurnState(this);
+            this.checkTurnState = new CheckTurnState(this);
+            this.rewardState = new RewardState(this);
+
+            // load states map
+            this.statesMap.put("WAITING", this.waitingState);
+            this.statesMap.put("ASSEMBLING", this.assemblingState);
+            this.statesMap.put("SHIP_CHECKING", this.shipCheckingState);
+            this.statesMap.put("INHABITANTS_PLACING", this.inhabitantsPlacingState);
+            this.statesMap.put("DRAWING", this.drawingState);
+            this.statesMap.put("ACTIVATE", this.activateState);
+            this.statesMap.put("TURN", this.turnState);
+            this.statesMap.put("CHECK_TURN", this.checkTurnState);
+            this.statesMap.put("REWARD", this.rewardState);
+
+            // set state in waiting
+            this.currentState = this.waitingState;
+
         } catch (Exception e) {
             throw new Exception("Game loading failed! : "+ e);
         }
@@ -414,9 +450,9 @@ public class Game {
             System.out.println(e);
         }
     }
-    public void choosePlanet(Player player, Planet planet) throws Exception{
+    public void choosePlanet(Player player, int planetIndex) throws Exception{
         try {
-            this.currentState.choosePlanet(player, planet);
+            this.currentState.choosePlanet(player, planetIndex);
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -583,6 +619,9 @@ public class Game {
             selected = player.getShipBoard().getComponent(x, y);
             try {
                 selected.addAnAstroDude(inhabitantType);
+                if (inhabitantType == InhabitantsType.NORMAL) {
+                    selected.addAnAstroDude(inhabitantType);
+                }
             } catch (Exception e) {
                 System.out.println(e);
             }

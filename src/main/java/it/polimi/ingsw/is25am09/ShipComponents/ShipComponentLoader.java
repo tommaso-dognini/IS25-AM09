@@ -124,7 +124,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENERGY_HOLDER, cMap, 2, 0);
+                                ShipComponentType.ENERGY_HOLDER, cMap, 2, 2);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -146,7 +146,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try{
                         ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENERGY_HOLDER, cMap, 3, 0);
+                                ShipComponentType.ENERGY_HOLDER, cMap, 3, 3);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -338,21 +338,6 @@ public class ShipComponentLoader {
                 }
             }
         }
-
-        //CENTRAL CABIN COMPONENTS
-        Map<Side, Integer> cMap = new HashMap<>();
-        cMap.put(Side.NORTH, 3);
-        cMap.put(Side.EAST, 3);
-        cMap.put(Side.WEST, 3);
-        cMap.put(Side.SOUTH, 3);
-        shipComponents.add(new CentralCabinComponent(cMap,
-                new ArrayList<>(), RocketColor.BLUE));
-        shipComponents.add(new CentralCabinComponent(cMap,
-                new ArrayList<>(), RocketColor.RED));
-        shipComponents.add(new CentralCabinComponent(cMap,
-                new ArrayList<>(), RocketColor.YELLOW));
-        shipComponents.add(new CentralCabinComponent(cMap,
-                new ArrayList<>(), RocketColor.GREEN));
 
 
         return shipComponents;

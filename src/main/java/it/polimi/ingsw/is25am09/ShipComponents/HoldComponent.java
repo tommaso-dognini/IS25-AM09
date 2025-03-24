@@ -3,8 +3,8 @@ package it.polimi.ingsw.is25am09.ShipComponents;
 import java.util.*;
 
 public sealed class HoldComponent extends ShipComponent permits SpecialHoldComponent {
-    private final int size;
-    private Map<ResourceType, Integer> resourceMap;
+    protected final int size;
+    protected Map<ResourceType, Integer> resourceMap;
 
     public HoldComponent(Map<Side, Integer> connectorsMap,
                          int size, Map<ResourceType, Integer> resourceMap) {
@@ -29,11 +29,14 @@ public sealed class HoldComponent extends ShipComponent permits SpecialHoldCompo
     //+removeNResources(resourceType : ResourceType, n : int) : void
     @Override
     public void removeNResources(ResourceType resourceType, int n) throws Exception {
-        if(resourceMap.get(resourceType) >= n || n <= 0){
+        if (n < 0){
+            throw new Exception("You can't remove negative resources");
+        }
+        if(resourceMap.containsKey(resourceType) && (resourceMap.get(resourceType) >= n)){
             resourceMap.put(resourceType, resourceMap.get(resourceType) - n);
         }
         else {
-            throw new Exception("Risorse nulle o insufficienti per " + resourceType);
+            throw new Exception("Risorse nulle o insufficienti");
         }
     }
 
@@ -43,13 +46,34 @@ public sealed class HoldComponent extends ShipComponent permits SpecialHoldCompo
         return false;
     }
 
+    @Override
+    protected int getNumTotalResources() {
+        int total = 0;
+        for (ResourceType resourceType : resourceMap.keySet()) {
+            total += resourceMap.get(resourceType);
+        }
+        return total;
+    }
+
     //+addResources(resourceType : ResourceType, n : int) : void
     @Override
     public void addResources(ResourceType resourceType, int n) throws Exception {
-        if(resourceMap.get(resourceType) + n <= size || n <= 0){
+        if (resourceType == ResourceType.RED) {
+            throw new Exception("You can't add red resources here");
+        }
+        if (n < 0){
+            throw new Exception("You can't add negative resources");
+        }
+
+        if (getNumTotalResources() + n > size){
+            throw new Exception("Max capacity exceeded");
+        }
+        if (!resourceMap.containsKey(resourceType))
+        {
+            resourceMap.put(resourceType, n);
+        }
+        else {
             resourceMap.put(resourceType, resourceMap.get(resourceType) + n);
-        } else {
-            throw new Exception("Risorse nulle o Capacità massima superata per " + resourceType);
         }
     }
 }

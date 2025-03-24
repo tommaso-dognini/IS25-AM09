@@ -83,6 +83,26 @@ public class WarZoneCard extends Card {
     }
 
     @Override
+    public int getPriceInCrew() {
+        return priceInCrew;
+    }
+
+    @Override
+    public int setPriceInCrew(int priceInCrew) {
+        return this.priceInCrew = priceInCrew;
+    }
+
+    @Override
+    public int getPriceInResources(){
+        return priceInResources;
+    }
+
+    @Override
+    public void setPriceInResources(int priceInResources){
+        this.priceInResources = priceInResources;
+    }
+
+    @Override
     public void addEnginePowerValue(Player player, int value) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
         {
@@ -305,7 +325,7 @@ public class WarZoneCard extends Card {
     @Override
     public void removeAstro(int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -317,7 +337,7 @@ public class WarZoneCard extends Card {
             throw new Exception("Error in getting the selected component");
         }
 
-        if (selected.getType() != ShipComponentType.CABIN) {
+        if (selected == null || selected.getType() != ShipComponentType.CABIN) {
             throw new Exception("Selected component is not a cabin");
         }
 
@@ -346,7 +366,7 @@ public class WarZoneCard extends Card {
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
         if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -358,7 +378,7 @@ public class WarZoneCard extends Card {
             throw new Exception(e);
         }
 
-        if (selectedComponent.getType() != ShipComponentType.HOLD) {
+        if (selectedComponent == null || selectedComponent.getType() != ShipComponentType.HOLD) {
             throw new Exception("Cannot remove resources to a non-hold component");
         }
 
@@ -527,7 +547,7 @@ public class WarZoneCard extends Card {
     }
 
     @Override
-    public ShipComponent lightShot(Player player) throws Exception {
+    public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
         if(player != super.getGame().getCurrentPlayer())
         {
             throw new Exception("The selected player cannot perform the requested action");
@@ -557,7 +577,7 @@ public class WarZoneCard extends Card {
     @Override
     public void activateShield(Player player, int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 5 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -592,7 +612,6 @@ public class WarZoneCard extends Card {
             try {
                 // the shield is activated, nothing happens
                 System.out.println("Il colpo è stato bloccato!");
-                super.activate();
                 shotIndex++;
                 if (shotIndex == getShotsList().size()) {
                     this.penaltyLine++;
@@ -601,6 +620,8 @@ public class WarZoneCard extends Card {
                     this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
                     this.game.getState().checkTurn();
                 }
+                super.activate();
+
             } catch (Exception e) {
                 // shield is not activated, the component is removed
                 throw new Exception(e);
@@ -614,7 +635,7 @@ public class WarZoneCard extends Card {
     @Override
     public void declineShield(Player player) throws Exception {
         if (super.getGame().getInternalState() != 5 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -644,7 +665,7 @@ public class WarZoneCard extends Card {
     @Override
     public void rollShotDice(Player player, Dice dice) throws Exception{
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
+                || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
         }
@@ -674,7 +695,7 @@ public class WarZoneCard extends Card {
     @Override
     public void applyEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 6 || !super.getGame().getCurrentCard().getName().equals("WarZone")
-                || this.game.getStatesMap().get("TURN") == this.game.getState()){
+                || this.game.getStatesMap().get("TURN") != this.game.getState()){
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()) {

@@ -1,12 +1,10 @@
 package it.polimi.ingsw.is25am09.Game;
 
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
-import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 
 public interface State {
 
@@ -80,7 +78,7 @@ public interface State {
     void stopEffect(Player player) throws Exception;
     void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception;
     void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception;
-    void choosePlanet(Player player, Planet planet) throws Exception;
+    void choosePlanet(Player player, int planetIndex) throws Exception;
     void removeBatteryFromComponent(int x, int y, Player player) throws Exception;
     void removeRare(int x, int y, int quantity) throws Exception;
     void rollShotDice(Player player, Dice dice) throws Exception;
