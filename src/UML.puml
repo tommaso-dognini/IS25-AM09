@@ -383,6 +383,8 @@ class PiratesCard extends AdvancedEnemiesCard{
 + int getShotsDirections(int index)
 + void setValidShots(boolean value)
 + boolean getValidShots(int index)
++ int getNumDicesRolled()
++ int getShotIndex()
 + void removeComponent(Player player) throws Exception
 + ShipComponent lightShot(Player player) throws Exception
 + void activateShield(Player player, int x, int y) throws Exception

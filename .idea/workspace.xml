@@ -6,6 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/UML.puml" beforeDir="false" afterPath="$PROJECT_DIR$/src/UML.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/PiratesCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/PiratesCard.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCardTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCardTest.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/PiratesCardTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/PiratesCardTest.java" afterDir="false" />
     </list>
@@ -103,6 +106,15 @@
     "JUnit.MeteorShowerCardTest.testSmallMeteor.executor": "Run",
     "JUnit.MeteorShowerCardTest.testSmallMeteorBlockedByShield.executor": "Run",
     "JUnit.OpenSpaceCardTest.shouldApplyEffectCard.executor": "Run",
+    "JUnit.PiratesCardTest.testAcceptReward.executor": "Run",
+    "JUnit.PiratesCardTest.testBigMeteorNotBlocked.executor": "Run",
+    "JUnit.PiratesCardTest.testDeclineReward.executor": "Run",
+    "JUnit.PiratesCardTest.testMissedMeteor.executor": "Run",
+    "JUnit.PiratesCardTest.testMissedShot.executor": "Run",
+    "JUnit.PiratesCardTest.testPiratesDefeated.executor": "Run",
+    "JUnit.PiratesCardTest.testRollMeteorDice.executor": "Run",
+    "JUnit.PiratesCardTest.testSmallShotBlockedByShield.executor": "Run",
+    "JUnit.PiratesCardTest.testSmallShotNotBlocked.executor": "Run",
     "JUnit.PlanetsCardTest.shouldAddResources.executor": "Run",
     "JUnit.PlanetsCardTest.shouldAddResourcesInvalidAction.executor": "Run",
     "JUnit.PlanetsCardTest.shouldAddResourcesWrongComponent.executor": "Run",
@@ -214,8 +226,8 @@
       <command value="mvn install" />
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.MeteorShowerCardTest.testBigMeteorBlockedBySingleCannon">
-    <configuration name="MeteorShowerCardTest.testBigMeteor" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="JUnit.PiratesCardTest.testDeclineReward">
+    <configuration name="PiratesCardTest.testAcceptReward" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -224,14 +236,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
-      <option name="METHOD_NAME" value="testBigMeteor" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.PiratesCardTest" />
+      <option name="METHOD_NAME" value="testAcceptReward" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="MeteorShowerCardTest.testBigMeteorBlockedByDoubleCannon" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="PiratesCardTest.testBigMeteorNotBlocked" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -240,14 +252,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
-      <option name="METHOD_NAME" value="testBigMeteorBlockedByDoubleCannon" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.PiratesCardTest" />
+      <option name="METHOD_NAME" value="testBigMeteorNotBlocked" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="MeteorShowerCardTest.testBigMeteorBlockedBySingleCannon" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="PiratesCardTest.testDeclineReward" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -256,14 +268,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
-      <option name="METHOD_NAME" value="testBigMeteorBlockedBySingleCannon" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.PiratesCardTest" />
+      <option name="METHOD_NAME" value="testDeclineReward" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="MeteorShowerCardTest.testSmallMeteor" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="PiratesCardTest.testSmallShotBlockedByShield" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -272,14 +284,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
-      <option name="METHOD_NAME" value="testSmallMeteor" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.PiratesCardTest" />
+      <option name="METHOD_NAME" value="testSmallShotBlockedByShield" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="MeteorShowerCardTest.testSmallMeteorBlockedByShield" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="PiratesCardTest.testSmallShotNotBlocked" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -288,8 +300,8 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.MeteorShowerCardTest" />
-      <option name="METHOD_NAME" value="testSmallMeteorBlockedByShield" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.PiratesCardTest" />
+      <option name="METHOD_NAME" value="testSmallShotNotBlocked" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -297,11 +309,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.MeteorShowerCardTest.testBigMeteorBlockedBySingleCannon" />
-        <item itemvalue="JUnit.MeteorShowerCardTest.testBigMeteorBlockedByDoubleCannon" />
-        <item itemvalue="JUnit.MeteorShowerCardTest.testBigMeteor" />
-        <item itemvalue="JUnit.MeteorShowerCardTest.testSmallMeteor" />
-        <item itemvalue="JUnit.MeteorShowerCardTest.testSmallMeteorBlockedByShield" />
+        <item itemvalue="JUnit.PiratesCardTest.testDeclineReward" />
+        <item itemvalue="JUnit.PiratesCardTest.testAcceptReward" />
+        <item itemvalue="JUnit.PiratesCardTest.testBigMeteorNotBlocked" />
+        <item itemvalue="JUnit.PiratesCardTest.testSmallShotBlockedByShield" />
+        <item itemvalue="JUnit.PiratesCardTest.testSmallShotNotBlocked" />
       </list>
     </recent_temporary>
   </component>
@@ -380,6 +392,7 @@
       <workItem from="1742717875318" duration="1085000" />
       <workItem from="1742719019609" duration="2547000" />
       <workItem from="1742721638719" duration="2199000" />
+      <workItem from="1742803342912" duration="5148000" />
     </task>
     <servers />
   </component>

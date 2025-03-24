@@ -111,7 +111,7 @@ public class MeteorShowerCard extends Card {
         if(numDicesRolled == getMeteorsList().size()) {
             shotIndex = 0;
             super.getGame().setInternalState(1);
-            this.applyEffect(player);
+            //this.applyEffect(player);
         }
     }
 

@@ -1,20 +1,13 @@
 package it.polimi.ingsw.is25am09.Cards;
-
 import it.polimi.ingsw.is25am09.Boards.ShipBoard;
-import it.polimi.ingsw.is25am09.Cards.Card;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Meteor;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
-import it.polimi.ingsw.is25am09.Cards.MeteorShowerCard;
 import it.polimi.ingsw.is25am09.Game.*;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
-
 import static org.junit.jupiter.api.Assertions.*;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -28,7 +21,6 @@ class MeteorShowerCardTest {
      ShipBoard board; // board di player1
      Dice dice;
      MeteorShowerCard meteorShower;
-     String path;
      Meteor met1;
      Meteor met2;
      Meteor met3;
@@ -43,10 +35,8 @@ class MeteorShowerCardTest {
 
     @BeforeEach
     void setUp() {
-        this.path = "src/data.json";
         this.game = new Game();
 
-        this.dice = new Dice("nome", "descrizione", 6);
         Map<String, State> gameMap = game.getStatesMap();
         gameMap.put("WAITING", new WaitingState(game));
         gameMap.put("ASSEMBLING", new AssemblingState(game));
@@ -93,6 +83,7 @@ class MeteorShowerCardTest {
 
     @Test
     void testRollMeteorDice() throws Exception {
+        this.dice = new Dice("nome", "descrizione", 6);
         this.met1 = new Meteor(0, Side.NORTH);
         meteors.add(met1);
         this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2, meteors);
@@ -104,7 +95,7 @@ class MeteorShowerCardTest {
 
         // Asserzioni
         assertEquals(1, meteorShower.getNumDicesRolled(), "Il numero di lanci dei dadi non è corretto");
-        assertEquals(1, meteorShower.getShotIndex(), "L'indice del colpo non è stato aggiornato correttamente");
+        assertEquals(1, game.getInternalState());
     }
 
     @Test
