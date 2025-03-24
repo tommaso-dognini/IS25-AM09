@@ -28,15 +28,12 @@ if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard()
 public class SlaversCard extends AdvancedEnemiesCard {
     private final int crewNumberToRemove;
     private int remainingToRemove;
-    private boolean defeated;
 
     public SlaversCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
                        int numCosmicCredits, int firePower, int crewNumberToRemove) {
         super(name, dayToUse, usableOnce, game, level, numCosmicCredits, firePower);
         this.crewNumberToRemove = crewNumberToRemove;
         this.remainingToRemove = crewNumberToRemove;
-        this.defeated = false;
-
     }
 
     @Override
@@ -86,7 +83,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
         System.out.println("Inhabitant removed. Remaining to remove: " + getRemainingToRemove());
 
         // if it starts with 0 inhabitants to remove, it will be -1 (it is ripristinated in setProperNumberToRemove for the next player)
-        if(getRemainingToRemove() < 0){
+        if(getRemainingToRemove() <= 0){
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
@@ -176,7 +173,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
         if(totalFirePower > getFirePower()){
             System.out.println("Hai sconfitto l'avversario!");
-            defeated = true;
+            super.defeated = true;
             super.getGame().setInternalState(4);
         }
         else if(totalFirePower < getFirePower()){
@@ -201,10 +198,11 @@ public class SlaversCard extends AdvancedEnemiesCard {
         {
             throw new Exception("The selected player cannot execute the requested action");
         }
-        if (defeated) {
+        if (getDefeated()) {
             player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
             this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
             System.out.println("Reward accepted. Your total cosmic credits: " + player.getNumCosmicCredits());
+            System.out.println("Your rocket position: lap: " + player.getRocket().getLap() + " position: " + game.getFlightBoard().getRocketPosition(player.getRocket()));
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
@@ -222,7 +220,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
         if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player cannot execute the requested action");
         }
-        if (defeated) {
+        if (getDefeated()) {
             System.out.println("Reward declined");
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -233,11 +231,11 @@ public class SlaversCard extends AdvancedEnemiesCard {
     }
 
     @Override
-    public void applyEffectCard(){
+    public void applyEffectCard() throws Exception {
         try {
             this.attackResult(super.getGame().getCurrentPlayer());
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new Exception(e);
         }
     }
 }

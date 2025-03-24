@@ -381,7 +381,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if (defeated) {
             player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
             this.game.getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
-            System.out.println("Hai accettato la ricompensa");
+            System.out.println("Reward accepted. Your total cosmic credits: " + player.getNumCosmicCredits());
+            System.out.println("Your rocket position: lap: " + player.getRocket().getLap() + " position: " + game.getFlightBoard().getRocketPosition(player.getRocket()));
             this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
@@ -403,7 +404,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
             throw new Exception("the selected player is among the defeated and cannot execute the requested action");
         }
         if (defeated) {
-            System.out.println("Hai rifiutato la ricompensa");
+            System.out.println("Reward declined");
             this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();

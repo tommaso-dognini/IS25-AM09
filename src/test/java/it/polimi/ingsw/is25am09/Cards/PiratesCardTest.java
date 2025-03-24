@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is25am09.Cards;
 import it.polimi.ingsw.is25am09.Boards.ShipBoard;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Meteor;
 import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
 import it.polimi.ingsw.is25am09.Game.*;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
@@ -22,7 +21,6 @@ class PiratesCardTest {
     ShipBoard board; // board di player1
     Dice dice;
     PiratesCard piratesCard;
-    String path;
     Shot shot1;
     List<Shot> shots;
     Map<Side, Integer> connectorsMap;
@@ -32,10 +30,8 @@ class PiratesCardTest {
 
     @BeforeEach
     void setUp() {
-        this.path = "src/data.json";
         this.game = new Game();
 
-        this.dice = new Dice("nome", "descrizione", 6);
         Map<String, State> gameMap = game.getStatesMap();
         gameMap.put("WAITING", new WaitingState(game));
         gameMap.put("ASSEMBLING", new AssemblingState(game));
@@ -99,7 +95,7 @@ class PiratesCardTest {
         assertEquals(false, piratesCard.getDefeated(), "PiratesCard should be defeated");
         assertEquals(player, piratesCard.getFirstDefeated(), "First defeated should be player");
         assertEquals(1, piratesCard.getDefeatedPlayers().size(), "Defeated players should be 1");
-        assertEquals(0, game.getInternalState(), "Internal state should be 4");
+        assertEquals(0, game.getInternalState(), "Internal state should be 0");
     }
 
     @Test
