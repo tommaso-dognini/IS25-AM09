@@ -7,9 +7,10 @@ import javax.naming.PartialResultException;
 import java.util.*;
 import java.util.stream.Collectors;
 
-
-// NOTE
-// Implementare usable grid come una classe shipBoard come iterable
+/**
+ * Represents a ship board in the game.
+ * Implementation note: Consider implementing usable grid as a shipBoard class with iterable functionality.
+ */
 public class ShipBoard {
     private Player owner;
     private ShipComponent[][] grid; // 7x5
@@ -19,13 +20,23 @@ public class ShipBoard {
     private final List<ShipComponent> bookedComponents;
     private Boolean assemblingTerminated;
     private Boolean noConstructionErrors;
-    //dimensions of the board
+
+    /** Dimensions of the board */
     private final int xCellsOfSet;
     private final int yCellsOfSet;
     private final int width;
     private final int height;
 
-    // Constructors
+    /**
+     * Constructor for a ship board without an owner.
+     *
+     * @param width Width of the board
+     * @param height Height of the board
+     * @param xCellsOfSet X-coordinate offset
+     * @param yCellsOfSet Y-coordinate offset
+     * @param grid The component grid
+     * @param usableGrid The grid indicating which cells are usable
+     */
     public ShipBoard(int width, int height, int xCellsOfSet, int yCellsOfSet, ShipComponent[][] grid, Boolean[][] usableGrid) {
         this.owner = null;
         this.totalBattery = 0;
@@ -40,6 +51,18 @@ public class ShipBoard {
         this.grid = grid;
         this.usableGrid = usableGrid;
     }
+
+    /**
+     * Constructor for a ship board with an owner.
+     *
+     * @param owner Owner of the ship board
+     * @param width Width of the board
+     * @param height Height of the board
+     * @param xCellsOfSet X-coordinate offset
+     * @param yCellsOfSet Y-coordinate offset
+     * @param grid The component grid
+     * @param usableGrid The grid indicating which cells are usable
+     */
     public ShipBoard(Player owner, int width, int height, int xCellsOfSet, int yCellsOfSet, ShipComponent[][] grid, Boolean[][] usableGrid) {
         this.owner = owner;
         this.slushPile = new ArrayList<ShipComponent>();
@@ -55,7 +78,14 @@ public class ShipBoard {
         this.usableGrid = usableGrid;
     }
 
-    //
+    /**
+     * Places a component on the ship board at the specified coordinates.
+     *
+     * @param component The component to place
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @throws Exception If the component is null or the coordinates are not usable
+     */
     public void placeComponent(ShipComponent component, int x, int y) throws Exception {
         if (component == null){
             throw new Exception("Empty cell cannot be added to the ship");
@@ -67,8 +97,12 @@ public class ShipBoard {
         }
     }
 
-
-    // adds a component to the slush pile
+    /**
+     * Adds a component to the slush pile.
+     *
+     * @param component The component to add
+     * @throws Exception If the component is null
+     */
     public void addComponentToSlushPile(ShipComponent component) throws Exception {
         if (component == null){
             throw new Exception("Empty cell cannot be added to the slush pile");
@@ -76,13 +110,20 @@ public class ShipBoard {
         this.slushPile.add(component);
     }
 
-    // returns the number of components in the slush pile
+    /**
+     * Returns the number of components in the slush pile.
+     *
+     * @return The number of components in the slush pile
+     */
     public int getNumberOfSlushComponents() {
         return this.slushPile.size();
     }
 
-
-    // returns a map with key = InhabitantsType and value = number of inhabitants of that type
+    /**
+     * Returns a map with InhabitantsType as keys and the number of inhabitants of that type as values.
+     *
+     * @return Map of inhabitant types and their counts
+     */
     public Map<InhabitantsType, Integer> getTotalInhabitants() {
         Map <InhabitantsType, Integer> inhabitantsMap = new HashMap<InhabitantsType, Integer>();
         inhabitantsMap.put(InhabitantsType.NORMAL, 0);
@@ -106,23 +147,37 @@ public class ShipBoard {
         return inhabitantsMap;
     }
 
-    // Returns the total number of inhabitants
+    /**
+     * Returns the total number of inhabitants.
+     *
+     * @return The total number of inhabitants across all types
+     */
     public int getNumTotalInhabitants(){
         Map<InhabitantsType, Integer> inhabitantsMap = getTotalInhabitants();
         return inhabitantsMap.get(InhabitantsType.NORMAL) + inhabitantsMap.get(InhabitantsType.PURPLE_ALIEN) + inhabitantsMap.get(InhabitantsType.BROWN_ALIEN);
     }
 
-    // getter e setter per totalBattery
+    /**
+     * Sets the total battery value by calculating from all energy holder components.
+     */
     public void setTotalBattery() {
         for (ShipComponent component : getAllComponents(ShipComponentType.ENERGY_HOLDER)) {
             totalBattery += component.getNumOfBatteries();
         }
     }
 
+    /**
+     * Decreases the total battery count by 1.
+     */
     public void removeBattery() {
         this.totalBattery -= 1;
     }
 
+    /**
+     * Gets the total battery value by calculating from all energy holder components.
+     *
+     * @return The total battery value
+     */
     public int getTotalBattery() {
         List<ShipComponent> components = getAllComponents(ShipComponentType.ENERGY_HOLDER);
         int total = 0;
@@ -132,15 +187,31 @@ public class ShipBoard {
         return total;
     }
 
-    // getter e setter per owner
+    /**
+     * Sets the owner of the ship board.
+     *
+     * @param owner The player who owns this ship board
+     */
     public void setOwner(Player owner) {
         this.owner = owner;
     }
+
+    /**
+     * Gets the owner of the ship board.
+     *
+     * @return The player who owns this ship board
+     */
     public Player getOwner() {
         return this.owner;
     }
 
-    // coordinates are given WITHOUT OFFSET
+    /**
+     * Checks if aliens need to be removed when a vital support is removed.
+     * Coordinates are given WITHOUT OFFSET.
+     *
+     * @param x The x-coordinate without offset
+     * @param y The y-coordinate without offset
+     */
     private void checkAlien(int x, int y){
         // check if the component is a vital support
         ShipComponent component = this.getComponent(x +xCellsOfSet , y+yCellsOfSet);
@@ -152,15 +223,15 @@ public class ShipBoard {
                 throw new RuntimeException(e);
             }
 
-            // per tutte le cabine interconnesse
+            // For all interconnected cabins
             for (ShipComponent cabin : cabins) {
                 boolean delete = false;
 
-                // se è una cabina con un abitante soltanto
+                // If it's a cabin with only one inhabitant
                 if (cabin.getType() == ShipComponentType.CABIN && cabin.getInhabitants().size() == 1){
                     List<InhabitantsType> inhabitants = cabin.getInhabitants();
 
-                    // se c'è un alieno dello stesso colore della cabina
+                    // If there is an alien of the same color as the cabin
                     if ((inhabitants.getFirst() == InhabitantsType.BROWN_ALIEN &&
                             component.getVitalColor() == AlienType.BROWN) ||
                             ( inhabitants.getFirst() == InhabitantsType.PURPLE_ALIEN &&
@@ -180,7 +251,7 @@ public class ShipBoard {
                             throw new RuntimeException(e);
                         }
 
-                        // controllo se sono attaccate ad altri supporti vitali dello stesso colore
+                        // Check if attached to other vital supports of the same color
                         for (ShipComponent connectedComponent : connected) {
                             if (connectedComponent != component) {
                                 if ((inhabitants.getFirst() == InhabitantsType.BROWN_ALIEN &&
@@ -194,7 +265,7 @@ public class ShipBoard {
                     }
                 }
 
-                // remove the alien
+                // Remove the alien if necessary
                 if (delete){
                     try {
                         cabin.removeAnAstroDude();
@@ -206,7 +277,13 @@ public class ShipBoard {
         }
     }
 
-    // removes the component from the ship
+    /**
+     * Removes a component from the ship at the specified coordinates.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @throws Exception If the component is not found or the cell is already empty
+     */
     public void removeComponent(int x, int y) throws Exception {
         if (grid[x - xCellsOfSet][y - yCellsOfSet] != null){
             try{
@@ -224,7 +301,12 @@ public class ShipBoard {
         }
     }
 
-    // removes the component from the ship
+    /**
+     * Removes a specific component from the ship.
+     *
+     * @param component The component to remove
+     * @throws Exception If the component is not found
+     */
     public void removeComponent(ShipComponent component) throws Exception {
         try {
             for (int i = 0; i < width; i++) {
@@ -250,6 +332,13 @@ public class ShipBoard {
         }
     }
 
+    /**
+     * Gets the coordinates of a specific component.
+     *
+     * @param component The component to locate
+     * @return An array containing the x and y coordinates
+     * @throws Exception If the component is not found
+     */
     public int[] getComponentCoordinates(ShipComponent component) throws Exception {
         int[] coordinates = new int[2];
         try{
@@ -269,8 +358,15 @@ public class ShipBoard {
         return null;
     }
 
-    // Returns a list of all the ShipComponent that are connected to the component in the given coordinates
-    // ATTENTION: x and y here are as the user sees them. They are not the same as the coordinates in the grid (because of the x and y ofset)
+    /**
+     * Returns a list of all ShipComponents that are connected to the component at the given coordinates.
+     * ATTENTION: x and y here are as the user sees them. They include offset.
+     *
+     * @param x The x-coordinate (with offset)
+     * @param y The y-coordinate (with offset)
+     * @return List of connected components
+     * @throws Exception If the component is not found or the cell is empty
+     */
     public List<ShipComponent> getConnectedComponents(int x, int y) throws Exception {
         int xCoordinate = x - xCellsOfSet;
         int yCoordinate = y - yCellsOfSet;
@@ -284,7 +380,7 @@ public class ShipBoard {
 
         // if it doesn't have neighbours, it's not linked
         if (neighbours.isEmpty()) {
-           return connectedComponents; // is empty
+            return connectedComponents; // is empty
         }
 
         // if it has neighbours, check if they are linked
@@ -373,12 +469,25 @@ public class ShipBoard {
         return connectedComponents;
     }
 
-    // Returns a boolean value indicating whether the component is linked to others or not
+    /**
+     * Checks if the component at the given coordinates is linked to other components.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @return True if the component is linked to at least one other component
+     * @throws Exception If the component is not found
+     */
     public boolean isLinked(int x, int y) throws Exception {
         return getConnectedComponents(x, y).size() > 0;
     }
 
-    // utility method to get neighbours of a component
+    /**
+     * Gets a list of neighboring components to the component at the specified coordinates.
+     *
+     * @param x The x-coordinate (without offset)
+     * @param y The y-coordinate (without offset)
+     * @return List of neighboring components
+     */
     private List<ShipComponent> getNeighbours(int x, int y) {
         List<ShipComponent> neighbours = new ArrayList<ShipComponent>();
         if (x > 0) {
@@ -408,9 +517,14 @@ public class ShipBoard {
         return neighbours;
     }
 
-
-    // Returns a boolean value indicating whether coordinates given are in usable grid
-    // if one of the coordinates is negative, it checks the entire row or column
+    /**
+     * Checks if coordinates are valid (in the usable grid).
+     * If one of the coordinates is negative, checks the entire row or column.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @return True if the coordinates are valid
+     */
     public boolean isValidCoordinates(int x, int y) {
         if (x > width + xCellsOfSet || y > height + yCellsOfSet || ( x >= 0 && x < xCellsOfSet)  || ( y >= 0 && y < yCellsOfSet)) {
             return false;
@@ -440,8 +554,14 @@ public class ShipBoard {
         return false;
     }
 
-    // Returns a boolean value indicating whether coordinates given are in usable grid and are not occupied
-    // if one of the coordinates is negative, it checks the entire row or column
+    /**
+     * Checks if coordinates are usable (in the usable grid and not occupied).
+     * If one of the coordinates is negative, checks the entire row or column.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @return True if the coordinates are usable
+     */
     public boolean isUsableCoordinates (int x, int y) {
         if (isValidCoordinates(x,y)){
             // check if cell is empty
@@ -474,7 +594,13 @@ public class ShipBoard {
         return false;
     }
 
-    // Returns the ShipComponent at the given coordinates
+    /**
+     * Gets the component at the specified coordinates.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @return The component at the specified coordinates, or null if none exists
+     */
     public ShipComponent getComponent(int x, int y){
         if (x >= width + xCellsOfSet || y >= height + yCellsOfSet || x < xCellsOfSet || y < yCellsOfSet) {
             return null;
@@ -482,7 +608,14 @@ public class ShipBoard {
         return grid[x - xCellsOfSet][y - yCellsOfSet];
     }
 
-    // Sets the ShipComponent at the given coordinates
+    /**
+     * Sets a component at the specified coordinates.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param component The component to set
+     * @throws Exception If the cell is not usable
+     */
     public void setComponent(int x, int y, ShipComponent component) throws Exception {
         // checks if the cell is usable (empty)
         if (!isUsableCoordinates(x, y)) {
@@ -493,7 +626,12 @@ public class ShipBoard {
         }
     }
 
-    // Returns a list of all the coordinates of the components of the given type
+    /**
+     * Gets a list of coordinates for all components of the specified type.
+     *
+     * @param componentType The type of components to find
+     * @return List of coordinate arrays for all matching components
+     */
     public List<int[]> getAllCoordinates(ShipComponentType componentType){
         List<int[]> coordinates = new ArrayList<>();
         for (int i = 0; i < width; i++) {
@@ -513,24 +651,35 @@ public class ShipBoard {
         return coordinates;
     }
 
-    // Returns a list of all the components of the given type
+    /**
+     * Gets a list of all components of the specified type.
+     *
+     * @param componentType The type of components to find
+     * @return List of all matching components
+     */
     public List<ShipComponent> getAllComponents (ShipComponentType componentType){
         List<ShipComponent> components = new ArrayList<>();
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
                 if (!this.isUsableCoordinates(i + this.xCellsOfSet, j + this.yCellsOfSet)) {
-                   if (getComponent(i + this.xCellsOfSet, j + this.yCellsOfSet) != null){
-                       if (grid[i][j].getType() == componentType) {
-                           components.add(grid[i][j]);
-                       }
-                   }
+                    if (getComponent(i + this.xCellsOfSet, j + this.yCellsOfSet) != null){
+                        if (grid[i][j].getType() == componentType) {
+                            components.add(grid[i][j]);
+                        }
+                    }
                 }
             }
         }
         return components;
     }
 
-    // Removes the first component in the given row considering the side from which the attack is coming
+    /**
+     * Removes the first component in the given row based on the attack direction.
+     *
+     * @param row The row to attack
+     * @param side The side from which the attack is coming
+     * @throws Exception If the row is empty or the side is incompatible
+     */
     public void removeComponentAtRow(int row , Side side) throws Exception {
         // determine the side
         if (side == Side.WEST){
@@ -574,11 +723,18 @@ public class ShipBoard {
             throw new Exception("Incompatible side");
         }
     }
+    // Removes the first component in the given row considering the side from which the attack is coming
 
-    // Removes the first component in the given column considering the side from which the attack is coming
-    public void removeComponentAtColumn(int column , Side side) throws Exception {
+    /**
+     * Removes the first component in the given column considering the side from which the attack is coming.
+     *
+     * @param column The column to attack
+     * @param side The side from which the attack is coming (NORTH or SOUTH)
+     * @throws Exception If the column is empty or the side is incompatible
+     */
+    public void removeComponentAtColumn(int column, Side side) throws Exception {
         // determine the side
-        if (side == Side.SOUTH){
+        if (side == Side.SOUTH) {
             // check if the row is empty and remove the first component found
             for (int i = 0; i < height; i++) {
                 if (grid[column-xCellsOfSet][i] != null) {
@@ -596,7 +752,7 @@ public class ShipBoard {
             }
             throw new Exception("Column is empty");
 
-        } else if (side == Side.NORTH){
+        } else if (side == Side.NORTH) {
             // check if the row is empty and remove the first component found
             for (int i = height-1; i >= 0; i--) {
                 if (grid[column-xCellsOfSet][i] != null) {
@@ -613,17 +769,24 @@ public class ShipBoard {
             }
             throw new Exception("Column is empty");
 
-        } else{
+        } else {
             // raise incompatible side exception
             throw new Exception("Incompatible side");
         }
     }
 
-    // Returns all the components in the row given the selected row and side
+    /**
+     * Gets all components in the specified row based on the attack direction.
+     *
+     * @param row The row to get components from
+     * @param side The side from which to start (WEST or EAST)
+     * @return List of components in the row
+     * @throws Exception If the side is incompatible
+     */
     public List<ShipComponent> getAllComponentsAtRow(int row, Side side) throws Exception {
-        List<ShipComponent> componentRow= new ArrayList<ShipComponent>();
+        List<ShipComponent> componentRow = new ArrayList<ShipComponent>();
         // determine the side
-        if (side == Side.WEST){
+        if (side == Side.WEST) {
             // add all the row components to the componentColumn
             for (int i = 0; i < width; i++) {
                 if (grid[i][row-yCellsOfSet] != null) {
@@ -631,7 +794,7 @@ public class ShipBoard {
                 }
             }
             return componentRow;
-        } else if (side == Side.EAST){
+        } else if (side == Side.EAST) {
             // add all the row components to the componentColumn
             for (int i = width-1; i >= 0; i--) {
                 if (grid[i][row-yCellsOfSet] != null) {
@@ -639,17 +802,24 @@ public class ShipBoard {
                 }
             }
             return componentRow;
-        } else{
+        } else {
             // raise incompatible side exception
             throw new Exception("Incompatible side");
         }
     }
 
-    // Returns all the components in the column given the selected column and side
+    /**
+     * Gets all components in the specified column based on the attack direction.
+     *
+     * @param column The column to get components from
+     * @param side The side from which to start (NORTH or SOUTH)
+     * @return List of components in the column
+     * @throws Exception If the side is incompatible
+     */
     public List<ShipComponent> getAllComponentsAtColumn(int column, Side side) throws Exception {
-        List<ShipComponent> componentColumn= new ArrayList<ShipComponent>();
+        List<ShipComponent> componentColumn = new ArrayList<ShipComponent>();
         // determine the side
-        if (side == Side.SOUTH){
+        if (side == Side.SOUTH) {
             // add all the column components to the componentColumn
             for (int i = 0; i < height; i++) {
                 if (grid[column-xCellsOfSet][i] != null) {
@@ -657,7 +827,7 @@ public class ShipBoard {
                 }
             }
             return componentColumn;
-        } else if (side == Side.NORTH){
+        } else if (side == Side.NORTH) {
             // add all the column components to the componentColumn
             for (int i = height-1; i >= 0; i--) {
                 if (grid[column-xCellsOfSet][i] != null) {
@@ -665,20 +835,25 @@ public class ShipBoard {
                 }
             }
             return componentColumn;
-        } else{
+        } else {
             // raise incompatible side exception
             throw new Exception("Incompatible side");
         }
     }
 
-    // Returns a List of CabinComponents that are connected to each others
+    /**
+     * Returns a list of lists of cabin components that are connected to each other.
+     *
+     * @return A list of lists of connected cabin components
+     * @throws Exception If a component cannot be found
+     */
     public List<List<CabinComponent>> getConnectedCabins() throws Exception {
         List<List<CabinComponent>> listOfConnectedCabins = new ArrayList<List<CabinComponent>>();
 
         List<CabinComponent> connectedCabins = new ArrayList<CabinComponent>();
-        List<ShipComponent> cabins =  getAllComponents(ShipComponentType.CABIN);
+        List<ShipComponent> cabins = getAllComponents(ShipComponentType.CABIN);
         List<ShipComponent> tempComponents;
-        int [] coordinates;
+        int[] coordinates;
 
         for (ShipComponent cabin : cabins) {
             try {
@@ -699,9 +874,13 @@ public class ShipBoard {
         return listOfConnectedCabins;
     }
 
-    // Returns the number of exposed connectors
-    // can be optimized: in the list of empty cell should not go empty cell sorrounded by other empty cells.
-    public int getExposedConnectors(){
+    /**
+     * Calculates the number of exposed connectors on the ship.
+     * Note: Could be optimized - empty cells surrounded by other empty cells should not be counted.
+     *
+     * @return The number of exposed connectors
+     */
+    public int getExposedConnectors() {
         int exposedConnectors = 0;
         List<int[]> emptyCells = new ArrayList<>();
         List<int[]> perimeter = new ArrayList<>();
@@ -710,14 +889,14 @@ public class ShipBoard {
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
                 // if the cell is empty, add it to the list of empty cells
-                if(grid[i][j]==null){
+                if (grid[i][j] == null) {
                     int[] coordinates = new int[2];
                     coordinates[0] = i;
                     coordinates[1] = j;
                     emptyCells.add(coordinates);
                 }
                 // if the cell is on the perimeter add it to the perimeter list
-                else if(i==0 || i==width-1 || j==0 || j==height-1){
+                else if (i == 0 || i == width-1 || j == 0 || j == height-1) {
                     int[] coordinates = new int[2];
                     coordinates[0] = i;
                     coordinates[1] = j;
@@ -725,43 +904,43 @@ public class ShipBoard {
                 }
             }
         }
-        //Exposed connectors can be on the perimeter or in the empty cells
-        //Check the perimeter
-        for(int[] coordinates : perimeter){
-            if(coordinates[0]==0){
-                if(grid[coordinates[0]][coordinates[1]].getConnectors(Side.WEST) > 0){
+        // Exposed connectors can be on the perimeter or in the empty cells
+        // Check the perimeter
+        for (int[] coordinates : perimeter) {
+            if (coordinates[0] == 0) {
+                if (grid[coordinates[0]][coordinates[1]].getConnectors(Side.WEST) > 0) {
                     exposedConnectors++;
                 }
-            } else if (coordinates[0]==width-1) {
-                if(grid[coordinates[0]][coordinates[1]].getConnectors(Side.EAST) > 0){
+            } else if (coordinates[0] == width-1) {
+                if (grid[coordinates[0]][coordinates[1]].getConnectors(Side.EAST) > 0) {
                     exposedConnectors++;
                 }
-            } else if (coordinates[1]==0) {
-                if(grid[coordinates[0]][coordinates[1]].getConnectors(Side.SOUTH) > 0){
+            } else if (coordinates[1] == 0) {
+                if (grid[coordinates[0]][coordinates[1]].getConnectors(Side.SOUTH) > 0) {
                     exposedConnectors++;
                 }
-            }else if (coordinates[1]==height-1) {
-                if(grid[coordinates[0]][coordinates[1]].getConnectors(Side.NORTH) > 0){
+            } else if (coordinates[1] == height-1) {
+                if (grid[coordinates[0]][coordinates[1]].getConnectors(Side.NORTH) > 0) {
                     exposedConnectors++;
                 }
             }
         }
-        //Check empty cells
-        for (int[] coordinates : emptyCells){
-            if(getComponent(coordinates[0]+1,coordinates[1])!=null){
-                if(getComponent(coordinates[0]+1,coordinates[1]).getConnectors(Side.WEST)>0){
+        // Check empty cells
+        for (int[] coordinates : emptyCells) {
+            if (getComponent(coordinates[0]+1, coordinates[1]) != null) {
+                if (getComponent(coordinates[0]+1, coordinates[1]).getConnectors(Side.WEST) > 0) {
                     exposedConnectors++;
                 }
-            } else if (getComponent(coordinates[0]-1,coordinates[1])!=null) {
-                if(getComponent(coordinates[0]+1,coordinates[1]).getConnectors(Side.EAST)>0){
+            } else if (getComponent(coordinates[0]-1, coordinates[1]) != null) {
+                if (getComponent(coordinates[0]+1, coordinates[1]).getConnectors(Side.EAST) > 0) {
                     exposedConnectors++;
                 }
-            }else if (getComponent(coordinates[0],coordinates[1]+1)!=null) {
-                if(getComponent(coordinates[0]+1,coordinates[1]).getConnectors(Side.SOUTH)>0){
+            } else if (getComponent(coordinates[0], coordinates[1]+1) != null) {
+                if (getComponent(coordinates[0]+1, coordinates[1]).getConnectors(Side.SOUTH) > 0) {
                     exposedConnectors++;
                 }
-            }else if (getComponent(coordinates[0]+1,coordinates[1]-1)!=null) {
-                if(getComponent(coordinates[0]+1,coordinates[1]).getConnectors(Side.NORTH)>0){
+            } else if (getComponent(coordinates[0]+1, coordinates[1]-1) != null) {
+                if (getComponent(coordinates[0]+1, coordinates[1]).getConnectors(Side.NORTH) > 0) {
                     exposedConnectors++;
                 }
             }
@@ -769,100 +948,117 @@ public class ShipBoard {
         return exposedConnectors;
     }
 
-    // getter and setter for bookedComponents
+    /**
+     * Gets the list of booked components.
+     *
+     * @return List of booked components
+     */
     public List<ShipComponent> getBookedComponents() {
         return bookedComponents;
     }
+
+    /**
+     * Adds a component to the list of booked components.
+     *
+     * @param component The component to book
+     */
     public void setBookedComponents(ShipComponent component) {
         this.bookedComponents.add(component);
     }
 
-    // removes the given component from the bookedComponents list
+    /**
+     * Removes a component from the list of booked components.
+     *
+     * @param component The component to remove
+     */
     public void useBookedComponent(ShipComponent component) {
         this.bookedComponents.remove(component);
     }
 
-    // Returns a map with ShipComponent as keys and an array of boolean indicating which of the rules the component is violating
-    // RULES:
-    // 1) Single connectors can go wih single or triple connectors
-    // 2) Double connectors can go with double or triple connectors
-    // 3) Connectors near to a plain side
-    // 4) Engine should point south
-    // 5) Engine should not have a south component
-    // 6) Cannons should not have a close component in the fire direction
-    // 7) Isolated parts of the should not exists
-
+    /**
+     * Checks the ship structure against the construction rules and returns any violations.
+     * Rules:
+     * 1) Single connectors can go with single or triple connectors
+     * 2) Double connectors can go with double or triple connectors
+     * 3) Connectors near to a plain side
+     * 4) Engine should point south
+     * 5) Engine should not have a south component
+     * 6) Cannons should not have a close component in the fire direction
+     * 7) Isolated parts of the ship should not exist
+     *
+     * @return Map with rule numbers as keys and lists of coordinates of violating components as values
+     */
     public Map<Integer, List<int[]>> checkShipStructure() {
         Map<Integer, List<int[]>> errors = new HashMap<Integer, List<int[]>>();
 
         Boolean[] checkConnectors;
-        int [] temp = new int[2];
+        int[] temp = new int[2];
         List<int[]> tempList;
 
-        // loop over all the components adn check rules 1,2,3,4,5,6
-        for(int i=0;i<width;i++){
-            for(int j=0;j<height;j++){
+        // loop over all the components and check rules 1,2,3,4,5,6
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
                 // check if the cell is empty
-                if(grid[i][j]!=null){
+                if (grid[i][j] != null) {
 
                     // check connectors RULE 1 TO 3
                     try {
-                        checkConnectors = checkConnectors(i,j);
+                        checkConnectors = checkConnectors(i, j);
                     } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
-                    if(!checkConnectors[0]){
-                        temp[0]=i+xCellsOfSet;
-                        temp[1]=j+yCellsOfSet;
+                    if (!checkConnectors[0]) {
+                        temp[0] = i+xCellsOfSet;
+                        temp[1] = j+yCellsOfSet;
                         tempList = errors.get(1);
                         tempList.add(temp);
-                        errors.put(1,tempList);
+                        errors.put(1, tempList);
                     }
-                    if(!checkConnectors[1]){
-                        temp[0]=i+xCellsOfSet;
-                        temp[1]=j+yCellsOfSet;
+                    if (!checkConnectors[1]) {
+                        temp[0] = i+xCellsOfSet;
+                        temp[1] = j+yCellsOfSet;
                         tempList = errors.get(2);
                         tempList.add(temp);
-                        errors.put(2,tempList);
+                        errors.put(2, tempList);
                     }
-                    if(!checkConnectors[2]){
-                        temp[0]=i+xCellsOfSet;
-                        temp[1]=j+yCellsOfSet;
+                    if (!checkConnectors[2]) {
+                        temp[0] = i+xCellsOfSet;
+                        temp[1] = j+yCellsOfSet;
                         tempList = errors.get(3);
                         tempList.add(temp);
-                        errors.put(3,tempList);
+                        errors.put(3, tempList);
                     }
 
-                    //check if it is an engine for RULE 4 and 5
+                    // check if it is an engine for RULE 4 and 5
                     if (grid[i][j].getType() == ShipComponentType.ENGINE) {
                         // check engine direction RULE 4
-                        if(!checkEngineDirection(i,j)){
-                            temp[0]=i+xCellsOfSet;
-                            temp[1]=j+yCellsOfSet;
+                        if (!checkEngineDirection(i, j)) {
+                            temp[0] = i+xCellsOfSet;
+                            temp[1] = j+yCellsOfSet;
                             tempList = errors.get(4);
                             tempList.add(temp);
-                            errors.put(4,tempList);
+                            errors.put(4, tempList);
                         }
 
                         // check engine connection RULE 5
-                        if(!checkEngineConnection(i,j)){
-                            temp[0]=i+xCellsOfSet;
-                            temp[1]=j+yCellsOfSet;
+                        if (!checkEngineConnection(i, j)) {
+                            temp[0] = i+xCellsOfSet;
+                            temp[1] = j+yCellsOfSet;
                             tempList = errors.get(5);
                             tempList.add(temp);
-                            errors.put(5,tempList);
+                            errors.put(5, tempList);
                         }
                     }
 
                     // check if it is a cannon for RULE 6
                     if (grid[i][j].getType() == ShipComponentType.CANNON) {
                         // check cannons RULE 6
-                        if(!checkCannons(i,j)){
-                            temp[0]=i+xCellsOfSet;
-                            temp[1]=j+yCellsOfSet;
+                        if (!checkCannons(i, j)) {
+                            temp[0] = i+xCellsOfSet;
+                            temp[1] = j+yCellsOfSet;
                             tempList = errors.get(6);
                             tempList.add(temp);
-                            errors.put(6,tempList);
+                            errors.put(6, tempList);
                         }
                     }
                 }
@@ -870,24 +1066,31 @@ public class ShipBoard {
         }
 
         // check isolated parts RULE 7
-        if(!checkIsolatedParts()){
+        if (!checkIsolatedParts()) {
             // Set as cell [-width,-height] --> indicates the entire ship
-            temp[0]=-width;
-            temp[1]=-height;
+            temp[0] = -width;
+            temp[1] = -height;
             tempList = errors.get(7);
             tempList.add(temp);
-            errors.put(7,tempList);
+            errors.put(7, tempList);
         }
-        if(errors.isEmpty() || errors.size()==0){
+        if (errors.isEmpty() || errors.size() == 0) {
             this.noConstructionErrors = true;
         }
         return errors;
     }
 
-    // RULE 1 and 2 and 3
-    // coordinates are given WHITOUT the offset
+    /**
+     * Checks if the connectors of a component follow rules 1-3.
+     * Coordinates are given WITHOUT the offset.
+     *
+     * @param x The x-coordinate without offset
+     * @param y The y-coordinate without offset
+     * @return Array of booleans indicating whether rules 1-3 are satisfied
+     * @throws Exception If an error occurs during component or neighbor checking
+     */
     private Boolean[] checkConnectors(int x, int y) throws Exception {
-        ShipComponent component = getComponent(x,y);
+        ShipComponent component = getComponent(x, y);
         Boolean[] okRules = new Boolean[3];
 
         int north = component.getConnectors(Side.NORTH);
@@ -895,9 +1098,9 @@ public class ShipBoard {
         int south = component.getConnectors(Side.SOUTH);
         int west = component.getConnectors(Side.WEST);
 
-        List<ShipComponent> neighbours = getNeighbours(x,y);
+        List<ShipComponent> neighbours = getNeighbours(x, y);
 
-        //for each neighbour, check all the connectors
+        // for each neighbour, check all the connectors
         for (ShipComponent neighbour : neighbours) {
             // if the neighbour is empty cell, skip
             if (neighbour == null) {
@@ -906,125 +1109,125 @@ public class ShipBoard {
             // get the coordinates of the neighbour
             int[] neighbourCoordinates;
             try {
-                 neighbourCoordinates = getComponentCoordinates(neighbour);
+                neighbourCoordinates = getComponentCoordinates(neighbour);
             } catch (Exception e) {
                 throw new Exception(e);
             }
-            // then I need the connectors on every side of the  neighbour component
+            // then I need the connectors on every side of the neighbour component
             int neighbourNorth = grid[x][y].getConnectors(Side.NORTH);
             int neighbourEast = grid[x][y].getConnectors(Side.EAST);
             int neighbourSouth = grid[x][y].getConnectors(Side.SOUTH);
             int neighbourWest = grid[x][y].getConnectors(Side.WEST);
 
             // depending on the side, check ALL the connectors
-            if (neighbourCoordinates[0]==x+1){
-                if(east == 3){
-                    if(neighbourWest == 0){
+            if (neighbourCoordinates[0] == x+1) {
+                if (east == 3) {
+                    if (neighbourWest == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
                     }
                 } else if (east == 2) {
-                    if(neighbourWest == 0){
+                    if (neighbourWest == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
-                    } else if (neighbourWest == 1){
+                    } else if (neighbourWest == 1) {
                         // violation of RULE 2
                         okRules[1] = false;
                     }
                 } else if (east == 1) {
-                    if(neighbourWest == 0){
+                    if (neighbourWest == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
-                    } else if (neighbourWest == 2){
+                    } else if (neighbourWest == 2) {
                         // violation of RULE 1
                         okRules[0] = false;
                     }
                 } else if (east == 0) {
-                    if(neighbourWest > 0){
+                    if (neighbourWest > 0) {
                         // violation of RULE 3
                         okRules[2] = false;
                     }
                 }
-            }else if (neighbourCoordinates[0]==x-1){
-                if(west == 3){
-                    if(neighbourEast == 0){
+            } else if (neighbourCoordinates[0] == x-1) {
+                if (west == 3) {
+                    if (neighbourEast == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
                     }
                 } else if (west == 2) {
-                    if(neighbourEast == 0){
+                    if (neighbourEast == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
-                    } else if (neighbourEast == 1){
+                    } else if (neighbourEast == 1) {
                         // violation of RULE 2
                         okRules[1] = false;
                     }
                 } else if (west == 1) {
-                    if(neighbourEast == 0){
+                    if (neighbourEast == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
-                    } else if (neighbourEast == 2){
+                    } else if (neighbourEast == 2) {
                         // violation of RULE 1
                         okRules[0] = false;
                     }
                 } else if (west == 0) {
-                    if(neighbourEast > 0){
+                    if (neighbourEast > 0) {
                         // violation of RULE 3
                         okRules[2] = false;
                     }
                 }
-            }else if (neighbourCoordinates[1]==y+1){
-                if(north == 3){
-                    if(neighbourSouth == 0){
+            } else if (neighbourCoordinates[1] == y+1) {
+                if (north == 3) {
+                    if (neighbourSouth == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
                     }
                 } else if (north == 2) {
-                    if(neighbourSouth == 0){
+                    if (neighbourSouth == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
-                    } else if (neighbourSouth == 1){
+                    } else if (neighbourSouth == 1) {
                         // violation of RULE 2
                         okRules[1] = false;
                     }
                 } else if (north == 1) {
-                    if(neighbourSouth == 0){
+                    if (neighbourSouth == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
-                    } else if (neighbourSouth == 2){
+                    } else if (neighbourSouth == 2) {
                         // violation of RULE 1
                         okRules[0] = false;
                     }
                 } else if (north == 0) {
-                    if(neighbourSouth > 0){
+                    if (neighbourSouth > 0) {
                         // violation of RULE 3
                         okRules[2] = false;
                     }
                 }
-            }else if (neighbourCoordinates[1]==y-1){
-                if(south == 3){
-                    if(neighbourNorth == 0){
+            } else if (neighbourCoordinates[1] == y-1) {
+                if (south == 3) {
+                    if (neighbourNorth == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
                     }
                 } else if (south == 2) {
-                    if(neighbourNorth == 0){
+                    if (neighbourNorth == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
-                    } else if (neighbourNorth == 1){
+                    } else if (neighbourNorth == 1) {
                         // violation of RULE 2
                         okRules[1] = false;
                     }
                 } else if (south == 1) {
-                    if(neighbourNorth == 0){
+                    if (neighbourNorth == 0) {
                         // violation of RULE 3
                         okRules[2] = false;
-                    } else if (neighbourNorth == 2){
+                    } else if (neighbourNorth == 2) {
                         // violation of RULE 1
                         okRules[0] = false;
                     }
                 } else if (south == 0) {
-                    if(neighbourNorth > 0){
+                    if (neighbourNorth > 0) {
                         // violation of RULE 3
                         okRules[2] = false;
                     }
@@ -1033,60 +1236,81 @@ public class ShipBoard {
         }
         return okRules;
     }
-    // RULE 4
-    // coordinates are given WHITOUT the offset
-    private boolean checkEngineDirection(int x, int y){
+
+    /**
+     * Checks if an engine component follows rule 4 (pointing south).
+     * Coordinates are given WITHOUT the offset.
+     *
+     * @param x The x-coordinate without offset
+     * @param y The y-coordinate without offset
+     * @return True if the engine is pointing south, false otherwise
+     */
+    private boolean checkEngineDirection(int x, int y) {
         // already checked if it is an engine
-        if(grid[x][y].getPointing() != Side.SOUTH){
-            //RULE 4 violation return not okey
+        if (grid[x][y].getPointing() != Side.SOUTH) {
+            // RULE 4 violation return not okey
             return false;
         }
         return true;
     }
-    // RULE 5
-    // coordinates are given WHITOUT the offset
-    private boolean checkEngineConnection(int x, int y){
+
+    /**
+     * Checks if an engine component follows rule 5 (no component to the south).
+     * Coordinates are given WITHOUT the offset.
+     *
+     * @param x The x-coordinate without offset
+     * @param y The y-coordinate without offset
+     * @return True if there is no component to the south of the engine, false otherwise
+     */
+    private boolean checkEngineConnection(int x, int y) {
         // already checked if it is an engine
         // already checked pointing direction = south
         Side pointing = grid[x][y].getPointing();
-        if(pointing == Side.SOUTH){
-            if(grid[x][y-1]!=null){
-                //RULE 5 violation return not okey
+        if (pointing == Side.SOUTH) {
+            if (grid[x][y-1] != null) {
+                // RULE 5 violation return not okey
                 return false;
             }
         }
         return true;
     }
-    // RULE 6
-    // coordinates are given WHITOUT the offset
-    private boolean checkCannons(int x, int y){
+
+    /**
+     * Checks if a cannon component follows rule 6 (no component in the firing direction).
+     * Coordinates are given WITHOUT the offset.
+     *
+     * @param x The x-coordinate without offset
+     * @param y The y-coordinate without offset
+     * @return True if there are no components in the firing direction, false otherwise
+     */
+    private boolean checkCannons(int x, int y) {
         // already checked if it is a cannon
         Side pointing = grid[x][y].getPointing();
-        if(pointing == Side.SOUTH){
+        if (pointing == Side.SOUTH) {
             for (int i = y-1; i > 0; i--) {
-                if(grid[x][i]!=null){
-                    //RULE 6 violation return not okey
+                if (grid[x][i] != null) {
+                    // RULE 6 violation return not okey
                     return false;
                 }
             }
-        } else if(pointing == Side.NORTH){
+        } else if (pointing == Side.NORTH) {
             for (int i = y+1; i < height; i++) {
-                if(grid[x][i]!=null){
-                    //RULE 6 violation return not okey
+                if (grid[x][i] != null) {
+                    // RULE 6 violation return not okey
                     return false;
                 }
             }
-        } else if(pointing == Side.WEST){
+        } else if (pointing == Side.WEST) {
             for (int i = x-1; i > 0; i--) {
-                if(grid[i][y]!=null){
-                    //RULE 6 violation return not okey
+                if (grid[i][y] != null) {
+                    // RULE 6 violation return not okey
                     return false;
                 }
             }
-        }else if(pointing == Side.EAST){
+        } else if (pointing == Side.EAST) {
             for (int i = x+1; i < width; i++) {
-                if(grid[i][y]!=null){
-                    //RULE 6 violation return not okey
+                if (grid[i][y] != null) {
+                    // RULE 6 violation return not okey
                     return false;
                 }
             }
@@ -1094,23 +1318,27 @@ public class ShipBoard {
         return true;
     }
 
-    // RULE 7
-    private boolean checkIsolatedParts(){
-        int num =0;
+    /**
+     * Checks if the ship follows rule 7 (no isolated parts).
+     *
+     * @return True if there are no isolated parts, false otherwise
+     */
+    private boolean checkIsolatedParts() {
+        int num = 0;
         int connected = 0;
         Boolean done = false;
         // get the first not empty cell
         // get all the connected components
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
-                if(grid[i][j]!=null){
+                if (grid[i][j] != null) {
                     // count the number of components
-                    num ++;
-                    if(!done){
+                    num++;
+                    if (!done) {
                         try {
                             // get the number of connected components to the first not null;
                             done = true;
-                            connected = getAllConnectedComponents(i,j).size();
+                            connected = getAllConnectedComponents(i, j).size();
                         } catch (Exception e) {
                             done = false;
                             continue;
@@ -1121,48 +1349,69 @@ public class ShipBoard {
         }
         // if the number of components is different from the number of connected components
         // there are isolated parts
-        if(num!=connected){
+        if (num != connected) {
             // not okey
             return false;
         }
-        //okey
+        // okey
         return true;
     }
 
-    // Returns a list of all the reachable components from the given coordinates
-    // NOTE that the coordinates give should WITHOUT the offset
+    /**
+     * Returns a list of all components reachable from the given coordinates.
+     * NOTE: coordinates should be given WITHOUT the offset.
+     *
+     * @param x The x-coordinate without offset
+     * @param y The y-coordinate without offset
+     * @return List of all connected components
+     * @throws Exception If the starting cell is empty
+     */
     private List<ShipComponent> getAllConnectedComponents(int x, int y) throws Exception {
-        ShipComponent start = getComponent(x +xCellsOfSet, y+yCellsOfSet);
-        if(start == null) {
-            throw new Exception("The cell (" + x +xCellsOfSet + ", " + y+yCellsOfSet + ") is empty!");
+        ShipComponent start = getComponent(x + xCellsOfSet, y + yCellsOfSet);
+        if (start == null) {
+            throw new Exception("The cell (" + x + xCellsOfSet + ", " + y + yCellsOfSet + ") is empty!");
         }
-        // Usare un Set per evitare cicli e visite ripetute
+        // Use a Set to avoid cycles and repeated visits
         Set<ShipComponent> visited = new HashSet<>();
         List<ShipComponent> result = new ArrayList<>();
         dfs(start, visited, result);
         return result;
     }
 
+    /**
+     * Performs a depth-first search traversal to find all connected components.
+     *
+     * @param comp The component to start from
+     * @param visited Set of already visited components
+     * @param result List to store the resulting connected components
+     * @throws Exception If an error occurs during component coordinate retrieval
+     */
     private void dfs(ShipComponent comp, Set<ShipComponent> visited, List<ShipComponent> result) throws Exception {
-        if(comp == null || visited.contains(comp)) {
+        if (comp == null || visited.contains(comp)) {
             return;
         }
         visited.add(comp);
         result.add(comp);
-        // Otteniamo le coordinate del componente dal punto di vista dell'utente (con offset)
+        // Get the coordinates of the component from the user's perspective (with offset)
         int[] coords = getComponentCoordinates(comp);
-        // Recuperiamo i componenti collegati a questo componente
+        // Get the components connected to this component
         List<ShipComponent> neighbours = getConnectedComponents(coords[0], coords[1]);
         for (ShipComponent neighbour : neighbours) {
             dfs(neighbour, visited, result);
         }
     }
 
-    // Given the coordinates of a component, it removes all the other components that are not linked to it
+    /**
+     * Given the coordinates of a component, removes all other components that are not linked to it.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @throws Exception If an error occurs during component retrieval or removal
+     */
     public void chooseIsolatedPart(int x, int y) throws Exception {
         List<ShipComponent> connectedComponents = new ArrayList<ShipComponent>();
         try {
-            connectedComponents = getAllConnectedComponents(x-xCellsOfSet, y-yCellsOfSet);
+            connectedComponents = getAllConnectedComponents(x - xCellsOfSet, y - yCellsOfSet);
         } catch (Exception e) {
             throw new Exception(e);
         }
@@ -1177,8 +1426,15 @@ public class ShipBoard {
         }
     }
 
-    public void ShowSuggestion(Map<Integer,List<int[]>> errors){
-        // DA DEFINIRE COME LA VIEW MOSTRA LE COSE. PER ORA METTO PRINTF
+    /**
+     * Shows suggestions for fixing rule violations.
+     * Note: This is a temporary implementation with console output.
+     * The view implementation is to be defined.
+     *
+     * @param errors Map of rule violations with rule numbers as keys and lists of coordinates as values
+     */
+    public void ShowSuggestion(Map<Integer, List<int[]>> errors) {
+        // TO BE DEFINED HOW THE VIEW WILL DISPLAY THIS. FOR NOW USING PRINTF
         for (Map.Entry<Integer, List<int[]>> entry : errors.entrySet()) {
             Integer key = entry.getKey();
             List<int[]> value = entry.getValue();
@@ -1189,35 +1445,59 @@ public class ShipBoard {
         }
     }
 
-
-    // getter and setter for noConstructionErrors
+    /**
+     * Sets whether the ship has construction errors.
+     *
+     * @param noConstructionErrors True if the ship has no construction errors, false otherwise
+     */
     public void setNoConstructionErrors(Boolean noConstructionErrors) {
         this.noConstructionErrors = noConstructionErrors;
     }
+
+    /**
+     * Gets whether the ship has construction errors.
+     *
+     * @return True if the ship has no construction errors, false otherwise
+     */
     public Boolean getNoConstructionErrors() {
         return noConstructionErrors;
     }
 
-    // getter and setter for assemblingTerminated
+    /**
+     * Gets whether the ship assembly has been terminated.
+     *
+     * @return True if assembly is terminated, false otherwise
+     */
     public Boolean getAssemblingTerminated() {
         return assemblingTerminated;
     }
+
+    /**
+     * Sets whether the ship assembly has been terminated.
+     *
+     * @param assemblingTerminated True if assembly is terminated, false otherwise
+     */
     public void setAssemblingTerminated(Boolean assemblingTerminated) {
         this.assemblingTerminated = assemblingTerminated;
     }
 
+    /**
+     * Gets a map of all resources stored in hold components on the ship.
+     *
+     * @return Map of resource types and their total quantities
+     */
     public Map<ResourceType, Integer> getTotalResourcesMap() {
         Map<ResourceType, Integer> resourcesMap = new HashMap<>();
         Map<ResourceType, Integer> temMap;
-        for (int i=0; i<width; i++) {
-            for (int j=0; j<height; j++) {
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
                 if (grid[i][j] != null && grid[i][j].getType() == ShipComponentType.HOLD) {
                     temMap = grid[i][j].getResourceMap();
                     if (temMap != null && !temMap.isEmpty()) {
                         for (ResourceType resourceType : temMap.keySet()) {
-                            if(resourcesMap.containsKey(resourceType)){
+                            if (resourcesMap.containsKey(resourceType)) {
                                 resourcesMap.put(resourceType, resourcesMap.get(resourceType) + temMap.get(resourceType));
-                            }else {
+                            } else {
                                 resourcesMap.put(resourceType, temMap.get(resourceType));
                             }
                         }

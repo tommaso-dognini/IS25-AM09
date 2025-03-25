@@ -51,7 +51,17 @@ public class Game implements GameInterface {
     public Game() {
         this.allPlayers = new ArrayList<>();
         this.totalResourceMap = new HashMap<>();
+        this.totalResourceMap.put(ResourceType.RED, 12);
+        this.totalResourceMap.put(ResourceType.BLUE, 14);
+        this.totalResourceMap.put(ResourceType.GREEN, 13);
+        this.totalResourceMap.put(ResourceType.YELLOW, 17);
+
         this.availableResourceMap = new HashMap<>();
+        this.availableResourceMap.put(ResourceType.RED, 12);
+        this.availableResourceMap.put(ResourceType.BLUE, 14);
+        this.availableResourceMap.put(ResourceType.GREEN, 13);
+        this.availableResourceMap.put(ResourceType.YELLOW, 17);
+
         this.playerRankingBeforeDrawing = new ArrayList<>();
         this.gameLevel = 2; // hard coded for now
         this.currentState = null;

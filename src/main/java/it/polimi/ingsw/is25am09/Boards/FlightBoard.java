@@ -9,9 +9,10 @@ import it.polimi.ingsw.is25am09.PhysicalComponents.HourGlass;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Rocket;
 import it.polimi.ingsw.is25am09.ShipComponents.ResourceType;
 
-
-// NOTE: none
-
+/**
+ * Represents the flight board in the game.
+ * The flight board tracks the positions of player rockets, hour glass, and game rewards.
+ */
 public class FlightBoard {
     private final int positionPerLap;
     private final Map<Integer,Rocket> positions;
@@ -24,7 +25,14 @@ public class FlightBoard {
     private final int rewardForBestShip;
     private final Map<ResourceType, Integer> rewardForResources;
 
-    //Constructor
+    /**
+     * Constructor for the FlightBoard.
+     *
+     * @param positionPerLap Total number of positions in one lap
+     * @param numHourGlassPositions Number of hour glass positions
+     * @param startingPositions List of starting positions for the rockets
+     * @param game Reference to the game
+     */
     public FlightBoard(int positionPerLap, int numHourGlassPositions, List<Integer> startingPositions, Game game) {
         this.positionPerLap = positionPerLap;
         this.positions = new HashMap<Integer, Rocket>();
@@ -46,18 +54,25 @@ public class FlightBoard {
         this.rewardForResources.put(ResourceType.YELLOW,3);
         this.rewardForResources.put(ResourceType.GREEN,2);
         this.rewardForResources.put(ResourceType.BLUE,1);
-
     }
 
-    // Initializes the flight board with the rockets in the starting positions
-    // The list of rocket goes from the first (leader) to the last player
+    /**
+     * Initializes the flight board with the rockets in the starting positions.
+     * The list of rockets goes from the first (leader) to the last player.
+     *
+     * @param rockets List of rockets to place on the board
+     */
     public void initRocketPositions(List<Rocket> rockets) {
         for (int i = 0; i < rockets.size(); i++) {
-                this.positions.put(this.startingPositions.get(i), rockets.get(i));
+            this.positions.put(this.startingPositions.get(i), rockets.get(i));
         }
     }
-    //Polymorphic method: in case of placement of a single rocket
-    // Places the rocket in the first available starting position
+
+    /**
+     * Polymorphic method: Places a single rocket in the first available starting position.
+     *
+     * @param rocket The rocket to place on the board
+     */
     public void initRocketPositions(Rocket rocket) {
         for (int i = 0; i < startingPositions.size(); i++) {
             if (!this.positions.containsKey(startingPositions.get(i))) {
@@ -67,7 +82,13 @@ public class FlightBoard {
         }
     }
 
-    //Put the rocket into the position, positions goes from 1 to 4
+    /**
+     * Puts the rocket into the specified position. Positions range from 1 to 4.
+     *
+     * @param rocket The rocket to place on the board
+     * @param position The position where to place the rocket (1-4)
+     * @throws Exception If the position is invalid or already occupied
+     */
     public void initRocketPositions(Rocket rocket, int position) throws Exception{
         if(position < 1 || position > 4){
             throw new Exception("Invalid position");
@@ -78,13 +99,20 @@ public class FlightBoard {
         this.positions.put(this.startingPositions.get(position-1), rocket);
     }
 
-
-    // getter for game
+    /**
+     * Gets the game associated with this flight board.
+     *
+     * @return The game reference
+     */
     public Game getGame() {
         return this.game;
     }
 
-    // returns a list of all the rockets on the flight board
+    /**
+     * Returns a list of all the rockets on the flight board.
+     *
+     * @return List of all rockets on the board
+     */
     public List<Rocket> getRockets() {
         List<Rocket> rockets = new ArrayList<>();
         for (int i = 0; i < this.positionPerLap; i++) {
@@ -95,8 +123,12 @@ public class FlightBoard {
         return rockets;
     }
 
-    // returns the positions on the flight board that are free
-    // positions KEYS go from 1 to positionPerLap, every position can be used only by one rocket
+    /**
+     * Returns the positions on the flight board that are free.
+     * Position keys range from 1 to positionPerLap, and each position can be used by only one rocket.
+     *
+     * @return List of free positions
+     */
     public List<Integer> getFreePositions() {
         List<Integer> freePositions = new ArrayList<>();
         for (int i = 0; i < this.positionPerLap; i++) {
@@ -107,12 +139,20 @@ public class FlightBoard {
         return freePositions;
     }
 
-    // getter for positions
+    /**
+     * Gets the positions map of the flight board.
+     *
+     * @return Map of positions and rockets
+     */
     public Map<Integer, Rocket> getFlightBoardPositions() {
         return this.positions;
     }
 
-    // Returns a map with the rockets and their positions on the flight board
+    /**
+     * Returns a map with the rockets and their positions on the flight board.
+     *
+     * @return Map of rockets and their positions
+     */
     public Map<Rocket, Integer> getRocketsPositions() {
         Map<Rocket, Integer> rocketsPositions = new HashMap<>();
         for (int i = 0; i < this.positionPerLap; i++) {
@@ -123,7 +163,13 @@ public class FlightBoard {
         return rocketsPositions;
     }
 
-    // getter for the position of a single rocket
+    /**
+     * Gets the position of a specific rocket on the flight board.
+     *
+     * @param rocket The rocket to find
+     * @return The position of the rocket
+     * @throws Exception If the rocket is not found on the board
+     */
     public int getRocketPosition(Rocket rocket) throws Exception {
         int rocketPosition = -1;
 
@@ -142,9 +188,11 @@ public class FlightBoard {
         }
     }
 
-
-
-    // removes rocket from the flight board
+    /**
+     * Removes a rocket from the flight board.
+     *
+     * @param rocket The rocket to remove
+     */
     public void removeRocket(Rocket rocket) {
         for (int i = 0; i < this.positionPerLap; i++) {
             if (this.positions.get(i) == rocket){
@@ -153,7 +201,12 @@ public class FlightBoard {
         }
     }
 
-    // returns the first rocket on the shipboard (leader)
+    /**
+     * Returns the first rocket on the flight board (the leader).
+     *
+     * @return The leading rocket
+     * @throws Exception If no rockets are found on the board
+     */
     public Rocket getFirstRocket() throws Exception {
         int candidateLeaderLap = 0;
         Rocket candidateLeader = null;
@@ -172,7 +225,13 @@ public class FlightBoard {
         }
     }
 
-    // moves the rocket forward or backwards of a number of steps given the free positions
+    /**
+     * Moves the rocket forward or backward by a number of steps given the free positions.
+     * Positive steps move forward, negative steps move backward.
+     *
+     * @param rocket The rocket to move
+     * @param steps Number of steps to move (positive for forward, negative for backward)
+     */
     public void moveRocket(Rocket rocket, int steps) {
 
         int currentPosition;
@@ -253,7 +312,13 @@ public class FlightBoard {
         }
     }
 
-    // returns a boolean value indicating if the rocket is dubbed
+    /**
+     * Checks if the rocket has been lapped (dubbed) by another rocket.
+     *
+     * @param rocket The rocket to check
+     * @return True if the rocket has been lapped, false otherwise
+     * @throws Exception If the rocket is not found on the board
+     */
     public boolean isDubbed(Rocket rocket) throws Exception{
         int rocketPosition = 0;
         try {
@@ -272,7 +337,11 @@ public class FlightBoard {
         return false;
     }
 
-    // moves forward (one step) the hourglass on the flight board
+    /**
+     * Moves forward (one step) the hourglass on the flight board.
+     *
+     * @throws Exception If the hourglass is already at the end of the board
+     */
     public void moveHourGlass() throws Exception {
         if (this.hourGlassPosition + 1 < this.numHourGlassPositions) {
             this.hourGlassPosition++;
@@ -283,28 +352,57 @@ public class FlightBoard {
         }
     }
 
+    /**
+     * Gets the current position of the hourglass.
+     *
+     * @return The hourglass position
+     */
     public int getHourGlassPosition() {
         return this.hourGlassPosition;
     }
 
+    /**
+     * Gets the total number of hourglass positions.
+     *
+     * @return Number of hourglass positions
+     */
     public int getNumHourGlassPositions() {
         return this.numHourGlassPositions;
     }
 
+    /**
+     * Gets the hourglass object.
+     *
+     * @return The hourglass
+     */
     public HourGlass getHourGlass() {
         return this.hourGlass;
     }
 
+    /**
+     * Gets the list of rewards for winners.
+     *
+     * @return List of rewards for winners
+     */
     public List<Integer> getRewardForWinners() {
         return this.rewardForWinners;
     }
 
+    /**
+     * Gets the reward points for having the best ship.
+     *
+     * @return Reward points for best ship
+     */
     public int getRewardForBestShip() {
         return this.rewardForBestShip;
     }
 
+    /**
+     * Gets the mapping of resource types to their reward values.
+     *
+     * @return Map of resource types and their rewards
+     */
     public Map<ResourceType, Integer> getRewardForResources() {
         return this.rewardForResources;
     }
-
 }
