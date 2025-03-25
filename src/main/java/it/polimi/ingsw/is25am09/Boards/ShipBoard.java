@@ -220,6 +220,7 @@ public class ShipBoard {
             try {
                 cabins = getConnectedComponents(x+xCellsOfSet, y+yCellsOfSet);
             } catch (Exception e) {
+                // TODO: perche' sono runtime???
                 throw new RuntimeException(e);
             }
 
