@@ -19,11 +19,11 @@ state = -1 -> effect terminated
  */
 
 /*
-if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Slavers")
+if (this.game.getInternalState() != 0 || !this.game.getCurrentCard().getName().equals("Slavers")
                 || this.game.getStatesMap().get("TURN") == this.game.getState())
  */
 
-// super.getGame().setInternalState(NUMERO STATO);
+// this.game.setInternalState(NUMERO STATO);
 
 public class SlaversCard extends AdvancedEnemiesCard {
     private final int crewNumberToRemove;
@@ -52,11 +52,11 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
     @Override
     public void removeAnInhabitant(Player player, int x, int y) throws Exception {
-        if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("Slavers")
+        if (this.game.getInternalState() != 1 || !this.game.getCurrentCard().getName().equals("Slavers")
                 || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception ("Invalid action");
         }
-        if(player != super.getGame().getCurrentPlayer()) {
+        if(player != this.game.getCurrentPlayer()) {
             throw new Exception("Il giocatore non può eseguire l'azione richiesta");
         }
 
@@ -84,7 +84,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
         // if it starts with 0 inhabitants to remove, it will be -1 (it is ripristinated in setProperNumberToRemove for the next player)
         if(getRemainingToRemove() <= 0){
-            super.getGame().setInternalState(-1);
+            this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
         }
@@ -93,7 +93,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     @Override
     public void setProperNumberToRemove(Player player) throws Exception {
 
-        if (player != super.getGame().getCurrentPlayer()) {
+        if (player != this.game.getCurrentPlayer()) {
             throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
         }
 
@@ -115,15 +115,15 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
 
         System.out.println("Inhabitants to remove: " + getRemainingToRemove());
-        super.getGame().setInternalState(1);
+        this.game.setInternalState(1);
     }
 
 /*  public void applyEffect(Player player) throws Exception {
-        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Slavers")
+        if (this.game.getInternalState() != 2 || !this.game.getCurrentCard().getName().equals("Slavers")
                 || this.game.getStatesMap().get("TURN") == this.game.getState()) {
             new Exception ("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer()) {
+        if (player != this.game.getCurrentPlayer()) {
             throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
         }
 
@@ -159,11 +159,11 @@ public class SlaversCard extends AdvancedEnemiesCard {
     @Override
     // once defeated (getDefeated() == true), the player can get or refuse the reward (in the Game class)
     public void attackResult(Player player) throws Exception{
-        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Slavers")
+        if (this.game.getInternalState() != 0 || !this.game.getCurrentCard().getName().equals("Slavers")
                 || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception ("Invalid action");
         }
-        if(player != super.getGame().getCurrentPlayer())
+        if(player != this.game.getCurrentPlayer())
         {
             throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
         }
@@ -174,7 +174,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
         if(totalFirePower > getFirePower()){
             System.out.println("Hai sconfitto l'avversario!");
             super.defeated = true;
-            super.getGame().setInternalState(4);
+            this.game.setInternalState(4);
         }
         else if(totalFirePower < getFirePower()){
             System.out.println("Non hai sconfitto l'avversario!");
@@ -182,7 +182,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
         else{
             System.out.println("Pareggio!");
-            super.getGame().setInternalState(-1);   // next player will start from state 0
+            this.game.setInternalState(-1);   // next player will start from state 0
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
         }
@@ -190,11 +190,11 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
     @Override
     public void acceptReward(Player player) throws Exception {
-        if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Slavers")
+        if (this.game.getInternalState() != 4 || !this.game.getCurrentCard().getName().equals("Slavers")
                 || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception ("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer())
+        if (player != this.game.getCurrentPlayer())
         {
             throw new Exception("The selected player cannot execute the requested action");
         }
@@ -203,7 +203,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
             this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
             System.out.println("Reward accepted. Your total cosmic credits: " + player.getNumCosmicCredits());
             System.out.println("Your rocket position: lap: " + player.getRocket().getLap() + " position: " + game.getFlightBoard().getRocketPosition(player.getRocket()));
-            super.getGame().setInternalState(-1);
+            this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
         } else {
@@ -213,16 +213,16 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
     @Override
     public void declineReward(Player player) throws Exception {
-        if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Slavers")
+        if (this.game.getInternalState() != 4 || !this.game.getCurrentCard().getName().equals("Slavers")
                 || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception ("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer()) {
+        if (player != this.game.getCurrentPlayer()) {
             throw new Exception("The selected player cannot execute the requested action");
         }
         if (getDefeated()) {
             System.out.println("Reward declined");
-            super.getGame().setInternalState(-1);
+            this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
         } else {
@@ -233,7 +233,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     @Override
     public void applyEffectCard() throws Exception {
         try {
-            this.attackResult(super.getGame().getCurrentPlayer());
+            this.attackResult(this.game.getCurrentPlayer());
         } catch (Exception e) {
             throw new Exception(e);
         }

@@ -51,17 +51,17 @@ public class BoardsLoader {
         int xOffset = cellsOffSet.get("x").asInt();
         int yOffset = cellsOffSet.get("y").asInt();
 
-        ShipComponent[][] grid = new ShipComponent[width][height];
-        for (int row = 0; row < width; row++) {
-            for (int col = 0; col < height; col++) {
-                grid[row][col] = null;
+        ShipComponent[][] grid = new ShipComponent[height][width];
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                grid[i][j] = null;
             }
         }
 
-        Boolean[][] usableGrid = new Boolean[width][height];
-        for (int row = 0; row < width; row++) {
-            for (int col = 0; col < height; col++) {
-                usableGrid[row][col] = true;
+        Boolean[][] usableGrid = new Boolean[height][width];
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                usableGrid[i][j] = true;
             }
         }
 
@@ -83,7 +83,7 @@ public class BoardsLoader {
 
             // If the local coordinates are within the grid, mark the cell as not usable
             if (localX >= 0 && localX < width && localY >= 0 && localY < height) {
-                usableGrid[localX][localY] = false;
+                usableGrid[localY][localX] = false;
             }
         }
 
