@@ -48,11 +48,11 @@ class ShipBoardTest {
 
         // create the shipboard
         try {
-            for (int i = 0; i < width; i++) {
-                for (int j = 0; j < height; j++) {
-                    if (shipBoard.isUsableCoordinates(xOffset + i, yOffset + j)) {
-                        shipBoard.placeComponent(shipComponent, xOffset + i, yOffset + j);
-                        assertEquals(shipComponent, shipBoard.getComponent(xOffset + i, yOffset + j));
+            for (int i = 0; i < height; i++) {
+                for (int j = 0; j < width; j++) {
+                    if (shipBoard.isUsableCoordinates(xOffset + j, yOffset + i)) {
+                        shipBoard.placeComponent(shipComponent, xOffset + j, yOffset + i);
+                        assertEquals(shipComponent, shipBoard.getComponent(xOffset + j, yOffset + i));
                     }
                 }
             }
@@ -63,14 +63,14 @@ class ShipBoardTest {
 
     @Test
     void shouldPlaceAllComponents () {
-        for (int i = 0; i < width; i++) {
-            for (int j = 0; j < height; j++) {
-                if(shipBoard.isValidCoordinates(xOffset + i, yOffset + j)) {
-                    assertEquals(shipComponent, shipBoard.getComponent(xOffset + i, yOffset + j));
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                if(shipBoard.isValidCoordinates(xOffset + j, yOffset + i)) {
+                    assertEquals(shipComponent, shipBoard.getComponent(xOffset + j, yOffset + i));
                 }
                 else
                 {
-                    assertEquals(null, shipBoard.getComponent(xOffset + i, yOffset + j));
+                    assertEquals(null, shipBoard.getComponent(xOffset + j, yOffset + i));
                 }
             }
         }
@@ -470,13 +470,290 @@ class ShipBoardTest {
 
     @Test
     void shouldGetExposedConnectors(){
-        // TO DO (tommy)
+        //TODO tommi
+        try {
+            shipBoard.removeComponent(shipComponent);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        try {
+            shipBoard.removeComponent(shipComponent2);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        // COSTRUISCO NAVE DI DEFAULT
+        Map<Side,Integer> map49 = new HashMap<>();
+        map49.put(Side.NORTH, 3);
+        map49.put(Side.EAST, 1);
+        ShipComponent c49 = new DoubleCannonComponent(map49);
+        try {
+            shipBoard.placeComponent(c49, 4, 9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map59 = new HashMap<>();
+        map59.put(Side.WEST, 1);
+        map59.put(Side.EAST, 1);
+        ShipComponent c59 = new HoldComponent(map59,3,null);
+        try {
+            shipBoard.placeComponent(c59, 5, 9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map69 = new HashMap<>();
+        map69.put(Side.NORTH, 1);
+        map69.put(Side.WEST, 3);
+        map69.put(Side.EAST, 2);
+        map69.put(Side.SOUTH, 1);
+        ShipComponent c69 = new HoldComponent(map69,2,null);
+        try {
+            shipBoard.placeComponent(c69, 6, 9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map89 = new HashMap<>();
+        map89.put(Side.NORTH, 3);
+        map89.put(Side.WEST, 1);
+        ShipComponent c89 = new EnergyHolderComponent(map89,2,0);
+        try {
+            shipBoard.placeComponent(c89, 8, 9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map99 = new HashMap<>();
+        map99.put(Side.NORTH, 2);
+
+        ShipComponent c99 = new DoubleCannonComponent(map99);
+        try {
+            shipBoard.placeComponent(c99, 9, 9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map109 = new HashMap<>();
+        map109.put(Side.NORTH, 3);
+        map109.put(Side.WEST, 2);
+        ShipComponent c109 = new CannonComponent(map109);
+        try {
+            shipBoard.placeComponent(c109, 10, 9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map48 = new HashMap<>();
+        map48.put(Side.SOUTH, 3);
+        ShipComponent c48 = new EnergyHolderComponent(map48,2,0);
+        try {
+            shipBoard.placeComponent(c48, 4, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map58 = new HashMap<>();
+        map58.put(Side.NORTH, 1);
+        map58.put(Side.EAST, 3);
+        ShipComponent c58 = new ShieldComponent(map58,Side.SOUTH);
+        try {
+            shipBoard.placeComponent(c58, 5, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map68 = new HashMap<>();
+        map68.put(Side.WEST, 2);
+        ShipComponent c68 = new SpecialHoldComponent(map68,2,null);
+        try {
+            shipBoard.placeComponent(c68, 6, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map78 = new HashMap<>();
+        map78.put(Side.NORTH, 3);
+        ShipComponent c78 = new CabinComponent(map78,null);
+        try {
+            shipBoard.placeComponent(c78, 7, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map88 = new HashMap<>();
+        map88.put(Side.NORTH, 3);
+        map88.put(Side.SOUTH, 3);
+        map88.put(Side.EAST, 1);
+        ShipComponent c88 = new ShipComponent(map88);
+        try {
+            shipBoard.placeComponent(c88, 8, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map98 = new HashMap<>();
+        map98.put(Side.NORTH, 3);
+        map98.put(Side.SOUTH, 3);
+        map98.put(Side.EAST, 1);
+        ShipComponent c98 = new SpecialHoldComponent(map98,1,null);
+        try {
+            shipBoard.placeComponent(c98, 9, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map108 = new HashMap<>();
+        map108.put(Side.NORTH, 2);
+        map108.put(Side.SOUTH, 1);
+        ShipComponent c108 = new EnergyHolderComponent(map98,3,0);
+        try {
+            shipBoard.placeComponent(c108, 10, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Map<Side,Integer> map47 = new HashMap<>();
+        map47.put(Side.EAST, 2);
+        ShipComponent c47 = new CannonComponent(map47);
+        c47.leftRotate();
+        try {
+            shipBoard.placeComponent(c47, 4, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map57 = new HashMap<>();
+        map57.put(Side.WEST, 3);
+        map57.put(Side.EAST, 1);
+        map57.put(Side.SOUTH, 3);
+        ShipComponent c57 = new ShipComponent(map57);
+        try {
+            shipBoard.placeComponent(c57, 5, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map67 = new HashMap<>();
+        map67.put(Side.WEST, 1);
+        map67.put(Side.EAST, 2);
+        map67.put(Side.NORTH, 2);
+        ShipComponent c67 = new HoldComponent(map67,2,null);
+        try {
+            shipBoard.placeComponent(c67, 6, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map77 = new HashMap<>();
+        map77.put(Side.WEST, 3);
+        map77.put(Side.EAST, 3);
+        map77.put(Side.NORTH, 3);
+        map77.put(Side.SOUTH, 3);
+        ShipComponent c77 = new CentralCabinComponent(map77,null,null);
+        try {
+            shipBoard.placeComponent(c77, 7, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map87 = new HashMap<>();
+        map87.put(Side.WEST, 3);
+        map87.put(Side.NORTH, 1);
+        map87.put(Side.SOUTH, 2);
+        ShipComponent c87 = new CabinComponent(map87,null);
+        try {
+            shipBoard.placeComponent(c87, 8, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map97 = new HashMap<>();
+        map97.put(Side.WEST, 2);
+        map97.put(Side.EAST, 3);
+        map97.put(Side.NORTH, 2);
+        map97.put(Side.SOUTH, 3);
+        ShipComponent c97 = new ShipComponent(map97);
+        try {
+            shipBoard.placeComponent(c97, 9, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map107 = new HashMap<>();
+        map107.put(Side.WEST, 2);
+        map107.put(Side.SOUTH, 3);
+        ShipComponent c107 = new ShieldComponent(map107,Side.NORTH);
+        try {
+            shipBoard.placeComponent(c107, 10, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map56 = new HashMap<>();
+        map56.put(Side.EAST, 3);
+        ShipComponent c56 = new DoubleCannonComponent(map56);
+        try {
+            shipBoard.placeComponent(c56, 5, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map66 = new HashMap<>();
+        map66.put(Side.WEST, 2);
+        map66.put(Side.SOUTH, 2);
+        ShipComponent c66 = new EnergyHolderComponent(map66,3,0);
+        try {
+            shipBoard.placeComponent(c66, 6, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map76 = new HashMap<>();
+        map76.put(Side.SOUTH, 1);
+        ShipComponent c76 = new EnergyHolderComponent(map76,3,0);
+        try {
+            shipBoard.placeComponent(c76, 7, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map86 = new HashMap<>();
+        map86.put(Side.SOUTH, 1);
+        map86.put(Side.NORTH, 2);
+        ShipComponent c86 = new SpecialHoldComponent(map86,2,null);
+        try {
+            shipBoard.placeComponent(c86, 8, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map96 = new HashMap<>();
+        map96.put(Side.SOUTH, 2);
+        ShipComponent c96 = new CannonComponent(map96);
+        c96.rightRotate();
+        try {
+            shipBoard.placeComponent(c96, 9, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map65 = new HashMap<>();
+        map65.put(Side.SOUTH, 1);
+        ShipComponent c65 = new CannonComponent(map65);
+        try {
+            shipBoard.placeComponent(c65, 6, 5);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<Side,Integer> map85 = new HashMap<>();
+        map85.put(Side.SOUTH, 2);
+        ShipComponent c85 = new CannonComponent(map85);
+        try {
+            shipBoard.placeComponent(c85, 8, 5);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        // test
+        assertEquals(4, shipBoard.getExposedConnectors());
     }
+
 
     // Testo anche tutte le sottofunzioni interne insieme
     @Test
     void shouldCheckShipStructure(){
-        // TO DO (tommy)
+        //TODO tommi
     }
 
     @Test
