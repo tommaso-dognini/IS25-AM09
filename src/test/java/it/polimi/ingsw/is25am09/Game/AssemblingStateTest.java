@@ -94,6 +94,6 @@ class AssemblingStateTest {
 
     @Test
     void shouldPlaceComponent(){
-        
+
     }
 }
