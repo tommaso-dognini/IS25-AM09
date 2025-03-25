@@ -2,6 +2,7 @@ package it.polimi.ingsw.is25am09.Game;
 
 import org.junit.jupiter.api.*;
 
+import java.io.Serial;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -39,9 +40,21 @@ class GameTest {
         assertEquals(2, game.getPlayers().size());
         assertEquals("MATTIA", game.getPlayers().getFirst().getName());
         assertEquals("TOMMI", game.getPlayers().get(1).getName());
-        game.leaveGame(game.getPlayers().get(0));
+        game.quitGame(game.getPlayers().get(0));
         assertEquals(1, game.getPlayers().size());
         assertEquals("TOMMI", game.getPlayers().getFirst().getName());
     }
 
+    @Test
+    void shouldStartGame() throws Exception {
+        game.addPlayer("MATTIA");
+        try {
+            game.startGame();
+        } catch (Exception e) {
+            assertEquals("Not enough players to start the game",e.toString());
+        }
+        game.addPlayer("TOMMY");
+        game.startGame();
+        assertEquals(this.game.getStatesMap().get("ASSEMBLING"), game.getState());
+    }
 }

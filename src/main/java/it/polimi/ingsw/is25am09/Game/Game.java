@@ -13,7 +13,7 @@ import it.polimi.ingsw.is25am09.ShipComponents.*;
 
 import java.util.*;
 
-public class Game {
+public class Game implements GameInterface {
     private List<Player> players; //active players
     private List<Player> allPlayers; //all the players that took part
     private List<ShipComponent> flippedComponents;
@@ -131,16 +131,7 @@ public class Game {
 
     // IN EVERY STATE
     // leaves the game without being in the final ranking
-    public void quitGame(Player player) throws Exception {
-        try{
-            this.currentState.quitGame(player);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-    // FROM DRAWING TO THE END
-    // leaves the game and is in the final ranking
-    public void leaveGame(Player player) throws Exception {
+    public void quitGame(Player player)  {
         try{
             this.currentState.quitGame(player);
         } catch (Exception e) {
@@ -149,7 +140,7 @@ public class Game {
     }
 
     //WAITING
-    public void addPlayer(String name) throws Exception{
+    public void addPlayer(String name) {
         try{
             this.currentState.addPlayer(name);
         } catch (Exception e) {
@@ -158,7 +149,7 @@ public class Game {
     }
 
     // after checking goes to ASSEMBLING
-    public void startGame() throws Exception{
+    public void startGame() {
         try{
             this.currentState.startGame();
         } catch (Exception e) {
@@ -168,12 +159,9 @@ public class Game {
 
     //ASSEMBLING
     //will call: checkCardPile()
-    public void checkCardPile(Player player, int i) throws Exception {
-        if(i<1 || i>3){
-            throw new Exception("Invalid pile index");
-        }
+    public void checkCardPile(Player player, PileDeck pileDeck)  {
         try {
-            this.currentState.checkCardPile(player, this.pileDecks[i-1]);
+            this.currentState.checkCardPile(player, pileDeck);
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -181,7 +169,7 @@ public class Game {
     // gridX and gridY are the coordinates of the grid of components
     // x, y are the coordinates of the grid of ShipBoard grid
     // max 2
-    public void setBookedComponent(Player player) throws Exception{
+    public void setBookedComponent(Player player) {
         try{
             this.currentState.setBookedComponent(player);
         } catch (Exception e) {
@@ -189,7 +177,7 @@ public class Game {
         }
     }
     //Pick a random unflipped component from the grid
-    public void pickComponent(Player player) throws Exception{
+    public void pickComponent(Player player) {
         try{
             this.currentState.pickComponent(player);
         } catch (Exception e) {
@@ -197,21 +185,21 @@ public class Game {
         }
     }
     //Pick a specific component from the grid
-    public void pickComponent(Player player, int gridX, int gridY) throws Exception{
+    public void pickComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.pickComponent(player, gridX, gridY);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void pickComponentFromShipBoard(Player player, int x, int y) throws Exception{
+    public void pickComponentFromShipBoard(Player player, int x, int y) {
         try{
             this.currentState.pickComponentFromShipBoard(player, x, y);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
+    public void pickComponentFromBookedComponents(Player player, int index)  {
         try {
             this.currentState.pickComponentFromBookedComponents(player, index);
         } catch (Exception e) {
@@ -219,7 +207,7 @@ public class Game {
         }
     }
     //Place the handledComponent on the ShipBoard
-    public void placeComponent(Player player, int x, int y) throws Exception{
+    public void placeComponent(Player player, int x, int y) {
         try{
             this.currentState.placeComponent(player, x, y);
         } catch (Exception e) {
@@ -227,7 +215,7 @@ public class Game {
         }
     }
     //Put back the handledComponent on the grid
-    public void throwComponent(Player player) throws Exception{
+    public void throwComponent(Player player) {
         try{
             this.currentState.throwComponent(player);
         } catch (Exception e) {
@@ -235,7 +223,7 @@ public class Game {
         }
     }
     //Put back the handledComponent on the grid
-    public void throwComponent(Player player, int gridX, int gridY) throws Exception{
+    public void throwComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.throwComponent(player, gridX, gridY);
         } catch (Exception e) {
@@ -243,7 +231,7 @@ public class Game {
         }
     }
     //Will call: component.rotate()
-    public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception{
+    public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, nTimes, clockwise);
         } catch (Exception e) {
@@ -251,7 +239,7 @@ public class Game {
         }
     }
     //Will call: component.rotate()
-    public void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception{
+    public void rotateComponent(Player player, int x, int y, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, clockwise);
         } catch (Exception e) {
@@ -259,7 +247,7 @@ public class Game {
         }
     }
     //Will call: component.rotate()
-    public void rotateComponent(Player player, boolean clockwise) throws Exception{
+    public void rotateComponent(Player player, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, clockwise);
         } catch (Exception e) {
@@ -267,7 +255,7 @@ public class Game {
         }
     }
     //Will call: component.rotate()
-    public void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception{
+    public void rotateComponent(Player player, int nTimes, boolean clockwise) {
         try {
             this.currentState.rotateComponent(player, nTimes, clockwise);
         } catch (Exception e) {
@@ -275,11 +263,8 @@ public class Game {
         }
     }
 
-    // manca fase di controllo carte avventura in advance
-    //.......
-
     // check rules
-    public void moveHourglass(Player player) throws Exception{
+    public void moveHourglass(Player player) {
         try {
             this.currentState.moveHourglass(player);
         } catch (Exception e) {
@@ -287,7 +272,7 @@ public class Game {
         }
     }
     // sets terminated
-    public void finishAssembling(Player  player, int position) throws Exception{
+    public void finishAssembling(Player  player, int position) {
         try {
             this.currentState.finishAssembling(player, position);
         } catch (Exception e) {
@@ -296,7 +281,7 @@ public class Game {
     }
 
     // ends assembling state
-    public void finishAssembling() throws Exception{
+    public void finishAssembling() {
         try {
             this.currentState.finishAssembling();
         } catch (Exception e) {
@@ -312,21 +297,21 @@ public class Game {
 
     //SHIP_CHECKING
     //removes and add to the slush pile
-    public void removeComponent(Player player, int x, int y) throws Exception{
+    public void removeComponent(Player player, int x, int y) {
         try {
             this.currentState.removeComponent(player, x, y);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void endChecking(Player player) throws Exception{
+    public void endChecking(Player player) {
         try {
             this.currentState.endChecking(player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void startChecking(Player player) throws Exception{
+    public void startChecking(Player player) {
         try {
             this.currentState.startChecking(player);
         } catch (Exception e) {
@@ -340,14 +325,14 @@ public class Game {
     // goes to INHABITANTS_PLACING
 
     // INHABITANTS_PLACING
-    public void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception{
+    public void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) {
         try {
             this.currentState.placeInhabitant(player, inhabitantType, x, y);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void finishPlacingInhabitants(Player player) throws Exception{
+    public void finishPlacingInhabitants(Player player) {
         try {
             this.currentState.finishPlacingInhabitants(player);
         } catch (Exception e) {
@@ -360,7 +345,7 @@ public class Game {
 
     //DRAWING
     //Inside it does applyEffect()
-    public void getFirstCard(Player player) throws Exception{
+    public void getFirstCard(Player player) {
         try {
             this.currentState.getFirstCard(player);
         } catch (Exception e) {
@@ -370,28 +355,28 @@ public class Game {
     // then goes to ACTIVATE or TURN based on the card
 
     //ACTIVATE
-    public void acceptEnginePower(int x, int y) throws Exception{
+    public void acceptEnginePower(int x, int y) {
         try{
             this.currentState.acceptEnginePower(x, y);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void declineEnginePower(int x, int y) throws Exception{
+    public void declineEnginePower(int x, int y) {
         try{
             this.currentState.declineEnginePower(x, y);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void declineFirePower(int x, int y) throws Exception{
+    public void declineFirePower(int x, int y) {
         try{
             this.currentState.declineFirePower(x, y);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void acceptFirePower(int x, int y) throws Exception{
+    public void acceptFirePower(int x, int y) {
         try{
             this.currentState.acceptFirePower(x, y);
         } catch (Exception e) {
@@ -401,140 +386,140 @@ public class Game {
     // goes to TURN after the needed number of activations (for all players)
 
     //TURN
-    public void acceptPaymentAndReward(Player player) throws Exception{
+    public void acceptPaymentAndReward(Player player) {
         try{
             this.currentState.acceptPaymentAndReward(player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void removeAstro(int x, int y) throws Exception{
+    public void removeAstro(int x, int y) {
         try{
             this.currentState.removeAstro(x, y);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void decline(Player player) throws Exception{
+    public void decline(Player player) {
         try{
             this.currentState.decline(player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void accept(Player player) throws Exception{
+    public void accept(Player player) {
         try{
             this.currentState.accept(player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void stopEffect(Player player) throws Exception{
+    public void stopEffect(Player player) {
         try{
             this.currentState.stopEffect(player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity) {
         try {
             this.currentState.removeResources(x, y, resourceType, quantity);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+    public void addResources(int x, int y, ResourceType resourceType, int quantity) {
         try {
             this.currentState.addResources(x, y, resourceType, quantity);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void choosePlanet(Player player, int planetIndex) throws Exception{
+    public void choosePlanet(Player player, int planetIndex) {
         try {
             this.currentState.choosePlanet(player, planetIndex);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void removeBatteryFromComponent(int x, int y, Player player) throws Exception{
+    public void removeBatteryFromComponent(int x, int y, Player player) {
         try {
             this.currentState.removeBatteryFromComponent(x, y, player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void removeRare(int x, int y, int quantity) throws Exception{
+    public void removeRare(int x, int y, int quantity) {
         try {
             this.currentState.removeRare(x, y, quantity);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void rollShotDice(Player player, Dice dice) throws Exception{
+    public void rollShotDice(Player player, Dice dice) {
         try {
             this.currentState.rollShotDice(player, dice);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void declineShield(Player player) throws Exception{
+    public void declineShield(Player player) {
         try {
             this.currentState.declineShield(player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void activateShield(Player player, int x, int y) throws Exception{
+    public void activateShield(Player player, int x, int y) {
         try {
             this.currentState.activateShield(player, x, y);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void rollMeteorDice(Player player, Dice dice) throws Exception{
+    public void rollMeteorDice(Player player, Dice dice) {
         try {
             this.currentState.rollMeteorDice(player, dice);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void activateDoubleCannon(Player player, int x, int y) throws Exception{
+    public void activateDoubleCannon(Player player, int x, int y) {
         try {
             this.currentState.activateDoubleCannon(player, x, y);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void declineDoubleCannon(Player player) throws Exception{
+    public void declineDoubleCannon(Player player) {
         try {
             this.currentState.declineDoubleCannon(player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void acceptReward(Player player) throws Exception{
+    public void acceptReward(Player player) {
         try {
             this.currentState.acceptReward(player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void declineReward(Player player) throws Exception{
+    public void declineReward(Player player) {
         try {
             this.currentState.declineReward(player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void removeAnInhabitant(Player player, int x, int y) throws Exception{
+    public void removeAnInhabitant(Player player, int x, int y) {
         try {
             this.currentState.removeAnInhabitant(player, x, y);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void applyEffect(Player player) throws Exception{
+    public void applyEffect(Player player) {
         try {
             this.currentState.applyEffect(player);
         } catch (Exception e) {
@@ -543,7 +528,7 @@ public class Game {
     }
 
     // callable also from ACTIVATE //method of current card
-    public void removeBattery(int x, int y, Player player) throws Exception{
+    public void removeBattery(int x, int y, Player player) {
         try {
             this.currentState.removeBattery(x, y, player);
         } catch (Exception e) {
@@ -560,7 +545,7 @@ public class Game {
     // if last player, Stop effect and go to USE_BOOKED_COMPONENT
     // if cards are finished move to REWARD
 
-    public void checkTurn() throws Exception{
+    public void checkTurn() {
         try {
             this.currentState.checkTurn();
         } catch (Exception e) {
@@ -569,7 +554,13 @@ public class Game {
     }
 
     //REWARD
-
+    public void chooseBestShip(Player player, Player playerWithBestShip) {
+        try {
+            this.currentState.chooseBestShip(player, playerWithBestShip);
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
 
     //END
 
@@ -613,7 +604,7 @@ public class Game {
         this.allPlayers.add(player);
     }
 
-    public void gamePlaceInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception{
+    public void gamePlaceInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) {
         ShipComponent selected;
         try {
             selected = player.getShipBoard().getComponent(x, y);

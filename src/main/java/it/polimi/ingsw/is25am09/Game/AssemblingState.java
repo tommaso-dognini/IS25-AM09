@@ -37,7 +37,7 @@ public class AssemblingState implements State {
     @Override
     public void setBookedComponent(Player player) throws Exception {
         ShipComponent handledComponent= player.getHandledComponent();
-        if(handledComponent != null && !(player.getHandledComponent() instanceof CentralCabinComponent)){
+        if(handledComponent != null && player.getHandledComponent().getColor()==null){
             if(player.getShipBoard().getBookedComponents().size()<2){
                 player.getShipBoard().getBookedComponents().add(handledComponent);
                 player.setHandledComponent(null);
@@ -97,13 +97,10 @@ public class AssemblingState implements State {
     public void pickComponent(Player player, int gridX, int gridY) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
         ShipBoard shipBoard= player.getShipBoard();
-        if(gridX<0 || gridY<0 || gridX > 12 || gridY > 11){
-            throw new Exception("Invalid coordinates");
-        }
         try{
             player.setHandledComponent(assemblingBoard.pickComponent(gridX, gridY));
         } catch (Exception e) {
-            throw new Exception("No more components to flip");
+            throw new Exception("Invalid coordinates");
         }
         if(shipBoard.getComponentCoordinates(player.getLastHandledComponent())!=null){
             player.getLastHandledComponent().weld();
@@ -116,7 +113,7 @@ public class AssemblingState implements State {
         if(player.getHandledComponent()!=null){
             throw new Exception("You already have a handled component");
         }
-        if(!shipBoard.isUsableCoordinates(x,y)){
+        if(!shipBoard.isValidCoordinates(x,y)){
             throw new Exception("Invalid coordinates");
         }
         if(shipBoard.getComponent(x,y).isWelded()){
@@ -153,7 +150,7 @@ public class AssemblingState implements State {
         if(player.getHandledComponent()!=null){
             throw new Exception("You can't rotate a component while handling another one");
         }
-        if(!shipBoard.isUsableCoordinates(x,y)){
+        if(!shipBoard.isValidCoordinates(x,y)){
             throw new Exception("Invalid coordinates");
         }
         if(shipBoard.getComponent(x,y).isWelded()){
@@ -177,7 +174,7 @@ public class AssemblingState implements State {
         if(player.getHandledComponent()!=null){
             throw new Exception("You can't rotate a component while handling another one");
         }
-        if(!shipBoard.isUsableCoordinates(x,y)){
+        if(!shipBoard.isValidCoordinates(x,y)){
             throw new Exception("Invalid coordinates");
         }
         if(shipBoard.getComponent(x,y).isWelded()){

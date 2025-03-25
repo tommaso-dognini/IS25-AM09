@@ -12,6 +12,16 @@ public class AssemblingBoard {
         this.flightBoard=flightBoard;
         this.unflippedComponents=unflippedComponents;
         this.flippedGrid = new ShipComponent[13][12];
+        shuffle();
+    }
+
+    public void shuffle(){
+        Collections.shuffle(unflippedComponents);
+        unflippedComponents.forEach(x->{
+                   for(int i=0; i<Math.random()*3; i++){
+                          x.leftRotate();
+                   }
+                });
     }
 
     public FlightBoard getFlightBoard(){
@@ -51,7 +61,7 @@ public class AssemblingBoard {
             throw new Exception("Invalid coordinates");
         }
         else if (flippedGrid[x][y] == null) {
-            throw new Exception("There is no component in this position");
+            return removeComponent();
         } else {
             ShipComponent component = flippedGrid[x][y];
             flippedGrid[x][y] = null;
