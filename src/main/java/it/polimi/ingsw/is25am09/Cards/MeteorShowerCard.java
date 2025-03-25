@@ -289,13 +289,13 @@ public class MeteorShowerCard extends Card {
             if(shotIndex == getMeteorsList().size()){
                 shotIndex = 0;
                 super.getGame().setInternalState(-1);
-                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-                this.game.getState().checkTurn();
+                // the state "CHECK_TURN" is set in the "removeBattery" method in the "Card" class
             }
             else{
                 super.getGame().setInternalState(1);
             }
             super.activate();
+
         } catch (Exception e) {
             throw new Exception(e);
         }
@@ -410,8 +410,7 @@ public class MeteorShowerCard extends Card {
             if(shotIndex == getMeteorsList().size()){
                 shotIndex = 0;
                 super.getGame().setInternalState(-1);
-                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-                this.game.getState().checkTurn();
+                // the state "CHECK_TURN" is set in the "removeBattery" method in the "Card" class
             }
             else{
                 super.getGame().setInternalState(1);

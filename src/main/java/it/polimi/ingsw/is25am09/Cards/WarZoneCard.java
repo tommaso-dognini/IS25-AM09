@@ -617,8 +617,7 @@ public class WarZoneCard extends Card {
                     this.penaltyLine++;
                     this.rebuildListOfPlayers();
                     super.getGame().setInternalState(-1);
-                    this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-                    this.game.getState().checkTurn();
+                    // the state "CHECK_TURN" is set in the "removeBattery" method in the "Card" class
                 }
                 super.activate();
 
