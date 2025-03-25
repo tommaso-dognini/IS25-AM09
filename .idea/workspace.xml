@@ -6,7 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/AssemblingBoard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/AssemblingBoard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/AssemblingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/AssemblingState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Game/AssemblingStateTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Game/AssemblingStateTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -78,6 +79,10 @@
     "JUnit.AssemblingBoardTest.shouldRemoveAndPlaceComponent.executor": "Run",
     "JUnit.AssemblingBoardTest.shouldShuffleComponents.executor": "Run",
     "JUnit.AssemblingStateTest.shouldBeUsed.executor": "Run",
+    "JUnit.AssemblingStateTest.shouldPickComponent.executor": "Run",
+    "JUnit.AssemblingStateTest.shouldPickComponentFromGrid.executor": "Run",
+    "JUnit.AssemblingStateTest.shouldPlaceComponent.executor": "Run",
+    "JUnit.AssemblingStateTest.shouldThrowComponent.executor": "Run",
     "JUnit.CardTest.shouldCannonPower.executor": "Run",
     "JUnit.CardTest.shouldEnginePower.executor": "Debug",
     "JUnit.DeckTest.shouldAll.executor": "Run",
@@ -231,38 +236,7 @@
       <command value="mvn install" />
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.AssemblingBoardTest.shouldRemoveAndPlaceComponent">
-    <configuration name="AssemblingBoardTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Boards.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.AssemblingBoardTest" />
-      <option name="TEST_OBJECT" value="class" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="AssemblingBoardTest.shouldGetFlightBoard" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Boards.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.AssemblingBoardTest" />
-      <option name="METHOD_NAME" value="shouldGetFlightBoard" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
+  <component name="RunManager" selected="JUnit.AssemblingStateTest.shouldPickComponentFromGrid">
     <configuration name="AssemblingBoardTest.shouldRemoveAndPlaceComponent" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
@@ -279,33 +253,65 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="AssemblingBoardTest.shouldShuffleComponents" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="AssemblingStateTest.shouldPickComponent" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Boards.*" />
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Game.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Boards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Boards.AssemblingBoardTest" />
-      <option name="METHOD_NAME" value="shouldShuffleComponents" />
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Game" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Game.AssemblingStateTest" />
+      <option name="METHOD_NAME" value="shouldPickComponent" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="SlaversCardTest.testDeclineReward" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="AssemblingStateTest.shouldPickComponentFromGrid" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Game.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.SlaversCardTest" />
-      <option name="METHOD_NAME" value="testDeclineReward" />
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Game" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Game.AssemblingStateTest" />
+      <option name="METHOD_NAME" value="shouldPickComponentFromGrid" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="AssemblingStateTest.shouldPlaceComponent" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Game.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Game" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Game.AssemblingStateTest" />
+      <option name="METHOD_NAME" value="shouldPlaceComponent" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="AssemblingStateTest.shouldThrowComponent" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Game.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Game" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Game.AssemblingStateTest" />
+      <option name="METHOD_NAME" value="shouldThrowComponent" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -313,19 +319,19 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.AssemblingStateTest.shouldPickComponentFromGrid" />
+        <item itemvalue="JUnit.AssemblingStateTest.shouldThrowComponent" />
+        <item itemvalue="JUnit.AssemblingStateTest.shouldPickComponent" />
+        <item itemvalue="JUnit.AssemblingStateTest.shouldPlaceComponent" />
         <item itemvalue="JUnit.AssemblingBoardTest.shouldRemoveAndPlaceComponent" />
-        <item itemvalue="JUnit.AssemblingBoardTest.shouldGetFlightBoard" />
-        <item itemvalue="JUnit.AssemblingBoardTest" />
-        <item itemvalue="JUnit.AssemblingBoardTest.shouldShuffleComponents" />
-        <item itemvalue="JUnit.SlaversCardTest.testDeclineReward" />
       </list>
     </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-b114ca120d71-intellij.indexing.shared.core-IU-242.21829.227" />
-        <option value="bundled-js-predefined-d6986cc7102b-7c0b70fcd90d-JavaScript-IU-242.21829.227" />
+        <option value="bundled-jdk-9823dce3aa75-28b599e66164-intellij.indexing.shared.core-IU-242.22855.74" />
+        <option value="bundled-js-predefined-d6986cc7102b-5c90d61e3bab-JavaScript-IU-242.22855.74" />
       </set>
     </attachedChunks>
   </component>
@@ -397,11 +403,25 @@
       <workItem from="1742719019609" duration="2547000" />
       <workItem from="1742721638719" duration="2199000" />
       <workItem from="1742803342912" duration="8387000" />
+      <workItem from="1742894929102" duration="3471000" />
+      <workItem from="1742906250682" duration="3000" />
+      <workItem from="1742912036707" duration="3937000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
   <component name="VcsManagerConfiguration">
     <option name="LAST_COMMIT_MESSAGE" value="" />
