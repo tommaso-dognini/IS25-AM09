@@ -74,7 +74,7 @@ public class AssemblingState implements State {
     @Override
     public void throwComponent(Player player) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
-        if(player.getHandledComponent() != null && !(player.getHandledComponent() instanceof CentralCabinComponent)){
+        if(player.getHandledComponent() != null && player.getHandledComponent().getColor()==null){
             assemblingBoard.placeComponent(player.getHandledComponent());
             player.setHandledComponent(null);
         }else throw new Exception("No handled component that are not the central cabin to throw");
@@ -83,11 +83,12 @@ public class AssemblingState implements State {
     @Override
     public void throwComponent(Player player, int gridX, int gridY) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
-        if(player.getHandledComponent() != null  && !(player.getHandledComponent() instanceof CentralCabinComponent)){
+        if(player.getHandledComponent() != null  && player.getHandledComponent().getColor()==null){
             try{
                 assemblingBoard.placeComponent(player.getHandledComponent(), gridX, gridY);
             } catch (Exception e) {
-                throw new Exception("There is already a component in this position");
+                throwComponent(player);
+                throw new Exception("Bad position, placed in another one");
             }
             player.setHandledComponent(null);
         }else throw new Exception("Select a component different from the central cabin from the grid first!");
@@ -97,6 +98,9 @@ public class AssemblingState implements State {
     public void pickComponent(Player player, int gridX, int gridY) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
         ShipBoard shipBoard= player.getShipBoard();
+        if(player.getHandledComponent()!=null){
+            throw new Exception("You should throw your component first!");
+        }
         try{
             player.setHandledComponent(assemblingBoard.pickComponent(gridX, gridY));
         } catch (Exception e) {
@@ -111,7 +115,7 @@ public class AssemblingState implements State {
     public void pickComponentFromShipBoard(Player player, int x, int y) throws Exception {
         ShipBoard shipBoard= player.getShipBoard();
         if(player.getHandledComponent()!=null){
-            throw new Exception("You already have a handled component");
+            throwComponent(player);
         }
         if(!shipBoard.isValidCoordinates(x,y)){
             throw new Exception("Invalid coordinates");
@@ -130,7 +134,7 @@ public class AssemblingState implements State {
     public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
         ShipBoard shipBoard= player.getShipBoard();
         if(player.getHandledComponent()!=null){
-            throw new Exception("You already have a handled component");
+            throwComponent(player);
         }
         if(index!= 1 && index!= 2){
             throw new Exception("Invalid index");

@@ -874,6 +874,10 @@ public abstract class Card {
         }
         player.getShipBoard().removeBattery();
         this.game.setInternalState(this.precState);
+        if(this.game.getInternalState() == -1){
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
+        }
     }
 
     public void applyEffectCard() throws Exception {

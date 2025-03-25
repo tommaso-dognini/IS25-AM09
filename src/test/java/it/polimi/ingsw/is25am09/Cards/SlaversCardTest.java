@@ -28,17 +28,6 @@ class SlaversCardTest {
     void setUp() {
         this.game = new Game();
 
-        Map<String, State> gameMap = game.getStatesMap();
-        gameMap.put("WAITING", new WaitingState(game));
-        gameMap.put("ASSEMBLING", new AssemblingState(game));
-        gameMap.put("SHIP_CHECKING", new ShipCheckingState(game));
-        gameMap.put("INHABITANTS_PLACING", new InhabitantsPlacingState(game));
-        gameMap.put("DRAWING", new DrawingState(game));
-        gameMap.put("ACTIVATE", new ActivateState(game));
-        gameMap.put("TURN", new TurnState(game));
-        gameMap.put("CHECK_TURN", new CheckTurnState(game));
-        gameMap.put("REWARD", new RewardState(game));
-
         try {
             player = new Player(1, "Filippo", game, RocketColor.BLUE, game.getFlightBoard());
             player2 = new Player(2, "Riccardo", game, RocketColor.RED, game.getFlightBoard());
