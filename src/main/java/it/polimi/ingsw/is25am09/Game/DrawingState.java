@@ -171,6 +171,8 @@ public class DrawingState implements State {
         turnList.removeFirst();
         this.game.setPlayerRankingBeforeDrawing(turnList);
 
+        this.game.setInternalState(0);
+
         switch (thisCardName) {
 
             case "AbandonedShip":

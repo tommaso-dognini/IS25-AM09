@@ -3,10 +3,11 @@ package it.polimi.ingsw.is25am09.Game;
 import it.polimi.ingsw.is25am09.Boards.AssemblingBoard;
 import it.polimi.ingsw.is25am09.Boards.BoardsLoader;
 import it.polimi.ingsw.is25am09.Boards.FlightBoard;
-import it.polimi.ingsw.is25am09.Cards.Card;
-import it.polimi.ingsw.is25am09.Cards.CardLoader;
-import it.polimi.ingsw.is25am09.Cards.Deck;
-import it.polimi.ingsw.is25am09.Cards.PileDeck;
+import it.polimi.ingsw.is25am09.Cards.*;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.Meteor;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.PenaltyLine;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.WarZoneLine;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
@@ -81,6 +82,84 @@ public class Game implements GameInterface {
         String path = "src/data.json";
         try {
             // load cards
+
+            // -------------------------------------------TESTING-------------------------------------------------------
+
+            // ---variables---
+            Map<ResourceType, Integer> map4 = new HashMap();
+            map4.put(ResourceType.RED, 3);
+            map4.put(ResourceType.BLUE, 3);
+            map4.put(ResourceType.GREEN, 1);
+            map4.put(ResourceType.YELLOW, 1);
+
+            List<Meteor> meteors = new ArrayList<>();
+            Meteor met1;
+            Meteor met2;
+            Meteor met3;
+            met1 = new Meteor(0, Side.NORTH);
+            // ...new meteors...
+            meteors.add(met1);
+
+            List<Shot> shots = new ArrayList<>();
+            Shot shot1;
+            Shot shot2;
+            Shot shot3;
+            shot1 = new Shot(0, Side.NORTH);
+            // ...new shots...
+            shots.add(shot1);
+
+            Map<ResourceType, Integer> rewardMap = new HashMap<>();
+            rewardMap.put(ResourceType.BLUE, 0);
+            rewardMap.put(ResourceType.RED, 0);
+            rewardMap.put(ResourceType.GREEN, 0);
+            rewardMap.put(ResourceType.YELLOW, 0);
+
+            WarZoneLine[] warZoneLines = new WarZoneLine[] {
+                    WarZoneLine.LESSCREWMAN,
+                    WarZoneLine.LESSENGINEPOWER,
+                    WarZoneLine.LESSFIREPOWER,
+                    WarZoneLine.LESSFIREPOWER
+            };
+            PenaltyLine[] penaltyLines = new PenaltyLine[] {
+                    PenaltyLine.DAYLOSS,
+                    PenaltyLine.CREWLOSS,
+                    PenaltyLine.RESOURCESLOSS,
+                    PenaltyLine.SHOT
+            };
+            int[] penaltyValues = new int[] {5, 2, 3, 0};
+            // ---End variables---
+
+            Card abandonedShipCard = new AbandonedShipCard("AbandonedShip", 2, true, this, 2, 3, 3);
+            Card abandonedStationCard = new AbandonedStationCard("AbandonedStation", 2, true, this, 2, 3, map4);
+            Card epidemyCard = new EpidemyCard("Epidemy", 2, true, this, 1);
+            Card meteorShowerCard = new MeteorShowerCard("MeteorShower", 3, false, this, 2, meteors);
+            Card openSpaceCard = new OpenSpaceCard("OpenSpace", 2, true, this, 1);
+            Card piratesCard = new PiratesCard("Pirates", 3, false, this, 2, 5, 6, shots);
+            Card planetsCard = new PlanetsCard("Planets", 2, true, this, 1);
+            Card slaversCard = new SlaversCard("Slavers", 3, false, this, 2, 5, 6, 1);
+            Card smugglersCard = new SmugglersCard("Smugglers", 2, true, this, 1, 5, 4, rewardMap);
+            Card starDustCard = new StarDustCard("StarDust", 2, true, this, 1);
+            Card warZoneCard = new WarZoneCard("WarZone", 2, true, this, 1,
+                    warZoneLines, penaltyLines, penaltyValues, shots);
+
+            List<Card> carte = new ArrayList<>();
+            carte.add(abandonedShipCard);
+            carte.add(abandonedStationCard);
+            carte.add(epidemyCard);
+            carte.add(meteorShowerCard);
+            carte.add(openSpaceCard);
+            carte.add(piratesCard);
+            carte.add(planetsCard);
+            carte.add(slaversCard);
+            carte.add(smugglersCard);
+            carte.add(starDustCard);
+            carte.add(warZoneCard);
+            this.deck = new Deck(carte, this);
+            // -------------------------------------------END TESTING-------------------------------------------------------
+
+
+
+            /* ---------------------------------SHADOWED ONLY FOR TESTING'S PURPOSE-----------------------------------------
             this.deck = new Deck(CardLoader.loadCards(path, this), this);
 
             // load pile decks
@@ -98,6 +177,9 @@ public class Game implements GameInterface {
             this.pileDecks[1].loadPileDeck(this.deck, cardsToLoad);
             this.pileDecks[2].loadPileDeck(this.deck, cardsToLoad);
             this.pileDecks[3].loadPileDeck(this.deck, cardsToLoad);
+            ------------------------------------------------------------------------------------------------*/
+
+
             //load flight board
             this.flightBoard= BoardsLoader.loadFlightBoard(path, this);
             //load ShipComponents into the assemblingBoard
