@@ -25,9 +25,6 @@ public class WaitingState implements State {
     // IN EVERY STATE
     @Override
     public void quitGame(Player player) throws Exception{
-        if(player != this.game.getCurrentPlayer()){
-            throw new Exception("Invalid action!");
-        }
         this.game.gameQuitGame(player);
     }
 
@@ -58,9 +55,10 @@ public class WaitingState implements State {
     }
 
     @Override
-    public void startGame() {
+    public void startGame() throws Exception {
         //check if possible
         if(this.game.getPlayers().size() >= 2) {
+            //TODO: CONTROLLER START TIMER
             this.game.setState(this.game.getStatesMap().get("ASSEMBLING"));
             Map<Side, Integer> cmap = new HashMap<>();
             cmap.put(Side.EAST,3);
@@ -73,14 +71,16 @@ public class WaitingState implements State {
                         try {
                             shipBoard.placeComponent(new CentralCabinComponent(cmap,
                                     new ArrayList<>(), shipBoard.getOwner().getRocket().getColor()), 7, 7);
-                        } catch (Exception e) {
-                            throw new RuntimeException(e);
+                        } catch (Exception ex) {
+                            throw new RuntimeException(ex);
                         }
                     });
             this.game.getPlayers().stream()
                     .forEach(player -> {
                         player.setLastHandledComponent(player.getShipBoard().getComponent(7, 7));
                     });
+        }else{
+            throw new Exception("Not enough players to start the game");
         }
     }
 
@@ -158,6 +158,11 @@ public class WaitingState implements State {
 
     @Override
     public void finishAssembling(Player player, int position) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void finishAssembling() throws Exception {
         throw new Exception("Invalid action!");
     }
 

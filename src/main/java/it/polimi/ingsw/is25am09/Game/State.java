@@ -33,6 +33,7 @@ public interface State {
     void checkCardPile(Player player, PileDeck pileDeck) throws Exception; // check one of the piles in advance
     void moveHourglass(Player player) throws Exception; // check rules
     void finishAssembling(Player  player, int position) throws Exception; // sets terminated
+    void finishAssembling() throws Exception; //terminate the state
 
     // will call for every player
     /*
