@@ -171,7 +171,7 @@ public class InhabitantsPlacingState implements State {
             throw new Exception("Invalid cell!");
         }
 
-        if(selected instanceof CentralCabinComponent && inhabitantType != InhabitantsType.NORMAL)
+        if(selected.getColor()!=null && inhabitantType != InhabitantsType.NORMAL)
         {
             throw new Exception("Invalid cell!");
         }

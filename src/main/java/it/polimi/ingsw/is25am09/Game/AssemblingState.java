@@ -115,7 +115,7 @@ public class AssemblingState implements State {
     public void pickComponentFromShipBoard(Player player, int x, int y) throws Exception {
         ShipBoard shipBoard= player.getShipBoard();
         if(player.getHandledComponent()!=null){
-            throwComponent(player);
+            throw new Exception("You should throw your component first!");
         }
         if(!shipBoard.isValidCoordinates(x,y)){
             throw new Exception("Invalid coordinates");
@@ -134,10 +134,10 @@ public class AssemblingState implements State {
     public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
         ShipBoard shipBoard= player.getShipBoard();
         if(player.getHandledComponent()!=null){
-            throwComponent(player);
+            throw new Exception("You should throw your component first!");
         }
         if(index!= 1 && index!= 2){
-            throw new Exception("Invalid index");
+            throw new Exception("Invalid index (1 or 2)");
         }
         if(shipBoard.getBookedComponents().get(index-1)==null){
             throw new Exception("No booked component at this index");

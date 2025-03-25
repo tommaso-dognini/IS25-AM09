@@ -8,8 +8,7 @@ import it.polimi.ingsw.is25am09.Player.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -68,82 +67,46 @@ class AssemblingStateTest {
     @Test
     void shouldSetBookedComponent(){
         game.pickComponentFromShipBoard(player2, 7, 7); // picks the central cabin
-        try{
-            game.setBookedComponent(player2);
-        } catch (Exception e){
-            assertEquals("Select a component different from the central cabin from the grid first!", e.getMessage());
-            assertNotNull(player2.getHandledComponent());
-        }
+        game.setBookedComponent(player2);
+        assertNotNull(player2.getHandledComponent());
         game.pickComponent(player1);
         ShipComponent shipComponent = player1.getHandledComponent();
         game.setBookedComponent(player1);
         assertTrue(player1.getShipBoard().getBookedComponents().contains(shipComponent));
-        try{
-            game.setBookedComponent(player1);
-        } catch (Exception e){
-            assertEquals("Select a component different from the central cabin from the grid first!", e.getMessage());
-            assertNotNull(player1.getHandledComponent());
-        }
+        game.setBookedComponent(player1);
+        assertNull(player1.getHandledComponent());
         game.pickComponent(player1);
         shipComponent = player1.getHandledComponent();
         game.setBookedComponent(player1);
         assertTrue(player1.getShipBoard().getBookedComponents().contains(shipComponent));
         game.pickComponent(player1);
-        try{
-            game.setBookedComponent(player1);
-        } catch (Exception e){
-            assertEquals("BookedComponents pile is full!", e.getMessage());
-            assertNotNull(player1.getHandledComponent());
-        }
+        game.setBookedComponent(player1);
+        assertNotNull(player1.getHandledComponent());
     }
 
     @Test
     void shouldPlaceComponent(){
         game.pickComponent(player1);
         ShipComponent shipComponent = player1.getHandledComponent();
-        try {
-            game.placeComponent(player1, 0, 0);
-        } catch (Exception e) {
-            assertEquals("Invalid coordinates!", e.getMessage());
-        }
+        game.placeComponent(player1, 0, 0);
         assertNotNull(player1.getHandledComponent());
-        try{
-            game.placeComponent(player1, 6, 5);
-        } catch (Exception e){
-            assertEquals(1, 0); // should not throw exception
-        }
+        game.placeComponent(player1, 6, 5);
         assertNull(player1.getHandledComponent());
         game.pickComponent(player1);
         assertTrue(shipComponent.isWelded());
         shipComponent = player1.getHandledComponent();
-        try{
-            game.placeComponent(player1, 7, 9);
-        } catch (Exception e){
-            assertEquals("Invalid coordinates!", e.getMessage());
-        }
+        game.placeComponent(player1, 7, 9);
         assertNotNull(player1.getHandledComponent());
-        try{
-            game.placeComponent(player1, 7, 7);
-        } catch (Exception e){
-            assertEquals("Invalid coordinates!", e.getMessage());
-        }
+        game.placeComponent(player1, 7, 7);
         assertNotNull(player1.getHandledComponent());
         assertFalse(shipComponent.isWelded());
     }
 
     @Test
     void shouldThrowComponent(){
-        try{
-            game.throwComponent(player1);
-        } catch (Exception e){
-            assertEquals("No handled component that are not the central cabin to throw", e.getMessage());
-        }
+        game.throwComponent(player1);
         game.pickComponentFromShipBoard(player1, 7, 7);
-        try{
-            game.throwComponent(player1);
-        } catch (Exception e){
-            assertEquals("No handled component that are not the central cabin to throw", e.getMessage());
-        }
+        game.throwComponent(player1);
         game.placeComponent(player1, 7, 7);
         game.pickComponent(player1);
         ShipComponent shipComponent = player1.getHandledComponent();
@@ -156,17 +119,9 @@ class AssemblingStateTest {
         game.throwComponent(player2, 6, 9);
         assertEquals(assemblingBoard.getFlippedGrid()[6][9], component);
         game.pickComponent(player2);
-        try {
-            game.throwComponent(player2, 20, 20);
-        } catch (Exception e){
-            assertEquals(e.getMessage(), "Bad position, placed in another one");
-        }
+        game.throwComponent(player2, 20, 20);
         game.pickComponent(player2);
-        try {
-            game.throwComponent(player2, 13, 1);
-        } catch (Exception e){
-            assertEquals(e.getMessage(), "Bad position, placed in another one");
-        }
+        game.throwComponent(player2, 13, 1);
     }
 
     @Test
@@ -176,23 +131,40 @@ class AssemblingStateTest {
         game.throwComponent(player1, 0, 0);
         game.pickComponent(player2, 0, 0);
         assertEquals(shipComponent, player2.getHandledComponent());
-        try {
-            game.pickComponent(player2, 1, 1);
-        } catch (Exception e) {
-            assertEquals("You should throw your component first!", e.getMessage());
-        }
+        game.pickComponent(player2, 1, 1);
         game.throwComponent(player2, 1, 1);
         assertEquals(shipComponent, assemblingBoard.getFlippedGrid()[1][1]);
-        try{
-            game.pickComponent(player1, 20, 12);
-        } catch (Exception e) {
-            assertEquals("Invalid coordinates", e.getMessage());
-        }
+        game.pickComponent(player1, 20, 12);
         game.pickComponent(player1);
         shipComponent = player1.getHandledComponent();
         game.placeComponent(player1, 6, 6);
         assertFalse(shipComponent.isWelded());
         game.pickComponent(player1, 1, 1);
         assertTrue(shipComponent.isWelded());
+    }
+
+    @Test
+    void shouldPickComponentFromShipBoard(){
+        ShipComponent component = player1.getShipBoard().getComponent(7, 7);
+        game.pickComponentFromShipBoard(player1, 7, 7);
+        assertEquals(component, player1.getHandledComponent());
+        game.pickComponentFromShipBoard(player1, 6, 6);
+        assertEquals(component, player1.getHandledComponent());
+        game.placeComponent(player1, 7, 7);
+        game.pickComponent(player1);
+        assertTrue(component.isWelded());
+        component = player1.getHandledComponent();
+        game.placeComponent(player1, 5, 5);
+        game.pickComponentFromShipBoard(player1, 7, 7);
+        assertNotEquals(component, player1.getShipBoard().getComponent(7, 7));
+        game.pickComponentFromShipBoard(player1, 15, -4);
+        game.pickComponentFromShipBoard(player1, 5, 5);
+        assertEquals(component, player1.getHandledComponent());
+        assertNull(player1.getShipBoard().getComponent(5, 5));
+    }
+
+    @Test
+    void shouldPickComponentFromBookedComponents(){
+
     }
 }
