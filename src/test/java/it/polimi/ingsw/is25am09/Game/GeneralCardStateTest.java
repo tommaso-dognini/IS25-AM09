@@ -195,8 +195,10 @@ class GeneralCardStateTest {
         map4.put(ResourceType.YELLOW, 1);
 
         met1 = new Meteor(0, Side.NORTH);
+        met2 = new Meteor(1, Side.EAST);
         // ...new meteors...
         meteors.add(met1);
+        meteors.add(met2);
 
         shot1 = new Shot(0, Side.NORTH);
         shot2 = new Shot(1, Side.WEST);
@@ -244,8 +246,6 @@ class GeneralCardStateTest {
         cardsList1.add(warZoneCard);
         this.deck1 = new Deck(cardsList1, game);
         this.deck2 = new Deck(cardsList2, game);
-
-        game.setState(game.getStatesMap().get("TURN"));
 
     }
 
@@ -754,11 +754,251 @@ class GeneralCardStateTest {
         assertEquals(this.game.getStatesMap().get("REWARD"), this.game.getState());
 
         // Non faccio assert per controllare se ha rimosso poiché appare scritto da terminale.
-        // Inoltre avevo già testato il funzionamento all'intero del test della carta
+        // Inoltre avevo già testato il funzionamento all'interno del test della carta
     }
 
     @Test
     void testSecondDeck() {
+
+        this.game.setDeck(deck2);
+        dice = new Dice("dado", "dado", 6);
+
+        //-------------------------------------------SETTINGS-----------------------------------------------------------
+
+
+        // player4
+        List<InhabitantsType> list1_player4 = new ArrayList<>();
+        ShipComponent cabin1_player4 = new CabinComponent(connectorsMap, list1_player4);
+        try {
+            cabin1_player4.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin1_player4.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        List<InhabitantsType> list2_player4 = new ArrayList<>();
+        ShipComponent cabin2_player4 = new CabinComponent(connectorsMap, list2_player4);
+        try {
+            cabin2_player4.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin2_player4.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        ShipComponent engine1_player4 = new EngineComponent(connectorsMap);
+
+        ShipComponent battery_player4 = new EnergyHolderComponent(connectorsMap, 20, 20);
+        battery_player4.fillBattery();
+
+        ShipComponent cannon_player4 = new DoubleCannonComponent(connectorsMap);
+        cannon_player4.setPointing(Side.EAST);
+
+        ShipComponent shield_player4 = new ShieldComponent(connectorsMap, Side.NORTH);
+
+
+
+
+        // player3
+        List<InhabitantsType> list1_player3 = new ArrayList<>();
+        ShipComponent cabin1_player3 = new CabinComponent(connectorsMap, list1_player3);
+        try {
+            cabin1_player3.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin1_player3.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        List<InhabitantsType> list2_player3 = new ArrayList<>();
+        ShipComponent cabin2_player3 = new CabinComponent(connectorsMap, list2_player3);
+        try {
+            cabin2_player3.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin2_player3.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        ShipComponent engine1_player3 = new EngineComponent(connectorsMap);
+
+        ShipComponent battery_player3 = new EnergyHolderComponent(connectorsMap, 20, 20);
+        battery_player3.fillBattery();
+
+        ShipComponent shield_player3 = new ShieldComponent(connectorsMap, Side.EAST);
+
+        Map<ResourceType, Integer> map1_player3 = new HashMap<>();
+        ShipComponent hold_player3 = new SpecialHoldComponent(connectorsMap, 20, map1_player3);
+
+        try {
+            hold_player3.addResources(ResourceType.YELLOW, 5);
+            hold_player3.addResources(ResourceType.RED, 1);
+            hold_player3.addResources(ResourceType.GREEN, 4);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+
+        // player2
+        ShipComponent engine1_player2 = new EngineComponent(connectorsMap);
+        ShipComponent engine2_player2 = new DoubleEngineComponent(connectorsMap);
+
+        ShipComponent battery_player2 = new EnergyHolderComponent(connectorsMap, 20, 20);
+        battery_player2.fillBattery();
+
+        List<InhabitantsType> list1_player2 = new ArrayList<>();
+        ShipComponent cabin1_player2 = new CabinComponent(connectorsMap, list1_player2);
+        try {
+            cabin1_player2.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin1_player2.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        ShipComponent cannon_player2 = new CannonComponent(connectorsMap);
+        cannon_player2.setPointing(Side.WEST);
+
+
+        // player1
+        ShipComponent engine1_player1 = new EngineComponent(connectorsMap);
+        ShipComponent engine2_player1 = new DoubleEngineComponent(connectorsMap);
+
+        ShipComponent battery_player1 = new EnergyHolderComponent(connectorsMap, 20, 20);
+        battery_player1.fillBattery();
+
+        List<InhabitantsType> list1_player1 = new ArrayList<>();
+        ShipComponent cabin1_player1 = new CabinComponent(connectorsMap, list1_player1);
+        try {
+            cabin1_player1.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin1_player1.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        ShipComponent cannon_player1 = new CannonComponent(connectorsMap);
+        cannon_player1.setPointing(Side.NORTH);
+
+
+        // PLACE & REMOVE
+
+
+        try {
+            // remove 4
+            shipBoard4.removeComponent(4,7);
+            shipBoard4.removeComponent(8, 8);
+            shipBoard4.removeComponent(8, 9);
+            shipBoard4.removeComponent(8,7);
+            shipBoard4.removeComponent(9,8);
+            shipBoard4.removeComponent(8, 6);
+
+            // place 4
+            shipBoard4.placeComponent(battery_player4, 4, 7);
+            shipBoard4.placeComponent(cabin1_player4, 8, 8);
+            shipBoard4.placeComponent(cabin2_player4, 8, 9);
+            shipBoard4.placeComponent(engine1_player4, 8, 7);
+            shipBoard4.placeComponent(cannon_player4, 9, 8);
+            shipBoard4.placeComponent(shield_player4, 8, 6);
+
+            // remove 3
+            shipBoard3.removeComponent(4,7);
+            shipBoard3.removeComponent(8, 8);
+            shipBoard3.removeComponent(8, 9);
+            shipBoard3.removeComponent(8,7);
+            shipBoard3.removeComponent(9,8);
+            shipBoard3.removeComponent(8, 6);
+
+            // place 3
+            shipBoard3.placeComponent(battery_player3, 4, 7);
+            shipBoard3.placeComponent(cabin1_player3, 8, 8);
+            shipBoard3.placeComponent(cabin2_player3, 8, 9);
+            shipBoard3.placeComponent(engine1_player3, 8, 7);
+            shipBoard3.placeComponent(hold_player3, 9, 8);
+            shipBoard3.placeComponent(shield_player3, 8, 6);
+
+            // remove 2
+            shipBoard2.removeComponent(4,7);
+            shipBoard2.removeComponent(8,7);
+            shipBoard2.removeComponent(8, 6);
+            shipBoard2.removeComponent(8, 8);
+            shipBoard2.removeComponent(9,8);
+
+            // place 2
+            shipBoard2.placeComponent(battery_player2, 4, 7);
+            shipBoard2.placeComponent(engine1_player2, 8, 7);
+            shipBoard2.placeComponent(engine2_player2, 8, 6);
+            shipBoard2.placeComponent(cabin1_player2, 8, 8);
+            shipBoard2.placeComponent(cannon_player2, 9, 8);
+
+            // remove 1
+            shipBoard1.removeComponent(4,7);
+            shipBoard1.removeComponent(8,7);
+            shipBoard1.removeComponent(8,6);
+            shipBoard1.removeComponent(8, 8);
+            shipBoard1.removeComponent(9,8);
+
+            // place 1
+            shipBoard1.placeComponent(battery_player1, 4, 7);
+            shipBoard1.placeComponent(engine1_player1, 8, 7);
+            shipBoard1.placeComponent(engine2_player1, 8, 6);
+            shipBoard1.placeComponent(cabin1_player1, 8, 8);
+            shipBoard1.placeComponent(cannon_player1, 9, 8);
+
+        } catch (Exception e) {
+            assertTrue(false);
+            System.out.println(e);
+        }
+
+
+
+        //---------------------------------------------SIMULAZIONE CARTE------------------------------------------------
+
+        this.game.setCurrentPlayer(player4);
+        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+
+        // INITIAL ROCKET POSITIONS: PLAYER4:7, PLAYER3:4, PLAYER2:2, PLAYER1:1
+
+        // FIRST CARD: meteorShowerCard
+        this.game.getFirstCard(player4);
+        assertEquals("MeteorShower", this.game.getCurrentCard().getName());
+
+        try { // as many times as the number of meteors
+            meteorShowerCard.rollMeteorDice(player4, dice);
+            meteorShowerCard.rollMeteorDice(player4, dice);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        try {
+            meteorShowerCard.applyEffect(player4);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        try {
+            meteorShowerCard.activateShield(player4, 8, 6);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        try { // provo a rimuovere una batteria da un componente che non è energyHolder
+            meteorShowerCard.removeBattery(5, 7, player4);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+        try {
+            meteorShowerCard.removeBattery(4, 7, player4);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+
+        // SECOND CARD: piratesCard
+        // THIRD CARD: slaversCard
+        // FOURTH CARD: smugglersCard
+        // FIFTH CARD: starDustCard
+
 
 
     }
