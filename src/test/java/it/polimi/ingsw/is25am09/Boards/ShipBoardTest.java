@@ -96,12 +96,13 @@ class ShipBoardTest {
         this.shipBoard = player.getShipBoard();
         defaultShipBoard();
     }
-
     void defaultShipBoard(){
         // COSTRUISCO NAVE DI DEFAULT
         map49 = new HashMap<>();
         map49.put(Side.NORTH, 3);
         map49.put(Side.EAST, 1);
+        map49.put(Side.SOUTH, 0);
+        map49.put(Side.WEST, 0);
         c49 = new DoubleCannonComponent(map49);
         try {
             shipBoard.placeComponent(c49, 4, 9);
@@ -110,7 +111,9 @@ class ShipBoardTest {
         }
 
         map59 = new HashMap<>();
+        map59.put(Side.NORTH, 0);
         map59.put(Side.WEST, 1);
+        map59.put(Side.SOUTH, 0);
         map59.put(Side.EAST, 1);
         c59 = new HoldComponent(map59,3,null);
         try {
@@ -133,7 +136,9 @@ class ShipBoardTest {
 
         map89 = new HashMap<>();
         map89.put(Side.NORTH, 3);
+        map89.put(Side.EAST, 0);
         map89.put(Side.WEST, 1);
+        map89.put(Side.SOUTH, 0);
         c89 = new EnergyHolderComponent(map89,2,0);
         try {
             shipBoard.placeComponent(c89, 8, 9);
@@ -143,7 +148,9 @@ class ShipBoardTest {
 
         map99 = new HashMap<>();
         map99.put(Side.NORTH, 2);
-
+        map99.put(Side.EAST, 0);
+        map99.put(Side.SOUTH, 0);
+        map99.put(Side.WEST, 0);
         c99 = new DoubleCannonComponent(map99);
         try {
             shipBoard.placeComponent(c99, 9, 9);
@@ -153,6 +160,8 @@ class ShipBoardTest {
 
         map109 = new HashMap<>();
         map109.put(Side.NORTH, 3);
+        map109.put(Side.EAST, 0);
+        map109.put(Side.SOUTH, 0);
         map109.put(Side.WEST, 2);
         c109 = new CannonComponent(map109);
         try {
@@ -162,6 +171,9 @@ class ShipBoardTest {
         }
 
         map48 = new HashMap<>();
+        map48.put(Side.NORTH, 0);
+        map48.put(Side.WEST, 0);
+        map48.put(Side.EAST, 0);
         map48.put(Side.SOUTH, 3);
         c48 = new EnergyHolderComponent(map48,2,0);
         try {
@@ -172,6 +184,8 @@ class ShipBoardTest {
 
         map58 = new HashMap<>();
         map58.put(Side.NORTH, 1);
+        map58.put(Side.WEST, 0);
+        map58.put(Side.SOUTH, 0);
         map58.put(Side.EAST, 3);
         c58 = new ShieldComponent(map58,Side.SOUTH);
         try {
@@ -182,6 +196,9 @@ class ShipBoardTest {
 
         map68 = new HashMap<>();
         map68.put(Side.WEST, 2);
+        map68.put(Side.EAST, 0);
+        map68.put(Side.NORTH, 0);
+        map68.put(Side.SOUTH, 0);
         c68 = new SpecialHoldComponent(map68,2,null);
         try {
             shipBoard.placeComponent(c68, 6, 8);
@@ -191,7 +208,12 @@ class ShipBoardTest {
 
         map78 = new HashMap<>();
         map78.put(Side.NORTH, 3);
-        c78 = new CabinComponent(map78,null);
+        map78.put(Side.SOUTH, 0);
+        map78.put(Side.EAST, 0);
+        map78.put(Side.WEST, 0);
+        List<InhabitantsType> list78 = new ArrayList<>();
+        list78.add(InhabitantsType.BROWN_ALIEN);
+        c78 = new CabinComponent(map78,list78);
         try {
             shipBoard.placeComponent(c78, 7, 8);
         } catch (Exception e) {
@@ -202,6 +224,7 @@ class ShipBoardTest {
         map88.put(Side.NORTH, 3);
         map88.put(Side.SOUTH, 3);
         map88.put(Side.EAST, 1);
+        map88.put(Side.WEST, 0);
         c88 = new ShipComponent(map88);
         try {
             shipBoard.placeComponent(c88, 8, 8);
@@ -213,6 +236,7 @@ class ShipBoardTest {
         map98.put(Side.NORTH, 3);
         map98.put(Side.SOUTH, 3);
         map98.put(Side.EAST, 1);
+        map98.put(Side.WEST, 0);
         c98 = new SpecialHoldComponent(map98,1,null);
         try {
             shipBoard.placeComponent(c98, 9, 8);
@@ -223,6 +247,8 @@ class ShipBoardTest {
         map108 = new HashMap<>();
         map108.put(Side.NORTH, 2);
         map108.put(Side.SOUTH, 1);
+        map108.put(Side.EAST, 0);
+        map108.put(Side.WEST, 0);
         c108 = new EnergyHolderComponent(map98,3,0);
         try {
             shipBoard.placeComponent(c108, 10, 8);
@@ -232,10 +258,13 @@ class ShipBoardTest {
 
         map47 = new HashMap<>();
         map47.put(Side.EAST, 2);
+        map47.put(Side.NORTH, 0);
+        map47.put(Side.SOUTH, 0);
+        map47.put(Side.WEST, 0);
         c47 = new CannonComponent(map47);
-        c47.leftRotate();
         try {
             shipBoard.placeComponent(c47, 4, 7);
+            c47.leftRotate();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -243,6 +272,7 @@ class ShipBoardTest {
         map57.put(Side.WEST, 3);
         map57.put(Side.EAST, 1);
         map57.put(Side.SOUTH, 3);
+        map57.put(Side.NORTH, 0);
         c57 = new ShipComponent(map57);
         try {
             shipBoard.placeComponent(c57, 5, 7);
@@ -253,6 +283,7 @@ class ShipBoardTest {
         map67.put(Side.WEST, 1);
         map67.put(Side.EAST, 2);
         map67.put(Side.NORTH, 2);
+        map67.put(Side.SOUTH, 0);
         c67 = new HoldComponent(map67,2,null);
         try {
             shipBoard.placeComponent(c67, 6, 7);
@@ -264,7 +295,10 @@ class ShipBoardTest {
         map77.put(Side.EAST, 3);
         map77.put(Side.NORTH, 3);
         map77.put(Side.SOUTH, 3);
-        c77 = new CentralCabinComponent(map77,null,null);
+        List<InhabitantsType> list77 = new ArrayList<>();
+        list77.add(InhabitantsType.NORMAL);
+        list77.add(InhabitantsType.NORMAL);
+        c77 = new CentralCabinComponent(map77,list77,null);
         try {
             shipBoard.placeComponent(c77, 7, 7);
         } catch (Exception e) {
@@ -274,7 +308,11 @@ class ShipBoardTest {
         map87.put(Side.WEST, 3);
         map87.put(Side.NORTH, 1);
         map87.put(Side.SOUTH, 2);
-        c87 = new CabinComponent(map87,null);
+        map87.put(Side.EAST, 0);
+        List<InhabitantsType> list87 = new ArrayList<>();
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        c87 = new CabinComponent(map87,list87);
         try {
             shipBoard.placeComponent(c87, 8, 7);
         } catch (Exception e) {
@@ -294,6 +332,8 @@ class ShipBoardTest {
         map107 = new HashMap<>();
         map107.put(Side.WEST, 2);
         map107.put(Side.SOUTH, 3);
+        map107.put(Side.NORTH, 0);
+        map107.put(Side.EAST, 0);
         c107 = new ShieldComponent(map107,Side.NORTH);
         try {
             shipBoard.placeComponent(c107, 10, 7);
@@ -302,6 +342,9 @@ class ShipBoardTest {
         }
         map56 = new HashMap<>();
         map56.put(Side.EAST, 3);
+        map56.put(Side.NORTH, 0);
+        map56.put(Side.SOUTH, 0);
+        map56.put(Side.WEST, 0);
         c56 = new DoubleCannonComponent(map56);
         try {
             shipBoard.placeComponent(c56, 5, 6);
@@ -311,6 +354,8 @@ class ShipBoardTest {
         map66 = new HashMap<>();
         map66.put(Side.WEST, 2);
         map66.put(Side.SOUTH, 2);
+        map66.put(Side.NORTH, 0);
+        map66.put(Side.EAST, 0);
         c66 = new EnergyHolderComponent(map66,3,0);
         try {
             shipBoard.placeComponent(c66, 6, 6);
@@ -319,6 +364,9 @@ class ShipBoardTest {
         }
         map76 = new HashMap<>();
         map76.put(Side.SOUTH, 1);
+        map76.put(Side.NORTH, 0);
+        map76.put(Side.WEST, 0);
+        map76.put(Side.EAST, 0);
         c76 = new EnergyHolderComponent(map76,3,0);
         try {
             shipBoard.placeComponent(c76, 7, 6);
@@ -328,6 +376,8 @@ class ShipBoardTest {
         map86 = new HashMap<>();
         map86.put(Side.SOUTH, 1);
         map86.put(Side.NORTH, 2);
+        map86.put(Side.WEST, 0);
+        map86.put(Side.EAST, 0);
         c86 = new SpecialHoldComponent(map86,2,null);
         try {
             shipBoard.placeComponent(c86, 8, 6);
@@ -336,15 +386,22 @@ class ShipBoardTest {
         }
         map96 = new HashMap<>();
         map96.put(Side.SOUTH, 2);
+        map96.put(Side.NORTH, 0);
+        map96.put(Side.WEST, 0);
+        map96.put(Side.EAST, 0);
         c96 = new CannonComponent(map96);
-        //c96.rightRotate();
         try {
             shipBoard.placeComponent(c96, 9, 6);
+            c96.rightRotate();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+
         map65 = new HashMap<>();
         map65.put(Side.SOUTH, 1);
+        map65.put(Side.NORTH, 0);
+        map65.put(Side.WEST, 0);
+        map65.put(Side.EAST, 0);
         c65 = new CannonComponent(map65);
         try {
             shipBoard.placeComponent(c65, 6, 5);
@@ -353,6 +410,9 @@ class ShipBoardTest {
         }
         this.map85 = new HashMap<>();
         map85.put(Side.SOUTH, 2);
+        map85.put(Side.NORTH, 0);
+        map85.put(Side.WEST, 0);
+        map85.put(Side.EAST, 0);
         this.c85 = new CannonComponent(map85);
         try {
             shipBoard.placeComponent(c85, 8, 5);
@@ -461,41 +521,66 @@ class ShipBoardTest {
     }
 
     @Test
-    void shouldGetTotalInhabitants(){
-        List<InhabitantsType> inhabitants1 = new ArrayList<>();
-        List<InhabitantsType> inhabitants2 = new ArrayList<>();
-        this.shipComponent = new CabinComponent(connectorsMap, inhabitants1);
-        this.shipComponent2 = new CabinComponent(connectorsMap, inhabitants2);
-        try {
-            shipBoard.removeComponent(8, 5);
-            shipBoard.placeComponent(shipComponent, 8,5);
-            shipBoard.removeComponent(8, 9);
-            shipBoard.placeComponent(shipComponent2, 8,9);
-            shipComponent.addAnAstroDude(InhabitantsType.NORMAL);
-            shipComponent.addAnAstroDude(InhabitantsType.BROWN_ALIEN);
-        } catch (Exception e) {
-            assertEquals("You can't add this inhabitant to the cabin", e.getMessage());
-            System.out.println(e);
-        }
-
+    void shouldGetNumTotalInhabitants(){
+        assertEquals(5, shipBoard.getNumTotalInhabitants());
+        //remove 1
+        ShipComponent component = shipBoard.getComponent(8,7);
         try{
-            shipComponent.addAnAstroDude(InhabitantsType.NORMAL);
-            shipComponent.addAnAstroDude(InhabitantsType.NORMAL);
-        } catch (Exception e) {
-            assertEquals("The cabin is full", e.getMessage());
-            //System.out.println(e);
+            component.removeAnAstroDude();
+        }catch (Exception e){
+            throw new RuntimeException(e);
         }
-
-        try {
-            shipComponent2.addAnAstroDude(InhabitantsType.PURPLE_ALIEN);
-        } catch (Exception e) {
-            System.out.println(e);
+        assertEquals(4, shipBoard.getNumTotalInhabitants());
+        //remove another one
+        try{
+            component.removeAnAstroDude();
+        }catch (Exception e){
+            throw new RuntimeException(e);
         }
-
         assertEquals(3, shipBoard.getNumTotalInhabitants());
-        assertEquals(2, shipBoard.getTotalInhabitants().get(InhabitantsType.NORMAL));
-        assertEquals(0, shipBoard.getTotalInhabitants().get(InhabitantsType.BROWN_ALIEN));
-        assertEquals(1, shipBoard.getTotalInhabitants().get(InhabitantsType.PURPLE_ALIEN));
+        // test cannot remove more than 2
+        try{
+            component.removeAnAstroDude();
+        }catch (Exception e){
+            assertEquals("The cabin is empty", e.getMessage());
+        }
+        assertEquals(3, shipBoard.getNumTotalInhabitants());
+        // test cannot add more than 2
+        try{
+            component.addAnAstroDude(InhabitantsType.NORMAL);
+            component.addAnAstroDude(InhabitantsType.NORMAL);
+            component.addAnAstroDude(InhabitantsType.NORMAL);
+        }catch (Exception e){
+            assertEquals("The cabin is full", e.getMessage());
+        }
+    }
+
+    @Test
+    void shouldGetTotalInhabitants(){
+        Map<InhabitantsType, Integer> map;
+        map = shipBoard.getTotalInhabitants();
+        assertEquals(4, map.get(InhabitantsType.NORMAL));
+        assertEquals(1, map.get(InhabitantsType.BROWN_ALIEN));
+        ShipComponent component = shipBoard.getComponent(8,7);
+        //remove one
+        try{
+            component.removeAnAstroDude();
+        }catch (Exception e){
+            throw new RuntimeException(e);
+        }
+        map = shipBoard.getTotalInhabitants();
+        assertEquals(3, map.get(InhabitantsType.NORMAL));
+        assertEquals(1, map.get(InhabitantsType.BROWN_ALIEN));
+        //remove one
+        component = shipBoard.getComponent(7,8);
+        try{
+            component.removeAnAstroDude();
+        }catch (Exception e){
+            throw new RuntimeException(e);
+        }
+        map = shipBoard.getTotalInhabitants();
+        assertEquals(3, map.get(InhabitantsType.NORMAL));
+        assertEquals(0, map.get(InhabitantsType.BROWN_ALIEN));
     }
 
     @Test
@@ -831,6 +916,7 @@ class ShipBoardTest {
         Map<Integer,List<int[]>> shipStructure ;
         shipStructure = shipBoard.checkShipStructure();
         assertEquals(0,shipStructure.size());
+        // TODO: tommi -> non funziona
     }
 
     @Test
