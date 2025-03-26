@@ -485,7 +485,7 @@ public abstract class Card {
         if (this.fireOrCannonList.isEmpty())
         {
             if(Objects.equals(this.getName(), "WarZone")) {
-                this.game.getCurrentCard().addFirePowerValue(this.game.getCurrentPlayer(), (int) this.getFireOrCannonPower());
+                this.game.getCurrentCard().addFirePowerValue(this.game.getCurrentPlayer(), this.getFireOrCannonPower());
                 List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
                 if (turnList.isEmpty()) {
                     this.getGame().setInternalState(-1);
@@ -890,14 +890,6 @@ public abstract class Card {
         player.getShipBoard().removeBattery();
         this.game.setInternalState(this.precState);
 
-        // Verifica se esiste un'azione da eseguire al termine della rimozione della batteria
-        if (this.postBatteryRemovalAction != null) {
-            // Esegue il callback per proseguire l'esecuzione del blocco if originario
-            this.postBatteryRemovalAction.run();
-            // Resetta il callback per evitare che venga eseguito nuovamente
-            this.postBatteryRemovalAction = null;
-        }
-
         // vengo dalle carte (non ho runnable e non ho -1)
         if(this.game.getInternalState() == -1){
             if (Objects.equals(this.name, "WarZone"))
@@ -907,6 +899,12 @@ public abstract class Card {
             }
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
+        }
+        else {
+            // Esegue il callback per proseguire l'esecuzione del blocco if originario
+            this.postBatteryRemovalAction.run();
+            // Resetta il callback per evitare che venga eseguito nuovamente
+            this.postBatteryRemovalAction = null;
         }
     }
 

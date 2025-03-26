@@ -3,14 +3,11 @@ package it.polimi.ingsw.is25am09.Game;
 import it.polimi.ingsw.is25am09.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Cards.*;
 import it.polimi.ingsw.is25am09.Cards.Card;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Meteor;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.PenaltyLine;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.WarZoneLine;
+import it.polimi.ingsw.is25am09.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.ShipComponents.Side;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
@@ -42,6 +39,9 @@ class GeneralCardStateTest {
     Card smugglersCard;
     Card starDustCard;
     Card warZoneCard;
+    Map<Planet, Player> planetsMap;
+    Planet planet1;
+    Planet planet2;
 
     // ---variables---
     Map<ResourceType, Integer> map4 = new HashMap();
@@ -58,15 +58,13 @@ class GeneralCardStateTest {
             WarZoneLine.LESSCREWMAN,
             WarZoneLine.LESSENGINEPOWER,
             WarZoneLine.LESSFIREPOWER,
-            WarZoneLine.LESSFIREPOWER
     };
     PenaltyLine[] penaltyLines = new PenaltyLine[] {
-            PenaltyLine.DAYLOSS,
-            PenaltyLine.CREWLOSS,
             PenaltyLine.RESOURCESLOSS,
+            PenaltyLine.CREWLOSS,
             PenaltyLine.SHOT
     };
-    int[] penaltyValues = new int[] {5, 2, 3, 0};
+    int[] penaltyValues = new int[] {5, 2, 3};
     // ---End variables---
 
     Dice dice;
@@ -201,8 +199,10 @@ class GeneralCardStateTest {
         meteors.add(met1);
 
         shot1 = new Shot(0, Side.NORTH);
+        shot2 = new Shot(1, Side.WEST);
         // ...new shots...
         shots.add(shot1);
+        shots.add(shot2);
 
         rewardMap.put(ResourceType.BLUE, 0);
         rewardMap.put(ResourceType.RED, 0);
@@ -223,6 +223,13 @@ class GeneralCardStateTest {
         starDustCard = new StarDustCard("StarDust", 2, true, game, 1);
         warZoneCard = new WarZoneCard("WarZone", 2, true, game, 1,
                 warZoneLines, penaltyLines, penaltyValues, shots);
+
+        planetsMap = new HashMap<>();
+        planet1 = new Planet(new HashMap<>());
+        planet2 = new Planet(new HashMap<>());
+        planetsMap.put(planet1, null);
+        planetsMap.put(planet2, null);
+        planetsCard.setPlanetsMap(planetsMap);
 
         cardsList1.add(abandonedShipCard);
         cardsList1.add(abandonedStationCard);
@@ -276,6 +283,10 @@ class GeneralCardStateTest {
         ShipComponent battery_player4 = new EnergyHolderComponent(connectorsMap, 20, 20);
         battery_player4.fillBattery();
 
+        ShipComponent cannon_player4 = new DoubleCannonComponent(connectorsMap);
+        cannon_player4.setPointing(Side.EAST);
+
+
         // player3
         List<InhabitantsType> list1_player3 = new ArrayList<>();
         ShipComponent cabin1_player3 = new CabinComponent(connectorsMap, list1_player3);
@@ -300,6 +311,17 @@ class GeneralCardStateTest {
         ShipComponent battery_player3 = new EnergyHolderComponent(connectorsMap, 20, 20);
         battery_player3.fillBattery();
 
+        Map<ResourceType, Integer> map1_player3 = new HashMap<>();
+        ShipComponent hold_player3 = new SpecialHoldComponent(connectorsMap, 20, map1_player3);
+
+        try {
+            hold_player3.addResources(ResourceType.YELLOW, 5);
+            hold_player3.addResources(ResourceType.RED, 1);
+            hold_player3.addResources(ResourceType.GREEN, 4);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
 
         // player2
         ShipComponent engine1_player2 = new EngineComponent(connectorsMap);
@@ -316,6 +338,9 @@ class GeneralCardStateTest {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+
+        ShipComponent cannon_player2 = new CannonComponent(connectorsMap);
+        cannon_player4.setPointing(Side.EAST);
 
 
         // player1
@@ -334,6 +359,9 @@ class GeneralCardStateTest {
             throw new RuntimeException(e);
         }
 
+        ShipComponent cannon_player1 = new CannonComponent(connectorsMap);
+        cannon_player1.setPointing(Side.NORTH);
+
 
         // PLACE/REMOVE
 
@@ -344,48 +372,56 @@ class GeneralCardStateTest {
             shipBoard4.removeComponent(8, 8);
             shipBoard4.removeComponent(8, 9);
             shipBoard4.removeComponent(8,7);
+            shipBoard4.removeComponent(9,8);
 
             // place 4
             shipBoard4.placeComponent(battery_player4, 4, 7);
             shipBoard4.placeComponent(cabin1_player4, 8, 8);
             shipBoard4.placeComponent(cabin2_player4, 8, 9);
             shipBoard4.placeComponent(engine1_player4, 8, 7);
+            shipBoard4.placeComponent(cannon_player4, 9, 8);
 
             // remove 3
             shipBoard3.removeComponent(4,7);
             shipBoard3.removeComponent(8, 8);
             shipBoard3.removeComponent(8, 9);
             shipBoard3.removeComponent(8,7);
+            shipBoard3.removeComponent(9,8);
 
             // place 3
             shipBoard3.placeComponent(battery_player3, 4, 7);
             shipBoard3.placeComponent(cabin1_player3, 8, 8);
             shipBoard3.placeComponent(cabin2_player3, 8, 9);
             shipBoard3.placeComponent(engine1_player3, 8, 7);
+            shipBoard3.placeComponent(hold_player3, 9, 8);
 
             // remove 2
             shipBoard2.removeComponent(4,7);
             shipBoard2.removeComponent(8,7);
             shipBoard2.removeComponent(8, 6);
             shipBoard2.removeComponent(8, 8);
+            shipBoard2.removeComponent(9,8);
 
             // place 2
             shipBoard2.placeComponent(battery_player2, 4, 7);
             shipBoard2.placeComponent(engine1_player2, 8, 7);
             shipBoard2.placeComponent(engine2_player2, 8, 6);
             shipBoard2.placeComponent(cabin1_player2, 8, 8);
+            shipBoard2.placeComponent(cannon_player2, 9, 8);
 
             // remove 1
             shipBoard1.removeComponent(4,7);
             shipBoard1.removeComponent(8,7);
             shipBoard1.removeComponent(8,6);
             shipBoard1.removeComponent(8, 8);
+            shipBoard1.removeComponent(9,8);
 
             // place 1
             shipBoard1.placeComponent(battery_player1, 4, 7);
             shipBoard1.placeComponent(engine1_player1, 8, 7);
             shipBoard1.placeComponent(engine2_player1, 8, 6);
             shipBoard1.placeComponent(cabin1_player1, 8, 8);
+            shipBoard1.placeComponent(cannon_player1, 9, 8);
 
         } catch (Exception e)
         {
@@ -527,6 +563,7 @@ class GeneralCardStateTest {
             assertEquals(6, this.game.getFlightBoard().getRocketPosition(player4.getRocket()));
 
         } catch (Exception e) {
+            assertTrue(false);
             throw new RuntimeException(e);
         }
 
@@ -535,7 +572,190 @@ class GeneralCardStateTest {
         this.game.getFirstCard(player4); // se non è il player da errore
         assertEquals("Planets", this.game.getCurrentCard().getName());
 
+        // Il player 4 atterra sul secondo pianeta
+        // non gestisco lo scambio di risorse poiché già testato
+        // il controllo del current player è interno alla carta
+        try {
+            this.game.getCurrentCard().choosePlanet(player4, 1);
+            this.game.getCurrentCard().stopEffect(player4);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
 
+        // il player1 prova ad atterrare sul secondo, ma è già occupato, rifiuta
+        try {
+            this.game.getCurrentCard().choosePlanet(player1, 1);
+        } catch (Exception e) {
+            assertTrue(true);
+            System.out.println(e);
+        }
+
+        try {
+            this.game.getCurrentCard().decline(player1);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // anche il player 2 rifiuta
+
+        try {
+            this.game.getCurrentCard().decline(player2);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // il player3 atterra sul primo pianeta
+
+        try {
+            this.game.getCurrentCard().choosePlanet(player3, 0);
+            this.game.getCurrentCard().stopEffect(player3);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // NUOVE POSIZIONI:
+        // Tommaso: 5
+        // Riccardo: 4
+        // Mattia: 1 -> 23 (-1)
+        // Filippo: 6 -> 2
+
+        // Il nuovo leader è diventato Tommaso
+
+        try {
+            assertEquals(5, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
+            assertEquals(4, this.game.getFlightBoard().getRocketPosition(player2.getRocket()));
+            assertEquals(23, this.game.getFlightBoard().getRocketPosition(player3.getRocket()));
+            assertEquals(2, this.game.getFlightBoard().getRocketPosition(player4.getRocket()));
+
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        this.game.getFirstCard(player1); // se non è il player da errore
+        assertEquals("WarZone", this.game.getCurrentCard().getName());
+
+        // Queste sono le penalità della carta
+
+//        WarZoneLine[] warZoneLines = new WarZoneLine[] {
+//                WarZoneLine.LESSCREWMAN,
+//                WarZoneLine.LESSENGINEPOWER,
+//                WarZoneLine.LESSFIREPOWER,
+//        };
+//        PenaltyLine[] penaltyLines = new PenaltyLine[] {
+//                PenaltyLine.RESOURCESLOSS,
+//                PenaltyLine.CREWLOSS,
+//                PenaltyLine.SHOT
+//        };
+//        int[] penaltyValues = new int[] {5, 2, 2};
+
+        // Lesscrewman: Mattia (player 3), ha 1 membro. Deve rimuovere 5 risorse
+        // LessEnginePower: da calcolare, da togliere 2 astronauti
+        // LessFirePower: da calcolare, da subire 2 colpi
+
+        // la prima penalità viene applicata in automatico, è solo da scegliere il componente da cui togliere
+        // le risorse
+
+        try {
+            this.game.getCurrentCard().removeResources(9, 8, ResourceType.RED, 1);
+            this.game.getCurrentCard().removeResources(9, 8, ResourceType.YELLOW, 2);
+            this.game.getCurrentCard().removeResources(9, 8, ResourceType.GREEN, 2);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // Ora passa alla prossima penalità, va direttamente in activate
+
+        //Tommaso attiva il motore doppio
+
+        try {
+            this.game.getCurrentCard().acceptEnginePower(8, 6);
+            this.game.getCurrentCard().removeBattery(4,7, player1);
+        } catch (Exception e) {
+            System.out.println(e);
+            assertTrue(false);
+        }
+
+        // Riccardo non ne ha, calcolato in automatico
+
+        // Filippo non ne ha, calcolato in automatico
+
+        // Mattia attiva il motore doppio
+
+        try {
+            this.game.getCurrentCard().acceptEnginePower(8, 6);
+            this.game.getCurrentCard().removeBattery(4,7, player3);
+        } catch (Exception e) {
+            System.out.println(e);
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // La penalità spetta a Riccardo, più avanti nella FlightBoard
+
+        // Devo selezionare le cabine da cui togliere gli abitanti
+        try {
+            this.game.getCurrentCard().removeAstro(8,8);
+            this.game.getCurrentCard().removeAstro(8,9);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // Finito con la seconda penalità si passa alla terza
+
+        // Tommaso fa la decline del cannone -> potenza = 1
+        try {
+            this.game.getCurrentCard().declineFirePower(9,8);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // Riccardo non ne ha -> potenza = 0.5
+
+        // Filippo fa la accept -> potenza = 1
+        try {
+            this.game.getCurrentCard().declineFirePower(9,8);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // Mattia non ne ha -> potenza = 0
+
+        // Mattia perde e deve tirare due volte i dadi
+
+        Dice dice = new Dice("dado", "dado", 6);
+
+        try {
+            this.game.getCurrentCard().rollShotDice(player3, dice);
+            this.game.getCurrentCard().rollShotDice(player3, dice);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // Subisce i colpi (non simulo lo shield poiché testato nella carta)
+
+        try {
+            this.game.getCurrentCard().applyEffect(player3);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // Tutto è finito,
+        this.game.getFirstCard(player1); // se non è il player da errore
+        assertEquals(this.game.getStatesMap().get("REWARD"), this.game.getState());
+
+        // Non faccio assert per controllare se ha rimosso poiché appare scritto da terminale.
+        // Inoltre avevo già testato il funzionamento all'intero del test della carta
     }
 
     @Test

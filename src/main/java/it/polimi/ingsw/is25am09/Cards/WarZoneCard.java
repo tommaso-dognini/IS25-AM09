@@ -358,8 +358,8 @@ public class WarZoneCard extends Card {
             this.penaltyLine++;
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
-//            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-//            this.game.getState().checkTurn();
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
     }
 
@@ -391,14 +391,14 @@ public class WarZoneCard extends Card {
         } catch (Exception e) {
             throw new Exception(e);
         }
-        this.priceInResources--;
+        this.priceInResources-=quantity;
         super.getGame().addResources(resourceType, quantity);
         if(this.priceInResources == 0) {
             this.penaltyLine++;
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
-//            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-//            this.game.getState().checkTurn();
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
     }
 
@@ -427,8 +427,8 @@ public class WarZoneCard extends Card {
                 this.penaltyLine++;
                 this.rebuildListOfPlayers();
                 super.getGame().setInternalState(-1);
-//                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-//                this.game.getState().checkTurn();
+                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+                this.game.getState().checkTurn();
                 break;
 
             case CREWLOSS:
@@ -509,7 +509,7 @@ public class WarZoneCard extends Card {
                 System.out.println("L'utente subirà i seguenti colpi:");
                 for (int i = 0; i < this.shotsList.size(); i++) {
                     Shot shot = this.getShotsList().get(i);
-                    System.out.println("Colpo " + (i + 1) + ": " + shot);
+                    System.out.println("Colpo " + (i + 1) + ". Size: " + shot.getSize() + ", side: " + shot.getSide());
                 }
                 super.getGame().setInternalState(4);
                 break;
@@ -652,8 +652,8 @@ public class WarZoneCard extends Card {
             this.penaltyLine++;
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
-//            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-//            this.game.getState().checkTurn();
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
         else {
             super.getGame().setInternalState(6);
@@ -734,8 +734,8 @@ public class WarZoneCard extends Card {
             this.penaltyLine++;
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
-//            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-//            this.game.getState().checkTurn();
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
         }
     }
 
