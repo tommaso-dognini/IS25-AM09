@@ -213,12 +213,6 @@ public class AbandonedStationCard extends Card {
         if(check){
             super.getGame().setInternalState(0);
         }
-        else {
-            System.out.println("Non hai i requisiti necessari per poter scegliere se usufruire di questa carta");
-            super.getGame().setInternalState(-1);
-//            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-//            this.game.getState().checkTurn();
-        }
     }
 }
 

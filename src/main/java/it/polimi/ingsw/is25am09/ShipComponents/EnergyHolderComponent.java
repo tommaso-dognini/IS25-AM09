@@ -29,7 +29,7 @@ public final class EnergyHolderComponent extends ShipComponent{
     //+getNumOfBatteries() : int
     @Override
     public int getNumOfBatteries(){
-        return numOfBatteries;
+        return this.numOfBatteries;
     }
 
     //+setN(numOfBatteries : int) : void

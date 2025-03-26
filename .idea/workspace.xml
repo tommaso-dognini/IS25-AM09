@@ -5,9 +5,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/FlightBoard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/FlightBoard.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedStationCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/AbandonedStationCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/OpenSpaceCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/OpenSpaceCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/PlanetsCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/PlanetsCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/CheckTurnState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/CheckTurnState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/Game.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/EnergyHolderComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/ShipComponents/EnergyHolderComponent.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/SmugglersCardTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/SmugglersCardTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/WarZoneCardTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/WarZoneCardTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Game/GeneralCardStateTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Game/GeneralCardStateTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -74,10 +85,10 @@
     "JUnit.AbandonedShipCardTest.shouldAcceptPaymentAndReward.executor": "Run",
     "JUnit.AbandonedShipCardTest.shouldAllExceptDecline.executor": "Debug",
     "JUnit.AbandonedShipCardTest.shouldDecline.executor": "Run",
-    "JUnit.AbandonedStationCardTest.shouldAllExceptDecline.executor": "Run",
+    "JUnit.AbandonedStationCardTest.shouldAllExceptDecline.executor": "Debug",
     "JUnit.AssemblingStateTest.shouldBeUsed.executor": "Run",
     "JUnit.CardTest.shouldCannonPower.executor": "Run",
-    "JUnit.CardTest.shouldEnginePower.executor": "Debug",
+    "JUnit.CardTest.shouldEnginePower.executor": "Run",
     "JUnit.DeckTest.shouldAll.executor": "Run",
     "JUnit.DeckTest.shouldCreateDeck.executor": "Run",
     "JUnit.EpidemyCardTest.shouldAll.executor": "Run",
@@ -88,6 +99,7 @@
     "JUnit.FlightBoardTest.shouldRemoveRocket.executor": "Run",
     "JUnit.FlightBoardTest.shouldSetUpPosition.executor": "Run",
     "JUnit.GameTest.gameShouldNotBeNull.executor": "Run",
+    "JUnit.GeneralCardStateTest.testFirstDeck.executor": "Debug",
     "JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants.executor": "Run",
     "JUnit.MeteorShowerCardTest.executor": "Run",
     "JUnit.MeteorShowerCardTest.testAttackResult_HeavyShotBlockedByCannon.executor": "Debug",
@@ -140,7 +152,7 @@
     "JUnit.SmugglersCardTest.shouldLoseResourcesNoResourcesToRemove.executor": "Run",
     "JUnit.SmugglersCardTest.shouldLoseResourcesWrongPlayer.executor": "Run",
     "JUnit.SmugglersCardTest.shouldRemoveBatteryFromComponentInvalidState.executor": "Run",
-    "JUnit.SmugglersCardTest.shouldRemoveBatteryFromComponentWrongComponentType.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveBatteryFromComponentWrongComponentType.executor": "Debug",
     "JUnit.SmugglersCardTest.shouldRemoveBatteryWrongPlayer.executor": "Debug",
     "JUnit.SmugglersCardTest.shouldRemoveRareAlreadyDefeated.executor": "Run",
     "JUnit.SmugglersCardTest.shouldRemoveRareQuantityExceeds.executor": "Run",
@@ -151,8 +163,10 @@
     "JUnit.SmugglersCardTest.shouldStopEffectAlreadyDefeated.executor": "Run",
     "JUnit.SmugglersCardTest.shouldStopEffectInvalidState.executor": "Run",
     "JUnit.SmugglersCardTest.shouldStopEffectWrongPlayer.executor": "Run",
+    "JUnit.StarDustCardTest.executor": "Debug",
     "JUnit.StarDustCardTest.shouldApplyEffectCardWithNormalPenalties.executor": "Run",
     "JUnit.StarDustCardTest.shouldApplyEffectCardWithZeroPenalty.executor": "Run",
+    "JUnit.WarZoneCardTest.executor": "Debug",
     "JUnit.WarZoneCardTest.testCompleteExecutionPenaltyChain.executor": "Run",
     "JUnit.WarZoneCardTest.testCrewLossPenalty.executor": "Run",
     "JUnit.WarZoneCardTest.testDayLossPenalty.executor": "Run",
@@ -206,55 +220,8 @@
       <command value="mvn install" />
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.AbandonedShipCardTest.shouldAllExceptDecline">
-    <configuration name="AbandonedShipCardTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedShipCardTest" />
-      <option name="TEST_OBJECT" value="class" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="AbandonedShipCardTest.shouldAllExceptDecline" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedShipCardTest" />
-      <option name="METHOD_NAME" value="shouldAllExceptDecline" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="AbandonedShipCardTest.shouldDecline" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedShipCardTest" />
-      <option name="METHOD_NAME" value="shouldDecline" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="InhabitantsPlacingStateTest.shouldPlaceInhabitants" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="JUnit.GeneralCardStateTest.testFirstDeck">
+    <configuration name="GeneralCardStateTest.testFirstDeck" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -263,14 +230,45 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Game" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Game.InhabitantsPlacingStateTest" />
-      <option name="METHOD_NAME" value="shouldPlaceInhabitants" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Game.GeneralCardStateTest" />
+      <option name="METHOD_NAME" value="testFirstDeck" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="WarZoneCardTest.testCompleteExecutionPenaltyChain" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="SmugglersCardTest.shouldRemoveBatteryFromComponentWrongComponentType" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.SmugglersCardTest" />
+      <option name="METHOD_NAME" value="shouldRemoveBatteryFromComponentWrongComponentType" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="StarDustCardTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.StarDustCardTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="WarZoneCardTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -280,7 +278,22 @@
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
       <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
-      <option name="METHOD_NAME" value="testCompleteExecutionPenaltyChain" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="WarZoneCardTest.testShotSmallBlockedByShield" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
+      <option name="METHOD_NAME" value="testShotSmallBlockedByShield" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -288,11 +301,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.AbandonedShipCardTest.shouldAllExceptDecline" />
-        <item itemvalue="JUnit.AbandonedShipCardTest.shouldDecline" />
-        <item itemvalue="JUnit.AbandonedShipCardTest" />
-        <item itemvalue="JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants" />
-        <item itemvalue="JUnit.WarZoneCardTest.testCompleteExecutionPenaltyChain" />
+        <item itemvalue="JUnit.GeneralCardStateTest.testFirstDeck" />
+        <item itemvalue="JUnit.WarZoneCardTest.testShotSmallBlockedByShield" />
+        <item itemvalue="JUnit.WarZoneCardTest" />
+        <item itemvalue="JUnit.StarDustCardTest" />
+        <item itemvalue="JUnit.SmugglersCardTest.shouldRemoveBatteryFromComponentWrongComponentType" />
       </list>
     </recent_temporary>
   </component>
@@ -386,51 +399,6 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java</url>
-          <line>213</line>
-          <option name="timeStamp" value="97" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java</url>
-          <line>245</line>
-          <option name="timeStamp" value="99" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java</url>
-          <line>714</line>
-          <option name="timeStamp" value="116" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java</url>
-          <line>550</line>
-          <option name="timeStamp" value="117" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java</url>
-          <line>765</line>
-          <option name="timeStamp" value="125" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java</url>
-          <line>291</line>
-          <option name="timeStamp" value="126" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java</url>
-          <line>302</line>
-          <option name="timeStamp" value="127" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java</url>
-          <line>303</line>
-          <option name="timeStamp" value="128" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/WarZoneCard.java</url>
-          <line>309</line>
-          <option name="timeStamp" value="129" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java</url>
           <line>137</line>
           <option name="timeStamp" value="140" />
@@ -441,58 +409,39 @@
           <option name="timeStamp" value="141" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
-          <line>637</line>
-          <option name="timeStamp" value="159" />
+          <url>file://$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/AbandonedStationCardTest.java</url>
+          <line>190</line>
+          <option name="timeStamp" value="177" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
-          <line>638</line>
-          <option name="timeStamp" value="160" />
+          <url>file://$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/AbandonedStationCardTest.java</url>
+          <line>191</line>
+          <option name="timeStamp" value="178" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
-          <line>639</line>
-          <option name="timeStamp" value="161" />
+          <url>file://$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Cards/AbandonedStationCardTest.java</url>
+          <line>196</line>
+          <option name="timeStamp" value="179" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
-          <line>640</line>
-          <option name="timeStamp" value="162" />
+          <url>file://$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Game/GeneralCardStateTest.java</url>
+          <line>521</line>
+          <option name="timeStamp" value="314" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
-          <line>641</line>
-          <option name="timeStamp" value="163" />
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/OpenSpaceCard.java</url>
+          <line>51</line>
+          <option name="timeStamp" value="324" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
-          <line>642</line>
-          <option name="timeStamp" value="164" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
-          <line>643</line>
-          <option name="timeStamp" value="165" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
-          <line>644</line>
-          <option name="timeStamp" value="166" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
-          <line>645</line>
-          <option name="timeStamp" value="167" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java</url>
-          <line>625</line>
-          <properties class="it.polimi.ingsw.is25am09.Cards.Card" method="acceptPaymentAndReward">
-            <option name="EMULATED" value="true" />
-            <option name="WATCH_EXIT" value="false" />
-          </properties>
-          <option name="timeStamp" value="156" />
+          <line>549</line>
+          <option name="timeStamp" value="334" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java</url>
+          <line>543</line>
+          <option name="timeStamp" value="335" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

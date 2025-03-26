@@ -37,13 +37,13 @@ public class OpenSpaceCard extends Card {
         }
         else {
             try {
-                System.out.println("Avanzamento di" + totalEnginePower + " caselle in corso... Posizione attuale: " + super.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+                System.out.println("Avanzamento di " + totalEnginePower + " caselle in corso... Posizione attuale: " + super.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
             } catch (Exception e) {
                 throw new Exception("Rocket position not found");
             }
             super.getGame().getFlightBoard().moveRocket(player.getRocket(), totalEnginePower);
             try {
-                System.out.println("Avanzamento completato! Nuova posizione: " + super.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+                System.out.println(player.getName() + ": Avanzamento completato! Nuova posizione: " + super.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
             } catch (Exception e) {
                 throw new Exception("Rocket position not found");
             }

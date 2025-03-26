@@ -212,7 +212,7 @@ class GeneralCardStateTest {
 
         game.setState(game.getStatesMap().get("DRAWING"));
         abandonedShipCard = new AbandonedShipCard("AbandonedShip", 2, true, game, 2, 3, 3);
-        abandonedStationCard = new AbandonedStationCard("AbandonedStation", 2, true, game, 2, 3, map4);
+        abandonedStationCard = new AbandonedStationCard("AbandonedStation", 2, true, game, 2, 2, map4);
         epidemyCard = new EpidemyCard("Epidemy", 2, true, game, 1);
         meteorShowerCard = new MeteorShowerCard("MeteorShower", 3, false, game, 2, meteors);
         openSpaceCard = new OpenSpaceCard("OpenSpace", 2, true, game, 1);
@@ -244,6 +244,296 @@ class GeneralCardStateTest {
 
     @Test
     void testFirstDeck() {
+        this.game.setDeck(deck1);
+
+        // configurazioni shipboard che userò nel test
+
+
+        // COMPONENTS
+
+
+        // player4
+        List<InhabitantsType> list1_player4 = new ArrayList<>();
+        ShipComponent cabin1_player4 = new CabinComponent(connectorsMap, list1_player4);
+        try {
+            cabin1_player4.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin1_player4.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        List<InhabitantsType> list2_player4 = new ArrayList<>();
+        ShipComponent cabin2_player4 = new CabinComponent(connectorsMap, list2_player4);
+        try {
+            cabin2_player4.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin2_player4.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        ShipComponent engine1_player4 = new EngineComponent(connectorsMap);
+
+        ShipComponent battery_player4 = new EnergyHolderComponent(connectorsMap, 20, 20);
+        battery_player4.fillBattery();
+
+        // player3
+        List<InhabitantsType> list1_player3 = new ArrayList<>();
+        ShipComponent cabin1_player3 = new CabinComponent(connectorsMap, list1_player3);
+        try {
+            cabin1_player3.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin1_player3.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        List<InhabitantsType> list2_player3 = new ArrayList<>();
+        ShipComponent cabin2_player3 = new CabinComponent(connectorsMap, list2_player3);
+        try {
+            cabin2_player3.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin2_player3.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        ShipComponent engine1_player3 = new EngineComponent(connectorsMap);
+
+        ShipComponent battery_player3 = new EnergyHolderComponent(connectorsMap, 20, 20);
+        battery_player3.fillBattery();
+
+
+        // player2
+        ShipComponent engine1_player2 = new EngineComponent(connectorsMap);
+        ShipComponent engine2_player2 = new DoubleEngineComponent(connectorsMap);
+
+        ShipComponent battery_player2 = new EnergyHolderComponent(connectorsMap, 20, 20);
+        battery_player2.fillBattery();
+
+        List<InhabitantsType> list1_player2 = new ArrayList<>();
+        ShipComponent cabin1_player2 = new CabinComponent(connectorsMap, list1_player2);
+        try {
+            cabin1_player2.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin1_player2.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+
+        // player1
+        ShipComponent engine1_player1 = new EngineComponent(connectorsMap);
+        ShipComponent engine2_player1 = new DoubleEngineComponent(connectorsMap);
+
+        ShipComponent battery_player1 = new EnergyHolderComponent(connectorsMap, 20, 20);
+        battery_player1.fillBattery();
+
+        List<InhabitantsType> list1_player1 = new ArrayList<>();
+        ShipComponent cabin1_player1 = new CabinComponent(connectorsMap, list1_player1);
+        try {
+            cabin1_player1.addAnAstroDude(InhabitantsType.NORMAL);
+            cabin1_player1.addAnAstroDude(InhabitantsType.NORMAL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+
+        // PLACE/REMOVE
+
+
+        try {
+            // remove 4
+            shipBoard4.removeComponent(4,7);
+            shipBoard4.removeComponent(8, 8);
+            shipBoard4.removeComponent(8, 9);
+            shipBoard4.removeComponent(8,7);
+
+            // place 4
+            shipBoard4.placeComponent(battery_player4, 4, 7);
+            shipBoard4.placeComponent(cabin1_player4, 8, 8);
+            shipBoard4.placeComponent(cabin2_player4, 8, 9);
+            shipBoard4.placeComponent(engine1_player4, 8, 7);
+
+            // remove 3
+            shipBoard3.removeComponent(4,7);
+            shipBoard3.removeComponent(8, 8);
+            shipBoard3.removeComponent(8, 9);
+            shipBoard3.removeComponent(8,7);
+
+            // place 3
+            shipBoard3.placeComponent(battery_player3, 4, 7);
+            shipBoard3.placeComponent(cabin1_player3, 8, 8);
+            shipBoard3.placeComponent(cabin2_player3, 8, 9);
+            shipBoard3.placeComponent(engine1_player3, 8, 7);
+
+            // remove 2
+            shipBoard2.removeComponent(4,7);
+            shipBoard2.removeComponent(8,7);
+            shipBoard2.removeComponent(8, 6);
+            shipBoard2.removeComponent(8, 8);
+
+            // place 2
+            shipBoard2.placeComponent(battery_player2, 4, 7);
+            shipBoard2.placeComponent(engine1_player2, 8, 7);
+            shipBoard2.placeComponent(engine2_player2, 8, 6);
+            shipBoard2.placeComponent(cabin1_player2, 8, 8);
+
+            // remove 1
+            shipBoard1.removeComponent(4,7);
+            shipBoard1.removeComponent(8,7);
+            shipBoard1.removeComponent(8,6);
+            shipBoard1.removeComponent(8, 8);
+
+            // place 1
+            shipBoard1.placeComponent(battery_player1, 4, 7);
+            shipBoard1.placeComponent(engine1_player1, 8, 7);
+            shipBoard1.placeComponent(engine2_player1, 8, 6);
+            shipBoard1.placeComponent(cabin1_player1, 8, 8);
+
+        } catch (Exception e)
+        {
+            System.out.println(e);
+        }
+
+
+
+        // ---------- INIZIO ----------
+
+
+
+        // setto il current player poiché è la prima carta, il current player è il player 4
+        this.game.setCurrentPlayer(player4);
+
+        // setto lo stato a drawing per iniziare
+        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+
+        // pesco la prima carta
+        this.game.getFirstCard(player4);
+        assertEquals("AbandonedShip", this.game.getCurrentCard().getName());
+
+        // prima carta: abandonedShipCard
+        // simulo che il primo giocatore rifiuti e che il secondo accetti e scambi qualche risorsa
+        try {
+            this.game.getCurrentCard().decline(this.game.getCurrentPlayer());
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // il currentplayer dovrebbe essere il 3, che accetta
+        assertEquals(player3, this.game.getCurrentPlayer());
+        try {
+            this.game.getCurrentCard().acceptPaymentAndReward(this.game.getCurrentPlayer());
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // rimuove l'equipaggio necessario
+        try {
+            this.game.getCurrentCard().removeAstro(8,8);
+            this.game.getCurrentCard().removeAstro(8,8);
+            this.game.getCurrentCard().removeAstro(8,9);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // NUOVE POSIZIONI:
+        // Tommaso: 1
+        // Riccardo: 2
+        // Mattia: 4 -> 24 (-1)
+        // Filippo: 7
+
+        // passa in automatico alla nuova carta da pescare, il leader è comunque il player4
+
+        this.game.getFirstCard(player4); // se non è il player da errore
+        assertEquals("AbandonedStation", this.game.getCurrentCard().getName());
+
+        // Il funzionamento nel check turn è come quella precedente. Il player 4 accetta questa volta
+
+        try {
+            this.game.getCurrentCard().accept(player4);
+
+            // chiamo subito stop effect, ho già testato lo scarico di risorse interno alla carta
+            this.game.getCurrentCard().stopEffect(player4);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // NUOVE POSIZIONI:
+        // Tommaso: 1
+        // Riccardo: 2
+        // Mattia: 24 (-1)
+        // Filippo: 7 -> 5
+
+        // il leader rimane comunque filippo
+        this.game.getFirstCard(player4); // se non è il player da errore
+        assertEquals("Epidemy", this.game.getCurrentCard().getName());
+
+        // In questa carta solo il player 4 viene penalizzato perché ha due cabine interconnesse.
+        // Il player3 li aveva usati prima.
+
+        // la carta esegue il suo flusso in automatico per tutti
+
+        assertEquals(1, player4.getShipBoard().getComponent(8, 8).getInhabitants().size());
+        assertEquals(1, player4.getShipBoard().getComponent(8, 9).getInhabitants().size());
+
+        // NUOVE POSIZIONI:
+        // Tommaso: 1
+        // Riccardo: 2
+        // Mattia: 24 (-1)
+        // Filippo: 5
+
+        // il leader rimane Filippo
+        this.game.getFirstCard(player4); // se non è il player da errore
+        assertEquals("OpenSpace", this.game.getCurrentCard().getName());
+
+        // Prima devo scegliere quali motori doppi attivare, poi il flusso avviene in automatico.
+        // Presuppongo che il player1 abbia un motore doppio e lo attivi, mentre il player 2 non lo attivi
+        // Hanno tutti potenza 1 tranne i player 2 che ha potenza 3
+
+        // il player 4 non ha motori doppi, l'avanzamento avviene in automatico
+
+        // il player 2 ha un motore doppio, manda la decline
+        try {
+            this.game.getCurrentCard().declineEnginePower(8,6);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // il player 1 ha un motore doppio, manda la accept e la rimozione della batteria
+        try {
+            this.game.getCurrentCard().acceptEnginePower(8,6);
+            this.game.getCurrentCard().removeBattery(4,7, player1);
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // Qui dovrebbe eseguire il player3, cioè Mattia, in modo analogo al player4
+
+        // NUOVE POSIZIONI:
+        // Tommaso: 1 -> 5
+        // Riccardo: 2 -> 4
+        // Mattia: 24 (-1) -> 1
+        // Filippo: 5 -> 6
+
+        // controllo le posizioni e che il player1 abbia rimosso la batteria
+        assertEquals(19, player1.getShipBoard().getTotalBattery());
+        try {
+            assertEquals(5, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
+            assertEquals(4, this.game.getFlightBoard().getRocketPosition(player2.getRocket()));
+            assertEquals(1, this.game.getFlightBoard().getRocketPosition(player3.getRocket()));
+            assertEquals(6, this.game.getFlightBoard().getRocketPosition(player4.getRocket()));
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+
+        // Il leader rimane filippo
+        this.game.getFirstCard(player4); // se non è il player da errore
+        assertEquals("Planets", this.game.getCurrentCard().getName());
 
 
     }

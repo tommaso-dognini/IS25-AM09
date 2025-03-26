@@ -358,8 +358,8 @@ public class WarZoneCard extends Card {
             this.penaltyLine++;
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
-            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-            this.game.getState().checkTurn();
+//            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+//            this.game.getState().checkTurn();
         }
     }
 
@@ -397,8 +397,8 @@ public class WarZoneCard extends Card {
             this.penaltyLine++;
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
-            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-            this.game.getState().checkTurn();
+//            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+//            this.game.getState().checkTurn();
         }
     }
 
@@ -427,8 +427,8 @@ public class WarZoneCard extends Card {
                 this.penaltyLine++;
                 this.rebuildListOfPlayers();
                 super.getGame().setInternalState(-1);
-                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-                this.game.getState().checkTurn();
+//                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+//                this.game.getState().checkTurn();
                 break;
 
             case CREWLOSS:
@@ -615,7 +615,6 @@ public class WarZoneCard extends Card {
                 shotIndex++;
                 if (shotIndex == getShotsList().size()) {
                     this.penaltyLine++;
-                    this.rebuildListOfPlayers();
                     super.getGame().setInternalState(-1);
                     // the state "CHECK_TURN" is set in the "removeBattery" method in the "Card" class
                 }
@@ -653,8 +652,8 @@ public class WarZoneCard extends Card {
             this.penaltyLine++;
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
-            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-            this.game.getState().checkTurn();
+//            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+//            this.game.getState().checkTurn();
         }
         else {
             super.getGame().setInternalState(6);
@@ -735,8 +734,8 @@ public class WarZoneCard extends Card {
             this.penaltyLine++;
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
-            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-            this.game.getState().checkTurn();
+//            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+//            this.game.getState().checkTurn();
         }
     }
 

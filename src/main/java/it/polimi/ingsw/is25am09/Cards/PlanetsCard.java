@@ -219,9 +219,9 @@ public class PlanetsCard extends Card {
         }
         super.getGame().setInternalState(-1);
         this.selectedPlanet = null;
+        System.out.println(player.getName() + " ha deciso di interrompere l'effetto del pianeta.");
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
         this.game.getState().checkTurn();
-        System.out.println(player.getName() + " ha deciso di interrompere l'effetto del pianeta.");
     }
 
     @Override

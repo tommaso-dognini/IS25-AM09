@@ -288,13 +288,13 @@ public class ShipBoard {
     public void removeComponent(int x, int y) throws Exception {
         if (grid[y - yCellsOfSet][x - xCellsOfSet] != null){
             try{
-                this.checkAlien(x -xCellsOfSet, y-yCellsOfSet);
+                this.checkAlien(x - xCellsOfSet, y - yCellsOfSet);
             } catch (Exception e) {
                 throw new Exception(e);
             }
 
             // remove
-            addComponentToSlushPile(grid[x - xCellsOfSet][y - yCellsOfSet]);
+            addComponentToSlushPile(grid[y - yCellsOfSet][x - xCellsOfSet]);
             grid[y - yCellsOfSet][x - xCellsOfSet] = null;
         }else{
             //raise component not found exception

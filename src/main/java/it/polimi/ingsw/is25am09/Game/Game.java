@@ -671,9 +671,6 @@ public class Game implements GameInterface {
 
     public void setState(State state) {
         this.currentState = state;
-        if(this.currentCard!=null) {
-            this.currentCard.resetFireOrEngine();
-        }
         this.internalState = 0;
     }
     public State getState() {
@@ -731,6 +728,9 @@ public class Game implements GameInterface {
 
     public void setCurrentPlayer(Player player) {
         this.currentPlayer = player;
+        if (this.currentCard != null) {
+            this.currentCard.resetFireOrEngine();
+        }
     }
 
     public Deck getDeck() {

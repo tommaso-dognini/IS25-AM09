@@ -195,6 +195,8 @@ public class WarZoneCardTest {
         //wzCard.declineShield(player1);
         wzCard.activateShield(player1, 8, 8);
 
+        wzCard.removeBattery(8,7, player1);
+
         assertEquals(-1, game.getInternalState());
 
     }

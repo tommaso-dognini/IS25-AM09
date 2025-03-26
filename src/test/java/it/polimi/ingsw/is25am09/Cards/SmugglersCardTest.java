@@ -219,7 +219,7 @@ public class SmugglersCardTest {
         Exception ex = assertThrows(Exception.class, () -> {
             smugglersCard.removeBatteryFromComponent(8,8, player1);
         });
-        assertEquals("The selected component does not exist", ex.getMessage());
+        assertEquals("Cannot remove battery from a non-energy holder component", ex.getMessage());
     }
 
     // removeRare shoulds

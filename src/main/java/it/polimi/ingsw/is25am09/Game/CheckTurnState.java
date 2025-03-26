@@ -275,18 +275,19 @@ public class CheckTurnState implements State {
     // if last player, Stop effect and go to DRAWING
     @Override
     public void checkTurn() throws Exception {
-        Player currentPlayer = game.getCurrentPlayer();
-        if (currentPlayer.getShipBoard().getTotalInhabitants().get(InhabitantsType.NORMAL) == 0)
-        {
-            this.game.gameLeaveGame(currentPlayer);
-        }
-        if (currentPlayer.getRocket().isDubbed())
-        {
-            this.game.gameLeaveGame(currentPlayer);
-        }
-        if (currentPlayer.getShipBoard().getAllComponents(ShipComponentType.ENGINE).isEmpty())
-        {
-            this.game.gameLeaveGame(currentPlayer);
+        for (Player player : game.getPlayers()) {
+            if (player.getShipBoard().getTotalInhabitants().get(InhabitantsType.NORMAL) == 0)
+            {
+                this.game.gameLeaveGame(player);
+            }
+            if (player.getRocket().isDubbed())
+            {
+                this.game.gameLeaveGame(player);
+            }
+            if (player.getShipBoard().getAllComponents(ShipComponentType.ENGINE).isEmpty())
+            {
+                this.game.gameLeaveGame(player);
+            }
         }
         Card currentCard = game.getCurrentCard();
 
@@ -359,7 +360,7 @@ public class CheckTurnState implements State {
                         this.game.setCurrentPlayer(currentCard.getDefeatedPlayers().getFirst());
                         currentCard.getDefeatedPlayers().removeFirst();
                         this.game.setState(this.game.getStatesMap().get("TURN"));
-                        if (currentPlayer == currentCard.getFirstDefeated())
+                        if (this.game.getCurrentPlayer() == currentCard.getFirstDefeated())
                         {
                             this.game.setInternalState(1);
                         }

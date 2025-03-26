@@ -155,7 +155,7 @@ public class FlightBoard {
      */
     public Map<Rocket, Integer> getRocketsPositions() {
         Map<Rocket, Integer> rocketsPositions = new HashMap<>();
-        for (int i = 0; i < this.positionPerLap; i++) {
+        for (int i = 1; i <= this.positionPerLap; i++) {
             if (!this.positions.isEmpty() && this.positions.get(i) != null) {
                 rocketsPositions.put(this.positions.get(i), i);
             }

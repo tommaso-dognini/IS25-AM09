@@ -28,6 +28,7 @@ public abstract class Card {
     protected double fireOrCannonPower;
     protected int precState;
     protected final int level;
+    protected Runnable postBatteryRemovalAction = null;
 
     public Card(String name, int dayToUse, boolean usableOnce, Game game, int level) {
         this.name = name;
@@ -105,8 +106,6 @@ public abstract class Card {
                         bonusEngine = true;
                     }
                 }
-            } else {
-                throw new Exception("Empty cabin list");
             }
         }
 
@@ -225,51 +224,51 @@ public abstract class Card {
             throw new Exception("You don't have enough batteries to activate the cannon.");
         }
 
-        try {
-            Side side = selected.getPointing();
-            double totalFirePower = 0;
-            System.out.println("Cannone attivato!");
-            if (side == Side.NORTH) {
-                totalFirePower += 2;
-            } else {
-                totalFirePower += 1;
-            }
+        Side side = selected.getPointing();
+        double totalFirePower = 0;
+        System.out.println("Cannone attivato!");
+        if (side == Side.NORTH) {
+            totalFirePower += 2;
+        } else {
+            totalFirePower += 1;
+        }
 
-            fireOrCannonList.remove(selected);
-            this.increaseFireOrEngine(totalFirePower);
-            if (this.fireOrCannonList.isEmpty())
-            {
-                if(Objects.equals(this.getName(), "WarZone")) {
-                    this.game.getCurrentCard().addFirePowerValue(this.game.getCurrentPlayer(), this.getFireOrCannonPower());
-                    List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
-                    if (turnList.isEmpty()) {
+        fireOrCannonList.remove(selected);
+        this.increaseFireOrEngine(totalFirePower);
+        this.postBatteryRemovalAction = () -> {
+            try {
+                if (this.fireOrCannonList.isEmpty()) {
+                    if (Objects.equals(this.getName(), "WarZone")) {
+                        this.game.getCurrentCard().addFirePowerValue(
+                                this.game.getCurrentPlayer(), this.getFireOrCannonPower());
+                        List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                        if (turnList.isEmpty()) {
+                            this.getGame().setInternalState(-1);
+                            this.game.setState(this.game.getStatesMap().get("TURN"));
+                            this.game.getCurrentCard().applyEffectCard();
+                        } else {
+                            this.game.setCurrentPlayer(turnList.getFirst());
+                            turnList.removeFirst();
+                            this.game.setPlayerRankingBeforeDrawing(turnList);
+                            this.game.setInternalState(0);
+                            this.resetFireOrEngine();
+                            this.firePower(this.game.getCurrentPlayer());
+                        }
+                    } else {
                         this.getGame().setInternalState(-1);
                         this.game.setState(this.game.getStatesMap().get("TURN"));
                         this.game.getCurrentCard().applyEffectCard();
-                    } else {
-                        this.game.setCurrentPlayer(turnList.getFirst());
-                        turnList.removeFirst();
-                        this.game.setPlayerRankingBeforeDrawing(turnList);
-                        this.game.setInternalState(0);
-                        this.resetFireOrEngine();
-                        this.firePower(this.game.getCurrentPlayer());
                     }
                 }
-                else
-                {
-                    this.getGame().setInternalState(-1);
-                    this.game.setState(this.game.getStatesMap().get("TURN"));
-                    this.game.getCurrentCard().applyEffectCard();
+            } catch(Exception e) {
+                try {
+                    throw new Exception(e);
+                } catch (Exception ex) {
+                    throw new RuntimeException(ex);
                 }
             }
-            else
-            {
-                this.getGame().setInternalState(1);
-            }
-            this.activate();
-        } catch (Exception e) {
-            throw new Exception(e);
-        }
+        };
+        this.activate();
     }
 
     public void declineFirePower(int x, int y) throws Exception {
@@ -350,39 +349,43 @@ public abstract class Card {
             throw new Exception("You don't have enough batteries to activate the engine.");
         }
 
-        try {
-            fireOrCannonList.remove(selected);
-            System.out.println("Motore attivato!");
-            this.increaseFireOrEngine(1);
-            if (this.fireOrCannonList.isEmpty())
-            {
-                if(Objects.equals(this.getName(), "WarZone")) {
-                    this.game.getCurrentCard().addEnginePowerValue(this.game.getCurrentPlayer(), (int) this.getFireOrCannonPower());
-                    List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
-                    if (turnList.isEmpty()) {
+        fireOrCannonList.remove(selected);
+        System.out.println("Motore attivato!");
+        this.increaseFireOrEngine(1);
+        this.postBatteryRemovalAction = () -> {
+            try {
+                if (this.fireOrCannonList.isEmpty()) {
+                    if (Objects.equals(this.getName(), "WarZone")) {
+                        this.game.getCurrentCard().addEnginePowerValue(
+                                this.game.getCurrentPlayer(), (int) this.getFireOrCannonPower());
+                        List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
+                        if (turnList.isEmpty()) {
+                            this.getGame().setInternalState(-1);
+                            this.game.setState(this.game.getStatesMap().get("TURN"));
+                            this.game.getCurrentCard().applyEffectCard();
+                        } else {
+                            this.game.setCurrentPlayer(turnList.getFirst());
+                            turnList.removeFirst();
+                            this.game.setPlayerRankingBeforeDrawing(turnList);
+                            this.game.setInternalState(0);
+                            this.resetFireOrEngine();
+                            this.enginePower(this.game.getCurrentPlayer());
+                        }
+                    } else {
                         this.getGame().setInternalState(-1);
                         this.game.setState(this.game.getStatesMap().get("TURN"));
                         this.game.getCurrentCard().applyEffectCard();
-                    } else {
-                        this.game.setCurrentPlayer(turnList.getFirst());
-                        turnList.removeFirst();
-                        this.game.setPlayerRankingBeforeDrawing(turnList);
-                        this.game.setInternalState(0);
-                        this.resetFireOrEngine();
-                        this.enginePower(this.game.getCurrentPlayer());
                     }
                 }
-                else
-                {
-                    this.getGame().setInternalState(-1);
-                    this.game.setState(this.game.getStatesMap().get("TURN"));
-                    this.game.getCurrentCard().applyEffectCard();
+            } catch (Exception e) {
+                try {
+                    throw new Exception(e);
+                } catch (Exception ex) {
+                    throw new RuntimeException(ex);
                 }
             }
-            this.activate();
-        } catch (Exception e) {
-            throw new Exception(e);
-        }
+        };
+        this.activate();
     }
 
     public void declineEnginePower(int x, int y) throws Exception {
@@ -497,6 +500,12 @@ public abstract class Card {
                     this.firePower(this.game.getCurrentPlayer());
                 }
             }
+            else
+            {
+                this.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("TURN"));
+                this.game.getCurrentCard().applyEffectCard();
+            }
         }
         else
         {
@@ -555,6 +564,12 @@ public abstract class Card {
                     this.resetFireOrEngine();
                     this.firePower(this.game.getCurrentPlayer());
                 }
+            }
+            else
+            {
+                this.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("TURN"));
+                this.game.getCurrentCard().applyEffectCard();
             }
         }
         else
@@ -874,7 +889,22 @@ public abstract class Card {
         }
         player.getShipBoard().removeBattery();
         this.game.setInternalState(this.precState);
+
+        // Verifica se esiste un'azione da eseguire al termine della rimozione della batteria
+        if (this.postBatteryRemovalAction != null) {
+            // Esegue il callback per proseguire l'esecuzione del blocco if originario
+            this.postBatteryRemovalAction.run();
+            // Resetta il callback per evitare che venga eseguito nuovamente
+            this.postBatteryRemovalAction = null;
+        }
+
+        // vengo dalle carte (non ho runnable e non ho -1)
         if(this.game.getInternalState() == -1){
+            if (Objects.equals(this.name, "WarZone"))
+            {
+                WarZoneCard wz = (WarZoneCard) this;
+                wz.rebuildListOfPlayers();
+            }
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
         }
