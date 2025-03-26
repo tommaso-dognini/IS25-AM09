@@ -116,6 +116,11 @@ public class DrawingState implements State {
     }
 
     @Override
+    public void finishAssembling() throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
     public void startChecking(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
@@ -165,6 +170,8 @@ public class DrawingState implements State {
         List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
         turnList.removeFirst();
         this.game.setPlayerRankingBeforeDrawing(turnList);
+
+        this.game.setInternalState(0);
 
         switch (thisCardName) {
 

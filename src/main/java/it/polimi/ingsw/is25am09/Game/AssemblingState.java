@@ -4,7 +4,6 @@ import it.polimi.ingsw.is25am09.Boards.*;
 import it.polimi.ingsw.is25am09.Cards.Deck;
 import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.*;
-import it.polimi.ingsw.is25am09.PhysicalComponents.Exceptions.HourGlassExpiredException;
 import it.polimi.ingsw.is25am09.Player.*;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
 
@@ -38,7 +37,7 @@ public class AssemblingState implements State {
     @Override
     public void setBookedComponent(Player player) throws Exception {
         ShipComponent handledComponent= player.getHandledComponent();
-        if(handledComponent != null && !(player.getHandledComponent() instanceof CentralCabinComponent)){
+        if(handledComponent != null && player.getHandledComponent().getColor()==null){
             if(player.getShipBoard().getBookedComponents().size()<2){
                 player.getShipBoard().getBookedComponents().add(handledComponent);
                 player.setHandledComponent(null);
@@ -75,7 +74,7 @@ public class AssemblingState implements State {
     @Override
     public void throwComponent(Player player) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
-        if(player.getHandledComponent() != null && !(player.getHandledComponent() instanceof CentralCabinComponent)){
+        if(player.getHandledComponent() != null && player.getHandledComponent().getColor()==null){
             assemblingBoard.placeComponent(player.getHandledComponent());
             player.setHandledComponent(null);
         }else throw new Exception("No handled component that are not the central cabin to throw");
@@ -84,11 +83,12 @@ public class AssemblingState implements State {
     @Override
     public void throwComponent(Player player, int gridX, int gridY) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
-        if(player.getHandledComponent() != null  && !(player.getHandledComponent() instanceof CentralCabinComponent)){
+        if(player.getHandledComponent() != null  && player.getHandledComponent().getColor()==null){
             try{
                 assemblingBoard.placeComponent(player.getHandledComponent(), gridX, gridY);
             } catch (Exception e) {
-                throw new Exception("There is already a component in this position");
+                throwComponent(player);
+                throw new Exception("Bad position, placed in another one");
             }
             player.setHandledComponent(null);
         }else throw new Exception("Select a component different from the central cabin from the grid first!");
@@ -98,13 +98,13 @@ public class AssemblingState implements State {
     public void pickComponent(Player player, int gridX, int gridY) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
         ShipBoard shipBoard= player.getShipBoard();
-        if(gridX<0 || gridY<0 || gridX > 12 || gridY > 11){
-            throw new Exception("Invalid coordinates");
+        if(player.getHandledComponent()!=null){
+            throw new Exception("You should throw your component first!");
         }
         try{
             player.setHandledComponent(assemblingBoard.pickComponent(gridX, gridY));
         } catch (Exception e) {
-            throw new Exception("No more components to flip");
+            throw new Exception("Invalid coordinates");
         }
         if(shipBoard.getComponentCoordinates(player.getLastHandledComponent())!=null){
             player.getLastHandledComponent().weld();
@@ -115,9 +115,9 @@ public class AssemblingState implements State {
     public void pickComponentFromShipBoard(Player player, int x, int y) throws Exception {
         ShipBoard shipBoard= player.getShipBoard();
         if(player.getHandledComponent()!=null){
-            throw new Exception("You already have a handled component");
+            throw new Exception("You should throw your component first!");
         }
-        if(!shipBoard.isUsableCoordinates(x,y)){
+        if(!shipBoard.isValidCoordinates(x,y)){
             throw new Exception("Invalid coordinates");
         }
         if(shipBoard.getComponent(x,y).isWelded()){
@@ -134,10 +134,10 @@ public class AssemblingState implements State {
     public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
         ShipBoard shipBoard= player.getShipBoard();
         if(player.getHandledComponent()!=null){
-            throw new Exception("You already have a handled component");
+            throw new Exception("You should throw your component first!");
         }
         if(index!= 1 && index!= 2){
-            throw new Exception("Invalid index");
+            throw new Exception("Invalid index (1 or 2)");
         }
         if(shipBoard.getBookedComponents().get(index-1)==null){
             throw new Exception("No booked component at this index");
@@ -154,7 +154,7 @@ public class AssemblingState implements State {
         if(player.getHandledComponent()!=null){
             throw new Exception("You can't rotate a component while handling another one");
         }
-        if(!shipBoard.isUsableCoordinates(x,y)){
+        if(!shipBoard.isValidCoordinates(x,y)){
             throw new Exception("Invalid coordinates");
         }
         if(shipBoard.getComponent(x,y).isWelded()){
@@ -178,7 +178,7 @@ public class AssemblingState implements State {
         if(player.getHandledComponent()!=null){
             throw new Exception("You can't rotate a component while handling another one");
         }
-        if(!shipBoard.isUsableCoordinates(x,y)){
+        if(!shipBoard.isValidCoordinates(x,y)){
             throw new Exception("Invalid coordinates");
         }
         if(shipBoard.getComponent(x,y).isWelded()){
@@ -241,40 +241,12 @@ public class AssemblingState implements State {
     public void moveHourglass(Player player) throws Exception {
         HourGlass timer = game.getFlightBoard().getHourGlass();
         FlightBoard flightBoard = game.getFlightBoard();
-        Boolean canMove = flightBoard.getFlightBoardPositions().containsValue(player.getRocket());
-        try{
-            timer.remainingTime();
-        } catch (HourGlassExpiredException e){
-            try {
-                if(flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()-1 && !canMove){
-                    throw new Exception("You can't move the hourglass");
-                }
-                flightBoard.moveHourGlass();
-            } catch (Exception ex) {
-                game.getPlayers().stream()
-                        .map(Player::getRocket)
-                        .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
-                        .forEach(flightBoard::initRocketPositions);
-                this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
-                this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
-                this.game.setDeck(new Deck(game.getPileCards(), game));
-                this.game.getDeck().shuffle();
-            }
-            // se ultima posizione
-            // SCATTA TIMER
-            // DA MODIFICARE QUESTIONE TIMER SCADUTO
-            if(flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()){
-//                wait(timer.remainingTime()* 1000L);
-                game.getPlayers().stream()
-                        .map(Player::getRocket)
-                        .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
-                        .forEach(flightBoard::initRocketPositions);
-                this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
-                this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
-                this.game.setDeck(new Deck(game.getPileCards(), game));
-                this.game.getDeck().shuffle();
-            }
+        boolean canMove = flightBoard.getFlightBoardPositions().containsValue(player.getRocket());
+        if((flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()-1 && !canMove) ||
+                !timer.isExpired()){
+            throw new Exception("You can't move the hourglass");
         }
+        flightBoard.moveHourGlass();
     }
 
     @Override
@@ -291,6 +263,22 @@ public class AssemblingState implements State {
             throw new Exception("Invalid position");
         }
     }
+
+    @Override
+    public void finishAssembling() throws Exception {
+        FlightBoard flightBoard = game.getFlightBoard();
+        if(flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()){
+            game.getPlayers().stream()
+                    .map(Player::getRocket)
+                    .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
+                    .forEach(flightBoard::initRocketPositions);
+            this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
+            this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
+            this.game.setDeck(new Deck(game.getPileCards(), game));
+            this.game.getDeck().shuffle();
+        }
+    }
+
 
     @Override
     public void startChecking(Player player) throws Exception {

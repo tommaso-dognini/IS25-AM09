@@ -128,6 +128,11 @@ public class ShipCheckingState implements State {
     }
 
     @Override
+    public void finishAssembling() throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
     public void startChecking(Player player) throws Exception {
         Map<Integer, List<int[]>> errors;
         List<int[]> wrongComponents = new ArrayList<>();

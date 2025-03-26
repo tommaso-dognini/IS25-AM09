@@ -108,6 +108,11 @@ public class ActivateState implements State {
     }
 
     @Override
+    public void finishAssembling() throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
     public void startChecking(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
