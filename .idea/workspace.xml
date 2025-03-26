@@ -5,8 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -66,123 +67,124 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.Starter.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedShipCardTest.shouldAcceptPaymentAndReward.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedShipCardTest.shouldAllExceptDecline.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedShipCardTest.shouldDecline.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.AbandonedStationCardTest.shouldAllExceptDecline.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AssemblingStateTest.shouldBeUsed.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.CardTest.shouldCannonPower.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.CardTest.shouldEnginePower.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.DeckTest.shouldAll.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DeckTest.shouldCreateDeck.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.EpidemyCardTest.shouldAll.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.FlightBoardTest.shouldGetFirstRocket.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.FlightBoardTest.shouldGetRocketsPositions.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.FlightBoardTest.shouldIsDubbed.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.FlightBoardTest.shouldMoveRocket.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.FlightBoardTest.shouldRemoveRocket.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.FlightBoardTest.shouldSetUpPosition.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.GameTest.gameShouldNotBeNull.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorShowerCardTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testAttackResult_HeavyShotBlockedByCannon.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testAttackResult_NoValidShot.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testRollMeteorDice_Success (1).executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testRollMeteorDice_Success.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.OpenSpaceCardTest.shouldApplyEffectCard.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldAddResources.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldAddResourcesInvalidAction.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldAddResourcesWrongComponent.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldAddResourcesWrongResource.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldChoosePlanet.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldChoosePlanetAlreadyOccupied.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldChoosePlanetNotInMap.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldDecline.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldRemoveResources.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldRemoveResourcesInvalidAction.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldRemoveResourcesWrongComponent.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldRemoveResourcesWrongResource.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.shouldStopEffect.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.testRemoveResourcesInvalidAction.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsCardTest.testRemoveResourcesWrongResource.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipBoardTest.placeComponentTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipBoardTest.setUp.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipBoardTest.shouldChecKAlien.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipBoardTest.shouldGetAllComponentsAtColumn.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipBoardTest.shouldGetAllComponentsAtRow.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipBoardTest.shouldGetConnectedComponents.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipBoardTest.shouldGetNumberOfSlushComponent.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipBoardTest.shouldGetTotalInhabitants.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.ShipBoardTest.shouldGetTotalResourcesMap.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.ShipBoardTest.shouldIsUsableCoordinates.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.ShipBoardTest.shouldPlaceAllComponents.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipBoardTest.shouldRemoveComponentAtRow.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldAcceptInvalidInternalState.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldAcceptNotDefeatedException.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldAcceptSuccess.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldAcceptWrongPlayer.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldAddResourcesNotDefeated.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldAddResourcesWrongComponent.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldAddResourcesWrongResource.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldAttackResultDefeatAndLoseResources.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldAttackResultTie.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldAttackResultVictory.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldDeclineInvalidState.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldDeclineSuccess.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldDeclineWrongPlayer.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldHandleVictoryResourceOperations.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldLoseResourcesNoResourcesToRemove.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldLoseResourcesWrongPlayer.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldRemoveBatteryFromComponentInvalidState.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldRemoveBatteryFromComponentWrongComponentType.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldRemoveBatteryWrongPlayer.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldRemoveRareAlreadyDefeated.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldRemoveRareQuantityExceeds.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldRemoveRareWrongComponent.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldRemoveResourcesInvalidState.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldRemoveResourcesWrongComponent.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldSimulateFullPenaltyChain.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldStopEffectAlreadyDefeated.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldStopEffectInvalidState.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersCardTest.shouldStopEffectWrongPlayer.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.StarDustCardTest.shouldApplyEffectCardWithNormalPenalties.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.StarDustCardTest.shouldApplyEffectCardWithZeroPenalty.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.WarZoneCardTest.testCompleteExecutionPenaltyChain.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.WarZoneCardTest.testCrewLossPenalty.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.WarZoneCardTest.testDayLossPenalty.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.WarZoneCardTest.testEnginePowerPenalty.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.WarZoneCardTest.testFirePowerPenalty.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.WarZoneCardTest.testRollShotDice.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.WarZoneCardTest.testShotHeavy.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.WarZoneCardTest.testShotMiss.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.WarZoneCardTest.testShotSmallBlockedByShield.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.WarZoneCardTest.testShotSmallNotBlocked.executor&quot;: &quot;Run&quot;,
-    &quot;Maven.IS25AM09 [install].executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
-    &quot;extract.method.default.visibility&quot;: &quot;private&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/amich/Desktop/IS25-AM09&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Starter.executor": "Run",
+    "JUnit.AbandonedShipCardTest.executor": "Run",
+    "JUnit.AbandonedShipCardTest.shouldAcceptPaymentAndReward.executor": "Run",
+    "JUnit.AbandonedShipCardTest.shouldAllExceptDecline.executor": "Debug",
+    "JUnit.AbandonedShipCardTest.shouldDecline.executor": "Run",
+    "JUnit.AbandonedStationCardTest.shouldAllExceptDecline.executor": "Run",
+    "JUnit.AssemblingStateTest.shouldBeUsed.executor": "Run",
+    "JUnit.CardTest.shouldCannonPower.executor": "Run",
+    "JUnit.CardTest.shouldEnginePower.executor": "Debug",
+    "JUnit.DeckTest.shouldAll.executor": "Run",
+    "JUnit.DeckTest.shouldCreateDeck.executor": "Run",
+    "JUnit.EpidemyCardTest.shouldAll.executor": "Run",
+    "JUnit.FlightBoardTest.shouldGetFirstRocket.executor": "Run",
+    "JUnit.FlightBoardTest.shouldGetRocketsPositions.executor": "Run",
+    "JUnit.FlightBoardTest.shouldIsDubbed.executor": "Run",
+    "JUnit.FlightBoardTest.shouldMoveRocket.executor": "Debug",
+    "JUnit.FlightBoardTest.shouldRemoveRocket.executor": "Run",
+    "JUnit.FlightBoardTest.shouldSetUpPosition.executor": "Run",
+    "JUnit.GameTest.gameShouldNotBeNull.executor": "Run",
+    "JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants.executor": "Run",
+    "JUnit.MeteorShowerCardTest.executor": "Run",
+    "JUnit.MeteorShowerCardTest.testAttackResult_HeavyShotBlockedByCannon.executor": "Debug",
+    "JUnit.MeteorShowerCardTest.testAttackResult_NoValidShot.executor": "Debug",
+    "JUnit.MeteorShowerCardTest.testRollMeteorDice_Success (1).executor": "Run",
+    "JUnit.MeteorShowerCardTest.testRollMeteorDice_Success.executor": "Run",
+    "JUnit.OpenSpaceCardTest.shouldApplyEffectCard.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldAddResources.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldAddResourcesInvalidAction.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldAddResourcesWrongComponent.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldAddResourcesWrongResource.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldChoosePlanet.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldChoosePlanetAlreadyOccupied.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldChoosePlanetNotInMap.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldDecline.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldRemoveResources.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldRemoveResourcesInvalidAction.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldRemoveResourcesWrongComponent.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldRemoveResourcesWrongResource.executor": "Run",
+    "JUnit.PlanetsCardTest.shouldStopEffect.executor": "Run",
+    "JUnit.PlanetsCardTest.testRemoveResourcesInvalidAction.executor": "Run",
+    "JUnit.PlanetsCardTest.testRemoveResourcesWrongResource.executor": "Run",
+    "JUnit.ShipBoardTest.placeComponentTest.executor": "Run",
+    "JUnit.ShipBoardTest.setUp.executor": "Run",
+    "JUnit.ShipBoardTest.shouldChecKAlien.executor": "Run",
+    "JUnit.ShipBoardTest.shouldGetAllComponentsAtColumn.executor": "Run",
+    "JUnit.ShipBoardTest.shouldGetAllComponentsAtRow.executor": "Run",
+    "JUnit.ShipBoardTest.shouldGetConnectedComponents.executor": "Run",
+    "JUnit.ShipBoardTest.shouldGetNumberOfSlushComponent.executor": "Run",
+    "JUnit.ShipBoardTest.shouldGetTotalInhabitants.executor": "Debug",
+    "JUnit.ShipBoardTest.shouldGetTotalResourcesMap.executor": "Debug",
+    "JUnit.ShipBoardTest.shouldIsUsableCoordinates.executor": "Debug",
+    "JUnit.ShipBoardTest.shouldPlaceAllComponents.executor": "Run",
+    "JUnit.ShipBoardTest.shouldRemoveComponentAtRow.executor": "Run",
+    "JUnit.SmugglersCardTest.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAcceptInvalidInternalState.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAcceptNotDefeatedException.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAcceptSuccess.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAcceptWrongPlayer.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAddResourcesNotDefeated.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAddResourcesWrongComponent.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAddResourcesWrongResource.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAttackResultDefeatAndLoseResources.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAttackResultTie.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldAttackResultVictory.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldDeclineInvalidState.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldDeclineSuccess.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldDeclineWrongPlayer.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldHandleVictoryResourceOperations.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldLoseResourcesNoResourcesToRemove.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldLoseResourcesWrongPlayer.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveBatteryFromComponentInvalidState.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveBatteryFromComponentWrongComponentType.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveBatteryWrongPlayer.executor": "Debug",
+    "JUnit.SmugglersCardTest.shouldRemoveRareAlreadyDefeated.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveRareQuantityExceeds.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveRareWrongComponent.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveResourcesInvalidState.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldRemoveResourcesWrongComponent.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldSimulateFullPenaltyChain.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldStopEffectAlreadyDefeated.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldStopEffectInvalidState.executor": "Run",
+    "JUnit.SmugglersCardTest.shouldStopEffectWrongPlayer.executor": "Run",
+    "JUnit.StarDustCardTest.shouldApplyEffectCardWithNormalPenalties.executor": "Run",
+    "JUnit.StarDustCardTest.shouldApplyEffectCardWithZeroPenalty.executor": "Run",
+    "JUnit.WarZoneCardTest.testCompleteExecutionPenaltyChain.executor": "Run",
+    "JUnit.WarZoneCardTest.testCrewLossPenalty.executor": "Run",
+    "JUnit.WarZoneCardTest.testDayLossPenalty.executor": "Run",
+    "JUnit.WarZoneCardTest.testEnginePowerPenalty.executor": "Debug",
+    "JUnit.WarZoneCardTest.testFirePowerPenalty.executor": "Run",
+    "JUnit.WarZoneCardTest.testRollShotDice.executor": "Run",
+    "JUnit.WarZoneCardTest.testShotHeavy.executor": "Run",
+    "JUnit.WarZoneCardTest.testShotMiss.executor": "Run",
+    "JUnit.WarZoneCardTest.testShotSmallBlockedByShield.executor": "Run",
+    "JUnit.WarZoneCardTest.testShotSmallNotBlocked.executor": "Run",
+    "Maven.IS25AM09 [install].executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
+    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
+    "extract.method.default.visibility": "private",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/amich/Desktop/IS25-AM09",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="D:\Utente\Documents\Java\IS25-AM09\src" />
@@ -204,7 +206,54 @@
       <command value="mvn install" />
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants">
+  <component name="RunManager" selected="JUnit.AbandonedShipCardTest.shouldAllExceptDecline">
+    <configuration name="AbandonedShipCardTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedShipCardTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="AbandonedShipCardTest.shouldAllExceptDecline" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedShipCardTest" />
+      <option name="METHOD_NAME" value="shouldAllExceptDecline" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="AbandonedShipCardTest.shouldDecline" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.AbandonedShipCardTest" />
+      <option name="METHOD_NAME" value="shouldDecline" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="InhabitantsPlacingStateTest.shouldPlaceInhabitants" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
@@ -237,61 +286,13 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="WarZoneCardTest.testRollShotDice" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
-      <option name="METHOD_NAME" value="testRollShotDice" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="WarZoneCardTest.testShotHeavy" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
-      <option name="METHOD_NAME" value="testShotHeavy" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="WarZoneCardTest.testShotMiss" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
-      <option name="METHOD_NAME" value="testShotMiss" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.AbandonedShipCardTest.shouldAllExceptDecline" />
+        <item itemvalue="JUnit.AbandonedShipCardTest.shouldDecline" />
+        <item itemvalue="JUnit.AbandonedShipCardTest" />
         <item itemvalue="JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants" />
         <item itemvalue="JUnit.WarZoneCardTest.testCompleteExecutionPenaltyChain" />
-        <item itemvalue="JUnit.WarZoneCardTest.testRollShotDice" />
-        <item itemvalue="JUnit.WarZoneCardTest.testShotHeavy" />
-        <item itemvalue="JUnit.WarZoneCardTest.testShotMiss" />
       </list>
     </recent_temporary>
   </component>
@@ -438,6 +439,60 @@
           <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java</url>
           <line>250</line>
           <option name="timeStamp" value="141" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
+          <line>637</line>
+          <option name="timeStamp" value="159" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
+          <line>638</line>
+          <option name="timeStamp" value="160" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
+          <line>639</line>
+          <option name="timeStamp" value="161" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
+          <line>640</line>
+          <option name="timeStamp" value="162" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
+          <line>641</line>
+          <option name="timeStamp" value="163" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
+          <line>642</line>
+          <option name="timeStamp" value="164" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
+          <line>643</line>
+          <option name="timeStamp" value="165" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
+          <line>644</line>
+          <option name="timeStamp" value="166" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Boards/ShipBoard.java</url>
+          <line>645</line>
+          <option name="timeStamp" value="167" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-method">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/Card.java</url>
+          <line>625</line>
+          <properties class="it.polimi.ingsw.is25am09.Cards.Card" method="acceptPaymentAndReward">
+            <option name="EMULATED" value="true" />
+            <option name="WATCH_EXIT" value="false" />
+          </properties>
+          <option name="timeStamp" value="156" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

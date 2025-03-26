@@ -639,7 +639,7 @@ public class ShipBoard {
             for (int j = 0; j < width; j++) {
                 if (!this.isUsableCoordinates(j + this.xCellsOfSet, i + this.yCellsOfSet)) {
                     if (getComponent(j + this.xCellsOfSet, i + this.yCellsOfSet) != null) {
-                        if (grid[j][i].getType() == componentType) {
+                        if (grid[i][j].getType() == componentType) {
                             int[] coordinate = new int[2];
                             coordinate[0] = j + xCellsOfSet;
                             coordinate[1] = i + yCellsOfSet;
