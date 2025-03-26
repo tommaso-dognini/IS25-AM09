@@ -4,7 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="" />
+    <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -17,8 +20,8 @@
         <option value="Interface" />
         <option value="Kotlin Class" />
         <option value="package-info" />
-        <option value="Class" />
         <option value="JUnit5 Test Class" />
+        <option value="Class" />
       </list>
     </option>
   </component>
@@ -85,29 +88,11 @@
     &quot;JUnit.GameTest.gameShouldNotBeNull.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.MeteorShowerCardTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testApplyEffect.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.MeteorShowerCardTest.testAttackResult_HeavyShotBlockedByCannon.executor&quot;: &quot;Debug&quot;,
     &quot;JUnit.MeteorShowerCardTest.testAttackResult_NoValidShot.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testBigMeteor.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testBigMeteorBlockedByDoubleCannon.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testBigMeteorBlockedBySingleCannon.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testMeteoMissed.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testMeteorMissed.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testRollMeteorDice.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.MeteorShowerCardTest.testRollMeteorDice_Success (1).executor&quot;: &quot;Run&quot;,
     &quot;JUnit.MeteorShowerCardTest.testRollMeteorDice_Success.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testSmallMeteor.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorShowerCardTest.testSmallMeteorBlockedByShield.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.OpenSpaceCardTest.shouldApplyEffectCard.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PiratesCardTest.testAcceptReward.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PiratesCardTest.testBigMeteorNotBlocked.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PiratesCardTest.testDeclineReward.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PiratesCardTest.testMissedMeteor.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PiratesCardTest.testMissedShot.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PiratesCardTest.testPiratesDefeated.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PiratesCardTest.testRollMeteorDice.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PiratesCardTest.testSmallShotBlockedByShield.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PiratesCardTest.testSmallShotNotBlocked.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.PlanetsCardTest.shouldAddResources.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.PlanetsCardTest.shouldAddResourcesInvalidAction.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.PlanetsCardTest.shouldAddResourcesWrongComponent.executor&quot;: &quot;Run&quot;,
@@ -135,10 +120,6 @@
     &quot;JUnit.ShipBoardTest.shouldIsUsableCoordinates.executor&quot;: &quot;Debug&quot;,
     &quot;JUnit.ShipBoardTest.shouldPlaceAllComponents.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.ShipBoardTest.shouldRemoveComponentAtRow.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SlaversCardTest.testAcceptReward.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SlaversCardTest.testDeclineReward.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SlaversCardTest.testSlaversDefeated.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SlaversCardTest.testSlaversNotDefeated.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.SmugglersCardTest.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.SmugglersCardTest.shouldAcceptInvalidInternalState.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.SmugglersCardTest.shouldAcceptNotDefeatedException.executor&quot;: &quot;Run&quot;,
@@ -213,9 +194,9 @@
       <recent name="" />
     </key>
     <key name="CreateTestDialog.RecentsKey">
-      <recent name="it.polimi.ingsw.is25am09.Game" />
-      <recent name="it.polimi.ingsw.is25am09.Cards" />
       <recent name="it.polimi.ingsw.is25am09.PhysicalComponents" />
+      <recent name="it.polimi.ingsw.is25am09.Cards" />
+      <recent name="it.polimi.ingsw.is25am09.Game" />
     </key>
   </component>
   <component name="RunAnythingCache">
@@ -223,24 +204,24 @@
       <command value="mvn install" />
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.SlaversCardTest.testDeclineReward">
-    <configuration name="PiratesCardTest.testDeclineReward" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants">
+    <configuration name="InhabitantsPlacingStateTest.shouldPlaceInhabitants" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Cards.*" />
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Game.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.PiratesCardTest" />
-      <option name="METHOD_NAME" value="testDeclineReward" />
+      <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Game" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Game.InhabitantsPlacingStateTest" />
+      <option name="METHOD_NAME" value="shouldPlaceInhabitants" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="SlaversCardTest.testAcceptReward" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="WarZoneCardTest.testCompleteExecutionPenaltyChain" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -249,14 +230,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.SlaversCardTest" />
-      <option name="METHOD_NAME" value="testAcceptReward" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
+      <option name="METHOD_NAME" value="testCompleteExecutionPenaltyChain" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="SlaversCardTest.testDeclineReward" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="WarZoneCardTest.testRollShotDice" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -265,14 +246,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.SlaversCardTest" />
-      <option name="METHOD_NAME" value="testDeclineReward" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
+      <option name="METHOD_NAME" value="testRollShotDice" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="SlaversCardTest.testSlaversDefeated" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="WarZoneCardTest.testShotHeavy" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -281,14 +262,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.SlaversCardTest" />
-      <option name="METHOD_NAME" value="testSlaversDefeated" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
+      <option name="METHOD_NAME" value="testShotHeavy" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="SlaversCardTest.testSlaversNotDefeated" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="WarZoneCardTest.testShotMiss" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="IS25AM09" />
       <extension name="coverage">
         <pattern>
@@ -297,8 +278,8 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="it.polimi.ingsw.is25am09.Cards" />
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.SlaversCardTest" />
-      <option name="METHOD_NAME" value="testSlaversNotDefeated" />
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Cards.WarZoneCardTest" />
+      <option name="METHOD_NAME" value="testShotMiss" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -306,19 +287,19 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.SlaversCardTest.testDeclineReward" />
-        <item itemvalue="JUnit.SlaversCardTest.testAcceptReward" />
-        <item itemvalue="JUnit.SlaversCardTest.testSlaversNotDefeated" />
-        <item itemvalue="JUnit.SlaversCardTest.testSlaversDefeated" />
-        <item itemvalue="JUnit.PiratesCardTest.testDeclineReward" />
+        <item itemvalue="JUnit.InhabitantsPlacingStateTest.shouldPlaceInhabitants" />
+        <item itemvalue="JUnit.WarZoneCardTest.testCompleteExecutionPenaltyChain" />
+        <item itemvalue="JUnit.WarZoneCardTest.testRollShotDice" />
+        <item itemvalue="JUnit.WarZoneCardTest.testShotHeavy" />
+        <item itemvalue="JUnit.WarZoneCardTest.testShotMiss" />
       </list>
     </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-b114ca120d71-intellij.indexing.shared.core-IU-242.21829.227" />
-        <option value="bundled-js-predefined-d6986cc7102b-7c0b70fcd90d-JavaScript-IU-242.21829.227" />
+        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.24978.46" />
+        <option value="bundled-js-predefined-d6986cc7102b-76f8388c3a79-JavaScript-IU-243.24978.46" />
       </set>
     </attachedChunks>
   </component>
@@ -388,9 +369,9 @@
       <workItem from="1742715983773" duration="1576000" />
       <workItem from="1742717875318" duration="1085000" />
       <workItem from="1742719019609" duration="2547000" />
-      <workItem from="1742721638719" duration="2199000" />
-      <workItem from="1742803342912" duration="8481000" />
-      <workItem from="1742914572791" duration="1538000" />
+      <workItem from="1742721638719" duration="2558000" />
+      <workItem from="1742748814256" duration="2000" />
+      <workItem from="1742916570938" duration="133000" />
     </task>
     <servers />
   </component>
@@ -449,34 +430,14 @@
           <option name="timeStamp" value="129" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingStateTest.java</url>
-          <line>313</line>
-          <option name="timeStamp" value="137" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingStateTest.java</url>
-          <line>305</line>
-          <option name="timeStamp" value="138" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java</url>
           <line>137</line>
           <option name="timeStamp" value="140" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingState.java</url>
-          <line>247</line>
+          <line>250</line>
           <option name="timeStamp" value="141" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingStateTest.java</url>
-          <line>278</line>
-          <option name="timeStamp" value="142" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/test/java/it/polimi/ingsw/is25am09/Game/InhabitantsPlacingStateTest.java</url>
-          <line>296</line>
-          <option name="timeStamp" value="143" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

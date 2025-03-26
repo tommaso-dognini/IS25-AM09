@@ -151,12 +151,6 @@ public class InhabitantsPlacingState implements State {
         }
 
         // Check if player has already placed all his inhabitants
-        if (player.getShipBoard().getComponent(x, y).getType() != ShipComponentType.CABIN)
-        {
-            throw new Exception("Selected cell is not a cabin!");
-        }
-
-        // Check if player has already placed all his inhabitants
         ShipComponent selected;
         try {
             selected = player.getShipBoard().getComponent(x, y);
@@ -165,13 +159,22 @@ public class InhabitantsPlacingState implements State {
                 throw new Exception("Cell already occupied!");
             }
         }
-
         catch (Exception e)
         {
             throw new Exception("Invalid cell!");
         }
 
-        if(selected.getColor()!=null && inhabitantType != InhabitantsType.NORMAL)
+        // Check if player has already placed all his inhabitants
+        if (player.getShipBoard().getComponent(x, y).getType() != ShipComponentType.CABIN)
+        {
+            throw new Exception("Selected cell is not a cabin!");
+        }
+
+        if (selected.getColor() != null){
+            throw new Exception("You can't place alien in central cabin");
+        }
+
+        if(selected instanceof CentralCabinComponent && inhabitantType != InhabitantsType.NORMAL)
         {
             throw new Exception("Invalid cell!");
         }
