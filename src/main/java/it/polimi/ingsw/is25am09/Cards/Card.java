@@ -482,8 +482,7 @@ public abstract class Card {
         this.increaseFireOrEngine(totalFirePower);
 
         // If there are no double cannons, set the internal state to -1
-        if (this.fireOrCannonList.isEmpty())
-        {
+        if (this.fireOrCannonList.isEmpty()) {
             if(Objects.equals(this.getName(), "WarZone")) {
                 this.game.getCurrentCard().addFirePowerValue(this.game.getCurrentPlayer(), this.getFireOrCannonPower());
                 List<Player> turnList = this.game.getPlayerRankingBeforeDrawing();
@@ -507,8 +506,7 @@ public abstract class Card {
                 this.game.getCurrentCard().applyEffectCard();
             }
         }
-        else
-        {
+        else {
             this.getGame().setInternalState(1);
         }
     }

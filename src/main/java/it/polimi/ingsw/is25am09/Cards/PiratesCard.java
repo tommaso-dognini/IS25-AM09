@@ -354,13 +354,22 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
         } else if (totalFirePower < getFirePower()) {
             System.out.println("Non hai sconfitto l'avversario!");
-            if(super.firstDefeated == null)
-            {
+            if(super.firstDefeated == null) {
                 super.firstDefeated = player;
+                this.game.setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+                this.game.getState().checkTurn();
             }
             addDefeatedPlayer(player);
         } else {
             System.out.println("Pareggio!");
+            this.game.setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
+        }
+
+        if(gamePlayersCopy.isEmpty()){
+            this.
         }
     }
 
