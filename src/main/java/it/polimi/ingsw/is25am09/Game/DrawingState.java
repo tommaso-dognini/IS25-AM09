@@ -157,6 +157,7 @@ public class DrawingState implements State {
         } catch (Exception e) {
             if (e.toString().contains("Deck is empty")){
                 this.game.setState(this.game.getStatesMap().get("REWARD"));
+                return;
             }
             else {
                 throw new Exception(e);

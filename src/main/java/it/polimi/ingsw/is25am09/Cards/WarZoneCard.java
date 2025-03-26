@@ -679,14 +679,18 @@ public class WarZoneCard extends Card {
         setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
         this.numDicesRolled++;
 
-        if(numDicesRolled == getShotsList().size()) {
-            super.getGame().setInternalState(6);
-        }
-
         if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
             setValidShots(board.isValidCoordinates(getShotsDirections(shotIndex), -1));
         } else {
             setValidShots(board.isValidCoordinates(-1, getShotsDirections(shotIndex)));
+        }
+        if(numDicesRolled == getShotsList().size()) {
+            super.getGame().setInternalState(6);
+            shotIndex = 0;
+        }
+        else
+        {
+            shotIndex++;
         }
     }
 

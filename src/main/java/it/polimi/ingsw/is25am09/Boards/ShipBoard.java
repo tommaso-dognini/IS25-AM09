@@ -527,7 +527,9 @@ public class ShipBoard {
      * @return True if the coordinates are valid
      */
     public boolean isValidCoordinates(int x, int y) {
-        if (x > width + xCellsOfSet || y > height + yCellsOfSet || ( x >= 0 && x < xCellsOfSet)  || ( y >= 0 && y < yCellsOfSet)) {
+        if (x >= width + xCellsOfSet || y >= height + yCellsOfSet || ( x >= 0 && x < xCellsOfSet)  || ( y >= 0 && y < yCellsOfSet)) {
+            System.out.println(x);
+            System.out.println(y);
             return false;
         }
         if (x > 0 && y > 0) {
@@ -686,7 +688,7 @@ public class ShipBoard {
         if (side == Side.WEST){
             // check if the row is empty and remove the first component found
             for (int i = 0; i < width; i++) {
-                if (grid[i][row-yCellsOfSet] != null) {
+                if (grid[row-yCellsOfSet][i] != null) {
                     try {
                         this.checkAlien(i, row-yCellsOfSet);
                     } catch (Exception e) {
@@ -736,7 +738,7 @@ public class ShipBoard {
         // determine the side
         if (side == Side.SOUTH) {
             // check if the column is empty and remove the first component found
-            for (int i = 0; i < height; i++) {
+            for (int i = height-1 ; i >= 0; i--) {
                 if (grid[i][column-xCellsOfSet] != null) {
                     try {
                         this.checkAlien(column-xCellsOfSet, i);
@@ -754,7 +756,7 @@ public class ShipBoard {
 
         } else if (side == Side.NORTH) {
             // check if the column is empty and remove the first component found
-            for (int i = height-1; i >= 0; i--) {
+            for (int i = 0; i < height; i++) {
                 if (grid[i][column-xCellsOfSet] != null) {
                     try {
                         this.checkAlien(column-xCellsOfSet, i);
@@ -821,7 +823,7 @@ public class ShipBoard {
         // determine the side
         if (side == Side.SOUTH) {
             // add all the column components to the componentColumn
-            for (int i = 0; i < height; i++) {
+            for (int i = height-1; i >= 0; i--) {
                 if (grid[i][column-xCellsOfSet] != null) {
                     componentColumn.add(grid[i][column-xCellsOfSet]);
                 }
@@ -829,7 +831,7 @@ public class ShipBoard {
             return componentColumn;
         } else if (side == Side.NORTH) {
             // add all the column components to the componentColumn
-            for (int i = height-1; i >= 0; i--) {
+            for (int i = 0; i > height-1; i++) {
                 if (grid[i][column-xCellsOfSet] != null) {
                     componentColumn.add(grid[i][column-xCellsOfSet]);
                 }

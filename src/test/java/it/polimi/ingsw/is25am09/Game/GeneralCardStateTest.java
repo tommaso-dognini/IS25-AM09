@@ -64,7 +64,7 @@ class GeneralCardStateTest {
             PenaltyLine.CREWLOSS,
             PenaltyLine.SHOT
     };
-    int[] penaltyValues = new int[] {5, 2, 3};
+    int[] penaltyValues = new int[] {5, 1, 3};
     // ---End variables---
 
     Dice dice;
@@ -340,7 +340,7 @@ class GeneralCardStateTest {
         }
 
         ShipComponent cannon_player2 = new CannonComponent(connectorsMap);
-        cannon_player4.setPointing(Side.EAST);
+        cannon_player2.setPointing(Side.EAST);
 
 
         // player1
@@ -681,27 +681,24 @@ class GeneralCardStateTest {
             assertTrue(false);
         }
 
-        // Riccardo non ne ha, calcolato in automatico
-
-        // Filippo non ne ha, calcolato in automatico
-
-        // Mattia attiva il motore doppio
-
+        // Riccardo ha un motore doppio, lo attiva
         try {
             this.game.getCurrentCard().acceptEnginePower(8, 6);
-            this.game.getCurrentCard().removeBattery(4,7, player3);
+            this.game.getCurrentCard().removeBattery(4,7, player2);
         } catch (Exception e) {
             System.out.println(e);
             assertTrue(false);
-            throw new RuntimeException(e);
         }
 
-        // La penalità spetta a Riccardo, più avanti nella FlightBoard
+        // Filippo non ne ha, calcolato in automatico
+
+        // Mattia non ne ha, calcolato in automatico
+
+        // La penalità spetta a Filippo, più avanti nella FlightBoard
 
         // Devo selezionare le cabine da cui togliere gli abitanti
         try {
             this.game.getCurrentCard().removeAstro(8,8);
-            this.game.getCurrentCard().removeAstro(8,9);
         } catch (Exception e) {
             assertTrue(false);
             throw new RuntimeException(e);
@@ -709,13 +706,7 @@ class GeneralCardStateTest {
 
         // Finito con la seconda penalità si passa alla terza
 
-        // Tommaso fa la decline del cannone -> potenza = 1
-        try {
-            this.game.getCurrentCard().declineFirePower(9,8);
-        } catch (Exception e) {
-            assertTrue(false);
-            throw new RuntimeException(e);
-        }
+        // Tommaso non ne ha -> potenza = 1
 
         // Riccardo non ne ha -> potenza = 0.5
 
@@ -746,6 +737,14 @@ class GeneralCardStateTest {
         try {
             this.game.getCurrentCard().applyEffect(player3);
         } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        try {
+            this.game.getCurrentCard().applyEffect(player3);
+        } catch (Exception e) {
+            System.out.println(e);
             assertTrue(false);
             throw new RuntimeException(e);
         }
