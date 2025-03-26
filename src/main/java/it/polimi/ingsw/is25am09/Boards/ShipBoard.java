@@ -639,7 +639,7 @@ public class ShipBoard {
             for (int j = 0; j < width; j++) {
                 if (!this.isUsableCoordinates(j + this.xCellsOfSet, i + this.yCellsOfSet)) {
                     if (getComponent(j + this.xCellsOfSet, i + this.yCellsOfSet) != null) {
-                        if (grid[j][i].getType() == componentType) {
+                        if (grid[i][j].getType() == componentType) {
                             int[] coordinate = new int[2];
                             coordinate[0] = j + xCellsOfSet;
                             coordinate[1] = i + yCellsOfSet;
@@ -664,8 +664,8 @@ public class ShipBoard {
             for (int j = 0; j < width; j++) {
                 if (!this.isUsableCoordinates(j + this.xCellsOfSet, i + this.yCellsOfSet)) {
                     if (getComponent(j + this.xCellsOfSet, i + this.yCellsOfSet) != null){
-                        if (grid[j][i].getType() == componentType) {
-                            components.add(grid[j][i]);
+                        if (grid[i][j].getType() == componentType) {
+                            components.add(grid[i][j]);
                         }
                     }
                 }
@@ -1008,45 +1008,55 @@ public class ShipBoard {
                         throw new RuntimeException(e);
                     }
                     if (!checkConnectors[0]) {
-                        temp[0] = j+xCellsOfSet;
-                        temp[1] = i+yCellsOfSet;
-                        tempList = errors.get(1);
-                        tempList.add(temp);
-                        errors.put(1, tempList);
+                        if(errors.get(1)!=null) {
+                            temp[0] = j + xCellsOfSet;
+                            temp[1] = i + yCellsOfSet;
+                            tempList = errors.get(1);
+                            tempList.add(temp);
+                            errors.put(1, tempList);
+                        }
                     }
                     if (!checkConnectors[1]) {
-                        temp[0] = j+xCellsOfSet;
-                        temp[1] = i+yCellsOfSet;
-                        tempList = errors.get(2);
-                        tempList.add(temp);
-                        errors.put(2, tempList);
+                        if(errors.get(2)!=null) {
+                            temp[0] = j + xCellsOfSet;
+                            temp[1] = i + yCellsOfSet;
+                            tempList = errors.get(2);
+                            tempList.add(temp);
+                            errors.put(2, tempList);
+                        }
                     }
                     if (!checkConnectors[2]) {
-                        temp[0] = j+xCellsOfSet;
-                        temp[1] = i+yCellsOfSet;
-                        tempList = errors.get(3);
-                        tempList.add(temp);
-                        errors.put(3, tempList);
+                        if(errors.get(3)!=null) {
+                            temp[0] = j + xCellsOfSet;
+                            temp[1] = i + yCellsOfSet;
+                            tempList = errors.get(3);
+                            tempList.add(temp);
+                            errors.put(3, tempList);
+                        }
                     }
 
                     // check if it is an engine for RULE 4 and 5
                     if (grid[i][j].getType() == ShipComponentType.ENGINE) {
                         // check engine direction RULE 4
                         if (!checkEngineDirection(j, i)) {
-                            temp[0] = j+xCellsOfSet;
-                            temp[1] = i+yCellsOfSet;
-                            tempList = errors.get(4);
-                            tempList.add(temp);
-                            errors.put(4, tempList);
+                            if(errors.get(4)!=null) {
+                                temp[0] = j + xCellsOfSet;
+                                temp[1] = i + yCellsOfSet;
+                                tempList = errors.get(4);
+                                tempList.add(temp);
+                                errors.put(4, tempList);
+                            }
                         }
 
                         // check engine connection RULE 5
                         if (!checkEngineConnection(j, i)) {
-                            temp[0] = j+xCellsOfSet;
-                            temp[1] = i+yCellsOfSet;
-                            tempList = errors.get(5);
-                            tempList.add(temp);
-                            errors.put(5, tempList);
+                            if(errors.get(5)!=null){
+                                temp[0] = j+xCellsOfSet;
+                                temp[1] = i+yCellsOfSet;
+                                tempList = errors.get(5);
+                                tempList.add(temp);
+                                errors.put(5, tempList);
+                            }
                         }
                     }
 
@@ -1054,11 +1064,13 @@ public class ShipBoard {
                     if (grid[i][j].getType() == ShipComponentType.CANNON) {
                         // check cannons RULE 6
                         if (!checkCannons(j, i)) {
-                            temp[0] = j+xCellsOfSet;
-                            temp[1] = i+yCellsOfSet;
-                            tempList = errors.get(6);
-                            tempList.add(temp);
-                            errors.put(6, tempList);
+                            if(errors.get(6) != null){
+                                temp[0] = j+xCellsOfSet;
+                                temp[1] = i+yCellsOfSet;
+                                tempList = errors.get(6);
+                                tempList.add(temp);
+                                errors.put(6, tempList);
+                            }
                         }
                     }
                 }
@@ -1067,12 +1079,14 @@ public class ShipBoard {
 
         // check isolated parts RULE 7
         if (!checkIsolatedParts()) {
-            // Set as cell [-height,-width] --> indicates the entire ship
-            temp[0] = -width;
-            temp[1] = -height;
-            tempList = errors.get(7);
-            tempList.add(temp);
-            errors.put(7, tempList);
+            if (errors.get(7) != null) {
+                // Set as cell [-height,-width] --> indicates the entire ship
+                temp[0] = -width;
+                temp[1] = -height;
+                tempList = errors.get(7);
+                tempList.add(temp);
+                errors.put(7, tempList);
+            }
         }
         if (errors.isEmpty() || errors.size() == 0) {
             this.noConstructionErrors = true;
@@ -1090,8 +1104,11 @@ public class ShipBoard {
      * @throws Exception If an error occurs during component or neighbor checking
      */
     private Boolean[] checkConnectors(int x, int y) throws Exception {
-        ShipComponent component = getComponent(x, y);
+        ShipComponent component = getComponent(x+xCellsOfSet, y+yCellsOfSet);
         Boolean[] okRules = new Boolean[3];
+        okRules[0] = true;
+        okRules[1] = true;
+        okRules[2] = true;
 
         int north = component.getConnectors(Side.NORTH);
         int east = component.getConnectors(Side.EAST);
@@ -1433,7 +1450,7 @@ public class ShipBoard {
      *
      * @param errors Map of rule violations with rule numbers as keys and lists of coordinates as values
      */
-    public void ShowSuggestion(Map<Integer, List<int[]>> errors) {
+    public void showSuggestions(Map<Integer, List<int[]>> errors) {
         // TO BE DEFINED HOW THE VIEW WILL DISPLAY THIS. FOR NOW USING PRINTF
         for (Map.Entry<Integer, List<int[]>> entry : errors.entrySet()) {
             Integer key = entry.getKey();

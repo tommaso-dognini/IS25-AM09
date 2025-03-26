@@ -3,6 +3,7 @@ package it.polimi.ingsw.is25am09.Boards;
 import it.polimi.ingsw.is25am09.Game.Game;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.*;
+import org.intellij.lang.annotations.PrintFormat;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -232,7 +233,7 @@ class ShipBoardTest {
         map47 = new HashMap<>();
         map47.put(Side.EAST, 2);
         c47 = new CannonComponent(map47);
-        //c47.leftRotate();
+        c47.leftRotate();
         try {
             shipBoard.placeComponent(c47, 4, 7);
         } catch (Exception e) {
@@ -827,7 +828,9 @@ class ShipBoardTest {
     // Testo anche tutte le sottofunzioni interne insieme
     @Test
     void shouldCheckShipStructure(){
-        //TODO tommi
+        Map<Integer,List<int[]>> shipStructure ;
+        shipStructure = shipBoard.checkShipStructure();
+        assertEquals(0,shipStructure.size());
     }
 
     @Test
