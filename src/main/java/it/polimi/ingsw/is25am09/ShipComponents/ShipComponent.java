@@ -63,8 +63,12 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
 
     //+getConnectors(side: Side) : int
 
-    public int getConnectors(Side side) throws NullPointerException{
-        return connectorsMap.get(side);
+    public int getConnectors(Side side){
+        if(connectorsMap.get(side) == null){
+            return 0;
+        }else{
+            return connectorsMap.get(side);
+        }
     }
 
     //    +isFlipped() : bool
