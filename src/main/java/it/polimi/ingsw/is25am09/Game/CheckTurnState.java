@@ -321,8 +321,7 @@ public class CheckTurnState implements State {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
                     this.game.setState(this.game.getStatesMap().get("DRAWING"));
                 }
-                else
-                {
+                else {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                     this.game.getPlayerRankingBeforeDrawing().removeFirst();
                     this.game.setState(this.game.getStatesMap().get("TURN"));
@@ -374,7 +373,7 @@ public class CheckTurnState implements State {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                     this.game.getPlayerRankingBeforeDrawing().removeFirst();
                     this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
-                    this.game.getCurrentCard().enginePower(this.game.getCurrentPlayer());
+                    this.game.getCurrentCard().firePower(this.game.getCurrentPlayer());
                 }
                 break;
 
@@ -405,7 +404,7 @@ public class CheckTurnState implements State {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                     this.game.getPlayerRankingBeforeDrawing().removeFirst();
                     this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
-                    this.game.getCurrentCard().enginePower(this.game.getCurrentPlayer());
+                    this.game.getCurrentCard().firePower(this.game.getCurrentPlayer());
                 }
                 break;
 

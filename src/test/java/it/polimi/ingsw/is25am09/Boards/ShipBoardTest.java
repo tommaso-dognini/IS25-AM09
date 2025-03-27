@@ -657,270 +657,360 @@ class ShipBoardTest {
     }
 
     @Test
-    void shouldGetConnectedComponents(){
-        try {
-            shipBoard.removeComponent(8, 6);
-            shipBoard.placeComponent(shipComponent, 8,6);
-            shipBoard.removeComponent(8, 9);
-            shipBoard.placeComponent(shipComponent2, 8,9);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
+    void shouldIsValidCoordinates(){
+        // test with valid coordinates
+        assertTrue(shipBoard.isValidCoordinates(7,7));
+        assertTrue(shipBoard.isValidCoordinates(8,9));
+        assertTrue(shipBoard.isValidCoordinates(5,6));
+        //test with not valid coordinates
+        assertFalse(shipBoard.isValidCoordinates(4,6));
+        assertFalse(shipBoard.isValidCoordinates(4,5));
+        assertFalse(shipBoard.isValidCoordinates(7,5));
+        assertFalse(shipBoard.isValidCoordinates(10,10));
+    }
 
-        //isolo i due componenti da testare
+    @Test
+    void shouldIsUsableCoordinates(){
+        // test with not empty cell
+        assertFalse(shipBoard.isUsableCoordinates(7,7));
+        try {
+            shipBoard.removeComponent(7,7);
+            // test with empty cell
+            assertTrue(shipBoard.isUsableCoordinates(7,7));
+            shipBoard.placeComponent(c77, 7,7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        // test with not valid cell
+        assertFalse(shipBoard.isUsableCoordinates(7,9));
+        assertFalse(shipBoard.isUsableCoordinates(10,6));
+        // test with column
+        // returns true if the entire column is empty
+        assertFalse(shipBoard.isUsableCoordinates(7,-1));
         try{
-            shipBoard.removeComponent(8,5);
-            shipBoard.removeComponent(8,7);
+            shipBoard.removeComponent(7,7);
+            shipBoard.removeComponent(7,8);
             shipBoard.removeComponent(7,6);
-            shipBoard.removeComponent(9,6);
-            shipBoard.removeComponent(8,8);
-            shipBoard.removeComponent(9,9);
-        } catch (Exception e) {
-            System.out.println(e);
+            // test with empty column
+            assertTrue(shipBoard.isUsableCoordinates(7,-1));
+            shipBoard.placeComponent(c77, 7,7);
+            shipBoard.placeComponent(c76, 7,6);
+            shipBoard.placeComponent(c78, 7,8);
+        }catch (Exception e){
+            throw new RuntimeException(e);
         }
 
-        // connettori sud e est 3, nord 1
-
-        //8,6 link con 8,5 e 8,7 (3 e 5)
-        //8,9 link con 8,8 e 8,10 (4)
-
-        ShipComponent shipComponent3 = new VitalSupportComponent(connectorsMap, AlienType.BROWN);
-        ShipComponent shipComponent4 = new VitalSupportComponent(connectorsMap, AlienType.PURPLE);
-        ShipComponent shipComponent5 = new VitalSupportComponent(connectorsMap, AlienType.BROWN);
-
-        try {
-            shipBoard.placeComponent(shipComponent3, 8,5);
-            shipBoard.placeComponent(shipComponent5, 8,7);
-            shipBoard.placeComponent(shipComponent4, 8,8);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        List<ShipComponent> ottosei = new ArrayList<>();
-        ottosei.add(shipComponent3);
-        ottosei.add(shipComponent5);
-
-        List<ShipComponent> ottonove = new ArrayList<>();
-        ottonove.add(shipComponent4);
-
-        try {
-            for (ShipComponent shipcomponent :  ottosei) {
-                assertTrue(shipBoard.getConnectedComponents(8,6).contains(shipcomponent));
-            }
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        try {
-            for (ShipComponent shipcomponent :  ottonove) {
-                assertTrue(shipBoard.getConnectedComponents(8,9).contains(shipcomponent));
-            }
-        } catch (Exception e) {
-            System.out.println(e);
+        // test with row
+        // returns true if the entire row is empty
+        assertFalse(shipBoard.isUsableCoordinates(-1,5));
+        try{
+            shipBoard.removeComponent(6,5);
+            shipBoard.removeComponent(8,5);
+            // test with empty column
+            assertTrue(shipBoard.isUsableCoordinates(-1,5));
+        }catch (Exception e){
+            throw new RuntimeException(e);
         }
     }
 
-    // Test solo con una delle due coordinate negative, il resto già provato
-    // contiene anche implicitamente il test di isValidCoordinates
     @Test
-    void shouldIsUsableCoordinates(){
-        // testo prima con un solo componente nella riga, poi con 0 (per colonna non testo, è uguale)
-
-        // x va da 4 a 10 (inclusi), y va da 5 a 9 (inclusi)
-        // prendo come test la y = 5
-        // celle vuote: 4, 5, 7, 9, 10
-
-        // tutte le celle disponibili sono piene
-        assertFalse(shipBoard.isUsableCoordinates(-1, 5));
-
-        // lascio solo 8,5; elimino 6,5
+    void shouldGetConnectedComponents(){
+        List<ShipComponent> list = new ArrayList<>();
+        List<ShipComponent> returnList;
+        // test 0 get from empty cell
+        try{
+            shipBoard.removeComponent(6,6);
+        }catch (Exception e){
+            throw new RuntimeException(e);
+        }
         try {
-            shipBoard.removeComponent(6, 5);
-        }
-        catch (Exception e) {
-            System.out.println(e);
+           returnList = shipBoard.getConnectedComponents(6,6);
+        } catch (Exception e) {
+            assertEquals("Component not found - Cell is empty", e.getMessage());
         }
 
-        // una è occupata, quindi false
-        assertFalse(shipBoard.isUsableCoordinates(-1, 5));
-
+        // test01 component without neighbors
         try {
-            shipBoard.removeComponent(8, 5);
-        }
-        catch (Exception e) {
-            System.out.println(e);
+            returnList = shipBoard.getConnectedComponents(6,5);
+            assertTrue(returnList.isEmpty());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
 
-        // tutta la riga vuota, quindi true
-        assertTrue(shipBoard.isUsableCoordinates(-1, 5));
+        // test1
+        list.add(c86);
+        try {
+            returnList = shipBoard.getConnectedComponents(8,5);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        assertEquals(list.size(), returnList.size());
+        for (ShipComponent shipComponent : returnList) {
+            assertTrue(list.contains(shipComponent));
+        }
+
+        // test2
+        list.clear();
+        list.add(c88);
+        list.add(c86);
+        list.add(c77);
+        try {
+            returnList = shipBoard.getConnectedComponents(8,7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        assertEquals(list.size(), returnList.size());
+        for (ShipComponent shipComponent : returnList) {
+            assertTrue(list.contains(shipComponent));
+        }
+        // test on the borders
+        list.clear();
+        list.add(c48);
+        list.add(c59);
+        try {
+            returnList = shipBoard.getConnectedComponents(4,9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        assertEquals(list.size(), returnList.size());
+        for (ShipComponent shipComponent : returnList) {
+            assertTrue(list.contains(shipComponent));
+        }
+        // test on the borders
+        list.clear();
+        list.add(c108);
+        try {
+            returnList = shipBoard.getConnectedComponents(10,9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        assertEquals(list.size(), returnList.size());
+        for (ShipComponent shipComponent : returnList) {
+            assertTrue(list.contains(shipComponent));
+        }
     }
 
     @Test
     void shouldRemoveComponentAtRow()
     {
-        // rimuove il primo componente che incontra
+        // test 0 remove from south or north
+        try {
+            shipBoard.removeComponentAtRow(5, Side.NORTH);
+        } catch (Exception e) {
+            assertEquals("Incompatible side", e.getMessage());
+        }
+        try {
+            shipBoard.removeComponentAtRow(5, Side.SOUTH);
+        } catch (Exception e) {
+            assertEquals("Incompatible side", e.getMessage());
+        }
 
-        // x va da 4 a 10 (inclusi), y va da 5 a 9 (inclusi)
-        // prendo come test la y = 5
-        // celle vuote: 4, 5, 7, 9, 10
-
-        // prima rimuovo 8,5; poi 6,5 (da est)
+        // test empty row
+        try {
+            shipBoard.removeComponent(6, 5);
+            shipBoard.removeComponent(8, 5);
+        }catch (Exception e){
+            throw new RuntimeException(e);
+        }
+        try {
+            shipBoard.removeComponentAtRow(5, Side.WEST);
+        } catch (Exception e) {
+            assertEquals("Row is empty", e.getMessage());
+        }
         try {
             shipBoard.removeComponentAtRow(5, Side.EAST);
         } catch (Exception e) {
-            System.out.println(e);
+            assertEquals("Row is empty", e.getMessage());
         }
 
-        assertNull(shipBoard.getComponent(8, 5));
+        // put back components
+        try{
+            shipBoard.placeComponent(c65, 6,5);
+            shipBoard.placeComponent(c85, 8,5);
+        }catch (Exception e){
+            throw new RuntimeException(e);
+        }
 
 
+        // test 1 from west
+        assertEquals(c65, shipBoard.getComponent(6,5));
         try {
-            shipBoard.removeComponentAtRow(5, Side.EAST);
+            shipBoard.removeComponentAtRow(5, Side.WEST);
         } catch (Exception e) {
-            System.out.println(e);
+            throw new RuntimeException(e);
         }
+        assertEquals(null, shipBoard.getComponent(6,5));
+        // check also didn't remove anything else
+        assertEquals(c85, shipBoard.getComponent(8,5));
+        assertEquals(c66, shipBoard.getComponent(6,6));
 
-        assertNull(shipBoard.getComponent(6, 5));
-
+        // place back the component
         try {
-            shipBoard.placeComponent(shipComponent, 8, 5);
-            shipBoard.placeComponent(shipComponent, 6, 5);
+            shipBoard.placeComponent(c65, 6,5);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
-        // provo lo stesso da ovest
-
-        // prima rimuovo 6,5; poi 8,5 (da est)
+        // test 2 from East
+        assertEquals(c85, shipBoard.getComponent(8,5));
         try {
-            shipBoard.removeComponentAtRow(5, Side.WEST);
+            shipBoard.removeComponentAtRow(5, Side.EAST);
         } catch (Exception e) {
-            System.out.println(e);
+            throw new RuntimeException(e);
         }
-
-        assertNull(shipBoard.getComponent(6, 5));
-
-
-        try {
-            shipBoard.removeComponentAtRow(5, Side.WEST);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        assertNull(shipBoard.getComponent(8, 5));
-
+        assertEquals(null, shipBoard.getComponent(8,5));
+        // check also didn't remove anything else
+        assertEquals(c86, shipBoard.getComponent(8,6));
+        assertEquals(c65, shipBoard.getComponent(6,5));
     }
 
     @Test
     void shouldRemoveComponentAtColumn()
     {
-        // rimuove il primo componente che incontra
-
-        // x va da 4 a 10 (inclusi), y va da 5 a 9 (inclusi)
-        // prendo come test la x = 4
-        // celle vuote: 5, 6
-
-        // prima rimuovo 4,7; poi 4,8, poi 4,9 (da sud)
+        // test 0 remove from west or east
         try {
-            shipBoard.removeComponentAtColumn(4, Side.SOUTH);
+            shipBoard.removeComponentAtColumn(5, Side.WEST);
         } catch (Exception e) {
-            System.out.println(e);
+            assertEquals("Incompatible side", e.getMessage());
+        }
+        try {
+            shipBoard.removeComponentAtColumn(5, Side.EAST);
+        } catch (Exception e) {
+            assertEquals("Incompatible side", e.getMessage());
         }
 
-        assertNull(shipBoard.getComponent(4, 7));
-
-
+        // test empty column
+        try{
+            shipBoard.removeComponent(5,6);
+            shipBoard.removeComponent(5,7);
+            shipBoard.removeComponent(5,8);
+            shipBoard.removeComponent(5,9);
+        }catch (Exception e){
+            throw new RuntimeException(e);
+        }
         try {
-            shipBoard.removeComponentAtColumn(4, Side.SOUTH);
+            shipBoard.removeComponentAtColumn(5, Side.NORTH);
         } catch (Exception e) {
-            System.out.println(e);
+            assertEquals("Column is empty", e.getMessage());
+        }
+        try {
+            shipBoard.removeComponentAtColumn(5, Side.SOUTH);
+        } catch (Exception e) {
+            assertEquals("Column is empty", e.getMessage());
         }
 
-        assertNull(shipBoard.getComponent(4, 8));
-
+        // test 1 from North
+        assertEquals(c76, shipBoard.getComponent(7,6));
         try {
-            shipBoard.removeComponentAtColumn(4, Side.SOUTH);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        assertNull(shipBoard.getComponent(4, 9));
-
-        try {
-            shipBoard.placeComponent(shipComponent, 4, 9);
-            shipBoard.placeComponent(shipComponent, 4, 8);
-            shipBoard.placeComponent(shipComponent, 4, 7);
+            shipBoard.removeComponentAtColumn(7, Side.NORTH);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+        assertEquals(null, shipBoard.getComponent(7,6));
+        // check also didn't remove anything else
+        assertEquals(c77, shipBoard.getComponent(7,7));
 
-        // provo lo stesso da ovest
-
-        // prima rimuovo 4,9; poi 4,8, poi 4,7 (da nord)
+        // test 2 from south
+        assertEquals(c78, shipBoard.getComponent(7,8));
         try {
-            shipBoard.removeComponentAtColumn(4, Side.NORTH);
+            shipBoard.removeComponentAtColumn(7, Side.SOUTH);
         } catch (Exception e) {
-            System.out.println(e);
+            throw new RuntimeException(e);
         }
-
-        assertNull(shipBoard.getComponent(4, 9));
-
-
-        try {
-            shipBoard.removeComponentAtColumn(4, Side.NORTH);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        assertNull(shipBoard.getComponent(4, 8));
-
-        try {
-            shipBoard.removeComponentAtColumn(4, Side.NORTH);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        assertNull(shipBoard.getComponent(4, 7));
+        assertEquals(null, shipBoard.getComponent(7,8));
+        // check also didn't remove anything else
+        assertEquals(c77, shipBoard.getComponent(7,7));
     }
 
     @Test
     void shouldGetAllComponentsAtRow()
     {
-        // x va da 4 a 10 (inclusi), y va da 5 a 9 (inclusi)
-        // prendo come test la y = 5
-        // celle vuote: 4, 5, 7, 9, 10
-        // celle piene = 2
-
-        List<ShipComponent> shipComponents = new ArrayList<>();
-        shipComponents.add(shipComponent);
-        shipComponents.add(shipComponent);
-
+        List<ShipComponent> list = new ArrayList<>();
+        List<ShipComponent> returnList;
+        //test 1 from west
+        list.add(c65);
+        list.add(c85);
         try {
-            assertEquals(shipBoard.getAllComponentsAtRow(5, Side.WEST), shipComponents);
+            returnList = shipBoard.getAllComponentsAtRow(5, Side.WEST);
         } catch (Exception e) {
-            System.out.println(e);
+            throw new RuntimeException(e);
+        }
+        assertEquals(list.size(), returnList.size());
+        for (int i = 0; i < list.size(); i++) {
+            assertEquals(list.get(i), returnList.get(i));
+        }
+        // test e from east
+        list.clear();
+        list.add(c85);
+        list.add(c65);
+        try {
+            returnList = shipBoard.getAllComponentsAtRow(5, Side.EAST);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        assertEquals(list.size(), returnList.size());
+        for (int i = 0; i < list.size(); i++) {
+            assertEquals(list.get(i), returnList.get(i));
+        }
+        // test from nord or south
+        try {
+            returnList = shipBoard.getAllComponentsAtRow(5, Side.NORTH);
+        } catch (Exception e) {
+            assertEquals("Incompatible side", e.getMessage());
+        }
+        try {
+            returnList = shipBoard.getAllComponentsAtRow(5, Side.SOUTH);
+        } catch (Exception e) {
+            assertEquals("Incompatible side", e.getMessage());
         }
     }
 
     @Test
     void shouldGetAllComponentsAtColumn()
     {
-        // x va da 4 a 10 (inclusi), y va da 5 a 9 (inclusi)
-        // prendo come test la x = 4
-        // celle vuote: 5, 6
-        // celle piene = 3
-
-        List<ShipComponent> shipComponents = new ArrayList<>();
-        shipComponents.add(shipComponent);
-        shipComponents.add(shipComponent);
-        shipComponents.add(shipComponent);
-
+        List<ShipComponent> list = new ArrayList<>();
+        List<ShipComponent> returnList;
+        //test 1 from north
+        list.add(c76);
+        list.add(c77);
+        list.add(c78);
+        assertEquals(c78, shipBoard.getComponent(7,8));
+        assertEquals(c76, shipBoard.getComponent(7,6));
+        assertEquals(c77, shipBoard.getComponent(7,7));
         try {
-            assertEquals(shipBoard.getAllComponentsAtColumn(4, Side.NORTH), shipComponents);
+            returnList = shipBoard.getAllComponentsAtColumn(7, Side.NORTH);
         } catch (Exception e) {
-            System.out.println(e);
+            throw new RuntimeException(e);
         }
-
+        assertEquals(list.size(), returnList.size());
+        for (int i = 0; i < list.size(); i++) {
+            assertEquals(list.get(i), returnList.get(i));
+        }
+        // test e from south
+        list.clear();
+        list.add(c78);
+        list.add(c77);
+        list.add(c76);
+        try {
+            returnList = shipBoard.getAllComponentsAtColumn(7, Side.SOUTH);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        assertEquals(list.size(), returnList.size());
+        for (int i = 0; i < list.size(); i++) {
+            assertEquals(list.get(i), returnList.get(i));
+        }
+        // test from west or east
+        try {
+            returnList = shipBoard.getAllComponentsAtColumn(7, Side.WEST);
+        } catch (Exception e) {
+            assertEquals("Incompatible side", e.getMessage());
+        }
+        try {
+            returnList = shipBoard.getAllComponentsAtColumn(7, Side.EAST);
+        } catch (Exception e) {
+            assertEquals("Incompatible side", e.getMessage());
+        }
     }
 
     @Test
@@ -939,80 +1029,21 @@ class ShipBoardTest {
 
     @Test
     void shouldGetTotalResourcesMap(){
+        Map<ResourceType, Integer> map ;
+
+        // test with no resources
+        map = shipBoard.getTotalResourcesMap();
+        assertEquals(0, map.size());
+
+        // add some resources
         try {
-            shipBoard.removeComponent(4,7);
-            shipBoard.removeComponent(4,8);
-            shipBoard.removeComponent(4,9);
+            c69.addResources(ResourceType.BLUE,2);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-        Map<ResourceType, Integer> map1 = new HashMap();
-        ShipComponent res1 = new HoldComponent(connectorsMap, 3, map1);
-        Map<ResourceType, Integer> map2 = new HashMap();
-        ShipComponent res2 = new SpecialHoldComponent(connectorsMap, 5, map2);
-        Map<ResourceType, Integer> map3 = new HashMap();
-        ShipComponent res3 = new HoldComponent(connectorsMap, 0, map3);
-
-        try {
-            shipBoard.placeComponent(res1, 4, 7);
-            shipBoard.placeComponent(res2, 4, 8);
-            shipBoard.placeComponent(res3, 4, 9);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
-        assertEquals(map1, shipBoard.getTotalResourcesMap());
-
-        try {
-            res1.addResources(ResourceType.RED, 2);
-        } catch (Exception e) {
-            // non posso aggiungere rossa
-            System.out.println(e);
-        }
-
-        try {
-            res1.addResources(ResourceType.BLUE, 2);
-            res3.addResources(ResourceType.BLUE, 2);
-        } catch (Exception e) {
-            // superato massima capacità
-            System.out.println(e);
-        }
-
-        try {
-            res1.addResources(ResourceType.GREEN, 1);
-            res2.addResources(ResourceType.RED, 6);
-        } catch (Exception e) {
-            // superato massima capacità
-            System.out.println(e);
-        }
-
-        try {
-            res2.addResources(ResourceType.RED, 3);
-            res2.addResources(ResourceType.YELLOW, 3);
-        } catch (Exception e) {
-            // superato massima capacità
-            System.out.println(e);
-        }
-
-        try {
-            res2.addResources(ResourceType.YELLOW, 1);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        try {
-            res2.addResources(ResourceType.BLUE, 1);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        Map<ResourceType, Integer> map4 = new HashMap();
-        map4.put(ResourceType.RED, 3);
-        map4.put(ResourceType.BLUE, 3);
-        map4.put(ResourceType.GREEN, 1);
-        map4.put(ResourceType.YELLOW, 1);
-
-        assertEquals(map4,  shipBoard.getTotalResourcesMap());
+        map = shipBoard.getTotalResourcesMap();
+        assertEquals(1, map.size());
+        assertEquals(2, map.get(ResourceType.BLUE));
     }
 
 }
