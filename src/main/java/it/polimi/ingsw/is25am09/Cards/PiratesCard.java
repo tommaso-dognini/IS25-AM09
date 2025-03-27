@@ -369,7 +369,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         }
 
         if(gamePlayersCopy.isEmpty()){
-            this.
+            //this.
         }
     }
 

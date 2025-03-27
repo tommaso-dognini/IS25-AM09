@@ -371,13 +371,13 @@ public class ShipBoard {
     public List<ShipComponent> getConnectedComponents(int x, int y) throws Exception {
         int xCoordinate = x - xCellsOfSet;
         int yCoordinate = y - yCellsOfSet;
-        List<ShipComponent> neighbours = getNeighbours(xCoordinate, yCoordinate);
-        List<ShipComponent> connectedComponents = new ArrayList<ShipComponent>();
 
         // check if the cell is empty
         if (grid[yCoordinate][xCoordinate] == null) {
             throw new Exception("Component not found - Cell is empty");
         }
+        List<ShipComponent> neighbours = getNeighbours(xCoordinate, yCoordinate);
+        List<ShipComponent> connectedComponents = new ArrayList<ShipComponent>();
 
         // if it doesn't have neighbours, it's not linked
         if (neighbours.isEmpty()) {
@@ -403,10 +403,10 @@ public class ShipBoard {
             neighbourCoordinates[1] = neighbourCoordinates[1] - yCellsOfSet;
 
             // then I need the connectors on every side of the  neighbour component
-            int neighbourNorth = grid[yCoordinate][xCoordinate].getConnectors(Side.NORTH);
-            int neighbourEast = grid[yCoordinate][xCoordinate].getConnectors(Side.EAST);
-            int neighbourSouth = grid[yCoordinate][xCoordinate].getConnectors(Side.SOUTH);
-            int neighbourWest = grid[yCoordinate][xCoordinate].getConnectors(Side.WEST);
+            int neighbourNorth = grid[neighbourCoordinates[1]][neighbourCoordinates[0]].getConnectors(Side.NORTH);
+            int neighbourEast = grid[neighbourCoordinates[1]][neighbourCoordinates[0]].getConnectors(Side.EAST);
+            int neighbourSouth = grid[neighbourCoordinates[1]][neighbourCoordinates[0]].getConnectors(Side.SOUTH);
+            int neighbourWest = grid[neighbourCoordinates[1]][neighbourCoordinates[0]].getConnectors(Side.WEST);
 
             // depending on the side, check the connectors
             if (neighbourCoordinates[0]==xCoordinate+1){
@@ -437,21 +437,7 @@ public class ShipBoard {
                         connectedComponents.add(neighbour);
                     }
                 }
-            }else if (neighbourCoordinates[1]==yCoordinate+1){
-                if(north == 3){
-                    if(neighbourSouth > 0){
-                        connectedComponents.add(neighbour);
-                    }
-                } else if (north == 2) {
-                    if(neighbourSouth == 2 || neighbourSouth == 3){
-                        connectedComponents.add(neighbour);
-                    }
-                } else if (north == 1) {
-                    if(neighbourSouth == 1 || neighbourSouth == 3){
-                        connectedComponents.add(neighbour);
-                    }
-                }
-            }else if (neighbourCoordinates[1]==yCoordinate-1){
+            }else if (neighbourCoordinates[1]==yCoordinate+1){ // below
                 if(south == 3){
                     if(neighbourNorth > 0){
                         connectedComponents.add(neighbour);
@@ -462,6 +448,20 @@ public class ShipBoard {
                     }
                 } else if (south == 1) {
                     if(neighbourNorth == 1 || neighbourNorth == 3){
+                        connectedComponents.add(neighbour);
+                    }
+                }
+            }else if (neighbourCoordinates[1]==yCoordinate-1){ // above
+                if(north == 3){
+                    if(neighbourSouth > 0){
+                        connectedComponents.add(neighbour);
+                    }
+                } else if (north == 2) {
+                    if(neighbourSouth == 2 || neighbourSouth == 3){
+                        connectedComponents.add(neighbour);
+                    }
+                } else if (north == 1) {
+                    if(neighbourSouth == 1 || neighbourSouth == 3){
                         connectedComponents.add(neighbour);
                     }
                 }
@@ -831,7 +831,7 @@ public class ShipBoard {
             return componentColumn;
         } else if (side == Side.NORTH) {
             // add all the column components to the componentColumn
-            for (int i = 0; i > height-1; i++) {
+            for (int i = 0; i < height; i++) {
                 if (grid[i][column-xCellsOfSet] != null) {
                     componentColumn.add(grid[i][column-xCellsOfSet]);
                 }
@@ -1133,10 +1133,10 @@ public class ShipBoard {
                 throw new Exception(e);
             }
             // then I need the connectors on every side of the neighbour component
-            int neighbourNorth = grid[y][x].getConnectors(Side.NORTH);
-            int neighbourEast = grid[y][x].getConnectors(Side.EAST);
-            int neighbourSouth = grid[y][x].getConnectors(Side.SOUTH);
-            int neighbourWest = grid[y][x].getConnectors(Side.WEST);
+            int neighbourNorth = grid[neighbourCoordinates[1]][neighbourCoordinates[0]].getConnectors(Side.NORTH);
+            int neighbourEast = grid[neighbourCoordinates[1]][neighbourCoordinates[0]].getConnectors(Side.EAST);
+            int neighbourSouth = grid[neighbourCoordinates[1]][neighbourCoordinates[0]].getConnectors(Side.SOUTH);
+            int neighbourWest = grid[neighbourCoordinates[1]][neighbourCoordinates[0]].getConnectors(Side.WEST);
 
             // depending on the side, check ALL the connectors
             if (neighbourCoordinates[0] == x+1) {
@@ -1195,35 +1195,7 @@ public class ShipBoard {
                         okRules[2] = false;
                     }
                 }
-            } else if (neighbourCoordinates[1] == y+1) {
-                if (north == 3) {
-                    if (neighbourSouth == 0) {
-                        // violation of RULE 3
-                        okRules[2] = false;
-                    }
-                } else if (north == 2) {
-                    if (neighbourSouth == 0) {
-                        // violation of RULE 3
-                        okRules[2] = false;
-                    } else if (neighbourSouth == 1) {
-                        // violation of RULE 2
-                        okRules[1] = false;
-                    }
-                } else if (north == 1) {
-                    if (neighbourSouth == 0) {
-                        // violation of RULE 3
-                        okRules[2] = false;
-                    } else if (neighbourSouth == 2) {
-                        // violation of RULE 1
-                        okRules[0] = false;
-                    }
-                } else if (north == 0) {
-                    if (neighbourSouth > 0) {
-                        // violation of RULE 3
-                        okRules[2] = false;
-                    }
-                }
-            } else if (neighbourCoordinates[1] == y-1) {
+            } else if (neighbourCoordinates[1] == y+1) {// below
                 if (south == 3) {
                     if (neighbourNorth == 0) {
                         // violation of RULE 3
@@ -1247,6 +1219,34 @@ public class ShipBoard {
                     }
                 } else if (south == 0) {
                     if (neighbourNorth > 0) {
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    }
+                }
+            } else if (neighbourCoordinates[1] == y-1) { // above
+                if (north == 3) {
+                    if (neighbourSouth == 0) {
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    }
+                } else if (north == 2) {
+                    if (neighbourSouth == 0) {
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    } else if (neighbourSouth == 1) {
+                        // violation of RULE 2
+                        okRules[1] = false;
+                    }
+                } else if (north == 1) {
+                    if (neighbourSouth == 0) {
+                        // violation of RULE 3
+                        okRules[2] = false;
+                    } else if (neighbourSouth == 2) {
+                        // violation of RULE 1
+                        okRules[0] = false;
+                    }
+                } else if (north == 0) {
+                    if (neighbourSouth > 0) {
                         // violation of RULE 3
                         okRules[2] = false;
                     }
@@ -1510,11 +1510,11 @@ public class ShipBoard {
         Map<ResourceType, Integer> temMap;
         for (int i = 0; i < height; i++) {
             for (int j = 0; j < width; j++) {
-                if (grid[i][j] != null && grid[i][j].getType() == ShipComponentType.HOLD) {
+                if (grid[i][j] != null &&  grid[i][j].getType() == ShipComponentType.HOLD)  {
                     temMap = grid[i][j].getResourceMap();
                     if (temMap != null && !temMap.isEmpty()) {
                         for (ResourceType resourceType : temMap.keySet()) {
-                            if (resourcesMap.containsKey(resourceType)) {
+                            if (resourcesMap!=null && !resourcesMap.isEmpty() && resourcesMap.containsKey(resourceType)) {
                                 resourcesMap.put(resourceType, resourcesMap.get(resourceType) + temMap.get(resourceType));
                             } else {
                                 resourcesMap.put(resourceType, temMap.get(resourceType));
