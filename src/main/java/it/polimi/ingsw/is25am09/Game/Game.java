@@ -86,80 +86,80 @@ public class Game implements GameInterface {
             // -------------------------------------------TESTING-------------------------------------------------------
 
             // ---variables---
-            Map<ResourceType, Integer> map4 = new HashMap();
-            map4.put(ResourceType.RED, 3);
-            map4.put(ResourceType.BLUE, 3);
-            map4.put(ResourceType.GREEN, 1);
-            map4.put(ResourceType.YELLOW, 1);
-
-            List<Meteor> meteors = new ArrayList<>();
-            Meteor met1;
-            Meteor met2;
-            Meteor met3;
-            met1 = new Meteor(0, Side.NORTH);
-            // ...new meteors...
-            meteors.add(met1);
-
-            List<Shot> shots = new ArrayList<>();
-            Shot shot1;
-            Shot shot2;
-            Shot shot3;
-            shot1 = new Shot(0, Side.NORTH);
-            // ...new shots...
-            shots.add(shot1);
-
-            Map<ResourceType, Integer> rewardMap = new HashMap<>();
-            rewardMap.put(ResourceType.BLUE, 0);
-            rewardMap.put(ResourceType.RED, 0);
-            rewardMap.put(ResourceType.GREEN, 0);
-            rewardMap.put(ResourceType.YELLOW, 0);
-
-            WarZoneLine[] warZoneLines = new WarZoneLine[] {
-                    WarZoneLine.LESSCREWMAN,
-                    WarZoneLine.LESSENGINEPOWER,
-                    WarZoneLine.LESSFIREPOWER,
-                    WarZoneLine.LESSFIREPOWER
-            };
-            PenaltyLine[] penaltyLines = new PenaltyLine[] {
-                    PenaltyLine.DAYLOSS,
-                    PenaltyLine.CREWLOSS,
-                    PenaltyLine.RESOURCESLOSS,
-                    PenaltyLine.SHOT
-            };
-            int[] penaltyValues = new int[] {5, 2, 3, 0};
-            // ---End variables---
-
-            Card abandonedShipCard = new AbandonedShipCard("AbandonedShip", 2, true, this, 2, 3, 3);
-            Card abandonedStationCard = new AbandonedStationCard("AbandonedStation", 2, true, this, 2, 3, map4);
-            Card epidemyCard = new EpidemyCard("Epidemy", 2, true, this, 1);
-            Card meteorShowerCard = new MeteorShowerCard("MeteorShower", 3, false, this, 2, meteors);
-            Card openSpaceCard = new OpenSpaceCard("OpenSpace", 2, true, this, 1);
-            Card piratesCard = new PiratesCard("Pirates", 3, false, this, 2, 5, 6, shots);
-            Card planetsCard = new PlanetsCard("Planets", 2, true, this, 1);
-            Card slaversCard = new SlaversCard("Slavers", 3, false, this, 2, 5, 6, 1);
-            Card smugglersCard = new SmugglersCard("Smugglers", 2, true, this, 1, 5, 4, rewardMap);
-            Card starDustCard = new StarDustCard("StarDust", 2, true, this, 1);
-            Card warZoneCard = new WarZoneCard("WarZone", 2, true, this, 1,
-                    warZoneLines, penaltyLines, penaltyValues, shots);
-
-            List<Card> carte = new ArrayList<>();
-            carte.add(abandonedShipCard);
-            carte.add(abandonedStationCard);
-            carte.add(epidemyCard);
-            carte.add(meteorShowerCard);
-            carte.add(openSpaceCard);
-            carte.add(piratesCard);
-            carte.add(planetsCard);
-            carte.add(slaversCard);
-            carte.add(smugglersCard);
-            carte.add(starDustCard);
-            carte.add(warZoneCard);
-            this.deck = new Deck(carte, this);
+//            Map<ResourceType, Integer> map4 = new HashMap();
+//            map4.put(ResourceType.RED, 3);
+//            map4.put(ResourceType.BLUE, 3);
+//            map4.put(ResourceType.GREEN, 1);
+//            map4.put(ResourceType.YELLOW, 1);
+//
+//            List<Meteor> meteors = new ArrayList<>();
+//            Meteor met1;
+//            Meteor met2;
+//            Meteor met3;
+//            met1 = new Meteor(0, Side.NORTH);
+//            // ...new meteors...
+//            meteors.add(met1);
+//
+//            List<Shot> shots = new ArrayList<>();
+//            Shot shot1;
+//            Shot shot2;
+//            Shot shot3;
+//            shot1 = new Shot(0, Side.NORTH);
+//            // ...new shots...
+//            shots.add(shot1);
+//
+//            Map<ResourceType, Integer> rewardMap = new HashMap<>();
+//            rewardMap.put(ResourceType.BLUE, 0);
+//            rewardMap.put(ResourceType.RED, 0);
+//            rewardMap.put(ResourceType.GREEN, 0);
+//            rewardMap.put(ResourceType.YELLOW, 0);
+//
+//            WarZoneLine[] warZoneLines = new WarZoneLine[] {
+//                    WarZoneLine.LESSCREWMAN,
+//                    WarZoneLine.LESSENGINEPOWER,
+//                    WarZoneLine.LESSFIREPOWER,
+//                    WarZoneLine.LESSFIREPOWER
+//            };
+//            PenaltyLine[] penaltyLines = new PenaltyLine[] {
+//                    PenaltyLine.DAYLOSS,
+//                    PenaltyLine.CREWLOSS,
+//                    PenaltyLine.RESOURCESLOSS,
+//                    PenaltyLine.SHOT
+//            };
+//            int[] penaltyValues = new int[] {5, 2, 3, 0};
+//            // ---End variables---
+//
+//            Card abandonedShipCard = new AbandonedShipCard("AbandonedShip", 2, true, this, 2, 3, 3);
+//            Card abandonedStationCard = new AbandonedStationCard("AbandonedStation", 2, true, this, 2, 3, map4);
+//            Card epidemyCard = new EpidemyCard("Epidemy", 2, true, this, 1);
+//            Card meteorShowerCard = new MeteorShowerCard("MeteorShower", 3, false, this, 2, meteors);
+//            Card openSpaceCard = new OpenSpaceCard("OpenSpace", 2, true, this, 1);
+//            Card piratesCard = new PiratesCard("Pirates", 3, false, this, 2, 5, 6, shots);
+//            Card planetsCard = new PlanetsCard("Planets", 2, true, this, 1);
+//            Card slaversCard = new SlaversCard("Slavers", 3, false, this, 2, 5, 6, 1);
+//            Card smugglersCard = new SmugglersCard("Smugglers", 2, true, this, 1, 5, 4, rewardMap);
+//            Card starDustCard = new StarDustCard("StarDust", 2, true, this, 1);
+//            Card warZoneCard = new WarZoneCard("WarZone", 2, true, this, 1,
+//                    warZoneLines, penaltyLines, penaltyValues, shots);
+//
+//            List<Card> carte = new ArrayList<>();
+//            carte.add(abandonedShipCard);
+//            carte.add(abandonedStationCard);
+//            carte.add(epidemyCard);
+//            carte.add(meteorShowerCard);
+//            carte.add(openSpaceCard);
+//            carte.add(piratesCard);
+//            carte.add(planetsCard);
+//            carte.add(slaversCard);
+//            carte.add(smugglersCard);
+//            carte.add(starDustCard);
+//            carte.add(warZoneCard);
+//            this.deck = new Deck(carte, this);
             // -------------------------------------------END TESTING-------------------------------------------------------
 
 
 
-            /* ---------------------------------SHADOWED ONLY FOR TESTING'S PURPOSE-----------------------------------------
+            //* ---------------------------------SHADOWED ONLY FOR TESTING'S PURPOSE-----------------------------------------
             this.deck = new Deck(CardLoader.loadCards(path, this), this);
 
             // load pile decks
@@ -177,7 +177,7 @@ public class Game implements GameInterface {
             this.pileDecks[1].loadPileDeck(this.deck, cardsToLoad);
             this.pileDecks[2].loadPileDeck(this.deck, cardsToLoad);
             this.pileDecks[3].loadPileDeck(this.deck, cardsToLoad);
-            ------------------------------------------------------------------------------------------------*/
+            //------------------------------------------------------------------------------------------------*/
 
 
             //load flight board
@@ -249,18 +249,28 @@ public class Game implements GameInterface {
         }
     }
 
+
     //ASSEMBLING
-    //will call: checkCardPile()
-    public void checkCardPile(Player player, PileDeck pileDeck)  {
+    /**
+     * <p>Check one of the piles in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     * @param index The index of the card pile to check (2, 3 or 4 are visible)
+     *              <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
+    public void checkCardPile(Player player, int index)  {
         try {
-            this.currentState.checkCardPile(player, pileDeck);
+            this.currentState.checkCardPile(player, index);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    // gridX and gridY are the coordinates of the grid of components
-    // x, y are the coordinates of the grid of ShipBoard grid
-    // max 2
+    /**
+     * <p>Put player's handled tile in the Booked Pile in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     *               <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void setBookedComponent(Player player) {
         try{
             this.currentState.setBookedComponent(player);
@@ -268,7 +278,12 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    //Pick a random unflipped component from the grid
+    /**
+     * <p>Pick a random unflipped component and put it into player's hand in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     *               <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void pickComponent(Player player) {
         try{
             this.currentState.pickComponent(player);
@@ -276,7 +291,14 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    //Pick a specific component from the grid
+    /**
+     * <p>Pick a component from the flipped Grid and put it into player's hand in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     * @param gridX The x coordinate on the grid 
+     * @param gridY The y coordinate on the grid
+     *              <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void pickComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.pickComponent(player, gridX, gridY);
@@ -284,6 +306,14 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
+    /**
+     * <p>Pick a component from player's ShipBoard and put it into his hand in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     * @param x The x coordinate on the ShipBoard 
+     * @param y The y coordinate on the ShipBoard
+     *          <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void pickComponentFromShipBoard(Player player, int x, int y) {
         try{
             this.currentState.pickComponentFromShipBoard(player, x, y);
@@ -291,6 +321,13 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
+    /**
+     * <p>Pick a component from player's Booked Pile and put it into his hand in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     * @param index The index of the component in the Booked Pile
+     *              <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void pickComponentFromBookedComponents(Player player, int index)  {
         try {
             this.currentState.pickComponentFromBookedComponents(player, index);
@@ -298,7 +335,14 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    //Place the handledComponent on the ShipBoard
+    /**
+     * <p>Place player's handled tile on his ShipBoard in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     * @param x The x coordinate on the ShipBoard 
+     * @param y The y coordinate on the ShipBoard
+     *          <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void placeComponent(Player player, int x, int y) {
         try{
             this.currentState.placeComponent(player, x, y);
@@ -306,7 +350,12 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    //Put back the handledComponent on the grid
+    /**
+     * <p>Put player's handled tile on the flipped grid in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     *              <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void throwComponent(Player player) {
         try{
             this.currentState.throwComponent(player);
@@ -314,7 +363,14 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    //Put back the handledComponent on the grid
+    /**
+     * <p>Put player's handled tile on the flipped grid in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     * @param gridX The x coordinate on the grid 
+     * @param gridY The y coordinate on the grid
+     *              <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void throwComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.throwComponent(player, gridX, gridY);
@@ -322,7 +378,16 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    //Will call: component.rotate()
+    /**
+     * <p>Rotate n times the selected component on player's ShipBoard in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     * @param x The x coordinate on the ShipBoard 
+     * @param y The y coordinate on the ShipBoard
+     * @param nTimes The number of times to rotate the component
+     * @param clockwise true->clockwise, false->counterclockwise
+     *          <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, nTimes, clockwise);
@@ -330,7 +395,15 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    //Will call: component.rotate()
+    /**
+     * <p>Rotate the selected component on player's ShipBoard in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     * @param x The x coordinate on the ShipBoard
+     * @param y The y coordinate on the ShipBoard
+     * @param clockwise true->clockwise, false->counterclockwise
+     *          <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void rotateComponent(Player player, int x, int y, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, clockwise);
@@ -338,7 +411,13 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    //Will call: component.rotate()
+    /**
+     * <p>Rotate player's handled tile in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     * @param clockwise true->clockwise, false->counterclockwise
+     *          <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void rotateComponent(Player player, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, clockwise);
@@ -346,7 +425,14 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    //Will call: component.rotate()
+    /**
+     * <p>Rotate n times player's handled tile in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     * @param nTimes The number of times to rotate the component
+     * @param clockwise true->clockwise, false->counterclockwise
+     *          <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void rotateComponent(Player player, int nTimes, boolean clockwise) {
         try {
             this.currentState.rotateComponent(player, nTimes, clockwise);
@@ -354,8 +440,12 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-
-    // check rules
+    /**
+     * <p>Move the hourglass in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     *          <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void moveHourglass(Player player) {
         try {
             this.currentState.moveHourglass(player);
@@ -363,7 +453,13 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    // sets terminated
+    /**
+     * <p>Ends player's assembling phase in the <b>assembling</b> phase</p>
+     * @param player The player calling the method
+     * @param position Player's starting position
+     *          <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void finishAssembling(Player  player, int position) {
         try {
             this.currentState.finishAssembling(player, position);
@@ -371,8 +467,11 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-
-    // ends assembling state
+    /**
+     * <p>Ends the assembling phase in the <b>assembling</b> phase</p>
+     *          <br>
+     * <p>Update the view with the error occurred if something goes wrong</p>
+     */
     public void finishAssembling() {
         try {
             this.currentState.finishAssembling();
@@ -779,6 +878,11 @@ public class Game implements GameInterface {
 
     public void setCurrentCard(Card card) {
         this.currentCard = card;
+    }
+
+    public PileDeck getPileDeck(int i) throws Exception {
+        if(i<1 || i>4) throw new Exception("Invalid visible pile deck index (2, 3 or 4)");
+        return this.pileDecks[i-1];
     }
 
     public List<Card> getPileCards(){

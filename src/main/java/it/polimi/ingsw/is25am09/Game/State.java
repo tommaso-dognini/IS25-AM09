@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is25am09.Game;
 
-import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
@@ -30,7 +29,7 @@ public interface State {
     void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception; //Will call: component.rotate()
     void rotateComponent(Player player, boolean clockwise) throws Exception; //Will call: component.rotate()
     void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception; //Will call: component.rotate()
-    void checkCardPile(Player player, PileDeck pileDeck) throws Exception; // check one of the piles in advance
+    void checkCardPile(Player player, int index) throws Exception; // check one of the piles in advance
     void moveHourglass(Player player) throws Exception; // check rules
     void finishAssembling(Player  player, int position) throws Exception; // sets terminated
     void finishAssembling() throws Exception; //terminate the state
