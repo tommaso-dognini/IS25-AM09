@@ -201,7 +201,7 @@ class GeneralCardStateTest {
         meteors.add(met2);
 
         shot1 = new Shot(0, Side.NORTH);
-        shot2 = new Shot(1, Side.WEST);
+        shot2 = new Shot(0, Side.NORTH);
         // ...new shots...
         shots.add(shot1);
         shots.add(shot2);
@@ -220,8 +220,8 @@ class GeneralCardStateTest {
         openSpaceCard = new OpenSpaceCard("OpenSpace", 2, true, game, 1);
         piratesCard = new PiratesCard("Pirates", 3, false, game, 2, 5, 6, shots);
         planetsCard = new PlanetsCard("Planets", 2, true, game, 1);
-        slaversCard = new SlaversCard("Slavers", 3, false, game, 2, 5, 6, 1);
-        smugglersCard = new SmugglersCard("Smugglers", 2, true, game, 1, 5, 4, rewardMap);
+        slaversCard = new SlaversCard("Slavers", 2, false, game, 2, 5, 0, 1);
+        smugglersCard = new SmugglersCard("Smugglers", 2, true, game, 1, 5, 1, rewardMap);
         starDustCard = new StarDustCard("StarDust", 2, true, game, 1);
         warZoneCard = new WarZoneCard("WarZone", 2, true, game, 1,
                 warZoneLines, penaltyLines, penaltyValues, shots);
@@ -808,15 +808,6 @@ class GeneralCardStateTest {
             throw new RuntimeException(e);
         }
 
-        List<InhabitantsType> list2_player3 = new ArrayList<>();
-        ShipComponent cabin2_player3 = new CabinComponent(connectorsMap, list2_player3);
-        try {
-            cabin2_player3.addAnAstroDude(InhabitantsType.NORMAL);
-            cabin2_player3.addAnAstroDude(InhabitantsType.NORMAL);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
         ShipComponent engine1_player3 = new EngineComponent(connectorsMap);
 
         ShipComponent battery_player3 = new EnergyHolderComponent(connectorsMap, 20, 20);
@@ -825,6 +816,10 @@ class GeneralCardStateTest {
 
         Map<ResourceType, Integer> map1_player3 = new HashMap<>();
         ShipComponent hold_player3 = new SpecialHoldComponent(connectorsMap, 20, map1_player3);
+        ShipComponent cannon_player3 = new DoubleCannonComponent(connectorsMap);
+        cannon_player3.setPointing(Side.EAST);
+        ShipComponent shield_player3 = new ShieldComponent(connectorsMap, Side.NORTH);
+
 
         try {
             hold_player3.addResources(ResourceType.YELLOW, 5);
@@ -851,8 +846,10 @@ class GeneralCardStateTest {
             throw new RuntimeException(e);
         }
 
-        ShipComponent cannon_player2 = new CannonComponent(connectorsMap);
-        cannon_player2.setPointing(Side.WEST);
+        ShipComponent cannon_player2 = new DoubleCannonComponent(connectorsMap);
+        cannon_player2.setPointing(Side.EAST);
+        ShipComponent shield_player2 = new ShieldComponent(connectorsMap, Side.NORTH);
+
 
 
         // player1
@@ -871,8 +868,9 @@ class GeneralCardStateTest {
             throw new RuntimeException(e);
         }
 
-        ShipComponent cannon_player1 = new CannonComponent(connectorsMap);
-        cannon_player1.setPointing(Side.NORTH);
+        ShipComponent cannon_player1 = new DoubleCannonComponent(connectorsMap);
+        cannon_player1.setPointing(Side.EAST);
+        ShipComponent shield_player1 = new ShieldComponent(connectorsMap, Side.NORTH);
 
 
         // PLACE & REMOVE
@@ -901,13 +899,17 @@ class GeneralCardStateTest {
             shipBoard3.removeComponent(8, 9);
             shipBoard3.removeComponent(8,7);
             shipBoard3.removeComponent(9,8);
+            shipBoard3.removeComponent(8, 6);
+
 
             // place 3
             shipBoard3.placeComponent(battery_player3, 4, 7);
             shipBoard3.placeComponent(cabin1_player3, 8, 8);
-            shipBoard3.placeComponent(cabin2_player3, 8, 9);
+            shipBoard3.placeComponent(hold_player3, 8, 9);
             shipBoard3.placeComponent(engine1_player3, 8, 7);
-            shipBoard3.placeComponent(hold_player3, 9, 8);
+            shipBoard3.placeComponent(cannon_player3, 9, 8);
+            shipBoard3.placeComponent(shield_player3, 8, 6);
+
 
             // remove 2
             shipBoard2.removeComponent(4,7);
@@ -915,6 +917,8 @@ class GeneralCardStateTest {
             shipBoard2.removeComponent(8, 6);
             shipBoard2.removeComponent(8, 8);
             shipBoard2.removeComponent(9,8);
+            shipBoard2.removeComponent(8, 6);
+
 
             // place 2
             shipBoard2.placeComponent(battery_player2, 4, 7);
@@ -922,6 +926,8 @@ class GeneralCardStateTest {
             shipBoard2.placeComponent(engine2_player2, 8, 6);
             shipBoard2.placeComponent(cabin1_player2, 8, 8);
             shipBoard2.placeComponent(cannon_player2, 9, 8);
+            shipBoard2.placeComponent(shield_player2, 8, 6);
+
 
             // remove 1
             shipBoard1.removeComponent(4,7);
@@ -929,6 +935,8 @@ class GeneralCardStateTest {
             shipBoard1.removeComponent(8,6);
             shipBoard1.removeComponent(8, 8);
             shipBoard1.removeComponent(9,8);
+            shipBoard1.removeComponent(8, 6);
+
 
             // place 1
             shipBoard1.placeComponent(battery_player1, 4, 7);
@@ -936,6 +944,8 @@ class GeneralCardStateTest {
             shipBoard1.placeComponent(engine2_player1, 8, 6);
             shipBoard1.placeComponent(cabin1_player1, 8, 8);
             shipBoard1.placeComponent(cannon_player1, 9, 8);
+            shipBoard1.placeComponent(shield_player1, 8, 6);
+
 
         } catch (Exception e) {
             assertTrue(false);
@@ -945,6 +955,10 @@ class GeneralCardStateTest {
 
 
         //---------------------------------------------SIMULAZIONE CARTE------------------------------------------------
+
+        // PARO TUTTI I COLPI, ALTRIMENTI POTREI PERDERE COMPONENTI CHE UTILIZZO POI NELLA SIMULAZIONE DELLE CARTE SUCCESSIVE
+
+        // TESTO SOLO IL FLUSSO DI GIOCO, NON IL FUNZIONAMENTO INTERNO DELLE CARTE (GIA' TESTATO)
 
         this.game.setCurrentPlayer(player4);
         this.game.setState(this.game.getStatesMap().get("DRAWING"));
@@ -987,7 +1001,8 @@ class GeneralCardStateTest {
 
         try {
             meteorShowerCard.applyEffect(player4);
-            meteorShowerCard.declineDoubleCannon(player4);
+            meteorShowerCard.activateDoubleCannon(player4, 9, 8);
+            meteorShowerCard.removeBattery(4, 7, player4);
         } catch (Exception e) {
             assertTrue(false);
             throw new RuntimeException(e);
@@ -996,7 +1011,11 @@ class GeneralCardStateTest {
         // player3's turn
         try {
             meteorShowerCard.applyEffect(player3);
+            meteorShowerCard.activateShield(player3, 8, 6);
+            meteorShowerCard.removeBattery(4, 7, player3);
             meteorShowerCard.applyEffect(player3);
+            meteorShowerCard.activateDoubleCannon(player3, 9, 8);
+            meteorShowerCard.removeBattery(4, 7, player3);
         } catch (Exception e) {
             assertTrue(false);
             throw new RuntimeException(e);
@@ -1005,7 +1024,11 @@ class GeneralCardStateTest {
         // player2's turn
         try {
             meteorShowerCard.applyEffect(player2);
+            meteorShowerCard.activateShield(player2, 8, 6);
+            meteorShowerCard.removeBattery(4, 7, player2);
             meteorShowerCard.applyEffect(player2);
+            meteorShowerCard.activateDoubleCannon(player2, 9, 8);
+            meteorShowerCard.removeBattery(4, 7, player2);
         } catch (Exception e) {
             assertTrue(false);
             throw new RuntimeException(e);
@@ -1014,11 +1037,16 @@ class GeneralCardStateTest {
         // player1's turn
         try {
             meteorShowerCard.applyEffect(player1);
+            meteorShowerCard.activateShield(player1, 8, 6);
+            meteorShowerCard.removeBattery(4, 7, player1);
             meteorShowerCard.applyEffect(player1);
+            meteorShowerCard.activateDoubleCannon(player1, 9, 8);
+            meteorShowerCard.removeBattery(4, 7, player1);
         } catch (Exception e) {
             assertTrue(false);
             throw new RuntimeException(e);
         }
+
 
         // SECOND CARD: piratesCard
 
@@ -1026,55 +1054,141 @@ class GeneralCardStateTest {
         this.game.getFirstCard(player4);
         assertEquals("Pirates", this.game.getCurrentCard().getName());
 
-        try { // solo il player4 ha cannoni doppi
+        // tutti i player hanno cannoni doppi
+        try {
             this.game.getCurrentCard().acceptFirePower(9, 8);
             this.game.getCurrentCard().removeBattery(4,7, player4);
+
+            this.game.getCurrentCard().declineFirePower(9, 8);
+
+            this.game.getCurrentCard().declineFirePower(9, 8);
+
+            this.game.getCurrentCard().declineFirePower(9, 8);
         } catch (Exception e) {
             System.out.println(e);
             assertTrue(false);
         }
 
-        try {
+        // tutti i player perdono a causa di mancanza di potenza di fuoco
+
+        // player4's turn
+        try { // il primo player perdente lancia i dadi
             this.game.getCurrentCard().rollShotDice(player4, dice);
             this.game.getCurrentCard().rollShotDice(player4, dice);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
-        // tutti i player perdono a causa di mancanza di potenza di fuoco
+        // solo small shot (tutti bloccabili)
         try {
             this.game.getCurrentCard().applyEffect(player4);
             this.game.getCurrentCard().activateShield(player4, 8, 6);
             this.game.getCurrentCard().removeBattery(4,7, player4);
-            this.game.getCurrentCard().applyEffect(player4);                // shot pesante, non ci si può difendere
+            this.game.getCurrentCard().applyEffect(player4);
+            this.game.getCurrentCard().activateShield(player4, 8, 6);
+            this.game.getCurrentCard().removeBattery(4,7, player4);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
+        // player3's turn
         try {
-            this.game.getCurrentCard().applyEffect(player3);                // non ha scudi per difendersi
-            this.game.getCurrentCard().applyEffect(player3);                // shot pesante, non ci si può difendere
+            this.game.getCurrentCard().applyEffect(player3);
+            this.game.getCurrentCard().activateShield(player3, 8, 6);
+            this.game.getCurrentCard().removeBattery(4,7, player3);
+            this.game.getCurrentCard().applyEffect(player3);
+            this.game.getCurrentCard().activateShield(player3, 8, 6);
+            this.game.getCurrentCard().removeBattery(4,7, player3);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
+        // player2's turn
         try {
-            this.game.getCurrentCard().applyEffect(player2);                // non ha scudi per difendersi
-            this.game.getCurrentCard().applyEffect(player2);                // shot pesante, non ci si può difendere
+            this.game.getCurrentCard().applyEffect(player2);
+            this.game.getCurrentCard().activateShield(player2, 8, 6);
+            this.game.getCurrentCard().removeBattery(4,7, player2);
+            this.game.getCurrentCard().applyEffect(player2);
+            this.game.getCurrentCard().activateShield(player2, 8, 6);
+            this.game.getCurrentCard().removeBattery(4,7, player2);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
+        // player1's turn
         try {
-            this.game.getCurrentCard().applyEffect(player1);                // non ha scudi per difendersi
-            this.game.getCurrentCard().applyEffect(player1);                // shot pesante, non ci si può difendere
+            this.game.getCurrentCard().applyEffect(player1);
+            this.game.getCurrentCard().activateShield(player1, 8, 6);
+            this.game.getCurrentCard().removeBattery(4,7, player1);
+            this.game.getCurrentCard().applyEffect(player1);
+            this.game.getCurrentCard().activateShield(player1, 8, 6);
+            this.game.getCurrentCard().removeBattery(4,7, player1);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
 
         // THIRD CARD: slaversCard
+
+        // ROCKET POSITIONS: PLAYER4:7, PLAYER3:4, PLAYER2:2, PLAYER1:1
+        this.game.getFirstCard(player4);
+        assertEquals("Slavers", this.game.getCurrentCard().getName());
+
+        // controllo le posizioni dei player
+        try {
+            assertEquals(7, this.game.getFlightBoard().getRocketPosition(player4.getRocket()));
+            assertEquals(4, this.game.getFlightBoard().getRocketPosition(player3.getRocket()));
+            assertEquals(2, this.game.getFlightBoard().getRocketPosition(player2.getRocket()));
+            assertEquals(1, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
+
+        } catch (Exception e) {
+            assertTrue(false);
+            throw new RuntimeException(e);
+        }
+
+        // tutti i player hanno cannoni doppi
+        try { // Slavers ha potenza di fuoco pari a 0, quindi perde contro player4
+            this.game.getCurrentCard().acceptFirePower(9, 8);
+            this.game.getCurrentCard().removeBattery(4,7, player4);
+            this.game.getCurrentCard().acceptReward(player4);
+            assertEquals(5, this.game.getFlightBoard().getRocketPosition(player4.getRocket())); // 7 - 2 (dayToUse of Slavers)
+
+        } catch (Exception e) {
+            System.out.println(e);
+            assertTrue(false);
+        }
+
+
         // FOURTH CARD: smugglersCard
+
+        // ROCKET POSITIONS: PLAYER4:5, PLAYER3:4, PLAYER2:2, PLAYER1:1
+        this.game.getFirstCard(player4);
+        assertEquals("Smugglers", this.game.getCurrentCard().getName());
+
+        // faccio pareggiare tutti i player con il nemico (potenza di fuoco nemico = 1, potenza di fuoco di un DoubleCannon che punta a EST = 1)
+        // tutti i player hanno cannoni doppi
+        try {
+            this.game.getCurrentCard().acceptFirePower(9, 8);
+            this.game.getCurrentCard().removeBattery(4,7, player4);
+
+            this.game.getCurrentCard().acceptFirePower(9, 8);
+            this.game.getCurrentCard().removeBattery(4,7, player3);
+
+            this.game.getCurrentCard().acceptFirePower(9, 8);
+            this.game.getCurrentCard().removeBattery(4,7, player2);
+
+            this.game.getCurrentCard().acceptFirePower(9, 8);
+            this.game.getCurrentCard().removeBattery(4,7, player1);
+
+        } catch (Exception e) {
+            System.out.println(e);
+            assertTrue(false);
+        }
+
+        // la carta finisce perchè pareggia con tutti i player
+
+
+
         // FIFTH CARD: starDustCard
 
 
