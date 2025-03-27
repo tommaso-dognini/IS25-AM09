@@ -368,9 +368,6 @@ public class PiratesCard extends AdvancedEnemiesCard {
             this.game.getState().checkTurn();
         }
 
-        if(gamePlayersCopy.isEmpty()){
-            //this.
-        }
     }
 
     @Override

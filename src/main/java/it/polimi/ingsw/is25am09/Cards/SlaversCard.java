@@ -68,22 +68,21 @@ public class SlaversCard extends AdvancedEnemiesCard {
         if(cabin.getType() != ShipComponentType.CABIN){
             throw new Exception("Il componente non è cabina");
         }
-        if(getRemainingToRemove() < 0 ){
+        if(getRemainingToRemove() <= 0 ){
             throw new Exception("Errore nel conteggio degli abitanti da rimuovere");
         }
 
         //try to remove an inhabitant from the cabin
         try{
             cabin.removeAnAstroDude();
-        } catch (Exception e) {     // PROBABILMENTE NON SERVE LANCIARE L'ECCEZIONE, BENSè SOLO STAMPARE IL MESSAGGIO NEL CATCH
+        } catch (Exception e) {     // PROBABILMENTE NON SERVE LANCIARE L'ECCEZIONE, BENSI' SOLO STAMPARE IL MESSAGGIO NEL CATCH
             throw new Exception(e);
         }
 
         setRemainingToRemove(getRemainingToRemove() - 1);
         System.out.println("Inhabitant removed. Remaining to remove: " + getRemainingToRemove());
 
-        // if it starts with 0 inhabitants to remove, it will be -1 (it is ripristinated in setProperNumberToRemove for the next player)
-        if(getRemainingToRemove() <= 0){
+        if(getRemainingToRemove() == 0){
             this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
@@ -115,7 +114,15 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
 
         System.out.println("Inhabitants to remove: " + getRemainingToRemove());
-        this.game.setInternalState(1);
+
+        if(getRemainingToRemove() == 0){
+            this.game.setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
+        }
+        else {
+            this.game.setInternalState(1);
+        }
     }
 
 /*  public void applyEffect(Player player) throws Exception {
