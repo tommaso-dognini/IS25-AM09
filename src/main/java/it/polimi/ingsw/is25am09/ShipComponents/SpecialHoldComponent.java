@@ -26,7 +26,7 @@ public final class SpecialHoldComponent extends HoldComponent{
         if (getNumTotalResources() + n > size){
             throw new Exception("Max capacity exceeded");
         }
-        if (!resourceMap.containsKey(resourceType))
+        if (resourceMap==null ||!resourceMap.containsKey(resourceType))
         {
             resourceMap.put(resourceType, n);
         }

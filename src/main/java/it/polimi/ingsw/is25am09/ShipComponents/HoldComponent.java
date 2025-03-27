@@ -49,6 +49,9 @@ public sealed class HoldComponent extends ShipComponent permits SpecialHoldCompo
     @Override
     protected int getNumTotalResources() {
         int total = 0;
+        if(resourceMap == null || resourceMap.isEmpty()){
+            return 0;
+        }
         for (ResourceType resourceType : resourceMap.keySet()) {
             total += resourceMap.get(resourceType);
         }
@@ -68,7 +71,7 @@ public sealed class HoldComponent extends ShipComponent permits SpecialHoldCompo
         if (getNumTotalResources() + n > size){
             throw new Exception("Max capacity exceeded");
         }
-        if (!resourceMap.containsKey(resourceType))
+        if (resourceMap==null || !resourceMap.containsKey(resourceType))
         {
             resourceMap.put(resourceType, n);
         }
