@@ -1014,8 +1014,8 @@ class ShipBoardTest {
         Map<ResourceType, Integer> map ;
 
         // test with no resources
-//        map = shipBoard.getTotalResourcesMap();
-//        assertEquals(0, map.size());
+        map = shipBoard.getTotalResourcesMap();
+        assertEquals(0, map.size());
 
         // add some resources
         try {
@@ -1023,9 +1023,9 @@ class ShipBoardTest {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-//        map = shipBoard.getTotalResourcesMap();
-//        assertEquals(1, map.size());
-//        assertEquals(2, map.get(ResourceType.BLUE));
+        map = shipBoard.getTotalResourcesMap();
+        assertEquals(1, map.size());
+        assertEquals(2, map.get(ResourceType.BLUE));
     }
 
 }

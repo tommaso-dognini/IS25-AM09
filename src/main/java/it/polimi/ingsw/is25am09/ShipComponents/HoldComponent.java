@@ -11,7 +11,11 @@ public sealed class HoldComponent extends ShipComponent permits SpecialHoldCompo
         super(connectorsMap);
         this.flipped=false;
         this.size = size;
-        this.resourceMap = resourceMap;
+        if(resourceMap==null){
+            this.resourceMap = new HashMap<>();
+        }else{
+            this.resourceMap = resourceMap;
+        }
     }
 
     //+getSize() : int
