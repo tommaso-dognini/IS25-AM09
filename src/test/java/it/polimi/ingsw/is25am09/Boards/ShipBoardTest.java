@@ -585,6 +585,7 @@ class ShipBoardTest {
 
     @Test
     void shouldChecKAlien(){
+        // TODO tommi verificare
         List<InhabitantsType> inhabitants1 = new ArrayList<>();
         List<InhabitantsType> inhabitants2 = new ArrayList<>();
         this.shipComponent = new CabinComponent(connectorsMap, inhabitants1);
@@ -998,6 +999,7 @@ class ShipBoardTest {
     @Test
     void shouldGetExposedConnectors(){
         //TODO tommi
+        assertEquals(4, shipBoard.getExposedConnectors());
     }
 
     // Testo anche tutte le sottofunzioni interne insieme
@@ -1006,7 +1008,7 @@ class ShipBoardTest {
         Map<Integer,List<int[]>> shipStructure ;
         shipStructure = shipBoard.checkShipStructure();
         assertEquals(0,shipStructure.size());
-        // TODO: tommi -> non funziona
+
     }
 
     @Test

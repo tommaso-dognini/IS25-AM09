@@ -893,15 +893,15 @@ public class ShipBoard {
                 // if the cell is empty, add it to the list of empty cells
                 if (grid[i][j] == null) {
                     int[] coordinates = new int[2];
-                    coordinates[0] = j;
-                    coordinates[1] = i;
+                    coordinates[0] = j + xCellsOfSet;
+                    coordinates[1] = i + yCellsOfSet;
                     emptyCells.add(coordinates);
                 }
-                // if the cell is on the perimeter add it to the perimeter list
+                // if the cell is on the perimeter (and not null) add it to the perimeter list
                 else if (i == 0 || i == height-1 || j == 0 || j == width-1) {
                     int[] coordinates = new int[2];
-                    coordinates[0] = j;
-                    coordinates[1] = i;
+                    coordinates[0] = j + xCellsOfSet;
+                    coordinates[1] = i + yCellsOfSet;
                     perimeter.add(coordinates);
                 }
             }
@@ -910,39 +910,42 @@ public class ShipBoard {
         // Check the perimeter
         for (int[] coordinates : perimeter) {
             if (coordinates[0] == 0) {
-                if (grid[coordinates[0]][coordinates[1]].getConnectors(Side.WEST) > 0) {
+                if (grid[coordinates[1]][coordinates[0]].getConnectors(Side.WEST) > 0) {
                     exposedConnectors++;
                 }
-            } else if (coordinates[0] == height-1) {
-                if (grid[coordinates[0]][coordinates[1]].getConnectors(Side.EAST) > 0) {
+            }
+            if (coordinates[0] == width-1) {
+                if (grid[coordinates[1]][coordinates[0]].getConnectors(Side.EAST) > 0) {
                     exposedConnectors++;
                 }
-            } else if (coordinates[1] == 0) {
-                if (grid[coordinates[0]][coordinates[1]].getConnectors(Side.SOUTH) > 0) {
+            }
+            if (coordinates[1] == 0) {
+                if (grid[coordinates[1]][coordinates[0]].getConnectors(Side.NORTH) > 0) {
                     exposedConnectors++;
                 }
-            } else if (coordinates[1] == width-1) {
-                if (grid[coordinates[0]][coordinates[1]].getConnectors(Side.NORTH) > 0) {
+            }
+            if (coordinates[1] == height-1) {
+                if (grid[coordinates[1]][coordinates[0]].getConnectors(Side.SOUTH) > 0) {
                     exposedConnectors++;
                 }
             }
         }
         // Check empty cells
         for (int[] coordinates : emptyCells) {
-            if (getComponent(coordinates[0]+1, coordinates[1]) != null) {
+            if (coordinates[0]<width-1 && getComponent(coordinates[0]+1, coordinates[1]) != null) {
                 if (getComponent(coordinates[0]+1, coordinates[1]).getConnectors(Side.WEST) > 0) {
                     exposedConnectors++;
                 }
-            } else if (getComponent(coordinates[0]-1, coordinates[1]) != null) {
-                if (getComponent(coordinates[0]+1, coordinates[1]).getConnectors(Side.EAST) > 0) {
+            } else if (coordinates[0]>0 && getComponent(coordinates[0]-1, coordinates[1]) != null) {
+                if (getComponent(coordinates[0]-1, coordinates[1]).getConnectors(Side.EAST) > 0) {
                     exposedConnectors++;
                 }
-            } else if (getComponent(coordinates[0], coordinates[1]+1) != null) {
-                if (getComponent(coordinates[0]+1, coordinates[1]).getConnectors(Side.SOUTH) > 0) {
+            } else if (coordinates[1]<height-1 && getComponent(coordinates[0], coordinates[1]+1) != null) {
+                if (getComponent(coordinates[0], coordinates[1]+1).getConnectors(Side.SOUTH) > 0) {
                     exposedConnectors++;
                 }
-            } else if (getComponent(coordinates[0]+1, coordinates[1]-1) != null) {
-                if (getComponent(coordinates[0]+1, coordinates[1]).getConnectors(Side.NORTH) > 0) {
+            } else if (coordinates[0]>0 && getComponent(coordinates[0], coordinates[1]-1) != null) {
+                if (getComponent(coordinates[0], coordinates[1]-1).getConnectors(Side.NORTH) > 0) {
                     exposedConnectors++;
                 }
             }
