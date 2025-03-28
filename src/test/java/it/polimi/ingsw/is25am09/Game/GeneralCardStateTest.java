@@ -458,9 +458,9 @@ class GeneralCardStateTest {
 
         // rimuove l'equipaggio necessario
         try {
-            this.game.getCurrentCard().removeAstro(8,8);
-            this.game.getCurrentCard().removeAstro(8,8);
-            this.game.getCurrentCard().removeAstro(8,9);
+            this.game.getCurrentCard().removeAstro(8,8,player3);
+            this.game.getCurrentCard().removeAstro(8,8,player3);
+            this.game.getCurrentCard().removeAstro(8,9,player3);
         } catch (Exception e) {
             assertTrue(false);
             throw new RuntimeException(e);
@@ -525,7 +525,7 @@ class GeneralCardStateTest {
 
         // il player 2 ha un motore doppio, manda la decline
         try {
-            this.game.getCurrentCard().declineEnginePower(8,6);
+            this.game.getCurrentCard().declineEnginePower(8,6, player2);
         } catch (Exception e) {
             assertTrue(false);
             throw new RuntimeException(e);
@@ -533,7 +533,7 @@ class GeneralCardStateTest {
 
         // il player 1 ha un motore doppio, manda la accept e la rimozione della batteria
         try {
-            this.game.getCurrentCard().acceptEnginePower(8,6);
+            this.game.getCurrentCard().acceptEnginePower(8,6, player1);
             this.game.getCurrentCard().removeBattery(4,7, player1);
         } catch (Exception e) {
             assertTrue(false);
@@ -655,9 +655,9 @@ class GeneralCardStateTest {
         // le risorse
 
         try {
-            this.game.getCurrentCard().removeResources(9, 8, ResourceType.RED, 1);
-            this.game.getCurrentCard().removeResources(9, 8, ResourceType.YELLOW, 2);
-            this.game.getCurrentCard().removeResources(9, 8, ResourceType.GREEN, 2);
+            this.game.getCurrentCard().removeResources(9, 8, ResourceType.RED, 1, player3);
+            this.game.getCurrentCard().removeResources(9, 8, ResourceType.YELLOW, 2, player3);
+            this.game.getCurrentCard().removeResources(9, 8, ResourceType.GREEN, 2, player3);
         } catch (Exception e) {
             assertTrue(false);
             throw new RuntimeException(e);
@@ -668,7 +668,7 @@ class GeneralCardStateTest {
         //Tommaso attiva il motore doppio
 
         try {
-            this.game.getCurrentCard().acceptEnginePower(8, 6);
+            this.game.getCurrentCard().acceptEnginePower(8, 6, player1);
             this.game.getCurrentCard().removeBattery(4,7, player1);
         } catch (Exception e) {
             System.out.println(e);
@@ -677,7 +677,7 @@ class GeneralCardStateTest {
 
         // Riccardo ha un motore doppio, lo attiva
         try {
-            this.game.getCurrentCard().acceptEnginePower(8, 6);
+            this.game.getCurrentCard().acceptEnginePower(8, 6, player2);
             this.game.getCurrentCard().removeBattery(4,7, player2);
         } catch (Exception e) {
             System.out.println(e);
@@ -692,7 +692,7 @@ class GeneralCardStateTest {
 
         // Devo selezionare le cabine da cui togliere gli abitanti
         try {
-            this.game.getCurrentCard().removeAstro(8,8);
+            this.game.getCurrentCard().removeAstro(8,8,player4);
         } catch (Exception e) {
             assertTrue(false);
             throw new RuntimeException(e);
@@ -706,7 +706,7 @@ class GeneralCardStateTest {
 
         // Filippo fa la accept -> potenza = 1
         try {
-            this.game.getCurrentCard().declineFirePower(9,8);
+            this.game.getCurrentCard().declineFirePower(9,8, player4);
         } catch (Exception e) {
             assertTrue(false);
             throw new RuntimeException(e);
@@ -1050,14 +1050,14 @@ class GeneralCardStateTest {
 
         // tutti i player hanno cannoni doppi
         try {
-            this.game.getCurrentCard().acceptFirePower(9, 8);
+            this.game.getCurrentCard().acceptFirePower(9, 8, player4);
             this.game.getCurrentCard().removeBattery(4,7, player4);
 
-            this.game.getCurrentCard().declineFirePower(9, 8);
+            this.game.getCurrentCard().declineFirePower(9, 8, player3);
 
-            this.game.getCurrentCard().declineFirePower(9, 8);
+            this.game.getCurrentCard().declineFirePower(9, 8, player2);
 
-            this.game.getCurrentCard().declineFirePower(9, 8);
+            this.game.getCurrentCard().declineFirePower(9, 8,player1);
         } catch (Exception e) {
             System.out.println(e);
             assertTrue(false);
@@ -1142,7 +1142,7 @@ class GeneralCardStateTest {
 
         // tutti i player hanno cannoni doppi
         try { // Slavers ha potenza di fuoco pari a 0, quindi perde contro player4
-            this.game.getCurrentCard().acceptFirePower(9, 8);
+            this.game.getCurrentCard().acceptFirePower(9, 8, player4);
             this.game.getCurrentCard().removeBattery(4,7, player4);
             this.game.getCurrentCard().acceptReward(player4);
             assertEquals(5, this.game.getFlightBoard().getRocketPosition(player4.getRocket())); // 7 - 2 (dayToUse of Slavers)
@@ -1162,16 +1162,16 @@ class GeneralCardStateTest {
         // faccio pareggiare tutti i player con il nemico (potenza di fuoco nemico = 1, potenza di fuoco di un DoubleCannon che punta a EST = 1)
         // tutti i player hanno cannoni doppi
         try {
-            this.game.getCurrentCard().acceptFirePower(9, 8);
+            this.game.getCurrentCard().acceptFirePower(9, 8,player4);
             this.game.getCurrentCard().removeBattery(4,7, player4);
 
-            this.game.getCurrentCard().acceptFirePower(9, 8);
+            this.game.getCurrentCard().acceptFirePower(9, 8, player3);
             this.game.getCurrentCard().removeBattery(4,7, player3);
 
-            this.game.getCurrentCard().acceptFirePower(9, 8);
+            this.game.getCurrentCard().acceptFirePower(9, 8, player2);
             this.game.getCurrentCard().removeBattery(4,7, player2);
 
-            this.game.getCurrentCard().acceptFirePower(9, 8);
+            this.game.getCurrentCard().acceptFirePower(9, 8, player1);
             this.game.getCurrentCard().removeBattery(4,7, player1);
 
         } catch (Exception e) {

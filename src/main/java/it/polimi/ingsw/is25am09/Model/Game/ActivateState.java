@@ -145,7 +145,7 @@ public class ActivateState implements State {
     public void acceptEnginePower(int x, int y, Player player) throws Exception {
         Card currentCard = this.game.getCurrentCard();
         try {
-            currentCard.acceptEnginePower(x, y);
+            currentCard.acceptEnginePower(x, y, player);
         } catch (Exception e) {
             throw new Exception(e);
         }
@@ -155,7 +155,7 @@ public class ActivateState implements State {
     public void declineEnginePower(int x, int y, Player player) throws Exception {
         Card currentCard = this.game.getCurrentCard();
         try {
-            currentCard.declineEnginePower(x, y);
+            currentCard.declineEnginePower(x, y, player);
         } catch (Exception e) {
             throw new Exception(e);
         }
@@ -165,7 +165,7 @@ public class ActivateState implements State {
     public void declineFirePower(int x, int y, Player player) throws Exception {
         Card currentCard = this.game.getCurrentCard();
         try {
-            currentCard.declineFirePower(x, y);
+            currentCard.declineFirePower(x, y, player);
         } catch (Exception e) {
             throw new Exception(e);
         }
@@ -175,7 +175,7 @@ public class ActivateState implements State {
     public void acceptFirePower(int x, int y, Player player) throws Exception {
         Card currentCard = this.game.getCurrentCard();
         try {
-            currentCard.acceptFirePower(x, y);
+            currentCard.acceptFirePower(x, y, player);
         } catch (Exception e) {
             throw new Exception(e);
         }

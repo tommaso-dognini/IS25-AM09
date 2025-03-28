@@ -152,7 +152,7 @@ public class PlanetsCardTest {
             }
         } catch(Exception e){ System.out.println(e); }
         try {
-            planetsCard.removeResources(8,8, ResourceType.BLUE, 2);
+            planetsCard.removeResources(8,8, ResourceType.BLUE, 2, player1);
         } catch(Exception e)
             { System.out.println(e);
             }
@@ -171,7 +171,7 @@ public class PlanetsCardTest {
         } catch(Exception e){ System.out.println(e); }
         game.setInternalState(2);
         Exception ex = assertThrows(Exception.class, () -> {
-            planetsCard.removeResources(8,8, ResourceType.BLUE, 1);
+            planetsCard.removeResources(8,8, ResourceType.BLUE, 1, player1);
         });
         assertEquals("Cannot remove resources to a non-hold component", ex.getMessage());
     }
@@ -189,7 +189,7 @@ public class PlanetsCardTest {
         } catch(Exception e){ System.out.println(e); }
         game.setInternalState(2);
         Exception ex = assertThrows(Exception.class, () -> {
-            planetsCard.removeResources(8,8, ResourceType.RED, 1);
+            planetsCard.removeResources(8,8, ResourceType.RED, 1, player1);
         });
         assertEquals("Cannot remove red resources to a non-special component", ex.getMessage());
     }
@@ -216,7 +216,7 @@ public class PlanetsCardTest {
                 assertEquals(holdComp, board1.getComponent(8,8));
             }
         } catch(Exception e){ System.out.println(e); }
-        try { planetsCard.addResources(8,8, ResourceType.BLUE, 2); } catch(Exception e){ System.out.println(e); }
+        try { planetsCard.addResources(8,8, ResourceType.BLUE, 2,player1); } catch(Exception e){ System.out.println(e); }
         assertEquals(3, holdComp.getResourceMap().get(ResourceType.BLUE));
         assertEquals(0, planet1.getResourceMap().get(ResourceType.BLUE));
     }
@@ -232,7 +232,7 @@ public class PlanetsCardTest {
         } catch(Exception e){ System.out.println(e); }
         game.setInternalState(2);
         Exception ex = assertThrows(Exception.class, () -> {
-            planetsCard.addResources(8,8, ResourceType.BLUE, 1);
+            planetsCard.addResources(8,8, ResourceType.BLUE, 1, player1);
         });
         assertEquals("Cannot add resources to a non-hold component", ex.getMessage());
     }
@@ -250,7 +250,7 @@ public class PlanetsCardTest {
         } catch(Exception e){ System.out.println(e); }
         game.setInternalState(2);
         Exception ex = assertThrows(Exception.class, () -> {
-            planetsCard.addResources(8,8, ResourceType.RED, 1);
+            planetsCard.addResources(8,8, ResourceType.RED, 1, player1);
         });
         assertEquals("Cannot add red resources to a non-special component", ex.getMessage());
     }
@@ -266,7 +266,7 @@ public class PlanetsCardTest {
     void shouldRemoveResourcesInvalidAction() {
         game.setInternalState(0);
         Exception ex = assertThrows(Exception.class, () -> {
-            planetsCard.removeResources(8,8, ResourceType.BLUE, 1);
+            planetsCard.removeResources(8,8, ResourceType.BLUE, 1, player1);
         });
         assertEquals("Invalid action", ex.getMessage());
     }
@@ -275,7 +275,7 @@ public class PlanetsCardTest {
     void shouldAddResourcesInvalidAction() {
         game.setInternalState(0);
         Exception ex = assertThrows(Exception.class, () -> {
-            planetsCard.addResources(8,8, ResourceType.BLUE, 1);
+            planetsCard.addResources(8,8, ResourceType.BLUE, 1, player1);
         });
         assertEquals("Invalid action", ex.getMessage());
     }

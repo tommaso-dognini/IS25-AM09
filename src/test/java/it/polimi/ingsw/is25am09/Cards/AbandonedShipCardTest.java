@@ -178,27 +178,27 @@ public class AbandonedShipCardTest {
         assertEquals(2, this.game.getInternalState());
 
         try {
-            this.currentCard.removeAstro(7,7);
-            this.currentCard.removeAstro(7,8);
-            this.currentCard.removeAstro(8, 9);
+            this.currentCard.removeAstro(7,7, player1);
+            this.currentCard.removeAstro(7,8, player1);
+            this.currentCard.removeAstro(8, 9, player1);
         } catch (Exception e) {
             assertEquals("The selected component is not a cabin", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.removeAstro(7,8);
-            this.currentCard.removeAstro(7,8);
-            this.currentCard.removeAstro(7, 8);
+            this.currentCard.removeAstro(7,8, player1);
+            this.currentCard.removeAstro(7,8,player1 );
+            this.currentCard.removeAstro(7, 8, player1);
         } catch (Exception e) {
             assertEquals("The selected cabin has no crew members", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.removeAstro(8,9);
-            this.currentCard.removeAstro(7,9);
-            this.currentCard.removeAstro(7,8);
+            this.currentCard.removeAstro(8,9, player1);
+            this.currentCard.removeAstro(7,9, player1);
+            this.currentCard.removeAstro(7,8, player1);
         } catch (Exception e) {
             assertEquals("Invalid action", e.getMessage());
             System.out.println(e);

@@ -891,59 +891,78 @@ public class ShipBoard {
                 // if the cell is empty, add it to the list of empty cells
                 if (grid[i][j] == null) {
                     int[] coordinates = new int[2];
-                    coordinates[0] = j + xCellsOfSet;
-                    coordinates[1] = i + yCellsOfSet;
+                    coordinates[0] = j;
+                    coordinates[1] = i;
                     emptyCells.add(coordinates);
                 }
                 // if the cell is on the perimeter (and not null) add it to the perimeter list
                 else if (i == 0 || i == height-1 || j == 0 || j == width-1) {
                     int[] coordinates = new int[2];
-                    coordinates[0] = j + xCellsOfSet;
-                    coordinates[1] = i + yCellsOfSet;
+                    coordinates[0] = j;
+                    coordinates[1] = i;
                     perimeter.add(coordinates);
                 }
             }
         }
         // Exposed connectors can be on the perimeter or in the empty cells
         // Check the perimeter
+        List<Integer> exposedConn = new ArrayList<>();
         for (int[] coordinates : perimeter) {
             if (coordinates[0] == 0) {
                 if (grid[coordinates[1]][coordinates[0]].getConnectors(Side.WEST) > 0) {
+                    exposedConn.add(coordinates[0]+xCellsOfSet);
+                    exposedConn.add(coordinates[1]+yCellsOfSet);
                     exposedConnectors++;
                 }
-            }
-            if (coordinates[0] == width-1) {
+            }else if (coordinates[0] == width-1) {
                 if (grid[coordinates[1]][coordinates[0]].getConnectors(Side.EAST) > 0) {
+                    exposedConn.add(coordinates[0]+xCellsOfSet);
+                    exposedConn.add(coordinates[1]+yCellsOfSet);
                     exposedConnectors++;
                 }
-            }
-            if (coordinates[1] == 0) {
+            }else if (coordinates[1] == 0) {
                 if (grid[coordinates[1]][coordinates[0]].getConnectors(Side.NORTH) > 0) {
+                    exposedConn.add(coordinates[0]+xCellsOfSet);
+                    exposedConn.add(coordinates[1]+yCellsOfSet);
                     exposedConnectors++;
                 }
-            }
-            if (coordinates[1] == height-1) {
+            }else if (coordinates[1] == height-1) {
                 if (grid[coordinates[1]][coordinates[0]].getConnectors(Side.SOUTH) > 0) {
+                    exposedConn.add(coordinates[0]+xCellsOfSet);
+                    exposedConn.add(coordinates[1]+yCellsOfSet);
                     exposedConnectors++;
                 }
             }
         }
         // Check empty cells
         for (int[] coordinates : emptyCells) {
-            if (coordinates[0]<width-1 && getComponent(coordinates[0]+1, coordinates[1]) != null) {
+            coordinates[0] = coordinates[0] + xCellsOfSet;
+            coordinates[1] = coordinates[1] + yCellsOfSet;
+            if (coordinates[0]<width-1+xCellsOfSet && getComponent(coordinates[0]+1, coordinates[1]) != null) {
                 if (getComponent(coordinates[0]+1, coordinates[1]).getConnectors(Side.WEST) > 0) {
+                    exposedConn.add(coordinates[0]);
+                    exposedConn.add(coordinates[1]);
                     exposedConnectors++;
                 }
-            } else if (coordinates[0]>0 && getComponent(coordinates[0]-1, coordinates[1]) != null) {
+            }
+            if (coordinates[0]>xCellsOfSet && getComponent(coordinates[0]-1, coordinates[1]) != null) {
                 if (getComponent(coordinates[0]-1, coordinates[1]).getConnectors(Side.EAST) > 0) {
+                    exposedConn.add(coordinates[0]);
+                    exposedConn.add(coordinates[1]);
                     exposedConnectors++;
                 }
-            } else if (coordinates[1]<height-1 && getComponent(coordinates[0], coordinates[1]+1) != null) {
-                if (getComponent(coordinates[0], coordinates[1]+1).getConnectors(Side.SOUTH) > 0) {
+            }
+            if (coordinates[1]<height-1+yCellsOfSet && getComponent(coordinates[0], coordinates[1]+1) != null) {
+                if (getComponent(coordinates[0], coordinates[1]+1).getConnectors(Side.NORTH) > 0) {
+                    exposedConn.add(coordinates[0]);
+                    exposedConn.add(coordinates[1]);
                     exposedConnectors++;
                 }
-            } else if (coordinates[0]>0 && getComponent(coordinates[0], coordinates[1]-1) != null) {
-                if (getComponent(coordinates[0], coordinates[1]-1).getConnectors(Side.NORTH) > 0) {
+            }
+            if (coordinates[0]>yCellsOfSet && getComponent(coordinates[0], coordinates[1]-1) != null) {
+                if (getComponent(coordinates[0], coordinates[1]-1).getConnectors(Side.SOUTH) > 0) {
+                    exposedConn.add(coordinates[0]);
+                    exposedConn.add(coordinates[1]);
                     exposedConnectors++;
                 }
             }
@@ -1130,6 +1149,8 @@ public class ShipBoard {
             int[] neighbourCoordinates;
             try {
                 neighbourCoordinates = getComponentCoordinates(neighbour);
+                neighbourCoordinates[0] = neighbourCoordinates[0] - xCellsOfSet;
+                neighbourCoordinates[1] = neighbourCoordinates[1] - yCellsOfSet;
             } catch (Exception e) {
                 throw new Exception(e);
             }
@@ -1282,7 +1303,7 @@ public class ShipBoard {
      * @param y The y-coordinate without offset
      * @return True if there is no component to the south of the engine, false otherwise
      */
-    private boolean checkEngineConnection(int x, int y) {
+    public boolean checkEngineConnection(int x, int y) {
         // already checked if it is an engine
         // already checked pointing direction = south
         Side pointing = grid[y][x].getPointing();

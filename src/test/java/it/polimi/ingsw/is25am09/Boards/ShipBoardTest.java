@@ -22,8 +22,8 @@ class ShipBoardTest {
     Map<Side, Integer> connectorsMap;
     int width = 7;
     int height = 5;
-    int xOffset = 4;
-    int yOffset = 5;
+    int xCellOfSet = 4;
+    int yCellOfSet = 5;
 
     //components
     Map<Side,Integer> map49;
@@ -102,7 +102,7 @@ class ShipBoardTest {
         map49.put(Side.EAST, 1);
         map49.put(Side.SOUTH, 0);
         map49.put(Side.WEST, 0);
-        c49 = new DoubleCannonComponent(map49);
+        c49 = new DoubleEngineComponent(map49);
         try {
             shipBoard.placeComponent(c49, 4, 9);
         } catch (Exception e) {
@@ -150,7 +150,7 @@ class ShipBoardTest {
         map99.put(Side.EAST, 0);
         map99.put(Side.SOUTH, 0);
         map99.put(Side.WEST, 0);
-        c99 = new DoubleCannonComponent(map99);
+        c99 = new DoubleEngineComponent(map99);
         try {
             shipBoard.placeComponent(c99, 9, 9);
         } catch (Exception e) {
@@ -159,10 +159,10 @@ class ShipBoardTest {
 
         map109 = new HashMap<>();
         map109.put(Side.NORTH, 3);
-        map109.put(Side.EAST, 0);
+        map109.put(Side.EAST, 2);
         map109.put(Side.SOUTH, 0);
-        map109.put(Side.WEST, 2);
-        c109 = new CannonComponent(map109);
+        map109.put(Side.WEST, 0);
+        c109 = new EngineComponent(map109);
         try {
             shipBoard.placeComponent(c109, 10, 9);
         } catch (Exception e) {
@@ -248,7 +248,7 @@ class ShipBoardTest {
         map108.put(Side.SOUTH, 1);
         map108.put(Side.EAST, 0);
         map108.put(Side.WEST, 0);
-        c108 = new EnergyHolderComponent(map98,3,0);
+        c108 = new EnergyHolderComponent(map108,3,0);
         try {
             shipBoard.placeComponent(c108, 10, 8);
         } catch (Exception e) {
@@ -256,9 +256,9 @@ class ShipBoardTest {
         }
 
         map47 = new HashMap<>();
-        map47.put(Side.EAST, 2);
+        map47.put(Side.EAST, 0);
         map47.put(Side.NORTH, 0);
-        map47.put(Side.SOUTH, 0);
+        map47.put(Side.SOUTH, 2);
         map47.put(Side.WEST, 0);
         c47 = new CannonComponent(map47);
         try {
@@ -384,10 +384,10 @@ class ShipBoardTest {
             throw new RuntimeException(e);
         }
         map96 = new HashMap<>();
-        map96.put(Side.SOUTH, 2);
+        map96.put(Side.SOUTH, 0);
         map96.put(Side.NORTH, 0);
         map96.put(Side.WEST, 0);
-        map96.put(Side.EAST, 0);
+        map96.put(Side.EAST, 2);
         c96 = new CannonComponent(map96);
         try {
             shipBoard.placeComponent(c96, 9, 6);
@@ -1014,21 +1014,6 @@ class ShipBoardTest {
     }
 
     @Test
-    void shouldGetExposedConnectors(){
-        //TODO tommi
-        assertEquals(4, shipBoard.getExposedConnectors());
-    }
-
-    // Testo anche tutte le sottofunzioni interne insieme
-    @Test
-    void shouldCheckShipStructure(){
-        Map<Integer,List<int[]>> shipStructure ;
-        shipStructure = shipBoard.checkShipStructure();
-        assertEquals(0,shipStructure.size());
-
-    }
-
-    @Test
     void shouldGetTotalResourcesMap(){
         Map<ResourceType, Integer> map ;
 
@@ -1047,4 +1032,149 @@ class ShipBoardTest {
         assertEquals(2, map.get(ResourceType.BLUE));
     }
 
+    @Test
+    void shouldGetExposedConnectors(){
+//        assertEquals(c108, shipBoard.getComponent(10,8));
+//        assertEquals(0,c108.getConnectors(Side.EAST));
+        assertEquals(4, shipBoard.getExposedConnectors());
+
+        // test 2 modifying ship
+        Map<Side, Integer> temMap = new HashMap<>();
+        temMap.put(Side.NORTH, 3);
+        temMap.put(Side.EAST, 0);
+        temMap.put(Side.SOUTH, 1);
+        temMap.put(Side.WEST, 1);
+        ShipComponent tempComponent = new ShipComponent(temMap);
+        try {
+            shipBoard.removeComponent(c89);
+            shipBoard.placeComponent(tempComponent, 8,9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        assertEquals(5, shipBoard.getExposedConnectors());
+
+        // test 3 removing a component
+        try {
+            shipBoard.removeComponent(7,8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        assertEquals(6, shipBoard.getExposedConnectors());
+        // test 4 removing a component
+        try {
+            shipBoard.removeComponent(6,8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        assertEquals(8, shipBoard.getExposedConnectors());
+    }
+
+    //it is private, make it public for testing
+//    @Test
+//    void shouldCheckConnectors(){
+//        Boolean [] returnList;
+//        // check role 3): connector to plain side
+//        try {
+//            returnList = shipBoard.checkConnectors(6-xCellOfSet,9-yCellOfSet);
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//        assertTrue(returnList[0]);
+//        assertTrue(returnList[1]);
+//        assertFalse(returnList[2]);
+//        // check rule 2): double connectors only with double or triple connectors
+//        try{
+//            shipBoard.removeComponent(6,9);
+//            Map<Side,Integer> temMap = new HashMap<>();
+//            temMap.put(Side.NORTH, 1);
+//            temMap.put(Side.EAST, 2);
+//            temMap.put(Side.SOUTH, 1);
+//            temMap.put(Side.WEST, 2);
+//            ShipComponent tempComponent = new ShipComponent(temMap);
+//            shipBoard.placeComponent(tempComponent, 6,9);
+//        }catch(Exception e){
+//            throw new RuntimeException(e);
+//        }
+//        try {
+//            returnList = shipBoard.checkConnectors(6-xCellOfSet,9-yCellOfSet);
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//        assertTrue(returnList[0]);
+//        assertFalse(returnList[1]);
+//        assertFalse(returnList[2]);
+//        // check rule 1): single connectors only with single or triple connectors
+//        try{
+//            shipBoard.removeComponent(5,9);
+//            Map<Side,Integer> temMap = new HashMap<>();
+//            temMap.put(Side.NORTH, 0);
+//            temMap.put(Side.EAST, 1);
+//            temMap.put(Side.SOUTH, 0);
+//            temMap.put(Side.WEST, 1);
+//            ShipComponent tempComponent = new ShipComponent(temMap);
+//            shipBoard.placeComponent(tempComponent, 5,9);
+//        }catch(Exception e){
+//            throw new RuntimeException(e);
+//        }
+//        try {
+//            returnList = shipBoard.checkConnectors(5-xCellOfSet,9-yCellOfSet);
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//        assertFalse(returnList[0]);
+//        assertTrue(returnList[1]);
+//        assertTrue(returnList[2]);
+//    }
+
+
+    // it is private make it public for testing
+//    @Test
+//    void shouldCheckEngineDirection(){
+//        assertEquals(Side.SOUTH, c49.getPointing());
+//        assertTrue(shipBoard.checkEngineDirection(4-xCellOfSet,9-yCellOfSet));
+//        // check if pointing is EAST
+//        c49.leftRotate();
+//        assertEquals(Side.EAST, c49.getPointing());
+//        assertFalse(shipBoard.checkEngineDirection(4-xCellOfSet,9-yCellOfSet));
+//        // check if pointing is NORTH
+//        c49.leftRotate();
+//        assertEquals(Side.NORTH, c49.getPointing());
+//        assertFalse(shipBoard.checkEngineDirection(4-xCellOfSet,9-yCellOfSet));
+//        // check if pointing is WEST
+//        c49.leftRotate();
+//        assertEquals(Side.WEST, c49.getPointing());
+//        assertFalse(shipBoard.checkEngineDirection(4-xCellOfSet,9-yCellOfSet));
+//        c49.leftRotate();
+//        assertEquals(Side.SOUTH, c49.getPointing());
+//    }
+
+    // it is private make it public for testing
+    @Test
+    void shouldCheckEngineConnection(){
+        //TODO tommi
+    }
+    // it is private make it public for testing
+    @Test
+    void shouldCheckCannons(){
+        //TODO tommi
+    }
+    // it is private make it public for testing
+    @Test
+    void shouldCheckIsolatedParts(){
+        //TODO tommi
+    }
+    // it is private make it public for testing
+    @Test
+    void shouldGetAllConnectedComponents(){
+        //TODO tommi
+    }
+
+    @Test
+    void shouldCheckShipStructure(){
+        Map<Integer,List<int[]>> shipStructure ;
+        shipStructure = shipBoard.checkShipStructure();
+        assertEquals(0,shipStructure.size());
+        //TODO tommi
+
+    }
 }

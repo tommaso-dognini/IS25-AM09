@@ -121,8 +121,8 @@ public class WarZoneCardTest {
 
         assertEquals(2, game.getInternalState());
 
-        wzCard.removeAstro(8,8);
-        wzCard.removeAstro(8,8);
+        wzCard.removeAstro(8,8, player1);
+        wzCard.removeAstro(8,8,player2);
         assertEquals(-1, game.getInternalState());
     }
 
@@ -151,7 +151,7 @@ public class WarZoneCardTest {
         assertEquals(3, game.getInternalState());
 
         while(game.getInternalState() == 3) {
-            wzCard.removeResources(8,8, ResourceType.BLUE, 1);
+            wzCard.removeResources(8,8, ResourceType.BLUE, 1, player1);
         }
         assertEquals(0, wzCard.getPriceInResources());
         assertEquals(-1, game.getInternalState());
@@ -348,8 +348,8 @@ public class WarZoneCardTest {
         // Dovrebbe aumentare l'indice della penalità automaticamente
         wzCard.applyEffectCard();
         assertEquals(2, game.getInternalState());
-        wzCard.removeAstro(8,7);
-        wzCard.removeAstro(8,7);
+        wzCard.removeAstro(8,7,player1);
+        wzCard.removeAstro(8,7, player2);
         assertEquals(-1, game.getInternalState());
 
         // RESOURCESLOSS: aggiungiamo un componente HOLD con 4 unità di BLUE
@@ -371,7 +371,7 @@ public class WarZoneCardTest {
         assertEquals(3, game.getInternalState());
 
         while(game.getInternalState() == 3) {
-            wzCard.removeResources(8,6, ResourceType.BLUE, 1);
+            wzCard.removeResources(8,6, ResourceType.BLUE, 1,player1);
         }
 
         assertEquals(0, wzCard.getPriceInResources());

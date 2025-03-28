@@ -192,14 +192,14 @@ public class CardTest {
         }
 
         try {
-            currentCard.acceptEnginePower(4, 7);
+            currentCard.acceptEnginePower(4, 7, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
 
         try {
-            currentCard.acceptEnginePower(4, 9);
+            currentCard.acceptEnginePower(4, 9, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
@@ -222,14 +222,14 @@ public class CardTest {
         }
 
         try {
-            currentCard.acceptEnginePower(4, 9);
+            currentCard.acceptEnginePower(4, 9, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
 
         try {
-            currentCard.acceptEnginePower(8, 9);
+            currentCard.acceptEnginePower(8, 9,player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
@@ -249,7 +249,7 @@ public class CardTest {
         }
 
         try {
-            currentCard.declineEnginePower(7, 8);
+            currentCard.declineEnginePower(7, 8, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
@@ -312,14 +312,14 @@ public class CardTest {
         }
 
         try {
-            currentCard.acceptFirePower(4, 7);
+            currentCard.acceptFirePower(4, 7, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
 
         try {
-            currentCard.acceptFirePower(4, 9);
+            currentCard.acceptFirePower(4, 9, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
@@ -342,14 +342,14 @@ public class CardTest {
         }
 
         try {
-            currentCard.acceptFirePower(4, 9);
+            currentCard.acceptFirePower(4, 9, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
 
         try {
-            currentCard.acceptFirePower(8, 9);
+            currentCard.acceptFirePower(8, 9,player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
@@ -363,14 +363,14 @@ public class CardTest {
         }
 
         try {
-            currentCard.declineFirePower(7, 8);
+            currentCard.declineFirePower(7, 8,player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
         }
 
         try {
-            currentCard.declineFirePower(8, 5);
+            currentCard.declineFirePower(8, 5,player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);

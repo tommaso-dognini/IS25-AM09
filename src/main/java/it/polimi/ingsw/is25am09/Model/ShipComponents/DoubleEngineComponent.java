@@ -7,6 +7,8 @@ public final class DoubleEngineComponent extends EngineComponent{
     public DoubleEngineComponent(Map<Side, Integer> connectorsMap) {
         super(connectorsMap);
         this.flipped=false;
+        this.pointing = Side.SOUTH;
+        this.active = false;
     }
 
     @Override

@@ -229,7 +229,7 @@ public class SmugglersCardTest {
         smugglersCard.setRemainingToRemove(3);
         smugglersCard.setRarest(ResourceType.RED);
         Exception ex = assertThrows(Exception.class, () -> {
-            smugglersCard.removeRare(8,8, 4);
+            smugglersCard.removeRare(8,8, 4, player1);
         });
         assertEquals("You cannot remove more resources than the remaining amount", ex.getMessage());
     }
@@ -241,7 +241,7 @@ public class SmugglersCardTest {
         smugglersCard.setRarest(ResourceType.YELLOW);
         smugglersCard.setDefeated();
         Exception ex = assertThrows(Exception.class, () -> {
-            smugglersCard.removeRare(8,8, 2);
+            smugglersCard.removeRare(8,8, 2, player1);
         });
         assertEquals("The smugglers have already been defeated, you cannot remove resources anymore", ex.getMessage());
     }
@@ -261,7 +261,7 @@ public class SmugglersCardTest {
             }
         }
         Exception ex = assertThrows(Exception.class, () -> {
-            smugglersCard.removeRare(8,8, 1);
+            smugglersCard.removeRare(8,8, 1,player1);
         });
         assertEquals("java.lang.Exception: The selected component is not a hold", ex.getMessage());
     }
@@ -271,7 +271,7 @@ public class SmugglersCardTest {
     void shouldRemoveResourcesInvalidState() {
         game.setInternalState(0);
         Exception ex = assertThrows(Exception.class, () -> {
-            smugglersCard.removeResources(8,8, ResourceType.BLUE, 1);
+            smugglersCard.removeResources(8,8, ResourceType.BLUE, 1, player1);
         });
         assertEquals("Invalid action", ex.getMessage());
     }
@@ -289,7 +289,7 @@ public class SmugglersCardTest {
             }
         }
         Exception ex = assertThrows(Exception.class, () -> {
-            smugglersCard.removeResources(8,8, ResourceType.BLUE, 1);
+            smugglersCard.removeResources(8,8, ResourceType.BLUE, 1, player1);
         });
         assertEquals("Cannot remove resources to a non-hold component", ex.getMessage());
     }
@@ -299,7 +299,7 @@ public class SmugglersCardTest {
     void shouldAddResourcesNotDefeated() {
         game.setInternalState(4);
         Exception ex = assertThrows(Exception.class, () -> {
-            smugglersCard.addResources(8,8, ResourceType.BLUE, 1);
+            smugglersCard.addResources(8,8, ResourceType.BLUE, 1, player1);
         });
         assertEquals("Smugglers have not been defeated yet", ex.getMessage());
     }
@@ -318,7 +318,7 @@ public class SmugglersCardTest {
             }
         }
         Exception ex = assertThrows(Exception.class, () -> {
-            smugglersCard.addResources(8,8, ResourceType.BLUE, 1);
+            smugglersCard.addResources(8,8, ResourceType.BLUE, 1, player1);
         });
         assertEquals("Cannot add resources to a non-hold component", ex.getMessage());
     }
@@ -338,7 +338,7 @@ public class SmugglersCardTest {
             }
         }
         Exception ex = assertThrows(Exception.class, () -> {
-            smugglersCard.addResources(8,8, ResourceType.RED, 1);
+            smugglersCard.addResources(8,8, ResourceType.RED, 1,player1);
         });
         assertEquals("Cannot add red resources to a non-special component", ex.getMessage());
     }
@@ -408,7 +408,7 @@ public class SmugglersCardTest {
         assertEquals(ResourceType.RED, smugglersCard.getRarest());
 
         // Rimuovi 2 unità di RED da hold1 (removeRare richiede che il componente sia un hold)
-        smugglersCard.removeRare(5,6, 2);
+        smugglersCard.removeRare(5,6, 2,player1);
 
         // remainingToRemove deve essere 7 - 2 = 5
         assertEquals(5, smugglersCard.getRemainingToRemove());
@@ -419,7 +419,7 @@ public class SmugglersCardTest {
         assertEquals(ResourceType.YELLOW, smugglersCard.getRarest());
 
         // Rimuovi 2 unità di YELLOW da hold2
-        smugglersCard.removeRare(6,6, 2);
+        smugglersCard.removeRare(6,6, 2,player1);
 
         // remainingToRemove: 5 - 2 = 3
         assertEquals(3, smugglersCard.getRemainingToRemove());
@@ -429,7 +429,7 @@ public class SmugglersCardTest {
         assertEquals(ResourceType.GREEN, smugglersCard.getRarest());
 
         // Rimuovi 1 unità di GREEN da hold2
-        smugglersCard.removeRare(6,6, 1);
+        smugglersCard.removeRare(6,6, 1,player1);
 
         // remainingToRemove: 3 - 1 = 2
         assertEquals(2, smugglersCard.getRemainingToRemove());
@@ -481,17 +481,17 @@ public class SmugglersCardTest {
             assertEquals(holdComp, board1.getComponent(8,8));
         }
 
-        smugglersCard.removeResources(8, 8, ResourceType.BLUE, 4);
+        smugglersCard.removeResources(8, 8, ResourceType.BLUE, 4, player1);
 
         // Aggiunge 2 unità di BLUE: il metodo addResources riduce il reward per BLUE di 2
-        smugglersCard.addResources(8,8, ResourceType.BLUE, 2);
+        smugglersCard.addResources(8,8, ResourceType.BLUE, 2, player1);
         // Il componente ora ha 1+2 = 3 unità
         assertEquals(2, holdComp.getResourceMap().get(ResourceType.BLUE).intValue());
         // Reward per BLUE: 0 - 2 = -2
         assertEquals(2, smugglersCard.getReward().get(ResourceType.BLUE).intValue());
 
         // Rimuove 1 unità di BLUE: il metodo removeResources incrementa il reward per BLUE di 1
-        smugglersCard.removeResources(8,8, ResourceType.BLUE, 1);
+        smugglersCard.removeResources(8,8, ResourceType.BLUE, 1, player1);
         // Il componente ora ha 3 - 1 = 2 unità
         assertEquals(1, holdComp.getResourceMap().get(ResourceType.BLUE).intValue());
         // Reward per BLUE: -2 + 1 = -1

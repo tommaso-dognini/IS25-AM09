@@ -1,0 +1,582 @@
+@startuml Game Interface Communication Protocol
+
+!theme plain
+skinparam backgroundColor white
+skinparam sequenceArrowThickness 2
+skinparam participantBorderThickness 2
+skinparam noteBorderThickness 1
+skinparam roundcorner 10
+skinparam maxMessageSize 200
+
+skinparam sequence {
+    ArrowColor #0066CC
+    LifeLineBorderColor #666666
+    LifeLineBackgroundColor #F2F2F2
+
+    ParticipantBorderColor #0066CC
+    ParticipantBackgroundColor #E6F3FF
+    ParticipantFontColor #333333
+    ParticipantFontSize 16
+
+    ActorBorderColor #0066CC
+    ActorBackgroundColor #E6F3FF
+    ActorFontColor #333333
+    ActorFontSize 16
+
+    NoteBorderColor #999999
+    NoteBackgroundColor #FFFFDD
+    NoteFontSize 14
+
+    GroupBackgroundColor #EEEEEE
+    GroupBorderColor #999999
+    GroupFontColor #333333
+    GroupHeaderFontColor #333333
+}
+
+actor "Player" as Player
+
+box "Server" #E6F0FF
+participant "Controller" as Controller
+participant "GameInterface" as GameInterface
+end box
+
+== <b>Azioni comuni in tutti gli stati</b> ==
+Player -> Controller : quitGame(player)
+activate Controller
+Controller -> GameInterface : quitGame(player)
+activate GameInterface
+note right of GameInterface
+  Gestione uscita dal gioco
+  senza entrare nella classifica finale
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Confirmation/Error
+deactivate Controller
+
+== <b>Fase WAITING</b> ==
+Player -> Controller : addPlayer(name)
+activate Controller
+Controller -> GameInterface : addPlayer(name)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Player Added/Error
+deactivate Controller
+
+Player -> Controller : startGame()
+activate Controller
+Controller -> GameInterface : startGame()
+activate GameInterface
+note right of GameInterface
+  Controlli ed avvio del gioco
+  Passaggio alla fase ASSEMBLING
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Game Started/Error
+deactivate Controller
+
+== <b>Fase ASSEMBLING</b> ==
+Player -> Controller : setBookedComponent(player)
+activate Controller
+Controller -> GameInterface : setBookedComponent(player)
+activate GameInterface
+note right of GameInterface
+  Massimo 2 componenti prenotabili
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Booked/Error
+deactivate Controller
+
+Player -> Controller : pickComponent(player)
+activate Controller
+Controller -> GameInterface : pickComponent(player)
+activate GameInterface
+note right of GameInterface
+  Estrazione componente casuale
+  non girato dalla griglia
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Picked/Error
+deactivate Controller
+
+Player -> Controller : pickComponent(player, gridX, gridY)
+activate Controller
+Controller -> GameInterface : pickComponent(player, gridX, gridY)
+activate GameInterface
+note right of GameInterface
+  Prelievo di un componente
+  specifico dalla griglia
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Picked/Error
+deactivate Controller
+
+Player -> Controller : pickComponentFromShipBoard(player, x, y)
+activate Controller
+Controller -> GameInterface : pickComponentFromShipBoard(player, x, y)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Picked/Error
+deactivate Controller
+
+Player -> Controller : pickComponentFromBookedComponents(player, index)
+activate Controller
+Controller -> GameInterface : pickComponentFromBookedComponents(player, index)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Picked/Error
+deactivate Controller
+
+Player -> Controller : placeComponent(player, x, y)
+activate Controller
+Controller -> GameInterface : placeComponent(player, x, y)
+activate GameInterface
+note right of GameInterface
+  Posiziona il componente in mano
+  sulla ShipBoard
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Placed/Error
+deactivate Controller
+
+Player -> Controller : throwComponent(player)
+activate Controller
+Controller -> GameInterface : throwComponent(player)
+activate GameInterface
+note right of GameInterface
+  Rilascia il componente in mano
+  sulla griglia
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Thrown/Error
+deactivate Controller
+
+Player -> Controller : throwComponent(player, gridX, gridY)
+activate Controller
+Controller -> GameInterface : throwComponent(player, gridX, gridY)
+activate GameInterface
+note right of GameInterface
+  Rilascia il componente in mano
+  in una posizione specifica
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Thrown/Error
+deactivate Controller
+
+Player -> Controller : rotateComponent(player, x, y, nTimes, clockwise)
+activate Controller
+Controller -> GameInterface : rotateComponent(player, x, y, nTimes, clockwise)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Rotated/Error
+deactivate Controller
+
+Player -> Controller : rotateComponent(player, x, y, clockwise)
+activate Controller
+Controller -> GameInterface : rotateComponent(player, x, y, clockwise)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Rotated/Error
+deactivate Controller
+
+Player -> Controller : rotateComponent(player, clockwise)
+activate Controller
+Controller -> GameInterface : rotateComponent(player, clockwise)
+activate GameInterface
+note right of GameInterface
+  Ruota il componente in mano
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Rotated/Error
+deactivate Controller
+
+Player -> Controller : rotateComponent(player, nTimes, clockwise)
+activate Controller
+Controller -> GameInterface : rotateComponent(player, nTimes, clockwise)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Rotated/Error
+deactivate Controller
+
+Player -> Controller : checkCardPile(player, index)
+activate Controller
+Controller -> GameInterface : checkCardPile(player, index)
+activate GameInterface
+note right of GameInterface
+  Controllo di una pila di carte
+  in anticipo (indici 2, 3, 4)
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Card Pile Info/Error
+deactivate Controller
+
+Player -> Controller : moveHourglass(player)
+activate Controller
+Controller -> GameInterface : moveHourglass(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Hourglass Moved/Error
+deactivate Controller
+
+Player -> Controller : finishAssembling(player, position)
+activate Controller
+Controller -> GameInterface : finishAssembling(player, position)
+activate GameInterface
+note right of GameInterface
+  Termina la fase di assemblaggio
+  per il giocatore specifico
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Assembling Finished/Error
+deactivate Controller
+
+Player -> Controller : finishAssembling()
+activate Controller
+Controller -> GameInterface : finishAssembling()
+activate GameInterface
+note right of GameInterface
+  Termina la fase di assemblaggio
+  per tutti i giocatori
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Assembling Finished/Error
+deactivate Controller
+
+== <b>Fase SHIP_CHECKING</b> ==
+Player -> Controller : startChecking(player)
+activate Controller
+Controller -> GameInterface : startChecking(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Checking Started/Error
+deactivate Controller
+
+Player -> Controller : removeComponent(player, x, y)
+activate Controller
+Controller -> GameInterface : removeComponent(player, x, y)
+activate GameInterface
+note right of GameInterface
+  Rimozione componente e
+  aggiunta alla slush pile
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Component Removed/Error
+deactivate Controller
+
+Player -> Controller : endChecking(player)
+activate Controller
+Controller -> GameInterface : endChecking(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Checking Ended/Error
+deactivate Controller
+
+== <b>Fase INHABITANTS_PLACING</b> ==
+Player -> Controller : placeInhabitant(player, inhabitantType, x, y)
+activate Controller
+Controller -> GameInterface : placeInhabitant(player, inhabitantType, x, y)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Inhabitant Placed/Error
+deactivate Controller
+
+Player -> Controller : finishPlacingInhabitants(player)
+activate Controller
+Controller -> GameInterface : finishPlacingInhabitants(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Inhabitants Placement Finished/Error
+deactivate Controller
+
+== <b>Fase DRAWING</b> ==
+Player -> Controller : getFirstCard(player)
+activate Controller
+Controller -> GameInterface : getFirstCard(player)
+activate GameInterface
+note right of GameInterface
+  Pesca la prima carta e
+  applica l'effetto iniziale
+end note
+GameInterface --> Controller : Card Information
+deactivate GameInterface
+Controller --> Player : Card Information
+deactivate Controller
+
+== <b>Fase ACTIVATE</b> ==
+Player -> Controller : acceptEnginePower(x, y, player)
+activate Controller
+Controller -> GameInterface : acceptEnginePower(x, y, player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Engine Power Activated/Error
+deactivate Controller
+
+Player -> Controller : declineEnginePower(x, y, player)
+activate Controller
+Controller -> GameInterface : declineEnginePower(x, y, player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Engine Power Declined/Error
+deactivate Controller
+
+Player -> Controller : acceptFirePower(x, y, player)
+activate Controller
+Controller -> GameInterface : acceptFirePower(x, y, player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Fire Power Activated/Error
+deactivate Controller
+
+Player -> Controller : declineFirePower(x, y, player)
+activate Controller
+Controller -> GameInterface : declineFirePower(x, y, player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Fire Power Declined/Error
+deactivate Controller
+
+== <b>Fase TURN</b> ==
+Player -> Controller : acceptPaymentAndReward(player)
+activate Controller
+Controller -> GameInterface : acceptPaymentAndReward(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Payment Accepted/Error
+deactivate Controller
+
+Player -> Controller : removeAstro(x, y, player)
+activate Controller
+Controller -> GameInterface : removeAstro(x, y, player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Astronaut Removed/Error
+deactivate Controller
+
+Player -> Controller : decline(player)
+activate Controller
+Controller -> GameInterface : decline(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Declined/Error
+deactivate Controller
+
+Player -> Controller : accept(player)
+activate Controller
+Controller -> GameInterface : accept(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Accepted/Error
+deactivate Controller
+
+Player -> Controller : stopEffect(player)
+activate Controller
+Controller -> GameInterface : stopEffect(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Effect Stopped/Error
+deactivate Controller
+
+Player -> Controller : removeResources(x, y, resourceType, quantity, player)
+activate Controller
+Controller -> GameInterface : removeResources(x, y, resourceType, quantity, player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Resources Removed/Error
+deactivate Controller
+
+Player -> Controller : addResources(x, y, resourceType, quantity, player)
+activate Controller
+Controller -> GameInterface : addResources(x, y, resourceType, quantity, player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Resources Added/Error
+deactivate Controller
+
+Player -> Controller : choosePlanet(player, planetIndex)
+activate Controller
+Controller -> GameInterface : choosePlanet(player, planetIndex)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Planet Chosen/Error
+deactivate Controller
+
+Player -> Controller : removeBatteryFromComponent(x, y, player)
+activate Controller
+Controller -> GameInterface : removeBatteryFromComponent(x, y, player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Battery Removed/Error
+deactivate Controller
+
+Player -> Controller : removeRare(x, y, quantity, player)
+activate Controller
+Controller -> GameInterface : removeRare(x, y, quantity, player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Rare Resources Removed/Error
+deactivate Controller
+
+Player -> Controller : rollShotDice(player, dice)
+activate Controller
+Controller -> GameInterface : rollShotDice(player, dice)
+activate GameInterface
+GameInterface --> Controller : Dice Results
+deactivate GameInterface
+Controller --> Player : Shot Direction Information
+deactivate Controller
+
+Player -> Controller : declineShield(player)
+activate Controller
+Controller -> GameInterface : declineShield(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Shield Declined/Error
+deactivate Controller
+
+Player -> Controller : activateShield(player, x, y)
+activate Controller
+Controller -> GameInterface : activateShield(player, x, y)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Shield Activated/Error
+deactivate Controller
+
+Player -> Controller : rollMeteorDice(player, dice)
+activate Controller
+Controller -> GameInterface : rollMeteorDice(player, dice)
+activate GameInterface
+GameInterface --> Controller : Dice Results
+deactivate GameInterface
+Controller --> Player : Meteor Information
+deactivate Controller
+
+Player -> Controller : activateDoubleCannon(player, x, y)
+activate Controller
+Controller -> GameInterface : activateDoubleCannon(player, x, y)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Double Cannon Activated/Error
+deactivate Controller
+
+Player -> Controller : declineDoubleCannon(player)
+activate Controller
+Controller -> GameInterface : declineDoubleCannon(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Double Cannon Declined/Error
+deactivate Controller
+
+Player -> Controller : acceptReward(player)
+activate Controller
+Controller -> GameInterface : acceptReward(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Reward Accepted/Error
+deactivate Controller
+
+Player -> Controller : declineReward(player)
+activate Controller
+Controller -> GameInterface : declineReward(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Reward Declined/Error
+deactivate Controller
+
+Player -> Controller : removeAnInhabitant(player, x, y)
+activate Controller
+Controller -> GameInterface : removeAnInhabitant(player, x, y)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Inhabitant Removed/Error
+deactivate Controller
+
+Player -> Controller : applyEffect(player)
+activate Controller
+Controller -> GameInterface : applyEffect(player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Effect Applied/Error
+deactivate Controller
+
+Player -> Controller : removeBattery(x, y, player)
+activate Controller
+Controller -> GameInterface : removeBattery(x, y, player)
+activate GameInterface
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Battery Removed/Error
+deactivate Controller
+
+== <b>CHECK_TURN (Non è uno stato ma un metodo di controllo)</b> ==
+note over Player, GameInterface #E6FFE6
+  <font color="black"><b>checkTurn() - Chiamata automatica</b>
+  - Verifica che i giocatori abbiano ancora abitanti
+  - Verifica se un razzo è "dubbed"
+  - Determina il prossimo giocatore
+  - Se è l'ultimo giocatore, interrompe l'effetto e va a DRAWING</font>
+end note
+
+== <b>Fase REWARD</b> ==
+Player -> Controller : chooseBestShip(player, playerWithBestShip)
+activate Controller
+Controller -> GameInterface : chooseBestShip(player, playerWithBestShip)
+activate GameInterface
+note right of GameInterface
+  Ogni giocatore deve dichiarare
+  la nave migliore,
+  calcolo dei voti e
+  assegnazione ricompense
+end note
+GameInterface --> Controller : Success/Failure Response
+deactivate GameInterface
+Controller --> Player : Best Ship Chosen/Error
+deactivate Controller
+
+footer Protocollo di comunicazione per il Game Interface | Ultima modifica: Marzo 2025
+
+@enduml
