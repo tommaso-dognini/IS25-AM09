@@ -1,10 +1,10 @@
 package it.polimi.ingsw.is25am09.Game;
 
-import it.polimi.ingsw.is25am09.Boards.AssemblingBoard;
-import it.polimi.ingsw.is25am09.Boards.ShipBoard;
-import it.polimi.ingsw.is25am09.ShipComponents.ShipComponent;
-import it.polimi.ingsw.is25am09.ShipComponents.Side;
-import it.polimi.ingsw.is25am09.Player.*;
+import it.polimi.ingsw.is25am09.Model.Boards.AssemblingBoard;
+import it.polimi.ingsw.is25am09.Model.Game.*;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
+import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
+import it.polimi.ingsw.is25am09.Model.ShipComponents.Side;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.Test;
 

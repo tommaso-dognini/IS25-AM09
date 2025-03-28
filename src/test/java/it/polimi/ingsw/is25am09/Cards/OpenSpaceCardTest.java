@@ -1,9 +1,11 @@
 package it.polimi.ingsw.is25am09.Cards;
 
-import it.polimi.ingsw.is25am09.Game.Game;
-import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.Boards.ShipBoard;
-import it.polimi.ingsw.is25am09.ShipComponents.RocketColor;
+import it.polimi.ingsw.is25am09.Model.Cards.Card;
+import it.polimi.ingsw.is25am09.Model.Cards.OpenSpaceCard;
+import it.polimi.ingsw.is25am09.Model.Game.Game;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
+import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
+import it.polimi.ingsw.is25am09.Model.ShipComponents.RocketColor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;

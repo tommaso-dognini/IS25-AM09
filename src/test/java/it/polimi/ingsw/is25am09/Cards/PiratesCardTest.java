@@ -1,10 +1,11 @@
 package it.polimi.ingsw.is25am09.Cards;
-import it.polimi.ingsw.is25am09.Boards.ShipBoard;
-import it.polimi.ingsw.is25am09.Cards.CardsObject.Shot;
-import it.polimi.ingsw.is25am09.Game.*;
-import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
-import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.ShipComponents.*;
+import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
+import it.polimi.ingsw.is25am09.Model.Cards.CardsObject.Shot;
+import it.polimi.ingsw.is25am09.Model.Cards.PiratesCard;
+import it.polimi.ingsw.is25am09.Model.Game.Game;
+import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
+import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;

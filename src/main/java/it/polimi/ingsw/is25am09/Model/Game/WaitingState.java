@@ -1,0 +1,332 @@
+package it.polimi.ingsw.is25am09.Model.Game;
+
+
+import it.polimi.ingsw.is25am09.Model.Boards.BoardsLoader;
+import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
+import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
+import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
+public class WaitingState implements State {
+    private final Game game;
+    private int playerID = 0;
+    private RocketColor[] color = {RocketColor.BLUE, RocketColor.GREEN, RocketColor.RED, RocketColor.YELLOW};
+
+    // CONSTRUCTOR
+        public WaitingState(Game game) {
+            this.game = game;
+        }
+
+    // IN EVERY STATE
+    @Override
+    public void quitGame(Player player) throws Exception{
+        this.game.gameQuitGame(player);
+    }
+
+    // WAITING
+    @Override
+    public void addPlayer(String name) throws Exception {
+        if(this.game.getPlayers().size() >= 4) {
+            throw new Exception("Game is full, can't add more players");
+        }
+        for(Player p : this.game.getPlayers()) {
+            if(p.getName().equals(name)) {
+                throw new Exception("Name already used, try another one");
+            }
+        }
+        // can create player
+        Player player = null;
+        try {
+            player = new Player(this.playerID, name, this.game, this.color[playerID], this.game.getFlightBoard());
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+        this.playerID += 1;
+
+        // create shipboard
+        ShipBoard  shipBoard = BoardsLoader.loadShipBoard("src/data.json", player);
+        player.setShipBoard(shipBoard);
+        this.game.gameAddPlayer(player);
+    }
+
+    @Override
+    public void startGame() throws Exception {
+        //check if possible
+        if(this.game.getPlayers().size() >= 2) {
+            //TODO: CONTROLLER START TIMER
+            this.game.setState(this.game.getStatesMap().get("ASSEMBLING"));
+            Map<Side, Integer> cmap = new HashMap<>();
+            cmap.put(Side.EAST,3);
+            cmap.put(Side.NORTH,3);
+            cmap.put(Side.SOUTH,3);
+            cmap.put(Side.WEST,3);
+            this.game.getPlayers().stream()
+                    .map(Player::getShipBoard)
+                    .forEach(shipBoard -> {
+                        try {
+                            shipBoard.placeComponent(new CentralCabinComponent(cmap,
+                                    new ArrayList<>(), shipBoard.getOwner().getRocket().getColor()), 7, 7);
+                        } catch (Exception ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    });
+            this.game.getPlayers().stream()
+                    .forEach(player -> {
+                        player.setLastHandledComponent(player.getShipBoard().getComponent(7, 7));
+                    });
+        }else{
+            throw new Exception("Not enough players to start the game");
+        }
+    }
+
+    // ----------------------------------------------------
+    // NOT IMPLEMENTED
+    @Override
+    public void setBookedComponent(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void placeComponent(Player player, int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void pickComponent(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void throwComponent(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void throwComponent(Player player, int gridX, int gridY) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void pickComponent(Player player, int gridX, int gridY) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void pickComponentFromShipBoard(Player player, int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rotateComponent(Player player, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void checkCardPile(Player player, int index) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void moveHourglass(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void finishAssembling(Player player, int position) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void finishAssembling() throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void startChecking(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void removeComponent(Player player, int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void endChecking(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void finishPlacingInhabitants(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void getFirstCard(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void acceptEnginePower(int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void declineEnginePower(int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void declineFirePower(int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void acceptFirePower(int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void acceptPaymentAndReward(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void removeAstro(int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void decline(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void accept(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void stopEffect(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void choosePlanet(Player player, int planetIndex) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void removeBatteryFromComponent(int x, int y, Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void removeRare(int x, int y, int quantity) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rollShotDice(Player player, Dice dice) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void declineShield(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void activateShield(Player player, int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void rollMeteorDice(Player player, Dice dice) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void activateDoubleCannon(Player player, int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void declineDoubleCannon(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void acceptReward(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void declineReward(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void removeAnInhabitant(Player player, int x, int y) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void removeBattery(int x, int y, Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void checkTurn() throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void chooseBestShip(Player player, Player playerWithBestShip) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void applyEffect(Player player) throws Exception {
+        throw new Exception("Invalid action!");
+    }
+}

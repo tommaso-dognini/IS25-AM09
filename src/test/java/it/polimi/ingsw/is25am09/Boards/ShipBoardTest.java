@@ -1,13 +1,12 @@
 package it.polimi.ingsw.is25am09.Boards;
 
-import it.polimi.ingsw.is25am09.Game.Game;
-import it.polimi.ingsw.is25am09.Player.Player;
-import it.polimi.ingsw.is25am09.ShipComponents.*;
-import org.intellij.lang.annotations.PrintFormat;
+import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
+import it.polimi.ingsw.is25am09.Model.Game.Game;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
+import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

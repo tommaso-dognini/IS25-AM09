@@ -1,8 +1,8 @@
 package it.polimi.ingsw.is25am09.Game;
 
+import it.polimi.ingsw.is25am09.Model.Game.*;
 import org.junit.jupiter.api.*;
 
-import java.io.Serial;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
