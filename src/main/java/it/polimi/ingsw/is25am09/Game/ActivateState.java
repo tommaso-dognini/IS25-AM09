@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is25am09.Game;
 import it.polimi.ingsw.is25am09.Cards.Card;
-import it.polimi.ingsw.is25am09.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Player.Player;
 import it.polimi.ingsw.is25am09.ShipComponents.InhabitantsType;
@@ -93,7 +92,7 @@ public class ActivateState implements State {
     }
 
     @Override
-    public void checkCardPile(Player player, PileDeck pileDeck) throws Exception {
+    public void checkCardPile(Player player, int index) throws Exception {
         throw new Exception("Invalid action!");
     }
 

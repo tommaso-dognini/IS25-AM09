@@ -505,6 +505,24 @@ class ShipBoardTest {
         } catch (Exception e) {
             assertEquals("Empty cell cannot be added to the ship", e.getMessage());
         }
+        //place a component
+        try{
+            shipBoard.removeComponent(5,6);
+            shipBoard.placeComponent(c68, 5,6);
+        } catch (Exception e){
+            fail();
+        }
+        finally {
+            assertEquals(c68, shipBoard.getComponent(5,6));
+        }
+        //reset
+        try {
+            shipBoard.removeComponent(5, 6);
+            shipBoard.placeComponent(c56, 5, 6);
+        }
+        catch (Exception e){
+            fail();
+        }
     }
 
     @Test

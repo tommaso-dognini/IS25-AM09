@@ -225,12 +225,13 @@ public class AssemblingState implements State {
     }
 
     @Override
-    public void checkCardPile(Player player, PileDeck pileDeck) throws Exception {
+    public void checkCardPile(Player player, int index) throws Exception {
         ShipComponent handledComponent= player.getHandledComponent();
         ShipBoard shipBoard= player.getShipBoard();
         if(handledComponent!=null){
             throw new Exception("You can't check the card pile while handling a component");
         }
+        PileDeck pileDeck = player.getGame().getPileDeck(index);
         if(shipBoard.getComponentCoordinates(player.getLastHandledComponent())!=null){
             player.getLastHandledComponent().weld();
         }

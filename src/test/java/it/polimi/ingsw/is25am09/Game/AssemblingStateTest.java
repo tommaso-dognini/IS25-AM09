@@ -154,17 +154,87 @@ class AssemblingStateTest {
         game.pickComponent(player1);
         assertTrue(component.isWelded());
         component = player1.getHandledComponent();
-        game.placeComponent(player1, 5, 5);
+        game.placeComponent(player1, 5, 6);
         game.pickComponentFromShipBoard(player1, 7, 7);
         assertNotEquals(component, player1.getShipBoard().getComponent(7, 7));
         game.pickComponentFromShipBoard(player1, 15, -4);
-        game.pickComponentFromShipBoard(player1, 5, 5);
+        game.pickComponentFromShipBoard(player1, 5, 6);
         assertEquals(component, player1.getHandledComponent());
-        assertNull(player1.getShipBoard().getComponent(5, 5));
+        assertNull(player1.getShipBoard().getComponent(5, 6));
     }
 
     @Test
     void shouldPickComponentFromBookedComponents(){
+        game.pickComponentFromBookedComponents(player1, 1);
+        assertNull(player1.getHandledComponent());
+        game.pickComponent(player1);
+        ShipComponent component = player1.getHandledComponent();
+        game.setBookedComponent(player1);
+        game.pickComponentFromBookedComponents(player1, 2);
+        assertNull(player1.getHandledComponent());
+        game.pickComponentFromBookedComponents(player1, 0);
+        assertNull(player1.getHandledComponent());
+        game.pickComponentFromBookedComponents(player1, 1);
+        assertEquals(component, player1.getHandledComponent());
+        game.setBookedComponent(player1);
+        game.pickComponent(player1);
+        component = player1.getHandledComponent();
+        game.pickComponentFromBookedComponents(player1, 1);
+        assertEquals(component, player1.getHandledComponent());
+        game.setBookedComponent(player1);
+        game.pickComponentFromBookedComponents(player1, 2);
+        assertEquals(component, player1.getHandledComponent());
+    }
 
+    @Test
+    void shouldRotateComponent(){
+        game.pickComponent(player1);
+        do {
+            if(player1.getHandledComponent().getPointing() == null)
+                game.throwComponent(player1);
+            game.pickComponent(player1);
+        }while (player1.getHandledComponent().getPointing() == null);
+        do {
+            game.rotateComponent(player1, true);
+        }while(!player1.getHandledComponent().getPointing().equals(Side.NORTH));
+        try {
+            game.placeComponent(player1, 6, 6);
+        } catch (Exception e) {
+            fail();
+        }
+        assertNotNull(player1.getShipBoard().getComponent(6, 6));
+        game.rotateComponent(player1, 6, 6 , true);
+        assertNotNull(player1.getShipBoard().getComponent(6, 6));
+        assertEquals(Side.EAST, player1.getShipBoard().getComponent(6, 6).getPointing());
+        game.rotateComponent(player1, 6, 6 , 2, false);
+        assertEquals(Side.WEST, player1.getShipBoard().getComponent(6, 6).getPointing());
+        game.rotateComponent(player1, 6, 6 , 3, true);
+        assertEquals(Side.SOUTH, player1.getShipBoard().getComponent(6, 6).getPointing());
+        game.rotateComponent(player1, 6, 6 , 7, true);
+        assertEquals(Side.EAST, player1.getShipBoard().getComponent(6, 6).getPointing());
+        System.out.print("SHOULD THROW EXCEPTION: ");
+        game.rotateComponent(player1, 8, 5 , true);
+        game.pickComponent(player1);
+        System.out.print("SHOULD THROW EXCEPTION: ");
+        game.rotateComponent(player1, 7, 7 , true);
+        game.throwComponent(player1);
+        System.out.print("SHOULD THROW EXCEPTION: ");
+        game.rotateComponent(player1, -2, 15 , true);
+    }
+
+    @Test
+    void shouldCheckCardPile(){
+        try {
+            game.checkCardPile(player1, 3);
+        } catch (Exception e) {
+            fail();
+        }
+        assertTrue(player1.getShipBoard().getComponent(7, 7).isWelded());
+        game.pickComponent(player1);
+        System.out.print("SHOULD THROW HANDLINGCOMPONENT EXCEPTION: ");
+        game.checkCardPile(player1, 3);
+        game.throwComponent(player1);
+        System.out.print("SHOULD THROW INDEX EXCEPTION: ");
+        game.checkCardPile(player1, 0);
     }
 }
