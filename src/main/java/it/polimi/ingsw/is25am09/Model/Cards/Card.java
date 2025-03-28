@@ -204,9 +204,13 @@ public abstract class Card {
         this.fireOrCannonPower += value;
     }
 
-    public void acceptFirePower(int x, int y) throws Exception {
+    public void acceptFirePower(int x, int y, Player player) throws Exception {
         if (this.getGame().getInternalState() != 1 || this.game.getStatesMap().get("ACTIVATE") != this.game.getState()) {
             throw new Exception("Invalid action");
+        }
+        if (player != this.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
         }
         ShipComponent selected;
         try {
@@ -270,10 +274,14 @@ public abstract class Card {
         this.activate();
     }
 
-    public void declineFirePower(int x, int y) throws Exception {
+    public void declineFirePower(int x, int y, Player player) throws Exception {
         if (this.getGame().getInternalState() != 1 || this.game.getStatesMap().get("ACTIVATE") != this.game.getState())
         {
             throw new Exception("Invalid action");
+        }
+        if (player != this.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
         }
         ShipComponent selected;
         double totalFirePower = 0;
@@ -328,10 +336,14 @@ public abstract class Card {
         }
     }
 
-    public void acceptEnginePower(int x, int y) throws Exception {
+    public void acceptEnginePower(int x, int y, Player player) throws Exception {
         if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") != this.game.getState())
         {
             throw new Exception("Invalid action");
+        }
+        if (player != this.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
         }
         ShipComponent selected;
         try {
@@ -387,10 +399,14 @@ public abstract class Card {
         this.activate();
     }
 
-    public void declineEnginePower(int x, int y) throws Exception {
+    public void declineEnginePower(int x, int y, Player player) throws Exception {
         if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") != this.game.getState())
         {
             throw new Exception("Invalid action");
+        }
+        if (player != this.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
         }
         ShipComponent selected;
         try {
@@ -659,11 +675,11 @@ public abstract class Card {
 
     }
 
-    public void removeRare(int x, int y, int quantity) throws Exception {
+    public void removeRare(int x, int y, int quantity, Player player) throws Exception {
 
     }
 
-    public void removeAstro(int x, int y) throws Exception {
+    public void removeAstro(int x, int y, Player player) throws Exception {
 
     }
 
@@ -745,11 +761,11 @@ public abstract class Card {
         }
     }
 
-    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
+    public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
 
     }
 
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
 
     }
 

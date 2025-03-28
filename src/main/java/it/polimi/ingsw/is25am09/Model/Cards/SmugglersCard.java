@@ -297,11 +297,15 @@ public class SmugglersCard extends Card {
 
 
     @Override
-    public void removeRare(int x, int y, int quantity) throws Exception{
+    public void removeRare(int x, int y, int quantity, Player player) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
                 || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
+        }
+        if (player != super.game.getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
         }
         if (quantity > remainingToRemove) {
             throw new Exception("You cannot remove more resources than the remaining amount");
@@ -360,11 +364,15 @@ public class SmugglersCard extends Card {
     }
 
     @Override
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception{
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
                 || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
         }
         ShipComponent selectedComponent;
 
@@ -400,11 +408,15 @@ public class SmugglersCard extends Card {
     }
 
     @Override
-    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+    public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception{
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
                 || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
         }
         ShipComponent selectedComponent;
         if(!this.defeated){

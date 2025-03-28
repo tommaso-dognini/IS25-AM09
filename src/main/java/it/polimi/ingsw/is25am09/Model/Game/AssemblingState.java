@@ -318,22 +318,22 @@ public class AssemblingState implements State {
     }
 
     @Override
-    public void acceptEnginePower(int x, int y) throws Exception {
+    public void acceptEnginePower(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
-    public void declineEnginePower(int x, int y) throws Exception {
+    public void declineEnginePower(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
-    public void declineFirePower(int x, int y) throws Exception {
+    public void declineFirePower(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
-    public void acceptFirePower(int x, int y) throws Exception {
+    public void acceptFirePower(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -343,7 +343,7 @@ public class AssemblingState implements State {
     }
 
     @Override
-    public void removeAstro(int x, int y) throws Exception {
+    public void removeAstro(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -363,12 +363,12 @@ public class AssemblingState implements State {
     }
 
     @Override
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
-    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
+    public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -383,7 +383,7 @@ public class AssemblingState implements State {
     }
 
     @Override
-    public void removeRare(int x, int y, int quantity) throws Exception {
+    public void removeRare(int x, int y, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 

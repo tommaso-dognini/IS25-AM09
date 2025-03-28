@@ -142,7 +142,7 @@ public class ActivateState implements State {
     }
 
     @Override
-    public void acceptEnginePower(int x, int y) throws Exception {
+    public void acceptEnginePower(int x, int y, Player player) throws Exception {
         Card currentCard = this.game.getCurrentCard();
         try {
             currentCard.acceptEnginePower(x, y);
@@ -152,7 +152,7 @@ public class ActivateState implements State {
     }
 
     @Override
-    public void declineEnginePower(int x, int y) throws Exception {
+    public void declineEnginePower(int x, int y, Player player) throws Exception {
         Card currentCard = this.game.getCurrentCard();
         try {
             currentCard.declineEnginePower(x, y);
@@ -162,7 +162,7 @@ public class ActivateState implements State {
     }
 
     @Override
-    public void declineFirePower(int x, int y) throws Exception {
+    public void declineFirePower(int x, int y, Player player) throws Exception {
         Card currentCard = this.game.getCurrentCard();
         try {
             currentCard.declineFirePower(x, y);
@@ -172,7 +172,7 @@ public class ActivateState implements State {
     }
 
     @Override
-    public void acceptFirePower(int x, int y) throws Exception {
+    public void acceptFirePower(int x, int y, Player player) throws Exception {
         Card currentCard = this.game.getCurrentCard();
         try {
             currentCard.acceptFirePower(x, y);
@@ -187,7 +187,7 @@ public class ActivateState implements State {
     }
 
     @Override
-    public void removeAstro(int x, int y) throws Exception {
+    public void removeAstro(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -207,12 +207,12 @@ public class ActivateState implements State {
     }
 
     @Override
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
     @Override
-    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception {
+    public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -227,7 +227,7 @@ public class ActivateState implements State {
     }
 
     @Override
-    public void removeRare(int x, int y, int quantity) throws Exception {
+    public void removeRare(int x, int y, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 

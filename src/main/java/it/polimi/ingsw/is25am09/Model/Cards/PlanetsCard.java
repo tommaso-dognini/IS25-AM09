@@ -132,11 +132,15 @@ public class PlanetsCard extends Card {
     }
 
     @Override
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
                 || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
         }
         ShipComponent selectedComponent;
 
@@ -171,11 +175,15 @@ public class PlanetsCard extends Card {
     }
 
     @Override
-    public void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+    public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
                 || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
         }
         ShipComponent selectedComponent;
 

@@ -63,23 +63,23 @@ public interface GameInterface  {
     // then goes to ACTIVATE or TURN based on the card
 
     //ACTIVATE
-    void acceptEnginePower(int x, int y) ;
-    void declineEnginePower(int x, int y) ;
-    void declineFirePower(int x, int y) ;
-    void acceptFirePower(int x, int y) ;
+    void acceptEnginePower(int x, int y, Player player) ;
+    void declineEnginePower(int x, int y, Player player) ;
+    void declineFirePower(int x, int y, Player player) ;
+    void acceptFirePower(int x, int y, Player player) ;
     // goes to TURN after the needed number of activations (for all players)
 
     //TURN
     void acceptPaymentAndReward(Player player) ;
-    void removeAstro(int x, int y) ;
+    void removeAstro(int x, int y, Player player) ;
     void decline(Player player) ;
     void accept(Player player) ;
     void stopEffect(Player player) ;
-    void removeResources(int x, int y, ResourceType resourceType, int quantity) ;
-    void addResources(int x, int y, ResourceType resourceType, int quantity) ;
+    void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) ;
+    void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) ;
     void choosePlanet(Player player, int planetIndex) ;
     void removeBatteryFromComponent(int x, int y, Player player) ;
-    void removeRare(int x, int y, int quantity) ;
+    void removeRare(int x, int y, int quantity, Player player) ;
     void rollShotDice(Player player, Dice dice) ;
     void declineShield(Player player) ;
     void activateShield(Player player, int x, int y) ;
