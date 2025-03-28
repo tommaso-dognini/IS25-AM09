@@ -1,0 +1,339 @@
+@startuml
+
+package it.polimi.ingsw.is25am09.Controller {
+
+  skinparam arrowRoundCorner 0
+  skinparam linetype ortho
+
+    abstract class Command {
+        # game: GameInterface
+        + Command(game: GameInterface)
+        + {abstract} execute(data: JsonNode): void
+        # extractData(data: JsonNode): Map<String, Object>
+    }
+
+    class QuitGameCommand {
+        + execute(data: JsonNode): void
+    }
+
+    ' WAITING state commands
+    class AddPlayerCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class StartGameCommand {
+        + execute(data: JsonNode): void
+    }
+
+    ' ASSEMBLING state commands
+    class SetBookedComponentCommand {
+
+        + execute(data: JsonNode): void
+    }
+
+    class PickComponentCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class PickComponentFromGridCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class PickComponentFromShipBoardCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class PickComponentFromBookedComponentsCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class PlaceComponentCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class ThrowComponentCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class ThrowComponentToGridCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class RotateComponentOnShipBoardCommand {
+
+        + execute(data: JsonNode): void
+    }
+
+    class RotateHandledComponentCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class CheckCardPileCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class MoveHourglassCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class FinishAssemblingCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class FinishAssemblingAllCommand {
+        + execute(data: JsonNode): void
+    }
+
+    ' SHIP_CHECKING state commands
+    class StartCheckingCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class RemoveComponentCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class EndCheckingCommand {
+        + execute(data: JsonNode): void
+    }
+
+    ' INHABITANTS_PLACING state commands
+    class PlaceInhabitantCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class FinishPlacingInhabitantsCommand {
+        + execute(data: JsonNode): void
+    }
+
+    ' DRAWING state commands
+    class GetFirstCardCommand {
+        + execute(data: JsonNode): void
+    }
+
+    ' ACTIVATE state commands
+    class AcceptEnginePowerCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class DeclineEnginePowerCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class AcceptFirePowerCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class DeclineFirePowerCommand {
+        + execute(data: JsonNode): void
+    }
+
+    ' TURN state commands
+    class AcceptPaymentAndRewardCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class RemoveAstroCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class DeclineCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class AcceptCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class StopEffectCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class RemoveResourcesCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class AddResourcesCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class ChoosePlanetCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class RemoveBatteryFromComponentCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class RemoveRareCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class RollShotDiceCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class DeclineShieldCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class ActivateShieldCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class RollMeteorDiceCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class ActivateDoubleCannonCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class DeclineDoubleCannonCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class AcceptRewardCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class DeclineRewardCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class RemoveAnInhabitantCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class ApplyEffectCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class RemoveBatteryCommand {
+        + execute(data: JsonNode): void
+    }
+
+    class CheckTurnCommand {
+        + execute(data: JsonNode): void
+    }
+
+    ' REWARD state commands
+    class ChooseBestShipCommand {
+        + execute(data: JsonNode): void
+    }
+}
+
+package it.polimi.ingsw.is25am09.Model {
+    interface GameInterface {
+        + quitGame(player: Player): void
+        + addPlayer(name: String): void
+        + startGame(): void
+        + setBookedComponent(player: Player): void
+        + pickComponent(player: Player): void
+        + pickComponent(player: Player, gridX: int, gridY: int): void
+        + pickComponentFromShipBoard(player: Player, x: int, y: int): void
+        + pickComponentFromBookedComponents(player: Player, index: int): void
+        + placeComponent(player: Player, x: int, y: int): void
+        + throwComponent(player: Player): void
+        + throwComponent(player: Player, gridX: int, gridY: int): void
+        + rotateComponent(player: Player, x: int, y: int, nTimes: int, clockwise: boolean): void
+        + rotateComponent(player: Player, x: int, y: int, clockwise: boolean): void
+        + rotateComponent(player: Player, clockwise: boolean): void
+        + rotateComponent(player: Player, nTimes: int, clockwise: boolean): void
+        + checkCardPile(player: Player, index: int): void
+        + moveHourglass(player: Player): void
+        + finishAssembling(player: Player, position: int): void
+        + finishAssembling(): void
+        + startChecking(player: Player): void
+        + removeComponent(player: Player, x: int, y: int): void
+        + endChecking(player: Player): void
+        + placeInhabitant(player: Player, inhabitantType: InhabitantsType, x: int, y: int): void
+        + finishPlacingInhabitants(player: Player): void
+        + getFirstCard(player: Player): void
+        + acceptEnginePower(x: int, y: int, player: Player): void
+        + declineEnginePower(x: int, y: int, player: Player): void
+        + declineFirePower(x: int, y: int, player: Player): void
+        + acceptFirePower(x: int, y: int, player: Player): void
+        + acceptPaymentAndReward(player: Player): void
+        + removeAstro(x: int, y: int, player: Player): void
+        + decline(player: Player): void
+        + accept(player: Player): void
+        + stopEffect(player: Player): void
+        + removeResources(x: int, y: int, resourceType: ResourceType, quantity: int, player: Player): void
+        + addResources(x: int, y: int, resourceType: ResourceType, quantity: int, player: Player): void
+        + choosePlanet(player: Player, planetIndex: int): void
+        + removeBatteryFromComponent(x: int, y: int, player: Player): void
+        + removeRare(x: int, y: int, quantity: int, player: Player): void
+        + rollShotDice(player: Player, dice: Dice): void
+        + declineShield(player: Player): void
+        + activateShield(player: Player, x: int, y: int): void
+        + rollMeteorDice(player: Player, dice: Dice): void
+        + activateDoubleCannon(player: Player, x: int, y: int): void
+        + declineDoubleCannon(player: Player): void
+        + acceptReward(player: Player): void
+        + declineReward(player: Player): void
+        + removeAnInhabitant(player: Player, x: int, y: int): void
+        + applyEffect(player: Player): void
+        + removeBattery(x: int, y: int, player: Player): void
+        + checkTurn(): void
+        + chooseBestShip(player: Player, playerWithBestShip: Player): void
+    }
+}
+
+' Relationships
+Command <|-- QuitGameCommand
+Command <|-- AddPlayerCommand
+Command <|-- StartGameCommand
+Command <|-- SetBookedComponentCommand
+Command <|-- PickComponentCommand
+Command <|-- PickComponentFromGridCommand
+Command <|-- PickComponentFromShipBoardCommand
+Command <|-- PickComponentFromBookedComponentsCommand
+Command <|-- PlaceComponentCommand
+Command <|-- ThrowComponentCommand
+Command <|-- ThrowComponentToGridCommand
+Command <|-- RotateComponentOnShipBoardCommand
+Command <|-- RotateHandledComponentCommand
+Command <|-- CheckCardPileCommand
+Command <|-- MoveHourglassCommand
+Command <|-- FinishAssemblingCommand
+Command <|-- FinishAssemblingAllCommand
+Command <|-- StartCheckingCommand
+Command <|-- RemoveComponentCommand
+Command <|-- EndCheckingCommand
+Command <|-- PlaceInhabitantCommand
+Command <|-- FinishPlacingInhabitantsCommand
+Command <|-- GetFirstCardCommand
+Command <|-- AcceptEnginePowerCommand
+Command <|-- DeclineEnginePowerCommand
+Command <|-- AcceptFirePowerCommand
+Command <|-- DeclineFirePowerCommand
+Command <|-- AcceptPaymentAndRewardCommand
+Command <|-- RemoveAstroCommand
+Command <|-- DeclineCommand
+Command <|-- AcceptCommand
+Command <|-- StopEffectCommand
+Command <|-- RemoveResourcesCommand
+Command <|-- AddResourcesCommand
+Command <|-- ChoosePlanetCommand
+Command <|-- RemoveBatteryFromComponentCommand
+Command <|-- RemoveRareCommand
+Command <|-- RollShotDiceCommand
+Command <|-- DeclineShieldCommand
+Command <|-- ActivateShieldCommand
+Command <|-- RollMeteorDiceCommand
+Command <|-- ActivateDoubleCannonCommand
+Command <|-- DeclineDoubleCannonCommand
+Command <|-- AcceptRewardCommand
+Command <|-- DeclineRewardCommand
+Command <|-- RemoveAnInhabitantCommand
+Command <|-- ApplyEffectCommand
+Command <|-- RemoveBatteryCommand
+Command <|-- CheckTurnCommand
+Command <|-- ChooseBestShipCommand
+
+Command *-- GameInterface
+CommandFactory *-- GameInterface
+CommandFactory --> Command : creates >
+
+@enduml

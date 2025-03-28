@@ -7,14 +7,14 @@ import it.polimi.ingsw.is25am09.Model.Player.*;
 import java.util.*;
 
 public class QuitGameCommand extends Command {
-    public QuitGameCommand(GameInterface game) {
+
+    public QuitGameCommand(GameInterface game, Player player) {
         super(game);
+        super.player = player;
     }
 
     @Override
-    public void execute(JsonNode data) {
-        //TODO: player extraction from data
-        Map<String, Object> map = extractData(data);
-        game.quitGame((Player)map.get("player"));
+    public void execute() {
+        super.game.quitGame(super.player);
     }
 }
