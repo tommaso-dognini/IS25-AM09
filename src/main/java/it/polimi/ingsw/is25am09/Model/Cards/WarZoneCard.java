@@ -327,11 +327,15 @@ public class WarZoneCard extends Card {
     }
 
     @Override
-    public void removeAstro(int x, int y) throws Exception{
+    public void removeAstro(int x, int y, Player player) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("WarZone")
                 || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
         }
 
         ShipComponent selected;
@@ -368,11 +372,15 @@ public class WarZoneCard extends Card {
     }
 
     @Override
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception{
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception{
         if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("WarZone")
                 || this.game.getStatesMap().get("TURN") != this.game.getState())
         {
             throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player is not the current player");
         }
         ShipComponent selectedComponent;
 

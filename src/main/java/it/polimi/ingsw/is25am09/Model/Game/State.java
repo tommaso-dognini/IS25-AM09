@@ -63,23 +63,23 @@ public interface State {
     // then goes to ACTIVATE or TURN based on the card
 
     //ACTIVATE
-    void acceptEnginePower(int x, int y) throws Exception;
-    void declineEnginePower(int x, int y) throws Exception;
-    void declineFirePower(int x, int y) throws Exception;
-    void acceptFirePower(int x, int y) throws Exception;
+    void acceptEnginePower(int x, int y, Player player) throws Exception;
+    void declineEnginePower(int x, int y, Player player) throws Exception;
+    void declineFirePower(int x, int y, Player player) throws Exception;
+    void acceptFirePower(int x, int y, Player player) throws Exception;
     // goes to TURN after the needed number of activations (for all players)
 
     //TURN
     void acceptPaymentAndReward(Player player) throws Exception;
-    void removeAstro(int x, int y) throws Exception;
+    void removeAstro(int x, int y, Player player) throws Exception;
     void decline(Player player) throws Exception;
     void accept(Player player) throws Exception;
     void stopEffect(Player player) throws Exception;
-    void removeResources(int x, int y, ResourceType resourceType, int quantity) throws Exception;
-    void addResources(int x, int y, ResourceType resourceType, int quantity) throws Exception;
+    void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception;
+    void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception;
     void choosePlanet(Player player, int planetIndex) throws Exception;
     void removeBatteryFromComponent(int x, int y, Player player) throws Exception;
-    void removeRare(int x, int y, int quantity) throws Exception;
+    void removeRare(int x, int y, int quantity, Player player) throws Exception;
     void rollShotDice(Player player, Dice dice) throws Exception;
     void declineShield(Player player) throws Exception;
     void activateShield(Player player, int x, int y) throws Exception;

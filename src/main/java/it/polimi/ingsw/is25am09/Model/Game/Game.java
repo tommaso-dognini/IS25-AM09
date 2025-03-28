@@ -545,33 +545,34 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
+
     // then goes to ACTIVATE or TURN based on the card
 
     //ACTIVATE
-    public void acceptEnginePower(int x, int y) {
+    public void acceptEnginePower(int x, int y, Player player) {
         try{
-            this.currentState.acceptEnginePower(x, y);
+            this.currentState.acceptEnginePower(x, y, player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void declineEnginePower(int x, int y) {
+    public void declineEnginePower(int x, int y, Player player) {
         try{
-            this.currentState.declineEnginePower(x, y);
+            this.currentState.declineEnginePower(x, y, player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void declineFirePower(int x, int y) {
+    public void declineFirePower(int x, int y, Player player) {
         try{
-            this.currentState.declineFirePower(x, y);
+            this.currentState.declineFirePower(x, y, player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void acceptFirePower(int x, int y) {
+    public void acceptFirePower(int x, int y, Player player) {
         try{
-            this.currentState.acceptFirePower(x, y);
+            this.currentState.acceptFirePower(x, y, player);
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -586,9 +587,9 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    public void removeAstro(int x, int y) {
+    public void removeAstro(int x, int y, Player player) {
         try{
-            this.currentState.removeAstro(x, y);
+            this.currentState.removeAstro(x, y, player);
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -614,16 +615,16 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity) {
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) {
         try {
-            this.currentState.removeResources(x, y, resourceType, quantity);
+            this.currentState.removeResources(x, y, resourceType, quantity, player);
         } catch (Exception e) {
             System.out.println(e);
         }
     }
-    public void addResources(int x, int y, ResourceType resourceType, int quantity) {
+    public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) {
         try {
-            this.currentState.addResources(x, y, resourceType, quantity);
+            this.currentState.addResources(x, y, resourceType, quantity, player);
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -642,9 +643,9 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    public void removeRare(int x, int y, int quantity) {
+    public void removeRare(int x, int y, int quantity, Player player) {
         try {
-            this.currentState.removeRare(x, y, quantity);
+            this.currentState.removeRare(x, y, quantity, player);
         } catch (Exception e) {
             System.out.println(e);
         }
