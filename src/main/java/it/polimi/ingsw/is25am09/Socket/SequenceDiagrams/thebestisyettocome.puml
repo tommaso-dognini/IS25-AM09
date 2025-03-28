@@ -35,13 +35,19 @@ skinparam sequence {
 
 actor "Player" as Player
 
+box "Client" #E6F0FF
+participant "View" as View
+end box
+
 box "Server" #E6F0FF
 participant "Controller" as Controller
 participant "GameInterface" as GameInterface
 end box
 
 == <b>Azioni comuni in tutti gli stati</b> ==
-Player -> Controller : quitGame(player)
+Player -> View : quitGame()
+activate View
+View -> Controller : quitGame(player)
 activate Controller
 Controller -> GameInterface : quitGame(player)
 activate GameInterface
@@ -51,16 +57,21 @@ alt <b>Errore</b>
       Possibili errori:
       - "Invalid action!" (giocatore non corrente)
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Confirmation
+    Controller --> View : Confirmation
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
 == <b>Fase WAITING</b> ==
-Player -> Controller : addPlayer(name)
+Player -> View : addPlayer()
+activate View
+View -> Controller : addPlayer(name)
 activate Controller
 Controller -> GameInterface : addPlayer(name)
 activate GameInterface
@@ -71,15 +82,20 @@ alt <b>Errore</b>
       - "Game is full, can't add more players"
       - "Name already used, try another one"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Player Added
+    Controller --> View : Player Added
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : startGame()
+Player -> View : startGame()
+activate View
+View -> Controller : startGame()
 activate Controller
 Controller -> GameInterface : startGame()
 activate GameInterface
@@ -89,16 +105,21 @@ alt <b>Errore</b>
       Possibili errori:
       - "Not enough players to start the game"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Game Started
+    Controller --> View : Game Started
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
 == <b>Fase ASSEMBLING</b> ==
-Player -> Controller : setBookedComponent(player)
+Player -> View : setBookedComponent()
+activate View
+View -> Controller : setBookedComponent(player)
 activate Controller
 Controller -> GameInterface : setBookedComponent(player)
 activate GameInterface
@@ -110,15 +131,20 @@ alt <b>Errore</b>
       - "You have no component to book"
       - "You have already booked 2 components"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Booked
+    Controller --> View : Component Booked
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : pickComponent(player)
+Player -> View : pickComponent()
+activate View
+View -> Controller : pickComponent(player)
 activate Controller
 Controller -> GameInterface : pickComponent(player)
 activate GameInterface
@@ -130,15 +156,20 @@ alt <b>Errore</b>
       - "You already have a component"
       - "No more components to flip"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Picked
+    Controller --> View : Component Picked
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : pickComponent(player, gridX, gridY)
+Player -> View : pickComponent(gridX, gridY)
+activate View
+View -> Controller : pickComponent(player, gridX, gridY)
 activate Controller
 Controller -> GameInterface : pickComponent(player, gridX, gridY)
 activate GameInterface
@@ -151,15 +182,20 @@ alt <b>Errore</b>
       - "Invalid coordinates"
       - "No component at specified coordinates"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Picked
+    Controller --> View : Component Picked
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : pickComponentFromShipBoard(player, x, y)
+Player -> View : pickComponentFromShipBoard(x, y)
+activate View
+View -> Controller : pickComponentFromShipBoard(player, x, y)
 activate Controller
 Controller -> GameInterface : pickComponentFromShipBoard(player, x, y)
 activate GameInterface
@@ -172,15 +208,20 @@ alt <b>Errore</b>
       - "Component not found"
       - "Central cabin cannot be moved"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Picked
+    Controller --> View : Component Picked
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : pickComponentFromBookedComponents(player, index)
+Player -> View : pickComponentFromBookedComponents(index)
+activate View
+View -> Controller : pickComponentFromBookedComponents(player, index)
 activate Controller
 Controller -> GameInterface : pickComponentFromBookedComponents(player, index)
 activate GameInterface
@@ -192,15 +233,20 @@ alt <b>Errore</b>
       - "You already have a component"
       - "No component booked at specified index"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Picked
+    Controller --> View : Component Picked
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : placeComponent(player, x, y)
+Player -> View : placeComponent(x, y)
+activate View
+View -> Controller : placeComponent(player, x, y)
 activate Controller
 Controller -> GameInterface : placeComponent(player, x, y)
 activate GameInterface
@@ -214,15 +260,20 @@ alt <b>Errore</b>
       - "Empty cell cannot be added to the ship"
       - "Coordinates are not usable"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Placed
+    Controller --> View : Component Placed
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : throwComponent(player)
+Player -> View : throwComponent()
+activate View
+View -> Controller : throwComponent(player)
 activate Controller
 Controller -> GameInterface : throwComponent(player)
 activate GameInterface
@@ -234,15 +285,20 @@ alt <b>Errore</b>
       - "You have no component to throw"
       - "There is already a component in this position"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Thrown
+    Controller --> View : Component Thrown
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : throwComponent(player, gridX, gridY)
+Player -> View : throwComponent(gridX, gridY)
+activate View
+View -> Controller : throwComponent(player, gridX, gridY)
 activate Controller
 Controller -> GameInterface : throwComponent(player, gridX, gridY)
 activate GameInterface
@@ -255,15 +311,20 @@ alt <b>Errore</b>
       - "There is already a component in this position"
       - "Invalid coordinates"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Thrown
+    Controller --> View : Component Thrown
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : rotateComponent(player, x, y, nTimes, clockwise)
+Player -> View : rotateComponent(x, y, nTimes, clockwise)
+activate View
+View -> Controller : rotateComponent(player, x, y, nTimes, clockwise)
 activate Controller
 Controller -> GameInterface : rotateComponent(player, x, y, nTimes, clockwise)
 activate GameInterface
@@ -275,15 +336,20 @@ alt <b>Errore</b>
       - "Component not found"
       - "Cannot rotate central cabin"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Rotated
+    Controller --> View : Component Rotated
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : rotateComponent(player, x, y, clockwise)
+Player -> View : rotateComponent(x, y, clockwise)
+activate View
+View -> Controller : rotateComponent(player, x, y, clockwise)
 activate Controller
 Controller -> GameInterface : rotateComponent(player, x, y, clockwise)
 activate GameInterface
@@ -295,15 +361,20 @@ alt <b>Errore</b>
       - "Component not found"
       - "Cannot rotate central cabin"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Rotated
+    Controller --> View : Component Rotated
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : rotateComponent(player, clockwise)
+Player -> View : rotateComponent(clockwise)
+activate View
+View -> Controller : rotateComponent(player, clockwise)
 activate Controller
 Controller -> GameInterface : rotateComponent(player, clockwise)
 activate GameInterface
@@ -315,15 +386,20 @@ alt <b>Errore</b>
       - "You have no component to rotate"
       - "Cannot rotate central cabin"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Rotated
+    Controller --> View : Component Rotated
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : rotateComponent(player, nTimes, clockwise)
+Player -> View : rotateComponent(nTimes, clockwise)
+activate View
+View -> Controller : rotateComponent(player, nTimes, clockwise)
 activate Controller
 Controller -> GameInterface : rotateComponent(player, nTimes, clockwise)
 activate GameInterface
@@ -335,15 +411,20 @@ alt <b>Errore</b>
       - "You have no component to rotate"
       - "Cannot rotate central cabin"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Rotated
+    Controller --> View : Component Rotated
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : checkCardPile(player, index)
+Player -> View : checkCardPile(index)
+activate View
+View -> Controller : checkCardPile(player, index)
 activate Controller
 Controller -> GameInterface : checkCardPile(player, index)
 activate GameInterface
@@ -354,15 +435,20 @@ alt <b>Errore</b>
       - "Invalid action!"
       - "Invalid visible pile deck index (2, 3 or 4)"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Card Pile Info
+    Controller --> View : Card Pile Info
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : moveHourglass(player)
+Player -> View : moveHourglass()
+activate View
+View -> Controller : moveHourglass(player)
 activate Controller
 Controller -> GameInterface : moveHourglass(player)
 activate GameInterface
@@ -373,15 +459,20 @@ alt <b>Errore</b>
       - "Invalid action!"
       - "Hourglass already at the end of the flight board"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Hourglass Moved
+    Controller --> View : Hourglass Moved
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : finishAssembling(player, position)
+Player -> View : finishAssembling(position)
+activate View
+View -> Controller : finishAssembling(player, position)
 activate Controller
 Controller -> GameInterface : finishAssembling(player, position)
 activate GameInterface
@@ -394,15 +485,20 @@ alt <b>Errore</b>
       - "Invalid position"
       - "You cannot finish assembling with a component in hand"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Assembling Finished
+    Controller --> View : Assembling Finished
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : finishAssembling()
+Player -> View : finishAssembling()
+activate View
+View -> Controller : finishAssembling()
 activate Controller
 Controller -> GameInterface : finishAssembling()
 activate GameInterface
@@ -413,16 +509,21 @@ alt <b>Errore</b>
       - "Invalid action!"
       - "Not all players have finished assembling"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Assembling Finished
+    Controller --> View : Assembling Finished
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
 == <b>Fase SHIP_CHECKING</b> ==
-Player -> Controller : startChecking(player)
+Player -> View : startChecking()
+activate View
+View -> Controller : startChecking(player)
 activate Controller
 Controller -> GameInterface : startChecking(player)
 activate GameInterface
@@ -432,15 +533,20 @@ alt <b>Errore</b>
       Possibili errori:
       - "Invalid action!"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Checking Started
+    Controller --> View : Checking Started
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : removeComponent(player, x, y)
+Player -> View : removeComponent(x, y)
+activate View
+View -> Controller : removeComponent(player, x, y)
 activate Controller
 Controller -> GameInterface : removeComponent(player, x, y)
 activate GameInterface
@@ -454,15 +560,20 @@ alt <b>Errore</b>
       - "Component not found - Cell already empty"
       - "Component not found"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Component Removed
+    Controller --> View : Component Removed
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : endChecking(player)
+Player -> View : endChecking()
+activate View
+View -> Controller : endChecking(player)
 activate Controller
 Controller -> GameInterface : endChecking(player)
 activate GameInterface
@@ -473,16 +584,21 @@ alt <b>Errore</b>
       - "Invalid action!"
       - "Not all components have been fixed"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Checking Ended
+    Controller --> View : Checking Ended
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
 == <b>Fase INHABITANTS_PLACING</b> ==
-Player -> Controller : placeInhabitant(player, inhabitantType, x, y)
+Player -> View : placeInhabitant(inhabitantType, x, y)
+activate View
+View -> Controller : placeInhabitant(player, inhabitantType, x, y)
 activate Controller
 Controller -> GameInterface : placeInhabitant(player, inhabitantType, x, y)
 activate GameInterface
@@ -500,15 +616,20 @@ alt <b>Errore</b>
       - "You can't place this inhabitant here! You need a vital support of the same color!"
       - "You can't place another alien of the same type!"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Inhabitant Placed
+    Controller --> View : Inhabitant Placed
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : finishPlacingInhabitants(player)
+Player -> View : finishPlacingInhabitants()
+activate View
+View -> Controller : finishPlacingInhabitants(player)
 activate Controller
 Controller -> GameInterface : finishPlacingInhabitants(player)
 activate GameInterface
@@ -519,16 +640,21 @@ alt <b>Errore</b>
       - "Player not in game!"
       - "Not all players have finished placing inhabitants!"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Inhabitants Placement Finished
+    Controller --> View : Inhabitants Placement Finished
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
 == <b>Fase DRAWING</b> ==
-Player -> Controller : getFirstCard(player)
+Player -> View : getFirstCard()
+activate View
+View -> Controller : getFirstCard(player)
 activate Controller
 Controller -> GameInterface : getFirstCard(player)
 activate GameInterface
@@ -542,16 +668,21 @@ alt <b>Errore</b>
       - "Only one player in the game, skipping the card" (caso particolare)
       - "Invalid type of penalty" (per WarZone)
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Card Information
-    Controller --> Player : Card Information
+    Controller --> View : Card Information
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
 == <b>Fase ACTIVATE</b> ==
-Player -> Controller : acceptEnginePower(x, y, player)
+Player -> View : acceptEnginePower(x, y)
+activate View
+View -> Controller : acceptEnginePower(x, y, player)
 activate Controller
 Controller -> GameInterface : acceptEnginePower(x, y, player)
 activate GameInterface
@@ -565,15 +696,20 @@ alt <b>Errore</b>
       - "You don't have enough batteries to activate the engine."
       - "No more batteries to remove" (attivazione fallita)
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Engine Power Activated
+    Controller --> View : Engine Power Activated
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : declineEnginePower(x, y, player)
+Player -> View : declineEnginePower(x, y)
+activate View
+View -> Controller : declineEnginePower(x, y, player)
 activate Controller
 Controller -> GameInterface : declineEnginePower(x, y, player)
 activate GameInterface
@@ -586,15 +722,20 @@ alt <b>Errore</b>
       - "The engine has already been used or the component is not an engine."
       - "You don't have enough batteries to activate the engine."
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Engine Power Declined
+    Controller --> View : Engine Power Declined
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : acceptFirePower(x, y, player)
+Player -> View : acceptFirePower(x, y)
+activate View
+View -> Controller : acceptFirePower(x, y, player)
 activate Controller
 Controller -> GameInterface : acceptFirePower(x, y, player)
 activate GameInterface
@@ -608,15 +749,20 @@ alt <b>Errore</b>
       - "You don't have enough batteries to activate the cannon."
       - "No more batteries to remove" (attivazione fallita)
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Fire Power Activated
+    Controller --> View : Fire Power Activated
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : declineFirePower(x, y, player)
+Player -> View : declineFirePower(x, y)
+activate View
+View -> Controller : declineFirePower(x, y, player)
 activate Controller
 Controller -> GameInterface : declineFirePower(x, y, player)
 activate GameInterface
@@ -629,16 +775,21 @@ alt <b>Errore</b>
       - "The cannon has already been used or the component is not a cannon."
       - "You don't have enough batteries to activate the cannon."
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Fire Power Declined
+    Controller --> View : Fire Power Declined
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
 == <b>Fase TURN</b> ==
-Player -> Controller : acceptPaymentAndReward(player)
+Player -> View : acceptPaymentAndReward()
+activate View
+View -> Controller : acceptPaymentAndReward(player)
 activate Controller
 Controller -> GameInterface : acceptPaymentAndReward(player)
 activate GameInterface
@@ -653,15 +804,20 @@ alt <b>Errore</b>
       - "The player does not have enough crew members to remove"
       - "Error in getting the coordinates of the cabin"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Payment Accepted
+    Controller --> View : Payment Accepted
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : removeAstro(x, y, player)
+Player -> View : removeAstro(x, y)
+activate View
+View -> Controller : removeAstro(x, y, player)
 activate Controller
 Controller -> GameInterface : removeAstro(x, y, player)
 activate GameInterface
@@ -676,15 +832,20 @@ alt <b>Errore</b>
       - "The selected component is not a cabin"
       - "The selected cabin has no crew members"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Astronaut Removed
+    Controller --> View : Astronaut Removed
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : decline(player)
+Player -> View : decline()
+activate View
+View -> Controller : decline(player)
 activate Controller
 Controller -> GameInterface : decline(player)
 activate GameInterface
@@ -695,15 +856,20 @@ alt <b>Errore</b>
       - "Invalid action" (stato interno errato)
       - "The selected player cannot perform the requested action"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Declined
+    Controller --> View : Declined
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : accept(player)
+Player -> View : accept()
+activate View
+View -> Controller : accept(player)
 activate Controller
 Controller -> GameInterface : accept(player)
 activate GameInterface
@@ -714,15 +880,20 @@ alt <b>Errore</b>
       - "Invalid action" (stato interno errato)
       - "The selected player cannot execute the requested action"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Accepted
+    Controller --> View : Accepted
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : stopEffect(player)
+Player -> View : stopEffect()
+activate View
+View -> Controller : stopEffect(player)
 activate Controller
 Controller -> GameInterface : stopEffect(player)
 activate GameInterface
@@ -733,15 +904,20 @@ alt <b>Errore</b>
       - "Invalid action" (stato interno errato)
       - "The selected player cannot execute the requested action"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Effect Stopped
+    Controller --> View : Effect Stopped
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : removeResources(x, y, resourceType, quantity, player)
+Player -> View : removeResources(x, y, resourceType, quantity)
+activate View
+View -> Controller : removeResources(x, y, resourceType, quantity, player)
 activate Controller
 Controller -> GameInterface : removeResources(x, y, resourceType, quantity, player)
 activate GameInterface
@@ -756,15 +932,20 @@ alt <b>Errore</b>
       - "Player not found on any planet" (Per PlanetsCard)
       - Eccezione interna da removeNResources
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Resources Removed
+    Controller --> View : Resources Removed
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : addResources(x, y, resourceType, quantity, player)
+Player -> View : addResources(x, y, resourceType, quantity)
+activate View
+View -> Controller : addResources(x, y, resourceType, quantity, player)
 activate Controller
 Controller -> GameInterface : addResources(x, y, resourceType, quantity, player)
 activate GameInterface
@@ -781,15 +962,20 @@ alt <b>Errore</b>
       - "Smugglers have not been defeated yet" (Per SmugglersCard)
       - Eccezione interna da addResources
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Resources Added
+    Controller --> View : Resources Added
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : choosePlanet(player, planetIndex)
+Player -> View : choosePlanet(planetIndex)
+activate View
+View -> Controller : choosePlanet(player, planetIndex)
 activate Controller
 Controller -> GameInterface : choosePlanet(player, planetIndex)
 activate GameInterface
@@ -803,15 +989,20 @@ alt <b>Errore</b>
       - "The selected planet is already occupied by another player"
       - "Rocket position not found"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Planet Chosen
+    Controller --> View : Planet Chosen
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : removeBatteryFromComponent(x, y, player)
+Player -> View : removeBatteryFromComponent(x, y)
+activate View
+View -> Controller : removeBatteryFromComponent(x, y, player)
 activate Controller
 Controller -> GameInterface : removeBatteryFromComponent(x, y, player)
 activate GameInterface
@@ -823,15 +1014,20 @@ alt <b>Errore</b>
       - "The selected player is not the current player"
       - "Cannot remove battery from a non-energy holder component"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Battery Removed
+    Controller --> View : Battery Removed
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : removeRare(x, y, quantity, player)
+Player -> View : removeRare(x, y, quantity)
+activate View
+View -> Controller : removeRare(x, y, quantity, player)
 activate Controller
 Controller -> GameInterface : removeRare(x, y, quantity, player)
 activate GameInterface
@@ -847,15 +1043,20 @@ alt <b>Errore</b>
       - "Cannot remove resources to a non-hold component"
       - "Cannot remove red resources to a non-special component"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Rare Resources Removed
+    Controller --> View : Rare Resources Removed
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : rollShotDice(player, dice)
+Player -> View : rollShotDice(dice)
+activate View
+View -> Controller : rollShotDice(player, dice)
 activate Controller
 Controller -> GameInterface : rollShotDice(player, dice)
 activate GameInterface
@@ -868,15 +1069,20 @@ alt <b>Errore</b>
       - "Hai già lanciato tutti i dadi"
       - "Indice del colpo non valido"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Dice Results
-    Controller --> Player : Shot Direction Information
+    Controller --> View : Shot Direction Information
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : declineShield(player)
+Player -> View : declineShield()
+activate View
+View -> Controller : declineShield(player)
 activate Controller
 Controller -> GameInterface : declineShield(player)
 activate GameInterface
@@ -887,15 +1093,20 @@ alt <b>Errore</b>
       - "Invalid action" (stato interno errato)
       - "The selected player cannot execute the requested action"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Shield Declined
+    Controller --> View : Shield Declined
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : activateShield(player, x, y)
+Player -> View : activateShield(x, y)
+activate View
+View -> Controller : activateShield(player, x, y)
 activate Controller
 Controller -> GameInterface : activateShield(player, x, y)
 activate GameInterface
@@ -912,15 +1123,20 @@ alt <b>Errore</b>
       - "Cannonata pesante! Non può essere difesa!"
       - "Lo scudo selezionato non protegge la direzione del colpo"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Shield Activated
+    Controller --> View : Shield Activated
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : rollMeteorDice(player, dice)
+Player -> View : rollMeteorDice(dice)
+activate View
+View -> Controller : rollMeteorDice(player, dice)
 activate Controller
 Controller -> GameInterface : rollMeteorDice(player, dice)
 activate GameInterface
@@ -932,15 +1148,20 @@ alt <b>Errore</b>
       - "Il giocatore selezionato non può eseguire l'azione richiesta"
       - "Indice del meteorite non valido"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Dice Results
-    Controller --> Player : Meteor Information
+    Controller --> View : Meteor Information
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : activateDoubleCannon(player, x, y)
+Player -> View : activateDoubleCannon(x, y)
+activate View
+View -> Controller : activateDoubleCannon(player, x, y)
 activate Controller
 Controller -> GameInterface : activateDoubleCannon(player, x, y)
 activate GameInterface
@@ -952,15 +1173,20 @@ alt <b>Errore</b>
       - "The selected player cannot execute the requested action"
       - "The component is not a double cannon"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Double Cannon Activated
+    Controller --> View : Double Cannon Activated
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : declineDoubleCannon(player)
+Player -> View : declineDoubleCannon()
+activate View
+View -> Controller : declineDoubleCannon(player)
 activate Controller
 Controller -> GameInterface : declineDoubleCannon(player)
 activate GameInterface
@@ -971,15 +1197,20 @@ alt <b>Errore</b>
       - "Invalid action" (stato interno errato)
       - "The selected player cannot execute the requested action"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Double Cannon Declined
+    Controller --> View : Double Cannon Declined
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : acceptReward(player)
+Player -> View : acceptReward()
+activate View
+View -> Controller : acceptReward(player)
 activate Controller
 Controller -> GameInterface : acceptReward(player)
 activate GameInterface
@@ -992,15 +1223,20 @@ alt <b>Errore</b>
       - "the selected player is among the defeated and cannot execute the requested action"
       - "Advanced Enemy Card not defeated!"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Reward Accepted
+    Controller --> View : Reward Accepted
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : declineReward(player)
+Player -> View : declineReward()
+activate View
+View -> Controller : declineReward(player)
 activate Controller
 Controller -> GameInterface : declineReward(player)
 activate GameInterface
@@ -1013,15 +1249,20 @@ alt <b>Errore</b>
       - "the selected player is among the defeated and cannot execute the requested action"
       - "Advanced Enemy Card not defeated!"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Reward Declined
+    Controller --> View : Reward Declined
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : removeAnInhabitant(player, x, y)
+Player -> View : removeAnInhabitant(x, y)
+activate View
+View -> Controller : removeAnInhabitant(player, x, y)
 activate Controller
 Controller -> GameInterface : removeAnInhabitant(player, x, y)
 activate GameInterface
@@ -1034,15 +1275,20 @@ alt <b>Errore</b>
       - "The component is not a cabin"
       - "The cabin is empty"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Inhabitant Removed
+    Controller --> View : Inhabitant Removed
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : applyEffect(player)
+Player -> View : applyEffect()
+activate View
+View -> Controller : applyEffect(player)
 activate Controller
 Controller -> GameInterface : applyEffect(player)
 activate GameInterface
@@ -1055,15 +1301,20 @@ alt <b>Errore</b>
       - "Il giocatore non è tra gli sconfitti"
       - "Indice del colpo non valido"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Effect Applied
+    Controller --> View : Effect Applied
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
-Player -> Controller : removeBattery(x, y, player)
+Player -> View : removeBattery(x, y)
+activate View
+View -> Controller : removeBattery(x, y, player)
 activate Controller
 Controller -> GameInterface : removeBattery(x, y, player)
 activate GameInterface
@@ -1075,13 +1326,16 @@ alt <b>Errore</b>
       - "The selected player is not the current player"
       - "Cannot remove battery from a non-energy holder component"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Battery Removed
+    Controller --> View : Battery Removed
+    View --> Player : Update Display
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
 == <b>CHECK_TURN (Non è uno stato ma un metodo di controllo)</b> ==
 note over Player, GameInterface #E6FFE6
@@ -1094,7 +1348,9 @@ note over Player, GameInterface #E6FFE6
 end note
 
 == <b>Fase REWARD</b> ==
-Player -> Controller : chooseBestShip(player, playerWithBestShip)
+Player -> View : chooseBestShip(playerWithBestShip)
+activate View
+View -> Controller : chooseBestShip(player, playerWithBestShip)
 activate Controller
 Controller -> GameInterface : chooseBestShip(player, playerWithBestShip)
 activate GameInterface
@@ -1104,10 +1360,12 @@ alt <b>Errore</b>
       Possibili errori:
       - "You have already voted"
     end note
-    Controller --> Player : Error Message
+    Controller --> View : Error Message
+    View --> Player : Display Error
 else <b>Successo</b>
     GameInterface --> Controller : Success Response
-    Controller --> Player : Best Ship Chosen
+    Controller --> View : Best Ship Chosen
+    View --> Player : Update Display
 
     note over Player, GameInterface
       Quando tutti i giocatori hanno votato:
@@ -1120,6 +1378,7 @@ else <b>Successo</b>
 end
 deactivate GameInterface
 deactivate Controller
+deactivate View
 
 footer Protocollo di comunicazione per il Game Interface | Ultima modifica: Marzo 2025
 
