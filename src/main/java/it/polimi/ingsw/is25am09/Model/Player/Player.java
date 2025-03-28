@@ -4,23 +4,22 @@ import it.polimi.ingsw.is25am09.Model.Boards.FlightBoard;
 import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Rocket;
+import it.polimi.ingsw.is25am09.Model.PlayerInterface;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.RocketColor;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 
-public class Player {
+public class Player implements PlayerInterface {
     private ShipComponent handledComponent;
     private ShipComponent lastHandledComponent;
-    private final int playerId;
     private final String name;
     private ShipBoard shipBoard;
     private int numCosmicCredits;
     private final Rocket rocket;
     private final Game game;
 
-    public Player(int playerId, String name, Game game, RocketColor color, FlightBoard flightBoard) throws Exception {
+    public Player(String name, Game game, RocketColor color, FlightBoard flightBoard) throws Exception {
         this.handledComponent=null;
         this.lastHandledComponent=null;
-        this.playerId = playerId;
         this.name = name;
         this.game = game;
         this.numCosmicCredits = 0;
@@ -45,10 +44,6 @@ public class Player {
     public void setLastHandledComponent(){
         this.lastHandledComponent=handledComponent;
         handledComponent=null;
-    }
-
-    public int getPlayerId() {
-        return playerId;
     }
 
     public String getName() {

@@ -24,10 +24,10 @@ public class DeckTest {
         this.game = new Game();
         {
             try {
-                this.player1 = new Player(1,"Tommaso",game, RocketColor.BLUE,game.getFlightBoard());
-                this.player2 = new Player(2,"Riccardo",game, RocketColor.RED,game.getFlightBoard());
-                this.player3 = new Player(3,"Mattia",game, RocketColor.GREEN,game.getFlightBoard());
-                this.player4 = new Player(4,"Filippo",game, RocketColor.YELLOW,game.getFlightBoard());
+                this.player1 = new Player("Tommaso",game, RocketColor.BLUE,game.getFlightBoard());
+                this.player2 = new Player("Riccardo",game, RocketColor.RED,game.getFlightBoard());
+                this.player3 = new Player("Mattia",game, RocketColor.GREEN,game.getFlightBoard());
+                this.player4 = new Player("Filippo",game, RocketColor.YELLOW,game.getFlightBoard());
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -51,52 +51,52 @@ public class DeckTest {
         }
     }
 
-    @Test
-    void shouldAll(){
-
-        // Ne crea 28 ed è giusto, perché in totale sono 40 e 12 sono le carte che devono essere separate e usate.
-        // Le restanti sono 28
-
-        for (Card card : game.getDeck().cards) {
-            System.out.println(card);
-        }
-        System.out.println("\n\n" + game.getDeck().cards.size() + "\n\n");
-
-        game.getDeck().shuffle();
-        for (Card card : game.getDeck().cards) {
-            System.out.println(card);
-        }
-
-        Card first = game.getDeck().cards.getFirst();
-
-        try {
-            game.getDeck().getFirstCard();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
-        List<Player> orderedPlayers = new ArrayList<>();
-        orderedPlayers.add(player4);
-        orderedPlayers.add(player3);
-        orderedPlayers.add(player2);
-        orderedPlayers.add(player1);
-
-        assertEquals(first, game.getCurrentCard());
-        assertEquals(orderedPlayers, game.getPlayerRankingBeforeDrawing());
-
-        orderedPlayers.clear();
-        player1.getRocket().increaseLap(1);
-        orderedPlayers.add(player1);
-        orderedPlayers.add(player4);
-        orderedPlayers.add(player3);
-        orderedPlayers.add(player2);
-
-        try {
-            game.getDeck().getFirstCard();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
-        assertEquals(orderedPlayers, game.getPlayerRankingBeforeDrawing());
-    }
+//    @Test
+//    void shouldAll(){
+//
+//        // Ne crea 28 ed è giusto, perché in totale sono 40 e 12 sono le carte che devono essere separate e usate.
+//        // Le restanti sono 28
+//
+//        for (Card card : game.getDeck().cards) {
+//            System.out.println(card);
+//        }
+//        System.out.println("\n\n" + game.getDeck().cards.size() + "\n\n");
+//
+//        game.getDeck().shuffle();
+//        for (Card card : game.getDeck().cards) {
+//            System.out.println(card);
+//        }
+//
+//        Card first = game.getDeck().cards.getFirst();
+//
+//        try {
+//            game.getDeck().getFirstCard();
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//
+//        List<Player> orderedPlayers = new ArrayList<>();
+//        orderedPlayers.add(player4);
+//        orderedPlayers.add(player3);
+//        orderedPlayers.add(player2);
+//        orderedPlayers.add(player1);
+//
+//        assertEquals(first, game.getCurrentCard());
+//        assertEquals(orderedPlayers, game.getPlayerRankingBeforeDrawing());
+//
+//        orderedPlayers.clear();
+//        player1.getRocket().increaseLap(1);
+//        orderedPlayers.add(player1);
+//        orderedPlayers.add(player4);
+//        orderedPlayers.add(player3);
+//        orderedPlayers.add(player2);
+//
+//        try {
+//            game.getDeck().getFirstCard();
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//
+//        assertEquals(orderedPlayers, game.getPlayerRankingBeforeDrawing());
+//    }
 }

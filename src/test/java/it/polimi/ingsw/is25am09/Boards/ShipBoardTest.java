@@ -87,7 +87,7 @@ class ShipBoardTest {
         this.game = new Game();
         {
             try {
-                this.player = new Player(1,"Tommaso",game, RocketColor.BLUE,game.getFlightBoard());
+                this.player = new Player("Tommaso",game, RocketColor.BLUE,game.getFlightBoard());
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }

@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is25am09.Model.Game;
+package it.polimi.ingsw.is25am09.Model;
 
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;

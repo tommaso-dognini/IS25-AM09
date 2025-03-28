@@ -7,6 +7,7 @@ import it.polimi.ingsw.is25am09.Model.Cards.Card;
 import it.polimi.ingsw.is25am09.Model.Cards.CardLoader;
 import it.polimi.ingsw.is25am09.Model.Cards.Deck;
 import it.polimi.ingsw.is25am09.Model.Cards.PileDeck;
+import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;

@@ -43,8 +43,8 @@ public class WarZoneCardTest {
     void setUp(){
         game = new Game();
         try {
-            player1 = new Player(1, "Tommaso", game, RocketColor.BLUE, game.getFlightBoard());
-            player2 = new Player(2, "Riccardo", game, RocketColor.RED, game.getFlightBoard());
+            player1 = new Player("Tommaso", game, RocketColor.BLUE, game.getFlightBoard());
+            player2 = new Player("Riccardo", game, RocketColor.RED, game.getFlightBoard());
         } catch(Exception e){
             System.out.println(e);
         }

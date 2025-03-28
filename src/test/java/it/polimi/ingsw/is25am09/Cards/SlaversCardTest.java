@@ -31,8 +31,8 @@ class SlaversCardTest {
         this.game = new Game();
 
         try {
-            player = new Player(1, "Filippo", game, RocketColor.BLUE, game.getFlightBoard());
-            player2 = new Player(2, "Riccardo", game, RocketColor.RED, game.getFlightBoard());
+            player = new Player("Filippo", game, RocketColor.BLUE, game.getFlightBoard());
+            player2 = new Player("Riccardo", game, RocketColor.RED, game.getFlightBoard());
         } catch(Exception e){
             System.out.println(e);
         }

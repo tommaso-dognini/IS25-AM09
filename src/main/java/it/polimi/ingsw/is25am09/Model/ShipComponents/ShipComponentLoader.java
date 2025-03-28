@@ -2,7 +2,7 @@ package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.polimi.ingsw.is25am09.Boards.*;
+import it.polimi.ingsw.is25am09.Model.Boards.*;
 import java.io.*;
 import java.util.*;
 

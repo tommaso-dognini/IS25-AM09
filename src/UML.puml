@@ -4,7 +4,6 @@ skinparam arrowRoundCorner 0
 skinparam linetype ortho
 
 class Player {
-- playerId: int
 - name: string
 - shipBoard: ShipBoard
 - numCosmicCredits: int
@@ -14,7 +13,6 @@ class Player {
 
 + getGame(): Game
 + getNumCosmicCredits(): int
-+ getPlayerId(): int
 + getName(): string
 + getShipBoard(): ShipBoard
 + getRocket(): Rocket

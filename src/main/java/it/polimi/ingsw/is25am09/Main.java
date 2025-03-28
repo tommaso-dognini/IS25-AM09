@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is25am09;
 
-import it.polimi.ingsw.is25am09.Game.*;
 import it.polimi.ingsw.is25am09.Model.Game.*;
 
 import java.util.Map;

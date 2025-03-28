@@ -9,21 +9,26 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class WaitingState implements State {
     private final Game game;
-    private int playerID = 0;
-    private RocketColor[] color = {RocketColor.BLUE, RocketColor.GREEN, RocketColor.RED, RocketColor.YELLOW};
+    private List<RocketColor> color = new ArrayList<>();
 
     // CONSTRUCTOR
-        public WaitingState(Game game) {
-            this.game = game;
-        }
+    public WaitingState(Game game) {
+        this.game = game;
+        color.add(RocketColor.BLUE);
+        color.add(RocketColor.GREEN);
+        color.add(RocketColor.RED);
+        color.add(RocketColor.YELLOW);
+    }
 
     // IN EVERY STATE
     @Override
     public void quitGame(Player player) throws Exception{
+        color.add(player.getRocket().getColor());
         this.game.gameQuitGame(player);
     }
 
@@ -40,12 +45,13 @@ public class WaitingState implements State {
         }
         // can create player
         Player player = null;
+        RocketColor tempColor = this.color.getFirst();
         try {
-            player = new Player(this.playerID, name, this.game, this.color[playerID], this.game.getFlightBoard());
+            player = new Player(name, this.game, this.color.removeFirst(), this.game.getFlightBoard());
         } catch (Exception e) {
+            this.color.add(tempColor);
             throw new Exception(e);
         }
-        this.playerID += 1;
 
         // create shipboard
         ShipBoard  shipBoard = BoardsLoader.loadShipBoard("src/data.json", player);

@@ -40,10 +40,10 @@ public class AbandonedShipCardTest {
         this.game = new Game();
         {
             try {
-                this.player1 = new Player(1,"Tommaso",game, RocketColor.BLUE,game.getFlightBoard());
-                this.player2 = new Player(2,"Riccardo",game, RocketColor.RED,game.getFlightBoard());
-                this.player3 = new Player(3,"Mattia",game, RocketColor.GREEN,game.getFlightBoard());
-                this.player4 = new Player(4,"Filippo",game, RocketColor.YELLOW,game.getFlightBoard());
+                this.player1 = new Player("Tommaso",game, RocketColor.BLUE,game.getFlightBoard());
+                this.player2 = new Player("Riccardo",game, RocketColor.RED,game.getFlightBoard());
+                this.player3 = new Player("Mattia",game, RocketColor.GREEN,game.getFlightBoard());
+                this.player4 = new Player("Filippo",game, RocketColor.YELLOW,game.getFlightBoard());
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }

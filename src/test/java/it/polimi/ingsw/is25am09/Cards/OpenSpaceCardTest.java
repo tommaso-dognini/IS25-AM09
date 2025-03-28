@@ -21,7 +21,7 @@ public class OpenSpaceCardTest {
     void setUp() {
         game = new Game();
         try {
-            player = new Player(1, "TestPlayer", game, RocketColor.BLUE, game.getFlightBoard());
+            player = new Player("TestPlayer", game, RocketColor.BLUE, game.getFlightBoard());
         } catch(Exception e) {
             System.out.println(e);
         }
