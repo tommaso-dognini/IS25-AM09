@@ -8,15 +8,8 @@ public class Dice extends PhysicalComponent{
         this.numberOfFaces = numberOfFaces;
     }
 
-    /*public int rollTheDice(){
-        return (int) (Math.random() * numberOfFaces) + 1;
-    }
-    */
-
-
-    // only for testing purposes
     public int rollTheDice(){
-        return 4;
+        return (int) (Math.random() * numberOfFaces) + 1;
     }
 
 }

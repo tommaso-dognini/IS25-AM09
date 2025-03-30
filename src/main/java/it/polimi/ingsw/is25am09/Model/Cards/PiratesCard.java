@@ -49,6 +49,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         this.numDicesRolled = 0;
         this.gamePlayersCopy = game.getPlayers();
         this.shotIndex = 0;
+        this.defeatedForGame = new ArrayList<>();
     }
 
     @Override

@@ -7,6 +7,7 @@ import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
+import it.polimi.ingsw.is25am09.PhysicalComponents.DiceTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
@@ -61,7 +62,7 @@ class GeneralCardStateTest {
     int[] penaltyValues = new int[] {5, 1, 3};
     // ---End variables---
 
-    Dice dice;
+    DiceTest dice;
     Player player1;
     ShipBoard shipBoard1;
     Player player2;
@@ -716,7 +717,7 @@ class GeneralCardStateTest {
 
         // Mattia perde e deve tirare due volte i dadi
 
-        Dice dice = new Dice("dado", "dado", 6);
+        dice = new DiceTest("dado", "dado", 6);
 
         try {
             this.game.getCurrentCard().rollShotDice(player3, dice);
@@ -755,7 +756,7 @@ class GeneralCardStateTest {
     void testSecondDeck() {
 
         this.game.setDeck(deck2);
-        dice = new Dice("dado", "dado", 6);
+        dice = new DiceTest("dado", "dado", 6);
 
         //-------------------------------------------SETTINGS-----------------------------------------------------------
 
