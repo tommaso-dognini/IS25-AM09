@@ -254,6 +254,10 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if (player != this.game.getCurrentPlayer()) {
             throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
         }
+
+        if(player != super.firstDefeated){
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         if(numDicesRolled > getShotsList().size()) {
             throw new Exception("Hai già lanciato tutti i dadi");
         }
@@ -356,11 +360,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
             System.out.println("Non hai sconfitto l'avversario!");
             if(super.firstDefeated == null) {
                 super.firstDefeated = player;
-                this.game.setInternalState(-1);
-                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-                this.game.getState().checkTurn();
             }
+
             addDefeatedPlayer(player);
+            this.game.setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
+
         } else {
             System.out.println("Pareggio!");
             this.game.setInternalState(-1);

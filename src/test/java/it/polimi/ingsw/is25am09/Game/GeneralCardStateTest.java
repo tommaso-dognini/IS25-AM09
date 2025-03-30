@@ -981,6 +981,8 @@ class GeneralCardStateTest {
 
         try {
             meteorShowerCard.removeBattery(4, 7, player4);
+            assertEquals(19, player4.getShipBoard().getTotalBattery());
+
         } catch (Exception e) {
             System.out.println(e);
             assertTrue(false);
@@ -1050,7 +1052,8 @@ class GeneralCardStateTest {
 
             this.game.getCurrentCard().declineFirePower(9, 8, player2);
 
-            this.game.getCurrentCard().declineFirePower(9, 8,player1);
+            this.game.getCurrentCard().declineFirePower(9, 8, player1);
+
         } catch (Exception e) {
             System.out.println(e);
             assertTrue(false);
