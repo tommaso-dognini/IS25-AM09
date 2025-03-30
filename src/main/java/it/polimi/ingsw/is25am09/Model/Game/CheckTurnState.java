@@ -348,15 +348,15 @@ public class CheckTurnState implements State {
             case "Pirates":
                 if(currentCard.getDefeated() || this.game.getPlayerRankingBeforeDrawing().isEmpty())
                 {
-                    if(currentCard.getDefeatedPlayers().isEmpty())
+                    if(currentCard.getDefeatedPlayersForGame().isEmpty())
                     {
                         this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
                         this.game.setState(this.game.getStatesMap().get("DRAWING"));
                     }
                     else
                     {
-                        this.game.setCurrentPlayer(currentCard.getDefeatedPlayers().getFirst());
-                        currentCard.getDefeatedPlayers().removeFirst();
+                        this.game.setCurrentPlayer(currentCard.getDefeatedPlayersForGame().getFirst());
+                        currentCard.getDefeatedPlayersForGame().removeFirst();
                         this.game.setState(this.game.getStatesMap().get("TURN"));
                         if (this.game.getCurrentPlayer() == currentCard.getFirstDefeated())
                         {

@@ -37,6 +37,11 @@ public abstract class AdvancedEnemiesCard extends Card {
     }
 
     @Override
+    public List<Player> getDefeatedPlayersForGame() {
+        return null;
+    }
+
+    @Override
     public boolean getDefeated() {
         return defeated;
     }

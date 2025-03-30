@@ -959,4 +959,8 @@ public abstract class Card {
     public int setPriceInCrew(int priceInCrew) {
         return 0;
     }
+
+    public List<Player> getDefeatedPlayersForGame() {
+        return null;
+    }
 }

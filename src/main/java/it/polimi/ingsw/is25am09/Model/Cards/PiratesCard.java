@@ -38,6 +38,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     private int numDicesRolled;
     private List<Player> gamePlayersCopy;
     private int shotIndex;
+    private List<Player> defeatedForGame;
 
     public PiratesCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
                        int numCosmicCredits, int firePower, List<Shot> shotsList) {
@@ -53,6 +54,17 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public List<Player> getDefeatedPlayers() {
         return defeatedPlayers;
+    }
+
+    @Override
+    public List<Player> getDefeatedPlayersForGame() {
+        return this.defeatedForGame;
+    }
+
+    @Override
+    public void addDefeatedPlayer(Player player) {
+        defeatedPlayers.add(player);
+        defeatedForGame.add(player);
     }
 
     @Override
