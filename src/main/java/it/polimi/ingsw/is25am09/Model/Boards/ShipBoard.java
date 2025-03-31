@@ -1014,7 +1014,12 @@ public class ShipBoard {
         Map<Integer, List<int[]>> errors = new HashMap<Integer, List<int[]>>();
 
         Boolean[] checkConnectors;
-        int[] temp = new int[2];
+        int[] temp1 = new int[2];
+        int[] temp2 = new int[2];
+        int[] temp3 = new int[2];
+        int[] temp4 = new int[2];
+        int[] temp5 = new int[2];
+        int[] temp6 = new int[2];
         List<int[]> tempList;
 
         // loop over all the components and check rules 1,2,3,4,5,6
@@ -1022,7 +1027,6 @@ public class ShipBoard {
             for (int j = 0; j < width; j++) {
                 // check if the cell is empty
                 if (grid[i][j] != null) {
-
                     // check connectors RULE 1 TO 3
                     try {
                         checkConnectors = checkConnectors(j, i);
@@ -1030,55 +1034,68 @@ public class ShipBoard {
                         throw new RuntimeException(e);
                     }
                     if (!checkConnectors[0]) {
-                        if(errors.get(1)!=null) {
-                            temp[0] = j + xCellsOfSet;
-                            temp[1] = i + yCellsOfSet;
+                        temp1[0] = j + xCellsOfSet;
+                        temp1[1] = i + yCellsOfSet;
+                        if(errors.get(1)==null) {
+                            tempList = new ArrayList<int[]>();
+                        }else{
                             tempList = errors.get(1);
-                            tempList.add(temp);
-                            errors.put(1, tempList);
                         }
+                        tempList.add(temp1);
+                        errors.put(1, tempList);
+
                     }
                     if (!checkConnectors[1]) {
-                        if(errors.get(2)!=null) {
-                            temp[0] = j + xCellsOfSet;
-                            temp[1] = i + yCellsOfSet;
+                        temp2[0] = j + xCellsOfSet;
+                        temp2[1] = i + yCellsOfSet;
+                        if(errors.get(2)==null) {
+                            tempList = new ArrayList<int[]>();
+                        }else{
                             tempList = errors.get(2);
-                            tempList.add(temp);
-                            errors.put(2, tempList);
                         }
+                        tempList.add(temp2);
+                        errors.put(2, tempList);
+
                     }
                     if (!checkConnectors[2]) {
-                        if(errors.get(3)!=null) {
-                            temp[0] = j + xCellsOfSet;
-                            temp[1] = i + yCellsOfSet;
+                        temp3[0] = j + xCellsOfSet;
+                        temp3[1] = i + yCellsOfSet;
+                        if(errors.get(3)==null) {
+                            tempList = new ArrayList<int[]>();
+                        }else{
                             tempList = errors.get(3);
-                            tempList.add(temp);
-                            errors.put(3, tempList);
                         }
+                        tempList.add(temp3);
+                        errors.put(3, tempList);
+
                     }
 
                     // check if it is an engine for RULE 4 and 5
                     if (grid[i][j].getType() == ShipComponentType.ENGINE) {
                         // check engine direction RULE 4
                         if (!checkEngineDirection(j, i)) {
-                            if(errors.get(4)!=null) {
-                                temp[0] = j + xCellsOfSet;
-                                temp[1] = i + yCellsOfSet;
+                            temp4[0] = j + xCellsOfSet;
+                            temp4[1] = i + yCellsOfSet;
+                            if(errors.get(4)==null) {
+                                tempList = new ArrayList<int[]>();
+                            }else{
                                 tempList = errors.get(4);
-                                tempList.add(temp);
-                                errors.put(4, tempList);
                             }
+                            tempList.add(temp4);
+                            errors.put(4, tempList);
                         }
 
                         // check engine connection RULE 5
                         if (!checkEngineConnection(j, i)) {
-                            if(errors.get(5)!=null){
-                                temp[0] = j+xCellsOfSet;
-                                temp[1] = i+yCellsOfSet;
+                            temp5[0] = j+xCellsOfSet;
+                            temp5[1] = i+yCellsOfSet;
+                            if(errors.get(5)==null) {
+                                tempList = new ArrayList<int[]>();
+                            }else{
                                 tempList = errors.get(5);
-                                tempList.add(temp);
-                                errors.put(5, tempList);
                             }
+                            tempList.add(temp5);
+                            errors.put(5, tempList);
                         }
                     }
 
@@ -1086,13 +1103,15 @@ public class ShipBoard {
                     if (grid[i][j].getType() == ShipComponentType.CANNON) {
                         // check cannons RULE 6
                         if (!checkCannons(j, i)) {
-                            if(errors.get(6) != null){
-                                temp[0] = j+xCellsOfSet;
-                                temp[1] = i+yCellsOfSet;
+                            temp6[0] = j+xCellsOfSet;
+                            temp6[1] = i+yCellsOfSet;
+                            if(errors.get(6)==null) {
+                                tempList = new ArrayList<int[]>();
+                            }else{
                                 tempList = errors.get(6);
-                                tempList.add(temp);
-                                errors.put(6, tempList);
                             }
+                            tempList.add(temp6);
+                            errors.put(6, tempList);
                         }
                     }
                 }
@@ -1101,14 +1120,18 @@ public class ShipBoard {
 
         // check isolated parts RULE 7
         if (!checkIsolatedParts()) {
-            if (errors.get(7) != null) {
-                // Set as cell [-height,-width] --> indicates the entire ship
-                temp[0] = -width;
-                temp[1] = -height;
+            // Set as cell [-height,-width] --> indicates the entire ship
+            int[] temp7 = new int[2];
+            temp7[0] = -width;
+            temp7[1] = -height;
+            if(errors.get(7)==null) {
+                tempList = new ArrayList<int[]>();
+            }else{
                 tempList = errors.get(7);
-                tempList.add(temp);
-                errors.put(7, tempList);
             }
+            tempList.add(temp7);
+            errors.put(7, tempList);
+
         }
         if (errors.isEmpty() || errors.size() == 0) {
             this.noConstructionErrors = true;
@@ -1303,12 +1326,12 @@ public class ShipBoard {
      * @param y The y-coordinate without offset
      * @return True if there is no component to the south of the engine, false otherwise
      */
-    public boolean checkEngineConnection(int x, int y) {
+    private boolean checkEngineConnection(int x, int y) {
         // already checked if it is an engine
         // already checked pointing direction = south
         Side pointing = grid[y][x].getPointing();
         if (pointing == Side.SOUTH) {
-            if (grid[x][y-1] != null) {
+            if (y<height-1 && grid[y+1][x] != null) {
                 // RULE 5 violation return not okey
                 return false;
             }
@@ -1328,31 +1351,39 @@ public class ShipBoard {
         // already checked if it is a cannon
         Side pointing = grid[y][x].getPointing();
         if (pointing == Side.SOUTH) {
-            for (int i = y-1; i > 0; i--) {
-                if (grid[i][x] != null) {
-                    // RULE 6 violation return not okey
-                    return false;
+            if(y!=height-1) { // not last row
+                for (int i = y+1; i < height; i++) {
+                    if (grid[i][x] != null) {
+                        // RULE 6 violation return not okey
+                        return false;
+                    }
                 }
             }
         } else if (pointing == Side.NORTH) {
-            for (int i = y+1; i < height; i++) {
-                if (grid[i][x] != null) {
-                    // RULE 6 violation return not okey
-                    return false;
+            if(y!=0){//not the first row
+                for (int i = y-1; i >= 0; i--) {
+                    if (grid[i][x] != null) {
+                        // RULE 6 violation return not okey
+                        return false;
+                    }
                 }
             }
         } else if (pointing == Side.WEST) {
-            for (int i = x-1; i > 0; i--) {
-                if (grid[y][i] != null) {
-                    // RULE 6 violation return not okey
-                    return false;
+            if(x!=0){//not first column
+                for (int i = x-1; i >= 0; i--) {
+                    if (grid[y][i] != null) {
+                        // RULE 6 violation return not okey
+                        return false;
+                    }
                 }
             }
         } else if (pointing == Side.EAST) {
-            for (int i = x+1; i < width; i++) {
-                if (grid[y][i] != null) {
-                    // RULE 6 violation return not okey
-                    return false;
+            if(x!=width-1){//not last column
+                for (int i = x+1; i < width; i++) {
+                    if (grid[y][i] != null) {
+                        // RULE 6 violation return not okey
+                        return false;
+                    }
                 }
             }
         }
@@ -1366,35 +1397,38 @@ public class ShipBoard {
      */
     private boolean checkIsolatedParts() {
         int num = 0;
-        int connected = 0;
+        List<ShipComponent> connected = new ArrayList<ShipComponent>();
         Boolean done = false;
+        List<ShipComponent> allComponents = new ArrayList<ShipComponent>();
+        // get all the components
         // get the first not empty cell
         // get all the connected components
         for (int i = 0; i < height; i++) {
             for (int j = 0; j < width; j++) {
                 if (grid[i][j] != null) {
-                    // count the number of components
-                    num++;
+                    // get all the components
+                    allComponents.add(grid[i][j]);
                     if (!done) {
                         try {
-                            // get the number of connected components to the first not null;
+                            // get the all the connected components to the first not null;
                             done = true;
-                            connected = getAllConnectedComponents(j, i).size();
+                            connected = getAllConnectedComponents(j, i);
                         } catch (Exception e) {
                             done = false;
-                            continue;
                         }
                     }
                 }
             }
         }
-        // if the number of components is different from the number of connected components
-        // there are isolated parts
-        if (num != connected) {
-            // not okey
-            return false;
+
+        for (ShipComponent c : allComponents) {
+            if (connected==null || !connected.contains(c)) {
+                // there are isolated parts
+                // not okey
+                return false;
+            }
         }
-        // okey
+        //okey
         return true;
     }
 
@@ -1407,10 +1441,14 @@ public class ShipBoard {
      * @return List of all connected components
      * @throws Exception If the starting cell is empty
      */
-    private List<ShipComponent> getAllConnectedComponents(int x, int y) throws Exception {
+    public List<ShipComponent> getAllConnectedComponents(int x, int y) throws Exception {
         ShipComponent start = getComponent(x + xCellsOfSet, y + yCellsOfSet);
+        int tempx;
+        int tempy;
         if (start == null) {
-            throw new Exception("The cell (" + x + xCellsOfSet + ", " + y + yCellsOfSet + ") is empty!");
+            tempx = x+xCellsOfSet;
+            tempy = y+yCellsOfSet;
+            throw new Exception("The cell (" + tempx + "," + tempy + ") is empty!");
         }
         // Use a Set to avoid cycles and repeated visits
         Set<ShipComponent> visited = new HashSet<>();
