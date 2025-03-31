@@ -829,6 +829,10 @@ public class Game implements GameInterface {
         return this.players;
     }
 
+    public int getNumberOfPlayers() {
+        return this.players.size();
+    }
+
     public void setCurrentPlayer(Player player) {
         this.currentPlayer = player;
         if (this.currentCard != null) {

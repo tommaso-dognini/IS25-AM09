@@ -116,4 +116,7 @@ public interface GameInterface  {
 
     //END
 
+    //UTILITY METHODS
+    int getNumberOfPlayers();
+
 }

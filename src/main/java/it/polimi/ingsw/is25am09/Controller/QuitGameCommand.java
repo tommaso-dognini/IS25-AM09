@@ -15,6 +15,6 @@ public class QuitGameCommand extends Command {
 
     @Override
     public void execute() {
-        super.game.quitGame(super.player);
+        game.quitGame(super.player);
     }
 }

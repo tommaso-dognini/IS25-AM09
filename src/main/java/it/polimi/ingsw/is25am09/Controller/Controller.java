@@ -1,15 +1,16 @@
 package it.polimi.ingsw.is25am09.Controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
-
-import java.util.HashMap;
-import java.util.Map;
+import it.polimi.ingsw.is25am09.Model.PhysicalComponents.HourGlass;
 
 public class Controller {
     private GameInterface game;
-    private CommandHistory commandHistory;
+    private final CommandHistory commandHistory;
     private Thread commandExecutor;
     private volatile boolean running;
+
+    private static final int HOURGLASS_TIME = 60; // 60 seconds
+    private static final int LOBBY_TIME = 20; // 20 seconds
 
     public Controller(GameInterface game) {
         this.game = game;
@@ -40,7 +41,7 @@ public class Controller {
 
     private void executeCommand() {
         synchronized (this.commandHistory) {
-            if (this.commandHistory.size() == 0) {
+            while (this.commandHistory.size() == 0) {
                 try {
                     this.commandHistory.wait();
                 } catch (InterruptedException e) {
@@ -68,5 +69,37 @@ public class Controller {
                 Thread.currentThread().interrupt();
             }
         }
+    }
+
+    public static void startHourGlassTimer(HourGlass timer){
+        Thread timerThread = new Thread(() -> {
+            try {
+                Thread.sleep(HOURGLASS_TIME * 1000); // 60 seconds
+                timer.setExpired(true);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("Stopped timer");
+            }
+        });
+        timerThread.setDaemon(true); // Set as daemon thread
+        timerThread.start();
+    }
+
+    static void startWaitingTimer(GameInterface game) {
+        Thread waitingThread = new Thread(() -> {
+            try {
+                Thread.sleep(LOBBY_TIME * 1000);
+                try {
+                    game.startGame();
+                } catch (Exception e) {
+                    System.out.println("Error starting game: " + e.getMessage());
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("Stopped timer");
+            }
+        });
+        waitingThread.setDaemon(true); // Set as daemon thread
+        waitingThread.start();
     }
 }
