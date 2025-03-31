@@ -11,4 +11,5 @@ public class Dice extends PhysicalComponent{
     public int rollTheDice(){
         return (int) (Math.random() * numberOfFaces) + 1;
     }
+
 }

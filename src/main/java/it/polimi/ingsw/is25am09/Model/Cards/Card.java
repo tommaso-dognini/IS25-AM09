@@ -327,8 +327,7 @@ public abstract class Card {
                     this.firePower(this.game.getCurrentPlayer());
                 }
             }
-            else
-            {
+            else {
                 this.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("TURN"));
                 this.game.getCurrentCard().applyEffectCard();
@@ -913,7 +912,7 @@ public abstract class Card {
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
         }
-        else {
+        else if(this.game.getStatesMap().get("ACTIVATE") == this.game.getState()){
             // Esegue il callback per proseguire l'esecuzione del blocco if originario
             this.postBatteryRemovalAction.run();
             // Resetta il callback per evitare che venga eseguito nuovamente
@@ -959,5 +958,9 @@ public abstract class Card {
 
     public int setPriceInCrew(int priceInCrew) {
         return 0;
+    }
+
+    public List<Player> getDefeatedPlayersForGame() {
+        return null;
     }
 }

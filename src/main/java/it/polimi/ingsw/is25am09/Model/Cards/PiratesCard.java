@@ -38,6 +38,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
     private int numDicesRolled;
     private List<Player> gamePlayersCopy;
     private int shotIndex;
+    private List<Player> defeatedForGame;
 
     public PiratesCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
                        int numCosmicCredits, int firePower, List<Shot> shotsList) {
@@ -48,11 +49,23 @@ public class PiratesCard extends AdvancedEnemiesCard {
         this.numDicesRolled = 0;
         this.gamePlayersCopy = game.getPlayers();
         this.shotIndex = 0;
+        this.defeatedForGame = new ArrayList<>();
     }
 
     @Override
     public List<Player> getDefeatedPlayers() {
         return defeatedPlayers;
+    }
+
+    @Override
+    public List<Player> getDefeatedPlayersForGame() {
+        return this.defeatedForGame;
+    }
+
+    @Override
+    public void addDefeatedPlayer(Player player) {
+        defeatedPlayers.add(player);
+        defeatedForGame.add(player);
     }
 
     @Override
@@ -254,6 +267,10 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if (player != this.game.getCurrentPlayer()) {
             throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
         }
+
+        if(player != super.firstDefeated){
+            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+        }
         if(numDicesRolled > getShotsList().size()) {
             throw new Exception("Hai già lanciato tutti i dadi");
         }
@@ -356,11 +373,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
             System.out.println("Non hai sconfitto l'avversario!");
             if(super.firstDefeated == null) {
                 super.firstDefeated = player;
-                this.game.setInternalState(-1);
-                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-                this.game.getState().checkTurn();
             }
+
             addDefeatedPlayer(player);
+            this.game.setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
+
         } else {
             System.out.println("Pareggio!");
             this.game.setInternalState(-1);
