@@ -1,31 +1,43 @@
 package it.polimi.ingsw.is25am09.Model.Cards;
+
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
-
 import java.util.*;
 
-/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
-OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
-state = 0 -> show planets, then choose planet or decline
-state = -1 -> declined (card used)
-state = 2 -> load / unload resources (or stop effect)
-state = -1 -> card used
+/**
+ * Represents the PlanetsCard which manages the interactions for landing on planets.
+ * It allows players to choose a planet, decline landing, and transfer resources.
  */
-
 public class PlanetsCard extends Card {
     private Map<Planet, Player> planetsMap;
     private Planet selectedPlanet;
 
+    /**
+     * Constructs a PlanetsCard instance.
+     *
+     * @param name the name of the card.
+     * @param dayToUse the day value used for actions.
+     * @param usableOnce indicates if the card can be used only once.
+     * @param game the current game instance.
+     * @param level the card level.
+     */
     public PlanetsCard(String name, int dayToUse, boolean usableOnce, Game game, int level) {
         super(name, dayToUse, usableOnce, game, level);
         this.planetsMap = new LinkedHashMap<>();
         this.selectedPlanet = null;
     }
 
+    /**
+     * Retrieves a planet by its index.
+     *
+     * @param index the index of the planet.
+     * @return the Planet at the given index.
+     * @throws Exception if the provided index is invalid.
+     */
     @Override
     public Planet getPlanetByIndex(int index) throws Exception {
         List<Planet> planetList = new ArrayList<>(planetsMap.keySet());
@@ -35,58 +47,78 @@ public class PlanetsCard extends Card {
         return planetList.get(index);
     }
 
+    /**
+     * Sets the map of planets and their associated players.
+     *
+     * @param planetsMap the map of Planet to Player.
+     */
     @Override
     public void setPlanetsMap(Map<Planet, Player> planetsMap) {
         this.planetsMap = planetsMap;
     }
 
+    /**
+     * Retrieves the current map of planets and players.
+     *
+     * @return the map of Planet to Player.
+     */
     @Override
     public Map<Planet, Player> getPlanetsMap() {
         return planetsMap;
     }
 
-    // return null if the planet is free, otherwise return the player that is on the planet
+    /**
+     * Checks if the specified planet is occupied.
+     *
+     * @param planet the planet to check.
+     * @return the Player occupying the planet, or null if the planet is free.
+     */
     @Override
     public Player isBusy(Planet planet) {
         return planetsMap.get(planet);
     }
 
+    /**
+     * Displays the list of planets along with their status (occupied or free).
+     * It instructs the player on how to select a planet.
+     */
     @Override
     public void showPlanet() {
         List<Planet> planetList = new ArrayList<>(planetsMap.keySet());
-        // Get the list of planets (free or not)
         for (int i = 0; i < planetList.size(); i++) {
-            // Get the planet
             Planet p = planetList.get(i);
-
-            // Show the status of the planet (occupied by a player or free)
             String status = (this.isBusy(p) != null) ? " (occupato da " + planetsMap.get(p).getName() + ")" : " (libero)";
             System.out.println(i + " - " + status);
         }
-        System.out.println("\nPer atterrare su un pianeta inserire l'indice corrispettivo");
+        System.out.println("\nPer atterrare su un pianeta inserire l\\'indice corrispettivo");
     }
 
+    /**
+     * Allows the current player to choose a planet to land on.
+     * It validates the selection, assigns the player to the planet, updates rocket position,
+     * and prepares for resource transfer.
+     *
+     * @param player      the current player.
+     * @param planetIndex the index of the chosen planet.
+     * @throws Exception if action conditions are not met or if the planet is occupied.
+     */
     @Override
-    public void choosePlanet(Player player, int planetIndex) throws Exception{
+    public void choosePlanet(Player player, int planetIndex) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
 
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player is not the current player");
         }
 
         Planet selectedPlanet = getPlanetByIndex(planetIndex);
 
-        if (this.isBusy(selectedPlanet) != null)
-        {
+        if (this.isBusy(selectedPlanet) != null) {
             throw new Exception("The selected planet is already occupied by another player");
         }
 
-        // If the selected planet is free, the player land on it
         planetsMap.put(selectedPlanet, player);
         this.selectedPlanet = selectedPlanet;
 
@@ -97,7 +129,6 @@ public class PlanetsCard extends Card {
             throw new Exception("Rocket position not found");
         }
 
-        // Update the player's days
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -this.getDayToUse());
         try {
             System.out.println("Atterraggio completato! Nuova posizione: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
@@ -105,23 +136,25 @@ public class PlanetsCard extends Card {
             throw new Exception("Rocket position not found");
         }
 
-        // Now he can unload and load the cargo
         System.out.println("Procedi con lo scarico e il carico delle merci.");
-
-        // Check the available resources on the planet/bank
         super.checkAvailableResources(selectedPlanet.getResourceMap());
         super.getGame().setInternalState(2);
     }
 
+    /**
+     * Allows the player to decline landing on any planet.
+     * It resets the selected planet, updates game state, and notifies the decline action.
+     *
+     * @param player the current player.
+     * @throws Exception if action conditions are not met.
+     */
     @Override
-    public void decline(Player player) throws Exception{
+    public void decline(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player is not the current player");
         }
         System.out.println(player.getName() + " ha deciso di non atterrare su nessun pianeta.");
@@ -131,15 +164,23 @@ public class PlanetsCard extends Card {
         this.game.getState().checkTurn();
     }
 
+    /**
+     * Removes resources from the player's component and adds them to the planet.
+     *
+     * @param x            the x-coordinate of the ship component.
+     * @param y            the y-coordinate of the ship component.
+     * @param resourceType the type of resource.
+     * @param quantity     the number of resources to remove.
+     * @param player       the current player.
+     * @throws Exception if action conditions are not met or resource removal fails.
+     */
     @Override
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception{
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player is not the current player");
         }
         ShipComponent selectedComponent;
@@ -164,25 +205,32 @@ public class PlanetsCard extends Card {
             throw new Exception(e);
         }
 
-        if(this.selectedPlanet == null) {
+        if (this.selectedPlanet == null) {
             throw new Exception("Player not found on any planet");
         }
 
         super.getGame().addResources(resourceType, quantity);
         Planet selected = this.selectedPlanet;
-
         selected.addResources(resourceType, quantity);
     }
 
+    /**
+     * Adds resources from the planet to the player's component.
+     *
+     * @param x            the x-coordinate of the ship component.
+     * @param y            the y-coordinate of the ship component.
+     * @param resourceType the type of resource.
+     * @param quantity     the number of resources to add.
+     * @param player       the current player.
+     * @throws Exception if action conditions are not met or resource addition fails.
+     */
     @Override
-    public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception{
+    public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player is not the current player");
         }
         ShipComponent selectedComponent;
@@ -207,7 +255,7 @@ public class PlanetsCard extends Card {
             throw new Exception(e);
         }
 
-        if(this.selectedPlanet == null) {
+        if (this.selectedPlanet == null) {
             throw new Exception("Player not found on any planet");
         }
         super.getGame().removeResources(resourceType, quantity);
@@ -215,15 +263,19 @@ public class PlanetsCard extends Card {
         selected.removeResources(resourceType, quantity);
     }
 
+    /**
+     * Stops the effect of the Planets card, resetting planet selection and updating the game state.
+     *
+     * @param player the current player.
+     * @throws Exception if action conditions are not met.
+     */
     @Override
-    public void stopEffect(Player player) throws Exception{
+    public void stopEffect(Player player) throws Exception {
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player is not the current player");
         }
         super.getGame().setInternalState(-1);
@@ -233,8 +285,12 @@ public class PlanetsCard extends Card {
         this.game.getState().checkTurn();
     }
 
+    /**
+     * Applies the effect of the Planets card by showing available planets.
+     * Wraps the showPlanet call in a try/catch block to handle exceptions.
+     */
     @Override
-    public void applyEffectCard(){
+    public void applyEffectCard() {
         try {
             this.showPlanet();
         } catch (Exception e) {

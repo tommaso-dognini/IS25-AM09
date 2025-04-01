@@ -1,42 +1,56 @@
 package it.polimi.ingsw.is25am09.Model.Cards;
+
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Rocket;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-// COME GESTIRE L'ALTERNARSI DEI GIOCATORI?
-// QUANDO CAMBIA PLAYER BISOGNA RIPARTIRE DALLO STATO 1, NON 0
-
-/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
-OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
-state = 0 -> Default state
-state = -1 -> effect terminated
+/**
+ * Represents a StarDust card that applies penalties to players based on exposed connectors
+ * on their ship boards. The card calculates penalties and moves the corresponding rockets
+ * backward accordingly.
+ *
+ * <p>The card maintains an internal mapping of each player to their calculated penalty. It
+ * orders players based on rocket lap and position, applies the penalty (if any) and then
+ * updates the game state.</p>
  */
-
-/*
-if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
-                || this.game.getStatesMap().get("TURN") == this.game.getState())
- */
-
-// super.getGame().setInternalState(NUMERO STATO);
-
 public class StarDustCard extends Card {
+
+    /**
+     * Map that holds the penalty for each player.
+     */
     Map<Player, Integer> penaltyMap;
 
+    /**
+     * Constructs a StarDustCard with the specified parameters.
+     *
+     * @param name the name of the card
+     * @param dayToUse the day when the card can be used
+     * @param usableOnce whether the card can be used only once
+     * @param game the current game instance
+     * @param level the level of the card
+     */
     public StarDustCard(String name, int dayToUse, boolean usableOnce, Game game, int level) {
         super(name, dayToUse, usableOnce, game, level);
         this.penaltyMap = new HashMap<>();
     }
 
-
+    /**
+     * Calculates and assigns penalty values for each player based on the number of exposed
+     * connectors on their ship board, then applies the card effect.
+     */
     @Override
-    public void findPlayer(){
+    public void findPlayer() {
         Map<Player, Integer> penaltyMap = new HashMap<>();
 
         // Get the list of players in the game
         List<Player> players = this.getGame().getPlayers();
 
-        // For each player, calculate the penalty
+        // For each player, calculate the penalty based on exposed connectors
         for (Player p : players) {
             int penalty = p.getShipBoard().getExposedConnectors();
             penaltyMap.put(p, penalty);
@@ -49,23 +63,28 @@ public class StarDustCard extends Card {
         }
     }
 
+    /**
+     * Applies the effect of the StarDustCard by ordering players based on their rocket positions,
+     * moving the rockets back by a penalty amount if applicable, and updating the game state.
+     *
+     * @throws Exception if an error occurs during processing the rocket movements or state changes
+     */
     @Override
     public void applyEffect() throws Exception {
         // Get the map of rockets and their positions
         Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getRocketsPositions();
 
-        // Create a list of rockets
+        // Create a list of rockets from the map keys
         List<Rocket> rockets = new ArrayList<>(usersPositions.keySet());
 
         // Order the rockets by lap, first, and position, secondly
         rockets.sort((r1, r2) -> {
             int lapCompare = Integer.compare(r1.getLap(), r2.getLap());
             if (lapCompare != 0) {
-                // If lap1 > lap2, return -1
+                // If lap1 > lap2, return -1 to order in descending order of laps
                 return -lapCompare;
             }
-
-            // If lap1 = lap2, compare the positions
+            // If laps are equal, compare positions in descending order
             int posCompare = Integer.compare(usersPositions.get(r1), usersPositions.get(r2));
             return -posCompare;
         });
@@ -76,7 +95,7 @@ public class StarDustCard extends Card {
             orderedPlayers.add(rocket.getPlayer());
         }
 
-        // Reverse the list
+        // Reverse the list to meet the game rules
         Collections.reverse(orderedPlayers);
 
         // Apply the penalty to the players
@@ -84,16 +103,20 @@ public class StarDustCard extends Card {
             // Get the penalty for the player
             int penalty = penaltyMap.getOrDefault(p, 0);
             if (penalty > 0) {
-                // Move the rocket back
+                // Display current rocket position before moving
                 try {
-                    System.out.println(p.getName() + " posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
+                    System.out.println(p.getName() + " posizione attuale: " +
+                                       this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
                 } catch (Exception e) {
                     throw new Exception(e);
                 }
+                // Move the rocket backward by the penalty value
                 this.getGame().getFlightBoard().moveRocket(p.getRocket(), -penalty);
                 System.out.println(p.getName() + " perde " + penalty + " giorni di volo e arretra il razzo.");
+                // Display updated rocket position after moving
                 try {
-                    System.out.println(p.getName() + " posizione aggiornata: " + this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
+                    System.out.println(p.getName() + " posizione aggiornata: " +
+                                       this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
                 } catch (Exception e) {
                     throw new Exception(e);
                 }
@@ -101,13 +124,17 @@ public class StarDustCard extends Card {
                 System.out.println(p.getName() + " non ha connettori esposti e non perde giorni di volo.");
             }
         }
+        // Update game internal and current state after applying effect
         super.getGame().setInternalState(-1);
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
         this.game.getState().checkTurn();
     }
 
+    /**
+     * Applies the card effect by calling the findPlayer method.
+     */
     @Override
-    public void applyEffectCard(){
+    public void applyEffectCard() {
         try {
             this.findPlayer();
         } catch (Exception e) {

@@ -1,4 +1,5 @@
 package it.polimi.ingsw.is25am09.Model.Cards;
+
 import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
@@ -9,15 +10,36 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import java.util.List;
 import java.util.ArrayList;
 
+/**
+ * Represents an Epidemy Card in the game.
+ * <p>This card applies an epidemic penalty by forcing the removal of an inhabitant from interconnected cabins.</p>
+ */
 public class EpidemyCard extends Card {
 
+    /**
+     * Constructs an EpidemyCard with the specified parameters.
+     *
+     * @param name       the name of the card
+     * @param dayToUse   the day on which the card can be used
+     * @param usableOnce whether the card is usable only once
+     * @param game       the game instance
+     * @param level      the level of the card
+     */
     public EpidemyCard(String name, int dayToUse, boolean usableOnce, Game game, int level) {
         super(name, dayToUse, usableOnce, game, level);
     }
 
+    /**
+     * Applies the penalty of the Epidemy Card.
+     * <p>The penalty consists of checking each occupied cabin on the player's ship;
+     * if the cabin is interconnected with another occupied cabin, an inhabitant is automatically removed.</p>
+     *
+     * @param player the player on whose ship the penalty is applied
+     * @throws Exception if the selected player is not the current player or an error occurs during the process
+     */
     @Override
-    public void applyPenalty(Player player) throws Exception{
-        if(player != super.getGame().getCurrentPlayer()){
+    public void applyPenalty(Player player) throws Exception {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player is not the current player");
         }
 
@@ -30,7 +52,7 @@ public class EpidemyCard extends Card {
         List<int[]> cabinCoordinates = board.getAllCoordinates(ShipComponentType.CABIN);
         List<ShipComponent> interconnectedCabins = new ArrayList<>();
 
-        // For each cabin occupied, check if it is interconnected with another cabin occupied
+        // Check each cabin and its interconnections
         for (int[] coord : cabinCoordinates) {
             // Get the cabin at the coordinate
             ShipComponent cabin = board.getComponent(coord[0], coord[1]);
@@ -38,14 +60,12 @@ public class EpidemyCard extends Card {
             // Check if the cabin is occupied
             List<InhabitantsType> inhabitants = cabin.getInhabitants();
             if (inhabitants.isEmpty()) {
-                continue; // If the cabin is not occupied, skip to the next one
+                continue;
             }
 
-            // Check if the cabin is interconnected with another occupied cabin
+            // Retrieve connected components and verify if another occupied cabin is linked
             List<ShipComponent> connected = board.getConnectedComponents(coord[0], coord[1]);
             boolean isInterconnected = false;
-
-            // For each connected component, check if those are cabins and if they are occupied
             for (ShipComponent connectedComponent : connected) {
                 if (connectedComponent.getType() == ShipComponentType.CABIN) {
                     if (!connectedComponent.getInhabitants().isEmpty()) {
@@ -55,15 +75,13 @@ public class EpidemyCard extends Card {
                 }
             }
 
-            // If the cabin is interconnected, add it to the list
             if (isInterconnected) {
                 interconnectedCabins.add(cabin);
             }
         }
 
-        // For each interconnected cabin, ask the player to remove an inhabitant
+        // For each interconnected cabin, remove an inhabitant automatically
         for (ShipComponent cabin : interconnectedCabins) {
-            // Get the coordinates of the cabin and print the inhabitants
             int[] cabinCoord = null;
             try {
                 cabinCoord = board.getComponentCoordinates(cabin);
@@ -75,8 +93,6 @@ public class EpidemyCard extends Card {
             for (int i = 0; i < inhabitants.size(); i++) {
                 System.out.println("[" + i + "] " + inhabitants.get(i));
             }
-
-            // Remove automatically one inhabitant
             cabin.removeAnAstroDude();
             System.out.println("Rimosso automaticamente un membro dell'equipaggio dalla cabina in posizione ("
                     + cabinCoord[0] + ", " + cabinCoord[1] + ").");
@@ -86,8 +102,14 @@ public class EpidemyCard extends Card {
         this.game.getState().checkTurn();
     }
 
+    /**
+     * Applies the effect of the Epidemy Card.
+     * <p>This method delegates the effect application to the applyPenalty method for the current player.</p>
+     *
+     * @throws Exception if an error occurs during the effect application
+     */
     @Override
-    public void applyEffectCard() throws Exception{
+    public void applyEffectCard() throws Exception {
         try {
             this.applyPenalty(super.getGame().getCurrentPlayer());
         } catch (Exception e) {
@@ -95,4 +117,3 @@ public class EpidemyCard extends Card {
         }
     }
 }
-

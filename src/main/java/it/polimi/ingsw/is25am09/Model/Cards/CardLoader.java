@@ -1,4 +1,12 @@
+/**
+ * CardLoader is a utility class for loading cards from a JSON file.
+ * It parses the JSON file to create the corresponding card objects for the game.
+ *
+ * Supported card types include SLAVERS, WAR_ZONE, ABANDONED_SHIP, EPIDEMY, METEOR_SHOWER,
+ * PIRATES, STAR_DUST, PLANETS, SMUGGLERS, OPEN_SPACE and ABANDONED_STATION.
+ */
 package it.polimi.ingsw.is25am09.Model.Cards;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.is25am09.Model.Cards.CardsObject.*;
@@ -11,7 +19,20 @@ import java.io.File;
 import java.io.IOException;
 import java.util.*;
 
+/**
+ * Utility class for loading card definitions from a JSON file.
+ */
 public class CardLoader {
+
+    /**
+     * Loads cards from the specified JSON file.
+     *
+     * @param filePath the path to the JSON file containing card definitions.
+     * @param game the current Game instance.
+     * @return a List of Card objects created from the JSON file.
+     * @throws IOException if an error occurs while reading the file.
+     * @throws IllegalArgumentException if the JSON file does not contain the 'cards' section.
+     */
     public static List<Card> loadCards(String filePath, Game game) throws IOException {
         List<Card> cards = new ArrayList<>();
 
@@ -49,8 +70,6 @@ public class CardLoader {
                 cards.add(card);
             }
         }
-
-
 
         // WAR_ZONE
         if (cardsNode.has("warZone")) {
@@ -95,8 +114,6 @@ public class CardLoader {
                 cards.add(card);
             }
         }
-
-
 
         // ABANDONED_SHIP
         if (cardsNode.has("abandonedShip")) {
@@ -266,7 +283,7 @@ public class CardLoader {
                         usableOnce,
                         game,
                         level,
-                        penaltyPoints , firePower, reward);
+                        penaltyPoints, firePower, reward);
                 cards.add(card);
             }
         }

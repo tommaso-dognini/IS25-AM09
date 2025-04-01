@@ -1,4 +1,5 @@
 package it.polimi.ingsw.is25am09.Model.Cards;
+
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
@@ -7,18 +8,28 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 
 import java.util.Map;
 
-/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
-OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
-state = 0 -> accept or decline reward
-state = -1 -> declined (card used)
-state = 1 -> load / unload resources (or stop effect and move rocket)
-state = -1 -> card used
+/**
+ * Represents an Abandoned Station card in the game.
+ * <p>
+ * This card allows a player to either accept or decline a reward,
+ * modify resources, and move the rocket accordingly.
+ * </p>
  */
-
 public class AbandonedStationCard extends Card {
     private final int crewNumberNeeded;
     private Map<ResourceType, Integer> resources;
 
+    /**
+     * Constructs an AbandonedStationCard with the specified parameters.
+     *
+     * @param name             the name of the card
+     * @param dayToUse         the day when the card is to be used
+     * @param usableOnce       whether the card can be used only once
+     * @param game             the game instance
+     * @param level            the level of the card
+     * @param crewNumberNeeded the number of crew members required to accept the card
+     * @param resources        the map of resources available on the card
+     */
     public AbandonedStationCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
                                 int crewNumberNeeded, Map<ResourceType, Integer> resources) {
         super(name, dayToUse, usableOnce, game, level);
@@ -26,25 +37,41 @@ public class AbandonedStationCard extends Card {
         this.resources = resources;
     }
 
+    /**
+     * Retrieves the number of crew members needed to accept the card.
+     *
+     * @return the required crew number
+     */
     @Override
     public int getCrewNumberNeeded() {
         return crewNumberNeeded;
     }
 
+    /**
+     * Retrieves the quantity of a specified resource.
+     *
+     * @param resourceType the type of resource
+     * @return the quantity of the resource
+     */
     @Override
     public int getResourceQuantity(ResourceType resourceType) {
         return resources.get(resourceType);
     }
 
+    /**
+     * Processes the acceptance of the card by the current player. It verifies the game's state,
+     * checks available resources, and sets the internal state accordingly.
+     *
+     * @param player the player accepting the card
+     * @throws Exception if the action is invalid or the player is not the current player
+     */
     @Override
-    public void accept(Player player) throws Exception{
+    public void accept(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player cannot execute the requested action");
         }
         System.out.println("Hai accettato la carta");
@@ -54,20 +81,24 @@ public class AbandonedStationCard extends Card {
         super.getGame().setInternalState(1);
     }
 
+    /**
+     * Stops the effect of the card. Moves the player's rocket and resets the internal game state.
+     *
+     * @param player the player stopping the effect of the card
+     * @throws Exception if the action is invalid or if rocket position retrieval fails
+     */
     @Override
-    public void stopEffect(Player player) throws Exception{
+    public void stopEffect(Player player) throws Exception {
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player cannot execute the requested action");
         }
 
         // Check if the card is usable once
-        if(this.usableOnce) {
+        if (this.usableOnce) {
             this.setUsed();
         }
 
@@ -90,16 +121,20 @@ public class AbandonedStationCard extends Card {
         this.game.getState().checkTurn();
     }
 
+    /**
+     * Processes the decline of the card by the current player.
+     *
+     * @param player the player declining the card
+     * @throws Exception if the action is invalid or the player is not the current player
+     */
     @Override
     public void decline(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
 
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player cannot execute the requested action");
         }
         System.out.println("Hai rifiutato la carta");
@@ -108,31 +143,45 @@ public class AbandonedStationCard extends Card {
         this.game.getState().checkTurn();
     }
 
+    /**
+     * Checks if the current player has enough crew members to accept the card.
+     *
+     * @param player the player to be checked
+     * @return true if the player meets the required crew number, false otherwise (and declines the card)
+     * @throws Exception if the player is not the current player
+     */
     @Override
-    public boolean checkRequest(Player player) throws Exception{
-        if (player != super.getGame().getCurrentPlayer())
-        {
+    public boolean checkRequest(Player player) throws Exception {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player cannot execute the requested action");
         }
         // Check if the player has enough crew members to accept the card
-       if(player.getShipBoard().getNumTotalInhabitants() >= crewNumberNeeded) {
+        if (player.getShipBoard().getNumTotalInhabitants() >= crewNumberNeeded) {
             return true;
-       } else {
-           System.out.println("You don't have enough crew members to accept the card");
-           this.decline(player);
-           return false;
-       }
+        } else {
+            System.out.println("You don't have enough crew members to accept the card");
+            this.decline(player);
+            return false;
+        }
     }
 
+    /**
+     * Removes resources from a specified hold component and updates the card's resource map.
+     *
+     * @param x             the x coordinate of the component
+     * @param y             the y coordinate of the component
+     * @param resourceType  the type of resource to be removed
+     * @param quantity      the quantity of the resource to remove
+     * @param player        the player performing the action
+     * @throws Exception if the action is invalid or removal fails
+     */
     @Override
-    public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception{
+    public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player is not the current player");
         }
 
@@ -159,25 +208,31 @@ public class AbandonedStationCard extends Card {
         }
 
         super.getGame().addResources(resourceType, quantity);
-        if (!resources.containsKey(resourceType))
-        {
+        if (!resources.containsKey(resourceType)) {
             resources.put(resourceType, quantity);
-        }
-        else {
+        } else {
             resources.put(resourceType, resources.get(resourceType) + quantity);
         }
     }
 
+    /**
+     * Adds resources to a specified hold component by removing them from the card.
+     *
+     * @param x             the x coordinate of the component
+     * @param y             the y coordinate of the component
+     * @param resourceType  the type of resource to be added
+     * @param quantity      the quantity of the resource to add
+     * @param player        the player performing the action
+     * @throws Exception if the action is invalid or addition fails
+     */
     @Override
-    public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception{
+    public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         ShipComponent selectedComponent;
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player is not the current player");
         }
 
@@ -199,10 +254,10 @@ public class AbandonedStationCard extends Card {
             throw new Exception("Not enough resources to add");
         }
 
-        try{
+        try {
             super.getGame().removeResources(resourceType, quantity);
             resources.put(resourceType, resources.get(resourceType) - quantity);
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new Exception("Not enough resources to add");
         }
         try {
@@ -212,6 +267,11 @@ public class AbandonedStationCard extends Card {
         }
     }
 
+    /**
+     * Applies the effect of the card by verifying the player's request.
+     *
+     * @throws Exception if the verification fails
+     */
     @Override
     public void applyEffectCard() throws Exception {
         boolean check;
@@ -220,9 +280,8 @@ public class AbandonedStationCard extends Card {
         } catch (Exception e) {
             throw new Exception(e);
         }
-        if(check){
+        if (check) {
             super.getGame().setInternalState(0);
         }
     }
 }
-

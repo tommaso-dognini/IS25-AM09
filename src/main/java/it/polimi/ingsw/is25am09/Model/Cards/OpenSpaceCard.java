@@ -1,18 +1,41 @@
 package it.polimi.ingsw.is25am09.Model.Cards;
+
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 
-/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
-OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
-state = 0 -> use the card
-state = -1 -> effect finished
+/**
+ * The OpenSpaceCard class represents a card that allows the player to advance their rocket.
+ * <p>
+ * Valid states:
+ * state = 0  -> Use the card.
+ * state = -1 -> Effect finished.
+ * </p>
  */
-
 public class OpenSpaceCard extends Card {
+
+    /**
+     * Constructs an OpenSpaceCard.
+     *
+     * @param name         the name of the card.
+     * @param dayToUse     the day when the card can be used.
+     * @param usableOnce   true if the card can only be used once.
+     * @param game         the current game instance.
+     * @param level        the level of the card.
+     */
     public OpenSpaceCard(String name, int dayToUse, boolean usableOnce, Game game, int level) {
         super(name, dayToUse, usableOnce, game, level);
     }
 
+    /**
+     * Applies the effect of the card to the given player.
+     * <p>
+     * If the total engine power is 0, the player leaves the game.
+     * Otherwise, the rocket is moved forward by the total engine power.
+     * </p>
+     *
+     * @param player the current player.
+     * @throws Exception if the action is invalid or the rocket position is not found.
+     */
     @Override
     public void accept(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("OpenSpace")
@@ -36,13 +59,15 @@ public class OpenSpaceCard extends Card {
         }
         else {
             try {
-                System.out.println("Avanzamento di " + totalEnginePower + " caselle in corso... Posizione attuale: " + super.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+                System.out.println("Avanzamento di " + totalEnginePower + " caselle in corso... Posizione attuale: "
+                        + super.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
             } catch (Exception e) {
                 throw new Exception("Rocket position not found");
             }
             super.getGame().getFlightBoard().moveRocket(player.getRocket(), totalEnginePower);
             try {
-                System.out.println(player.getName() + ": Avanzamento completato! Nuova posizione: " + super.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+                System.out.println(player.getName() + ": Avanzamento completato! Nuova posizione: "
+                        + super.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
             } catch (Exception e) {
                 throw new Exception("Rocket position not found");
             }
@@ -52,8 +77,13 @@ public class OpenSpaceCard extends Card {
         }
     }
 
+    /**
+     * Executes the effect of the card by applying the accept effect to the current player.
+     *
+     * @throws Exception if an error occurs during the effect application.
+     */
     @Override
-    public void applyEffectCard() throws Exception{
+    public void applyEffectCard() throws Exception {
         try {
             this.accept(super.getGame().getCurrentPlayer());
         } catch (Exception e) {

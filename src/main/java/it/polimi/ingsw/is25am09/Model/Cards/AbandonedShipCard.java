@@ -1,4 +1,5 @@
 package it.polimi.ingsw.is25am09.Model.Cards;
+
 import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
@@ -7,23 +8,26 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import java.util.List;
 import java.util.ArrayList;
 
-/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
-OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
-state = 0 -> accept or decline reward
-state = -1 -> declined (card used)
-state = 2 -> remove astro
-state = 3 -> add cosmic credits
-state = -1 -> card used
+/**
+ * Represents a card for an abandoned ship event.
+ * Handles the payment, reward, and removal of crew from the ship.
  */
-
-// ad occhio: fare il set di internal state solo quando si finsce l'azione di un metodo (altrimenti ci sarebbero incoerenze in caso di Exceptions)
-
 public class AbandonedShipCard extends Card {
     private int priceInCrew;
     private final int numCosmicCredits;
     private int removedCount;
 
-
+    /**
+     * Constructs an AbandonedShipCard with the given parameters.
+     *
+     * @param name              the name of the card
+     * @param dayToUse          the days to use the card
+     * @param usableOnce        true if the card can be used only once
+     * @param game              the game instance
+     * @param level             the level of the card
+     * @param priceInCrew       the crew price required to use the card
+     * @param numCosmicCredits  the number of cosmic credits awarded
+     */
     public AbandonedShipCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
                              int priceInCrew, int numCosmicCredits) {
         super(name, dayToUse, usableOnce, game, level);
@@ -32,40 +36,57 @@ public class AbandonedShipCard extends Card {
         this.removedCount = 0;
     }
 
+    /**
+     * Returns the crew price required for this card.
+     *
+     * @return the crew price
+     */
     @Override
     public int getPriceInCrew() {
         return priceInCrew;
     }
 
+    /**
+     * Decreases the crew price by one if possible.
+     *
+     * @throws Exception if the required number of crew members has already been removed
+     */
     @Override
     public void decreasePriceInCrew() throws Exception {
         if (priceInCrew > 0) {
             priceInCrew--;
-        }
-        else {
+        } else {
             throw new Exception("Already removed the required number of crew members");
         }
     }
 
+    /**
+     * Returns the number of cosmic credits awarded by this card.
+     *
+     * @return the number of cosmic credits
+     */
     @Override
     public int getNumCosmicCredits() {
         return numCosmicCredits;
     }
 
+    /**
+     * Handles the acceptance of payment and rewards the player.
+     *
+     * @param player the player performing the action
+     * @throws Exception if any business rule is violated or the action is invalid
+     */
     @Override
-    public void acceptPaymentAndReward(Player player) throws Exception{
+    public void acceptPaymentAndReward(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player cannot perform the requested action");
         }
 
-        if (this.removedCount >= this.priceInCrew)
-        {
+        if (this.removedCount >= this.priceInCrew) {
             throw new Exception("You have already removed the required number of crew members");
         }
 
@@ -89,7 +110,7 @@ public class AbandonedShipCard extends Card {
         }
 
         // If there are no cabins with crew members, break the loop
-        if (cabinsWithCrew.isEmpty() ) {
+        if (cabinsWithCrew.isEmpty()) {
             throw new Exception("The player has no crew members to remove");
         }
 
@@ -111,10 +132,15 @@ public class AbandonedShipCard extends Card {
         super.getGame().setInternalState(2);
     }
 
+    /**
+     * Adds cosmic credits to the player and moves the rocket.
+     *
+     * @param player the player performing the action
+     * @throws Exception if any business rule is violated or the action is invalid
+     */
     @Override
     public void addCosmicCredits(Player player) throws Exception {
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player cannot perform the requested action");
         }
         player.setNumCosmicCredits(player.getNumCosmicCredits() + this.numCosmicCredits);
@@ -127,19 +153,24 @@ public class AbandonedShipCard extends Card {
         this.game.getState().checkTurn();
     }
 
+    /**
+     * Removes a crew member (astro) from the specified cabin.
+     *
+     * @param x      the x coordinate of the component
+     * @param y      the y coordinate of the component
+     * @param player the player performing the removal
+     * @throws Exception if the removal is invalid or a business rule is violated
+     */
     @Override
-    public void removeAstro(int x, int y, Player player) throws Exception{
+    public void removeAstro(int x, int y, Player player) throws Exception {
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player is not the current player");
         }
-        if (removedCount >= this.priceInCrew)
-        {
+        if (removedCount >= this.priceInCrew) {
             throw new Exception("You have already removed the required number of crew members");
         }
         ShipComponent selected;
@@ -159,23 +190,26 @@ public class AbandonedShipCard extends Card {
 
         selected.removeAnAstroDude();
         this.removedCount++;
-        if (removedCount == this.priceInCrew)
-        {
+        if (removedCount == this.priceInCrew) {
             super.getGame().setInternalState(3);
             this.addCosmicCredits(super.getGame().getCurrentPlayer());
         }
     }
 
+    /**
+     * Handles the decline action for the card.
+     *
+     * @param player the player performing the decline
+     * @throws Exception if the action is invalid or if the selected player is not the current player
+     */
     @Override
-    public void decline(Player player) throws Exception{
+    public void decline(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
-                || this.game.getStatesMap().get("TURN") != this.game.getState())
-        {
+                || this.game.getStatesMap().get("TURN") != this.game.getState()) {
             throw new Exception("Invalid action");
         }
 
-        if (player != super.getGame().getCurrentPlayer())
-        {
+        if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player cannot perform the requested action");
         }
         System.out.println("Hai rifiutato la carta");
@@ -184,4 +218,3 @@ public class AbandonedShipCard extends Card {
         this.game.getState().checkTurn();
     }
 }
-
