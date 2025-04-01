@@ -40,7 +40,7 @@ public class FlightBoard {
         this.numHourGlassPositions = numHourGlassPositions;
         this.startingPositions = startingPositions;
         this.game = game;
-        this.hourGlass = new HourGlass("HourGlass", "HourGlass");
+        this.hourGlass = new HourGlass("HourGlass", "HourGlass", game);
         this.rewardForWinners = new ArrayList<>();
         // hard coded for level 2
         this.rewardForWinners.add(4);

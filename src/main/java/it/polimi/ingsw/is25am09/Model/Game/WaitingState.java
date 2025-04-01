@@ -92,7 +92,7 @@ public class WaitingState implements State {
     public void startGame() throws Exception {
         //check if possible
         if(this.game.getPlayers().size() >= 2) {
-            //TODO: CONTROLLER START TIMER
+            this.game.getFlightBoard().getHourGlass().turnUpsideDown();
             this.game.setState(this.game.getStatesMap().get("ASSEMBLING"));
             Map<Side, Integer> cmap = new HashMap<>();
             cmap.put(Side.EAST,3);
