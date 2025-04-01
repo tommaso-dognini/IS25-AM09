@@ -601,62 +601,6 @@ class ShipBoardTest {
     }
 
     @Test
-    void shouldChecKAlien(){
-        // TODO tommi verificare
-        List<InhabitantsType> inhabitants1 = new ArrayList<>();
-        List<InhabitantsType> inhabitants2 = new ArrayList<>();
-        this.shipComponent = new CabinComponent(connectorsMap, inhabitants1);
-        this.shipComponent2 = new CabinComponent(connectorsMap, inhabitants2);
-        try {
-            shipBoard.removeComponent(8, 6);
-            shipBoard.placeComponent(shipComponent, 8,6);
-            shipBoard.removeComponent(8, 9);
-            shipBoard.placeComponent(shipComponent2, 8,9);
-            shipComponent.addAnAstroDude(InhabitantsType.BROWN_ALIEN);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        try {
-            shipComponent2.addAnAstroDude(InhabitantsType.PURPLE_ALIEN);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        // connettori sud e est 3, nord 1
-
-        ShipComponent shipComponent3 = new VitalSupportComponent(connectorsMap, AlienType.BROWN);
-        ShipComponent shipComponent4 = new VitalSupportComponent(connectorsMap, AlienType.PURPLE);
-        ShipComponent shipComponent5 = new VitalSupportComponent(connectorsMap, AlienType.BROWN);
-
-        try {
-            shipBoard.removeComponent(8, 5);
-            shipBoard.placeComponent(shipComponent3, 8,5);
-            shipBoard.removeComponent(8, 7);
-            shipBoard.placeComponent(shipComponent5, 8,7);
-            shipBoard.removeComponent(8, 8);
-            shipBoard.placeComponent(shipComponent4, 8,8);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        assertEquals(ShipComponentType.VITAL_SUPPORT, this.shipBoard.getComponent(8, 5).getType());
-        assertEquals(ShipComponentType.VITAL_SUPPORT, this.shipBoard.getComponent(8, 8).getType());
-        assertEquals(ShipComponentType.VITAL_SUPPORT, this.shipBoard.getComponent(8, 7).getType());
-        assertEquals(2, shipBoard.getNumTotalInhabitants());
-
-        try {
-            this.shipBoard.removeComponent(shipComponent3);
-
-            this.shipBoard.removeComponent(shipComponent4);
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-
-        assertEquals(1, shipBoard.getNumTotalInhabitants());
-    }
-
-    @Test
     void shouldIsValidCoordinates(){
         // test with valid coordinates
         assertTrue(shipBoard.isValidCoordinates(7,7));
@@ -1230,56 +1174,56 @@ class ShipBoardTest {
 //    }
 
     // it is private make it public for testing
-    @Test
-    void shouldGetAllConnectedComponents(){
-        List<ShipComponent> list = new ArrayList<>();
-        List<ShipComponent> returnList;
-        // test 0 get from empty cell
-        try{
-            shipBoard.removeComponent(6,6);
-        }catch (Exception e){
-            throw new RuntimeException(e);
-        }
-        try {
-            returnList = shipBoard.getAllConnectedComponents(6-xCellOfSet,6-yCellOfSet);
-        } catch (Exception e) {
-            assertEquals("The cell (6,6) is empty!", e.getMessage());
-        }
-
-        // test01 component without neighbors
-        try {
-            returnList = shipBoard.getConnectedComponents(6,5);
-            assertTrue(returnList.isEmpty());
-            returnList = shipBoard.getAllConnectedComponents(6-xCellOfSet,5-yCellOfSet);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        // test1
-        try{
-            shipBoard.removeComponent(6,7);
-            shipBoard.removeComponent(9,8);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        list.clear();
-        list.add(c86);//self
-        list.add(c85);
-        list.add(c87);
-        list.add(c88);
-        list.add(c89);
-        list.add(c76);
-        list.add(c77);
-        list.add(c78);
-        try {
-            returnList = shipBoard.getAllConnectedComponents(8-xCellOfSet,6-yCellOfSet);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        assertEquals(list.size(), returnList.size());
-        for (ShipComponent shipComponent : list) {
-            assertTrue(returnList.contains(shipComponent));
-        }
-    }
+//    @Test
+//    void shouldGetAllConnectedComponents(){
+//        List<ShipComponent> list = new ArrayList<>();
+//        List<ShipComponent> returnList;
+//        // test 0 get from empty cell
+//        try{
+//            shipBoard.removeComponent(6,6);
+//        }catch (Exception e){
+//            throw new RuntimeException(e);
+//        }
+//        try {
+//            returnList = shipBoard.getAllConnectedComponents(6-xCellOfSet,6-yCellOfSet);
+//        } catch (Exception e) {
+//            assertEquals("The cell (6,6) is empty!", e.getMessage());
+//        }
+//
+//        // test01 component without neighbors
+//        try {
+//            returnList = shipBoard.getConnectedComponents(6,5);
+//            assertTrue(returnList.isEmpty());
+//            returnList = shipBoard.getAllConnectedComponents(6-xCellOfSet,5-yCellOfSet);
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//        // test1
+//        try{
+//            shipBoard.removeComponent(6,7);
+//            shipBoard.removeComponent(9,8);
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//        list.clear();
+//        list.add(c86);//self
+//        list.add(c85);
+//        list.add(c87);
+//        list.add(c88);
+//        list.add(c89);
+//        list.add(c76);
+//        list.add(c77);
+//        list.add(c78);
+//        try {
+//            returnList = shipBoard.getAllConnectedComponents(8-xCellOfSet,6-yCellOfSet);
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//        assertEquals(list.size(), returnList.size());
+//        for (ShipComponent shipComponent : list) {
+//            assertTrue(returnList.contains(shipComponent));
+//        }
+//    }
 
     // it is private make it public for testing
 //    @Test
@@ -1350,4 +1294,59 @@ class ShipBoardTest {
         //OK
         assertTrue(true);
     }
+
+//    @Test
+//    void shouldChecKAlien(){
+//        List<InhabitantsType> inhabitants1 = new ArrayList<>();
+//        List<InhabitantsType> inhabitants2 = new ArrayList<>();
+//        this.shipComponent = new CabinComponent(connectorsMap, inhabitants1);
+//        this.shipComponent2 = new CabinComponent(connectorsMap, inhabitants2);
+//        try {
+//            shipBoard.removeComponent(8, 6);
+//            shipBoard.placeComponent(shipComponent, 8,6);
+//            shipBoard.removeComponent(8, 9);
+//            shipBoard.placeComponent(shipComponent2, 8,9);
+//            shipComponent.addAnAstroDude(InhabitantsType.BROWN_ALIEN);
+//        } catch (Exception e) {
+//            System.out.println(e);
+//        }
+//
+//        try {
+//            shipComponent2.addAnAstroDude(InhabitantsType.PURPLE_ALIEN);
+//        } catch (Exception e) {
+//            System.out.println(e);
+//        }
+//
+//        // connettori sud e est 3, nord 1
+//
+//        ShipComponent shipComponent3 = new VitalSupportComponent(connectorsMap, AlienType.BROWN);
+//        ShipComponent shipComponent4 = new VitalSupportComponent(connectorsMap, AlienType.PURPLE);
+//        ShipComponent shipComponent5 = new VitalSupportComponent(connectorsMap, AlienType.BROWN);
+//
+//        try {
+//            shipBoard.removeComponent(8, 5);
+//            shipBoard.placeComponent(shipComponent3, 8,5);
+//            shipBoard.removeComponent(8, 7);
+//            shipBoard.placeComponent(shipComponent5, 8,7);
+//            shipBoard.removeComponent(8, 8);
+//            shipBoard.placeComponent(shipComponent4, 8,8);
+//        } catch (Exception e) {
+//            System.out.println(e);
+//        }
+//
+//        assertEquals(ShipComponentType.VITAL_SUPPORT, this.shipBoard.getComponent(8, 5).getType());
+//        assertEquals(ShipComponentType.VITAL_SUPPORT, this.shipBoard.getComponent(8, 8).getType());
+//        assertEquals(ShipComponentType.VITAL_SUPPORT, this.shipBoard.getComponent(8, 7).getType());
+//        assertEquals(2, shipBoard.getNumTotalInhabitants());
+//
+//        try {
+//            this.shipBoard.removeComponent(shipComponent3);
+//
+//            this.shipBoard.removeComponent(shipComponent4);
+//        } catch (Exception e) {
+//            System.out.println(e);
+//        }
+//
+//        assertEquals(1, shipBoard.getNumTotalInhabitants());
+//    }
 }

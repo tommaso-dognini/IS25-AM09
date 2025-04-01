@@ -7,20 +7,35 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 
 import java.util.*;
 
+/**
+ * Represents the final state of the game where rewards are calculated and the winner is determined.
+ * This implementation of the State interface handles the voting for best ship
+ * and the final score calculation.
+ */
 public class RewardState implements State {
     private final Game game;
     private Map<Player, Integer> votes;
     private List<Player> playersWhoVoted;
 
 
-    // CONSTRUCTOR
+    /**
+     * Constructor for the RewardState.
+     * Initializes the voting system for best ship.
+     *
+     * @param game The game associated with this state
+     */
     public RewardState(Game game) {
         this.game = game;
         votes = new HashMap<>();
         playersWhoVoted = new ArrayList<>();
     }
 
-    // IN EVERY STATE
+    /**
+     * Allows a player to quit the game.
+     *
+     * @param player The player trying to quit
+     * @throws Exception If the player is not the current player
+     */
     @Override
     public void quitGame(Player player) throws Exception{
         if(player != this.game.getCurrentPlayer()){
@@ -29,7 +44,6 @@ public class RewardState implements State {
         this.game.gameQuitGame(player);
     }
 
-    // WAITING
     @Override
     public void addPlayer(String name) throws Exception {
         throw new Exception("Invalid action!");
@@ -275,6 +289,21 @@ public class RewardState implements State {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Allows a player to vote for the best ship in the game.
+     * Once all players have voted, calculates the final scores and determines the winner.
+     * The final scores are calculated based on:
+     * 1. Best ship bonus (voted by players)
+     * 2. Position rewards (based on rocket position)
+     * 3. Resource rewards (resources collected during the game)
+     * 4. Penalty for components in the slush pile
+     *
+     * After calculation, displays the final ranking of all players.
+     *
+     * @param player The player voting
+     * @param playerWithBestShip The player being voted for as having the best ship
+     * @throws Exception If the player has already voted
+     */
     @Override
     public void chooseBestShip(Player player, Player playerWithBestShip) throws Exception {
         if(playersWhoVoted.contains(player)) {
@@ -364,4 +393,3 @@ public class RewardState implements State {
         throw new Exception("Invalid action!");
     }
 }
-
