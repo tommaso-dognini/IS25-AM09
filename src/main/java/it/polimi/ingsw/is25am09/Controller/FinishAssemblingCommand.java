@@ -9,8 +9,7 @@ public class FinishAssemblingCommand extends  Command {
     private Controller controller;
 
     public FinishAssemblingCommand(GameInterface game, Player player, int position, Controller controller) {
-        super(game);
-        this.player = player;
+        super(game, player);
         this.position = position;
         this.controller = controller;
     }

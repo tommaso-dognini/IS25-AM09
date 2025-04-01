@@ -136,7 +136,7 @@ public class ShipCheckingState implements State {
         Map<Integer, List<int[]>> errors;
         List<int[]> wrongComponents = new ArrayList<>();
 
-        if (start_checking_pressed == false){
+        if (!start_checking_pressed){
             start_checking_pressed = true;
             for(Player p : game.getPlayers()){
                 errors = p.getShipBoard().checkShipStructure();

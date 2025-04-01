@@ -8,8 +8,7 @@ public class ThrowComponentInCoordinatesCommand extends  Command {
     private final int gridY;
 
     public ThrowComponentInCoordinatesCommand(GameInterface game, Player player, int gridX, int gridY) {
-        super(game);
-        super.player = player;
+        super(game, player);
         this.gridX = gridX;
         this.gridY = gridY;
     }

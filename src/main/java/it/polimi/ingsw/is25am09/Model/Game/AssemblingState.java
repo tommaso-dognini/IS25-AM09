@@ -291,6 +291,8 @@ public class AssemblingState implements State {
             this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
             this.game.setDeck(new Deck(game.getPileCards(), game));
             this.game.getDeck().shuffle();
+
+            game.getPlayers().forEach(game::startChecking);
         }
     }
 

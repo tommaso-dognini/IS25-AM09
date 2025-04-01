@@ -8,8 +8,7 @@ public class PickComponentFromBookedComponentsCommand extends  Command {
     private final int index;
 
     public PickComponentFromBookedComponentsCommand(GameInterface game, Player player, int index) {
-        super(game);
-        super.player = player;
+        super(game, player);
         this.index = index;
     }
 

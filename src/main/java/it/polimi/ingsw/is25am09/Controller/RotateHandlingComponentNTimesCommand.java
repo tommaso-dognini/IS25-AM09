@@ -9,8 +9,7 @@ public class RotateHandlingComponentNTimesCommand extends  Command {
     private final int nTimes;
 
     public RotateHandlingComponentNTimesCommand(GameInterface game, Player player, int nTimes, boolean isClockwise) {
-        super(game);
-        super.player = player;
+        super(game, player);
         this.nTimes = nTimes;
         this.isClockwise = isClockwise;
     }

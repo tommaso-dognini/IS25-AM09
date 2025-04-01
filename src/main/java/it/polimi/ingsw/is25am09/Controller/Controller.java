@@ -11,9 +11,6 @@ public class Controller {
     private volatile boolean running;
     private int playersFinishedAssembling;
 
-    private static final int HOURGLASS_TIME = 60; // 60 seconds
-    private static final int LOBBY_TIME = 20; // 20 seconds
-
     public Controller(GameInterface game) {
         this.game = game;
         this.commandHistory = new CommandHistory();
@@ -72,38 +69,6 @@ public class Controller {
                 Thread.currentThread().interrupt();
             }
         }
-    }
-
-    public static void startHourGlassTimer(HourGlass timer){
-        Thread timerThread = new Thread(() -> {
-            try {
-                Thread.sleep(HOURGLASS_TIME * 1000); // 60 seconds
-                timer.setExpired(true);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                System.out.println("Stopped timer");
-            }
-        });
-        timerThread.setDaemon(true); // Set as daemon thread
-        timerThread.start();
-    }
-
-    static void startWaitingTimer(GameInterface game) {
-        Thread waitingThread = new Thread(() -> {
-            try {
-                Thread.sleep(LOBBY_TIME * 1000);
-                try {
-                    game.startGame();
-                } catch (Exception e) {
-                    System.out.println("Error starting game: " + e.getMessage());
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                System.out.println("Stopped timer");
-            }
-        });
-        waitingThread.setDaemon(true); // Set as daemon thread
-        waitingThread.start();
     }
 
     public void finishAssembling(Player player) {

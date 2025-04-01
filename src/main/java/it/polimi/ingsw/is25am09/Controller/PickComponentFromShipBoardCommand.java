@@ -8,8 +8,7 @@ public class PickComponentFromShipBoardCommand extends Command {
     private final int y;
 
     public PickComponentFromShipBoardCommand(GameInterface game, Player player, int x, int y) {
-        super(game);
-        this.player = player;
+        super(game, player);
         this.x = x;
         this.y = y;
     }

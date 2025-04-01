@@ -9,8 +9,7 @@ public class PickFlippedComponentCommand extends Command{
     private final int gridY;
 
     public  PickFlippedComponentCommand(GameInterface game, Player player, int gridX, int gridY) {
-        super(game);
-        this.player = player;
+        super(game, player);
         this.gridX = gridX;
         this.gridY = gridY;
     }

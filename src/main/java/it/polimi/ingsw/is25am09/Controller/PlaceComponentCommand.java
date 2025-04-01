@@ -9,8 +9,7 @@ public class PlaceComponentCommand extends  Command {
     private final int y;
 
     public PlaceComponentCommand(GameInterface game, Player player, int x, int y) {
-        super(game);
-        super.player = player;
+        super(game, player);
         this.x = x;
         this.y = y;
     }

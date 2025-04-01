@@ -1,0 +1,19 @@
+package it.polimi.ingsw.is25am09.Controller;
+
+import it.polimi.ingsw.is25am09.Model.GameInterface;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
+
+public class ChoosePlanetCommand extends Command {
+
+    private final int planetIndex;
+
+    public ChoosePlanetCommand(GameInterface game, Player player, int planetIndex) {
+        super(game, player);
+        this.planetIndex = planetIndex;
+    }
+
+    @Override
+    public void execute() {
+        game.choosePlanet(player, planetIndex);
+    }
+}

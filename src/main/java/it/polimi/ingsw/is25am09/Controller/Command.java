@@ -11,5 +11,12 @@ public abstract class Command {
         this.game = game;
     }
 
+    public Command(GameInterface game, Player player) {
+        this.game = game;
+        this.player = player;
+    }
+
     public abstract void execute();
+
+
 }

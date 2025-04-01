@@ -158,7 +158,7 @@ public interface GameInterface  {
      */
 
     //SHIP_CHECKING
-    void startChecking(Player player) ;
+    //void startChecking(Player player) ;
     void removeComponent(Player player, int x, int y) ; //removes and add to the slush pile
     void endChecking(Player player) ;
 
@@ -237,4 +237,5 @@ public interface GameInterface  {
     int getNumberOfPlayers();
     int getNumHourGlassPositions();
     int getHourGlassPosition();
+    void startWaitingTimer();
 }
