@@ -4,7 +4,6 @@ import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Model.Cards.*;
 import it.polimi.ingsw.is25am09.Model.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
-import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 import it.polimi.ingsw.is25am09.PhysicalComponents.DiceTest;

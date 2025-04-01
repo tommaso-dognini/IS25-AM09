@@ -254,13 +254,7 @@ public class Game implements GameInterface {
 
 
     //ASSEMBLING
-    /**
-     * <p>Check one of the piles in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param index The index of the card pile to check (2, 3 or 4 are visible)
-     *              <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void checkCardPile(Player player, int index)  {
         try {
             this.currentState.checkCardPile(player, index);
@@ -268,12 +262,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Put player's handled tile in the Booked Pile in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     *               <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void setBookedComponent(Player player) {
         try{
             this.currentState.setBookedComponent(player);
@@ -281,12 +270,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Pick a random unflipped component and put it into player's hand in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     *               <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void pickComponent(Player player) {
         try{
             this.currentState.pickComponent(player);
@@ -294,14 +278,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Pick a component from the flipped Grid and put it into player's hand in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param gridX The x coordinate on the grid 
-     * @param gridY The y coordinate on the grid
-     *              <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void pickComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.pickComponent(player, gridX, gridY);
@@ -309,14 +286,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Pick a component from player's ShipBoard and put it into his hand in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param x The x coordinate on the ShipBoard 
-     * @param y The y coordinate on the ShipBoard
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void pickComponentFromShipBoard(Player player, int x, int y) {
         try{
             this.currentState.pickComponentFromShipBoard(player, x, y);
@@ -324,13 +294,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Pick a component from player's Booked Pile and put it into his hand in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param index The index of the component in the Booked Pile
-     *              <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void pickComponentFromBookedComponents(Player player, int index)  {
         try {
             this.currentState.pickComponentFromBookedComponents(player, index);
@@ -338,14 +302,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Place player's handled tile on his ShipBoard in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param x The x coordinate on the ShipBoard 
-     * @param y The y coordinate on the ShipBoard
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void placeComponent(Player player, int x, int y) {
         try{
             this.currentState.placeComponent(player, x, y);
@@ -353,12 +310,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Put player's handled tile on the flipped grid in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     *              <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void throwComponent(Player player) {
         try{
             this.currentState.throwComponent(player);
@@ -366,14 +318,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Put player's handled tile on the flipped grid in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param gridX The x coordinate on the grid 
-     * @param gridY The y coordinate on the grid
-     *              <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void throwComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.throwComponent(player, gridX, gridY);
@@ -381,16 +326,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Rotate n times the selected component on player's ShipBoard in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param x The x coordinate on the ShipBoard 
-     * @param y The y coordinate on the ShipBoard
-     * @param nTimes The number of times to rotate the component
-     * @param clockwise true->clockwise, false->counterclockwise
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, nTimes, clockwise);
@@ -398,15 +334,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Rotate the selected component on player's ShipBoard in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param x The x coordinate on the ShipBoard
-     * @param y The y coordinate on the ShipBoard
-     * @param clockwise true->clockwise, false->counterclockwise
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void rotateComponent(Player player, int x, int y, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, clockwise);
@@ -414,13 +342,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Rotate player's handled tile in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param clockwise true->clockwise, false->counterclockwise
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void rotateComponent(Player player, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, clockwise);
@@ -428,14 +350,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Rotate n times player's handled tile in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param nTimes The number of times to rotate the component
-     * @param clockwise true->clockwise, false->counterclockwise
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void rotateComponent(Player player, int nTimes, boolean clockwise) {
         try {
             this.currentState.rotateComponent(player, nTimes, clockwise);
@@ -443,12 +358,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Move the hourglass in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void moveHourglass(Player player) {
         try {
             this.currentState.moveHourglass(player);
@@ -456,13 +366,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Ends player's assembling phase in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param position Player's starting position
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void finishAssembling(Player  player, int position) {
         try {
             this.currentState.finishAssembling(player, position);
@@ -470,11 +374,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
-    /**
-     * <p>Ends the assembling phase in the <b>assembling</b> phase</p>
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
+
     public void finishAssembling() {
         try {
             this.currentState.finishAssembling();

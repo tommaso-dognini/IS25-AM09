@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is25am09.Controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 

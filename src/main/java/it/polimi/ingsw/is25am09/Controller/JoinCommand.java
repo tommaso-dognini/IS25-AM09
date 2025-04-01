@@ -14,8 +14,5 @@ public class JoinCommand extends Command {
     @Override
     public void execute() {
         game.addPlayer(playerName);
-        if(game.getNumberOfPlayers() >= 2) {
-            Controller.startWaitingTimer(game);
-        }
     }
 }

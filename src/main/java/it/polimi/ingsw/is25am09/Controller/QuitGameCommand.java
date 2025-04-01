@@ -1,10 +1,7 @@
 package it.polimi.ingsw.is25am09.Controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import it.polimi.ingsw.is25am09.Model.*;
-import it.polimi.ingsw.is25am09.Model.Player.*;
-
-import java.util.*;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
 
 public class QuitGameCommand extends Command {
 
