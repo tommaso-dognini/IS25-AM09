@@ -13,13 +13,23 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Represents the ship checking state in the game where players verify the correctness
+ * of their ship construction before proceeding.
+ * This state handles the validation of ship components and their removal if needed.
+ */
 public class ShipCheckingState implements State {
     private final Game game;
     private boolean start_checking_pressed;
     private Map<Player, List<int[]>> wrongComponentsMap;
     private Map<Player, Boolean> finishedCheckingMap;
 
-    // CONSTRUCTOR
+    /**
+     * Constructs a new ShipCheckingState with the specified game.
+     * Initializes the wrong components map and finished checking map.
+     *
+     * @param game The game instance this state belongs to
+     */
     public ShipCheckingState(Game game) {
         this.game = game;
         this.start_checking_pressed = false;
@@ -27,7 +37,13 @@ public class ShipCheckingState implements State {
         this.finishedCheckingMap = new HashMap<>();
     }
 
-    // IN EVERY STATE
+    /**
+     * Handles a player quitting the game during the ship checking phase.
+     * Removes the player from the wrong components map and processes the quit action.
+     *
+     * @param player The player who wants to quit the game
+     * @throws Exception If the player is not the current player or the action is invalid
+     */
     @Override
     public void quitGame(Player player) throws Exception{
         if(player != this.game.getCurrentPlayer()){
@@ -131,6 +147,13 @@ public class ShipCheckingState implements State {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Initiates the ship checking process for all players.
+     * Identifies incorrect components in each player's ship and stores them in the wrong components map.
+     *
+     * @param player The player who initiated the checking process
+     * @throws Exception If the action is invalid
+     */
     @Override
     public void startChecking(Player player) throws Exception {
         Map<Integer, List<int[]>> errors;
@@ -152,6 +175,16 @@ public class ShipCheckingState implements State {
             }
         }
     }
+
+    /**
+     * Removes a component from a player's ship if it is identified as incorrect.
+     * The component will only be removed if it exists in the wrong components map.
+     *
+     * @param player The player whose ship contains the component to remove
+     * @param x The x-coordinate of the component to remove
+     * @param y The y-coordinate of the component to remove
+     * @throws Exception If the checking hasn't started, the component is empty, or the component is correct
+     */
     @Override
     public void removeComponent(Player player, int x, int y) throws Exception {
         List<int[]> wrongComponents;
@@ -180,6 +213,13 @@ public class ShipCheckingState implements State {
         }
     }
 
+    /**
+     * Completes the ship checking phase and transitions to the inhabitants placing state.
+     * Fills every battery holder in all players' ships before state transition.
+     *
+     * @param player The player who initiated the end of checking
+     * @throws Exception If the checking hasn't started or there are still incorrect components
+     */
     @Override
     public void endChecking(Player player) throws Exception {
         if (start_checking_pressed == false){
@@ -356,4 +396,3 @@ public class ShipCheckingState implements State {
         throw new Exception("Invalid action!");
     }
 }
-

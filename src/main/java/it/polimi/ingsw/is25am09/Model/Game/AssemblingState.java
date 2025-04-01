@@ -13,14 +13,29 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 
+/**
+ * Represents the state where players are assembling their ships.
+ * This implementation of the State interface handles component placement, rotation,
+ * and manipulation actions while rejecting other actions not valid in this state.
+ */
 public class AssemblingState implements State {
     private final Game game;
-    // CONSTRUCTOR
+
+    /**
+     * Constructor for the AssemblingState.
+     *
+     * @param game The game associated with this state
+     */
     public AssemblingState(Game game) {
         this.game = game;
     }
 
-    // IN EVERY STATE
+    /**
+     * Allows a player to quit the game.
+     *
+     * @param player The player trying to quit
+     * @throws Exception If the player is not the current player
+     */
     @Override
     public void quitGame(Player player) throws Exception{
         if(player != this.game.getCurrentPlayer()){
@@ -29,7 +44,6 @@ public class AssemblingState implements State {
         this.game.gameQuitGame(player);
     }
 
-    // WAITING
     @Override
     public void addPlayer(String name) throws Exception {
         throw new Exception("Invalid action!");
@@ -40,6 +54,13 @@ public class AssemblingState implements State {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Books a component for later use.
+     * The player can book up to 2 components.
+     *
+     * @param player The player booking the component
+     * @throws Exception If no component is handled, if it's a central cabin, or if the booking pile is full
+     */
     @Override
     public void setBookedComponent(Player player) throws Exception {
         ShipComponent handledComponent= player.getHandledComponent();
@@ -51,6 +72,14 @@ public class AssemblingState implements State {
         }else throw new Exception("Select a component different from the central cabin from the grid first!");
     }
 
+    /**
+     * Places the currently handled component on the player's ship at specified coordinates.
+     *
+     * @param player The player placing the component
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @throws Exception If the coordinates are invalid or not usable
+     */
     @Override
     public void placeComponent(Player player, int x, int y) throws Exception {
         ShipBoard shipBoard= player.getShipBoard();
@@ -60,6 +89,13 @@ public class AssemblingState implements State {
         }else throw new Exception("Invalid coordinates");
     }
 
+    /**
+     * Picks a random unflipped component from the assembling board.
+     * If the player already has a component in hand, it is thrown away first.
+     *
+     * @param player The player picking the component
+     * @throws Exception If there are no more components to flip
+     */
     @Override
     public void pickComponent(Player player) throws Exception { //pick a random unflipped component
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
@@ -77,6 +113,13 @@ public class AssemblingState implements State {
         }
     }
 
+    /**
+     * Discards the currently handled component back to the assembling board.
+     * The component cannot be the central cabin.
+     *
+     * @param player The player throwing the component
+     * @throws Exception If there is no handled component or it's the central cabin
+     */
     @Override
     public void throwComponent(Player player) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
@@ -86,6 +129,15 @@ public class AssemblingState implements State {
         }else throw new Exception("No handled component that are not the central cabin to throw");
     }
 
+    /**
+     * Discards the currently handled component to a specific position on the assembling board.
+     * If the position is invalid, it falls back to throwing it to a random position.
+     *
+     * @param player The player throwing the component
+     * @param gridX The x-coordinate on the grid
+     * @param gridY The y-coordinate on the grid
+     * @throws Exception If there is no handled component, it's the central cabin, or the position is invalid
+     */
     @Override
     public void throwComponent(Player player, int gridX, int gridY) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
@@ -100,6 +152,14 @@ public class AssemblingState implements State {
         }else throw new Exception("Select a component different from the central cabin from the grid first!");
     }
 
+    /**
+     * Picks a component from the assembling board at specific coordinates.
+     *
+     * @param player The player picking the component
+     * @param gridX The x-coordinate on the grid
+     * @param gridY The y-coordinate on the grid
+     * @throws Exception If the player already has a component in hand or the coordinates are invalid
+     */
     @Override
     public void pickComponent(Player player, int gridX, int gridY) throws Exception {
         AssemblingBoard assemblingBoard= game.getAssemblingBoard();
@@ -117,6 +177,15 @@ public class AssemblingState implements State {
         }
     }
 
+    /**
+     * Picks a component from the player's ship board at specific coordinates.
+     * The component cannot be welded.
+     *
+     * @param player The player picking the component
+     * @param x The x-coordinate on the ship board
+     * @param y The y-coordinate on the ship board
+     * @throws Exception If the player already has a component in hand, coordinates are invalid, or component is welded
+     */
     @Override
     public void pickComponentFromShipBoard(Player player, int x, int y) throws Exception {
         ShipBoard shipBoard= player.getShipBoard();
@@ -136,6 +205,13 @@ public class AssemblingState implements State {
         }
     }
 
+    /**
+     * Picks a component from the player's booked components pile.
+     *
+     * @param player The player picking the component
+     * @param index The index of the booked component (1 or 2)
+     * @throws Exception If the player already has a component in hand, index is invalid, or no component at index
+     */
     @Override
     public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
         ShipBoard shipBoard= player.getShipBoard();
@@ -154,6 +230,17 @@ public class AssemblingState implements State {
         }
     }
 
+    /**
+     * Rotates a component on the ship board multiple times.
+     * The component cannot be welded.
+     *
+     * @param player The player rotating the component
+     * @param x The x-coordinate on the ship board
+     * @param y The y-coordinate on the ship board
+     * @param nTimes Number of rotations to perform
+     * @param clockwise Whether to rotate clockwise (true) or counter-clockwise (false)
+     * @throws Exception If player has a component in hand, coordinates are invalid, or component is welded
+     */
     @Override
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception {
         ShipBoard shipBoard= player.getShipBoard();
@@ -178,6 +265,16 @@ public class AssemblingState implements State {
         }
     }
 
+    /**
+     * Rotates a component on the ship board once.
+     * The component cannot be welded.
+     *
+     * @param player The player rotating the component
+     * @param x The x-coordinate on the ship board
+     * @param y The y-coordinate on the ship board
+     * @param clockwise Whether to rotate clockwise (true) or counter-clockwise (false)
+     * @throws Exception If player has a component in hand, coordinates are invalid, or component is welded
+     */
     @Override
     public void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception {
         ShipBoard shipBoard= player.getShipBoard();
@@ -198,6 +295,13 @@ public class AssemblingState implements State {
         }
     }
 
+    /**
+     * Rotates the currently handled component once.
+     *
+     * @param player The player rotating the component
+     * @param clockwise Whether to rotate clockwise (true) or counter-clockwise (false)
+     * @throws Exception If the player has no component in hand
+     */
     @Override
     public void rotateComponent(Player player, boolean clockwise) throws Exception {
         ShipComponent handledComponent= player.getHandledComponent();
@@ -212,6 +316,14 @@ public class AssemblingState implements State {
         }
     }
 
+    /**
+     * Rotates the currently handled component multiple times.
+     *
+     * @param player The player rotating the component
+     * @param nTimes Number of rotations to perform
+     * @param clockwise Whether to rotate clockwise (true) or counter-clockwise (false)
+     * @throws Exception If the player has no component in hand
+     */
     @Override
     public void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception {
         ShipComponent handledComponent= player.getHandledComponent();
@@ -230,6 +342,14 @@ public class AssemblingState implements State {
         }
     }
 
+    /**
+     * Checks the card pile at the specified index.
+     * The player cannot have a component in hand.
+     *
+     * @param player The player checking the card pile
+     * @param index The index of the card pile to check
+     * @throws Exception If the player has a component in hand
+     */
     @Override
     public void checkCardPile(Player player, int index) throws Exception {
         ShipComponent handledComponent= player.getHandledComponent();
@@ -244,6 +364,14 @@ public class AssemblingState implements State {
         pileDeck.showAllCards(player);
     }
 
+    /**
+     * Moves the hourglass forward.
+     * Can only be done if the hourglass has expired and the player's rocket is on the flight board,
+     * or if the hourglass is not at the final position.
+     *
+     * @param player The player moving the hourglass
+     * @throws Exception If the hourglass cannot be moved
+     */
     @Override
     public void moveHourglass(Player player) throws Exception {
         HourGlass timer = game.getFlightBoard().getHourGlass();
@@ -256,6 +384,13 @@ public class AssemblingState implements State {
         flightBoard.moveHourGlass();
     }
 
+    /**
+     * Finishes the assembling phase for a player and places their rocket on the flight board.
+     *
+     * @param player The player finishing assembling
+     * @param position The position on the flight board to place the rocket
+     * @throws Exception If the rocket is already placed or the position is invalid
+     */
     @Override
     public void finishAssembling(Player player, int position) throws Exception {
         Rocket rocket = player.getRocket();
@@ -271,6 +406,12 @@ public class AssemblingState implements State {
         }
     }
 
+    /**
+     * Finishes the assembling phase for all players and transitions to the ship checking state.
+     * This occurs when the hourglass reaches its final position.
+     *
+     * @throws Exception If the hourglass has not reached its final position
+     */
     @Override
     public void finishAssembling() throws Exception {
         FlightBoard flightBoard = game.getFlightBoard();

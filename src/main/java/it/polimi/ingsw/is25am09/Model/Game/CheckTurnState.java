@@ -9,10 +9,19 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 
+/**
+ * Represents the state where the game checks whose turn is next.
+ * This implementation of the State interface handles checking game conditions and
+ * determining the next state based on the current card.
+ */
 public class CheckTurnState implements State {
     private final Game game;
 
-    // CONSTRUCTOR
+    /**
+     * Constructor for the CheckTurnState.
+     *
+     * @param game The game associated with this state
+     */
     public CheckTurnState(Game game) {
         this.game = game;
     }
@@ -266,12 +275,25 @@ public class CheckTurnState implements State {
         throw new Exception("Invalid action!");
     }
 
-    //CHECK_TURN it is not a state: it is a checker method in the game
-    // automatic
-    // check humans: if zero player leaves the game
-    // check if dubbed , if yes player leaves the game
-    // change current player
-    // if last player, Stop effect and go to DRAWING
+    /**
+     * Checks the current game state and determines which player's turn is next.
+     * This is an automatic process that:
+     * - Checks if any player should leave the game (no humans, dubbed rocket, or no engines)
+     * - Determines the next state based on the current card
+     * - Sets the current player for the next turn
+     *
+     * Each card type has different behavior for turn progression:
+     * - AbandonedShip/AbandonedStation: If used, go to DRAWING; otherwise next player gets a TURN
+     * - Epidemy/StarDust: Go directly to DRAWING state
+     * - MeteorShower: Either go to DRAWING or give next player a TURN with internal state 1
+     * - OpenSpace: Either go to DRAWING or set next player to ACTIVATE state for engine power
+     * - Pirates: Complex logic for defeated players or setting ACTIVATE state for fire power
+     * - Planets: Either go to DRAWING or give next player a TURN
+     * - Slavers/Smugglers: Either go to DRAWING or set ACTIVATE state for fire power
+     * - WarZone: Different behavior based on penalty line type
+     *
+     * @throws Exception If the card is not recognized or penalty type is invalid
+     */
     @Override
     public void checkTurn() throws Exception {
         for (Player player : game.getPlayers()) {

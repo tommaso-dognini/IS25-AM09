@@ -9,16 +9,30 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 
 import java.util.List;
 
+/**
+ * Represents the state where players can draw cards from the deck.
+ * This implementation of the State interface handles card drawing and the
+ * transition to appropriate states based on the drawn card.
+ */
 public class DrawingState implements State {
     private Game game;
 
 
-    // CONSTRUCTOR
+    /**
+     * Constructor for the DrawingState.
+     *
+     * @param game The game associated with this state
+     */
     public DrawingState(Game game) {
         this.game = game;
     }
 
-    // IN EVERY STATE
+    /**
+     * Allows a player to quit the game.
+     *
+     * @param player The player trying to quit
+     * @throws Exception If the player is not the current player
+     */
     @Override
     public void quitGame(Player player) throws Exception{
         if(player != this.game.getCurrentPlayer()){
@@ -28,7 +42,6 @@ public class DrawingState implements State {
 
     }
 
-    // WAITING
     @Override
     public void addPlayer(String name) throws Exception {
         throw new Exception("Invalid action!");
@@ -144,6 +157,27 @@ public class DrawingState implements State {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Draws the first card from the deck and transitions the game to an appropriate state
+     * based on the drawn card.
+     *
+     * If the deck is empty, transitions to the REWARD state.
+     * Each card type causes a different game state transition and may trigger automatic effects:
+     * - AbandonedShip: Transitions to TURN state
+     * - AbandonedStation: Transitions to TURN state and applies card effect automatically
+     * - Epidemy: Transitions to TURN state and applies card effect automatically
+     * - MeteorShower: Transitions to TURN state
+     * - OpenSpace: Transitions to ACTIVATE state and triggers engine power
+     * - Pirates: Transitions to ACTIVATE state and triggers fire power
+     * - Planets: Transitions to TURN state and applies card effect automatically
+     * - Slavers/Smugglers: Transitions to ACTIVATE state and triggers fire power
+     * - StarDust: Transitions to TURN state and applies card effect automatically
+     * - WarZone: Complex behavior based on the penalty line type
+     *
+     * @param player The player drawing the card
+     * @throws Exception If the player is not the current player, the card doesn't exist,
+     *                   or there's only one player left during a WarZone card
+     */
     @Override
     public void getFirstCard(Player player) throws Exception {
         if (player != this.game.getCurrentPlayer()){
@@ -200,7 +234,7 @@ public class DrawingState implements State {
             case "Planets":
                 game.setState(this.game.getStatesMap().get("TURN"));
                 thisCard.applyEffectCard(); // first automatic call
-                 break;
+                break;
             case "Slavers":
                 game.setState(this.game.getStatesMap().get("ACTIVATE"));
                 thisCard.firePower(player);
@@ -384,4 +418,3 @@ public class DrawingState implements State {
         throw new Exception("Invalid action!");
     }
 }
-

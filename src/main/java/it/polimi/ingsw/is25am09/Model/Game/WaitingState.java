@@ -12,11 +12,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Represents the initial state of the game where players are added and the game is prepared.
+ * This implementation of the State interface handles player registration and game initialization
+ * while rejecting other actions not valid in this state.
+ */
 public class WaitingState implements State {
     private final Game game;
     private List<RocketColor> color = new ArrayList<>();
 
-    // CONSTRUCTOR
+    /**
+     * Constructor for the WaitingState.
+     * Initializes available rocket colors for players.
+     *
+     * @param game The game associated with this state
+     */
     public WaitingState(Game game) {
         this.game = game;
         color.add(RocketColor.BLUE);
@@ -25,14 +35,26 @@ public class WaitingState implements State {
         color.add(RocketColor.YELLOW);
     }
 
-    // IN EVERY STATE
+    /**
+     * Allows a player to quit the game.
+     * Returns the player's rocket color to the available colors list.
+     *
+     * @param player The player trying to quit
+     * @throws Exception If an error occurs during the quit process
+     */
     @Override
     public void quitGame(Player player) throws Exception{
         color.add(player.getRocket().getColor());
         this.game.gameQuitGame(player);
     }
 
-    // WAITING
+    /**
+     * Adds a new player to the game with a unique name and assigns them a rocket color.
+     * Also creates a ship board for the player.
+     *
+     * @param name The name of the player to add
+     * @throws Exception If the game is full, the name is already used, or an error occurs during player creation
+     */
     @Override
     public void addPlayer(String name) throws Exception {
         if(this.game.getPlayers().size() >= 4) {
@@ -59,6 +81,13 @@ public class WaitingState implements State {
         this.game.gameAddPlayer(player);
     }
 
+    /**
+     * Starts the game if there are enough players (at least 2).
+     * Transitions to the ASSEMBLING state and places central cabin components
+     * on each player's ship board.
+     *
+     * @throws Exception If there are not enough players to start the game
+     */
     @Override
     public void startGame() throws Exception {
         //check if possible
