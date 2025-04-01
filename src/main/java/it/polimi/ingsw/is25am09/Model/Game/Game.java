@@ -664,6 +664,14 @@ public class Game implements GameInterface {
     // ----------------------------------------------------
     // Game methods
     // ----------------------------------------------------
+    public int getHourGlassPosition(){
+        return this.flightBoard.getHourGlassPosition();
+    }
+
+    public int getNumHourGlassPositions(){
+        return this.flightBoard.getNumHourGlassPositions();
+    }
+
     public void setPlayerRankingBeforeDrawing(List<Player> list){
         this.playerRankingBeforeDrawing = list;
     }

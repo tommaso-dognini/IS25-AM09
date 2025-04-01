@@ -2,12 +2,14 @@ package it.polimi.ingsw.is25am09.Controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.HourGlass;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
 
 public class Controller {
     private GameInterface game;
     private final CommandHistory commandHistory;
     private Thread commandExecutor;
     private volatile boolean running;
+    private int playersFinishedAssembling;
 
     private static final int HOURGLASS_TIME = 60; // 60 seconds
     private static final int LOBBY_TIME = 20; // 20 seconds
@@ -17,6 +19,7 @@ public class Controller {
         this.commandHistory = new CommandHistory();
         this.commandExecutor = null;
         this.running = true;
+        this.playersFinishedAssembling = 0;
     }
 
     public void createAndAddToPileCommand(JsonNode data) {
@@ -101,5 +104,13 @@ public class Controller {
         });
         waitingThread.setDaemon(true); // Set as daemon thread
         waitingThread.start();
+    }
+
+    public void finishAssembling(Player player) {
+        playersFinishedAssembling++;
+        if (playersFinishedAssembling == game.getNumberOfPlayers()) {
+            game.finishAssembling();
+            playersFinishedAssembling = 0; // Reset for the next round
+        }
     }
 }

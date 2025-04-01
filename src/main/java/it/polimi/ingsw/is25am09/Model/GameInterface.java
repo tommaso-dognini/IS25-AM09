@@ -235,5 +235,6 @@ public interface GameInterface  {
 
     //UTILITY METHODS
     int getNumberOfPlayers();
-
+    int getNumHourGlassPositions();
+    int getHourGlassPosition();
 }
