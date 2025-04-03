@@ -1,0 +1,189 @@
+package it.polimi.ingsw.is25am09.Cards;
+import it.polimi.ingsw.is25am09.Game.*;
+import it.polimi.ingsw.is25am09.Player.Player;
+import it.polimi.ingsw.is25am09.ShipComponents.*;
+import it.polimi.ingsw.is25am09.Boards.*;
+import java.util.List;
+import java.util.ArrayList;
+
+/* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
+OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
+state = 0 -> accept or decline reward
+state = -1 -> declined (card used)
+state = 2 -> remove astro
+state = 3 -> add cosmic credits
+state = -1 -> card used
+ */
+
+// ad occhio: fare il set di internal state solo quando si finsce l'azione di un metodo (altrimenti ci sarebbero incoerenze in caso di Exceptions)
+
+public class AbandonedShipCard extends Card {
+    private int priceInCrew;
+    private final int numCosmicCredits;
+    private int removedCount;
+
+
+    public AbandonedShipCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
+                             int priceInCrew, int numCosmicCredits) {
+        super(name, dayToUse, usableOnce, game, level);
+        this.priceInCrew = priceInCrew;
+        this.numCosmicCredits = numCosmicCredits;
+        this.removedCount = 0;
+    }
+
+    @Override
+    public int getPriceInCrew() {
+        return priceInCrew;
+    }
+
+    @Override
+    public void decreasePriceInCrew() throws Exception {
+        if (priceInCrew > 0) {
+            priceInCrew--;
+        }
+        else {
+            throw new Exception("Already removed the required number of crew members");
+        }
+    }
+
+    @Override
+    public int getNumCosmicCredits() {
+        return numCosmicCredits;
+    }
+
+    @Override
+    public void acceptPaymentAndReward(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
+        {
+            throw new Exception("Invalid action");
+        }
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player cannot perform the requested action");
+        }
+
+        if (this.removedCount >= this.priceInCrew)
+        {
+            throw new Exception("You have already removed the required number of crew members");
+        }
+
+        ShipBoard board = player.getShipBoard();
+        List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
+        int removedCount = 0;
+        int penalty = priceInCrew;
+        int totalCrew = 0;
+
+        // While the number of removed crew members is less than the penalty
+        System.out.println("Devi rimuovere " + (penalty - removedCount) + " membri dell'equipaggio.");
+
+        // Get the list of cabins with crew members
+        List<ShipComponent> cabinsWithCrew = new ArrayList<>();
+        for (int[] coord : cabinCoords) {
+            ShipComponent cabin = board.getComponent(coord[0], coord[1]);
+            if (!cabin.getInhabitants().isEmpty()) {
+                cabinsWithCrew.add(cabin);
+                totalCrew += cabin.getInhabitants().size();
+            }
+        }
+
+        // If there are no cabins with crew members, break the loop
+        if (cabinsWithCrew.isEmpty() ) {
+            throw new Exception("The player has no crew members to remove");
+        }
+
+        if (totalCrew < priceInCrew) {
+            throw new Exception("The player does not have enough crew members to remove");
+        }
+
+        // Print the list of cabins with crew members
+        System.out.println("Lista delle cabine con equipaggio:");
+        for (int i = 0; i < cabinsWithCrew.size(); i++) {
+            int[] cCoord;
+            try {
+                cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
+            } catch (Exception e) {
+                throw new Exception("Error in getting the coordinates of the cabin");
+            }
+            System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+        }
+        super.getGame().setInternalState(2);
+    }
+
+    @Override
+    public void addCosmicCredits(Player player) throws Exception {
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player cannot perform the requested action");
+        }
+        player.setNumCosmicCredits(getNumCosmicCredits() + this.numCosmicCredits);
+
+        this.getGame().getFlightBoard().moveRocket(player.getRocket(), -super.dayToUse);
+
+        this.setUsed();
+        super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
+    }
+
+    @Override
+    public void removeAstro(int x, int y) throws Exception{
+        if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
+        {
+            throw new Exception("Invalid action");
+        }
+        if (removedCount >= this.priceInCrew)
+        {
+            throw new Exception("You have already removed the required number of crew members");
+        }
+        ShipComponent selected;
+        try {
+            selected = super.getGame().getCurrentPlayer().getShipBoard().getComponent(x, y);
+        } catch (Exception e) {
+            throw new Exception("Errore in getComponent");
+        }
+
+        if (selected.getType() != ShipComponentType.CABIN) {
+            throw new Exception("The selected component is not a cabin");
+        }
+
+        if (selected.getInhabitants().isEmpty()) {
+            throw new Exception("The selected cabin has no crew members");
+        }
+
+        try {
+            this.decreasePriceInCrew();
+        }
+        catch (Exception e) {
+            throw new Exception("Error in decreasePriceInCrew");
+        }
+
+        selected.removeAnAstroDude();
+        this.removedCount++;
+        if (removedCount == this.priceInCrew)
+        {
+            super.getGame().setInternalState(3);
+            this.addCosmicCredits(super.getGame().getCurrentPlayer());
+        }
+    }
+
+    @Override
+    public void decline(Player player) throws Exception{
+        if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedShip")
+                || this.game.getStatesMap().get("TURN") == this.game.getState())
+        {
+            throw new Exception("Invalid action");
+        }
+
+        if (player != super.getGame().getCurrentPlayer())
+        {
+            throw new Exception("The selected player cannot perform the requested action");
+        }
+        System.out.println("Hai rifiutato la carta");
+        super.getGame().setInternalState(-1);
+        this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+        this.game.getState().checkTurn();
+    }
+}
+
