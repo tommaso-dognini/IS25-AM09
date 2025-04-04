@@ -1,25 +1,30 @@
 package it.polimi.ingsw.is25am09.Controller;
-import com.fasterxml.jackson.databind.JsonNode;
+
 import it.polimi.ingsw.is25am09.Model.GameInterface;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.MessageType;
 
-import java.util.HashMap;
-import java.util.Map;
-
-public class Controller {
+public class GameController {
     private GameInterface game;
     private CommandHistory commandHistory;
     private Thread commandExecutor;
     private volatile boolean running;
 
-    public Controller(GameInterface game) {
+    public GameController(GameInterface game) {
         this.game = game;
         this.commandHistory = new CommandHistory();
         this.commandExecutor = null;
         this.running = true;
     }
 
-    public void createAndAddToPileCommand(JsonNode data) {
-        Command command = CommandFactory.createCommand(data, this.game);
+    public void createAndAddToPileCommand(GameMessage message) {
+        // Solo i messaggi di tipo ACTION dovrebbero creare comandi
+        if (message.getMessageType() != MessageType.ACTION) {
+            System.out.println("Non è un messaggio di azione: " + message.getMessageType());
+            return;
+        }
+
+        Command command = CommandFactory.createCommand(message, this.game);
         synchronized (this.commandHistory) {
             if (command != null) {
                 this.commandHistory.push(command);

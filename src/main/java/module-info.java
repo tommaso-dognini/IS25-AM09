@@ -7,6 +7,8 @@ module it.polimi.ingsw.is25am09 {
     requires annotations;
     requires java.naming;
     requires java.rmi;
+    requires com.fasterxml.jackson.core;
+    requires com.fasterxml.jackson.annotation;
 
 
     opens it.polimi.ingsw.is25am09 to javafx.fxml;
