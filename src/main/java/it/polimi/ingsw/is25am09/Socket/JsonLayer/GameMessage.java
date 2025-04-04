@@ -2,6 +2,8 @@ package it.polimi.ingsw.is25am09.Socket.JsonLayer;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
+
 import java.util.Map;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -11,7 +13,7 @@ public class GameMessage {
     private String originalMessageId;         // ID del messaggio a cui questo risponde (per risposte)
     private MessageType messageType;          // Tipo di messaggio
     private String action;                    // Nome dell'azione (per ACTION)
-    private String playerName;                // Nome del giocatore che esegue l'azione
+    private String playerName;                    // Giocatore che esegue l'azione
     private Map<String, Object> parameters;   // Parametri dell'azione
     private Boolean success;                  // Flag di successo (per RESPONSE)
     private String message;                   // Messaggio descrittivo

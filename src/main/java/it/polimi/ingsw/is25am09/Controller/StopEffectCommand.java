@@ -4,8 +4,8 @@ import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 
 public class StopEffectCommand extends Command{
-    public StopEffectCommand(GameInterface game, Player player) {
-        super(game, player);
+    public StopEffectCommand(GameInterface game, Player player, String id) {
+        super(game, player, id);
     }
 
     @Override

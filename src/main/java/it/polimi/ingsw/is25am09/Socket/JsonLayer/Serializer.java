@@ -52,11 +52,11 @@ public class Serializer {
         return objectMapper.readValue(json, GameMessage.class);
     }
 
-    public GameMessage createActionMessage(String action, Player player, Map<String, Object> parameters) {
+    public GameMessage createActionMessage(String action, String playerName, Map<String, Object> parameters) {
         GameMessage message = new GameMessage();
         message.setMessageType(MessageType.ACTION);
         message.setAction(action);
-        message.setPlayerName(player.getName());
+        message.setPlayerName(playerName);
         message.setParameters(parameters);
         message.setMessageId(generateMessageId());
         return message;
@@ -97,17 +97,11 @@ public class Serializer {
         return java.util.UUID.randomUUID().toString();
     }
 
-    // Metodi per creare messaggi specifici per le azioni del gioco
-
-    public GameMessage createQuitGameMessage(Player player) {
-        return createActionMessage("quitGame", player, new HashMap<>());
-    }
-
-    public GameMessage createAddPlayerMessage(String name) {
+    public GameMessage createAddPlayerMessage(String playerName) {
         GameMessage message = new GameMessage();
         message.setMessageType(MessageType.ACTION);
         message.setAction("addPlayer");
-        message.setPlayerName(name);
+        message.setPlayerName(playerName);
         message.setMessageId(generateMessageId());
         return message;
     }
@@ -120,93 +114,106 @@ public class Serializer {
         return message;
     }
 
-    public GameMessage createSetBookedComponentMessage(Player player) {
+    // Metodi per creare messaggi specifici per le azioni del gioco
+
+    public GameMessage createQuitGameMessage(String player) {
+        return createActionMessage("quitGame", player, new HashMap<>());
+    }
+
+    public GameMessage createSetBookedComponentMessage(String player) {
         return createActionMessage("setBookedComponent", player, new HashMap<>());
     }
 
-    public GameMessage createPickComponentMessage(Player player) {
+    public GameMessage createPickComponentMessage(String player) {
         return createActionMessage("pickComponent", player, new HashMap<>());
     }
 
-    public GameMessage createPickComponentMessage(Player player, int gridX, int gridY) {
+    public GameMessage createPickComponentMessage(String player, int gridX, int gridY) {
         Map<String, Object> params = new HashMap<>();
         params.put("gridX", gridX);
         params.put("gridY", gridY);
         return createActionMessage("pickComponent", player, params);
     }
 
-    public GameMessage createPickComponentFromShipBoardMessage(Player player, int x, int y) {
+    public GameMessage createPickComponentFromShipBoardMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("pickComponentFromShipBoard", player, params);
     }
 
-    public GameMessage createPickComponentFromBookedComponentsMessage(Player player, int index) {
+    public GameMessage createPickComponentFromBookedComponentsMessage(String player, int index) {
         Map<String, Object> params = new HashMap<>();
         params.put("index", index);
         return createActionMessage("pickComponentFromBookedComponents", player, params);
     }
 
-    public GameMessage createPlaceComponentMessage(Player player, int x, int y) {
+    public GameMessage createPickFlippedComponentMessage(String player, int x, int y) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("x", x);
+        params.put("y", y);
+        return createActionMessage("pickFlippedComponent", player, params);
+    }
+
+    public GameMessage createPlaceComponentMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("placeComponent", player, params);
     }
 
-    public GameMessage createThrowComponentMessage(Player player) {
+    public GameMessage createThrowComponentMessage(String player) {
         return createActionMessage("throwComponent", player, new HashMap<>());
     }
 
-    public GameMessage createThrowComponentMessage(Player player, int gridX, int gridY) {
+    public GameMessage createThrowComponentMessage(String player, int gridX, int gridY) {
         Map<String, Object> params = new HashMap<>();
-        params.put("gridX", gridX);
-        params.put("gridY", gridY);
-        return createActionMessage("throwComponent", player, params);
+        params.put("x", gridX);
+        params.put("y", gridY);
+        return createActionMessage("throwComponentInCoordinates", player, params);
     }
 
-    public GameMessage createRotateComponentMessage(Player player, boolean clockwise) {
+    public GameMessage createRotateHandlingComponentMessage(String player, boolean clockwise) {
         Map<String, Object> params = new HashMap<>();
         params.put("clockwise", clockwise);
-        return createActionMessage("rotateComponent", player, params);
+        return createActionMessage("rotateHandlingComponent", player, params);
     }
 
-    public GameMessage createRotateComponentMessage(Player player, int nTimes, boolean clockwise) {
+    public GameMessage createRotateHandlingComponentNTimesMessage(String player, int nTimes, boolean clockwise) {
         Map<String, Object> params = new HashMap<>();
         params.put("nTimes", nTimes);
         params.put("clockwise", clockwise);
-        return createActionMessage("rotateComponent", player, params);
+        return createActionMessage("rotateHandlingComponentNTimes", player, params);
     }
 
-    public GameMessage createRotateComponentMessage(Player player, int x, int y, boolean clockwise) {
+    public GameMessage createRotateShipBoardComponentMessage(String player, int x, int y, boolean clockwise) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         params.put("clockwise", clockwise);
-        return createActionMessage("rotateComponent", player, params);
+        return createActionMessage("rotateShipBoardComponent", player, params);
     }
 
-    public GameMessage createRotateComponentMessage(Player player, int x, int y, int nTimes, boolean clockwise) {
+    public GameMessage createRotateShipBoardComponentNTimesComponentMessage(String player, int x, int y, int nTimes, boolean clockwise) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         params.put("nTimes", nTimes);
         params.put("clockwise", clockwise);
-        return createActionMessage("rotateComponent", player, params);
+        return createActionMessage("rotateShipBoardComponentNTimes", player, params);
     }
 
-    public GameMessage createCheckCardPileMessage(Player player, int index) {
+    public GameMessage createCheckCardPileMessage(String player, int index) {
         Map<String, Object> params = new HashMap<>();
         params.put("index", index);
         return createActionMessage("checkCardPile", player, params);
     }
 
-    public GameMessage createMoveHourglassMessage(Player player) {
-        return createActionMessage("moveHourglass", player, new HashMap<>());
+    public GameMessage createMoveHourglassMessage(String player) {
+        return createActionMessage("moveHourGlass", player, new HashMap<>());
     }
 
-    public GameMessage createFinishAssemblingMessage(Player player, int position) {
+    public GameMessage createFinishAssemblingMessage(String player, int position) {
         Map<String, Object> params = new HashMap<>();
         params.put("position", position);
         return createActionMessage("finishAssembling", player, params);
@@ -220,22 +227,22 @@ public class Serializer {
         return message;
     }
 
-    public GameMessage createStartCheckingMessage(Player player) {
+    public GameMessage createStartCheckingMessage(String player) {
         return createActionMessage("startChecking", player, new HashMap<>());
     }
 
-    public GameMessage createRemoveComponentMessage(Player player, int x, int y) {
+    public GameMessage createRemoveComponentMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("removeComponent", player, params);
     }
 
-    public GameMessage createEndCheckingMessage(Player player) {
+    public GameMessage createEndCheckingMessage(String player) {
         return createActionMessage("endChecking", player, new HashMap<>());
     }
 
-    public GameMessage createPlaceInhabitantMessage(Player player, InhabitantsType inhabitantType, int x, int y) {
+    public GameMessage createPlaceInhabitantMessage(String player, InhabitantsType inhabitantType, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("inhabitantType", inhabitantType.name());
         params.put("x", x);
@@ -243,66 +250,66 @@ public class Serializer {
         return createActionMessage("placeInhabitant", player, params);
     }
 
-    public GameMessage createFinishPlacingInhabitantsMessage(Player player) {
+    public GameMessage createFinishPlacingInhabitantsMessage(String player) {
         return createActionMessage("finishPlacingInhabitants", player, new HashMap<>());
     }
 
-    public GameMessage createGetFirstCardMessage(Player player) {
+    public GameMessage createGetFirstCardMessage(String player) {
         return createActionMessage("getFirstCard", player, new HashMap<>());
     }
 
-    public GameMessage createAcceptEnginePowerMessage(Player player, int x, int y) {
+    public GameMessage createAcceptEnginePowerMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("acceptEnginePower", player, params);
     }
 
-    public GameMessage createDeclineEnginePowerMessage(Player player, int x, int y) {
+    public GameMessage createDeclineEnginePowerMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("declineEnginePower", player, params);
     }
 
-    public GameMessage createDeclineFirePowerMessage(Player player, int x, int y) {
+    public GameMessage createDeclineFirePowerMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("declineFirePower", player, params);
     }
 
-    public GameMessage createAcceptFirePowerMessage(Player player, int x, int y) {
+    public GameMessage createAcceptFirePowerMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("acceptFirePower", player, params);
     }
 
-    public GameMessage createAcceptPaymentAndRewardMessage(Player player) {
+    public GameMessage createAcceptPaymentAndRewardMessage(String player) {
         return createActionMessage("acceptPaymentAndReward", player, new HashMap<>());
     }
 
-    public GameMessage createRemoveAstroMessage(Player player, int x, int y) {
+    public GameMessage createRemoveAstroMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("removeAstro", player, params);
     }
 
-    public GameMessage createDeclineMessage(Player player) {
+    public GameMessage createDeclineMessage(String player) {
         return createActionMessage("decline", player, new HashMap<>());
     }
 
-    public GameMessage createAcceptMessage(Player player) {
+    public GameMessage createAcceptMessage(String player) {
         return createActionMessage("accept", player, new HashMap<>());
     }
 
-    public GameMessage createStopEffectMessage(Player player) {
+    public GameMessage createStopEffectMessage(String player) {
         return createActionMessage("stopEffect", player, new HashMap<>());
     }
 
-    public GameMessage createRemoveResourcesMessage(Player player, int x, int y, ResourceType resourceType, int quantity) {
+    public GameMessage createRemoveResourcesMessage(String player, int x, int y, ResourceType resourceType, int quantity) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
@@ -311,7 +318,7 @@ public class Serializer {
         return createActionMessage("removeResources", player, params);
     }
 
-    public GameMessage createAddResourcesMessage(Player player, int x, int y, ResourceType resourceType, int quantity) {
+    public GameMessage createAddResourcesMessage(String player, int x, int y, ResourceType resourceType, int quantity) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
@@ -320,20 +327,20 @@ public class Serializer {
         return createActionMessage("addResources", player, params);
     }
 
-    public GameMessage createChoosePlanetMessage(Player player, int planetIndex) {
+    public GameMessage createChoosePlanetMessage(String player, int planetIndex) {
         Map<String, Object> params = new HashMap<>();
         params.put("planetIndex", planetIndex);
         return createActionMessage("choosePlanet", player, params);
     }
 
-    public GameMessage createRemoveBatteryFromComponentMessage(Player player, int x, int y) {
+    public GameMessage createRemoveBatteryFromComponentMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("removeBatteryFromComponent", player, params);
     }
 
-    public GameMessage createRemoveRareMessage(Player player, int x, int y, int quantity) {
+    public GameMessage createRemoveRareMessage(String player, int x, int y, int quantity) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
@@ -341,87 +348,87 @@ public class Serializer {
         return createActionMessage("removeRare", player, params);
     }
 
-    public GameMessage createRollShotDiceMessage(Player player) {
+    public GameMessage createRollShotDiceMessage(String player) {
         Dice dice = new  Dice("dado", "dado", 6);
         Map<String, Object> params = new HashMap<>();
         params.put("dice", dice);
         return createActionMessage("rollShotDice", player, params);
     }
 
-    public GameMessage createDeclineShieldMessage(Player player) {
+    public GameMessage createDeclineShieldMessage(String player) {
         return createActionMessage("declineShield", player, new HashMap<>());
     }
 
-    public GameMessage createActivateShieldMessage(Player player, int x, int y) {
+    public GameMessage createActivateShieldMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("activateShield", player, params);
     }
 
-    public GameMessage createRollMeteorDiceMessage(Player player) {
+    public GameMessage createRollMeteorDiceMessage(String player) {
         Dice dice = new  Dice("dado", "dado", 6);
         Map<String, Object> params = new HashMap<>();
         params.put("dice", dice);
         return createActionMessage("rollMeteorDice", player, params);
     }
 
-    public GameMessage createActivateDoubleCannonMessage(Player player, int x, int y) {
+    public GameMessage createActivateDoubleCannonMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("activateDoubleCannon", player, params);
     }
 
-    public GameMessage createDeclineDoubleCannonMessage(Player player) {
+    public GameMessage createDeclineDoubleCannonMessage(String player) {
         return createActionMessage("declineDoubleCannon", player, new HashMap<>());
     }
 
-    public GameMessage createAcceptRewardMessage(Player player) {
+    public GameMessage createAcceptRewardMessage(String player) {
         return createActionMessage("acceptReward", player, new HashMap<>());
     }
 
-    public GameMessage createDeclineRewardMessage(Player player) {
+    public GameMessage createDeclineRewardMessage(String player) {
         return createActionMessage("declineReward", player, new HashMap<>());
     }
 
-    public GameMessage createRemoveAnInhabitantMessage(Player player, int x, int y) {
+    public GameMessage createRemoveAnInhabitantMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("removeAnInhabitant", player, params);
     }
 
-    public GameMessage createApplyEffectMessage(Player player) {
+    public GameMessage createApplyEffectMessage(String player) {
         return createActionMessage("applyEffect", player, new HashMap<>());
     }
 
-    public GameMessage createRemoveBatteryMessage(Player player, int x, int y) {
+    public GameMessage createRemoveBatteryMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
         params.put("y", y);
         return createActionMessage("removeBattery", player, params);
     }
 
-    public GameMessage createChooseBestShipMessage(Player player, Player playerWithBestShip) {
+    public GameMessage createChooseBestShipMessage(String player, String playerWithBestShip) {
         Map<String, Object> params = new HashMap<>();
-        params.put("playerWithBestShip", playerWithBestShip.getName());
+        params.put("playerWithBestShip", playerWithBestShip);
         return createActionMessage("chooseBestShip", player, params);
     }
 
-    public GameMessage createAcceptEnginePowerMessage(Player player) {
+    public GameMessage createAcceptEnginePowerMessage(String player) {
         return createActionMessage("acceptEnginePower", player, new HashMap<>());
     }
 
-    public GameMessage createDeclineEnginePowerMessage(Player player) {
+    public GameMessage createDeclineEnginePowerMessage(String player) {
         return createActionMessage("declineEnginePower", player, new HashMap<>());
     }
 
-    public GameMessage createDeclineFirePowerMessage(Player player) {
+    public GameMessage createDeclineFirePowerMessage(String player) {
         return createActionMessage("declineFirePower", player, new HashMap<>());
     }
 
-    public GameMessage createAcceptFirePowerMessage(Player player) {
+    public GameMessage createAcceptFirePowerMessage(String player) {
         return createActionMessage("acceptFirePower", player, new HashMap<>());
     }
 }

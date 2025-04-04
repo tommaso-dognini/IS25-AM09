@@ -10,8 +10,8 @@ public class PlaceInhabitantCommand extends Command{
     private final int x;
     private final int y;
 
-    public PlaceInhabitantCommand(GameInterface game, Player player, InhabitantsType inhabitantType, int x, int y) {
-        super(game, player);
+    public PlaceInhabitantCommand(GameInterface game, Player player, String id, InhabitantsType inhabitantType, int x, int y) {
+        super(game, player, id);
         this.inhabitantType = inhabitantType;
         this.x = x;
         this.y = y;

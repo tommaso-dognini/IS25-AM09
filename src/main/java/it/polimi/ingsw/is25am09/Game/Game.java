@@ -657,4 +657,14 @@ public class Game {
         }
         return cards;
     }
+
+    public Player getPlayerByName(String playerName) {
+        // Cerca il giocatore nella lista dei giocatori
+        for (Player player : players) {
+            if (player.getName().equals(playerName)) {
+                return player;
+            }
+        }
+        return null; // o lanciare un'eccezione se preferisci
+    }
 }

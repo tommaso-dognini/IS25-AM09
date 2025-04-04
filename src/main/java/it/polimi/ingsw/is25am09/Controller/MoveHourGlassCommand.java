@@ -5,8 +5,8 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 
 public class MoveHourGlassCommand extends  Command {
 
-    public MoveHourGlassCommand(GameInterface game, Player player) {
-        super(game, player);
+    public MoveHourGlassCommand(GameInterface game, Player player, String id) {
+        super(game, player, id);
     }
 
     @Override

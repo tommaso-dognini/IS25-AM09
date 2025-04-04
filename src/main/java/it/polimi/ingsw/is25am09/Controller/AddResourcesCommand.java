@@ -11,8 +11,8 @@ public class AddResourcesCommand extends Command {
     private final ResourceType resourceType;
     private final int quantity;
 
-    public AddResourcesCommand(GameInterface game, Player player, int x, int y, ResourceType resourceType, int quantity) {
-        super(game, player);
+    public AddResourcesCommand(GameInterface game, Player player, String id, int x, int y, ResourceType resourceType, int quantity) {
+        super(game, player, id);
         this.x = x;
         this.y = y;
         this.resourceType = resourceType;
