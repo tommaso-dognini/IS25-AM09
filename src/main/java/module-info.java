@@ -15,4 +15,6 @@ module it.polimi.ingsw.is25am09 {
     exports it.polimi.ingsw.is25am09;
     exports it.polimi.ingsw.is25am09.Model;
     opens it.polimi.ingsw.is25am09.Model to javafx.fxml;
+    exports it.polimi.ingsw.is25am09.Model.Player;
+    opens it.polimi.ingsw.is25am09.Model.Player to javafx.fxml;
 }

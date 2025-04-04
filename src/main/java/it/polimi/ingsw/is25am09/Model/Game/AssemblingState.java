@@ -376,6 +376,14 @@ public class AssemblingState implements State {
     public void moveHourglass(Player player) throws Exception {
         HourGlass timer = game.getFlightBoard().getHourGlass();
         FlightBoard flightBoard = game.getFlightBoard();
+        if(player == null){
+            if(flightBoard.getHourGlassPosition() == flightBoard.getNumHourGlassPositions()){
+                throw new Exception("Last position");
+            }
+            else{
+                return;
+            }
+        }
         boolean canMove = flightBoard.getFlightBoardPositions().containsValue(player.getRocket());
         if((flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()-1 && !canMove) ||
                 !timer.isExpired()){
@@ -424,6 +432,8 @@ public class AssemblingState implements State {
             this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
             this.game.setDeck(new Deck(game.getPileCards(), game));
             this.game.getDeck().shuffle();
+
+            game.getPlayers().forEach(game::startChecking);
         }
     }
 
