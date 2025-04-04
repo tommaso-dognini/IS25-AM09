@@ -21,6 +21,52 @@ public class GameController {
         this.playersFinishedAssembling = 0;
     }
 
+    // ESEMPIO DI COME GESTIRE NELLE SOCKET.
+    // per inviare la risposta ho gli id dentro a ogni comando (oppure dentro al batch)
+
+//    public class SocketHandler {
+//        private GameController gameController;
+//        private Serializer serializer;
+//        private BatchSupport batchSupport;
+//
+//        public SocketHandler(GameController gameController) {
+//            this.gameController = gameController;
+//            this.serializer = new Serializer();
+//            this.batchSupport = new BatchSupport();
+//        }
+//
+//        /**
+//         * Gestisce un messaggio ricevuto dal client
+//         */
+//        public void handleMessage(String jsonString) {
+//            try {
+//                if (batchSupport.isBatchMessage(jsonString)) {
+//                    // È un array di messaggi
+//                    List<GameMessage> messages = batchSupport.deserializeBatch(jsonString);
+//
+//                    // Processa ogni messaggio nella lista
+//                    for (GameMessage message : messages) {
+//                        gameController.createAndAddToPileCommand(message);
+//                    }
+//                } else {
+//                    // È un singolo messaggio
+//                    GameMessage message = serializer.deserializeMessage(jsonString);
+//                    gameController.createAndAddToPileCommand(message);
+//                }
+//            } catch (IOException e) {
+//                System.err.println("Errore nella deserializzazione del messaggio: " + e.getMessage());
+//            }
+//        }
+//
+//        /**
+//         * Esempio di creazione di un batch dal lato client
+//         */
+//        public String createBatchMessage(List<GameMessage> messages) throws JsonProcessingException {
+//            return batchSupport.serializeBatch(messages);
+//        }
+//    }
+
+
     public void createAndAddToPileCommand(GameMessage message) {
         // Solo i messaggi di tipo ACTION dovrebbero creare comandi
         if (message.getMessageType() != MessageType.ACTION) {
