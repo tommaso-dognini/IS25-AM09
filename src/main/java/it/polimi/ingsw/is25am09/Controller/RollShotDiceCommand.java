@@ -8,8 +8,8 @@ public class RollShotDiceCommand extends Command {
 
     private final Dice dice;
 
-    public RollShotDiceCommand(GameInterface game, Player player, Dice dice) {
-        super(game, player);
+    public RollShotDiceCommand(GameInterface game, Player player, String id, Dice dice) {
+        super(game, player, id);
         this.dice = dice;
     }
 

@@ -4,8 +4,8 @@ import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 
 public class DeclineCommand extends Command{
-    public DeclineCommand(GameInterface game, Player player) {
-        super(game, player);
+    public DeclineCommand(GameInterface game, Player player, String id) {
+        super(game, player, id);
     }
 
     @Override

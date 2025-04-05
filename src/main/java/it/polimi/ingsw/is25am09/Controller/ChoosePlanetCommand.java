@@ -7,8 +7,8 @@ public class ChoosePlanetCommand extends Command {
 
     private final int planetIndex;
 
-    public ChoosePlanetCommand(GameInterface game, Player player, int planetIndex) {
-        super(game, player);
+    public ChoosePlanetCommand(GameInterface game, Player player, String id, int planetIndex) {
+        super(game, player, id);
         this.planetIndex = planetIndex;
     }
 

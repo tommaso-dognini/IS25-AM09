@@ -6,14 +6,17 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 public abstract class Command {
     protected GameInterface game;
     protected Player player;
+    protected String id;
 
-    public Command(GameInterface game) {
+    public Command(GameInterface game, String id) {
         this.game = game;
+        this.id = id;
     }
 
-    public Command(GameInterface game, Player player) {
+    public Command(GameInterface game, Player player, String id) {
         this.game = game;
         this.player = player;
+        this.id = id;
     }
 
     public abstract void execute();

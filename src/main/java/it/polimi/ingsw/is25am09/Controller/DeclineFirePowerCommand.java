@@ -8,8 +8,8 @@ public class DeclineFirePowerCommand extends Command {
     private final int x;
     private final int y;
 
-    public DeclineFirePowerCommand(GameInterface game, Player player, int x, int y){
-        super(game, player);
+    public DeclineFirePowerCommand(GameInterface game, Player player, String id, int x, int y){
+        super(game, player, id);
         this.x = x;
         this.y = y;
     }

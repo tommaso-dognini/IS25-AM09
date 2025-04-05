@@ -8,8 +8,8 @@ public class RotateShipBoardComponentCommand extends  Command {
     private final int y;
     private final boolean isClockwise;
 
-    public RotateShipBoardComponentCommand(GameInterface game, Player player, int x, int y, boolean isClockwise) {
-        super(game, player);
+    public RotateShipBoardComponentCommand(GameInterface game, Player player, String id, int x, int y, boolean isClockwise) {
+        super(game, player, id);
         this.x = x;
         this.y = y;
         this.isClockwise = isClockwise;

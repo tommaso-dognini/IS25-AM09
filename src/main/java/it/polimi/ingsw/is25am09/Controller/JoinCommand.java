@@ -6,8 +6,8 @@ public class JoinCommand extends Command {
 
     private final String playerName;
 
-    public JoinCommand(GameInterface game, String playerName) {
-        super(game);
+    public JoinCommand(GameInterface game, String playerName, String id) {
+        super(game, id);
         this.playerName = playerName;
     }
 

@@ -8,8 +8,8 @@ public class AcceptFirePowerCommand extends Command {
     private final int x;
     private final int y;
 
-    public AcceptFirePowerCommand(GameInterface game, Player player, int x, int y){
-        super(game, player);
+    public AcceptFirePowerCommand(GameInterface game, Player player, String id, int x, int y){
+        super(game, player, id);
         this.x = x;
         this.y = y;
     }

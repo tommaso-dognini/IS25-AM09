@@ -8,8 +8,8 @@ public class RollMeteorDiceCommand extends Command {
 
     private final Dice dice;
 
-    public RollMeteorDiceCommand(GameInterface game, Player player, Dice dice) {
-        super(game, player);
+    public RollMeteorDiceCommand(GameInterface game, Player player, String id, Dice dice) {
+        super(game, player, id);
         this.dice = dice;
     }
 
