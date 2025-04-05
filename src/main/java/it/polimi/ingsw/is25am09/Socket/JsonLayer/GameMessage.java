@@ -2,8 +2,7 @@ package it.polimi.ingsw.is25am09.Socket.JsonLayer;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import it.polimi.ingsw.is25am09.Model.Player.Player;
-
+import java.util.HashMap;
 import java.util.Map;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -11,17 +10,17 @@ import java.util.Map;
 public class GameMessage {
     private String messageId;                 // ID univoco del messaggio
     private String action;                    // Nome dell'azione
-    private String playerName;                    // Giocatore che esegue l'azione
+    private String playerName;                // Giocatore che esegue l'azione
     private Map<String, Object> parameters;   // Parametri dell'azione
 
     /**
      * Costruttore di default.
      */
     public GameMessage() {
+        this.parameters = new HashMap<>();
     }
 
     // Getters and setters
-
     public String getMessageId() {
         return messageId;
     }
@@ -29,7 +28,6 @@ public class GameMessage {
     public void setMessageId(String messageId) {
         this.messageId = messageId;
     }
-
 
     public String getAction() {
         return action;
@@ -48,24 +46,36 @@ public class GameMessage {
     }
 
     public Map<String, Object> getParameters() {
-        return parameters;
+        return parameters != null ? parameters : new HashMap<>();
     }
 
     public void setParameters(Map<String, Object> parameters) {
-        this.parameters = parameters;
+        this.parameters = parameters != null ? parameters : new HashMap<>();
     }
 
     public int getIntParameter(String key) {
+        if (parameters == null || !parameters.containsKey(key)) {
+            throw new IllegalArgumentException("Parametro " + key + " non trovato");
+        }
+
         Object value = parameters.get(key);
         if (value instanceof Number) {
             return ((Number) value).intValue();
         } else if (value instanceof String) {
-            return Integer.parseInt((String) value);
+            try {
+                return Integer.parseInt((String) value);
+            } catch (NumberFormatException e) {
+                throw new ClassCastException("Parametro " + key + " non è convertibile in intero");
+            }
         }
         throw new ClassCastException("Parametro " + key + " non è convertibile in intero");
     }
 
     public boolean getBooleanParameter(String key) {
+        if (parameters == null || !parameters.containsKey(key)) {
+            throw new IllegalArgumentException("Parametro " + key + " non trovato");
+        }
+
         Object value = parameters.get(key);
         if (value instanceof Boolean) {
             return (Boolean) value;
@@ -76,8 +86,12 @@ public class GameMessage {
     }
 
     public String getStringParameter(String key) {
+        if (parameters == null || !parameters.containsKey(key)) {
+            throw new IllegalArgumentException("Parametro " + key + " non trovato");
+        }
+
         Object value = parameters.get(key);
-        return value.toString();
+        return value != null ? value.toString() : null;
     }
 
     @Override
@@ -86,7 +100,7 @@ public class GameMessage {
                 "messageId='" + messageId + '\'' +
                 ", action='" + action + '\'' +
                 ", playerName='" + playerName + '\'' +
+                ", parameters=" + parameters +
                 '}';
     }
 }
-

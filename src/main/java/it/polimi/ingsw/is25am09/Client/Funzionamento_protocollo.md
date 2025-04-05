@@ -11,6 +11,7 @@
 
 ### LATO CLIENT:
 - definire l'handler in GameCLI come socket o RMI e definire come gestisce i messaggi/batch. Cioè implementare sendMessage e sendBatchMessage.
+- salvare socket del server quando mi connetto.
 
 ### LATO SERVER:
 - nella socket del server, alla fine della funzione di recezione, chiamare la deserializzazione e l'aggiunta in pila della funzione ricevuta
@@ -26,7 +27,8 @@
 ## COME IMPLEMENTARE LE SOCKET: (SERVER -> CLIENT)
 
 ### LATO SERVER:
-- definire il sendMessage in SocketConnection (deve solo inviare il messaggio serializzato)
+- definire il sendMessage in SocketConnection (deve solo inviare il messaggio serializzato).
+- aggiungere le socket alla lista quando si connettono.
 
 ### LATO CLIENT:
 - nella socket del client, appena arriva il messaggio lo deserializzo e faccio le chiamate ai vari metodi
