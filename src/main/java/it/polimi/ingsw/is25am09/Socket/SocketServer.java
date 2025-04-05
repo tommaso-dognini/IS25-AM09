@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Socket;
 
 import it.polimi.ingsw.is25am09.Controller.ControllerInterface;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
 
 import java.io.*;
 import java.net.ServerSocket;
@@ -8,18 +9,15 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Questa classe rappresenta la logica del server implementata con tecnologia Socket.
- */
 public class SocketServer {
 
     final ServerSocket listenSocket;
-    final ControllerInterface controller;
+    final ServerSerializerInterface controller;
     final List<SocketClientHandler> clients = new ArrayList<>();
 
     public SocketServer(ServerSocket listenSocket) {
         this.listenSocket = listenSocket;
-        this.controller = new AdderController();
+        this.controller = new Serializer();
     }
 
     private void runServer() throws IOException {
@@ -59,7 +57,7 @@ public class SocketServer {
 
     public void broadcastError() {
         synchronized (this.clients) {
-            for (VirtualViewSocket client : clients) {
+            for (var client : clients) {
                 client.reportError("already reset");
             }
         }

@@ -11,12 +11,12 @@ import java.io.PrintWriter;
  */
 public class SocketClientHandler implements VirtualViewSocket {
 
-    final ControllerInterface controller;
+    final ServerSerializerInterface controller;
     final SocketServer server;
     final BufferedReader input;
     final PrintWriter output;
 
-    public SocketClientHandler(AdderController controller, SocketServer server, BufferedReader input, PrintWriter output) {
+    public SocketClientHandler(ServerSerializerInterface controller, SocketServer server, BufferedReader input, PrintWriter output) {
         this.controller = controller;
         this.server = server;
         this.input = input;

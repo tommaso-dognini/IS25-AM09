@@ -7,6 +7,7 @@ import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
+import it.polimi.ingsw.is25am09.Socket.ServerSerializerInterface;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -36,7 +37,7 @@ import java.util.Map;
             GameMessage responseMessage = serializer.createResponseMessage(receivedMessage.getMessageId(), true, "Success", null);
  */
 
-public class Serializer {
+public class Serializer implements ServerSerializerInterface {
     private final ObjectMapper objectMapper;
 
     public Serializer() {
