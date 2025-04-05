@@ -1,10 +1,8 @@
 package it.polimi.ingsw.is25am09.Controller;
 
 import it.polimi.ingsw.is25am09.Model.GameInterface;
-import it.polimi.ingsw.is25am09.Model.PhysicalComponents.HourGlass;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.MessageType;
 
 public class GameController {
     private GameInterface game;

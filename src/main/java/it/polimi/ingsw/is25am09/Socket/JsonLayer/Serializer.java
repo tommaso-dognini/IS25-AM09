@@ -54,43 +54,11 @@ public class Serializer {
 
     public GameMessage createActionMessage(String action, String playerName, Map<String, Object> parameters) {
         GameMessage message = new GameMessage();
-        message.setMessageType(MessageType.ACTION);
         message.setAction(action);
         message.setPlayerName(playerName);
         message.setParameters(parameters);
         message.setMessageId(generateMessageId());
         return message;
-    }
-
-    public GameMessage createResponseMessage(String originalMessageId, boolean success, String message, Object result) {
-        GameMessage responseMessage = new GameMessage();
-        responseMessage.setMessageType(MessageType.RESPONSE);
-        responseMessage.setSuccess(success);
-        responseMessage.setMessage(message);
-        responseMessage.setResult(result);
-        responseMessage.setOriginalMessageId(originalMessageId);
-        responseMessage.setMessageId(generateMessageId());
-        return responseMessage;
-    }
-
-    public GameMessage createErrorMessage(String originalMessageId, String errorCode, String message) {
-        GameMessage errorMessage = new GameMessage();
-        errorMessage.setMessageType(MessageType.ERROR);
-        errorMessage.setSuccess(false);
-        errorMessage.setErrorCode(errorCode);
-        errorMessage.setMessage(message);
-        errorMessage.setOriginalMessageId(originalMessageId);
-        errorMessage.setMessageId(generateMessageId());
-        return errorMessage;
-    }
-
-    // funziona come un observer, mando tutti gli update con un oggetto (da modellare in futuro)
-    public GameMessage createUpdateMessage(Object gameState) {
-        GameMessage updateMessage = new GameMessage();
-        updateMessage.setMessageType(MessageType.UPDATE);
-        updateMessage.setGameState(gameState);
-        updateMessage.setMessageId(generateMessageId());
-        return updateMessage;
     }
 
     private String generateMessageId() {
@@ -99,7 +67,6 @@ public class Serializer {
 
     public GameMessage createAddPlayerMessage(String playerName) {
         GameMessage message = new GameMessage();
-        message.setMessageType(MessageType.ACTION);
         message.setAction("addPlayer");
         message.setPlayerName(playerName);
         message.setMessageId(generateMessageId());
@@ -108,7 +75,6 @@ public class Serializer {
 
     public GameMessage createStartGameMessage() {
         GameMessage message = new GameMessage();
-        message.setMessageType(MessageType.ACTION);
         message.setAction("startGame");
         message.setMessageId(generateMessageId());
         return message;
@@ -221,7 +187,6 @@ public class Serializer {
 
     public GameMessage createFinishAssemblingMessage() {
         GameMessage message = new GameMessage();
-        message.setMessageType(MessageType.ACTION);
         message.setAction("finishAssembling");
         message.setMessageId(generateMessageId());
         return message;

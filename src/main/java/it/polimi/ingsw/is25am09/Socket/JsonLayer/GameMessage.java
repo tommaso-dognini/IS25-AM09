@@ -11,7 +11,6 @@ import java.util.Map;
 public class GameMessage {
     private String messageId;                 // ID univoco del messaggio
     private String originalMessageId;         // ID del messaggio a cui questo risponde (per risposte)
-    private MessageType messageType;          // Tipo di messaggio
     private String action;                    // Nome dell'azione (per ACTION)
     private String playerName;                    // Giocatore che esegue l'azione
     private Map<String, Object> parameters;   // Parametri dell'azione
@@ -43,14 +42,6 @@ public class GameMessage {
 
     public void setOriginalMessageId(String originalMessageId) {
         this.originalMessageId = originalMessageId;
-    }
-
-    public MessageType getMessageType() {
-        return messageType;
-    }
-
-    public void setMessageType(MessageType messageType) {
-        this.messageType = messageType;
     }
 
     public String getAction() {
@@ -146,7 +137,6 @@ public class GameMessage {
     public String toString() {
         return "GameMessage{" +
                 "messageId='" + messageId + '\'' +
-                ", messageType=" + messageType +
                 ", action='" + action + '\'' +
                 ", playerName='" + playerName + '\'' +
                 '}';

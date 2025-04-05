@@ -1,8 +1,6 @@
 package it.polimi.ingsw.is25am09.Client;
 
-import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.MessageType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -201,12 +199,12 @@ public class GameCLI {
     private boolean shouldUseBatch() {
         return switch (currentState) {
             case ASSEMBLING, INHABITANTS_PLACING, TURN, ACTIVATE -> true;
-            case WAITING, DRAWING, CHECK_TURN, REWARD -> false;
+            case WAITING, DRAWING, CHECK_TURN, REWARD, END -> false;
         };
     }
 
     private boolean isStateChangingCommand(GameMessage message) {
-        if (message == null || message.getMessageType() != MessageType.ACTION) {
+        if (message == null) {
             return false;
         }
 
@@ -233,39 +231,45 @@ public class GameCLI {
             case "acceptreward":
             case "declinereward":
             case "choosebestship":
-                return true;
-
             case "setbookedcomponent":
             case "pickcomponentfromshipboard":
             case "pickcomponentfrombookedcomponents":
             case "placecomponent":
+                return true;
+
+
+
+
+
             case "rotatehandlingcomponent":
             case "rotatehandlingcomponentntimes":
             case "rotateshipboardcomponent":
             case "rotateshipboardcomponentntimes":
+                // Da vedere (errori verrebbero stampare tutti insieme dopo)
             case "removecomponent":
             case "placeinhabitant":
-            case "acceptenginepower":  // può aggiornare lo stato (usati tutti)
-            case "declineenginepower":  // può aggiornare lo stato (usati tutti)
-            case "declinefirepower":  // può aggiornare lo stato (usati tutti)
-            case "acceptfirepower":  // può aggiornare lo stato (usati tutti)
-            case "acceptpaymentandreward": // cambio internal state
-            case "removeastro":  // può aggiornare lo stato (warzone e finito di rimuovere)
-            case "accept": // può aggiornare lo stato (openspace), altrimenti cambio internal state (abandonedstation e smugglers)
+
+            case "acceptenginepower":
+            case "declineenginepower":
+            case "declinefirepower":
+            case "acceptfirepower":
+            case "acceptpaymentandreward":
+            case "removeastro":
+            case "accept":
             case "removeresources":
             case "addresources":
-            case "chooseplanet":  // cambio internal state
-            case "removerare": // può aggiornare lo stato (warzone e finito di rimuovere)
-            case "removebatteryfromcomponent": // può aggiornare lo stato (smugglers e finito di rimuovere)
-            case "declineshield": // può aggiornare lo stato (finito i colpi), altrimenti cambio internal state
-            case "activateshield": // può aggiornare lo stato (finito i colpi), altrimenti cambio internal state
-            case "rollshotdice": // possibile cambio internal state (finito di lanciare i dadi)
-            case "rollmeteordice": // possibile cambio internal state (finito di lanciare i dadi)
-            case "activatedoublecannon":  // possibile cambio stato (finiti i meteoriti), altrimenti cambio internal state
-            case "declinedoublecannon": // possibile cambio stato (finiti i meteoriti), altrimenti cambio internal state
-            case "removeaninhabitant": // può aggiornare lo stato (finito di rimuovere)
-            case "applyeffect": // cambio internal state
-            case "removebattery": // possibile cambio stato (finiti i meteoriti), altrimenti cambio internal state
+            case "chooseplanet":
+            case "removerare":
+            case "removebatteryfromcomponent":
+            case "declineshield":
+            case "activateshield":
+            case "rollshotdice":
+            case "rollmeteordice":
+            case "activatedoublecannon":
+            case "declinedoublecannon":
+            case "removeaninhabitant":
+            case "applyeffect":
+            case "removebattery":
                 return false;
 
             default:
