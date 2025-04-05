@@ -7,8 +7,8 @@ public class ChooseBestShipCommand extends Command {
 
     private final Player playerWithBestShip;
 
-    public ChooseBestShipCommand(GameInterface game, Player player, Player playerWithBestShip) {
-        super(game, player);
+    public ChooseBestShipCommand(GameInterface game, Player player, String id, Player playerWithBestShip) {
+        super(game, player, id);
         this.playerWithBestShip = playerWithBestShip;
     }
 

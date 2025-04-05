@@ -206,19 +206,6 @@ public abstract class AdvancedEnemiesCard extends Card {
     }
 
     /**
-     * Activates the shield for a shot.
-     *
-     * @param player   the player activating the shield
-     * @param x        the x coordinate
-     * @param y        the y coordinate
-     * @param shotIndex the index of the shot
-     * @throws Exception if activation fails
-     */
-    @Override
-    public void activateShield(Player player, int x, int y, int shotIndex) throws Exception {
-    }
-
-    /**
      * Executes a light shot action.
      *
      * @param player the player executing the shot

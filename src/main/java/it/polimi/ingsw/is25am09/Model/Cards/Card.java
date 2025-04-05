@@ -768,10 +768,6 @@ public abstract class Card {
 
     }
 
-    public void activateShield(Player player, int x, int y, int shotIndex) throws Exception {
-    }
-
-
     public void activateShield(Player player, int x, int y) throws Exception {
     }
 
@@ -835,10 +831,6 @@ public abstract class Card {
 
 
     public void removeBatteryFromComponent(int x, int y, Player player) throws Exception{
-
-    }
-
-    public void declineShield(Player player, int shotIndex) throws Exception {
 
     }
 

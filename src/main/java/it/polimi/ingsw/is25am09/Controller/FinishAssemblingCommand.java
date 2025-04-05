@@ -6,10 +6,10 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 public class FinishAssemblingCommand extends  Command {
 
     private final int position;
-    private Controller controller;
+    private GameController controller;
 
-    public FinishAssemblingCommand(GameInterface game, Player player, int position, Controller controller) {
-        super(game, player);
+    public FinishAssemblingCommand(GameInterface game, Player player, String id, int position, GameController controller) {
+        super(game, player, id);
         this.position = position;
         this.controller = controller;
     }

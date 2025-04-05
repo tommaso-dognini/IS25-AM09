@@ -238,4 +238,6 @@ public interface GameInterface  {
     int getNumHourGlassPositions();
     int getHourGlassPosition();
     void startWaitingTimer();
+
+    Player getPlayerByName(String name) ;
 }

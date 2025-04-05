@@ -7,8 +7,8 @@ public class CheckCardPileCommand extends Command {
 
     private final int index;
 
-    public CheckCardPileCommand(GameInterface game, Player player, int index) {
-        super(game, player);
+    public CheckCardPileCommand(GameInterface game, Player player, String id, int index) {
+        super(game, player, id);
         this.index = index;
     }
 

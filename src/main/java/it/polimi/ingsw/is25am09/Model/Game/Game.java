@@ -16,6 +16,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentLoader;
 
+import java.io.IOException;
 import java.util.*;
 
 public class Game implements GameInterface {
@@ -690,6 +691,9 @@ public class Game implements GameInterface {
 
     public void setState(State state) {
         this.currentState = state;
+        if(this.currentCard!=null) {
+            this.currentCard.resetFireOrEngine();
+        }
         this.internalState = 0;
     }
     public State getState() {
@@ -852,5 +856,15 @@ public class Game implements GameInterface {
         });
         waitingThread.setDaemon(true); // Set as daemon thread
         waitingThread.start();
+    }
+
+    public Player getPlayerByName(String playerName) {
+        // Cerca il giocatore nella lista dei giocatori
+        for (Player player : players) {
+            if (player.getName().equals(playerName)) {
+                return player;
+            }
+        }
+        return null; // o lanciare un'eccezione
     }
 }

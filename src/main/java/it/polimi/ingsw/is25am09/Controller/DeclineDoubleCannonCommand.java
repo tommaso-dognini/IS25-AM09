@@ -4,8 +4,8 @@ import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 
 public class DeclineDoubleCannonCommand extends Command{
-    public DeclineDoubleCannonCommand(GameInterface game, Player player) {
-        super(game, player);
+    public DeclineDoubleCannonCommand(GameInterface game, Player player, String id) {
+        super(game, player, id);
     }
 
     @Override

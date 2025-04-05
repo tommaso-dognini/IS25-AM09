@@ -3,50 +3,244 @@ package it.polimi.ingsw.is25am09.Controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
-
-import java.util.HashMap;
-import java.util.Map;
+import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
+import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
+import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 
 public class CommandFactory {
+    public static Command createCommand(GameMessage message, GameInterface game, GameController controller ) {
+        String action = message.getAction();
+        Player player = getPlayerByName(game, message.getPlayerName());
+        int x;
+        int y;
+        ResourceType resource;
+        int quantity;
+        Player player2;
+        Dice dice;
+        boolean isClockwise;
 
-    private static Map<String, Object> decode(JsonNode data) {
-        Map<String, Object> extractedData = new HashMap<>();
-        data.fieldNames().forEachRemaining(fieldName -> extractedData.put(fieldName, data.get(fieldName)));
-        return extractedData;
-    }
+        // in ogni comando salvo il messaggio a cui corrisponde:
+        // se mando la risposta uso quello, se uso observer non lo utilizzo
+        String id = message.getMessageId();
 
-    public static Command createCommand(JsonNode data,  GameInterface game) {
-        Map<String, Object> extractedData = decode(data);
-        switch ((String) extractedData.get("command")) {
-            case "quitGame":
-                return new QuitGameCommand(game, (Player)  extractedData.get("player"));
+        switch (action){
+            case "accept":
+                return new AcceptCommand(game, player, id);
+
+            case "acceptEnginePower":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new AcceptEnginePowerCommand(game, player, id, x, y);
+
+            case "acceptFirePower":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new AcceptFirePowerCommand(game, player, id, x, y);
+
+            case "acceptPaymentAndReward":
+                return new AcceptPaymentAndRewardCommand(game, player, id);
+
+            case "acceptReward":
+                return new AcceptRewardCommand(game, player, id);
+
+            case "activateDoubleCannon":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new ActivateDoubleCannonCommand(game, player, id, x, y);
+
+            case "activateShield":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new ActivateShieldCommand(game, player, id, x, y);
 
             case "addPlayer":
-                break;
+                return new AddPlayerCommand(game, message.getPlayerName(), id);
 
-            case "startGame":
-                break;
-            case "setBookedComponent":
-                break;
+            case "addResources":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                resource = ResourceType.valueOf(message.getStringParameter("resourceType"));
+                quantity = message.getIntParameter("quantity");
+                return new AddResourcesCommand(game, player, id, x, y, resource, quantity);
+
+            case "applyEffect":
+                return new ApplyEffectCommand(game, player, id);
+
+            case "checkCardPile":
+                x = message.getIntParameter("index");
+                return new CheckCardPileCommand(game, player, id, x);
+
+            case "chooseBestShip":
+                player2 = getPlayerByName(game, message.getStringParameter("playerWithBestShip"));
+                return new ChooseBestShipCommand(game, player, id, player2);
+
+            case "choosePlanet":
+                x = message.getIntParameter("planetIndex");
+                return new ChoosePlanetCommand(game, player, id, x);
+
+            case "decline":
+                return new DeclineCommand(game, player, id);
+
+            case "declineDoubleCannon":
+                return new DeclineDoubleCannonCommand(game, player, id);
+
+            case "declineEnginePower":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new DeclineEnginePowerCommand(game, player, id, x, y);
+
+            case "declineFirePower":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new DeclineFirePowerCommand(game, player, id, x, y);
+
+            case "declineReward":
+                return new DeclineRewardCommand(game, player, id);
+
+            case "declineShield":
+                return new DeclineShieldCommand(game, player, id);
+
+            case "finishAssembling":
+                x = message.getIntParameter("position");
+                return new FinishAssemblingCommand(game, player, id, x, controller);
+
+            case "finishPlacingInhabitants":
+                return new FinishPlacingInhabitantsCommand(game, player, id);
+
+            case "getFirstCard":
+                return new GetFirstCardCommand(game, player, id);
+
+            case "join":
+                return new JoinCommand(game, message.getPlayerName(), id);
+
+            case "moveHourGlass":
+                return new MoveHourGlassCommand(game, player, id);
 
             case "pickComponent":
-                break;
-
-            case "pickComponentFromShipBoard":
-                break;
+                return new PickComponentCommand(game, player, id);
 
             case "pickComponentFromBookedComponents":
-                break;
+                x = message.getIntParameter("index");
+                return new PickComponentFromBookedComponentsCommand(game, player, id, x);
+
+            case "pickComponentFromShipBoard":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new PickComponentFromShipBoardCommand(game, player, id, x, y);
+
+            case "pickFlippedComponent":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new PickFlippedComponentCommand(game, player, id, x, y);
 
             case "placeComponent":
-                break;
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new PlaceComponentCommand(game, player, id, x, y);
+
+            case "placeInhabitant":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                InhabitantsType inhabitantType = InhabitantsType.valueOf(message.getStringParameter("inhabitantType"));
+                return new PlaceInhabitantCommand(game, player, id, inhabitantType, x, y);
+
+            case "quitGame":
+                return new QuitGameCommand(game, player, id);
+
+            case "removeAnInhabitant":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new RemoveAnInhabitantCommand(game, player, id, x, y);
+
+            case "removeAstro":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new RemoveAstroCommand(game, player, id, x, y);
+
+            case "removeBattery":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new RemoveBatteryCommand(game, player, id, x, y);
+
+            case "removeBatteryFromComponent":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new RemoveBatteryFromComponentCommand(game, player, id, x, y);
+
+            case "removeComponent":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new RemoveComponentCommand(game, player, id, x, y);
+
+            case "removeRare":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                quantity = message.getIntParameter("quantity");
+                return new RemoveRareCommand(game, player, id, x, y, quantity);
+
+            case "removeResources":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                resource = ResourceType.valueOf(message.getStringParameter("resourceType"));
+                quantity = message.getIntParameter("quantity");
+                return new RemoveResourcesCommand(game, player, id, x, y, resource, quantity);
+
+            case "rollMeteorDice":
+                dice = (Dice) message.getParameters().get("dice");
+                return new RollMeteorDiceCommand(game, player, id, dice);
+
+            case "rollShotDice":
+                dice = (Dice) message.getParameters().get("dice");
+                return new RollShotDiceCommand(game, player, id, dice);
+
+            case "rotateHandlingComponent":
+                isClockwise = message.getBooleanParameter("clockwise");
+                return new RotateHandlingComponentCommand(game, player, id, isClockwise);
+
+            case "rotateHandlingComponentNTimes":
+                isClockwise = message.getBooleanParameter("clockwise");
+                quantity = message.getIntParameter("nTimes");
+                return new RotateHandlingComponentNTimesCommand(game, player, id, quantity, isClockwise);
+
+            case "rotateShipBoardComponent":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                isClockwise = message.getBooleanParameter("clockwise");
+                return new RotateShipBoardComponentCommand(game, player, id, x, y, isClockwise);
+
+            case "rotateShipBoardComponentNTimes":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                isClockwise = message.getBooleanParameter("clockwise");
+                quantity = message.getIntParameter("nTimes");
+                return new RotateShipBoardComponentNTimesCommand(game, player, id, x, y, quantity, isClockwise);
+
+            case "setBookedComponent":
+                return new SetBookedComponentCommand(game, player, id);
+
+            case "startGame":
+                return new StartGameCommand(game, player, id);
+
+            case "stopEffect":
+                return new StopEffectCommand(game, player, id);
 
             case "throwComponent":
-                break;
+                return new ThrowComponentCommand(game, player, id);
+
+            case "throwComponentInCoordinates":
+                x = message.getIntParameter("x");
+                y = message.getIntParameter("y");
+                return new ThrowComponentInCoordinatesCommand(game, player, id, x, y);
 
             default:
+                System.out.println("Azione non riconosciuta: " + action);
                 return null;
         }
-        return null;
+    }
+
+
+    private static Player getPlayerByName(GameInterface game, String playerName) {
+        return game.getPlayerByName(playerName);
     }
 }

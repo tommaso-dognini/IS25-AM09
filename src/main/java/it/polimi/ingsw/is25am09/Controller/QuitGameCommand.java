@@ -5,8 +5,8 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 
 public class QuitGameCommand extends Command {
 
-    public QuitGameCommand(GameInterface game, Player player) {
-        super(game, player);
+    public QuitGameCommand(GameInterface game, Player player, String id) {
+        super(game, player, id);
     }
 
     @Override
