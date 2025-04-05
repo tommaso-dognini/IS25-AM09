@@ -9,6 +9,7 @@ module it.polimi.ingsw.is25am09 {
     requires java.rmi;
     requires com.fasterxml.jackson.core;
     requires com.fasterxml.jackson.annotation;
+    requires com.google.gson;
 
 
     opens it.polimi.ingsw.is25am09 to javafx.fxml;

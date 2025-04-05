@@ -66,6 +66,11 @@ public class GameController {
 //        }
 //    }
 
+    // se ho un batch e voglio mandare aggiornamento all'ultimo, mi salvo un flag nelle socket quando aggiungo
+    // in pila l'ultimo comando del batch (cioè lo salvo in una lista con tutti gli ultimi message dei batch).
+    // quando finisce l'esecuzione controllo se è in quella lista: se non c'è non era l'ultimo, se c'è allora
+    // lo rimuovo e mando gli aggiornamenti
+
 
     public void createAndAddToPileCommand(GameMessage message) {
         // Solo i messaggi di tipo ACTION dovrebbero creare comandi

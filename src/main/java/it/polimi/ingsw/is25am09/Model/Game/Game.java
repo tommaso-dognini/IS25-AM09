@@ -16,6 +16,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentLoader;
 
+import java.io.IOException;
 import java.util.*;
 
 public class Game implements GameInterface {
@@ -756,7 +757,7 @@ public class Game implements GameInterface {
         }
     }
 
-    public Deck getDeck() {
+    public it.polimi.ingsw.is25am09.Cards.Deck getDeck() {
         return this.deck;
     }
 
@@ -852,5 +853,37 @@ public class Game implements GameInterface {
         });
         waitingThread.setDaemon(true); // Set as daemon thread
         waitingThread.start();
+    }
+
+    public Player getPlayerByName(String playerName) {
+        // Cerca il giocatore nella lista dei giocatori
+        for (Player player : players) {
+            if (player.getName().equals(playerName)) {
+                return player;
+            }
+        }
+        return null; // o lanciare un'eccezione
+    }
+
+    public Map<Player, ShipComponent> getHandledComponents() {
+        return this.handledComponents;
+    }
+
+    public List<ShipComponent> getFlippedComponents() {
+        return this.flippedComponents;
+    }
+
+    public List<ShipComponent> getUnFlippedComponents() {
+        return this.unFlippedComponents;
+    }
+
+    public void saveGameState() {
+        try {
+            GamePersistence.saveGameState(this);
+            System.out.println("Stato del gioco salvato con successo");
+        } catch (IOException e) {
+            System.err.println("Errore durante il salvataggio dello stato del gioco: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 }
