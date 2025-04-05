@@ -1,16 +1,19 @@
 package it.polimi.ingsw.is25am09.Client;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
 
 import java.util.*;
 
 
-public class GameCLI implements ObserverInterface {
+public class GameCLI {
     private final CommandProcessor commandProcessor;
     private String playerName;
     private boolean running;
     private final MessageHandler messageHandler;
-    private List<GameMessage> currentBatch;
+    private List<String> currentBatch;
+    private final Serializer serializer;
 
     // variabili di stato (mandate dal game per aggiornamento)
     private String currentCard;
@@ -23,8 +26,8 @@ public class GameCLI implements ObserverInterface {
 
     // gestisce i messaggi, sarà passato nel costruttore (RMI o socket, ognuno lo implementa in modo diverso)
     public interface MessageHandler {
-        void handleMessage(GameMessage message);
-        void handleBatchMessages(List<GameMessage> messages);
+        void sendMessage(String message);
+        void sendBatchMessages(List<String> messages);
     }
 
     public GameCLI(MessageHandler messageHandler) {
@@ -37,9 +40,9 @@ public class GameCLI implements ObserverInterface {
         this.currentCard = "Planets";
         this.currentPlayer = "L";
         this.internalState = 0;
+        this.serializer = new Serializer();
     }
 
-    @Override
     public void onGameStateChanged(String newState) {
         try {
             this.currentState = newState;
@@ -49,19 +52,16 @@ public class GameCLI implements ObserverInterface {
         }
     }
 
-    @Override
     public void onCurrentPlayerChanged(String newPlayer) {
         this.currentPlayer = newPlayer;
         System.out.println("[STATE UPDATE] Current player changed to: " + newPlayer);
     }
 
-    @Override
     public void onCurrentCardChanged(String newCard) {
         this.currentCard = newCard;
         System.out.println("[STATE UPDATE] Current card changed to: " + newCard);
     }
 
-    @Override
     public void onInternalStateChanged(int newInternalState) {
         this.internalState = newInternalState;
         System.out.println("[STATE UPDATE] Internal state changed to: " + newInternalState);
@@ -165,14 +165,14 @@ public class GameCLI implements ObserverInterface {
     // stampa i messaggi a console (per debug)
     public static class ConsoleMessageHandler implements MessageHandler {
         @Override
-        public void handleMessage(GameMessage message) {
+        public void sendMessage(String message) {
             System.out.println("[DEBUG] Message created: " + message);
         }
 
         @Override
-        public void handleBatchMessages(List<GameMessage> messages) {
+        public void sendBatchMessages(List<String> messages) {
             System.out.println("[DEBUG] Batch with " + messages.size() + " messages created");
-            for (GameMessage message : messages) {
+            for (String message : messages) {
                 System.out.println("[DEBUG]   - " + message);
             }
         }
@@ -195,7 +195,13 @@ public class GameCLI implements ObserverInterface {
 
         // Invia il messaggio di aggiunta del giocatore
         GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(playerName);
-        messageHandler.handleMessage(addPlayerMessage);
+        try {
+            String jsonMessage = serializer.serializeMessage(addPlayerMessage);
+            messageHandler.sendMessage(jsonMessage);
+        } catch (JsonProcessingException e) {
+            System.err.println("Error serializing add player message: " + e.getMessage());
+            return;
+        }
 
         System.out.println("Player name set to: " + playerName);
         running = true;
@@ -219,7 +225,13 @@ public class GameCLI implements ObserverInterface {
                     sendCurrentBatch();
                 }
                 GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
-                messageHandler.handleMessage(quitMessage);
+                try {
+                    String jsonMessage = serializer.serializeMessage(quitMessage);
+                    messageHandler.sendMessage(jsonMessage);
+                } catch (JsonProcessingException e) {
+                    System.err.println("Error serializing quit message: " + e.getMessage());
+                    return;
+                }
                 System.out.println("Goodbye!");
                 continue;
             }
@@ -288,11 +300,16 @@ public class GameCLI implements ObserverInterface {
                 return;
             }
         }
-
+        String jsonMessage = null;
         // Special case for batch handling of rotations
         if (action.contains("rotate")) {
             // Rotation commands can be batched
-            currentBatch.add(message);
+            try {
+                jsonMessage = serializer.serializeMessage(message);
+                currentBatch.add(jsonMessage);
+            } catch (JsonProcessingException e) {
+                System.err.println("Error serializing message: " + e.getMessage());
+            }
         } else {
             // If non-rotation command, send any batched rotation commands first
             if (!currentBatch.isEmpty()) {
@@ -300,7 +317,13 @@ public class GameCLI implements ObserverInterface {
             }
 
             // Send the current message
-            messageHandler.handleMessage(message);
+
+            try {
+                jsonMessage = serializer.serializeMessage(message);
+                messageHandler.sendMessage(jsonMessage);
+            } catch (JsonProcessingException e) {
+                System.err.println("Error serializing message: " + e.getMessage());
+            }
         }
     }
 
@@ -824,7 +847,7 @@ public class GameCLI implements ObserverInterface {
     private void sendCurrentBatch() {
         if (!currentBatch.isEmpty()) {
             System.out.println("Sending batch with " + currentBatch.size() + " commands...");
-            messageHandler.handleBatchMessages(new ArrayList<>(currentBatch));
+            messageHandler.sendBatchMessages(new ArrayList<>(currentBatch));
             currentBatch.clear();
         }
     }
@@ -969,7 +992,7 @@ public class GameCLI implements ObserverInterface {
 
         if (!currentBatch.isEmpty()) {
             System.out.println("Batch contents:");
-            for (GameMessage message : currentBatch) {
+            for (String message : currentBatch) {
                 System.out.println("  - " + message);
             }
         }

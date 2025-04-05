@@ -1,31 +1,107 @@
 package it.polimi.ingsw.is25am09.Model.Game;
 
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.StateUpdateMessage;
+import it.polimi.ingsw.is25am09.Socket.SocketConnection; // Interfaccia per le connessioni socket
+
 import java.util.ArrayList;
 import java.util.List;
 
-public class ObserverManager implements ObservableInterface {
-    private final List<ObserverInterface> observers = new ArrayList<>();
+public class ObserverManager {
+    // Singleton instance
+    private static ObserverManager instance;
 
+    // Serializzatore per convertire gli stati in messaggi
+    private final Serializer serializer;
+
+    // Lista delle connessioni socket attive
+    private final List<SocketConnection> connections;
+
+    // Stato corrente
     private String currentState;
     private String currentPlayer;
     private String currentCard;
     private int internalState;
 
-    // Singleton pattern per il ObserverManager
-    private static ObserverManager instance;
-
+    // Costruttore privato per singleton
     private ObserverManager() {
+        this.serializer = new Serializer();
+        this.connections = new ArrayList<>();
+
+        // Stato iniziale
         this.currentState = "WAITING";
         this.currentPlayer = "";
         this.currentCard = "";
         this.internalState = 0;
     }
 
+    // Metodo singleton
     public static synchronized ObserverManager getInstance() {
         if (instance == null) {
             instance = new ObserverManager();
         }
         return instance;
+    }
+
+    public void addConnection(SocketConnection connection) {
+        synchronized (connections) {
+            if (!connections.contains(connection)) {
+                connections.add(connection);
+
+                // Invia immediatamente lo stato corrente al nuovo client
+                try {
+                    StateUpdateMessage initialState = createStateUpdateMessage();
+                    String jsonMessage = serializer.serializeStateUpdateMessage(initialState);
+                    connection.sendMessage(jsonMessage);
+                } catch (Exception e) {
+                    System.err.println("Errore nell'inviare lo stato iniziale: " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    public void removeConnection(SocketConnection connection) {
+        synchronized (connections) {
+            connections.remove(connection);
+        }
+    }
+
+    public void updateAllStates(State state, String player, String card, int internal) {
+        // Aggiorna lo stato interno
+        this.currentState = stateToString(state);
+        this.currentPlayer = player;
+        this.currentCard = card;
+        this.internalState = internal;
+
+        try {
+            // Crea il messaggio di stato
+            StateUpdateMessage message = createStateUpdateMessage();
+
+            // Serializza il messaggio
+            String jsonMessage = serializer.serializeStateUpdateMessage(message);
+
+            // Invia a tutte le connessioni
+            synchronized (connections) {
+                for (SocketConnection connection : connections) {
+                    try {
+                        connection.sendMessage(jsonMessage);
+                    } catch (Exception e) {
+                        System.err.println("Errore nell'inviare messaggio a una connessione: " + e.getMessage());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Errore nell'aggiornare gli stati: " + e.getMessage());
+        }
+    }
+
+    private StateUpdateMessage createStateUpdateMessage() {
+        return new StateUpdateMessage(
+                currentState,
+                currentPlayer,
+                currentCard,
+                internalState
+        );
     }
 
     private String stateToString(State state) {
@@ -43,75 +119,6 @@ public class ObserverManager implements ObservableInterface {
         return className.toUpperCase();
     }
 
-    @Override
-    public void addObserver(ObserverInterface observer) {
-        observers.add(observer);
-    }
-
-    @Override
-    public void removeObserver(ObserverInterface observer) {
-        observers.remove(observer);
-    }
-
-    @Override
-    public void notifyGameStateChanged(State newState) {
-        this.currentState = stateToString(newState);
-        for (ObserverInterface observer : observers) {
-            observer.onGameStateChanged(newState);
-        }
-    }
-
-    @Override
-    public void notifyCurrentPlayerChanged(String newPlayer) {
-        this.currentPlayer = newPlayer;
-        for (ObserverInterface observer : observers) {
-            observer.onCurrentPlayerChanged(newPlayer);
-        }
-    }
-
-    @Override
-    public void notifyCurrentCardChanged(String newCard) {
-        this.currentCard = newCard;
-        for (ObserverInterface observer : observers) {
-            observer.onCurrentCardChanged(newCard);
-        }
-    }
-
-    @Override
-    public void notifyInternalStateChanged(int newInternalState) {
-        this.internalState = newInternalState;
-        for (ObserverInterface observer : observers) {
-            observer.onInternalStateChanged(newInternalState);
-        }
-    }
-
-    // Metodi per aggiornare lo stato dall'esterno (es. dal server)
-    public void updateGameState(State newState) {
-        String stateString = stateToString(newState);
-        if (!this.currentState.equals(stateString)) {
-            notifyGameStateChanged(newState);
-        }
-    }
-
-    public void updateCurrentPlayer(String newPlayer) {
-        if (!this.currentPlayer.equals(newPlayer)) {
-            notifyCurrentPlayerChanged(newPlayer);
-        }
-    }
-
-    public void updateCurrentCard(String newCard) {
-        if (!this.currentCard.equals(newCard)) {
-            notifyCurrentCardChanged(newCard);
-        }
-    }
-
-    public void updateInternalState(int newInternalState) {
-        if (this.internalState != newInternalState) {
-            notifyInternalStateChanged(newInternalState);
-        }
-    }
-
-    // Metodi per ottenere lo stato corrente
     public String getCurrentState() {
         return currentState;
     }
@@ -126,13 +133,5 @@ public class ObserverManager implements ObservableInterface {
 
     public int getInternalState() {
         return internalState;
-    }
-
-    // Metodo di utilità per aggiornare tutti gli stati in una volta
-    public void updateAllStates(State state, String player, String card, int internal) {
-        updateGameState(state);
-        updateCurrentPlayer(player);
-        updateCurrentCard(card);
-        updateInternalState(internal);
     }
 }

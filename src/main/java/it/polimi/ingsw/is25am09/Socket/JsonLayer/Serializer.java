@@ -3,6 +3,7 @@ package it.polimi.ingsw.is25am09.Socket.JsonLayer;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import it.polimi.ingsw.is25am09.Model.Game.State;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
@@ -395,5 +396,24 @@ public class Serializer {
 
     public GameMessage createAcceptFirePowerMessage(String player) {
         return createActionMessage("acceptFirePower", player, new HashMap<>());
+    }
+
+
+    // PER OBSERVER
+    // il resto del procedimento è analogo: creo prima il comando e poi lo serializzo, appena arriva al client
+    // lo deserializzo e aggiorno i valori
+
+
+    public StateUpdateMessage createStateUpdateMessage(String gameState, String currentPlayer,
+                                                       String currentCard, int internalState) {
+        return new StateUpdateMessage(gameState, currentPlayer, currentCard, internalState);
+    }
+
+    public String serializeStateUpdateMessage(StateUpdateMessage message) throws JsonProcessingException {
+        return objectMapper.writeValueAsString(message);
+    }
+
+    public StateUpdateMessage deserializeStateUpdateMessage(String json) throws IOException {
+        return objectMapper.readValue(json, StateUpdateMessage.class);
     }
 }
