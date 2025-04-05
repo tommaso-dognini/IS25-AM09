@@ -1,6 +1,6 @@
-package it.polimi.ingsw.is25am09.Socket;
+package it.polimi.ingsw.is25am09.Socket.Server;
 
-import it.polimi.ingsw.is25am09.Controller.ControllerInterface;
+import it.polimi.ingsw.is25am09.Controller.GameController;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
 
 import java.io.*;
@@ -12,12 +12,14 @@ import java.util.List;
 public class SocketServer {
 
     final ServerSocket listenSocket;
-    final ServerSerializerInterface controller;
+    final ServerSerializerInterface serializer;
     final List<SocketClientHandler> clients = new ArrayList<>();
+    final GameController controller;
 
     public SocketServer(ServerSocket listenSocket) {
         this.listenSocket = listenSocket;
-        this.controller = new Serializer();
+        this.serializer = new Serializer();
+        this.controller = new GameController();
     }
 
     private void runServer() throws IOException {
@@ -27,10 +29,11 @@ public class SocketServer {
             OutputStreamWriter socketTx = new OutputStreamWriter(clientSocket.getOutputStream());
 
             SocketClientHandler handler = new SocketClientHandler(
-                    this.controller,
+                    this.serializer,
                     this,
                     new BufferedReader(socketRx),
-                    new PrintWriter(socketTx)
+                    new PrintWriter(socketTx),
+                    this.controller
             );
 
             synchronized (this.clients){
@@ -65,8 +68,7 @@ public class SocketServer {
 
 
     public static void main(String[] args) throws IOException {
-        String host = args[0];
-        int port = Integer.parseInt(args[1]);
+        int port = 5002; //Port number of the server
 
         ServerSocket listenSocket = new ServerSocket(port);
 

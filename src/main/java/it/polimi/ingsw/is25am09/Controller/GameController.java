@@ -1,18 +1,19 @@
 package it.polimi.ingsw.is25am09.Controller;
 
+import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 
 public class GameController {
-    private GameInterface game;
+    private final GameInterface game;
     private final CommandHistory commandHistory;
     private Thread commandExecutor;
     private volatile boolean running;
     private int playersFinishedAssembling;
 
-    public GameController(GameInterface game) {
-        this.game = game;
+    public GameController() {
+        this.game = new Game();
         this.commandHistory = new CommandHistory();
         this.commandExecutor = null;
         this.running = true;

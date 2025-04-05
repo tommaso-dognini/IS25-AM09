@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is25am09.Socket;
+package it.polimi.ingsw.is25am09.Socket.Server;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
