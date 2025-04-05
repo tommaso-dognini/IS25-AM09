@@ -691,6 +691,9 @@ public class Game implements GameInterface {
 
     public void setState(State state) {
         this.currentState = state;
+        if(this.currentCard!=null) {
+            this.currentCard.resetFireOrEngine();
+        }
         this.internalState = 0;
     }
     public State getState() {
@@ -757,7 +760,7 @@ public class Game implements GameInterface {
         }
     }
 
-    public it.polimi.ingsw.is25am09.Cards.Deck getDeck() {
+    public Deck getDeck() {
         return this.deck;
     }
 
@@ -863,27 +866,5 @@ public class Game implements GameInterface {
             }
         }
         return null; // o lanciare un'eccezione
-    }
-
-    public Map<Player, ShipComponent> getHandledComponents() {
-        return this.handledComponents;
-    }
-
-    public List<ShipComponent> getFlippedComponents() {
-        return this.flippedComponents;
-    }
-
-    public List<ShipComponent> getUnFlippedComponents() {
-        return this.unFlippedComponents;
-    }
-
-    public void saveGameState() {
-        try {
-            GamePersistence.saveGameState(this);
-            System.out.println("Stato del gioco salvato con successo");
-        } catch (IOException e) {
-            System.err.println("Errore durante il salvataggio dello stato del gioco: " + e.getMessage());
-            e.printStackTrace();
-        }
     }
 }
