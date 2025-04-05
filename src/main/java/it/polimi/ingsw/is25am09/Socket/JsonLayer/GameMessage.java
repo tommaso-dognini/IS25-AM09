@@ -10,15 +10,9 @@ import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GameMessage {
     private String messageId;                 // ID univoco del messaggio
-    private String originalMessageId;         // ID del messaggio a cui questo risponde (per risposte)
-    private String action;                    // Nome dell'azione (per ACTION)
+    private String action;                    // Nome dell'azione
     private String playerName;                    // Giocatore che esegue l'azione
     private Map<String, Object> parameters;   // Parametri dell'azione
-    private Boolean success;                  // Flag di successo (per RESPONSE)
-    private String message;                   // Messaggio descrittivo
-    private Object result;                    // Risultato dell'azione (per RESPONSE)
-    private String errorCode;                 // Codice di errore (per ERROR)
-    private Object gameState;                 // Stato del gioco (per UPDATE)
 
     /**
      * Costruttore di default.
@@ -36,13 +30,6 @@ public class GameMessage {
         this.messageId = messageId;
     }
 
-    public String getOriginalMessageId() {
-        return originalMessageId;
-    }
-
-    public void setOriginalMessageId(String originalMessageId) {
-        this.originalMessageId = originalMessageId;
-    }
 
     public String getAction() {
         return action;
@@ -66,46 +53,6 @@ public class GameMessage {
 
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters;
-    }
-
-    public Boolean isSuccess() {
-        return success;
-    }
-
-    public void setSuccess(Boolean success) {
-        this.success = success;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public Object getResult() {
-        return result;
-    }
-
-    public void setResult(Object result) {
-        this.result = result;
-    }
-
-    public String getErrorCode() {
-        return errorCode;
-    }
-
-    public void setErrorCode(String errorCode) {
-        this.errorCode = errorCode;
-    }
-
-    public Object getGameState() {
-        return gameState;
-    }
-
-    public void setGameState(Object gameState) {
-        this.gameState = gameState;
     }
 
     public int getIntParameter(String key) {
