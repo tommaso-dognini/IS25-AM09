@@ -46,9 +46,12 @@ public class GameCLI {
         this.commandProcessor = new CommandProcessor();
         this.messageHandler = messageHandler;
         this.running = false;
-        this.currentState = GameState.WAITING;
+        this.currentState = GameState.TURN;
         this.currentBatch = new ArrayList<>();
         this.validActionsPerState = initValidActionsPerState();
+        this.currentCard = "Planets";
+        this.currentPlayer = "L";
+        this.internalState = 0;
     }
 
     /**
@@ -130,6 +133,7 @@ public class GameCLI {
         activateActions.add("declineEnginePower");
         activateActions.add("acceptFirePower");
         activateActions.add("declineFirePower");
+        turnActions.add("removeBattery");
         validActions.put(GameState.ACTIVATE, activateActions);
 
         // CHECK_TURN state actions
@@ -204,11 +208,6 @@ public class GameCLI {
                 GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
                 messageHandler.handleMessage(quitMessage);
                 System.out.println("Goodbye!");
-                continue;
-            }
-
-            if (input.equalsIgnoreCase("help")) {
-                printHelp();
                 continue;
             }
 
@@ -299,39 +298,148 @@ public class GameCLI {
      * @return true if the action is valid for the current internal state
      */
     private boolean validateTurnStateAction(String action) {
-        switch (internalState) {
-            case 0:
-                // Card's initial state, most card functions are valid here
-                return true;
-            case 1:
-                // For many cards this is accepting/declining
-                return action.equals("accept") || action.equals("decline") ||
-                        action.equals("acceptPaymentAndReward") || action.equals("stopEffect");
-            case 2:
-                // For cards like AbandonedShip this is for removing crew
-                return action.equals("removeAstro") || action.equals("accept") || action.equals("decline");
-            case 3:
-                // For cards like Smugglers this is for resources or battery removal
-                return action.equals("removeResources") || action.equals("removeBatteryFromComponent") ||
-                        action.equals("removeRare") || action.equals("removeBattery");
-            case 4:
-                // For cards like MeteorShower/Pirates this is rolling dice
-                return action.equals("rollShotDice") || action.equals("rollMeteorDice") ||
-                        action.equals("acceptReward") || action.equals("declineReward") ||
-                        action.equals("addResources") || action.equals("removeResources");
-            case 5:
-                // For MeteorShower/Pirates this is shield activation
-                return action.equals("activateShield") || action.equals("declineShield");
-            case 6:
-                // For MeteorShower this is component removal or effect application
-                return action.equals("applyEffect") || action.equals("activateDoubleCannon") ||
-                        action.equals("declineDoubleCannon");
-            case -5:
-                // Battery removal state
-                return action.equals("removeBattery");
+        // Per tutti i tipi di carte
+        if (internalState == -5) {
+            return action.equalsIgnoreCase("removeBattery");
+        }
+
+        // Validazioni specifiche per carta e stato interno
+        switch (currentCard) {
+            case "AbandonedShip":
+                switch (internalState) {
+                    case 0:
+                        return action.equalsIgnoreCase("acceptPaymentAndReward") || action.equalsIgnoreCase("decline");
+                    case 2:
+                        return action.equalsIgnoreCase("removeAstro");
+                    case 3:
+                        return action.equalsIgnoreCase("addCosmicCredits");
+                    default:
+                        return false;
+                }
+
+            case "AbandonedStation":
+                switch (internalState) {
+                    case 0:
+                        return action.equalsIgnoreCase("accept") || action.equalsIgnoreCase("decline");
+                    case 1:
+                        return action.equalsIgnoreCase("removeResources") || action.equalsIgnoreCase("addResources") ||
+                                action.equalsIgnoreCase("stopEffect");
+                    default:
+                        return false;
+                }
+
+            case "Epidemy":
+            case "StarDust":
+                // Applica automaticamente l'effetto, nessuna azione richiesta
+                return false;
+
+            case "MeteorShower":
+                switch (internalState) {
+                    case 0:
+                        return action.equalsIgnoreCase("rollMeteorDice");
+                    case 1:
+                        return action.equalsIgnoreCase("applyEffect");
+                    case 2:
+                        return action.equalsIgnoreCase("activateShield") || action.equalsIgnoreCase("declineShield");
+                    case 3:
+                        return action.equalsIgnoreCase("activateDoubleCannon") || action.equalsIgnoreCase("declineDoubleCannon");
+                    default:
+                        return false;
+                }
+
+            case "OpenSpace":
+                // Gestita nello stato ACTIVATE
+                return false;
+
+            case "Pirates":
+                switch (internalState) {
+                    case 0:
+                        return action.equalsIgnoreCase("attackResult");
+                    case 1:
+                        // Dopo attacco riuscito
+                        return action.equalsIgnoreCase("accept") || action.equalsIgnoreCase("decline");
+                    case 2:
+                        // Primo giocatore sconfitto
+                        return action.equalsIgnoreCase("rollShotDice");
+                    case 3:
+                        // Altri giocatori sconfitti
+                        return action.equalsIgnoreCase("rollShotDice");
+                    case 4:
+                        return action.equalsIgnoreCase("acceptReward") || action.equalsIgnoreCase("declineReward");
+                    case 5:
+                        return action.equalsIgnoreCase("activateShield") || action.equalsIgnoreCase("declineShield");
+                    case 6:
+                        return action.equalsIgnoreCase("applyEffect");
+                    default:
+                        return false;
+                }
+
+            case "Planets":
+                switch (internalState) {
+                    case 0:
+                        return action.equalsIgnoreCase("choosePlanet") || action.equalsIgnoreCase("decline");
+                    case 1:
+                        // Non usato per planets
+                        return false;
+                    case 2:
+                        return action.equalsIgnoreCase("addResources") || action.equalsIgnoreCase("removeResources") ||
+                                action.equalsIgnoreCase("stopEffect");
+                    default:
+                        return false;
+                }
+
+            case "Slavers":
+                switch (internalState) {
+                    case 0:
+                        return action.equalsIgnoreCase("attackResult");
+                    case 1:
+                        return action.equalsIgnoreCase("removeAnInhabitant");
+                    case 4:
+                        return action.equalsIgnoreCase("acceptReward") || action.equalsIgnoreCase("declineReward");
+                    default:
+                        return false;
+                }
+
+            case "Smugglers":
+                switch (internalState) {
+                    case 0:
+                        return action.equalsIgnoreCase("attackResult");
+                    case 1:
+                        return action.equalsIgnoreCase("accept") || action.equalsIgnoreCase("decline");
+                    case 2:
+                        return action.equalsIgnoreCase("removeRare");
+                    case 3:
+                        return action.equalsIgnoreCase("removeBatteryFromComponent");
+                    case 4:
+                        return action.equalsIgnoreCase("addResources") || action.equalsIgnoreCase("removeResources") ||
+                                action.equalsIgnoreCase("stopEffect");
+                    default:
+                        return false;
+                }
+
+            case "WarZone":
+                switch (internalState) {
+                    case 0:
+                        return false; // Stato automatico
+                    case 1:
+                        return false; // Stato automatico
+                    case 2:
+                        return action.equalsIgnoreCase("removeAstro");
+                    case 3:
+                        return action.equalsIgnoreCase("removeResources");
+                    case 4:
+                        return action.equalsIgnoreCase("rollShotDice");
+                    case 5:
+                        return action.equalsIgnoreCase("activateShield") || action.equalsIgnoreCase("declineShield");
+                    case 6:
+                        return action.equalsIgnoreCase("applyEffect");
+                    default:
+                        return false;
+                }
+
             default:
-                // For any other internal state, allow general actions
-                return true;
+                // Comportamento di default
+                return false;
         }
     }
 
@@ -342,20 +450,347 @@ public class GameCLI {
      * @return true if the action is valid for the current internal state
      */
     private boolean validateActivateStateAction(String action) {
+        // Per tutti i tipi di carte
+        if (internalState == -5) {
+            return action.equalsIgnoreCase("removeBattery");
+        }
+
         switch (internalState) {
             case 0:
-                // For engine power activation/decline
-                return action.equals("acceptEnginePower") || action.equals("declineEnginePower");
+                // Engine power activation state
+                return action.equalsIgnoreCase("acceptEnginePower") || action.equalsIgnoreCase("declineEnginePower");
             case 1:
-                // For fire power activation/decline
-                return action.equals("acceptFirePower") || action.equals("declineFirePower");
-            case -5:
-                // Battery removal state
-                return action.equals("removeBattery");
+                // Fire power activation state
+                return action.equalsIgnoreCase("acceptFirePower") || action.equalsIgnoreCase("declineFirePower");
             default:
-                // For any other internal state, allow general activate actions
-                return true;
+                // Per qualsiasi altro stato interno
+                return false;
         }
+    }
+
+    /**
+     * Filters actions available in the TURN state based on the current internal state and card
+     *
+     * @param actions The list of actions available in the TURN state
+     * @return The filtered list of actions
+     */
+    private List<String> filterTurnStateActions(List<String> actions) {
+        List<String> filtered = new ArrayList<>();
+
+        // Per tutti i tipi di carte
+        if (internalState == -5) {
+            for (String action : actions) {
+                if (action.equalsIgnoreCase("removeBattery")) {
+                    filtered.add(action);
+                }
+            }
+            return filtered;
+        }
+
+        // Filtraggio specifico per carta e stato interno
+        switch (currentCard) {
+            case "AbandonedShip":
+                switch (internalState) {
+                    case 0:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("acceptPaymentAndReward") || action.equalsIgnoreCase("decline")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 2:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("removeAstro")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 3:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("addCosmicCredits")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                }
+                break;
+
+            case "AbandonedStation":
+                switch (internalState) {
+                    case 0:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("accept") || action.equalsIgnoreCase("decline")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 1:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("removeResources") || action.equalsIgnoreCase("addResources") ||
+                                    action.equalsIgnoreCase("stopEffect")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                }
+                break;
+
+            case "Epidemy":
+            case "StarDust":
+                // Non ci sono azioni manuali per queste carte
+                break;
+
+            case "MeteorShower":
+                switch (internalState) {
+                    case 0:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("rollMeteorDice")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 1:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("applyEffect")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 2:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("activateShield") || action.equalsIgnoreCase("declineShield")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 3:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("activateDoubleCannon") || action.equalsIgnoreCase("declineDoubleCannon")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                }
+                break;
+
+            case "Pirates":
+                switch (internalState) {
+                    case 0:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("attackResult")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 1:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("accept") || action.equalsIgnoreCase("decline")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 2:
+                    case 3:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("rollShotDice")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 4:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("acceptReward") || action.equalsIgnoreCase("declineReward")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 5:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("activateShield") || action.equalsIgnoreCase("declineShield")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 6:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("applyEffect")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                }
+                break;
+
+            case "Planets":
+                switch (internalState) {
+                    case 0:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("choosePlanet") || action.equalsIgnoreCase("decline")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 2:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("addResources") || action.equalsIgnoreCase("removeResources") ||
+                                    action.equalsIgnoreCase("stopEffect")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                }
+                break;
+
+            case "Slavers":
+                switch (internalState) {
+                    case 0:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("attackResult")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 1:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("removeAnInhabitant")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 4:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("acceptReward") || action.equalsIgnoreCase("declineReward")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                }
+                break;
+
+            case "Smugglers":
+                switch (internalState) {
+                    case 0:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("attackResult")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 1:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("accept") || action.equalsIgnoreCase("decline")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 2:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("removeRare")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 3:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("removeBatteryFromComponent")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 4:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("addResources") || action.equalsIgnoreCase("removeResources") ||
+                                    action.equalsIgnoreCase("stopEffect")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                }
+                break;
+
+            case "WarZone":
+                switch (internalState) {
+                    case 2:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("removeAstro")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 3:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("removeResources")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 4:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("rollShotDice")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 5:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("activateShield") || action.equalsIgnoreCase("declineShield")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                    case 6:
+                        for (String action : actions) {
+                            if (action.equalsIgnoreCase("applyEffect")) {
+                                filtered.add(action);
+                            }
+                        }
+                        break;
+                }
+                break;
+        }
+
+        return filtered;
+    }
+
+    /**
+     * Filters actions available in the ACTIVATE state based on the current internal state
+     *
+     * @param actions The list of actions available in the ACTIVATE state
+     * @return The filtered list of actions
+     */
+    private List<String> filterActivateStateActions(List<String> actions) {
+        List<String> filtered = new ArrayList<>();
+
+        // Per tutti i tipi di carte
+        if (internalState == -5) {
+            for (String action : actions) {
+                if (action.equalsIgnoreCase("removeBattery")) {
+                    filtered.add(action);
+                }
+            }
+            return filtered;
+        }
+
+        switch (internalState) {
+            case 0:
+                // Engine power activation state
+                for (String action : actions) {
+                    if (action.equalsIgnoreCase("acceptEnginePower") || action.equalsIgnoreCase("declineEnginePower")) {
+                        filtered.add(action);
+                    }
+                }
+                break;
+            case 1:
+                // Fire power activation state
+                for (String action : actions) {
+                    if (action.equalsIgnoreCase("acceptFirePower") || action.equalsIgnoreCase("declineFirePower")) {
+                        filtered.add(action);
+                    }
+                }
+                break;
+        }
+
+        return filtered;
     }
 
     /**
@@ -403,6 +838,7 @@ public class GameCLI {
         }
 
         System.out.println("\n=== AVAILABLE COMMANDS ===");
+        System.out.println("(You can ignore case)");
         System.out.println("Commands available in the current state:");
 
         List<String> validActions = validActionsPerState.get(currentState);
@@ -438,130 +874,6 @@ public class GameCLI {
         System.out.println("  help - Show this help");
         System.out.println("  exit - Quit the game");
         System.out.println();
-    }
-
-    /**
-     * Filters actions available in the TURN state based on the current internal state
-     *
-     * @param actions The list of actions available in the TURN state
-     * @return The filtered list of actions
-     */
-    private List<String> filterTurnStateActions(List<String> actions) {
-        List<String> filtered = new ArrayList<>();
-
-        switch (internalState) {
-            case 0:
-                // Initial state, most actions may be valid depending on card
-                return actions;
-            case 1:
-                // Accept/decline state
-                for (String action : actions) {
-                    if (action.equals("accept") || action.equals("decline") ||
-                            action.equals("acceptPaymentAndReward") || action.equals("stopEffect")) {
-                        filtered.add(action);
-                    }
-                }
-                break;
-            case 2:
-                // Remove crew state (e.g., AbandonedShip)
-                for (String action : actions) {
-                    if (action.equals("removeAstro") || action.equals("accept") || action.equals("decline")) {
-                        filtered.add(action);
-                    }
-                }
-                break;
-            case 3:
-                // Resource removal state (e.g., Smugglers)
-                for (String action : actions) {
-                    if (action.equals("removeResources") || action.equals("removeBatteryFromComponent") ||
-                            action.equals("removeRare") || action.equals("removeBattery")) {
-                        filtered.add(action);
-                    }
-                }
-                break;
-            case 4:
-                // Dice rolling state (e.g., MeteorShower/Pirates)
-                for (String action : actions) {
-                    if (action.equals("rollShotDice") || action.equals("rollMeteorDice") ||
-                            action.equals("acceptReward") || action.equals("declineReward") ||
-                            action.equals("addResources") || action.equals("removeResources")) {
-                        filtered.add(action);
-                    }
-                }
-                break;
-            case 5:
-                // Shield activation state
-                for (String action : actions) {
-                    if (action.equals("activateShield") || action.equals("declineShield")) {
-                        filtered.add(action);
-                    }
-                }
-                break;
-            case 6:
-                // Double cannon activation or effect application state
-                for (String action : actions) {
-                    if (action.equals("applyEffect") || action.equals("activateDoubleCannon") ||
-                            action.equals("declineDoubleCannon")) {
-                        filtered.add(action);
-                    }
-                }
-                break;
-            case -5:
-                // Battery removal state
-                for (String action : actions) {
-                    if (action.equals("removeBattery")) {
-                        filtered.add(action);
-                    }
-                }
-                break;
-            default:
-                // Default behavior for any other internal state
-                return actions;
-        }
-
-        return filtered;
-    }
-
-    /**
-     * Filters actions available in the ACTIVATE state based on the current internal state
-     *
-     * @param actions The list of actions available in the ACTIVATE state
-     * @return The filtered list of actions
-     */
-    private List<String> filterActivateStateActions(List<String> actions) {
-        List<String> filtered = new ArrayList<>();
-
-        switch (internalState) {
-            case 0:
-                // Engine power activation state
-                for (String action : actions) {
-                    if (action.equals("acceptEnginePower") || action.equals("declineEnginePower")) {
-                        filtered.add(action);
-                    }
-                }
-                break;
-            case 1:
-                // Fire power activation state
-                for (String action : actions) {
-                    if (action.equals("acceptFirePower") || action.equals("declineFirePower")) {
-                        filtered.add(action);
-                    }
-                }
-                break;
-            case -5:
-                // Battery removal state
-                for (String action : actions) {
-                    if (action.equals("removeBattery")) {
-                        filtered.add(action);
-                    }
-                }
-                break;
-            default:
-                // Default behavior for any other internal state
-                return actions;
-        }
-
-        return filtered;
     }
 
     /**

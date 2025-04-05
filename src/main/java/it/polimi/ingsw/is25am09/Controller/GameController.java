@@ -71,11 +71,6 @@ public class GameController {
 
 
     public void createAndAddToPileCommand(GameMessage message) {
-        // Solo i messaggi di tipo ACTION dovrebbero creare comandi
-        if (message.getMessageType() != MessageType.ACTION) {
-            System.out.println("Non è un messaggio di azione: " + message.getMessageType());
-            return;
-        }
 
         Command command = CommandFactory.createCommand(message, this.game, this);
         synchronized (this.commandHistory) {
