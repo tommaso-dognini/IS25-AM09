@@ -2,14 +2,10 @@ package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Scanner;
+import java.util.*;
 
 
-public class GameCLI {
+public class GameCLI implements ObserverInterface {
     private final CommandProcessor commandProcessor;
     private String playerName;
     private boolean running;
@@ -20,21 +16,10 @@ public class GameCLI {
     private String currentCard;
     private String currentPlayer;
     private int internalState;
-    private GameState currentState;
-    public enum GameState {
-        WAITING,
-        ASSEMBLING,
-        SHIP_CHECKING,
-        INHABITANTS_PLACING,
-        DRAWING,
-        TURN,
-        ACTIVATE,
-        CHECK_TURN,
-        REWARD
-    }
+    private String currentState;
 
     // Map of valid actions for each game state
-    private final Map<GameState, List<String>> validActionsPerState;
+    private final Map<String, List<String>> validActionsPerState;
 
     // gestisce i messaggi, sarà passato nel costruttore (RMI o socket, ognuno lo implementa in modo diverso)
     public interface MessageHandler {
@@ -46,7 +31,7 @@ public class GameCLI {
         this.commandProcessor = new CommandProcessor();
         this.messageHandler = messageHandler;
         this.running = false;
-        this.currentState = GameState.TURN;
+        this.currentState = "TURN";
         this.currentBatch = new ArrayList<>();
         this.validActionsPerState = initValidActionsPerState();
         this.currentCard = "Planets";
@@ -54,17 +39,45 @@ public class GameCLI {
         this.internalState = 0;
     }
 
+    @Override
+    public void onGameStateChanged(String newState) {
+        try {
+            this.currentState = newState;
+            System.out.println("[STATE UPDATE] Game state changed to: " + this.currentState);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Unknown game state: " + newState);
+        }
+    }
+
+    @Override
+    public void onCurrentPlayerChanged(String newPlayer) {
+        this.currentPlayer = newPlayer;
+        System.out.println("[STATE UPDATE] Current player changed to: " + newPlayer);
+    }
+
+    @Override
+    public void onCurrentCardChanged(String newCard) {
+        this.currentCard = newCard;
+        System.out.println("[STATE UPDATE] Current card changed to: " + newCard);
+    }
+
+    @Override
+    public void onInternalStateChanged(int newInternalState) {
+        this.internalState = newInternalState;
+        System.out.println("[STATE UPDATE] Internal state changed to: " + newInternalState);
+    }
+
     /**
      * Initialize valid actions for each game state
      */
-    private Map<GameState, List<String>> initValidActionsPerState() {
-        Map<GameState, List<String>> validActions = new HashMap<>();
+    private Map<String, List<String>> initValidActionsPerState() {
+        Map<String, List<String>> validActions = new HashMap<>();
 
         // WAITING state actions
         List<String> waitingActions = new ArrayList<>();
         waitingActions.add("addPlayer");
         waitingActions.add("startGame");
-        validActions.put(GameState.WAITING, waitingActions);
+        validActions.put("WAITING", waitingActions);
 
         // ASSEMBLING state actions
         List<String> assemblingActions = new ArrayList<>();
@@ -82,25 +95,25 @@ public class GameCLI {
         assemblingActions.add("checkCardPile");
         assemblingActions.add("moveHourGlass");
         assemblingActions.add("finishAssembling");
-        validActions.put(GameState.ASSEMBLING, assemblingActions);
+        validActions.put("ASSEMBLING", assemblingActions);
 
         // SHIP_CHECKING state actions
         List<String> shipCheckingActions = new ArrayList<>();
         shipCheckingActions.add("startChecking");
         shipCheckingActions.add("removeComponent");
         shipCheckingActions.add("endChecking");
-        validActions.put(GameState.SHIP_CHECKING, shipCheckingActions);
+        validActions.put("SHIPCHECKING", shipCheckingActions);
 
         // INHABITANTS_PLACING state actions
         List<String> inhabitantsPlacingActions = new ArrayList<>();
         inhabitantsPlacingActions.add("placeInhabitant");
         inhabitantsPlacingActions.add("finishPlacingInhabitants");
-        validActions.put(GameState.INHABITANTS_PLACING, inhabitantsPlacingActions);
+        validActions.put("INHABITANTSPLACING", inhabitantsPlacingActions);
 
         // DRAWING state actions
         List<String> drawingActions = new ArrayList<>();
         drawingActions.add("getFirstCard");
-        validActions.put(GameState.DRAWING, drawingActions);
+        validActions.put("DRAWING", drawingActions);
 
         // TURN state actions
         List<String> turnActions = new ArrayList<>();
@@ -125,7 +138,7 @@ public class GameCLI {
         turnActions.add("removeAnInhabitant");
         turnActions.add("removeBattery");
         turnActions.add("applyEffect");
-        validActions.put(GameState.TURN, turnActions);
+        validActions.put("TURN", turnActions);
 
         // ACTIVATE state actions
         List<String> activateActions = new ArrayList<>();
@@ -134,17 +147,17 @@ public class GameCLI {
         activateActions.add("acceptFirePower");
         activateActions.add("declineFirePower");
         turnActions.add("removeBattery");
-        validActions.put(GameState.ACTIVATE, activateActions);
+        validActions.put("ACTIVATE", activateActions);
 
         // CHECK_TURN state actions
         List<String> checkTurnActions = new ArrayList<>();
         checkTurnActions.add("checkTurn");
-        validActions.put(GameState.CHECK_TURN, checkTurnActions);
+        validActions.put("CHECKTURN", checkTurnActions);
 
         // REWARD state actions
         List<String> rewardActions = new ArrayList<>();
         rewardActions.add("chooseBestShip");
-        validActions.put(GameState.REWARD, rewardActions);
+        validActions.put("REWARD", rewardActions);
 
         return validActions;
     }
@@ -247,10 +260,10 @@ public class GameCLI {
         }
 
         // Check if current player for states that require it
-        if (currentState != GameState.WAITING &&
-                currentState != GameState.ASSEMBLING &&
-                currentState != GameState.SHIP_CHECKING &&
-                currentState != GameState.INHABITANTS_PLACING) {
+        if (!Objects.equals(currentState, "WAITING") &&
+                !Objects.equals(currentState, "ASSEMBLING") &&
+                !Objects.equals(currentState, "SHIP_CHECKING") &&
+                !Objects.equals(currentState, "INHABITANTS_PLACING")) {
 
             if (!message.getPlayerName().equals(currentPlayer)) {
                 System.err.println("It's not your turn! Current player is: " + currentPlayer);
@@ -259,7 +272,7 @@ public class GameCLI {
         }
 
         // Additional validation for TURN state based on internalState
-        if (currentState == GameState.TURN) {
+        if (Objects.equals(currentState, "TURN")) {
             boolean isValid = validateTurnStateAction(action);
             if (!isValid) {
                 System.err.println("Action '" + action + "' is not valid with the current internal state: " + internalState);
@@ -268,7 +281,7 @@ public class GameCLI {
         }
 
         // Additional validation for ACTIVATE state
-        if (currentState == GameState.ACTIVATE) {
+        if (Objects.equals(currentState, "ACTIVATE")) {
             boolean isValid = validateActivateStateAction(action);
             if (!isValid) {
                 System.err.println("Action '" + action + "' is not valid with the current internal state: " + internalState);
@@ -846,9 +859,9 @@ public class GameCLI {
             // Filter actions based on internal state for TURN and ACTIVATE states
             List<String> filteredActions = validActions;
 
-            if (currentState == GameState.TURN) {
+            if (Objects.equals(currentState, "TURN")) {
                 filteredActions = filterTurnStateActions(validActions);
-            } else if (currentState == GameState.ACTIVATE) {
+            } else if (Objects.equals(currentState, "ACTIVATE")) {
                 filteredActions = filterActivateStateActions(validActions);
             }
 
@@ -881,7 +894,7 @@ public class GameCLI {
      */
     private void printContextHelp() {
         if (currentCard != null && !currentCard.isEmpty()) {
-            if (currentState == GameState.TURN) {
+            if (currentState == "TURN") {
                 switch (currentCard) {
                     case "AbandonedShip":
                         if (internalState == 0) {
@@ -928,7 +941,7 @@ public class GameCLI {
                         System.out.println("\nWarZone Card: Follow instructions for the current penalty line.");
                         break;
                 }
-            } else if (currentState == GameState.ACTIVATE) {
+            } else if (currentState == "ACTIVATE") {
                 if (internalState == 0) {
                     System.out.println("\nYou need to accept or decline engine power for each engine.");
                 } else if (internalState == 1) {
@@ -976,7 +989,7 @@ public class GameCLI {
         this.internalState = internalState;
     }
 
-    public void setCurrentState(GameState currentState) {
+    public void setCurrentState(String currentState) {
         this.currentState = currentState;
     }
 
