@@ -1,5 +1,7 @@
 package it.polimi.ingsw.is25am09.Socket.Client;
 
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+
 import java.io.BufferedWriter;
 import java.io.PrintWriter;
 
@@ -19,6 +21,12 @@ public class SocketServerHandler implements VirtualServerSocket {
     public void add(Integer number) {
         output.println("add");
         output.println(number);
+        output.flush();
+    }
+
+    @Override
+    public void send(GameMessage message) {
+        output.println(message);
         output.flush();
     }
 

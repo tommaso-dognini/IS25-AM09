@@ -27,6 +27,7 @@ public class SocketServer {
         while ((clientSocket = this.listenSocket.accept()) != null) {
             InputStreamReader socketRx = new InputStreamReader(clientSocket.getInputStream());
             OutputStreamWriter socketTx = new OutputStreamWriter(clientSocket.getOutputStream());
+            System.out.println("Client connected: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort());
 
             SocketClientHandler handler = new SocketClientHandler(
                     this.serializer,

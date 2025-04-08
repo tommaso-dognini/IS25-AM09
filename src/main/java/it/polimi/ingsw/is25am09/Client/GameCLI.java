@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Client;
 
+import it.polimi.ingsw.is25am09.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 
 import java.util.ArrayList;
@@ -229,6 +230,47 @@ public class GameCLI {
         }
     }
 
+    public void run(SocketServerHandler out) {
+        if (!running) {
+            initialize();
+            if (!running) return;
+        }
+
+        Scanner scanner = new Scanner(System.in);
+
+        while (running) {
+            printHelp();
+            String input = scanner.nextLine().trim();
+
+            if (input.equalsIgnoreCase("exit")) {
+                running = false;
+                if (!currentBatch.isEmpty()) {
+                    sendCurrentBatch();
+                }
+                GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
+                messageHandler.handleMessage(quitMessage);
+                System.out.println("Goodbye!");
+                continue;
+            }
+
+            if (input.equalsIgnoreCase("debug")) {
+                printDebugInfo();
+                continue;
+            }
+
+            if (input.equalsIgnoreCase("sendbatch")) {
+                sendCurrentBatch();
+                continue;
+            }
+
+            // Processa il comando normale
+            GameMessage message = commandProcessor.parseCommand(input);
+            if (message != null) {
+                processMessage(message, out);
+            }
+        }
+    }
+
     /**
      * Processes a message, checking if it's valid for the current game state, player,
      * and internal state before sending it to the server.
@@ -288,6 +330,62 @@ public class GameCLI {
 
             // Send the current message
             messageHandler.handleMessage(message);
+        }
+    }
+
+    public void processMessage(GameMessage message, SocketServerHandler out) {
+        if (message == null) return;
+
+        String action = message.getAction();
+
+        // Check if action is valid for current state
+        if (!isActionValidForCurrentState(action)) {
+            System.err.println("Action '" + action + "' is not valid in the " + currentState + " state!");
+            return;
+        }
+
+        // Check if current player for states that require it
+        if (currentState != GameState.WAITING &&
+                currentState != GameState.ASSEMBLING &&
+                currentState != GameState.SHIP_CHECKING &&
+                currentState != GameState.INHABITANTS_PLACING) {
+
+            if (!message.getPlayerName().equals(currentPlayer)) {
+                System.err.println("It's not your turn! Current player is: " + currentPlayer);
+                return;
+            }
+        }
+
+        // Additional validation for TURN state based on internalState
+        if (currentState == GameState.TURN) {
+            boolean isValid = validateTurnStateAction(action);
+            if (!isValid) {
+                System.err.println("Action '" + action + "' is not valid with the current internal state: " + internalState);
+                return;
+            }
+        }
+
+        // Additional validation for ACTIVATE state
+        if (currentState == GameState.ACTIVATE) {
+            boolean isValid = validateActivateStateAction(action);
+            if (!isValid) {
+                System.err.println("Action '" + action + "' is not valid with the current internal state: " + internalState);
+                return;
+            }
+        }
+
+        // Special case for batch handling of rotations
+        if (action.contains("rotate")) {
+            // Rotation commands can be batched
+            currentBatch.add(message);
+        } else {
+            // If non-rotation command, send any batched rotation commands first
+            if (!currentBatch.isEmpty()) {
+                sendCurrentBatch();
+            }
+
+            // Send the current message
+            out.send(message);
         }
     }
 

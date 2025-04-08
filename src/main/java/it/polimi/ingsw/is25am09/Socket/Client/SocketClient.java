@@ -29,7 +29,7 @@ public class SocketClient implements VirtualViewSocket {
                 throw new RuntimeException(e);
             }
         }).start();
-        cli.run();
+        cli.run(output);
     }
 
     // comunicazione dal server al client

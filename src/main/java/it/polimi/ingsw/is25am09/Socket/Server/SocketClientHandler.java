@@ -31,6 +31,7 @@ public class SocketClientHandler implements VirtualViewSocket {
     public void runVirtualView() throws IOException {
         String line;
         while ((line = input.readLine()) != null) {
+            System.out.println("Received message: " + line);
              serializer.deserializeMessage(line);
              //TODO: Implement the logic to handle the message
         }
