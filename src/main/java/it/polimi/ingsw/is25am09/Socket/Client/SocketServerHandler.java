@@ -17,7 +17,9 @@ public class SocketServerHandler implements VirtualServerSocket {
     }
 
     @Override
-    public void send(GameMessage message) {
+    public void send(String message) {
+        message = message.replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
+        System.out.println("Sending message to server: " + message);
         output.println(message);
         output.flush();
     }

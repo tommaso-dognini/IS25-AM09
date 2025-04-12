@@ -244,7 +244,9 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        if(this.currentPlayer!= null) {
+            this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        }
     }
 
     //WAITING
