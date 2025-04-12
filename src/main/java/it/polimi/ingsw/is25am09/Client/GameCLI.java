@@ -39,8 +39,8 @@ public class GameCLI {
 
     // gestisce i messaggi, sarà passato nel costruttore (RMI o socket, ognuno lo implementa in modo diverso)
     public interface MessageHandler {
-        void handleMessage(GameMessage message);
-        void handleBatchMessages(List<GameMessage> messages);
+        void handleMessage(GameMessage message, SocketServerHandler out);
+        void handleBatchMessages(List<GameMessage> messages, SocketServerHandler out);
     }
 
     public GameCLI(MessageHandler messageHandler) {
@@ -153,20 +153,22 @@ public class GameCLI {
     // stampa i messaggi a console (per debug)
     public static class ConsoleMessageHandler implements MessageHandler {
         @Override
-        public void handleMessage(GameMessage message) {
+        public void handleMessage(GameMessage message, SocketServerHandler out) {
             System.out.println("[DEBUG] Message created: " + message);
+            out.send(message);
         }
 
         @Override
-        public void handleBatchMessages(List<GameMessage> messages) {
+        public void handleBatchMessages(List<GameMessage> messages, SocketServerHandler out) {
             System.out.println("[DEBUG] Batch with " + messages.size() + " messages created");
             for (GameMessage message : messages) {
                 System.out.println("[DEBUG]   - " + message);
+                out.send(message);
             }
         }
     }
 
-    public void initialize() {
+    public void initialize(SocketServerHandler out) {
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("=== GALAXY TRUCKER GAME CLI ===");
@@ -183,56 +185,15 @@ public class GameCLI {
 
         // Invia il messaggio di aggiunta del giocatore
         GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(playerName);
-        messageHandler.handleMessage(addPlayerMessage);
+        messageHandler.handleMessage(addPlayerMessage, out);
 
         System.out.println("Player name set to: " + playerName);
         running = true;
     }
 
-    public void run() {
-        if (!running) {
-            initialize();
-            if (!running) return;
-        }
-
-        Scanner scanner = new Scanner(System.in);
-
-        while (running) {
-            printHelp();
-            String input = scanner.nextLine().trim();
-
-            if (input.equalsIgnoreCase("exit")) {
-                running = false;
-                if (!currentBatch.isEmpty()) {
-                    sendCurrentBatch();
-                }
-                GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
-                messageHandler.handleMessage(quitMessage);
-                System.out.println("Goodbye!");
-                continue;
-            }
-
-            if (input.equalsIgnoreCase("debug")) {
-                printDebugInfo();
-                continue;
-            }
-
-            if (input.equalsIgnoreCase("sendbatch")) {
-                sendCurrentBatch();
-                continue;
-            }
-
-            // Processa il comando normale
-            GameMessage message = commandProcessor.parseCommand(input);
-            if (message != null) {
-                processMessage(message);
-            }
-        }
-    }
-
     public void run(SocketServerHandler out) {
         if (!running) {
-            initialize();
+            initialize(out);
             if (!running) return;
         }
 
@@ -245,10 +206,10 @@ public class GameCLI {
             if (input.equalsIgnoreCase("exit")) {
                 running = false;
                 if (!currentBatch.isEmpty()) {
-                    sendCurrentBatch();
+                    sendCurrentBatch(out);
                 }
                 GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
-                messageHandler.handleMessage(quitMessage);
+                messageHandler.handleMessage(quitMessage, out);
                 System.out.println("Goodbye!");
                 continue;
             }
@@ -259,7 +220,7 @@ public class GameCLI {
             }
 
             if (input.equalsIgnoreCase("sendbatch")) {
-                sendCurrentBatch();
+                sendCurrentBatch(out);
                 continue;
             }
 
@@ -276,63 +237,8 @@ public class GameCLI {
      * and internal state before sending it to the server.
      *
      * @param message The GameMessage to process
+     * @param out     The SocketServerHandler to send the message to
      */
-    public void processMessage(GameMessage message) {
-        if (message == null) return;
-
-        String action = message.getAction();
-
-        // Check if action is valid for current state
-        if (!isActionValidForCurrentState(action)) {
-            System.err.println("Action '" + action + "' is not valid in the " + currentState + " state!");
-            return;
-        }
-
-        // Check if current player for states that require it
-        if (currentState != GameState.WAITING &&
-                currentState != GameState.ASSEMBLING &&
-                currentState != GameState.SHIP_CHECKING &&
-                currentState != GameState.INHABITANTS_PLACING) {
-
-            if (!message.getPlayerName().equals(currentPlayer)) {
-                System.err.println("It's not your turn! Current player is: " + currentPlayer);
-                return;
-            }
-        }
-
-        // Additional validation for TURN state based on internalState
-        if (currentState == GameState.TURN) {
-            boolean isValid = validateTurnStateAction(action);
-            if (!isValid) {
-                System.err.println("Action '" + action + "' is not valid with the current internal state: " + internalState);
-                return;
-            }
-        }
-
-        // Additional validation for ACTIVATE state
-        if (currentState == GameState.ACTIVATE) {
-            boolean isValid = validateActivateStateAction(action);
-            if (!isValid) {
-                System.err.println("Action '" + action + "' is not valid with the current internal state: " + internalState);
-                return;
-            }
-        }
-
-        // Special case for batch handling of rotations
-        if (action.contains("rotate")) {
-            // Rotation commands can be batched
-            currentBatch.add(message);
-        } else {
-            // If non-rotation command, send any batched rotation commands first
-            if (!currentBatch.isEmpty()) {
-                sendCurrentBatch();
-            }
-
-            // Send the current message
-            messageHandler.handleMessage(message);
-        }
-    }
-
     public void processMessage(GameMessage message, SocketServerHandler out) {
         if (message == null) return;
 
@@ -381,7 +287,7 @@ public class GameCLI {
         } else {
             // If non-rotation command, send any batched rotation commands first
             if (!currentBatch.isEmpty()) {
-                sendCurrentBatch();
+                sendCurrentBatch(out);
             }
 
             // Send the current message
@@ -906,10 +812,10 @@ public class GameCLI {
         return validActions.contains(action);
     }
 
-    private void sendCurrentBatch() {
+    private void sendCurrentBatch(SocketServerHandler out) {
         if (!currentBatch.isEmpty()) {
             System.out.println("Sending batch with " + currentBatch.size() + " commands...");
-            messageHandler.handleBatchMessages(new ArrayList<>(currentBatch));
+            messageHandler.handleBatchMessages(new ArrayList<>(currentBatch), out);
             currentBatch.clear();
         }
     }
@@ -1078,10 +984,10 @@ public class GameCLI {
         this.currentState = currentState;
     }
 
-    public static void main(String[] args) {
-        // Esempio di utilizzo con un handler che stampa a console
-        // qui ci vanno socket o RMI
-        GameCLI cli = new GameCLI(new ConsoleMessageHandler());
-        cli.run();
-    }
+//    public static void main(String[] args) {
+//        // Esempio di utilizzo con un handler che stampa a console
+//        // qui ci vanno socket o RMI
+//        GameCLI cli = new GameCLI(new ConsoleMessageHandler());
+//        cli.run();
+//    }
 }

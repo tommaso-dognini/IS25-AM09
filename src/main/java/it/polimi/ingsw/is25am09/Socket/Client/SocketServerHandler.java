@@ -16,23 +16,10 @@ public class SocketServerHandler implements VirtualServerSocket {
         this.output = new PrintWriter(output);
     }
 
-    // comunicazione dal client al server
-    @Override
-    public void add(Integer number) {
-        output.println("add");
-        output.println(number);
-        output.flush();
-    }
-
     @Override
     public void send(GameMessage message) {
         output.println(message);
         output.flush();
     }
 
-    @Override
-    public void reset() {
-        output.println("reset");
-        output.flush();
-    }
 }

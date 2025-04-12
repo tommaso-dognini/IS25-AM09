@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is25am09.Controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import it.polimi.ingsw.is25am09.Controller.Commands.*;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
@@ -55,7 +55,7 @@ public class CommandFactory {
                 return new ActivateShieldCommand(game, player, id, x, y);
 
             case "addPlayer":
-                return new AddPlayerCommand(game, message.getPlayerName(), id);
+                return new JoinCommand(game, message.getPlayerName(), id);
 
             case "addResources":
                 x = message.getIntParameter("x");

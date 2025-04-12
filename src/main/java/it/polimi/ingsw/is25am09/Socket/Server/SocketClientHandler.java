@@ -1,10 +1,13 @@
 package it.polimi.ingsw.is25am09.Socket.Server;
 
-import it.polimi.ingsw.is25am09.Controller.GameController;
+import it.polimi.ingsw.is25am09.Controller.CommandFactory;
+import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.net.SocketException;
 
 /**
  * Questa classe implementa la logica di interazione tra il server e un singolo client.
@@ -30,10 +33,13 @@ public class SocketClientHandler implements VirtualViewSocket {
     //comunicazione dal client al server
     public void runVirtualView() throws IOException {
         String line;
-        while ((line = input.readLine()) != null) {
-            System.out.println("Received message: " + line);
-             serializer.deserializeMessage(line);
-             //TODO: Implement the logic to handle the message
+        try {
+            while ((line = input.readLine()) != null) {
+                System.out.println("Received message: " + line);
+                controller.createAndAddToPileCommand(serializer.deserializeMessage(line));
+            }
+        }catch (SocketException e) {
+            System.out.println("Connection Problem : " + e.getMessage());
         }
     }
 
