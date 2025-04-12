@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import it.polimi.ingsw.is25am09.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
 
@@ -26,8 +27,8 @@ public class GameCLI {
 
     // gestisce i messaggi, sarà passato nel costruttore (RMI o socket, ognuno lo implementa in modo diverso)
     public interface MessageHandler {
-        void sendMessage(String message);
-        void sendBatchMessages(List<String> messages);
+        void sendMessage(String message, SocketServerHandler out);
+        void sendBatchMessages(List<String> messages, SocketServerHandler out);
     }
 
     public GameCLI(MessageHandler messageHandler) {
@@ -165,20 +166,22 @@ public class GameCLI {
     // stampa i messaggi a console (per debug)
     public static class ConsoleMessageHandler implements MessageHandler {
         @Override
-        public void sendMessage(String message) {
+        public void sendMessage(String message, SocketServerHandler out) {
             System.out.println("[DEBUG] Message created: " + message);
+            out.send(message);
         }
 
         @Override
-        public void sendBatchMessages(List<String> messages) {
+        public void sendBatchMessages(List<String> messages, SocketServerHandler out) {
             System.out.println("[DEBUG] Batch with " + messages.size() + " messages created");
             for (String message : messages) {
                 System.out.println("[DEBUG]   - " + message);
+                out.send(message);
             }
         }
     }
 
-    public void initialize() {
+    public void initialize(SocketServerHandler out) {
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("=== GALAXY TRUCKER GAME CLI ===");
@@ -197,8 +200,8 @@ public class GameCLI {
         GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(playerName);
         try {
             String jsonMessage = serializer.serializeMessage(addPlayerMessage);
-            messageHandler.sendMessage(jsonMessage);
-        } catch (JsonProcessingException e) {
+            messageHandler.sendMessage(jsonMessage, out);
+        } catch (Exception e) {
             System.err.println("Error serializing add player message: " + e.getMessage());
             return;
         }
@@ -207,9 +210,9 @@ public class GameCLI {
         running = true;
     }
 
-    public void run() {
+    public void run(SocketServerHandler out) {
         if (!running) {
-            initialize();
+            initialize(out);
             if (!running) return;
         }
 
@@ -222,13 +225,13 @@ public class GameCLI {
             if (input.equalsIgnoreCase("exit")) {
                 running = false;
                 if (!currentBatch.isEmpty()) {
-                    sendCurrentBatch();
+                    sendCurrentBatch(out);
                 }
                 GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
                 try {
                     String jsonMessage = serializer.serializeMessage(quitMessage);
-                    messageHandler.sendMessage(jsonMessage);
-                } catch (JsonProcessingException e) {
+                    messageHandler.sendMessage(jsonMessage, out);
+                } catch (Exception e) {
                     System.err.println("Error serializing quit message: " + e.getMessage());
                     return;
                 }
@@ -242,14 +245,14 @@ public class GameCLI {
             }
 
             if (input.equalsIgnoreCase("sendbatch")) {
-                sendCurrentBatch();
+                sendCurrentBatch(out);
                 continue;
             }
 
             // Processa il comando normale
             GameMessage message = commandProcessor.parseCommand(input);
             if (message != null) {
-                processMessage(message);
+                processMessage(message, out);
             }
         }
     }
@@ -259,8 +262,9 @@ public class GameCLI {
      * and internal state before sending it to the server.
      *
      * @param message The GameMessage to process
+     * @param out     The SocketServerHandler to send the message to
      */
-    public void processMessage(GameMessage message) {
+    public void processMessage(GameMessage message, SocketServerHandler out) {
         if (message == null) return;
 
         String action = message.getAction();
@@ -313,15 +317,15 @@ public class GameCLI {
         } else {
             // If non-rotation command, send any batched rotation commands first
             if (!currentBatch.isEmpty()) {
-                sendCurrentBatch();
+                sendCurrentBatch(out);
             }
 
             // Send the current message
 
             try {
                 jsonMessage = serializer.serializeMessage(message);
-                messageHandler.sendMessage(jsonMessage);
-            } catch (JsonProcessingException e) {
+                messageHandler.sendMessage(jsonMessage, out);
+            } catch (Exception e) {
                 System.err.println("Error serializing message: " + e.getMessage());
             }
         }
@@ -844,10 +848,10 @@ public class GameCLI {
         return validActions.contains(action);
     }
 
-    private void sendCurrentBatch() {
+    private void sendCurrentBatch(SocketServerHandler out) {
         if (!currentBatch.isEmpty()) {
             System.out.println("Sending batch with " + currentBatch.size() + " commands...");
-            messageHandler.sendBatchMessages(new ArrayList<>(currentBatch));
+            messageHandler.sendBatchMessages(new ArrayList<>(currentBatch), out);
             currentBatch.clear();
         }
     }
@@ -1016,10 +1020,10 @@ public class GameCLI {
         this.currentState = currentState;
     }
 
-    public static void main(String[] args) {
-        // Esempio di utilizzo con un handler che stampa a console
-        // qui ci vanno socket o RMI
-        GameCLI cli = new GameCLI(new ConsoleMessageHandler());
-        cli.run();
-    }
+//    public static void main(String[] args) {
+//        // Esempio di utilizzo con un handler che stampa a console
+//        // qui ci vanno socket o RMI
+//        GameCLI cli = new GameCLI(new ConsoleMessageHandler());
+//        cli.run();
+//    }
 }

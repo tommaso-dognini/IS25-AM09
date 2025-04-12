@@ -1,10 +1,5 @@
 package it.polimi.ingsw.is25am09.Rmi.Server;
 
-import it.polimi.ingsw.is25am09.Controller.GameController;
-import it.polimi.ingsw.is25am09.Rmi.Server.RmiServer;
-
-import java.rmi.RemoteException;
-
 ///**
 // * Main class to start the RMI server
 // */

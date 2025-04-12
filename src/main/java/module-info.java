@@ -18,5 +18,5 @@ module it.polimi.ingsw.is25am09 {
     opens it.polimi.ingsw.is25am09.Model to javafx.fxml;
     exports it.polimi.ingsw.is25am09.Model.Player;
     opens it.polimi.ingsw.is25am09.Model.Player to javafx.fxml;
-    exports it.polimi.ingsw.is25am09.Socket.JsonLayer;
+    exports it.polimi.ingsw.is25am09.Socket.JsonLayer to com.fasterxml.jackson.databind;
 }
