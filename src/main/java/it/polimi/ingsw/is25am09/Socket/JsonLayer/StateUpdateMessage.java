@@ -34,6 +34,10 @@ public class StateUpdateMessage extends GameMessage {
         this.currentPlayer = currentPlayer;
         this.currentCard = currentCard;
         this.internalState = internalState;
+        this.parameters.put("gameState", gameState);
+        this.parameters.put("currentPlayer", currentPlayer);
+        this.parameters.put("currentCard", currentCard);
+        this.parameters.put("internalState", internalState);
     }
 
     // Getters and setters

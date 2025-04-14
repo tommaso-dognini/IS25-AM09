@@ -11,10 +11,10 @@ import java.util.Map;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GameMessage {
-    private String messageId;                 // ID univoco del messaggio
-    private String action;                    // Nome dell'azione
-    private String playerName;                // Giocatore che esegue l'azione
-    private Map<String, Object> parameters;   // Parametri dell'azione
+    protected String messageId;                 // ID univoco del messaggio
+    protected String action;                    // Nome dell'azione
+    protected String playerName;                // Giocatore che esegue l'azione
+    protected Map<String, Object> parameters;   // Parametri dell'azione
 
     /**
      * Costruttore di default.

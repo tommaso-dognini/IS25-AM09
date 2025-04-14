@@ -88,7 +88,7 @@ public class Game implements GameInterface {
         this.internalState = 0;
         this.players = new ArrayList<>();
 
-        this.observerManager = ObserverManager.getInstance();
+        this.observerManager = ObserverManager.getInstance(this);
     }
 
     // Initializes the game loading FlightBoard, ShipComponents and Cards and resources
@@ -244,9 +244,9 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        if(this.currentPlayer!= null) {
-            this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
-        }
+
+        this.observerManager.updateAllStates();
+
     }
 
     //WAITING
@@ -266,7 +266,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
 
     }
 
@@ -391,7 +391,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
 
     }
 
@@ -401,7 +401,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
 
     }
 
@@ -426,7 +426,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
 
     }
     public void startChecking(Player player) {
@@ -435,7 +435,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
 
     }
     // if every player has finished checking, does:
@@ -458,7 +458,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
 
     }
     // if every player has finished placing, does:
@@ -473,7 +473,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
 
     }
 
@@ -486,7 +486,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void declineEnginePower(int x, int y, Player player) {
         try{
@@ -494,7 +494,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void declineFirePower(int x, int y, Player player) {
         try{
@@ -502,7 +502,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void acceptFirePower(int x, int y, Player player) {
         try{
@@ -510,7 +510,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     // goes to TURN after the needed number of activations (for all players)
 
@@ -521,7 +521,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void removeAstro(int x, int y, Player player) {
         try{
@@ -529,7 +529,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void decline(Player player) {
         try{
@@ -537,7 +537,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void accept(Player player) {
         try{
@@ -545,7 +545,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void stopEffect(Player player) {
         try{
@@ -553,7 +553,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) {
         try {
@@ -575,7 +575,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void removeBatteryFromComponent(int x, int y, Player player) {
         try {
@@ -583,7 +583,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void removeRare(int x, int y, int quantity, Player player) {
         try {
@@ -591,7 +591,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void rollShotDice(Player player, Dice dice) {
         try {
@@ -599,7 +599,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void declineShield(Player player) {
         try {
@@ -607,7 +607,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void activateShield(Player player, int x, int y) {
         try {
@@ -615,7 +615,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void rollMeteorDice(Player player, Dice dice) {
         try {
@@ -623,7 +623,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void activateDoubleCannon(Player player, int x, int y) {
         try {
@@ -631,7 +631,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void declineDoubleCannon(Player player) {
         try {
@@ -639,7 +639,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void acceptReward(Player player) {
         try {
@@ -647,7 +647,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void declineReward(Player player) {
         try {
@@ -655,7 +655,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void removeAnInhabitant(Player player, int x, int y) {
         try {
@@ -663,7 +663,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
     public void applyEffect(Player player) {
         try {
@@ -671,7 +671,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
 
     // callable also from ACTIVATE //method of current card
@@ -681,7 +681,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
 
     // automatic function inside every method
@@ -708,7 +708,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
-        this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        this.observerManager.updateAllStates();
     }
 
     //END
@@ -892,7 +892,10 @@ public class Game implements GameInterface {
     public void startWaitingTimer() {
         Thread waitingThread = new Thread(() -> {
             try {
-                Thread.sleep(LOBBY_TIME * 1000);
+                for(int i=0; i < LOBBY_TIME; i++){
+                    Thread.sleep(1000); // 1 second
+                    System.out.println("Waiting for players to join... " + (LOBBY_TIME - i) + " seconds left to start the game.");
+                }
                 try {
                     startGame();
                 } catch (Exception e) {

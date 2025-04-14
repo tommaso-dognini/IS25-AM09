@@ -18,6 +18,8 @@ public class ObserverManager {
     // Lista delle connessioni socket attive
     private final List<VirtualViewSocket> connections;
 
+    private final Game game;
+
     // Stato corrente
     private String currentState;
     private String currentPlayer;
@@ -25,9 +27,11 @@ public class ObserverManager {
     private int internalState;
 
     // Costruttore privato per singleton
-    private ObserverManager() {
+    private ObserverManager(Game game) {
         this.serializer = new Serializer();
         this.connections = new ArrayList<>();
+
+        this.game = game;
 
         // Stato iniziale
         this.currentState = "WAITING";
@@ -37,9 +41,9 @@ public class ObserverManager {
     }
 
     // Metodo singleton
-    public static synchronized ObserverManager getInstance() {
+    public static synchronized ObserverManager getInstance(Game game) {
         if (instance == null) {
-            instance = new ObserverManager();
+            instance = new ObserverManager(game);
         }
         return instance;
     }
@@ -61,18 +65,34 @@ public class ObserverManager {
         }
     }
 
+    public List<VirtualViewSocket> getConnections() {
+        return new ArrayList<>(connections);
+    }
+
     public void removeConnection(VirtualViewSocket connection) {
         synchronized (connections) {
             connections.remove(connection);
         }
     }
 
-    public void updateAllStates(State state, String player, String card, int internal) {
-        // Aggiorna lo stato interno
-        this.currentState = stateToString(state);
-        String safePlayerName = player != null ? player : "null";
-        String safeCardName = card != null ? card : "null";
-        this.internalState = internal;
+    public void updateAllStates() {
+        if(this.game.getCurrentPlayer()!=null) {
+            this.currentPlayer = this.game.getCurrentPlayer().getName();
+        }
+        else{
+            this.currentPlayer = "";
+        }
+
+        if(this.game.getCurrentCard()!=null) {
+            this.currentCard = this.game.getCurrentCard().getName();
+        }
+        else{
+            this.currentCard = "";
+        }
+
+        this.internalState = this.game.getInternalState();
+
+        this.currentState = stateToString(this.game.getState());
 
         try {
             // Crea il messaggio di stato

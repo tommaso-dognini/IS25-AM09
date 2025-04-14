@@ -2,6 +2,7 @@ package it.polimi.ingsw.is25am09.Socket.Server;
 
 import it.polimi.ingsw.is25am09.Controller.CommandFactory;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
+import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 
 import java.io.BufferedReader;
@@ -19,6 +20,7 @@ public class SocketClientHandler implements VirtualViewSocket {
     final BufferedReader input;
     final PrintWriter output;
     final GameController controller;
+    final ObserverManager observerManager;
 
     public SocketClientHandler(ServerSerializerInterface serializer, SocketServer server,
                                BufferedReader input, PrintWriter output,
@@ -28,6 +30,7 @@ public class SocketClientHandler implements VirtualViewSocket {
         this.input = input;
         this.output = output;
         this.controller = controller;
+        this.observerManager = ObserverManager.getInstance(null);
     }
 
     //comunicazione dal client al server
@@ -35,7 +38,9 @@ public class SocketClientHandler implements VirtualViewSocket {
         String line;
         try {
             while ((line = input.readLine()) != null) {
-                System.out.println("Received message: " + line);
+                if(!this.observerManager.getConnections().contains(this)){
+                    this.observerManager.addConnection(this);
+                }
                 controller.createAndAddToPileCommand(serializer.deserializeMessage(line));
             }
         }catch (SocketException e) {
@@ -46,6 +51,7 @@ public class SocketClientHandler implements VirtualViewSocket {
     // comunicazione dal server al client
     @Override
     public void showUpdate(String jsonMessage)  {
+        jsonMessage = jsonMessage.replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
         this.output.println("update");
         this.output.println(jsonMessage);
         this.output.flush();
@@ -53,6 +59,7 @@ public class SocketClientHandler implements VirtualViewSocket {
 
     @Override
     public void reportError(String details) {
+        details = details.replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
         this.output.println("error");
         this.output.println(details);
         this.output.flush();

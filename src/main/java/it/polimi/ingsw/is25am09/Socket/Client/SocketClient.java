@@ -1,12 +1,12 @@
 package it.polimi.ingsw.is25am09.Socket.Client;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
 
 import java.io.*;
 import java.net.Socket;
-import java.util.Scanner;
 
 /**
  * Questa classe rappresenta la logica del client implementata con tecnologia Socket.
@@ -40,9 +40,10 @@ public class SocketClient implements VirtualViewSocket {
         String line;
         while ((line = input.readLine()) != null) {
             // Da notare che i metodi sono chiamati nello stesso modo del server
+            System.out.println("Received message: " + line);
             switch (line) {
                 //TODO: Update della view (lascio così finchè non si implementano gli observer)
-                case "update" -> this.showUpdate(input.readLine());
+                case "update" -> this.showUpdate(input.readLine().replaceAll("\\n\\r|\\n|\\r|\\r\\n", ""));
                 case "error" -> this.reportError(input.readLine());
                 default -> System.err.println("[INVALID MESSAGE]");
             }
@@ -53,7 +54,12 @@ public class SocketClient implements VirtualViewSocket {
         // TODO. Attenzione, questo può causare data race con il thread dell'interfaccia o un altro thread!
         System.out.print("\n= " + jsonMessage + "\n> ");
         try {
-            System.out.println(serializer.deserializeMessage(jsonMessage));
+            GameMessage update = serializer.deserializeMessage(jsonMessage);
+            System.out.println("Deserialized message: " + update);
+            cli.setInternalState(update.getIntParameter("internalState"));
+            cli.setCurrentPlayer(update.getStringParameter("currentPlayer"));
+            cli.setCurrentCard(update.getStringParameter("currentCard"));
+            cli.setCurrentState(update.getStringParameter("gameState"));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
