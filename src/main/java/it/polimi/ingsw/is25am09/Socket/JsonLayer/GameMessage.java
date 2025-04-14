@@ -2,6 +2,9 @@ package it.polimi.ingsw.is25am09.Socket.JsonLayer;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -96,11 +99,17 @@ public class GameMessage {
 
     @Override
     public String toString() {
-        return "GameMessage{" +
-                "messageId='" + messageId + '\'' +
-                ", action='" + action + '\'' +
-                ", playerName='" + playerName + '\'' +
-                ", parameters=" + parameters +
-                '}';
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            return mapper.writeValueAsString(this);
+        } catch (Exception e) {
+            return "{"
+                    + "\"messageId\": \"" + messageId + "\", "
+                    + "\"action\": \"" + action + "\", "
+                    + "\"playerName\": \"" + playerName + "\", "
+                    + "\"parameters\": \"" + parameters + "\""
+                    + "}";
+        }
     }
 }
+
