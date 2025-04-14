@@ -2,7 +2,7 @@
 
 ### LATO CLIENT:
 - il client digita una funzione, se validata viene serializzata e mandata all'handler (socket o RMI; da definite in GameCLI).
-- l'handler invia la funzione al server
+- l'handler invia la funzione al server 
 
 ### LATO SERVER:
 - il server riceve la funzione dal client, la deserializza (tramite deserialize) e la aggiunge in pila del controller.

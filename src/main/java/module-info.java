@@ -12,6 +12,8 @@ module it.polimi.ingsw.is25am09 {
     requires com.google.gson;
 
 
+    opens it.polimi.ingsw.is25am09.Model.Game to com.google.gson;
+    opens it.polimi.ingsw.is25am09.Model.ShipComponents to com.google.gson;
     opens it.polimi.ingsw.is25am09 to javafx.fxml;
     exports it.polimi.ingsw.is25am09;
     exports it.polimi.ingsw.is25am09.Model;

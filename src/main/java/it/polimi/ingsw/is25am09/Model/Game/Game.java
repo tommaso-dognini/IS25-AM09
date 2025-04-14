@@ -55,6 +55,11 @@ public class Game implements GameInterface {
     private State checkTurnState;
     private State rewardState;
     private final ObserverManager observerManager;
+    private GamePersistenceManager persistenceManager;
+    private GameStateTransitionHandler stateTransitionHandler;
+    private boolean autosaveEnabled = true;
+    private int autosaveFrequency = 10; // Save every 10 actions
+    private int actionCounter = 0;
 
 
 
@@ -89,6 +94,11 @@ public class Game implements GameInterface {
         this.players = new ArrayList<>();
 
         this.observerManager = ObserverManager.getInstance();
+        this.persistenceManager = new GamePersistenceManager(this, PersistenceUtils.getDefaultSaveDirectory());
+        this.stateTransitionHandler = new GameStateTransitionHandler(this);
+
+        // Create an initial save point
+        this.saveGameState("game_initialization");
     }
 
     // Initializes the game loading FlightBoard, ShipComponents and Cards and resources
@@ -245,6 +255,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
         this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        
     }
 
     //WAITING
@@ -254,6 +265,7 @@ public class Game implements GameInterface {
         } catch (Exception e) {
             System.out.println(e);
         }
+        
     }
 
     // after checking goes to ASSEMBLING
@@ -264,6 +276,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
         this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        
     }
 
 
@@ -388,6 +401,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
         this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        
     }
 
     public void finishAssembling() {
@@ -397,6 +411,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
         this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        
     }
 
     // will call for every player
@@ -421,6 +436,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
         this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        
     }
     public void startChecking(Player player) {
         try {
@@ -429,6 +445,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
         this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        
     }
     // if every player has finished checking, does:
     /*
@@ -451,6 +468,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
         this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        
     }
     // if every player has finished placing, does:
     // go to DRAWING
@@ -465,6 +483,7 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
         this.observerManager.updateAllStates(this.currentState, this.currentPlayer.getName(), this.currentCard.getName(), this.internalState);
+        
     }
 
     // then goes to ACTIVATE or TURN based on the card
@@ -730,6 +749,8 @@ public class Game implements GameInterface {
             this.currentCard.resetFireOrEngine();
         }
         this.internalState = 0;
+
+        performAutomaticActions();
     }
     public State getState() {
         return this.currentState;
@@ -741,14 +762,17 @@ public class Game implements GameInterface {
     public void gameLeaveGame(Player player) {
         this.players.remove(player);
         this.flightBoard.removeRocket(player.getRocket());
+        
     }
     public void gameQuitGame(Player player) {
         this.players.remove(player);
         this.allPlayers.remove(player);
+        
     }
     public void gameAddPlayer(Player player) {
         this.players.add(player);
         this.allPlayers.add(player);
+        
     }
 
     public void gamePlaceInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) {
@@ -901,5 +925,79 @@ public class Game implements GameInterface {
             }
         }
         return null; // o lanciare un'eccezione
+    }
+
+    public ObserverManager getObserverManager() {
+        return this.observerManager;
+    }
+
+    /**
+     * Save the current game state with a descriptive name.
+     */
+    public String saveGameState(String stateName) {
+        return persistenceManager.saveGameState(stateName);
+    }
+
+    /**
+     * Loads a game state from a file.
+     */
+    public boolean loadGameState(String filePath) {
+        return persistenceManager.loadGameState(filePath);
+    }
+
+    /**
+     * Lists all available save files.
+     */
+    public String[] listSaveFiles() {
+        return persistenceManager.listSavedGameStates();
+    }
+
+    /**
+     * Gets the newest save file.
+     */
+    public String getNewestSaveFile() {
+        return persistenceManager.getNewestSaveFile();
+    }
+
+    /**
+     * Loads the most recent save file.
+     */
+    public boolean loadNewestSaveFile() {
+        String newestSave = getNewestSaveFile();
+        if (newestSave != null) {
+            return loadGameState(newestSave);
+        }
+        return false;
+    }
+
+    /**
+     * Create a recovery point that can be reverted to if an error occurs.
+     */
+    public String createRecoveryPoint(String checkpointName) {
+        return saveGameState("checkpoint_" + checkpointName);
+    }
+
+    /**
+     * Attempt to recover from an error by loading the most recent save.
+     */
+    public boolean recoverFromError() {
+        System.out.println("Attempting to recover from error...");
+        return loadNewestSaveFile();
+    }
+
+    /**
+     * Check if an auto-save should be performed.
+     */
+    private boolean shouldAutosave() {
+        return autosaveEnabled && (++actionCounter % autosaveFrequency == 0);
+    }
+
+    /**
+     * Perform automatic actions when needed, like auto-saving.
+     */
+    private void performAutomaticActions() {
+        if (shouldAutosave()) {
+            stateTransitionHandler.performAutoSave();
+        }
     }
 }

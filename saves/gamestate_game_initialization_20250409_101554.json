@@ -1,0 +1,9 @@
+{
+  "stateName": "game_initialization",
+  "timestamp": "2025-04-09T10:15:54.8990733",
+  "gameState": "Waiting",
+  "internalState": 0,
+  "currentPlayerName": null,
+  "currentCardName": null,
+  "playerStates": []
+}

@@ -69,8 +69,8 @@ public class ObserverManager {
     public void updateAllStates(State state, String player, String card, int internal) {
         // Aggiorna lo stato interno
         this.currentState = stateToString(state);
-        this.currentPlayer = player;
-        this.currentCard = card;
+        String safePlayerName = player != null ? player : "null";
+        String safeCardName = card != null ? card : "null";
         this.internalState = internal;
 
         try {

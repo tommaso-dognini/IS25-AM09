@@ -30,6 +30,10 @@ public class Deck {
         this.game = game;
     }
 
+    public List<Card> getCards() {
+        return this.cards;
+    }
+
     /**
      * Returns the game associated with this deck.
      *

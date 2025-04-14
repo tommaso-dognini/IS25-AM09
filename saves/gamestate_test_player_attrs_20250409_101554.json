@@ -1,0 +1,18 @@
+{
+  "stateName": "test_player_attrs",
+  "timestamp": "2025-04-09T10:15:54.9246599",
+  "gameState": "Waiting",
+  "internalState": 0,
+  "currentPlayerName": null,
+  "currentCardName": null,
+  "playerStates": [
+    {
+      "name": "Alice",
+      "cosmicCredits": 10
+    },
+    {
+      "name": "Bob",
+      "cosmicCredits": 15
+    }
+  ]
+}
