@@ -35,11 +35,11 @@ public class GameCLI {
         this.commandProcessor = new CommandProcessor();
         this.messageHandler = messageHandler;
         this.running = false;
-        this.currentState = "TURN";
+        this.currentState = "WAITING";
         this.currentBatch = new ArrayList<>();
         this.validActionsPerState = initValidActionsPerState();
-        this.currentCard = "Planets";
-        this.currentPlayer = "L";
+        this.currentCard = "";
+        this.currentPlayer = "";
         this.internalState = 0;
         this.serializer = new Serializer();
     }

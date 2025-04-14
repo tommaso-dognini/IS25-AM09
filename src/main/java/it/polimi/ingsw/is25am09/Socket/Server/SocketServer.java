@@ -51,10 +51,10 @@ public class SocketServer {
         }
     }
 
-    public void broadcastUpdate(Integer value) {
+    public void broadcastUpdate(String jsonMessage) {
         synchronized (this.clients) {
             for (var client : this.clients) {
-                client.showUpdate(value);
+                client.showUpdate(jsonMessage);
             }
         }
     }

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Socket.Client;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
 
 import java.io.*;
@@ -14,11 +15,13 @@ public class SocketClient implements VirtualViewSocket {
     final BufferedReader input;
     final SocketServerHandler output;
     final GameCLI cli;
+    final Serializer serializer;
 
     protected SocketClient(BufferedReader input, BufferedWriter output, GameCLI cli) {
         this.input = input;
         this.output = new SocketServerHandler(output);
         this.cli = cli;
+        this.serializer = new Serializer();
     }
 
     private void run() {
@@ -39,16 +42,22 @@ public class SocketClient implements VirtualViewSocket {
             // Da notare che i metodi sono chiamati nello stesso modo del server
             switch (line) {
                 //TODO: Update della view (lascio così finchè non si implementano gli observer)
-                case "update" -> this.showUpdate(Integer.parseInt(input.readLine()));
+                case "update" -> this.showUpdate(input.readLine());
                 case "error" -> this.reportError(input.readLine());
                 default -> System.err.println("[INVALID MESSAGE]");
             }
         }
     }
 
-    public void showUpdate(Integer number) {
+    public void showUpdate(String jsonMessage) {
         // TODO. Attenzione, questo può causare data race con il thread dell'interfaccia o un altro thread!
-        System.out.print("\n= " + number + "\n> ");
+        System.out.print("\n= " + jsonMessage + "\n> ");
+        try {
+            System.out.println(serializer.deserializeMessage(jsonMessage));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
     public void reportError(String details) {

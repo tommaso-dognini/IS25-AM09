@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.Game;
 
+import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.Socket.SocketConnection; // Interfaccia per le connessioni socket
@@ -15,7 +16,7 @@ public class ObserverManager {
     private final Serializer serializer;
 
     // Lista delle connessioni socket attive
-    private final List<SocketConnection> connections;
+    private final List<VirtualViewSocket> connections;
 
     // Stato corrente
     private String currentState;
@@ -43,7 +44,7 @@ public class ObserverManager {
         return instance;
     }
 
-    public void addConnection(SocketConnection connection) {
+    public void addConnection(VirtualViewSocket connection) {
         synchronized (connections) {
             if (!connections.contains(connection)) {
                 connections.add(connection);
@@ -52,7 +53,7 @@ public class ObserverManager {
                 try {
                     StateUpdateMessage initialState = createStateUpdateMessage();
                     String jsonMessage = serializer.serializeStateUpdateMessage(initialState);
-                    connection.sendMessage(jsonMessage);
+                    connection.showUpdate(jsonMessage);
                 } catch (Exception e) {
                     System.err.println("Errore nell'inviare lo stato iniziale: " + e.getMessage());
                 }
@@ -60,7 +61,7 @@ public class ObserverManager {
         }
     }
 
-    public void removeConnection(SocketConnection connection) {
+    public void removeConnection(VirtualViewSocket connection) {
         synchronized (connections) {
             connections.remove(connection);
         }
@@ -82,9 +83,9 @@ public class ObserverManager {
 
             // Invia a tutte le connessioni
             synchronized (connections) {
-                for (SocketConnection connection : connections) {
+                for (VirtualViewSocket connection : connections) {
                     try {
-                        connection.sendMessage(jsonMessage);
+                        connection.showUpdate(jsonMessage);
                     } catch (Exception e) {
                         System.err.println("Errore nell'inviare messaggio a una connessione: " + e.getMessage());
                     }

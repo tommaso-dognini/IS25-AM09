@@ -45,9 +45,9 @@ public class SocketClientHandler implements VirtualViewSocket {
 
     // comunicazione dal server al client
     @Override
-    public void showUpdate(Integer number)  {
+    public void showUpdate(String jsonMessage)  {
         this.output.println("update");
-        this.output.println(number);
+        this.output.println(jsonMessage);
         this.output.flush();
     }
 

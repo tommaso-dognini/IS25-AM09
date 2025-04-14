@@ -55,11 +55,6 @@ public class Game implements GameInterface {
     private State checkTurnState;
     private State rewardState;
     private final ObserverManager observerManager;
-    private GamePersistenceManager persistenceManager;
-    private GameStateTransitionHandler stateTransitionHandler;
-    private boolean autosaveEnabled = true;
-    private int autosaveFrequency = 10; // Save every 10 actions
-    private int actionCounter = 0;
 
 
 
@@ -94,11 +89,6 @@ public class Game implements GameInterface {
         this.players = new ArrayList<>();
 
         this.observerManager = ObserverManager.getInstance();
-        this.persistenceManager = new GamePersistenceManager(this, PersistenceUtils.getDefaultSaveDirectory());
-        this.stateTransitionHandler = new GameStateTransitionHandler(this);
-
-        // Create an initial save point
-        this.saveGameState("game_initialization");
     }
 
     // Initializes the game loading FlightBoard, ShipComponents and Cards and resources
@@ -751,7 +741,6 @@ public class Game implements GameInterface {
         }
         this.internalState = 0;
 
-        performAutomaticActions();
     }
     public State getState() {
         return this.currentState;
@@ -930,75 +919,5 @@ public class Game implements GameInterface {
 
     public ObserverManager getObserverManager() {
         return this.observerManager;
-    }
-
-    /**
-     * Save the current game state with a descriptive name.
-     */
-    public String saveGameState(String stateName) {
-        return persistenceManager.saveGameState(stateName);
-    }
-
-    /**
-     * Loads a game state from a file.
-     */
-    public boolean loadGameState(String filePath) {
-        return persistenceManager.loadGameState(filePath);
-    }
-
-    /**
-     * Lists all available save files.
-     */
-    public String[] listSaveFiles() {
-        return persistenceManager.listSavedGameStates();
-    }
-
-    /**
-     * Gets the newest save file.
-     */
-    public String getNewestSaveFile() {
-        return persistenceManager.getNewestSaveFile();
-    }
-
-    /**
-     * Loads the most recent save file.
-     */
-    public boolean loadNewestSaveFile() {
-        String newestSave = getNewestSaveFile();
-        if (newestSave != null) {
-            return loadGameState(newestSave);
-        }
-        return false;
-    }
-
-    /**
-     * Create a recovery point that can be reverted to if an error occurs.
-     */
-    public String createRecoveryPoint(String checkpointName) {
-        return saveGameState("checkpoint_" + checkpointName);
-    }
-
-    /**
-     * Attempt to recover from an error by loading the most recent save.
-     */
-    public boolean recoverFromError() {
-        System.out.println("Attempting to recover from error...");
-        return loadNewestSaveFile();
-    }
-
-    /**
-     * Check if an auto-save should be performed.
-     */
-    private boolean shouldAutosave() {
-        return autosaveEnabled && (++actionCounter % autosaveFrequency == 0);
-    }
-
-    /**
-     * Perform automatic actions when needed, like auto-saving.
-     */
-    private void performAutomaticActions() {
-        if (shouldAutosave()) {
-            stateTransitionHandler.performAutoSave();
-        }
     }
 }
