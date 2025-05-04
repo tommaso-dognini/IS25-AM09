@@ -7,6 +7,7 @@ import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
 
 public class GameController {
     private final GameInterface game;
@@ -133,5 +134,9 @@ public class GameController {
             game.finishAssembling();
             playersFinishedAssembling = 0; // Reset for the next round
         }
+    }
+
+    public void associateConnectionWithPlayer(String playerName, VirtualViewSocket connection) {
+        game.getObserverManager().addConnection(connection, playerName);
     }
 }

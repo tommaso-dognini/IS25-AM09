@@ -3,6 +3,7 @@ package it.polimi.ingsw.is25am09.Client;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.is25am09.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
 
 import java.util.*;
@@ -24,6 +25,7 @@ public class GameCLI {
 
     // Map of valid actions for each game state
     private final Map<String, List<String>> validActionsPerState;
+    private Map<String, Object> localModel;
 
     // gestisce i messaggi, sarà passato nel costruttore (RMI o socket, ognuno lo implementa in modo diverso)
     public interface MessageHandler {
@@ -42,6 +44,36 @@ public class GameCLI {
         this.currentPlayer = "";
         this.internalState = 0;
         this.serializer = new Serializer();
+        this.localModel = new HashMap<>();
+        localModel.put("flightboard_positions", new HashMap<>());
+        localModel.put("hourglass_position", 0);
+        localModel.put("reward_for_winners", new ArrayList<>());
+        localModel.put("reward_for_best_ship", 0);
+        localModel.put("reward_for_resources", new HashMap<>());
+        localModel.put("assembling_board", new HashMap<>());
+        localModel.put("your_ship_board", new HashMap<>());
+        localModel.put("day_to_use", 0);
+        localModel.put("price_in_crew", 0);
+        localModel.put("num_cosmic_credits", 0);
+        localModel.put("crew_number_needed", 0);
+        localModel.put("resources", new HashMap<>());
+        localModel.put("firePower", 0);
+        localModel.put("meteorList", new HashMap<>());
+        localModel.put("planetsMap", new HashMap<>());
+        localModel.put("crew_number_to_remove", 0);
+        localModel.put("penalty_points", 0);
+        localModel.put("reward", new HashMap<>());
+        localModel.put("rarest", "");
+        localModel.put("war_zone_lines", new ArrayList<>());
+        localModel.put("penalty_lines", new ArrayList<>());
+        localModel.put("penalty_values", new ArrayList<>());
+        localModel.put("shots_list", new HashMap<>());
+        localModel.put("price_in_resources", 0);
+        localModel.put("shots_direction", new ArrayList<>());
+        localModel.put("shot_index", 0);
+        localModel.put("penalty_line", 0);
+        localModel.put("your_handled_component", new ArrayList<>());
+        localModel.put("your_cosmic_credits", 0);
     }
 
     public void onGameStateChanged(String newState) {
@@ -246,6 +278,16 @@ public class GameCLI {
 
             if (input.equalsIgnoreCase("sendbatch")) {
                 sendCurrentBatch(out);
+                continue;
+            }
+
+            if (input.equalsIgnoreCase("showmodel")) {
+                showLocalModelStatus();
+                continue;
+            }
+
+            if (input.equalsIgnoreCase("showassembling")) {
+                showAssemblingBoard();
                 continue;
             }
 
@@ -911,6 +953,8 @@ public class GameCLI {
         System.out.println("\nSpecial commands:");
         System.out.println("  debug - Show current state and batch information");
         System.out.println("  sendbatch - Force send current batch (for testing)");
+        System.out.println("  showmodel - Show local model state");
+        System.out.println("  showassembling - Show assembling board");
         System.out.println("  help - Show this help");
         System.out.println("  exit - Quit the game");
         System.out.println();
@@ -1019,6 +1063,492 @@ public class GameCLI {
     public void setCurrentState(String currentState) {
         this.currentState = currentState;
     }
+
+    // Metodi helper per mostrare stato del model
+    private void showShipBoard() {
+        Object shipBoardData = localModel.get("your_ship_board");
+        if (shipBoardData == null) {
+            System.out.println("Shipboard not available");
+            return;
+        }
+
+        if (!(shipBoardData instanceof Map)) {
+            System.out.println("Invalid shipboard data format");
+            return;
+        }
+
+        displayShipBoardTable((Map<String, Object>) shipBoardData);
+    }
+
+    private void displayShipBoardTable(Map<String, Object> shipData) {
+        System.out.println("\n=== YOUR SHIPBOARD ===");
+
+        int width = ((Number) shipData.get("width")).intValue();
+        int height = ((Number) shipData.get("height")).intValue();
+        int xOffset = ((Number) shipData.get("x_offset")).intValue();
+        int yOffset = ((Number) shipData.get("y_offset")).intValue();
+
+        List<List<Map<String, Object>>> grid = (List<List<Map<String, Object>>>) shipData.get("grid");
+        List<List<String>> cellTypes = (List<List<String>>) shipData.get("cell_types");
+
+        // Stampa la griglia con simboli
+        System.out.println("\nShip grid:");
+        // ... (mantieni la visualizzazione della griglia come prima) ...
+
+        // Aggiungi la sezione di dettagli dei componenti
+        System.out.println("\n=== COMPONENTS DETAIL ===");
+
+        boolean hasComponents = false;
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                if ("OCCUPIED".equals(cellTypes.get(i).get(j))) {
+                    Map<String, Object> component = grid.get(i).get(j);
+                    if (component != null) {
+                        hasComponents = true;
+                        displayComponentDetails(component, j + xOffset, i + yOffset);
+                    }
+                }
+            }
+        }
+
+        if (!hasComponents) {
+            System.out.println("No components found on the ship.");
+        }
+
+        // Stampa info aggiuntive
+        System.out.println("\nShip info:");
+        System.out.println("Total batteries: " + shipData.get("total_battery"));
+
+        // Stampa legenda
+        System.out.println("\nLegenda:");
+        System.out.println("■ = Usable cell    □ = Not usable cell");
+        System.out.println("E = Engine    C = Cannon    H = Hold    B = Cabin");
+        System.out.println("V = Vital Support    G = Energy Holder    S = Shield");
+        System.out.println("D = Double Cannon    ? = Unkonown");
+        System.out.println("==========================\n");
+    }
+
+    private void displayComponentDetails(Map<String, Object> component, int x, int y) {
+        String type = (String) component.get("type");
+        System.out.printf("\n[%d,%d] %s", x, y, type);
+
+        switch (type) {
+            case "CABIN":
+                List<String> inhabitants = (List<String>) component.get("inhabitants");
+                int count = ((Number) component.get("inhabitants_count")).intValue();
+                System.out.printf(" - Inhabitants: %d", count);
+                if (count > 0) {
+                    System.out.print(" (");
+                    for (int i = 0; i < inhabitants.size(); i++) {
+                        if (i > 0) System.out.print(", ");
+                        System.out.print(getInhabitantDisplayName(inhabitants.get(i)));
+                    }
+                    System.out.print(")");
+                }
+                if (component.containsKey("color")) {
+                    System.out.printf(" - Color: %s", component.get("color"));
+                }
+                break;
+
+            case "CANNON":
+                String pointing = (String) component.get("pointing");
+                boolean isDouble = Boolean.TRUE.equals(component.get("is_double"));
+                System.out.printf(" - Pointing to: %s", getSideDisplayName(pointing));
+                if (isDouble) {
+                    System.out.print(" - Double cannon");
+                }
+                break;
+
+            case "ENERGY_HOLDER":
+                int current = ((Number) component.get("current_batteries")).intValue();
+                int max = ((Number) component.get("max_batteries")).intValue();
+                System.out.printf(" - Batteries: %d/%d", current, max);
+                break;
+
+            case "ENGINE":
+                String enginePointing = (String) component.get("pointing");
+                boolean isDoubleEngine = Boolean.TRUE.equals(component.get("is_double"));
+                System.out.printf(" - Pointing to: %s", getSideDisplayName(enginePointing));
+                if (isDoubleEngine) {
+                    System.out.print(" - Double engine");
+                }
+                break;
+
+            case "HOLD":
+                Map<String, Integer> resources = (Map<String, Integer>) component.get("resources");
+                boolean isSpecial = Boolean.TRUE.equals(component.get("is_special"));
+                if (isSpecial) {
+                    System.out.print(" - Special hold");
+                }
+                System.out.print(" - Resources: ");
+                if (resources == null || resources.isEmpty()) {
+                    System.out.print("Empty");
+                } else {
+                    boolean first = true;
+                    for (Map.Entry<String, Integer> entry : resources.entrySet()) {
+                        if (!first) System.out.print(", ");
+                        System.out.printf("%s: %d", getResourceDisplayName(entry.getKey()), entry.getValue());
+                        first = false;
+                    }
+                }
+                break;
+
+            case "SHIELD":
+                List<String> protectedSides = (List<String>) component.get("protected_sides");
+                System.out.print(" - Protect: ");
+                if (protectedSides == null || protectedSides.isEmpty()) {
+                    System.out.print("No protection");
+                } else {
+                    for (int i = 0; i < protectedSides.size(); i++) {
+                        if (i > 0) System.out.print(", ");
+                        System.out.print(getSideDisplayName(protectedSides.get(i)));
+                    }
+                }
+                break;
+
+            case "VITAL_SUPPORT":
+                String color = (String) component.get("color");
+                System.out.printf(" - Color: %s", getAlienDisplayName(color));
+                break;
+        }
+
+        if (Boolean.TRUE.equals(component.get("welded"))) {
+            System.out.print(" - Welded");
+        }
+    }
+
+    private String getInhabitantDisplayName(String inhabitant) {
+        switch (inhabitant) {
+            case "NORMAL": return "Human";
+            case "PURPLE_ALIEN": return "Purple alien";
+            case "BROWN_ALIEN": return "Brown alien";
+            default: return inhabitant;
+        }
+    }
+
+    private String getSideDisplayName(String side) {
+        switch (side) {
+            case "NORTH": return "North";
+            case "SOUTH": return "South";
+            case "EAST": return "East";
+            case "WEST": return "West";
+            default: return side;
+        }
+    }
+
+    private String getResourceDisplayName(String resource) {
+        switch (resource) {
+            case "YELLOW": return "Yellow";
+            case "GREEN": return "Green";
+            case "BLUE": return "Blue";
+            case "RED": return "Red";
+            default: return resource;
+        }
+    }
+
+    private String getAlienDisplayName(String alien) {
+        switch (alien) {
+            case "PURPLE": return "Purple";
+            case "BROWN": return "Brown";
+            default: return alien;
+        }
+    }
+
+    public void showLocalModelStatus() {
+        System.out.println("\n=== ACTUAL STATE ===");
+        if (localModel.isEmpty()) {
+            System.out.println("No actual state available");
+            return;
+        }
+
+        for (String key : localModel.keySet()) {
+            Object value = localModel.get(key);
+            if (value != null) {
+                System.out.println(key + ": " + (value.toString().length() > 50 ?
+                        "[Complex object]" : value.toString()));
+            }
+        }
+        System.out.println("=========================\n");
+    }
+
+    private void showAssemblingBoard() {
+        Object assemblingBoardData = localModel.get("assembling_board");
+        if (assemblingBoardData == null) {
+            System.out.println("Assembling board not available");
+            return;
+        }
+
+        if (!(assemblingBoardData instanceof Map)) {
+            System.out.println("Invalid assembling board data format");
+            return;
+        }
+
+        displayAssemblingBoard((Map<String, Object>) assemblingBoardData);
+    }
+
+    // In GameCLI.java
+    private void displayAssemblingBoard(Map<String, Object> boardData) {
+        System.out.println("\n=== ASSEMBLING BOARD ===");
+
+        List<Map<String, Object>> flippedComponents =
+                (List<Map<String, Object>>) boardData.get("flipped_components");
+
+        int unflippedCount = ((Number) boardData.get("unflipped_count")).intValue();
+        int gridSize = ((Number) boardData.get("grid_size")).intValue();
+
+        System.out.println("Available components (flipped):");
+
+        if (flippedComponents == null || flippedComponents.isEmpty()) {
+            System.out.println("  No available components");
+        } else {
+            // Raggruppa i componenti per tipo
+            Map<String, Integer> componentCounts = new HashMap<>();
+            for (Map<String, Object> component : flippedComponents) {
+                String type = (String) component.get("type");
+                componentCounts.put(type, componentCounts.getOrDefault(type, 0) + 1);
+            }
+
+            // Visualizza riepilogo
+            System.out.println("\nSummary of available components:");
+            componentCounts.forEach((type, count) ->
+                    System.out.printf("  %-20s: %d\n", type, count)
+            );
+
+            // Visualizza i dettagli di ogni componente
+            System.out.println("\n=== AVAILABLE COMPONENTS DETAILS ===");
+            for (Map<String, Object> component : flippedComponents) {
+                int x = ((Number) component.get("x")).intValue();
+                int y = ((Number) component.get("y")).intValue();
+                displayComponentDetailsForAssembling(component, x, y);
+            }
+        }
+
+        System.out.println("\nUnflipped components: " + unflippedCount);
+        System.out.println("Total components on grid: " + gridSize);
+        System.out.println("=======================\n");
+    }
+
+    private void displayComponentDetailsForAssembling(Map<String, Object> component, int x, int y) {
+        String type = (String) component.get("type");
+        System.out.printf("\n[%d,%d] %s", x, y, type);
+
+        // Mostra dettagli generali
+        if (Boolean.TRUE.equals(component.get("flipped"))) {
+            System.out.print(" (flipped)");
+        }
+
+        // Mostra dettagli specifici per tipo
+        switch (type) {
+            case "CABIN":
+                List<String> inhabitants = (List<String>) component.get("inhabitants");
+                int count = ((Number) component.get("inhabitants_count")).intValue();
+                System.out.printf("\n   Available seat: %d", 2 - count);
+                if (component.containsKey("color")) {
+                    System.out.printf("\n   Cabin color: %s", component.get("color"));
+                }
+                break;
+
+            case "CANNON":
+                String pointing = (String) component.get("pointing");
+                boolean isDouble = Boolean.TRUE.equals(component.get("is_double"));
+                System.out.printf("\n   Pointing to: %s", getSideDisplayName(pointing));
+                if (isDouble) {
+                    System.out.printf("\n   Type: Double cannon");
+                }
+                break;
+
+            case "ENERGY_HOLDER":
+                int current = ((Number) component.get("current_batteries")).intValue();
+                int max = ((Number) component.get("max_batteries")).intValue();
+                System.out.printf("\n   Battery capacity: %d", max);
+                break;
+
+            case "ENGINE":
+                String enginePointing = (String) component.get("pointing");
+                boolean isDoubleEngine = Boolean.TRUE.equals(component.get("is_double"));
+                System.out.printf("\n   Pointing to: %s", getSideDisplayName(enginePointing));
+                if (isDoubleEngine) {
+                    System.out.printf("\n   Type: Double engine");
+                }
+                break;
+
+            case "HOLD":
+                int capacity = ((Number) component.get("size")).intValue();
+                boolean isSpecial = Boolean.TRUE.equals(component.get("is_special"));
+                System.out.printf("\n   Size: %d", capacity);
+                if (isSpecial) {
+                    System.out.printf("\n   Type: Special (you can add red resources)");
+                }
+                break;
+
+            case "SHIELD":
+                List<String> protectedSides = (List<String>) component.get("protected_sides");
+                System.out.print("\n   Protect: ");
+                if (protectedSides == null || protectedSides.isEmpty()) {
+                    System.out.print("No protection");
+                } else {
+                    for (int i = 0; i < protectedSides.size(); i++) {
+                        if (i > 0) System.out.print(", ");
+                        System.out.print(getSideDisplayName(protectedSides.get(i)));
+                    }
+                }
+                break;
+
+            case "VITAL_SUPPORT":
+                String color = (String) component.get("color");
+                System.out.printf("\n   Can host alien: %s", getAlienDisplayName(color));
+                break;
+        }
+
+        // Mostra informazioni sui connettori
+        showConnectorInfo(component);
+    }
+
+    private void showConnectorInfo(Map<String, Object> component) {
+        System.out.println("\n   Connectors:");
+        for (String side : new String[]{"NORTH", "SOUTH", "EAST", "WEST"}) {
+            if (component.containsKey("connectors")) {
+                Map<String, Integer> connectors = (Map<String, Integer>) component.get("connectors");
+                if (connectors != null && connectors.containsKey(side)) {
+                    int connectorType = connectors.get(side);
+                    String connectorDesc = getConnectorDescription(connectorType);
+                    System.out.printf("      %s: %s\n", getSideDisplayName(side), connectorDesc);
+                }
+            }
+        }
+    }
+
+    private String getConnectorDescription(int type) {
+        switch (type) {
+            case 0: return "No connectors";
+            case 1: return "Single connettor";
+            case 2: return "Double connettore";
+            case 3: return "Triple connector";
+            case 4: return "Universal connector";
+            default: return "Unknown";
+        }
+    }
+
+
+
+    // FUNZIONI PER GESTIRE I COMANDI RICEVUTI DAL MODEL (ANCHE NELLA GUI)
+
+
+
+    // funzione pre gestire gli update mandati dal server (da utilizzare anche nelal GUI)
+    public void handleGameUpdate(GameUpdateMessage update) {
+        // Mostra il messaggio descrittivo
+        System.out.println("\n[" + update.getMessageType() + "] " + update.getDescription());
+
+        // Aggiorna il model locale
+        Map<String, Object> modelUpdates = update.getModelUpdates();
+        for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
+            updateLocalModel(entry.getKey(), entry.getValue());
+        }
+
+        // Mostra una breve descrizione dei cambiamenti per debug
+        System.out.println("Updated: " + modelUpdates.keySet());
+    }
+
+    // tutti i parametri, si basa sul nome della key della mappa
+    private void updateLocalModel(String key, Object value) {
+        // aggiorna il valore
+        localModel.put(key, value);
+
+        // Gestisci aggiornamenti specifici se necessario
+        switch (key) {
+            case "flightboard_positions":
+                System.out.println("  New positions: " + value);
+                break;
+            case "hourglass_position":
+                System.out.println("  New hourglass position: " + value);
+                break;
+            case "reward_for_winners":
+                System.out.println("  Reward for winners: " + value);
+                break;
+            case "reward_for_best_ship":
+                System.out.println("  Reward for best ship: " + value);
+                break;
+            case "reward_for_resources":
+                System.out.println("  Reward for resources: " + value);
+                break;
+            case "assembling_board":
+                showAssemblingBoard();
+                break;
+            case "your_ship_board":
+                showShipBoard();
+                break;
+            case "day_to_use":
+                System.out.println("  Day to use: " + value);
+                break;
+            case "price_in_crew":
+                System.out.println("  Price in crew: " + value);
+                break;
+            case "num_cosmic_credits":
+                System.out.println("  Number of cosmic credits: " + value);
+                break;
+            case "crew_number_needed":
+                System.out.println("  Crew number needed: " + value);
+                break;
+            case "resources":
+                System.out.println("  Resources: " + value);
+                break;
+            case "fire_power":
+                System.out.println("  Fire power: " + value);
+                break;
+            case "meteor_list":
+                System.out.println("  Meteor list: " + value);
+                break;
+            case "planets_map":
+                System.out.println("  Planets map: " + value);
+                break;
+            case "crew_number_to_remove":
+                System.out.println("  Crew number to remove: " + value);
+                break;
+            case "penalty_points":
+                System.out.println("  Penalty points: " + value);
+                break;
+            case "reward":
+                System.out.println("  Reward: " + value);
+                break;
+            case "rarest":
+                System.out.println("  Rarest resource: " + value);
+                break;
+            case "war_zone_lines":
+                System.out.println("  Warzone lines: " + value);
+                break;
+            case "penalty_lines":
+                System.out.println("  Penalty lines: " + value);
+                break;
+            case "penalty_values":
+                System.out.println("  Penalty values: " + value);
+                break;
+            case "shots_list":
+                System.out.println("  Shots list: " + value);
+                break;
+            case "price_in_resources":
+                System.out.println("  Price in resources: " + value);
+                break;
+            case "shots_direction":
+                System.out.println("  Shots direction: " + value);
+                break;
+            case "shot_index":
+                System.out.println("  Shot index: " + value);
+                break;
+            case "penalty_line":
+                System.out.println("  Penalty line: " + value);
+                break;
+            case "your_handled_component":
+                System.out.println("  Handled components: " + value);
+                break;
+            case "your_cosmic_credits":
+                System.out.println("  Current cosmic credits: " + value);
+                break;
+            default:
+                System.out.println("Invalid key: " + key);
+        }
+    }
+
 
 //    public static void main(String[] args) {
 //        // Esempio di utilizzo con un handler che stampa a console

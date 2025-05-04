@@ -76,6 +76,22 @@ public class ShipBoard {
         this.usableGrid = usableGrid;
     }
 
+    public int getHeight() {
+        return height;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getXCellsOfSet() {
+        return xCellsOfSet;
+    }
+
+    public int getYCellsOfSet() {
+        return yCellsOfSet;
+    }
+
     /**
      * Places a component on the ship board at the specified coordinates.
      *

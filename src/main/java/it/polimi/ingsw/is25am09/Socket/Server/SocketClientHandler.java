@@ -21,6 +21,7 @@ public class SocketClientHandler implements VirtualViewSocket {
     final PrintWriter output;
     final GameController controller;
     final ObserverManager observerManager;
+    private String playerName = null;
 
     public SocketClientHandler(ServerSerializerInterface serializer, SocketServer server,
                                BufferedReader input, PrintWriter output,
@@ -38,12 +39,19 @@ public class SocketClientHandler implements VirtualViewSocket {
         String line;
         try {
             while ((line = input.readLine()) != null) {
-                if(!this.observerManager.getConnections().contains(this)){
-                    this.observerManager.addConnection(this);
+                System.out.println("Received message: " + line);
+
+                GameMessage message = serializer.deserializeMessage(line);
+
+                // Se è un messaggio addPlayer, associa la connessione al nome
+                if ("addPlayer".equals(message.getAction())) {
+                    this.playerName = message.getPlayerName();
+                    controller.associateConnectionWithPlayer(this.playerName, this);
                 }
-                controller.createAndAddToPileCommand(serializer.deserializeMessage(line));
+
+                controller.createAndAddToPileCommand(message);
             }
-        }catch (SocketException e) {
+        } catch (SocketException e) {
             System.out.println("Connection Problem : " + e.getMessage());
         }
     }

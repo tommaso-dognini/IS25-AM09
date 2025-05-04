@@ -3,10 +3,13 @@ package it.polimi.ingsw.is25am09.Model.Game;
 import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.StateUpdateMessage;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Socket.SocketConnection; // Interfaccia per le connessioni socket
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 public class ObserverManager {
     // Singleton instance
@@ -17,6 +20,8 @@ public class ObserverManager {
 
     // Lista delle connessioni socket attive
     private final List<VirtualViewSocket> connections;
+
+    private final Map<String, VirtualViewSocket> playerConnections;
 
     private final Game game;
 
@@ -30,6 +35,7 @@ public class ObserverManager {
     private ObserverManager(Game game) {
         this.serializer = new Serializer();
         this.connections = new ArrayList<>();
+        this.playerConnections = new HashMap<>();
 
         this.game = game;
 
@@ -48,10 +54,13 @@ public class ObserverManager {
         return instance;
     }
 
-    public void addConnection(VirtualViewSocket connection) {
+    public void addConnection(VirtualViewSocket connection, String playerName) {
         synchronized (connections) {
             if (!connections.contains(connection)) {
                 connections.add(connection);
+                if (playerName != null) {
+                    playerConnections.put(playerName, connection);
+                }
 
                 // Invia immediatamente lo stato corrente al nuovo client
                 try {
@@ -138,6 +147,39 @@ public class ObserverManager {
 
         // Converti in maiuscolo per convenzione degli enum/costanti
         return className.toUpperCase();
+    }
+
+    public void sendGameUpdate(GameUpdateMessage update) {
+        try {
+            String jsonMessage = serializer.serializeGameUpdateMessage(update);
+
+            if (update.isBroadcastToAll()) {
+                // Invia a tutti
+                synchronized (connections) {
+                    for (VirtualViewSocket connection : connections) {
+                        try {
+                            connection.showUpdate(jsonMessage);
+                        } catch (Exception e) {
+                            System.err.println("Errore nell'inviare messaggio a una connessione: " + e.getMessage());
+                        }
+                    }
+                }
+            } else {
+                // Invia solo al giocatore specifico
+                VirtualViewSocket targetConnection = playerConnections.get(update.getTargetPlayer());
+                if (targetConnection != null) {
+                    try {
+                        targetConnection.showUpdate(jsonMessage);
+                    } catch (Exception e) {
+                        System.err.println("Errore nell'inviare messaggio al giocatore " + update.getTargetPlayer() + ": " + e.getMessage());
+                    }
+                } else {
+                    System.err.println("Connessione non trovata per il giocatore: " + update.getTargetPlayer());
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Errore nella serializzazione del game update: " + e.getMessage());
+        }
     }
 
     public String getCurrentState() {

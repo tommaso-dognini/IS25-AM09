@@ -11,10 +11,9 @@ import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.HourGlass;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
-import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
-import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
-import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
-import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentLoader;
+import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
 
 import java.io.IOException;
 import java.util.*;
@@ -263,6 +262,26 @@ public class Game implements GameInterface {
     public void startGame() {
         try{
             this.currentState.startGame();
+
+            // Per ogni giocatore, crea e invia una ShipBoard vuota
+            for (Player player : this.players) {
+                // Ottieni la ShipBoard del giocatore dal modello
+                ShipBoard shipBoard = player.getShipBoard();
+                Map<String, Object> shipBoardData = shipBoardToMap(shipBoard);
+
+                // Crea un aggiornamento con la ShipBoard iniziale
+                GameUpdateMessage shipBoardInitMessage = createUpdateWithBuilder(
+                        "SHIP_BOARD_INIT",
+                        "La tua Ship Board è pronta",
+                        false,
+                        player.getName(),
+                        message -> {
+                            message.addModelUpdate("your_ship_board", shipBoardData);
+                        }
+                );
+
+                sendModelUpdate(shipBoardInitMessage);
+            }
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -923,4 +942,209 @@ public class Game implements GameInterface {
     public ObserverManager getObserverManager() {
         return this.observerManager;
     }
+
+    public GameUpdateMessage createUpdateWithBuilder(String messageType, String description,
+                                                     boolean broadcastToAll, String targetPlayer,
+                                                     java.util.function.Consumer<GameUpdateMessage> builder) {
+        GameUpdateMessage update;
+        if (broadcastToAll) {
+            update = new GameUpdateMessage(messageType, description);
+        } else {
+            update = new GameUpdateMessage(messageType, description, targetPlayer);
+        }
+
+        // Permetti al builder di popolare l'update
+        builder.accept(update);
+
+        return update;
+    }
+
+    // Metodo helper per inviare l'aggiornamento
+    public void sendModelUpdate(GameUpdateMessage update) {
+        this.observerManager.sendGameUpdate(update);
+    }
+
+    private Map<String, Object> shipBoardToMap(ShipBoard shipBoard) {
+        Map<String, Object> data = new HashMap<>();
+
+        data.put("width", shipBoard.getWidth());
+        data.put("height", shipBoard.getHeight());
+        data.put("x_offset", shipBoard.getXCellsOfSet());
+        data.put("y_offset", shipBoard.getYCellsOfSet());
+        data.put("total_battery", shipBoard.getTotalBattery());
+        data.put("assembling_terminated", shipBoard.getAssemblingTerminated());
+        data.put("no_construction_errors", shipBoard.getNoConstructionErrors());
+
+        // Converti la griglia in una struttura serializzabile con dettagli dei componenti
+        List<List<Map<String, Object>>> gridData = new ArrayList<>();
+        List<List<String>> cellType = new ArrayList<>();
+
+        for (int i = 0; i < shipBoard.getHeight(); i++) {
+            List<Map<String, Object>> rowComponents = new ArrayList<>();
+            List<String> rowCellTypes = new ArrayList<>();
+
+            for (int j = 0; j < shipBoard.getWidth(); j++) {
+                int realX = j + shipBoard.getXCellsOfSet();
+                int realY = i + shipBoard.getYCellsOfSet();
+
+                if (!shipBoard.isValidCoordinates(realX, realY)) {
+                    // Cella non utilizzabile
+                    rowComponents.add(null);
+                    rowCellTypes.add("UNUSABLE");
+                } else {
+                    ShipComponent component = shipBoard.getComponent(realX, realY);
+                    if (component != null) {
+                        // Cella con componente - aggiungi dettagli
+                        Map<String, Object> componentData = getComponentDetails(component);
+                        rowComponents.add(componentData);
+                        rowCellTypes.add("OCCUPIED");
+                    } else {
+                        // Cella vuota utilizzabile
+                        rowComponents.add(null);
+                        rowCellTypes.add("EMPTY");
+                    }
+                }
+            }
+            gridData.add(rowComponents);
+            cellType.add(rowCellTypes);
+        }
+
+        data.put("grid", gridData);
+        data.put("cell_types", cellType);
+
+        return data;
+    }
+
+    // Nuovo metodo per ottenere i dettagli del componente
+    private Map<String, Object> getComponentDetails(ShipComponent component) {
+        Map<String, Object> details = new HashMap<>();
+
+        details.put("type", component.getType().toString());
+        details.put("flipped", component.isFlipped());
+        details.put("welded", component.isWelded());
+
+        Map<String, Integer> connectors = new HashMap<>();
+        connectors.put("NORTH", component.getConnectors(Side.NORTH));
+        connectors.put("SOUTH", component.getConnectors(Side.SOUTH));
+        connectors.put("EAST", component.getConnectors(Side.EAST));
+        connectors.put("WEST", component.getConnectors(Side.WEST));
+        details.put("connectors", connectors);
+
+        // Aggiungi dettagli specifici per tipo
+        switch (component.getType()) {
+            case CABIN:
+                List<InhabitantsType> inhabitants = component.getInhabitants();
+                details.put("inhabitants", inhabitants);
+                details.put("inhabitants_count", inhabitants.size());
+                if (component instanceof CentralCabinComponent) {
+                    details.put("color", ((CentralCabinComponent) component).getColor().toString());
+                }
+                break;
+
+            case CANNON:
+                details.put("pointing", component.getPointing().toString());
+                details.put("is_double", component.isDouble());
+                break;
+
+            case ENERGY_HOLDER:
+                details.put("current_batteries", component.getNumOfBatteries());
+                details.put("max_batteries", component.getSize());
+                break;
+
+            case ENGINE:
+                details.put("pointing", component.getPointing().toString());
+                details.put("is_double", component.isDouble());
+                break;
+
+            case HOLD:
+                Map<ResourceType, Integer> resources = component.getResourceMap();
+                details.put("size", component.getSize());
+                details.put("resources", resources);
+                details.put("is_special", component.isSpecial());
+                break;
+
+            case SHIELD:
+                if (component.getPointingArray() != null) {
+                    List<String> protectedSides = new ArrayList<>();
+                    for (Side side : component.getPointingArray()) {
+                        if (side != null) {
+                            protectedSides.add(side.toString());
+                        }
+                    }
+                    details.put("protected_sides", protectedSides);
+                }
+                break;
+
+            case VITAL_SUPPORT:
+                details.put("color", component.getVitalColor().toString());
+                break;
+        }
+
+        return details;
+    }
+
+    private Map<String, Object> assemblingBoardToMap(AssemblingBoard board) {
+        Map<String, Object> data = new HashMap<>();
+
+        // Converti la flipped grid in una struttura dettagliata
+        List<Map<String, Object>> flippedComponents = new ArrayList<>();
+        ShipComponent[][] grid = board.getFlippedGrid();
+
+        for (int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[i].length; j++) {
+                if (grid[i][j] != null) {
+                    Map<String, Object> componentData = getComponentDetails(grid[i][j]);
+                    componentData.put("x", i);
+                    componentData.put("y", j);
+                    flippedComponents.add(componentData);
+                }
+            }
+        }
+
+        data.put("flipped_components", flippedComponents);
+        data.put("unflipped_count", board.getUnflippedComponents().size());
+        data.put("grid_size", board.getFlippedGridSize());
+
+        return data;
+    }
+
+//    public void updateAssemblingBoard() {
+//        Map<String, Object> assemblingBoardData = assemblingBoardToMap(this.assemblingBoard);
+//
+//        GameUpdateMessage update = createUpdateWithBuilder(
+//                "ASSEMBLING_BOARD_UPDATE",
+//                "Assembling board aggiornata",
+//                true, // broadcast a tutti
+//                null,
+//                message -> {
+//                    message.addModelUpdate("assembling_board", assemblingBoardData);
+//                }
+//        );
+//
+//        sendModelUpdate(update);
+//    }
+
+    // esempio di come mandare aggiornamenti
+//    public void rotateComponent(Player player, boolean clockwise) {
+//        try {
+//            this.currentState.rotateComponent(player, clockwise);
+//
+//            // Crea e invia aggiornamento
+//            GameUpdateMessage update = createUpdateWithBuilder(
+//                    "COMPONENT_ROTATED",
+//                    player.getName() + " ha ruotato un componente " + (clockwise ? "in senso orario" : "in senso antiorario"),
+//                    true,
+//                    null,
+//                    message -> {
+//                                .addModelUpdate("your_ship_board", this.shipBoardToMap(player.getShipBoard()))
+//                                .addModelUpdate("clockwise", clockwise);
+//                    }
+//            );
+//
+//            sendModelUpdate(update);
+//
+//        } catch (Exception e) {
+//            System.out.println(e);
+//        }
+//    }
 }

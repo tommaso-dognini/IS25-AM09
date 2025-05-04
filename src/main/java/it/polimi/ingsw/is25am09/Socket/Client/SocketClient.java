@@ -2,7 +2,9 @@ package it.polimi.ingsw.is25am09.Socket.Client;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
 
 import java.io.*;
@@ -51,19 +53,20 @@ public class SocketClient implements VirtualViewSocket {
     }
 
     public void showUpdate(String jsonMessage) {
-        // TODO. Attenzione, questo può causare data race con il thread dell'interfaccia o un altro thread!
         System.out.print("\n= " + jsonMessage + "\n> ");
-        try {
-            GameMessage update = serializer.deserializeMessage(jsonMessage);
-            System.out.println("Deserialized message: " + update);
-            cli.setInternalState(update.getIntParameter("internalState"));
-            cli.setCurrentPlayer(update.getStringParameter("currentPlayer"));
-            cli.setCurrentCard(update.getStringParameter("currentCard"));
-            cli.setCurrentState(update.getStringParameter("gameState"));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
 
+        try {
+            // Il serializer deve determinare il tipo di messaggio
+            if (isStateUpdateMessage(jsonMessage)) {
+                StateUpdateMessage stateUpdate = serializer.deserializeStateUpdateMessage(jsonMessage);
+                handleStateUpdate(stateUpdate);
+            } else {
+                GameUpdateMessage gameUpdate = serializer.deserializeGameUpdateMessage(jsonMessage);
+                handleGameUpdate(gameUpdate);
+            }
+        } catch (IOException e) {
+            System.err.println("Errore nella gestione dell'aggiornamento: " + e.getMessage());
+        }
     }
 
     public void reportError(String details) {
@@ -82,6 +85,27 @@ public class SocketClient implements VirtualViewSocket {
 
         new SocketClient(new BufferedReader(socketRx), new BufferedWriter(socketTx),
                 new GameCLI(new GameCLI.ConsoleMessageHandler())).run();
+    }
+
+    private boolean isStateUpdateMessage(String jsonMessage) {
+        // Controllo se contiene i campi specifici di StateUpdateMessage
+        return jsonMessage.contains("\"currentState\"") &&
+                jsonMessage.contains("\"currentPlayer\"") &&
+                jsonMessage.contains("\"currentCard\"") &&
+                jsonMessage.contains("\"internalState\"");
+    }
+
+    private void handleStateUpdate(StateUpdateMessage update) {
+        // Aggiorna lo stato del gioco
+        cli.onGameStateChanged(update.getGameState());
+        cli.onCurrentPlayerChanged(update.getCurrentPlayer());
+        cli.onCurrentCardChanged(update.getCurrentCard());
+        cli.onInternalStateChanged(update.getInternalState());
+    }
+
+    private void handleGameUpdate(GameUpdateMessage update) {
+        // Passa l'aggiornamento al CLI
+        cli.handleGameUpdate(update);
     }
 }
 

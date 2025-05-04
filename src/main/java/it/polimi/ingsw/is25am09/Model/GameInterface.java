@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Model;
 
+import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
@@ -240,4 +241,6 @@ public interface GameInterface  {
     void startWaitingTimer();
 
     Player getPlayerByName(String name) ;
+
+    ObserverManager getObserverManager();
 }

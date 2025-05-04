@@ -417,4 +417,12 @@ public class Serializer implements ServerSerializerInterface, ClientSerializerIn
     public StateUpdateMessage deserializeStateUpdateMessage(String json) throws IOException {
         return objectMapper.readValue(json, StateUpdateMessage.class);
     }
+
+    public String serializeGameUpdateMessage(GameUpdateMessage message) throws JsonProcessingException {
+        return objectMapper.writeValueAsString(message);
+    }
+
+    public GameUpdateMessage deserializeGameUpdateMessage(String json) throws IOException {
+        return objectMapper.readValue(json, GameUpdateMessage.class);
+    }
 }
