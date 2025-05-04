@@ -74,6 +74,7 @@ public class GameCLI {
         localModel.put("penalty_line", 0);
         localModel.put("your_handled_component", new ArrayList<>());
         localModel.put("your_cosmic_credits", 0);
+        localModel.put("players", new ArrayList<>());
     }
 
     public void onGameStateChanged(String newState) {
@@ -224,6 +225,12 @@ public class GameCLI {
             System.err.println("Player name cannot be empty");
             return;
         }
+
+        if (((List<String>) localModel.get("players")).contains(playerName)){
+            System.err.println("Player name already exists. Please choose a different name.");
+            return;
+        }
+
 
         // Imposta il playerName nel command processor
         commandProcessor.setPlayerName(playerName);
@@ -1543,6 +1550,9 @@ public class GameCLI {
                 break;
             case "your_cosmic_credits":
                 System.out.println("  Current cosmic credits: " + value);
+                break;
+            case "players":
+                System.out.println("  New player added. Player in game: " + value);
                 break;
             default:
                 System.out.println("Invalid key: " + key);

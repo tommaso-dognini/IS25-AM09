@@ -29,6 +29,18 @@ public abstract class Card {
     protected final int level;
     protected Runnable postBatteryRemovalAction = null;
 
+    public List<int []> getFireOrCannonCoordinates() {
+        List<int []> coordinates = new ArrayList<>();
+        for (ShipComponent component : fireOrCannonList) {
+            try {
+                coordinates.add(this.game.getCurrentPlayer().getShipBoard().getComponentCoordinates(component));
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return coordinates;
+    }
+
     public Card(String name, int dayToUse, boolean usableOnce, Game game, int level) {
         this.name = name;
         this.dayToUse = dayToUse;

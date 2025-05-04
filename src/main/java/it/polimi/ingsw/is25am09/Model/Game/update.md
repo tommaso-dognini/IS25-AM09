@@ -38,4 +38,7 @@ PLAYER:
     handledComponent -> your_handled_component [lista con tipo e caratteristiche]
     numCosmicCredits -> your_cosmic_credits [int]
 
+GAME:
+    players -> players [List]
+
 TUTTI I COMPONENTI NON SONO ACCESSIBILI DIRETTAMENTE MA TRAMITE SHIPBOARD E ASSEMBLINGBOARD (GIA' IMPLEMENTATI A PARTE)

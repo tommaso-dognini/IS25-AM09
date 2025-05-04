@@ -12,8 +12,8 @@ public interface GameInterface  {
     void quitGame(Player player) ; // leaves the game without being in the final ranking
 
     //WAITING
-    void addPlayer(String name) ;
-    void startGame() ; // after checking goes to ASSEMBLING
+    void addPlayer(String name);
+    void startGame(); // after checking goes to ASSEMBLING
 
     //ASSEMBLING
     // gridX and gridY are the coordinates of the grid of components

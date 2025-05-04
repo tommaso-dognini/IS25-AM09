@@ -3,8 +3,10 @@ package it.polimi.ingsw.is25am09.Model.Game;
 import it.polimi.ingsw.is25am09.Model.Boards.AssemblingBoard;
 import it.polimi.ingsw.is25am09.Model.Boards.BoardsLoader;
 import it.polimi.ingsw.is25am09.Model.Boards.FlightBoard;
-import it.polimi.ingsw.is25am09.Model.Cards.Card;
+import it.polimi.ingsw.is25am09.Model.Cards.*;
+import it.polimi.ingsw.is25am09.Model.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Model.Cards.CardLoader;
+import it.polimi.ingsw.is25am09.Model.Cards.CardsObject.Shot;
 import it.polimi.ingsw.is25am09.Model.Cards.Deck;
 import it.polimi.ingsw.is25am09.Model.Cards.PileDeck;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
@@ -241,6 +243,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.quitGame(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
 
@@ -272,7 +275,7 @@ public class Game implements GameInterface {
                 // Crea un aggiornamento con la ShipBoard iniziale
                 GameUpdateMessage shipBoardInitMessage = createUpdateWithBuilder(
                         "SHIP_BOARD_INIT",
-                        "La tua Ship Board è pronta",
+                        "Your shipboard is ready",
                         false,
                         player.getName(),
                         message -> {
@@ -283,6 +286,7 @@ public class Game implements GameInterface {
                 sendModelUpdate(shipBoardInitMessage);
             }
         } catch (Exception e) {
+            sendErrorBroadcast(e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -296,6 +300,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.checkCardPile(player, index);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -304,6 +309,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.setBookedComponent(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -312,6 +318,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.pickComponent(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -320,6 +327,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.pickComponent(player, gridX, gridY);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -328,6 +336,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.pickComponentFromShipBoard(player, x, y);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -336,6 +345,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.pickComponentFromBookedComponents(player, index);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -344,6 +354,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.placeComponent(player, x, y);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -352,6 +363,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.throwComponent(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -360,6 +372,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.throwComponent(player, gridX, gridY);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -368,6 +381,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.rotateComponent(player, x, y, nTimes, clockwise);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -376,6 +390,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.rotateComponent(player, x, y, clockwise);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -384,6 +399,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.rotateComponent(player, clockwise);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -392,6 +408,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.rotateComponent(player, nTimes, clockwise);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -400,6 +417,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.moveHourglass(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -408,6 +426,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.finishAssembling(player, position);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -418,6 +437,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.finishAssembling();
         } catch (Exception e) {
+            sendErrorBroadcast(e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -436,6 +456,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.removeComponent(player, x, y);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -443,6 +464,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.endChecking(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -467,14 +489,18 @@ public class Game implements GameInterface {
     public void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) {
         try {
             this.currentState.placeInhabitant(player, inhabitantType, x, y);
+            updateShipBoard(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
     public void finishPlacingInhabitants(Player player) {
         try {
             this.currentState.finishPlacingInhabitants(player);
+            sendConfirmBroadcast("  All players has finished placing inhabitants, now we are going to DRAWING phase");
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -489,11 +515,15 @@ public class Game implements GameInterface {
     public void getFirstCard(Player player) {
         try {
             this.currentState.getFirstCard(player);
+            Card drawnCard = getCurrentCard();
+            if (drawnCard != null) {
+                updateCardParameters(drawnCard);
+            }
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
-
     }
 
     // then goes to ACTIVATE or TURN based on the card
@@ -502,7 +532,9 @@ public class Game implements GameInterface {
     public void acceptEnginePower(int x, int y, Player player) {
         try{
             this.currentState.acceptEnginePower(x, y, player);
+            sendConfirmMessage(player.getName(), "You have accepted the engine power. Batteries remaining: " + player.getShipBoard().getTotalBattery() + "Remaining components: " + currentCard.getFireOrCannonCoordinates());
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -510,7 +542,9 @@ public class Game implements GameInterface {
     public void declineEnginePower(int x, int y, Player player) {
         try{
             this.currentState.declineEnginePower(x, y, player);
+            sendConfirmMessage(player.getName(), "You have declined the engine power. Remaining components: " + currentCard.getFireOrCannonCoordinates());
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -518,7 +552,9 @@ public class Game implements GameInterface {
     public void declineFirePower(int x, int y, Player player) {
         try{
             this.currentState.declineFirePower(x, y, player);
+            sendConfirmMessage(player.getName(), "You have declined the fire power. Remaining components: " + currentCard.getFireOrCannonCoordinates());
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -526,7 +562,9 @@ public class Game implements GameInterface {
     public void acceptFirePower(int x, int y, Player player) {
         try{
             this.currentState.acceptFirePower(x, y, player);
+            sendConfirmMessage(player.getName(), "You have accepted the fire power. Batteries remaining: " + player.getShipBoard().getTotalBattery() + "Remaining components: " + currentCard.getFireOrCannonCoordinates());
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -537,7 +575,19 @@ public class Game implements GameInterface {
     public void acceptPaymentAndReward(Player player) {
         try{
             this.currentState.acceptPaymentAndReward(player);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "ACCEPT_PAYMENT_AND_REWARD",
+                    "You have accepted the payment and reward",
+                    false, // broadcast a tutti
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("assembling_board", assemblingBoardData);
+                    }
+            );
+
+            sendModelUpdate(update);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -546,6 +596,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.removeAstro(x, y, player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -554,6 +605,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.decline(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -562,6 +614,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.accept(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -570,6 +623,7 @@ public class Game implements GameInterface {
         try{
             this.currentState.stopEffect(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -578,6 +632,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.removeResources(x, y, resourceType, quantity, player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -585,6 +640,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.addResources(x, y, resourceType, quantity, player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -592,6 +648,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.choosePlanet(player, planetIndex);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -600,6 +657,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.removeBatteryFromComponent(x, y, player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -608,6 +666,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.removeRare(x, y, quantity, player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -616,6 +675,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.rollShotDice(player, dice);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -624,6 +684,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.declineShield(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -632,6 +693,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.activateShield(player, x, y);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -640,6 +702,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.rollMeteorDice(player, dice);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -648,6 +711,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.activateDoubleCannon(player, x, y);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -656,6 +720,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.declineDoubleCannon(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -664,6 +729,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.acceptReward(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -672,6 +738,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.declineReward(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -680,6 +747,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.removeAnInhabitant(player, x, y);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -688,6 +756,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.applyEffect(player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -698,6 +767,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.removeBattery(x, y, player);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -716,6 +786,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.checkTurn();
         } catch (Exception e) {
+            sendErrorBroadcast(e.getMessage());
             System.out.println(e);
         }
     }
@@ -725,6 +796,7 @@ public class Game implements GameInterface {
         try {
             this.currentState.chooseBestShip(player, playerWithBestShip);
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
         this.observerManager.updateAllStates();
@@ -922,6 +994,7 @@ public class Game implements GameInterface {
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
+                sendErrorBroadcast(e.getMessage());
                 System.out.println("Stopped timer");
             }
         });
@@ -1106,6 +1179,223 @@ public class Game implements GameInterface {
         data.put("grid_size", board.getFlippedGridSize());
 
         return data;
+    }
+
+    // Metodi per mandare i messaggi più frequenti
+
+    public void sendErrorMessage(String name, String error) {
+        GameUpdateMessage update = createUpdateWithBuilder(
+                "ERROR",
+                error,
+                false,  // non broadcast, solo al giocatore specifico
+                name,
+                message -> {} // Consumer vuoto - nessun aggiornamento del model
+        );
+
+        sendModelUpdate(update);
+    }
+
+    public void sendErrorBroadcast(String error) {
+        GameUpdateMessage update = createUpdateWithBuilder(
+                "ERROR",
+                error,
+                true,  // broadcast a tutti
+                null,
+                message -> {} // Consumer vuoto - nessun aggiornamento del model
+        );
+
+        sendModelUpdate(update);
+    }
+
+    public void sendConfirmMessage(String name, String confirm) {
+        GameUpdateMessage update = createUpdateWithBuilder(
+                "CONFIRM",
+                confirm,
+                false,  // non broadcast, solo al giocatore specifico
+                name,
+                message -> {} // Consumer vuoto - nessun aggiornamento del model
+        );
+
+        sendModelUpdate(update);
+    }
+
+    public void sendConfirmBroadcast(String confirm) {
+        GameUpdateMessage update = createUpdateWithBuilder(
+                "CONFIRM",
+                confirm,
+                true,  // broadcast a tutti
+                null,
+                message -> {} // Consumer vuoto - nessun aggiornamento del model
+        );
+
+        sendModelUpdate(update);
+    }
+
+    public void updateShipBoard(Player player) {
+        Map<String, Object> shipBoardData = shipBoardToMap(player.getShipBoard());
+
+        GameUpdateMessage update = createUpdateWithBuilder(
+                "SHIP_BOARD_UPDATE",
+                "Ship board di " + player.getName() + " aggiornata",
+                false,  // non broadcast, solo al giocatore specifico
+                player.getName(),
+                message -> {
+                    message.addModelUpdate("your_ship_board", shipBoardData);
+                }
+        );
+
+        sendModelUpdate(update);
+    }
+
+    public void updateAssemblingBoard() {
+        Map<String, Object> assemblingBoardData = assemblingBoardToMap(this.assemblingBoard);
+
+        GameUpdateMessage update = createUpdateWithBuilder(
+                "ASSEMBLING_BOARD_UPDATE",
+                "Assembling board aggiornata",
+                true, // broadcast a tutti
+                null,
+                message -> {
+                    message.addModelUpdate("assembling_board", assemblingBoardData);
+                }
+        );
+
+        sendModelUpdate(update);
+    }
+
+    public void updateCardParameters(Card card) {
+        // Converte la carta in Map per aggiungere al GameUpdateMessage
+        Map<String, Object> updates = new HashMap<>();
+
+        // Parametri comuni a tutte le carte
+        updates.put("day_to_use", card.getDayToUse());
+
+        // Parametri specifici per tipo di carta
+        if (card instanceof AbandonedShipCard) {
+            updates.put("price_in_crew", card.getPriceInCrew());
+            updates.put("num_cosmic_credits", card.getNumCosmicCredits());
+        }
+        else if (card instanceof AbandonedStationCard) {
+            updates.put("crew_number_needed", card.getCrewNumberNeeded());
+            // Converti le risorse in map serializabile
+            Map<String, Integer> resourcesMap = new HashMap<>();
+            for (ResourceType type : ResourceType.values()) {
+                int quantity = card.getResourceQuantity(type);
+                if (quantity > 0) {
+                    resourcesMap.put(type.toString(), quantity);
+                }
+            }
+            updates.put("resources", resourcesMap);
+        }
+        else if (card instanceof MeteorShowerCard) {
+            List<Meteor> meteorList = card.getMeteorsList();
+            List<Map<String, Object>> meteorData = new ArrayList<>();
+            for (int i = 0; i < meteorList.size(); i++) {
+                Meteor meteor = meteorList.get(i);
+                Map<String, Object> meteorInfo = new HashMap<>();
+                meteorInfo.put("index", i);
+                meteorInfo.put("size", meteor.getSize());
+                meteorInfo.put("side", meteor.getSide().toString());
+                meteorData.add(meteorInfo);
+            }
+            updates.put("meteor_list", meteorData);
+        }
+        else if (card instanceof PlanetsCard) {
+            // Nota: la planets_map viene aggiornata durante il gioco, non all'inizio
+            updates.put("planets_map", new HashMap<>());
+        }
+        else if (card instanceof PiratesCard) {
+            updates.put("num_cosmic_credits", card.getNumCosmicCredits());
+            updates.put("fire_power", card.getFirePower());
+
+            List<Shot> shotsList = card.getShotsList();
+            List<Map<String, Object>> shotsData = new ArrayList<>();
+            for (int i = 0; i < shotsList.size(); i++) {
+                Shot shot = shotsList.get(i);
+                Map<String, Object> shotInfo = new HashMap<>();
+                shotInfo.put("index", i);
+                shotInfo.put("size", shot.getSize());
+                shotInfo.put("side", shot.getSide().toString());
+                shotsData.add(shotInfo);
+            }
+            updates.put("shots_list", shotsData);
+        }
+        else if (card instanceof SlaversCard) {
+            updates.put("num_cosmic_credits", card.getNumCosmicCredits());
+            updates.put("fire_power", card.getFirePower());
+            updates.put("crew_number_to_remove", card.getCrewNumberToRemove());
+        }
+        else if (card instanceof SmugglersCard) {
+            updates.put("penalty_points", card.getPenaltyPoints());
+            updates.put("fire_power", card.getFirePower());
+            updates.put("reward", card.getReward());
+            // rarest viene aggiornato durante il gioco, non all'inizio
+        }
+        else if (card instanceof EpidemyCard) {
+            // Solo dayToUse, già aggiunto
+        }
+        else if (card instanceof OpenSpaceCard) {
+            // Solo dayToUse, già aggiunto
+        }
+        else if (card instanceof StarDustCard) {
+            // Solo dayToUse, già aggiunto
+        }
+        else if (card instanceof WarZoneCard) {
+            WarZoneLine[] warZoneLines = card.getWarZoneLines();
+            List<String> warZoneLinesData = new ArrayList<>();
+            for (WarZoneLine line : warZoneLines) {
+                warZoneLinesData.add(line.toString());
+            }
+            updates.put("war_zone_lines", warZoneLinesData);
+
+            PenaltyLine[] penaltyLines = card.getPenaltyLines();
+            List<String> penaltyLinesData = new ArrayList<>();
+            for (PenaltyLine line : penaltyLines) {
+                penaltyLinesData.add(line.toString());
+            }
+            updates.put("penalty_lines", penaltyLinesData);
+
+            int[] penaltyValues = card.getPenaltyValues();
+            List<Integer> penaltyValuesData = new ArrayList<>();
+            for (int value : penaltyValues) {
+                penaltyValuesData.add(value);
+            }
+            updates.put("penalty_values", penaltyValuesData);
+
+            List<Shot> shotsList = card.getShotsList();
+            List<Map<String, Object>> shotsData = new ArrayList<>();
+            for (int i = 0; i < shotsList.size(); i++) {
+                Shot shot = shotsList.get(i);
+                Map<String, Object> shotInfo = new HashMap<>();
+                shotInfo.put("index", i);
+                shotInfo.put("size", shot.getSize());
+                shotInfo.put("side", shot.getSide().toString());
+                shotsData.add(shotInfo);
+            }
+            updates.put("shots_list", shotsData);
+
+            updates.put("price_in_resources", 0);
+            updates.put("penalty_line", 0);
+        }
+
+        // Parametri di stato iniziali comuni (vengono aggiornati durante il gioco)
+        updates.put("shots_direction", new ArrayList<>());
+        updates.put("shot_index", 0);
+
+        // Invia l'aggiornamento
+        GameUpdateMessage update = createUpdateWithBuilder(
+                "CARD_DRAWN",
+                "Carta pescata: " + card.getName(),
+                true,
+                null,
+                message -> {
+                    for (Map.Entry<String, Object> entry : updates.entrySet()) {
+                        message.addModelUpdate(entry.getKey(), entry.getValue());
+                    }
+                }
+        );
+
+        sendModelUpdate(update);
     }
 
 //    public void updateAssemblingBoard() {
