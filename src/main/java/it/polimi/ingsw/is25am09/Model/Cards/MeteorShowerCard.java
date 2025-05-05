@@ -324,7 +324,7 @@ public class MeteorShowerCard extends Card {
             throw new Exception("Small meteor, the double cannon cannot be activated in this context! (call error)");
         }
         if (dCannon.getPointing() != shotSide) {
-            throw new Exception("The selected cannon is not pointing in the direction of the shot");2
+            throw new Exception("The selected cannon is not pointing in the direction of the shot");
         }
 
         try {
