@@ -165,13 +165,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public void removeComponent(Player player) throws Exception {
         if(player != this.game.getCurrentPlayer()) {
-            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot execute the requested action");
         }
         if(!defeatedPlayers.contains(player)){
-            throw new Exception("Il giocatore non è tra gli sconfitti");
+            throw new Exception("The player is not among the defeated");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
-            throw new Exception("Indice del colpo non valido");
+            throw new Exception("Shot index not valid");
         }
         ShipBoard board = player.getShipBoard();
         Shot shot = getShotsList().get(shotIndex);
@@ -181,13 +181,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
             try {
                 board.removeComponentAtColumn(getShotsDirections(shotIndex), shotSide);
             } catch (Exception e) {
-                throw new Exception("Errore nella rimozione del componente");
+                throw new Exception("Error in removing the component");
             }
         } else {
             try {
                 board.removeComponentAtRow(getShotsDirections(shotIndex), shotSide);
             } catch (Exception e) {
-                throw new Exception("Errore nella rimozione del componente");
+                throw new Exception("Error in removing the component");
             }
         }
         System.out.println("Il componente colpito è stato rimosso!");
@@ -203,14 +203,14 @@ public class PiratesCard extends AdvancedEnemiesCard {
     @Override
     public ShipComponent lightShot(Player player) throws Exception {
         if(player != this.game.getCurrentPlayer()) {
-            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot execute the requested action");
         }
 
         if(!defeatedPlayers.contains(player)){
-            throw new Exception("Il giocatore non è tra gli sconfitti");
+            throw new Exception("The player is not among the defeated");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
-            throw new Exception("Indice del colpo non valido");
+            throw new Exception("Shot index not valid");
         }
 
         ShipBoard board = player.getShipBoard();
@@ -218,7 +218,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         Side shotSide = shot.getSide();
 
         if(shot.getSize() >= 1){
-            throw new Exception("Cannonata pesante, non leggera!");
+            throw new Exception("Heavy shot! Not light!");
         }
 
         List<int[]> playerShields = board.getAllCoordinates(ShipComponentType.SHIELD);
@@ -231,7 +231,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
             }
         }
 
-        System.out.println("Cannonata leggera! Non hai scudi per difenderti!");
+        System.out.println("Light shot! You don't have any shields to activate!");
         removeComponent(player);
         return null;
     }
@@ -251,23 +251,23 @@ public class PiratesCard extends AdvancedEnemiesCard {
             throw new Exception ("Invalid action");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
-            throw new Exception("Indice del colpo non valido");
+            throw new Exception("Shot index not valid");
         }
         if(player != this.game.getCurrentPlayer()) {
-            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot execute the requested action");
         }
         if(!defeatedPlayers.contains(player)){
-            throw new Exception("Il giocatore non è tra gli sconfitti");
+            throw new Exception("The player is not among the defeated");
         }
 
         ShipComponent shield = player.getShipBoard().getComponent(x, y);
 
         if(player.getShipBoard().getAllComponents(ShipComponentType.SHIELD).contains(shield) == false) {
-            throw new Exception("Il componente selezionato non è presente nella plancia della nave del giocatore corrente");
+            throw new Exception("The selected component is not present in the player's ship");
         }
 
         if (shield.getType() != ShipComponentType.SHIELD) {
-            throw new Exception("il componente non è uno scudo");
+            throw new Exception("The selected component is not a shield");
         }
 
         Shot shot = getShotsList().get(shotIndex);
@@ -275,18 +275,18 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
         // if the shot is heavy
         if (shot.getSize() >= 1){
-            throw new Exception("Cannonata pesante! Non può essere difesa!");
+            throw new Exception("Heavy shot! It cannot be blocked!");
         }
 
         ShipBoard board = player.getShipBoard();
 
         if (!shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
-            throw new Exception("Lo scudo selezionato non protegge la direzione del colpo");
+            throw new Exception("The selected shield does not protect the shot direction");
         }
 
         try {
             // the shield is activated, nothing happens
-            System.out.println("Il colpo è stato bloccato dallo scudo!");
+            System.out.println("The shot is blocked by the shield!");
 
             shotIndex++;
             if(shotIndex == getShotsList().size()){
@@ -348,17 +348,17 @@ public class PiratesCard extends AdvancedEnemiesCard {
             throw new Exception ("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
 
         if(player != super.firstDefeated){
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         if(numDicesRolled > getShotsList().size()) {
-            throw new Exception("Hai già lanciato tutti i dadi");
+            throw new Exception("You have already rolled all the dices");
         }
         if(shotIndex < 0 || shotIndex >= getShotsList().size()) {
-            throw new Exception("Indice del colpo non valido");
+            throw new Exception("Shot index not valid");
         }
 
         ShipBoard board = player.getShipBoard();
@@ -394,10 +394,10 @@ public class PiratesCard extends AdvancedEnemiesCard {
             throw new Exception("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         if(!defeatedPlayers.contains(player)){
-            throw new Exception("Il giocatore non è tra gli sconfitti");
+            throw new Exception("The player is not among the defeated");
         }
 
         ShipBoard board = player.getShipBoard();
@@ -450,10 +450,10 @@ public class PiratesCard extends AdvancedEnemiesCard {
             throw new Exception ("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         if(!gamePlayersCopy.contains(player)){
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         gamePlayersCopy.remove(player);
         double totalFirePower = super.getFireOrCannonPower();
@@ -497,7 +497,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         }
         if (player != this.game.getCurrentPlayer())
         {
-            throw new Exception("The selected player cannot execute the requested action");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         if (defeatedPlayers.contains(player)){
             throw new Exception("the selected player is among the defeated and cannot execute the requested action");
@@ -531,7 +531,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
             throw new Exception("The selected player cannot execute the requested action");
         }
         if (defeatedPlayers.contains(player)){
-            throw new Exception("the selected player is among the defeated and cannot execute the requested action");
+            throw new Exception("The selected player is among the defeated and cannot execute the requested action");
         }
         if (defeated) {
             System.out.println("Reward declined");

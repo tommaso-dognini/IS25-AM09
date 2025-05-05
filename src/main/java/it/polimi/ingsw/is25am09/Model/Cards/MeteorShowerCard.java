@@ -88,13 +88,13 @@ public class MeteorShowerCard extends Card {
         }
 
         if (player != super.getGame().getCurrentPlayer()) {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         if(numDicesRolled > getMeteorsList().size()) {
-            throw new Exception("Hai già lanciato tutti i dadi");
+            throw new Exception("You have already rolled the dices");
         }
         if(shotIndex < 0 || shotIndex >= getMeteorsList().size()) {
-            throw new Exception("Indice del colpo non valido");
+            throw new Exception("Shot index not valid");
         }
         ShipBoard board = player.getShipBoard();
         Meteor shot = getMeteorsList().get(shotIndex);
@@ -124,7 +124,7 @@ public class MeteorShowerCard extends Card {
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()) {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
 
         ShipBoard board = player.getShipBoard();
@@ -184,10 +184,10 @@ public class MeteorShowerCard extends Card {
     @Override
     public void removeComponent(Player player) throws Exception {
         if(player != super.getGame().getCurrentPlayer()) {
-            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         if(shotIndex < 0 || shotIndex >= getMeteorsList().size()) {
-            throw new Exception("Indice del colpo non valido");
+            throw new Exception("Shot index not valid");
         }
         ShipBoard board = player.getShipBoard();
         Meteor shot = getMeteorsList().get(shotIndex);
@@ -197,13 +197,13 @@ public class MeteorShowerCard extends Card {
             try {
                 board.removeComponentAtColumn(getShotsDirections(shotIndex), shotSide);
             } catch (Exception e) {
-                throw new Exception("Errore nella rimozione del componente");
+                throw new Exception("Error in removing the component");
             }
         } else {
             try {
                 board.removeComponentAtRow(getShotsDirections(shotIndex), shotSide);
             } catch (Exception e) {
-                throw new Exception("Errore nella rimozione del componente");
+                throw new Exception("Error in removing the component");
             }
         }
         System.out.println("Il componente colpito è stato rimosso!");
@@ -214,10 +214,10 @@ public class MeteorShowerCard extends Card {
     public ShipComponent bigMeteor(Player player, List<ShipComponent> attackedList) throws Exception {
 
         if (player != super.getGame().getCurrentPlayer()) {
-            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         if (shotIndex < 0 || shotIndex >= getMeteorsList().size()) {
-            throw new Exception("Indice del colpo non valido");
+            throw new Exception("Shot index not valid");
         }
         if(attackedList.isEmpty() ) {
             System.out.println("Il meteorite non ha fatto danni: non avevi nessun componente in quella direzione!");
@@ -229,7 +229,7 @@ public class MeteorShowerCard extends Card {
         Side shotSide = shot.getSide();
 
         if(shot.getSize() < 1){
-            throw new Exception("Meteorite piccolo, non gigante! (Errore di chiamata)");
+            throw new Exception("Small meteor, not big! (Call error)");
         }
 
         for (ShipComponent component : attackedList) {
@@ -257,19 +257,19 @@ public class MeteorShowerCard extends Card {
         }
 
         if(shotIndex < 0 || shotIndex >= getMeteorsList().size()) {
-            throw new Exception("Indice del colpo non valido");
+            throw new Exception("Shot index not valid");
         }
         if(player != super.getGame().getCurrentPlayer()) {
-            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
 
         ShipComponent dCannon = player.getShipBoard().getComponent(x, y);
 
         if(player.getShipBoard().getAllComponents(ShipComponentType.CANNON).contains(dCannon) == false) {
-            throw new Exception("Il componente selezionato non è presente nella plancia della nave del giocatore corrente");
+            throw new Exception("The selected component is not present in the current player's shipboard");
         }
         if(dCannon.isDouble() == false){
-            throw new Exception("Il componente selezionato non è un cannone doppio");
+            throw new Exception("The selected component is not a double cannon");
         }
 
         Meteor shot = getMeteorsList().get(shotIndex);
@@ -277,10 +277,10 @@ public class MeteorShowerCard extends Card {
 
         // if the shot is heavy
         if (shot.getSize() < 1){
-            throw new Exception("Meteorite piccolo! Il cannone doppio non può essere attivato in questo contesto! (Errore di chiamata)");
+            throw new Exception("Small meteor, the double cannon cannot be activated in this context! (call error)");
         }
         if (dCannon.getPointing() != shotSide) {
-            throw new Exception("Il cannone doppio selezionato non punta nella direzione del colpo");
+            throw new Exception("The selected cannon is not pointing in the direction of the shot");2
         }
 
         try {
@@ -309,7 +309,7 @@ public class MeteorShowerCard extends Card {
             throw new Exception("Invalid action");
         }
         if (player != super.getGame().getCurrentPlayer()){
-            throw new Exception("The selected player cannot execute the requested action");
+            throw new Exception("The selected player cannot perform the requested action");
         }
 
         System.out.println("Hai rifiutato l'attivazione del cannone doppio");
@@ -330,10 +330,10 @@ public class MeteorShowerCard extends Card {
     @Override
     public ShipComponent smallMeteor(Player player, List<ShipComponent> attackedList) throws Exception {
         if (player != super.getGame().getCurrentPlayer()) {
-            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         if (shotIndex < 0 || shotIndex >= getMeteorsList().size()) {
-            throw new Exception("Indice del colpo non valido");
+            throw new Exception("Shot index not valid");
         }
         if(attackedList.isEmpty() ) {
             System.out.println("Il meteorite non ha fatto danni: non avevi nessun componente in quella direzione!");
@@ -344,7 +344,7 @@ public class MeteorShowerCard extends Card {
         Side shotSide = shot.getSide();
 
         if(shot.getSize() >= 1){
-            throw new Exception("Meteorite gigante, non piccolo! (Errore di chiamata)");
+            throw new Exception("Big meteor, not small! (Call error)");
         }
 
         if (attackedList.getFirst().getConnectors(shotSide) != 0) {
@@ -376,20 +376,20 @@ public class MeteorShowerCard extends Card {
         }
 
         if(shotIndex < 0 || shotIndex >= getMeteorsList().size()) {
-            throw new Exception("Indice del colpo non valido");
+            throw new Exception("Shot index not valid");
         }
         if(player != super.getGame().getCurrentPlayer()) {
-            throw new Exception("Il seguente giocatore non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
 
         ShipComponent shield = player.getShipBoard().getComponent(x, y);
 
         if(player.getShipBoard().getAllComponents(ShipComponentType.SHIELD).contains(shield) == false) {
-            throw new Exception("Il componente selezionato non è presente nella plancia della nave del giocatore corrente");
+            throw new Exception("The selected component is not present in the current player's shipboard");
         }
 
         if (shield.getType() != ShipComponentType.SHIELD) {
-            throw new Exception("il componente non è uno scudo");
+            throw new Exception("The selected component is not a shield");
         }
 
         Meteor shot = getMeteorsList().get(shotIndex);
@@ -397,10 +397,10 @@ public class MeteorShowerCard extends Card {
 
         // if the shot is heavy
         if (shot.getSize()>=1){
-            throw new Exception("Cannonata pesante! Non può essere difesa!");
+            throw new Exception("Heavy meteor, it cannot be blocked!");
         }
         if (!shield.isSideProtected(shotSide) && player.getShipBoard().getTotalBattery() > 0) {
-            throw new Exception("Lo scudo selezionato non protegge la direzione del colpo");
+            throw new Exception("The selected shield does not protect the shot direction");
         }
 
         try {

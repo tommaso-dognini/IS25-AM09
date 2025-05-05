@@ -79,17 +79,17 @@ public class SlaversCard extends AdvancedEnemiesCard {
             throw new Exception("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {
-            throw new Exception("Il giocatore non può eseguire l'azione richiesta");
+            throw new Exception("The player cannot perform the requested action");
         }
         ShipComponent cabin = player.getShipBoard().getComponent(x, y);
         if (player.getShipBoard().getAllComponents(ShipComponentType.CABIN).contains(cabin) == false) {
-            throw new Exception("Il componente non è presente nella plancia della nave del giocatore corrente");
+            throw new Exception("The component is not present in the current player's ship board");
         }
         if (cabin.getType() != ShipComponentType.CABIN) {
-            throw new Exception("Il componente non è cabina");
+            throw new Exception("The component is not a cabin");
         }
         if (getRemainingToRemove() <= 0) {
-            throw new Exception("Errore nel conteggio degli abitanti da rimuovere");
+            throw new Exception("Error in counting inhabitants to remove");
         }
         try {
             cabin.removeAnAstroDude();
@@ -115,7 +115,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     @Override
     public void setProperNumberToRemove(Player player) throws Exception {
         if (player != this.game.getCurrentPlayer()) {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         ShipBoard shipBoard = player.getShipBoard();
         setRemainingToRemove(crewNumberToRemove);
@@ -155,7 +155,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
             throw new Exception("Invalid action");
         }
         if (player != this.game.getCurrentPlayer()) {
-            throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
+            throw new Exception("The selected player cannot perform the requested action");
         }
         double totalFirePower = super.getFireOrCannonPower();
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
