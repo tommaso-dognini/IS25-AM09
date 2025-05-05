@@ -75,6 +75,7 @@ public class AbandonedStationCard extends Card {
             throw new Exception("The selected player cannot execute the requested action");
         }
         System.out.println("Hai accettato la carta");
+        super.game.sendConfirmMessage(player.getName(), "You have accepted the card");
 
         // Check the available resources
         super.checkAvailableResources(this.resources);
@@ -138,6 +139,7 @@ public class AbandonedStationCard extends Card {
             throw new Exception("The selected player cannot execute the requested action");
         }
         System.out.println("Hai rifiutato la carta");
+        super.game.sendConfirmMessage(player.getName(), "You have declined the card");
         super.getGame().setInternalState(-1);
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
         this.game.getState().checkTurn();
@@ -160,6 +162,7 @@ public class AbandonedStationCard extends Card {
             return true;
         } else {
             System.out.println("You don't have enough crew members to accept the card");
+            super.game.sendConfirmMessage(player.getName(), "You don't have enough crew members to accept the card");
             this.decline(player);
             return false;
         }

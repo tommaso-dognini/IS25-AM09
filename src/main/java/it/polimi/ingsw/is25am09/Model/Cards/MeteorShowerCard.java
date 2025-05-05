@@ -109,8 +109,10 @@ public class MeteorShowerCard extends Card {
 
         this.numDicesRolled++;
         this.shotIndex++;
+        super.game.sendConfirmMessage(player.getName(), "Dice rolled: " + numDicesRolled);
 
         if(numDicesRolled == getMeteorsList().size()) {
+            super.game.sendConfirmMessage(player.getName(), "All dices rolled, now you can apply the effect");
             shotIndex = 0;
             super.getGame().setInternalState(1);
             //this.applyEffect(player);
@@ -149,6 +151,7 @@ public class MeteorShowerCard extends Card {
                         throw new Exception(e);
                     }
                 }
+                super.game.sendConfirmMessage(player.getName(), "Meteorite will hit in " + getShotsDirections(shotIndex) + ", direction " + shotSide);
                 System.out.println("Il meteorite punterà in " + getShotsDirections(shotIndex) + ", direzione " + shotSide);
 
                 if(shot.getSize() < 1){
@@ -167,9 +170,11 @@ public class MeteorShowerCard extends Card {
 
             } else {
                 System.out.println("Il meteorite non ha fatto danni: non avevi nessun componente in quella direzione!");
+                super.game.sendConfirmMessage(player.getName(), "No damage from the meteorite: no components in that direction");
             }
         }else{
             System.out.println("I meteoriti ti hanno mancato, che fortuna!");
+            super.game.sendConfirmMessage(player.getName(), "Meteorites missed you, what a luck!");
         }
 
         shotIndex++;
@@ -207,6 +212,7 @@ public class MeteorShowerCard extends Card {
             }
         }
         System.out.println("Il componente colpito è stato rimosso!");
+        super.game.sendConfirmMessage(player.getName(), "The hit component has been removed!");
     }
 
     // se ritorna un cannone doppio va chiamato il metodo activateDoubleCannon, altrimenti nulla (o non ci sono cannoni che possono difendere oppure un cannone singolo ha già difeso)
@@ -220,6 +226,7 @@ public class MeteorShowerCard extends Card {
             throw new Exception("Indice del colpo non valido");
         }
         if(attackedList.isEmpty() ) {
+            super.game.sendConfirmMessage(player.getName(), "Meteorite has not caused any damage: you had no components in that direction!");
             System.out.println("Il meteorite non ha fatto danni: non avevi nessun componente in quella direzione!");
             return null;
         }
@@ -236,14 +243,18 @@ public class MeteorShowerCard extends Card {
             if (component.getType() == ShipComponentType.CANNON && component.getPointing() == shotSide) {
 
                 if (component.isDouble() && board.getTotalBattery() > 0) {
+                    int[] coord = player.getShipBoard().getComponentCoordinates(component);
+                    super.game.sendConfirmMessage(player.getName(), "Giant meteorite! You can activate the double cannon! Coordinates: " + coord[0] + ", " + coord[1]);
                     return component;
                 }
                 else if(!component.isDouble()){   // single cannon
+                    super.game.sendConfirmMessage(player.getName(), "Giant meteorite! But the single cannon will defend your ship!");
                     System.out.println("Meteorite gigante! Ma il cannone singolo difenderà la tua nave!");
                     return null;
                 }
             }
         }
+        super.game.sendConfirmMessage(player.getName(), "Giant meteorite in arrival! You can't avoid it!");
         System.out.println("Meteorite gigante in arrivo! Non puoi evitarlo!");
         removeComponent(player);
         return null;
@@ -286,6 +297,7 @@ public class MeteorShowerCard extends Card {
         try {
             // the double cannon is activated, nothing happens
             System.out.println("Il colpo è stato bloccato dal cannone doppio!");
+            super.game.sendConfirmMessage(player.getName(), "The shot has been blocked by the double cannon!");
 
             shotIndex++;
             if(shotIndex == getMeteorsList().size()){
@@ -312,6 +324,7 @@ public class MeteorShowerCard extends Card {
             throw new Exception("The selected player cannot execute the requested action");
         }
 
+        super.game.sendConfirmMessage(player.getName(), "You have refused to activate the double cannon");
         System.out.println("Hai rifiutato l'attivazione del cannone doppio");
         removeComponent(player);
         shotIndex++;
@@ -336,6 +349,7 @@ public class MeteorShowerCard extends Card {
             throw new Exception("Indice del colpo non valido");
         }
         if(attackedList.isEmpty() ) {
+            super.game.sendConfirmMessage(player.getName(), "Meteorite has not caused any damage: you had no components in that direction!");
             System.out.println("Il meteorite non ha fatto danni: non avevi nessun componente in quella direzione!");
             return null;
         }
@@ -356,13 +370,16 @@ public class MeteorShowerCard extends Card {
                 ShipComponent shield = board.getComponent(coord[0], coord[1]);
 
                 if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
+                    super.game.sendConfirmMessage(player.getName(), " Shield founded in coordinate " + coord[0] + " " + coord[1] + ", you can activate it");
                     return shield;
                 }
             }
+            super.game.sendConfirmMessage(player.getName(), "You don't have shield in this direction, meteorite has hit a component, pay attention to the exposed connectors!");
             System.out.println("La cannonata ha colpito e distrutto un componente, fai attenzione ai connettori esposti!");
             removeComponent(player);
             return null;
         } else {
+            super.game.sendConfirmMessage(player.getName(), "Meteorite has bounced without causing any damage to the ship!");
             System.out.println("Il colpo è rimbalzato senza causare alcun danno alla nave!");
             return null;
         }
@@ -407,6 +424,7 @@ public class MeteorShowerCard extends Card {
             // the shield is activated, nothing happens
 
             System.out.println("Il colpo è stato bloccato dallo scudo!");
+            super.game.sendConfirmMessage(player.getName(), "The meteorite has been blocked by the shield!");
 
             shotIndex++;
             if(shotIndex == getMeteorsList().size()){
@@ -435,6 +453,7 @@ public class MeteorShowerCard extends Card {
         }
 
         System.out.println("Hai rifiutato l'attivazione dello scudo'");
+        super.game.sendConfirmMessage(player.getName(), "You have refused to activate the shield");
         removeComponent(player);
         shotIndex++;
         if(shotIndex == getMeteorsList().size()){

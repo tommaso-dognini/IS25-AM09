@@ -16,6 +16,7 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
+import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
 
 import java.io.IOException;
 import java.util.*;
@@ -242,6 +243,11 @@ public class Game implements GameInterface {
     public void quitGame(Player player)  {
         try{
             this.currentState.quitGame(player);
+
+            // Rimuovi il giocatore dalle connessioni dell'ObserverManager
+            this.observerManager.removePlayerConnection(player.getName());
+            sendConfirmBroadcast(" " + player.getName() + " has quit the game.");
+
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);

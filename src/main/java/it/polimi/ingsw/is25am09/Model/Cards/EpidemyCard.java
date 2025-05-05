@@ -44,6 +44,7 @@ public class EpidemyCard extends Card {
         }
 
         System.out.println("Applicazione dell'Epidemia per il giocatore: " + player.getName());
+        super.game.sendConfirmMessage(player.getName(), " Applying epidemy for player:" + player.getName());
 
         // Get the player's ship board
         ShipBoard board = player.getShipBoard();
@@ -89,12 +90,15 @@ public class EpidemyCard extends Card {
                 throw new Exception("Error in getting the coordinates of the cabin");
             }
             System.out.println("Cabina in posizione (" + cabinCoord[0] + ", " + cabinCoord[1] + ") occupata da:");
+            super.game.sendConfirmMessage(player.getName(), "Cabin in position (" + cabinCoord[0] + ", " + cabinCoord[1] + ") occupied by: ");
             List<InhabitantsType> inhabitants = cabin.getInhabitants();
             for (int i = 0; i < inhabitants.size(); i++) {
                 System.out.println("[" + i + "] " + inhabitants.get(i));
             }
             cabin.removeAnAstroDude();
             System.out.println("Rimosso automaticamente un membro dell'equipaggio dalla cabina in posizione ("
+                    + cabinCoord[0] + ", " + cabinCoord[1] + ").");
+            super.game.sendConfirmMessage(player.getName(), "Removed automatically a crew member from the cabin in position ("
                     + cabinCoord[0] + ", " + cabinCoord[1] + ").");
         }
         super.getGame().setInternalState(-1);

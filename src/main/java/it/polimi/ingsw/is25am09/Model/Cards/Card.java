@@ -488,6 +488,7 @@ public abstract class Card {
             if (cannon.isDouble()) {
 
                 System.out.println("Trovato cannone doppio alla coordinata: " + coord[0] + ", " + coord[1] + ". Direzione: " + side);
+                this.game.sendConfirmMessage(player.getName(), "Founded double cannon at coordinates: " + coord[0] + ", " + coord[1] + ". Direzione: " + side);
 
                 doublecannon.add(shipBoard.getComponent(coord[0], coord[1]));
             } else {
@@ -527,12 +528,14 @@ public abstract class Card {
             }
             else
             {
+                this.game.sendConfirmMessage(player.getName(), " No double cannon to activate");
                 this.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("TURN"));
                 this.game.getCurrentCard().applyEffectCard();
             }
         }
         else {
+            this.game.sendConfirmMessage(player.getName(), " Go on with the activations");
             this.getGame().setInternalState(1);
         }
     }
@@ -558,6 +561,7 @@ public abstract class Card {
 
             if (engine.isDouble()) {
                 System.out.println("Trovato motore doppio alla coordinata: " + coord[0] + ", " + coord[1]);
+                this.game.sendConfirmMessage(player.getName(),"Founded double engine at coordinates: " + coord[0] + ", " + coord[1]);
                 doubleengine.add(shipBoard.getComponent(coord[0], coord[1]));
             }
         }
@@ -591,6 +595,7 @@ public abstract class Card {
             }
             else
             {
+                this.game.sendConfirmMessage(player.getName(), " No double engine to activate");
                 this.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("TURN"));
                 this.game.getCurrentCard().applyEffectCard();
@@ -598,6 +603,7 @@ public abstract class Card {
         }
         else
         {
+            this.game.sendConfirmMessage(player.getName(), " Go on with the activations");
             this.getGame().setInternalState(0);
         }
     }
@@ -871,10 +877,12 @@ public abstract class Card {
                     throw new Exception(e);
                 }
                 System.out.println("Magazzino batteria: " + coord[0] + ", " + coord[1]);
+                this.game.sendConfirmMessage(this.game.getCurrentPlayer().getName(), " Battery holder: " + coord[0] + ", " + coord[1]);
             }
         }
         this.precState = game.getInternalState();
         this.game.setInternalState(-5);
+        this.game.sendConfirmMessage(this.game.getCurrentPlayer().getName(), " Select a component to remove a battery from");
     }
 
     public void removeBattery(int x, int y, Player player) throws Exception {

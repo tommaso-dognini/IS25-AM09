@@ -158,15 +158,19 @@ public class SlaversCard extends AdvancedEnemiesCard {
             throw new Exception("Il giocatore selezionato non può eseguire l'azione richiesta");
         }
         double totalFirePower = super.getFireOrCannonPower();
+        super.game.sendConfirmMessage(player.getName(), "Total fire power: " + totalFirePower);
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
         if (totalFirePower > getFirePower()) {
+            super.game.sendConfirmMessage(player.getName(), "You defeated the opponent!");
             System.out.println("Hai sconfitto l'avversario!");
             super.defeated = true;
             this.game.setInternalState(4);
         } else if (totalFirePower < getFirePower()) {
+            super.game.sendConfirmMessage(player.getName(), "You did not defeat the opponent!");
             System.out.println("Non hai sconfitto l'avversario!");
             setProperNumberToRemove(player);
         } else {
+            super.game.sendConfirmMessage(player.getName(), "It's a tie!");
             System.out.println("Pareggio!");
             this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));

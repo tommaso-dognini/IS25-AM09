@@ -150,35 +150,40 @@ public class ObserverManager {
     }
 
     public void sendGameUpdate(GameUpdateMessage update) {
-        try {
-            String jsonMessage = serializer.serializeGameUpdateMessage(update);
+        if(!playerConnections.isEmpty()) {
+            try {
+                String jsonMessage = serializer.serializeGameUpdateMessage(update);
 
-            if (update.isBroadcastToAll()) {
-                // Invia a tutti
-                synchronized (connections) {
-                    for (VirtualViewSocket connection : connections) {
-                        try {
-                            connection.showUpdate(jsonMessage);
-                        } catch (Exception e) {
-                            System.err.println("Errore nell'inviare messaggio a una connessione: " + e.getMessage());
+                if (update.isBroadcastToAll()) {
+                    // Invia a tutti
+                    synchronized (connections) {
+                        for (VirtualViewSocket connection : connections) {
+                            try {
+                                connection.showUpdate(jsonMessage);
+                            } catch (Exception e) {
+                                System.err.println("Errore nell'inviare messaggio a una connessione: " + e.getMessage());
+                            }
                         }
                     }
-                }
-            } else {
-                // Invia solo al giocatore specifico
-                VirtualViewSocket targetConnection = playerConnections.get(update.getTargetPlayer());
-                if (targetConnection != null) {
-                    try {
-                        targetConnection.showUpdate(jsonMessage);
-                    } catch (Exception e) {
-                        System.err.println("Errore nell'inviare messaggio al giocatore " + update.getTargetPlayer() + ": " + e.getMessage());
-                    }
                 } else {
-                    System.err.println("Connessione non trovata per il giocatore: " + update.getTargetPlayer());
+                    // Invia solo al giocatore specifico
+                    VirtualViewSocket targetConnection = playerConnections.get(update.getTargetPlayer());
+                    if (targetConnection != null) {
+                        try {
+                            targetConnection.showUpdate(jsonMessage);
+                        } catch (Exception e) {
+                            System.err.println("Errore nell'inviare messaggio al giocatore " + update.getTargetPlayer() + ": " + e.getMessage());
+                        }
+                    } else {
+                        System.err.println("Connessione non trovata per il giocatore: " + update.getTargetPlayer());
+                    }
                 }
+            } catch (Exception e) {
+                System.err.println("Errore nella serializzazione del game update: " + e.getMessage());
             }
-        } catch (Exception e) {
-            System.err.println("Errore nella serializzazione del game update: " + e.getMessage());
+        }
+        else {
+            System.err.println("Nessuna connessione disponibile per inviare l'aggiornamento del gioco.");
         }
     }
 
@@ -196,5 +201,13 @@ public class ObserverManager {
 
     public int getInternalState() {
         return internalState;
+    }
+
+    public void removePlayerConnection(String playerName) {
+        VirtualViewSocket connection = playerConnections.get(playerName);
+        if (connection != null) {
+            removeConnection(connection);
+            playerConnections.remove(playerName);
+        }
     }
 }
