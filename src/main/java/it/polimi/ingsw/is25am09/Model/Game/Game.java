@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.Game;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import it.polimi.ingsw.is25am09.Model.Boards.AssemblingBoard;
 import it.polimi.ingsw.is25am09.Model.Boards.BoardsLoader;
 import it.polimi.ingsw.is25am09.Model.Boards.FlightBoard;
@@ -20,6 +21,7 @@ import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class Game implements GameInterface {
     // ----------------------------------------------------
@@ -29,6 +31,7 @@ public class Game implements GameInterface {
 
     // ----------------------------------------------------
     // Attributes
+    @JsonManagedReference("game-players")
     private List<Player> players; //active players
     private List<Player> allPlayers; //all the players that took part
     private List<ShipComponent> flippedComponents;
@@ -246,22 +249,72 @@ public class Game implements GameInterface {
 
             // Rimuovi il giocatore dalle connessioni dell'ObserverManager
             this.observerManager.removePlayerConnection(player.getName());
-            sendConfirmBroadcast(" " + player.getName() + " has quit the game.");
+            List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "PLAYER_QUITTED",
+                    player.getName() + " has left the game",
+                    true,
+                    null,
+                    message -> {
+                                message.addModelUpdate("players", playersName);
+                                message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositions());
+                    }
+            );
+
+            sendModelUpdate(update);
 
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
 
-        this.observerManager.updateAllStates();
+
 
     }
 
     //WAITING
     public void addPlayer(String name) {
         try{
+
+
+            for (Player player : players) {
+                if (player.getName().equals(name)) {
+                    // Invia un GameUpdateMessage di errore al client che sta cercando di aggiungersi
+                    GameUpdateMessage errorUpdate = createUpdateWithBuilder(
+                            "REGISTRATION_ERROR",
+                            "Player name already exists. Please choose a different name.",
+                            false,  // Non broadcast, solo al giocatore che sta provando ad aggiungersi
+                            name,   // Target player (il nome che sta cercando di registrarsi)
+                            message -> {}
+                    );
+
+                    sendModelUpdate(errorUpdate);
+                    return;
+                }
+            }
             this.currentState.addPlayer(name);
+            List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "PLAYER_JOIN",
+                    name + " has join the game",
+                    true,
+                    null,
+                    message -> {
+                        message.addModelUpdate("players", playersName);
+                    }
+            );
+
+            sendModelUpdate(update);
         } catch (Exception e) {
+            GameUpdateMessage errorUpdate = createUpdateWithBuilder(
+                    "REGISTRATION_ERROR",
+                    e.getMessage(),
+                    false,
+                    name,
+                    message -> {}
+            );
+
+            sendModelUpdate(errorUpdate);
             System.out.println(e);
         }
 
@@ -291,6 +344,8 @@ public class Game implements GameInterface {
 
                 sendModelUpdate(shipBoardInitMessage);
             }
+
+            updateAssemblingBoard();
         } catch (Exception e) {
             sendErrorBroadcast(e.getMessage());
             System.out.println(e);
@@ -305,6 +360,87 @@ public class Game implements GameInterface {
     public void checkCardPile(Player player, int index)  {
         try {
             this.currentState.checkCardPile(player, index);
+
+            // Ottieni il pile deck
+            PileDeck pileDeck = getPileDeck(index);
+
+            // Ottieni tutte le carte del pile
+            List<Card> cards = pileDeck.getCards();
+
+            // Crea una stringa con i dettagli di tutte le carte
+            StringBuilder cardDetails = new StringBuilder();
+            cardDetails.append("Pile ").append(index).append(" contains:\n\n");
+
+            for (int i = 0; i < cards.size(); i++) {
+                Card card = cards.get(i);
+                cardDetails.append("Card ").append(i + 1).append(":\n");
+                cardDetails.append("Name: ").append(card.getName()).append("\n");
+                cardDetails.append("Day to use: ").append(card.getDayToUse()).append("\n");
+
+                // Aggiungi dettagli specifici per tipo di carta
+                if (card instanceof AbandonedShipCard) {
+                    cardDetails.append("Type: ABANDONED_SHIP\n");
+                    cardDetails.append("Price in crew: ").append(card.getPriceInCrew()).append("\n");
+                    cardDetails.append("Cosmic credits: ").append(card.getNumCosmicCredits()).append("\n");
+                }
+                else if (card instanceof AbandonedStationCard) {
+                    cardDetails.append("Type: ABANDONED_STATION\n");
+                    cardDetails.append("Crew needed: ").append(card.getCrewNumberNeeded()).append("\n");
+                    // Aggiungi le risorse
+                    for (ResourceType type : ResourceType.values()) {
+                        int quantity = card.getResourceQuantity(type);
+                        if (quantity > 0) {
+                            cardDetails.append(type).append(": ").append(quantity).append("\n");
+                        }
+                    }
+                }
+                else if (card instanceof EpidemyCard) {
+                    cardDetails.append("Type: EPIDEMY\n");
+                }
+                else if (card instanceof MeteorShowerCard) {
+                    cardDetails.append("Type: METEOR_SHOWER\n");
+                    cardDetails.append("Meteors: ").append(card.getMeteorsList().size()).append("\n");
+                }
+                else if (card instanceof OpenSpaceCard) {
+                    cardDetails.append("Type: OPEN_SPACE\n");
+                }
+                else if (card instanceof PiratesCard) {
+                    cardDetails.append("Type: PIRATES\n");
+                    cardDetails.append("Cosmic credits: ").append(card.getNumCosmicCredits()).append("\n");
+                    cardDetails.append("Fire power: ").append(card.getFirePower()).append("\n");
+                    cardDetails.append("Shots: ").append(card.getShotsList().size()).append("\n");
+                }
+                else if (card instanceof PlanetsCard) {
+                    cardDetails.append("Type: PLANETS\n");
+                }
+                else if (card instanceof SlaversCard) {
+                    cardDetails.append("Type: SLAVERS\n");
+                    cardDetails.append("Cosmic credits: ").append(card.getNumCosmicCredits()).append("\n");
+                    cardDetails.append("Fire power: ").append(card.getFirePower()).append("\n");
+                    cardDetails.append("Crew to remove: ").append(card.getCrewNumberToRemove()).append("\n");
+                }
+                else if (card instanceof SmugglersCard) {
+                    cardDetails.append("Type: SMUGGLERS\n");
+                    cardDetails.append("Penalty points: ").append(card.getPenaltyPoints()).append("\n");
+                    cardDetails.append("Fire power: ").append(card.getFirePower()).append("\n");
+                    cardDetails.append("Reward: ").append(card.getReward()).append("\n");
+                }
+                else if (card instanceof StarDustCard) {
+                    cardDetails.append("Type: STAR_DUST\n");
+                }
+                else if (card instanceof WarZoneCard) {
+                    cardDetails.append("Type: WAR_ZONE\n");
+                    cardDetails.append("War zone lines: ").append(card.getWarZoneLines().length).append("\n");
+                    cardDetails.append("Penalty lines: ").append(card.getPenaltyLines().length).append("\n");
+                    cardDetails.append("Shots: ").append(card.getShotsList().size()).append("\n");
+                }
+
+                cardDetails.append("\n-------------------\n");
+            }
+
+            // Invia il messaggio di conferma con i dettagli delle carte
+            sendConfirmMessage(player.getName(), cardDetails.toString());
+
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -314,6 +450,18 @@ public class Game implements GameInterface {
     public void setBookedComponent(Player player) {
         try{
             this.currentState.setBookedComponent(player);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "BOOKED_COMPONENT",
+                    "Booked component setted successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_booked_component", serializeBookedComponents(player.getShipBoard().getBookedComponents()));
+                        message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                    }
+            );
+
+            sendModelUpdate(update);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -323,6 +471,19 @@ public class Game implements GameInterface {
     public void pickComponent(Player player) {
         try{
             this.currentState.pickComponent(player);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "PICKED_COMPONENT",
+                    "Component picked successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                    }
+            );
+
+            sendModelUpdate(update);
+
+            updateAssemblingBoard();
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -332,6 +493,19 @@ public class Game implements GameInterface {
     public void pickComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.pickComponent(player, gridX, gridY);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "PICKED_COMPONENT",
+                    "Component picked successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                    }
+            );
+
+            sendModelUpdate(update);
+
+            updateAssemblingBoard();
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -341,6 +515,18 @@ public class Game implements GameInterface {
     public void pickComponentFromShipBoard(Player player, int x, int y) {
         try{
             this.currentState.pickComponentFromShipBoard(player, x, y);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "PICKED_COMPONENT",
+                    "Component picked successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                        message.addModelUpdate("your_ship_board", shipBoardToMap(player.getShipBoard()));
+                    }
+            );
+
+            sendModelUpdate(update);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -350,6 +536,18 @@ public class Game implements GameInterface {
     public void pickComponentFromBookedComponents(Player player, int index)  {
         try {
             this.currentState.pickComponentFromBookedComponents(player, index);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "PICKED_COMPONENT",
+                    "Component picked successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_booked_component", serializeBookedComponents(player.getShipBoard().getBookedComponents()));
+                        message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                    }
+            );
+
+            sendModelUpdate(update);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -359,6 +557,18 @@ public class Game implements GameInterface {
     public void placeComponent(Player player, int x, int y) {
         try{
             this.currentState.placeComponent(player, x, y);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "PLACED_COMPONENT",
+                    "Component placed successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                        message.addModelUpdate("your_ship_board", shipBoardToMap(player.getShipBoard()));
+                    }
+            );
+
+            sendModelUpdate(update);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -368,6 +578,19 @@ public class Game implements GameInterface {
     public void throwComponent(Player player) {
         try{
             this.currentState.throwComponent(player);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "PICKED_COMPONENT",
+                    "Component picked successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                    }
+            );
+
+            sendModelUpdate(update);
+
+            updateAssemblingBoard();
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -377,6 +600,19 @@ public class Game implements GameInterface {
     public void throwComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.throwComponent(player, gridX, gridY);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "PICKED_COMPONENT",
+                    "Component picked successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                    }
+            );
+
+            sendModelUpdate(update);
+
+            updateAssemblingBoard();
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -386,6 +622,17 @@ public class Game implements GameInterface {
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, nTimes, clockwise);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "ROTATED_COMPONENT",
+                    "Component rotated successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_ship_board", shipBoardToMap(player.getShipBoard()));
+                    }
+            );
+
+            sendModelUpdate(update);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -395,6 +642,17 @@ public class Game implements GameInterface {
     public void rotateComponent(Player player, int x, int y, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, clockwise);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "ROTATED_COMPONENT",
+                    "Component rotated successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_ship_board", shipBoardToMap(player.getShipBoard()));
+                    }
+            );
+
+            sendModelUpdate(update);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -404,6 +662,17 @@ public class Game implements GameInterface {
     public void rotateComponent(Player player, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, clockwise);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "ROTATED_COMPONENT",
+                    "Component rotated successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                    }
+            );
+
+            sendModelUpdate(update);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -413,6 +682,17 @@ public class Game implements GameInterface {
     public void rotateComponent(Player player, int nTimes, boolean clockwise) {
         try {
             this.currentState.rotateComponent(player, nTimes, clockwise);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "ROTATED_COMPONENT",
+                    "Component rotated successfully",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                    }
+            );
+
+            sendModelUpdate(update);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -422,6 +702,17 @@ public class Game implements GameInterface {
     public void moveHourglass(Player player) {
         try {
             this.currentState.moveHourglass(player);
+            GameUpdateMessage update = createUpdateWithBuilder(
+                    "HOURGLASS_MOVED",
+                    "Hourglass moved successfully by " +  player.getName(),
+                    true,
+                    null,
+                    message -> {
+                        message.addModelUpdate("hourglass_position", this.flightBoard.getHourGlassPosition());
+                    }
+            );
+
+            sendModelUpdate(update);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -431,6 +722,23 @@ public class Game implements GameInterface {
     public void finishAssembling(Player  player, int position) {
         try {
             this.currentState.finishAssembling(player, position);
+            updateAssemblingBoard();
+            for (Player p: players)
+            {
+                GameUpdateMessage update = createUpdateWithBuilder(
+                        "ASSEMBLING_FASE_TERMINATED",
+                        "Assembling fase terminated successfully by " +  player.getName(),
+                        false,
+                        p.getName(),
+                        message -> {
+                            message.addModelUpdate("your_handled_component", serializeHandledComponent(p.getHandledComponent()));
+                            message.addModelUpdate("your_ship_board", shipBoardToMap(p.getShipBoard()));
+                            message.addModelUpdate("your_booked_component", serializeBookedComponents(p.getShipBoard().getBookedComponents()));
+                        }
+                );
+
+                sendModelUpdate(update);
+            }
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -442,6 +750,23 @@ public class Game implements GameInterface {
     public void finishAssembling() {
         try {
             this.currentState.finishAssembling();
+            updateAssemblingBoard();
+            for (Player p: players)
+            {
+                GameUpdateMessage update = createUpdateWithBuilder(
+                        "ASSEMBLING_FASE_TERMINATED",
+                        "Assembling fase terminated successfully",
+                        false,
+                        p.getName(),
+                        message -> {
+                            message.addModelUpdate("your_handled_component", serializeHandledComponent(p.getHandledComponent()));
+                            message.addModelUpdate("your_ship_board", shipBoardToMap(p.getShipBoard()));
+                            message.addModelUpdate("your_booked_component", serializeBookedComponents(p.getShipBoard().getBookedComponents()));
+                        }
+                );
+
+                sendModelUpdate(update);
+            }
         } catch (Exception e) {
             sendErrorBroadcast(e.getMessage());
             System.out.println(e);
@@ -461,6 +786,7 @@ public class Game implements GameInterface {
     public void removeComponent(Player player, int x, int y) {
         try {
             this.currentState.removeComponent(player, x, y);
+            updateShipBoard(player);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -469,6 +795,7 @@ public class Game implements GameInterface {
     public void endChecking(Player player) {
         try {
             this.currentState.endChecking(player);
+            updateShipBoard(player);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -505,6 +832,10 @@ public class Game implements GameInterface {
         try {
             this.currentState.finishPlacingInhabitants(player);
             sendConfirmBroadcast("  All players has finished placing inhabitants, now we are going to DRAWING phase");
+            for (Player p: players)
+            {
+                updateShipBoard(p);
+            }
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -581,17 +912,6 @@ public class Game implements GameInterface {
     public void acceptPaymentAndReward(Player player) {
         try{
             this.currentState.acceptPaymentAndReward(player);
-            GameUpdateMessage update = createUpdateWithBuilder(
-                    "ACCEPT_PAYMENT_AND_REWARD",
-                    "You have accepted the payment and reward",
-                    false, // broadcast a tutti
-                    player.getName(),
-                    message -> {
-                        message.addModelUpdate("assembling_board", assemblingBoardData);
-                    }
-            );
-
-            sendModelUpdate(update);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -628,6 +948,8 @@ public class Game implements GameInterface {
     public void stopEffect(Player player) {
         try{
             this.currentState.stopEffect(player);
+            updateShipBoard(player);
+
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -637,6 +959,7 @@ public class Game implements GameInterface {
     public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) {
         try {
             this.currentState.removeResources(x, y, resourceType, quantity, player);
+            updateShipBoard(player);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -645,6 +968,7 @@ public class Game implements GameInterface {
     public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) {
         try {
             this.currentState.addResources(x, y, resourceType, quantity, player);
+            updateShipBoard(player);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -662,6 +986,7 @@ public class Game implements GameInterface {
     public void removeBatteryFromComponent(int x, int y, Player player) {
         try {
             this.currentState.removeBatteryFromComponent(x, y, player);
+            updateShipBoard(player);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -801,6 +1126,7 @@ public class Game implements GameInterface {
     public void chooseBestShip(Player player, Player playerWithBestShip) {
         try {
             this.currentState.chooseBestShip(player, playerWithBestShip);
+            sendConfirmMessage(player.getName(), "Successfully voted for  " + playerWithBestShip.getName() + "!");
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -872,9 +1198,11 @@ public class Game implements GameInterface {
                     selected.addAnAstroDude(inhabitantType);
                 }
             } catch (Exception e) {
+                sendErrorMessage(player.getName(), e.getMessage());
                 System.out.println(e);
             }
         } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
     }
@@ -979,6 +1307,7 @@ public class Game implements GameInterface {
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
+                sendConfirmBroadcast("Stopped timer");
                 System.out.println("Stopped timer");
             }
         });
@@ -992,15 +1321,17 @@ public class Game implements GameInterface {
                 for(int i=0; i < LOBBY_TIME; i++){
                     Thread.sleep(1000); // 1 second
                     System.out.println("Waiting for players to join... " + (LOBBY_TIME - i) + " seconds left to start the game.");
+                    sendConfirmBroadcast("Waiting for players to join..." +  (LOBBY_TIME - i) + " seconds left to start the game.");
                 }
                 try {
                     startGame();
                 } catch (Exception e) {
+                    sendErrorBroadcast("Error starting game: " +  e.getMessage());
                     System.out.println("Error starting game: " + e.getMessage());
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                sendErrorBroadcast(e.getMessage());
+                sendConfirmBroadcast(e.getMessage());
                 System.out.println("Stopped timer");
             }
         });
@@ -1404,43 +1735,95 @@ public class Game implements GameInterface {
         sendModelUpdate(update);
     }
 
-//    public void updateAssemblingBoard() {
-//        Map<String, Object> assemblingBoardData = assemblingBoardToMap(this.assemblingBoard);
-//
-//        GameUpdateMessage update = createUpdateWithBuilder(
-//                "ASSEMBLING_BOARD_UPDATE",
-//                "Assembling board aggiornata",
-//                true, // broadcast a tutti
-//                null,
-//                message -> {
-//                    message.addModelUpdate("assembling_board", assemblingBoardData);
-//                }
-//        );
-//
-//        sendModelUpdate(update);
-//    }
+    // In ShipBoard o dove gestisci il modello
+    public List<Map<String, Object>> serializeBookedComponents(List<ShipComponent> bookedComponents) {
+        List<Map<String, Object>> serializedComponents = new ArrayList<>();
 
-    // esempio di come mandare aggiornamenti
-//    public void rotateComponent(Player player, boolean clockwise) {
-//        try {
-//            this.currentState.rotateComponent(player, clockwise);
-//
-//            // Crea e invia aggiornamento
-//            GameUpdateMessage update = createUpdateWithBuilder(
-//                    "COMPONENT_ROTATED",
-//                    player.getName() + " ha ruotato un componente " + (clockwise ? "in senso orario" : "in senso antiorario"),
-//                    true,
-//                    null,
-//                    message -> {
-//                                .addModelUpdate("your_ship_board", this.shipBoardToMap(player.getShipBoard()))
-//                                .addModelUpdate("clockwise", clockwise);
-//                    }
-//            );
-//
-//            sendModelUpdate(update);
-//
-//        } catch (Exception e) {
-//            System.out.println(e);
-//        }
-//    }
+        for (ShipComponent component : bookedComponents) {
+            Map<String, Object> componentMap = serializeComponent(component);
+            serializedComponents.add(componentMap);
+        }
+
+        return serializedComponents;
+    }
+
+    // Se hai un component corrente che l'utente sta manipolando
+    public Map<String, Object> serializeHandledComponent(ShipComponent component) {
+        if (component == null) {
+            return new HashMap<>();
+        }
+        return serializeComponent(component);
+    }
+
+    private Map<String, Object> serializeComponent(ShipComponent component) {
+        Map<String, Object> componentMap = new HashMap<>();
+
+        // Proprietà base
+        componentMap.put("type", component.getType().toString());
+        componentMap.put("flipped", component.isFlipped());
+        componentMap.put("welded", component.isWelded());
+
+        // Connettori
+        Map<String, Integer> connectors = new HashMap<>();
+        for (Side side : Side.values()) {
+            connectors.put(side.toString(), component.getConnectors(side));
+        }
+        componentMap.put("connectors", connectors);
+
+        // Proprietà specifiche per tipo
+        switch (component.getType()) {
+            case CABIN:
+                CabinComponent cabin = (CabinComponent) component;
+                componentMap.put("inhabitants", cabin.getInhabitants().stream()
+                        .map(Enum::toString)
+                        .collect(Collectors.toList()));
+                componentMap.put("inhabitants_count", cabin.getInhabitants().size());
+                componentMap.put("color", cabin.getColor());
+                break;
+
+            case CANNON:
+                CannonComponent cannon = (CannonComponent) component;
+                componentMap.put("pointing", cannon.getPointing().toString());
+                componentMap.put("is_double", cannon.isDouble());
+                break;
+
+            case ENERGY_HOLDER:
+                EnergyHolderComponent energyHolder = (EnergyHolderComponent) component;
+                componentMap.put("current_batteries", energyHolder.getNumOfBatteries());
+                componentMap.put("max_batteries", energyHolder.getSize());
+                break;
+
+            case ENGINE:
+                EngineComponent engine = (EngineComponent) component;
+                componentMap.put("pointing", engine.getPointing().toString());
+                componentMap.put("is_double", engine.isDouble());
+                break;
+
+            case HOLD:
+                HoldComponent hold = (HoldComponent) component;
+                componentMap.put("resources", hold.getResourceMap().entrySet().stream()
+                        .collect(Collectors.toMap(
+                                e -> e.getKey().toString(),
+                                Map.Entry::getValue
+                        )));
+                componentMap.put("size", hold.getSize());
+                componentMap.put("is_special", hold.isSpecial());
+                break;
+
+            case SHIELD:
+                ShieldComponent shield = (ShieldComponent) component;
+                componentMap.put("protected_sides", Arrays.stream(shield.getPointingArray())
+                        .map(Enum::toString)
+                        .collect(Collectors.toList()));
+                break;
+
+            case VITAL_SUPPORT:
+                VitalSupportComponent vital = (VitalSupportComponent) component;
+                componentMap.put("color", vital.getVitalColor().toString());
+                break;
+        }
+
+        return componentMap;
+    }
+
 }

@@ -5,6 +5,8 @@ import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
+
 import java.util.List;
 import java.util.ArrayList;
 
@@ -150,6 +152,18 @@ public class AbandonedShipCard extends Card {
 
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -super.dayToUse);
 
+        GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                "ADDED_COSMIC_CREDITS",
+                "New cosmic credits added",
+                false, // broadcast a tutti
+                player.getName(),
+                message -> {
+                    message.addModelUpdate("your_cosmic_credits", player.getNumCosmicCredits());
+                }
+        );
+
+        super.game.sendModelUpdate(update);
+
         this.setUsed();
         super.getGame().setInternalState(-1);
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -192,6 +206,7 @@ public class AbandonedShipCard extends Card {
         }
 
         selected.removeAnAstroDude();
+        super.game.updateShipBoard(player);
         this.removedCount++;
         if (removedCount == this.priceInCrew) {
             super.getGame().setInternalState(3);

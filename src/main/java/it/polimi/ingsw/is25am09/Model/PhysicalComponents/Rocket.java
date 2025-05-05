@@ -1,11 +1,15 @@
 package it.polimi.ingsw.is25am09.Model.PhysicalComponents;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.Boards.FlightBoard;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.RocketColor;
 
 public class Rocket extends PhysicalComponent {
     private final RocketColor color;
+    @JsonBackReference("player-rocket")
     private final Player player;
+    @JsonBackReference("rocket-flightboard")
     private final FlightBoard flightBoard;
     private int lap;
 

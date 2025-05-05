@@ -382,8 +382,10 @@ public class RewardState implements State {
 
 
             System.out.println("The final RANKING IS: ");
+            this.game.sendConfirmBroadcast("The final RANKING IS: ");
             for(int i=0; i<orderedPlayers.size();i++){
                 System.out.println(i+1 + ") " + orderedPlayers.get(i).getName() + "with " + orderedPlayers.get(i).getNumCosmicCredits() + "credits");
+                this.game.sendConfirmBroadcast(i+1 + ") " + orderedPlayers.get(i).getName() + "with " + orderedPlayers.get(i).getNumCosmicCredits() + "credits");
             }
         }
     }

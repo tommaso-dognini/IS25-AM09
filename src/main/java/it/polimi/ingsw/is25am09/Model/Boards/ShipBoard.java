@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.Boards;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 
@@ -10,6 +11,7 @@ import java.util.*;
  * Implementation note: Consider implementing usable grid as a shipBoard class with iterable functionality.
  */
 public class ShipBoard {
+    @JsonBackReference("player-shipboard")
     private Player owner;
     private ShipComponent[][] grid; // 7x5
     private final Boolean[][] usableGrid; // 7x5
@@ -542,8 +544,6 @@ public class ShipBoard {
      */
     public boolean isValidCoordinates(int x, int y) {
         if (x >= width + xCellsOfSet || y >= height + yCellsOfSet || ( x >= 0 && x < xCellsOfSet)  || ( y >= 0 && y < yCellsOfSet)) {
-            System.out.println(x);
-            System.out.println(y);
             return false;
         }
         if (x > 0 && y > 0) {
@@ -1534,6 +1534,7 @@ public class ShipBoard {
             Integer key = entry.getKey();
             List<int[]> value = entry.getValue();
             System.out.println("Violation of Rule: " + key);
+
             for (int[] coordinates : value) {
                 System.out.println("Component at coordinates: " + coordinates[0] + " " + coordinates[1]);
             }

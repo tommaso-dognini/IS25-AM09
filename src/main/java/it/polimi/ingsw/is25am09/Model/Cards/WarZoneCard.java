@@ -11,6 +11,8 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.Side;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
+
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
@@ -362,9 +364,22 @@ public class WarZoneCard extends Card {
 
         selected.removeAnAstroDude();
         this.priceInCrew--;
-        super.game.sendConfirmMessage(player.getName(), "Astro has been removed");
+        super.game.updateShipBoard(player);
         if (this.priceInCrew == 0) {
             this.penaltyLine++;
+
+            GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                    "PENALTY_COMPLETED",
+                    "Penalty completed by " + player.getName() + ". New current penalty: "  + this.penaltyLine,
+                    true,
+                    null,
+                    message -> {
+                        message.addModelUpdate("penalty_line", this.penaltyLine);
+                    }
+            );
+
+            super.game.sendModelUpdate(update);
+
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -408,6 +423,18 @@ public class WarZoneCard extends Card {
         super.getGame().addResources(resourceType, quantity);
         if(this.priceInResources == 0) {
             this.penaltyLine++;
+
+            GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                    "PENALTY_COMPLETED",
+                    "Penalty completed by " + player.getName() + ". New current penalty: "  + this.penaltyLine,
+                    true,
+                    null,
+                    message -> {
+                        message.addModelUpdate("penalty_line", this.penaltyLine);
+                    }
+            );
+
+            super.game.sendModelUpdate(update);
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -439,6 +466,18 @@ public class WarZoneCard extends Card {
                     throw new Exception("Rocket position not found");
                 }
                 this.penaltyLine++;
+
+                GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                        "PENALTY_COMPLETED",
+                        "Penalty completed by " + player.getName() + ". New current penalty: "  + this.penaltyLine,
+                        true,
+                        null,
+                        message -> {
+                            message.addModelUpdate("penalty_line", this.penaltyLine);
+                        }
+                );
+
+                super.game.sendModelUpdate(update);
                 this.rebuildListOfPlayers();
                 super.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -638,6 +677,18 @@ public class WarZoneCard extends Card {
                 shotIndex++;
                 if (shotIndex == getShotsList().size()) {
                     this.penaltyLine++;
+
+                    GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                            "PENALTY_COMPLETED",
+                            "Penalty completed by " + player.getName() + ". New current penalty: "  + this.penaltyLine,
+                            true,
+                            null,
+                            message -> {
+                                message.addModelUpdate("penalty_line", this.penaltyLine);
+                            }
+                    );
+
+                    super.game.sendModelUpdate(update);
                     super.getGame().setInternalState(-1);
                     // the state "CHECK_TURN" is set in the "removeBattery" method in the "Card" class
                 }
@@ -675,6 +726,18 @@ public class WarZoneCard extends Card {
         if(shotIndex == getShotsList().size()){
             shotIndex = 0;
             this.penaltyLine++;
+
+            GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                    "PENALTY_COMPLETED",
+                    "Penalty completed by " + player.getName() + ". New current penalty: "  + this.penaltyLine,
+                    true,
+                    null,
+                    message -> {
+                        message.addModelUpdate("penalty_line", this.penaltyLine);
+                    }
+            );
+
+            super.game.sendModelUpdate(update);
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -702,8 +765,19 @@ public class WarZoneCard extends Card {
         Shot shot = getShotsList().get(shotIndex);
         Side shotSide = shot.getSide();
         setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
+
+        GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                "SHOT_DIRECTION",
+                "New shot direction. Dice rolled: " + numDicesRolled,
+                false,
+                player.getName(),
+                message -> {
+                    message.addModelUpdate("shots_direction", this.shotsDirections);
+                }
+        );
+
+        super.game.sendModelUpdate(update);
         this.numDicesRolled++;
-        super.game.sendConfirmMessage(player.getName(), "Dice rolled: " + numDicesRolled);
 
         if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
             setValidShots(board.isValidCoordinates(getShotsDirections(shotIndex), -1));
@@ -712,8 +786,16 @@ public class WarZoneCard extends Card {
         }
         if(numDicesRolled == getShotsList().size()) {
             super.getGame().setInternalState(6);
-            super.game.sendConfirmMessage(player.getName(), "All dices rolled, now you can apply the effect");
             shotIndex = 0;
+            update = super.game.createUpdateWithBuilder(
+                    "DICES_ROLLED",
+                    "All dices rolled, now you can apply the effect",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("shot_index", this.shotIndex);
+                    }
+            );
         }
         else
         {
@@ -767,11 +849,35 @@ public class WarZoneCard extends Card {
         if(shotIndex == getShotsList().size()){
             shotIndex = 0;
             this.penaltyLine++;
+
+            GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                    "PENALTY_COMPLETED",
+                    "Penalty completed by " + player.getName() + ". New current penalty: "  + this.penaltyLine,
+                    true,
+                    null,
+                    message -> {
+                        message.addModelUpdate("penalty_line", this.penaltyLine);
+                    }
+            );
+
+            super.game.sendModelUpdate(update);
             this.rebuildListOfPlayers();
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
         }
+
+        GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                "SHOT_COMPLETED",
+                "Shot completed, now you can go on",
+                false,
+                player.getName(),
+                message -> {
+                    message.addModelUpdate("shot_index", this.shotIndex);
+                }
+        );
+
+        super.game.sendModelUpdate(update);
     }
 
     @Override

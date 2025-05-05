@@ -101,6 +101,7 @@ public class EpidemyCard extends Card {
             super.game.sendConfirmMessage(player.getName(), "Removed automatically a crew member from the cabin in position ("
                     + cabinCoord[0] + ", " + cabinCoord[1] + ").");
         }
+        super.game.updateShipBoard(player);
         super.getGame().setInternalState(-1);
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
         this.game.getState().checkTurn();

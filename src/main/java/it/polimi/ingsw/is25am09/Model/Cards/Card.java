@@ -912,6 +912,7 @@ public abstract class Card {
 
         try {
             selected.useBattery();
+            this.game.updateShipBoard(player);
         } catch (Exception e) {
             throw new Exception(e);
         }

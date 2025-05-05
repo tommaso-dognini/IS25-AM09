@@ -10,6 +10,7 @@ ASSEMBLINGBOARD:
 
 SHIPBOARD:  
     shipBoard -> your_ship_board (funzione a parte)
+    bookedComponent -> your_booked_component [Map]
 
 CARD
     dayToUse -> day_to_use [int]
@@ -35,7 +36,7 @@ CARD
 
 
 PLAYER:
-    handledComponent -> your_handled_component [lista con tipo e caratteristiche]
+    handledComponent -> your_handled_component [lista]
     numCosmicCredits -> your_cosmic_credits [int]
 
 GAME:

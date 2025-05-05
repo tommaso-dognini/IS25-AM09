@@ -16,6 +16,9 @@ public class GameCLI {
     private final MessageHandler messageHandler;
     private List<String> currentBatch;
     private final Serializer serializer;
+    private boolean registrationPending = false;
+    private boolean registrationSuccess = false;
+    private final Object registrationLock = new Object();
 
     // variabili di stato (mandate dal game per aggiornamento)
     private String currentCard;
@@ -72,15 +75,16 @@ public class GameCLI {
         localModel.put("shots_direction", new ArrayList<>());
         localModel.put("shot_index", 0);
         localModel.put("penalty_line", 0);
-        localModel.put("your_handled_component", new ArrayList<>());
         localModel.put("your_cosmic_credits", 0);
         localModel.put("players", new ArrayList<>());
+        localModel.put("your_booked_components", new ArrayList<>());
+        localModel.put("your_handled_component", new HashMap<>());
     }
 
     public void onGameStateChanged(String newState) {
         try {
             this.currentState = newState;
-            System.out.println("[STATE UPDATE] Game state changed to: " + this.currentState);
+            System.out.println("[STATE UPDATE] Game state: " + this.currentState);
         } catch (IllegalArgumentException e) {
             System.err.println("Unknown game state: " + newState);
         }
@@ -88,17 +92,20 @@ public class GameCLI {
 
     public void onCurrentPlayerChanged(String newPlayer) {
         this.currentPlayer = newPlayer;
-        System.out.println("[STATE UPDATE] Current player changed to: " + newPlayer);
+        if (!currentState.equals("WAITING") &&  !currentState.equals("ASSEMBLING") && !currentState.equals("INHABITANTS_PLACING") && !currentState.equals("SHIP_CHECKING")) {
+            System.out.println("[STATE UPDATE] Current player: " + newPlayer);
+        }
     }
 
     public void onCurrentCardChanged(String newCard) {
         this.currentCard = newCard;
-        System.out.println("[STATE UPDATE] Current card changed to: " + newCard);
+        if (!currentState.equals("WAITING") &&  !currentState.equals("ASSEMBLING") && !currentState.equals("INHABITANTS_PLACING") && !currentState.equals("SHIP_CHECKING")) {
+            System.out.println("[STATE UPDATE] Current card: " + newCard);
+        }
     }
 
     public void onInternalStateChanged(int newInternalState) {
         this.internalState = newInternalState;
-        System.out.println("[STATE UPDATE] Internal state changed to: " + newInternalState);
     }
 
     /**
@@ -216,37 +223,69 @@ public class GameCLI {
 
     public void initialize(SocketServerHandler out) {
         Scanner scanner = new Scanner(System.in);
+        boolean nameAccepted = false;
+        String tempPlayerName = "";
 
         System.out.println("=== GALAXY TRUCKER GAME CLI ===");
-        System.out.print("Enter your player name: ");
-        playerName = scanner.nextLine().trim();
+        while (!nameAccepted) {
+            System.out.print("Enter your player name: ");
+            tempPlayerName = scanner.nextLine().trim();
 
-        if (playerName.isEmpty()) {
-            System.err.println("Player name cannot be empty");
-            return;
+            if (tempPlayerName.isEmpty()) {
+                System.err.println("Player name cannot be empty");
+                continue;
+            }
+
+            commandProcessor.setPlayerName(tempPlayerName);
+
+            // Invia il messaggio di aggiunta del giocatore
+            GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName);
+            try {
+                String jsonMessage = serializer.serializeMessage(addPlayerMessage);
+
+                // Imposta lo stato di attesa PRIMA di inviare il messaggio
+                synchronized (registrationLock) {
+                    registrationPending = true;
+                    registrationSuccess = false;
+                }
+
+                // Invia il messaggio
+                messageHandler.sendMessage(jsonMessage, out);
+
+                // Attendi la risposta
+                if (waitForRegistrationConfirmation()) {
+                    playerName = tempPlayerName;
+                    System.out.println("Player name set to: " + playerName);
+                    running = true;
+                    nameAccepted = true;
+                }
+            } catch (Exception e) {
+                System.err.println("Error serializing add player message: " + e.getMessage());
+                continue;
+            }
         }
+    }
 
-        if (((List<String>) localModel.get("players")).contains(playerName)){
-            System.err.println("Player name already exists. Please choose a different name.");
-            return;
+    private boolean waitForRegistrationConfirmation() {
+        synchronized (registrationLock) {
+            try {
+                // Aspetta fino a 3 secondi per la risposta
+                if (registrationPending) {
+                    registrationLock.wait(3000);
+                }
+
+                boolean success = registrationSuccess;
+
+                // Reset dei flags dopo l'attesa
+                registrationPending = false;
+                registrationSuccess = false;
+
+                return success;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
         }
-
-
-        // Imposta il playerName nel command processor
-        commandProcessor.setPlayerName(playerName);
-
-        // Invia il messaggio di aggiunta del giocatore
-        GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(playerName);
-        try {
-            String jsonMessage = serializer.serializeMessage(addPlayerMessage);
-            messageHandler.sendMessage(jsonMessage, out);
-        } catch (Exception e) {
-            System.err.println("Error serializing add player message: " + e.getMessage());
-            return;
-        }
-
-        System.out.println("Player name set to: " + playerName);
-        running = true;
     }
 
     public void run(SocketServerHandler out) {
@@ -293,8 +332,29 @@ public class GameCLI {
                 continue;
             }
 
-            if (input.equalsIgnoreCase("showassembling")) {
+            if (input.equalsIgnoreCase("showassembling") && currentState.equals("ASSEMBLING")) {
                 showAssemblingBoard();
+                continue;
+            }
+
+            if (input.equalsIgnoreCase("showbooked") && currentState.equals("ASSEMBLING")) {
+                showBookedComponents();
+                continue;
+            }
+
+            if (input.equalsIgnoreCase("showhandled") && currentState.equals("ASSEMBLING")) {
+                showHandledComponent();
+                continue;
+            }
+
+
+            if (input.equalsIgnoreCase("showship")) {
+                showShipBoard();
+                continue;
+            }
+
+            if (input.equalsIgnoreCase("showpositions")) {
+                System.out.println("Positions: " + localModel.get("flightboard_positions"));
                 continue;
             }
 
@@ -961,7 +1021,13 @@ public class GameCLI {
         System.out.println("  debug - Show current state and batch information");
         System.out.println("  sendbatch - Force send current batch (for testing)");
         System.out.println("  showmodel - Show local model state");
-        System.out.println("  showassembling - Show assembling board");
+        if (currentState.equals("ASSEMBLING")){
+            System.out.println("  showassembling - Show assembling board");
+            System.out.println("  showbooked - Show your booked components");
+            System.out.println("  showhandled - Show your currently handled component");
+        }
+        System.out.println("  showship - Show your shipboard");
+        System.out.println("  showpositions - Show position on flightboard");
         System.out.println("  help - Show this help");
         System.out.println("  exit - Quit the game");
         System.out.println();
@@ -1436,6 +1502,61 @@ public class GameCLI {
         }
     }
 
+    private void showBookedComponents() {
+        Object bookedComponentsData = localModel.get("your_booked_components");
+        if (bookedComponentsData == null) {
+            System.out.println("No booked components available");
+            return;
+        }
+
+        if (!(bookedComponentsData instanceof List)) {
+            System.out.println("Invalid booked components data format");
+            return;
+        }
+
+        List<Map<String, Object>> bookedComponents = (List<Map<String, Object>>) bookedComponentsData;
+
+        System.out.println("\n=== YOUR BOOKED COMPONENTS ===");
+
+        if (bookedComponents == null || bookedComponents.isEmpty()) {
+            System.out.println("You have no booked components.");
+        } else {
+            System.out.printf("Total booked components: %d\n\n", bookedComponents.size());
+
+            for (int i = 0; i < bookedComponents.size(); i++) {
+                Map<String, Object> component = bookedComponents.get(i);
+                System.out.printf("Booked Component #%d:\n", i);
+                displayComponentDetails(component, -1, -1);  // -1 per posizione non applicabile
+                System.out.println("------------------------");
+            }
+        }
+        System.out.println("==============================\n");
+    }
+
+    private void showHandledComponent() {
+        Object handledComponentData = localModel.get("your_handled_component");
+        if (handledComponentData == null) {
+            System.out.println("No handled component available");
+            return;
+        }
+
+        if (!(handledComponentData instanceof Map)) {
+            System.out.println("Invalid handled component data format");
+            return;
+        }
+
+        Map<String, Object> handledComponent = (Map<String, Object>) handledComponentData;
+
+        System.out.println("\n=== YOUR HANDLED COMPONENT ===");
+
+        if (handledComponent.isEmpty()) {
+            System.out.println("You are not currently handling any component.");
+        } else {
+            displayComponentDetails(handledComponent, -1, -1);  // -1 per posizione non applicabile
+        }
+        System.out.println("=============================\n");
+    }
+
 
 
     // FUNZIONI PER GESTIRE I COMANDI RICEVUTI DAL MODEL (ANCHE NELLA GUI)
@@ -1444,6 +1565,40 @@ public class GameCLI {
 
     // funzione pre gestire gli update mandati dal server (da utilizzare anche nelal GUI)
     public void handleGameUpdate(GameUpdateMessage update) {
+
+        if (registrationPending) {
+            synchronized (registrationLock) {
+                switch (update.getMessageType()) {
+                    case "REGISTRATION_ERROR" -> {
+                        System.out.println("\n[ERROR] " + update.getDescription());
+                        registrationSuccess = false;
+                        registrationPending = false;
+                        registrationLock.notify();
+                        return;
+                    }
+                    case "REGISTRATION_SUCCESS" -> {
+                        registrationSuccess = true;
+                        registrationPending = false;
+                        registrationLock.notify();
+                        // Continua con il processing normale per questo messaggio
+                    }
+                    case "PLAYER_JOIN" -> {
+                        // Se non c'è un messaggio di conferma specifico, usa questo
+                        Map<String, Object> modelUpdates = update.getModelUpdates();
+                        List<String> players = (List<String>) modelUpdates.get("players");
+                        if (players != null && !players.isEmpty()) {
+                            String lastJoinedPlayer = players.get(players.size() - 1);
+                            if (lastJoinedPlayer.equals(commandProcessor.getPlayerName())) {
+                                registrationSuccess = true;
+                                registrationPending = false;
+                                registrationLock.notify();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Mostra il messaggio descrittivo
         System.out.println("\n[" + update.getMessageType() + "] " + update.getDescription());
 
@@ -1452,9 +1607,6 @@ public class GameCLI {
         for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
             updateLocalModel(entry.getKey(), entry.getValue());
         }
-
-        // Mostra una breve descrizione dei cambiamenti per debug
-        System.out.println("Updated: " + modelUpdates.keySet());
     }
 
     // tutti i parametri, si basa sul nome della key della mappa
@@ -1545,13 +1697,17 @@ public class GameCLI {
             case "penalty_line":
                 System.out.println("  Penalty line: " + value);
                 break;
+            case "your_booked_components":
+                showBookedComponents();
+                break;
             case "your_handled_component":
-                System.out.println("  Handled components: " + value);
+                showHandledComponent();
                 break;
             case "your_cosmic_credits":
                 System.out.println("  Current cosmic credits: " + value);
                 break;
             case "players":
+
                 System.out.println("  New player added. Player in game: " + value);
                 break;
             default:

@@ -6,6 +6,8 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -269,6 +271,17 @@ public class SmugglersCard extends Card {
                     break;
                 }
             } else {
+                GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                        "RARE_RESOURCE",
+                        "New rare resources to remove",
+                        false,
+                        player.getName(),
+                        message -> {
+                            message.addModelUpdate("rarest", rarest);
+                        }
+                );
+
+                super.game.sendModelUpdate(update);
                 super.game.sendConfirmMessage(player.getName(), "Available holds for resource " + resource + ":" + availableHolds);
                 System.out.println(availableHolds);
                 rarest = resource;

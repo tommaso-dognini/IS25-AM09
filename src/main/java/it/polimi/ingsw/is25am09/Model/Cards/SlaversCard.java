@@ -99,6 +99,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
         setRemainingToRemove(getRemainingToRemove() - 1);
         System.out.println("Inhabitant removed. Remaining to remove: " + getRemainingToRemove());
         super.game.sendConfirmMessage(player.getName(), "Inhabitant removed. Remaining to remove: " + getRemainingToRemove());
+        super.game.updateShipBoard(player);
         if (getRemainingToRemove() == 0) {
             this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
