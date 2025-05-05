@@ -107,21 +107,26 @@ public class StarDustCard extends Card {
                 try {
                     System.out.println(p.getName() + " posizione attuale: " +
                                        this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
+
+                    super.game.sendConfirmBroadcast(p.getName() + "actual position" + this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
                 } catch (Exception e) {
                     throw new Exception(e);
                 }
                 // Move the rocket backward by the penalty value
                 this.getGame().getFlightBoard().moveRocket(p.getRocket(), -penalty);
+                super.game.sendConfirmBroadcast(p.getName() + " loses " + penalty + " days of flight and moves the rocket back.");
                 System.out.println(p.getName() + " perde " + penalty + " giorni di volo e arretra il razzo.");
                 // Display updated rocket position after moving
                 try {
                     System.out.println(p.getName() + " posizione aggiornata: " +
                                        this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
+                    super.game.sendConfirmBroadcast(p.getName() + " new position" + this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
                 } catch (Exception e) {
                     throw new Exception(e);
                 }
             } else {
                 System.out.println(p.getName() + " non ha connettori esposti e non perde giorni di volo.");
+                super.game.sendConfirmBroadcast(p.getName() + " has no exposed connectors and does not lose flight days.");
             }
         }
         // Update game internal and current state after applying effect

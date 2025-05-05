@@ -210,11 +210,14 @@ public class SmugglersCard extends Card {
         }
         double totalFirePower = super.getFireOrCannonPower();
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
+        super.game.sendConfirmMessage(player.getName(), "Total fire power: " + totalFirePower);
         if (totalFirePower > getFirePower()) {
+            super.game.sendConfirmMessage(player.getName(), "You defeated the opponent!");
             System.out.println("Hai sconfitto l'avversario!");
             super.getGame().setInternalState(1);
             this.defeated = true;
         } else if (totalFirePower < getFirePower()) {
+            super.game.sendConfirmMessage(player.getName(), "You did not defeat the opponent!");
             System.out.println("Non hai sconfitto l'avversario!");
             try {
                 loseResources(player);
@@ -223,6 +226,7 @@ public class SmugglersCard extends Card {
             }
         } else {
             System.out.println("Pareggio!");
+            super.game.sendConfirmMessage(player.getName(), "Draw!");
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
@@ -265,6 +269,7 @@ public class SmugglersCard extends Card {
                     break;
                 }
             } else {
+                super.game.sendConfirmMessage(player.getName(), "Available holds for resource " + resource + ":" + availableHolds);
                 System.out.println(availableHolds);
                 rarest = resource;
                 super.getGame().setInternalState(2);
@@ -298,6 +303,7 @@ public class SmugglersCard extends Card {
                 .filter(comp -> comp.getNumOfBatteries() > 0)
                 .toList();
         if (energysources.isEmpty()) {
+            super.game.sendConfirmMessage(player.getName(), "There are no batteries to remove!");
             System.out.println("No batteries to remove, empty list");
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -310,6 +316,7 @@ public class SmugglersCard extends Card {
                 } catch (Exception e) {
                     throw new Exception(e);
                 }
+                super.game.sendConfirmMessage(player.getName(), "Component: " + coord[0] + ", " + coord[1]);
                 System.out.println("Componente: " + coord[0] + ", " + coord[1]);
                 super.getGame().setInternalState(3);
             }
@@ -349,6 +356,7 @@ public class SmugglersCard extends Card {
             throw new Exception(e);
         }
         this.remainingToRemove--;
+        super.game.sendConfirmMessage(player.getName(), "Batteries removed!. Remaining: " + this.remainingToRemove);
         System.out.println("Remaining resources to remove: " + this.remainingToRemove);
         if (this.remainingToRemove == 0) {
             super.getGame().setInternalState(-1);
@@ -407,6 +415,7 @@ public class SmugglersCard extends Card {
             }
             super.getGame().addResources(this.rarest, quantity);
             this.remainingToRemove -= quantity;
+            super.game.sendConfirmMessage(player.getName(), "Resources removed!. Remaining: " + this.remainingToRemove);
             System.out.println("Remaining resources to remove: " + this.remainingToRemove);
             if (this.remainingToRemove == 0) {
                 super.getGame().setInternalState(-1);

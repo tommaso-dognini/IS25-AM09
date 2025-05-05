@@ -98,6 +98,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
         setRemainingToRemove(getRemainingToRemove() - 1);
         System.out.println("Inhabitant removed. Remaining to remove: " + getRemainingToRemove());
+        super.game.sendConfirmMessage(player.getName(), "Inhabitant removed. Remaining to remove: " + getRemainingToRemove());
         if (getRemainingToRemove() == 0) {
             this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -128,9 +129,11 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
         if (totalAvailable < crewNumberToRemove) {
             System.out.println("Not enough inhabitants available. Maximum removable inhabitants: " + totalAvailable);
+            super.game.sendConfirmMessage(player.getName(), "Not enough inhabitants available. Maximum removable inhabitants: " + totalAvailable);
             setRemainingToRemove(totalAvailable);
         }
         System.out.println("Inhabitants to remove: " + getRemainingToRemove());
+        super.game.sendConfirmMessage(player.getName(), "Inhabitants to remove: " + getRemainingToRemove());
         if (getRemainingToRemove() == 0) {
             this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));

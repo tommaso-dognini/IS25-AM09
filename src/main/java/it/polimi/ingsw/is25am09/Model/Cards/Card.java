@@ -242,6 +242,7 @@ public abstract class Card {
         Side side = selected.getPointing();
         double totalFirePower = 0;
         System.out.println("Cannone attivato!");
+        this.game.sendConfirmMessage(player.getName(), "Cannon activated! Actual cannon power: " + this.fireOrCannonPower);
         if (side == Side.NORTH) {
             totalFirePower += 2;
         } else {
@@ -321,6 +322,7 @@ public abstract class Card {
 
         fireOrCannonList.remove(selected);
         this.increaseFireOrEngine(totalFirePower);
+        this.game.sendConfirmMessage(player.getName(), "Cannon not activated. Actual cannon power: " + this.fireOrCannonPower);
         if (this.fireOrCannonList.isEmpty())
         {
             if(Objects.equals(this.getName(), "WarZone")) {
@@ -373,6 +375,7 @@ public abstract class Card {
 
         fireOrCannonList.remove(selected);
         System.out.println("Motore attivato!");
+        this.game.sendConfirmMessage(player.getName(), "Engine activated! Actual engine power: " + this.fireOrCannonPower);
         this.increaseFireOrEngine(1);
         this.postBatteryRemovalAction = () -> {
             try {
@@ -435,6 +438,7 @@ public abstract class Card {
         }
 
         fireOrCannonList.remove(selected);
+        this.game.sendConfirmMessage(player.getName(), "Engine not activated. Actual engine power: " + this.fireOrCannonPower);
         if (this.fireOrCannonList.isEmpty())
         {
             if(Objects.equals(this.getName(), "WarZone")) {
@@ -535,7 +539,7 @@ public abstract class Card {
             }
         }
         else {
-            this.game.sendConfirmMessage(player.getName(), " Go on with the activations");
+            this.game.sendConfirmMessage(player.getName(), "Actual fire power: " + this.fireOrCannonPower + " Go on with the activations");
             this.getGame().setInternalState(1);
         }
     }
@@ -603,7 +607,7 @@ public abstract class Card {
         }
         else
         {
-            this.game.sendConfirmMessage(player.getName(), " Go on with the activations");
+            this.game.sendConfirmMessage(player.getName(), "Actual engine power: " + this.fireOrCannonPower + " Go on with the activations");
             this.getGame().setInternalState(0);
         }
     }

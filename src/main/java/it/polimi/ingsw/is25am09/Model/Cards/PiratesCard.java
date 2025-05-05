@@ -228,11 +228,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
             ShipComponent shield = board.getComponent(coord[0], coord[1]);
 
             if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
+                super.game.sendConfirmMessage(player.getName(), "Shield foundend in position: " + coord[0] + ", " + coord[1]);
                 return shield;
             }
         }
 
         System.out.println("Cannonata leggera! Non hai scudi per difenderti!");
+        super.game.sendConfirmMessage(player.getName(), "Light shot! No shields to defend yourself!");
         removeComponent(player);
         return null;
     }
@@ -288,7 +290,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         try {
             // the shield is activated, nothing happens
             System.out.println("Il colpo è stato bloccato dallo scudo!");
-            super.game.sendConfirmMessage(player.getName(), "The meteorite has been blocked by the shield!");
+            super.game.sendConfirmMessage(player.getName(), "The shot has been blocked by the shield!");
 
             shotIndex++;
             if(shotIndex == getShotsList().size()){

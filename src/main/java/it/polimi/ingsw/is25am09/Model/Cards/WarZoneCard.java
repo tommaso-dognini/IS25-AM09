@@ -362,6 +362,7 @@ public class WarZoneCard extends Card {
 
         selected.removeAnAstroDude();
         this.priceInCrew--;
+        super.game.sendConfirmMessage(player.getName(), "Astro has been removed");
         if (this.priceInCrew == 0) {
             this.penaltyLine++;
             this.rebuildListOfPlayers();
@@ -431,6 +432,7 @@ public class WarZoneCard extends Card {
                 }
                 this.getGame().getFlightBoard().moveRocket(player.getRocket(), -penalty);
                 System.out.println(player.getName() + " perde " + penalty + " giorni di volo.");
+                super.game.sendConfirmMessage(player.getName(), "You lose " + penalty + " days of flight.");
                 try {
                     System.out.println(player.getName() + " posizione aggiornata: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
                 } catch (Exception e) {
@@ -465,6 +467,7 @@ public class WarZoneCard extends Card {
 
                 // Print the list of cabins with crew members
                 System.out.println("Lista delle cabine con equipaggio:");
+                super.game.sendConfirmMessage(player.getName(), "List of cabins with crew members:");
                 for (int i = 0; i < cabinsWithCrew.size(); i++) {
                     int[] cCoord = null;
                     try {
@@ -473,6 +476,7 @@ public class WarZoneCard extends Card {
                         throw new Exception("Error in getting the coordinates of the component. Component not found");
                     }
                     System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+                    super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
                 }
                 super.getGame().setInternalState(2);
                 break;
@@ -498,11 +502,13 @@ public class WarZoneCard extends Card {
                 // If there are no holds with resources, break the loop
                 if (holdsWithResources.isEmpty()) {
                     System.out.println("Non ci sono componenti con risorse disponibili.");
+                    super.game.sendConfirmMessage(player.getName(), "No components with resources available.");
                     break;
                 }
 
                 // Print the list of holds with resources
                 System.out.println("Lista delle componenti HOLD con risorse:");
+                super.game.sendConfirmMessage(player.getName(), "List of HOLD components with resources:");
                 for (int i = 0; i < holdsWithResources.size(); i++) {
                     ShipComponent hold = holdsWithResources.get(i);
                     int[] cCoord = null;
@@ -512,6 +518,7 @@ public class WarZoneCard extends Card {
                         throw new Exception("Error in getting the coordinates of the component. Component not found");
                     }
                     System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
+                    super.game.sendConfirmMessage(player.getName(), "[" + i + "] Position (" + cCoord[0] + ", " + cCoord[1] + ") - Resources: " + hold.getResourceMap());
                 }
                 super.getGame().setInternalState(3);
                 break;
@@ -519,9 +526,11 @@ public class WarZoneCard extends Card {
             case SHOT:
 
                 System.out.println("L'utente subirà i seguenti colpi:");
+                super.game.sendConfirmMessage(player.getName(), "Player will suffer the following shots:");
                 for (int i = 0; i < this.shotsList.size(); i++) {
                     Shot shot = this.getShotsList().get(i);
                     System.out.println("Colpo " + (i + 1) + ". Size: " + shot.getSize() + ", side: " + shot.getSide());
+                    super.game.sendConfirmMessage(player.getName(), "Shot " + (i + 1) + ". Size: " + shot.getSize() + ", side: " + shot.getSide());
                 }
                 super.getGame().setInternalState(4);
                 break;
@@ -578,6 +587,7 @@ public class WarZoneCard extends Card {
 
             if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
                 System.out.println("Scudo trovato in posizione (" + coord[0] + ", " + coord[1] + ")");
+                super.game.sendConfirmMessage(player.getName(), "Shield foundend in position: " + coord[0] + ", " + coord[1]);
                 super.getGame().setInternalState(5);
                 return shield;
             }
@@ -624,6 +634,7 @@ public class WarZoneCard extends Card {
             try {
                 // the shield is activated, nothing happens
                 System.out.println("Il colpo è stato bloccato!");
+                super.game.sendConfirmMessage(player.getName(), "The shot has been blocked by the shield!");
                 shotIndex++;
                 if (shotIndex == getShotsList().size()) {
                     this.penaltyLine++;
@@ -638,6 +649,7 @@ public class WarZoneCard extends Card {
             }
         } else {
             System.out.println("Lo scudo selezionato non protegge la direzione del colpo");
+            super.game.sendConfirmMessage(player.getName(), "The selected shield does not protect the shot direction");
             super.getGame().setInternalState(5);
         }
     }
@@ -655,6 +667,7 @@ public class WarZoneCard extends Card {
             throw new Exception("The selected player cannot execute the requested action");
         }
         System.out.println("Hai rifiutato l'attivazione dello scudo'");
+        super.game.sendConfirmMessage(player.getName(), "You have refused to activate the shield");
 
         removeComponent(player, shotIndex);
 
@@ -690,6 +703,7 @@ public class WarZoneCard extends Card {
         Side shotSide = shot.getSide();
         setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
         this.numDicesRolled++;
+        super.game.sendConfirmMessage(player.getName(), "Dice rolled: " + numDicesRolled);
 
         if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
             setValidShots(board.isValidCoordinates(getShotsDirections(shotIndex), -1));
@@ -698,6 +712,7 @@ public class WarZoneCard extends Card {
         }
         if(numDicesRolled == getShotsList().size()) {
             super.getGame().setInternalState(6);
+            super.game.sendConfirmMessage(player.getName(), "All dices rolled, now you can apply the effect");
             shotIndex = 0;
         }
         else
@@ -725,6 +740,7 @@ public class WarZoneCard extends Card {
                     || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, getShotsDirections(shotIndex)))) {
 
                 System.out.println("La cannonata punterà in " + getShotsDirections(shotIndex) + " direzione " + shotSide);
+                super.game.sendConfirmMessage(player.getName(), "Shot will hit in " + getShotsDirections(shotIndex) + ", direction " + shotSide);
 
                 if(shot.getSize() < 1){
                     ShipComponent shield = lightShot(player, shotIndex);
@@ -734,14 +750,17 @@ public class WarZoneCard extends Card {
                     }
                 }else{
                     System.out.println("Cannonata pesante! Non puo essere difesa!");
+                    super.game.sendConfirmMessage(player.getName(), "Heavy shot! Cannot be defended!");
                     removeComponent(player, shotIndex);
                 }
 
             } else {
                 System.out.println("La cannonata non ha fatto danni: non avevi nessun componente in quella direzione!");
+                super.game.sendConfirmMessage(player.getName(), "No damage from the shot: no components in that direction");
             }
         }else{
             System.out.println("La cannonata ti ha mancato, che fortuna!");
+            super.game.sendConfirmMessage(player.getName(), "Shot missed you, what a luck!");
         }
 
         shotIndex++;
