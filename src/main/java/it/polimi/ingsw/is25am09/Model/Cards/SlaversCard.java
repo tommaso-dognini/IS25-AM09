@@ -98,6 +98,8 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
         setRemainingToRemove(getRemainingToRemove() - 1);
         System.out.println("Inhabitant removed. Remaining to remove: " + getRemainingToRemove());
+        super.game.sendConfirmMessage(player.getName(), "Inhabitant removed. Remaining to remove: " + getRemainingToRemove());
+        super.game.updateShipBoard(player);
         if (getRemainingToRemove() == 0) {
             this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -128,9 +130,11 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
         if (totalAvailable < crewNumberToRemove) {
             System.out.println("Not enough inhabitants available. Maximum removable inhabitants: " + totalAvailable);
+            super.game.sendConfirmMessage(player.getName(), "Not enough inhabitants available. Maximum removable inhabitants: " + totalAvailable);
             setRemainingToRemove(totalAvailable);
         }
         System.out.println("Inhabitants to remove: " + getRemainingToRemove());
+        super.game.sendConfirmMessage(player.getName(), "Inhabitants to remove: " + getRemainingToRemove());
         if (getRemainingToRemove() == 0) {
             this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -158,15 +162,19 @@ public class SlaversCard extends AdvancedEnemiesCard {
             throw new Exception("The selected player cannot perform the requested action");
         }
         double totalFirePower = super.getFireOrCannonPower();
+        super.game.sendConfirmMessage(player.getName(), "Total fire power: " + totalFirePower);
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
         if (totalFirePower > getFirePower()) {
+            super.game.sendConfirmMessage(player.getName(), "You defeated the opponent!");
             System.out.println("Hai sconfitto l'avversario!");
             super.defeated = true;
             this.game.setInternalState(4);
         } else if (totalFirePower < getFirePower()) {
+            super.game.sendConfirmMessage(player.getName(), "You did not defeat the opponent!");
             System.out.println("Non hai sconfitto l'avversario!");
             setProperNumberToRemove(player);
         } else {
+            super.game.sendConfirmMessage(player.getName(), "It's a tie!");
             System.out.println("Pareggio!");
             this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));

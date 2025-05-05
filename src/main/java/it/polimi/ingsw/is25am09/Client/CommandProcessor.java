@@ -29,6 +29,10 @@ public class CommandProcessor {
         this.playerName = playerName;
     }
 
+    public String getPlayerName(){
+        return playerName;
+    }
+
     /**
      * Inizializza la mappa dei comandi supportati con la relativa sintassi
      */

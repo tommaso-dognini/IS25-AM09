@@ -89,8 +89,11 @@ public class PlanetsCard extends Card {
             Planet p = planetList.get(i);
             String status = (this.isBusy(p) != null) ? " (occupato da " + planetsMap.get(p).getName() + ")" : " (libero)";
             System.out.println(i + " - " + status);
+            super.game.sendConfirmMessage(super.game.getCurrentPlayer().getName(), i + " - " + status);
         }
+        super.game.sendConfirmMessage(super.game.getCurrentPlayer().getName(), "To land on a planet, enter the corresponding index");
         System.out.println("\nPer atterrare su un pianeta inserire l\\'indice corrispettivo");
+
     }
 
     /**
@@ -125,6 +128,7 @@ public class PlanetsCard extends Card {
         try {
             System.out.println(player.getName() + " sta per atterrare sul pianeta " + planetIndex
                     + ", posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
+            super.game.sendConfirmBroadcast(player.getName() + " is about to land on planet " + planetIndex);
         } catch (Exception e) {
             throw new Exception("Rocket position not found");
         }
@@ -137,6 +141,7 @@ public class PlanetsCard extends Card {
         }
 
         System.out.println("Procedi con lo scarico e il carico delle merci.");
+        super.game.sendConfirmMessage(player.getName(), " Go on with unloading and loading resources.");
         super.checkAvailableResources(selectedPlanet.getResourceMap());
         super.getGame().setInternalState(2);
     }
@@ -157,6 +162,7 @@ public class PlanetsCard extends Card {
         if (player != super.getGame().getCurrentPlayer()) {
             throw new Exception("The selected player is not the current player");
         }
+        super.game.sendConfirmBroadcast(player.getName() + " has decided to decline landing on any planet.");
         System.out.println(player.getName() + " ha deciso di non atterrare su nessun pianeta.");
         super.getGame().setInternalState(-1);
         this.selectedPlanet = null;

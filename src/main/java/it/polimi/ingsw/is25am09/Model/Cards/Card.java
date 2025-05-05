@@ -242,6 +242,7 @@ public abstract class Card {
         Side side = selected.getPointing();
         double totalFirePower = 0;
         System.out.println("Cannone attivato!");
+        this.game.sendConfirmMessage(player.getName(), "Cannon activated! Actual cannon power: " + this.fireOrCannonPower);
         if (side == Side.NORTH) {
             totalFirePower += 2;
         } else {
@@ -321,6 +322,7 @@ public abstract class Card {
 
         fireOrCannonList.remove(selected);
         this.increaseFireOrEngine(totalFirePower);
+        this.game.sendConfirmMessage(player.getName(), "Cannon not activated. Actual cannon power: " + this.fireOrCannonPower);
         if (this.fireOrCannonList.isEmpty())
         {
             if(Objects.equals(this.getName(), "WarZone")) {
@@ -373,6 +375,7 @@ public abstract class Card {
 
         fireOrCannonList.remove(selected);
         System.out.println("Motore attivato!");
+        this.game.sendConfirmMessage(player.getName(), "Engine activated! Actual engine power: " + this.fireOrCannonPower);
         this.increaseFireOrEngine(1);
         this.postBatteryRemovalAction = () -> {
             try {
@@ -435,6 +438,7 @@ public abstract class Card {
         }
 
         fireOrCannonList.remove(selected);
+        this.game.sendConfirmMessage(player.getName(), "Engine not activated. Actual engine power: " + this.fireOrCannonPower);
         if (this.fireOrCannonList.isEmpty())
         {
             if(Objects.equals(this.getName(), "WarZone")) {
@@ -488,6 +492,7 @@ public abstract class Card {
             if (cannon.isDouble()) {
 
                 System.out.println("Trovato cannone doppio alla coordinata: " + coord[0] + ", " + coord[1] + ". Direzione: " + side);
+                this.game.sendConfirmMessage(player.getName(), "Founded double cannon at coordinates: " + coord[0] + ", " + coord[1] + ". Direzione: " + side);
 
                 doublecannon.add(shipBoard.getComponent(coord[0], coord[1]));
             } else {
@@ -527,12 +532,14 @@ public abstract class Card {
             }
             else
             {
+                this.game.sendConfirmMessage(player.getName(), " No double cannon to activate");
                 this.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("TURN"));
                 this.game.getCurrentCard().applyEffectCard();
             }
         }
         else {
+            this.game.sendConfirmMessage(player.getName(), "Actual fire power: " + this.fireOrCannonPower + " Go on with the activations");
             this.getGame().setInternalState(1);
         }
     }
@@ -558,6 +565,7 @@ public abstract class Card {
 
             if (engine.isDouble()) {
                 System.out.println("Trovato motore doppio alla coordinata: " + coord[0] + ", " + coord[1]);
+                this.game.sendConfirmMessage(player.getName(),"Founded double engine at coordinates: " + coord[0] + ", " + coord[1]);
                 doubleengine.add(shipBoard.getComponent(coord[0], coord[1]));
             }
         }
@@ -591,6 +599,7 @@ public abstract class Card {
             }
             else
             {
+                this.game.sendConfirmMessage(player.getName(), " No double engine to activate");
                 this.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("TURN"));
                 this.game.getCurrentCard().applyEffectCard();
@@ -598,6 +607,7 @@ public abstract class Card {
         }
         else
         {
+            this.game.sendConfirmMessage(player.getName(), "Actual engine power: " + this.fireOrCannonPower + " Go on with the activations");
             this.getGame().setInternalState(0);
         }
     }
@@ -871,10 +881,12 @@ public abstract class Card {
                     throw new Exception(e);
                 }
                 System.out.println("Magazzino batteria: " + coord[0] + ", " + coord[1]);
+                this.game.sendConfirmMessage(this.game.getCurrentPlayer().getName(), " Battery holder: " + coord[0] + ", " + coord[1]);
             }
         }
         this.precState = game.getInternalState();
         this.game.setInternalState(-5);
+        this.game.sendConfirmMessage(this.game.getCurrentPlayer().getName(), " Select a component to remove a battery from");
     }
 
     public void removeBattery(int x, int y, Player player) throws Exception {
@@ -900,6 +912,7 @@ public abstract class Card {
 
         try {
             selected.useBattery();
+            this.game.updateShipBoard(player);
         } catch (Exception e) {
             throw new Exception(e);
         }

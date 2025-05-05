@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.HourGlass;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Rocket;
@@ -15,6 +17,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
  */
 public class FlightBoard {
     private final int positionPerLap;
+    @JsonManagedReference("rocket-flightboard")
     private final Map<Integer,Rocket> positions;
     private int hourGlassPosition;
     private final int numHourGlassPositions;

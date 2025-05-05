@@ -10,6 +10,11 @@ public class GameUpdateMessage {
     private boolean broadcastToAll;
     private String targetPlayer;
 
+    public GameUpdateMessage() {
+        this.modelUpdates = new HashMap<>();
+        this.broadcastToAll = true;
+    }
+
     public GameUpdateMessage(String messageType, String description) {
         this.messageType = messageType;
         this.description = description;

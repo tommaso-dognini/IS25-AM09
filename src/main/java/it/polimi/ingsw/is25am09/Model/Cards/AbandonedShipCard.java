@@ -5,6 +5,8 @@ import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
+
 import java.util.List;
 import java.util.ArrayList;
 
@@ -98,6 +100,7 @@ public class AbandonedShipCard extends Card {
 
         // While the number of removed crew members is less than the penalty
         System.out.println("Devi rimuovere " + (penalty - removedCount) + " membri dell'equipaggio.");
+        super.game.sendConfirmMessage(player.getName(), " You have to remove " + (penalty - removedCount) + " crew members.");
 
         // Get the list of cabins with crew members
         List<ShipComponent> cabinsWithCrew = new ArrayList<>();
@@ -120,6 +123,7 @@ public class AbandonedShipCard extends Card {
 
         // Print the list of cabins with crew members
         System.out.println("Lista delle cabine con equipaggio:");
+        super.game.sendConfirmMessage(player.getName(), "Cabins with crew members:");
         for (int i = 0; i < cabinsWithCrew.size(); i++) {
             int[] cCoord;
             try {
@@ -128,6 +132,7 @@ public class AbandonedShipCard extends Card {
                 throw new Exception("Error in getting the coordinates of the cabin");
             }
             System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+            super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in position (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
         }
         super.getGame().setInternalState(2);
     }
@@ -146,6 +151,18 @@ public class AbandonedShipCard extends Card {
         player.setNumCosmicCredits(player.getNumCosmicCredits() + this.numCosmicCredits);
 
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -super.dayToUse);
+
+        GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                "ADDED_COSMIC_CREDITS",
+                "New cosmic credits added",
+                false, // broadcast a tutti
+                player.getName(),
+                message -> {
+                    message.addModelUpdate("your_cosmic_credits", player.getNumCosmicCredits());
+                }
+        );
+
+        super.game.sendModelUpdate(update);
 
         this.setUsed();
         super.getGame().setInternalState(-1);
@@ -189,6 +206,7 @@ public class AbandonedShipCard extends Card {
         }
 
         selected.removeAnAstroDude();
+        super.game.updateShipBoard(player);
         this.removedCount++;
         if (removedCount == this.priceInCrew) {
             super.getGame().setInternalState(3);
@@ -213,6 +231,7 @@ public class AbandonedShipCard extends Card {
             throw new Exception("The selected player cannot perform the requested action");
         }
         System.out.println("Hai rifiutato la carta");
+        super.game.sendConfirmMessage(player.getName(), "You have declined the card");
         super.getGame().setInternalState(-1);
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
         this.game.getState().checkTurn();

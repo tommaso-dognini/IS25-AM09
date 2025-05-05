@@ -8,6 +8,8 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.Side;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Cards.CardsObject.Shot;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
+
 import java.util.*;
 
 /**
@@ -190,6 +192,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
                 throw new Exception("Error in removing the component");
             }
         }
+        super.game.sendConfirmMessage(player.getName(), "The component hit by the shield has been removed!");
         System.out.println("Il componente colpito è stato rimosso!");
     }
 
@@ -227,11 +230,13 @@ public class PiratesCard extends AdvancedEnemiesCard {
             ShipComponent shield = board.getComponent(coord[0], coord[1]);
 
             if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
+                super.game.sendConfirmMessage(player.getName(), "Shield foundend in position: " + coord[0] + ", " + coord[1]);
                 return shield;
             }
         }
 
         System.out.println("Light shot! You don't have any shields to activate!");
+        super.game.sendConfirmMessage(player.getName(), "Light shot! No shields to defend yourself!");
         removeComponent(player);
         return null;
     }
@@ -287,6 +292,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         try {
             // the shield is activated, nothing happens
             System.out.println("The shot is blocked by the shield!");
+            super.game.sendConfirmMessage(player.getName(), "The shot has been blocked by the shield!");
 
             shotIndex++;
             if(shotIndex == getShotsList().size()){
@@ -320,6 +326,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
             throw new Exception("The selected player cannot execute the requested action");
         }
 
+        super.game.sendConfirmMessage(player.getName(), "You have refused to activate the shield");
         System.out.println("Hai rifiutato l'attivazione dello scudo'");
         removeComponent(player);
         shotIndex++;
@@ -366,6 +373,18 @@ public class PiratesCard extends AdvancedEnemiesCard {
         Side shotSide = shot.getSide();
         setShotsDirections(dice.rollTheDice() + dice.rollTheDice());
 
+        GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                "SHOT_DIRECTION",
+                "New shot direction. Dice rolled: " + numDicesRolled,
+                false,
+                player.getName(),
+                message -> {
+                    message.addModelUpdate("shots_direction", this.shotsDirections);
+                }
+        );
+
+        super.game.sendModelUpdate(update);
+
         if (shotSide == Side.NORTH || shotSide == Side.SOUTH) {
             setValidShots(board.isValidCoordinates(getShotsDirections(shotIndex), -1));
         } else {
@@ -377,6 +396,17 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
         if(numDicesRolled == getShotsList().size()){
             shotIndex = 0;
+            update = super.game.createUpdateWithBuilder(
+                    "DICES_ROLLED",
+                    "All dices rolled, now you can apply the effect",
+                    false,
+                    player.getName(),
+                    message -> {
+                        message.addModelUpdate("shot_index", this.shotIndex);
+                    }
+            );
+
+            super.game.sendModelUpdate(update);
             this.game.setInternalState(2);
         }
     }
@@ -407,7 +437,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if (getValidShots(shotIndex)) {
             if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(getShotsDirections(shotIndex), -1))
                     || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, getShotsDirections(shotIndex)))) {
-
+                super.game.sendConfirmMessage(player.getName(), "Shot will hit in " + getShotsDirections(shotIndex) + ", direction " + shotSide);
                 System.out.println("La cannonata punterà in " + getShotsDirections(shotIndex) + ", direzione " + shotSide);
 
                 if(shot.getSize() < 1){
@@ -418,14 +448,17 @@ public class PiratesCard extends AdvancedEnemiesCard {
                     }
                 }else{
                     System.out.println("Cannonata pesante! Non può essere difesa!");
+                    super.game.sendConfirmMessage(player.getName(), "Heavy shot! Cannot be defended!");
                     removeComponent(player);
                 }
 
             } else {
                 System.out.println("La cannonata non ha fatto danni: non avevi nessun componente in quella direzione!");
+                super.game.sendConfirmMessage(player.getName(), "No damage from the shot: no components in that direction");
             }
         }else{
             System.out.println("La cannonata ti ha mancato, che fortuna!");
+            super.game.sendConfirmMessage(player.getName(), "Shot missed you, what a luck!");
         }
 
         shotIndex++;
@@ -435,6 +468,17 @@ public class PiratesCard extends AdvancedEnemiesCard {
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
         }
+        GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                "SHOT_COMPLETED",
+                "Shot completed, now you can go on",
+                false,
+                player.getName(),
+                message -> {
+                    message.addModelUpdate("shot_index", this.shotIndex);
+                }
+        );
+
+        super.game.sendModelUpdate(update);
     }
 
     /**
@@ -458,13 +502,16 @@ public class PiratesCard extends AdvancedEnemiesCard {
         gamePlayersCopy.remove(player);
         double totalFirePower = super.getFireOrCannonPower();
 
+        super.game.sendConfirmMessage(player.getName(), " Total firepower: " + totalFirePower);
         System.out.println("Potenza di fuoco complessiva: " + totalFirePower);
         if (totalFirePower > getFirePower()) {
+            super.game.sendConfirmMessage(player.getName(), "Enemy defeated! Choose if you want to accept the reward");
             System.out.println("Hai sconfitto l'avversario!");
             super.defeated = true;
             this.game.setInternalState(4);
 
         } else if (totalFirePower < getFirePower()) {
+            super.game.sendConfirmMessage(player.getName(), "Enemy not defeated!");
             System.out.println("Non hai sconfitto l'avversario!");
             if(super.firstDefeated == null) {
                 super.firstDefeated = player;
@@ -476,6 +523,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
             this.game.getState().checkTurn();
 
         } else {
+            super.game.sendConfirmMessage(player.getName(), "Draw!");
             System.out.println("Pareggio!");
             this.game.setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
@@ -505,6 +553,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if (defeated) {
             player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
             this.game.getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
+
             System.out.println("Reward accepted. Your total cosmic credits: " + player.getNumCosmicCredits());
             System.out.println("Your rocket position: lap: " + player.getRocket().getLap() + " position: " + game.getFlightBoard().getRocketPosition(player.getRocket()));
             this.game.setInternalState(-1);

@@ -8,6 +8,7 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
 
 /**
  * Represents the state where the game checks whose turn is next.
@@ -311,6 +312,19 @@ public class CheckTurnState implements State {
             }
         }
         Card currentCard = game.getCurrentCard();
+
+        GameUpdateMessage update = this.game.createUpdateWithBuilder(
+                "POSITIONS_UPDATE",
+                "Positions update successfully",
+                true,  // non broadcast, solo al giocatore specifico
+                null,
+                message -> {
+                    message.addModelUpdate("flightboard_position", this.game.getFlightBoard().getRocketsPositions());
+                }
+        );
+
+        this.game.sendModelUpdate(update);
+
 
         switch (currentCard.getName())
         {

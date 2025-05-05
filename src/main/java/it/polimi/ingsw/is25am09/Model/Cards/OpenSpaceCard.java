@@ -59,6 +59,7 @@ public class OpenSpaceCard extends Card {
         }
         else {
             try {
+                super.game.sendConfirmMessage(player.getName(), " Advancement of your rocket by " + totalEnginePower + " spaces");
                 System.out.println("Avanzamento di " + totalEnginePower + " caselle in corso... Posizione attuale: "
                         + super.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
             } catch (Exception e) {

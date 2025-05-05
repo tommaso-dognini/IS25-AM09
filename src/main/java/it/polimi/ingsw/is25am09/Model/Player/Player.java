@@ -1,4 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.Player;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import it.polimi.ingsw.is25am09.Model.Boards.BoardsLoader;
 import it.polimi.ingsw.is25am09.Model.Boards.FlightBoard;
 import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
@@ -12,9 +14,12 @@ public class Player implements PlayerInterface {
     private ShipComponent handledComponent;
     private ShipComponent lastHandledComponent;
     private final String name;
+    @JsonManagedReference("player-shipboard")
     private ShipBoard shipBoard;
     private int numCosmicCredits;
+    @JsonManagedReference("player-rocket")
     private final Rocket rocket;
+    @JsonBackReference("game-players")
     private final Game game;
 
     public Player(String name, Game game, RocketColor color, FlightBoard flightBoard) throws Exception {

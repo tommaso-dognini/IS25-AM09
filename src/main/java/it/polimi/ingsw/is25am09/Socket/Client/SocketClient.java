@@ -42,7 +42,7 @@ public class SocketClient implements VirtualViewSocket {
         String line;
         while ((line = input.readLine()) != null) {
             // Da notare che i metodi sono chiamati nello stesso modo del server
-            System.out.println("Received message: " + line);
+
             switch (line) {
                 //TODO: Update della view (lascio così finchè non si implementano gli observer)
                 case "update" -> this.showUpdate(input.readLine().replaceAll("\\n\\r|\\n|\\r|\\r\\n", ""));
@@ -53,11 +53,12 @@ public class SocketClient implements VirtualViewSocket {
     }
 
     public void showUpdate(String jsonMessage) {
-        System.out.print("\n= " + jsonMessage + "\n> ");
 
         try {
-            // Il serializer deve determinare il tipo di messaggio
-            if (isStateUpdateMessage(jsonMessage)) {
+            // Prima, deserializza come GameMessage base per ottenere l'azione e identificare il tipo
+            GameMessage baseMessage = serializer.deserializeMessage(jsonMessage);
+
+            if ("stateUpdate".equals(baseMessage.getAction())) {
                 StateUpdateMessage stateUpdate = serializer.deserializeStateUpdateMessage(jsonMessage);
                 handleStateUpdate(stateUpdate);
             } else {
@@ -66,6 +67,7 @@ public class SocketClient implements VirtualViewSocket {
             }
         } catch (IOException e) {
             System.err.println("Errore nella gestione dell'aggiornamento: " + e.getMessage());
+            e.printStackTrace(); // Per debugging
         }
     }
 
