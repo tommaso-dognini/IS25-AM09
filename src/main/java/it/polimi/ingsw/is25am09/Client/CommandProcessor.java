@@ -42,7 +42,7 @@ public class CommandProcessor {
         syntax.put("startgame", "startGame");
         syntax.put("quitgame", "quitGame");
         syntax.put("setbookedcomponent", "setBookedComponent");
-        syntax.put("pickcomponent", "pickComponent <gridX> <gridY>");
+        syntax.put("pickcomponent", "pickComponent");
         syntax.put("pickcomponentfromshipboard", "pickComponentFromShipBoard <x> <y>");
         syntax.put("pickcomponentfrombookedcomponents", "pickComponentFromBookedComponents <index>");
         syntax.put("pickflippedcomponent", "pickFlippedComponent <x> <y>");
@@ -248,7 +248,7 @@ public class CommandProcessor {
                         int position = Integer.parseInt(tokens[1]);
                         message = serializer.createFinishAssemblingMessage(playerName, position);
                     } else {
-                        message = serializer.createFinishAssemblingMessage();
+                        printUsage(command);
                     }
                     break;
                 case "startchecking":

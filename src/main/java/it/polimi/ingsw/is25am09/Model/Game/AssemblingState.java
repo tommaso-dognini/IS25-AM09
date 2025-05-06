@@ -412,6 +412,10 @@ public class AssemblingState implements State {
         } catch (Exception e) {
             throw new Exception("Invalid position");
         }
+
+//        if(flightBoard.getFlightBoardPositions().keySet().size() == this.game.getPlayers().size()){
+//            this.finishAssembling();
+//        }
     }
 
     /**
@@ -429,6 +433,7 @@ public class AssemblingState implements State {
                     .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
                     .forEach(flightBoard::initRocketPositions);
             this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
+            System.out.println("Assembling finished, going to ship checking");
             this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
             this.game.setDeck(new Deck(game.getPileCards(), game));
             this.game.getDeck().shuffle();

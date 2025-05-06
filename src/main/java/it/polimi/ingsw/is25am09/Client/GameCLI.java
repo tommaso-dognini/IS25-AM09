@@ -125,6 +125,7 @@ public class GameCLI {
         assemblingActions.add("setBookedComponent");
         assemblingActions.add("placeComponent");
         assemblingActions.add("pickComponent");
+        assemblingActions.add("pickFlippedComponent");
         assemblingActions.add("throwComponent");
         assemblingActions.add("throwComponentInCoordinates");
         assemblingActions.add("pickComponentFromShipBoard");
@@ -1552,7 +1553,7 @@ public class GameCLI {
         if (handledComponent.isEmpty()) {
             System.out.println("You are not currently handling any component.");
         } else {
-            displayComponentDetails(handledComponent, -1, -1);  // -1 per posizione non applicabile
+            displayComponentDetailsForAssembling(handledComponent, -1, -1);  // -1 per posizione non applicabile
         }
         System.out.println("=============================\n");
     }
@@ -1697,7 +1698,7 @@ public class GameCLI {
             case "penalty_line":
                 System.out.println("  Penalty line: " + value);
                 break;
-            case "your_booked_components":
+            case "your_booked_component":
                 showBookedComponents();
                 break;
             case "your_handled_component":

@@ -1303,6 +1303,7 @@ public class Game implements GameInterface {
                 try {
                     this.moveHourglass(null);
                 } catch (Exception e) {
+                    System.out.println(e);
                     this.finishAssembling();
                 }
             } catch (InterruptedException e) {
