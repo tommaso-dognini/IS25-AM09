@@ -10,6 +10,7 @@ import java.util.*;
 
 
 public class GameCLI {
+    private final String technology; // "socket" or "rmi"
     private final CommandProcessor commandProcessor;
     private String playerName;
     private boolean running;
@@ -37,6 +38,7 @@ public class GameCLI {
     }
 
     public GameCLI(MessageHandler messageHandler) {
+        this.technology = "socket"; // change here to "rmi" if needed
         this.commandProcessor = new CommandProcessor();
         this.messageHandler = messageHandler;
         this.running = false;
@@ -360,8 +362,13 @@ public class GameCLI {
 
             // Processa il comando normale
             GameMessage message = commandProcessor.parseCommand(input);
-            if (message != null) {
-                processMessage(message, out);
+            if (message != null ) { //and socket
+                processMessage(message, out); //invocazione socket
+            }
+            else {
+                //se rmi
+                //invocazione rmi
+                //RmiServerHandler.send(message);
             }
         }
     }
@@ -429,16 +436,30 @@ public class GameCLI {
                 sendCurrentBatch(out);
             }
 
-            // Send the current message
+            //send(message);
 
+
+            // Send the current message
+            //if socket
             try {
                 jsonMessage = serializer.serializeMessage(message);
                 messageHandler.sendMessage(jsonMessage, out);
             } catch (Exception e) {
                 System.err.println("Error serializing message: " + e.getMessage());
             }
+            // if rmi
+            // RmiServerHandler.send(message);
         }
     }
+
+//    public void send(GameMessage message) {
+//        if(this.technology.equals("socket")){
+//
+//        }else{
+//
+//        }
+//    }
+
 
     /**
      * Validates if an action is valid for the current internal state in TURN state
@@ -1563,7 +1584,7 @@ public class GameCLI {
 
 
 
-    // funzione pre gestire gli update mandati dal server (da utilizzare anche nelal GUI)
+    // funzione per gestire gli update mandati dal server (da utilizzare anche nella GUI)
     public void handleGameUpdate(GameUpdateMessage update) {
 
         if (registrationPending) {
