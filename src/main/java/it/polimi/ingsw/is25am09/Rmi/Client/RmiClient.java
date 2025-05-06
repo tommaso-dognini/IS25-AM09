@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is25am09.Rmi.Client;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
-import it.polimi.ingsw.is25am09.Rmi.Common.RmiServerInterface;
+import it.polimi.ingsw.is25am09.Rmi.Server.RmiServerInterface;
 import it.polimi.ingsw.is25am09.Socket.Client.VirtualServerSocket;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;

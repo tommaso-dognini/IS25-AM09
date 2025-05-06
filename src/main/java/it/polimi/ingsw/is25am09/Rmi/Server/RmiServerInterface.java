@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is25am09.Rmi.Common;
+package it.polimi.ingsw.is25am09.Rmi.Server;
 
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.Rmi.Client.RmiClientCallback;
