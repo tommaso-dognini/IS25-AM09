@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is25am09.Socket.JsonLayer;
+package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;

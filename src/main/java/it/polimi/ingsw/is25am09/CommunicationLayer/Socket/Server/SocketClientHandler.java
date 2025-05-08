@@ -1,9 +1,9 @@
-package it.polimi.ingsw.is25am09.Socket.Server;
+package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server;
 
-import it.polimi.ingsw.is25am09.Controller.CommandFactory;
+import it.polimi.ingsw.is25am09.CommunicationLayer.ClientConnection;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -13,7 +13,7 @@ import java.net.SocketException;
 /**
  * Questa classe implementa la logica di interazione tra il server e un singolo client.
  */
-public class SocketClientHandler implements VirtualViewSocket {
+public class SocketClientHandler implements ClientConnection<String> {
 
     final ServerSerializerInterface serializer;
     final SocketServer server;

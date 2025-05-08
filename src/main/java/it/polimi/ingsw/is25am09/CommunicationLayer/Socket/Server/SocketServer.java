@@ -1,8 +1,7 @@
-package it.polimi.ingsw.is25am09.Socket.Server;
+package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server;
 
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
-import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 
 import java.io.*;
 import java.net.ServerSocket;

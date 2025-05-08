@@ -15,11 +15,9 @@ import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.HourGlass;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
-import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
 
-import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 

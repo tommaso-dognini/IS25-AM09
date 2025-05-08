@@ -8,7 +8,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.Side;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Cards.CardsObject.Shot;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 
 import java.util.*;
 

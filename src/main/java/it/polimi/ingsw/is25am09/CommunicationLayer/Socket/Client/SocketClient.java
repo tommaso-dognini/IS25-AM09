@@ -1,11 +1,11 @@
-package it.polimi.ingsw.is25am09.Socket.Client;
+package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.StateUpdateMessage;
-import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
+import it.polimi.ingsw.is25am09.CommunicationLayer.ClientConnection;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 
 import java.io.*;
 import java.net.Socket;
@@ -13,7 +13,7 @@ import java.net.Socket;
 /**
  * Questa classe rappresenta la logica del client implementata con tecnologia Socket.
  */
-public class SocketClient implements VirtualViewSocket {
+public class SocketClient implements ClientConnection<String> {
     final BufferedReader input;
     final SocketServerHandler output;
     final GameCLI cli;
@@ -34,7 +34,9 @@ public class SocketClient implements VirtualViewSocket {
                 throw new RuntimeException(e);
             }
         }).start();
-        cli.run(output);
+        cli.setTechnology("socket");
+        cli.setSocketHandler(output);
+        cli.run();
     }
 
     // comunicazione dal server al client
@@ -86,7 +88,7 @@ public class SocketClient implements VirtualViewSocket {
         OutputStreamWriter socketTx = new OutputStreamWriter(serverSocket.getOutputStream());
 
         new SocketClient(new BufferedReader(socketRx), new BufferedWriter(socketTx),
-                new GameCLI(new GameCLI.ConsoleMessageHandler())).run();
+                new GameCLI()).run();
     }
 
     private boolean isStateUpdateMessage(String jsonMessage) {
@@ -109,5 +111,6 @@ public class SocketClient implements VirtualViewSocket {
         // Passa l'aggiornamento al CLI
         cli.handleGameUpdate(update);
     }
+
 }
 

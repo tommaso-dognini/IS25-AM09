@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is25am09.Socket.JsonLayer;
+package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;

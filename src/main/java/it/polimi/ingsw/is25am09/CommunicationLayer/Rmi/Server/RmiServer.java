@@ -1,10 +1,9 @@
-package it.polimi.ingsw.is25am09.Rmi.Server;
+package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server;
 
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
-import it.polimi.ingsw.is25am09.Rmi.Client.RmiClientCallback;
-import it.polimi.ingsw.is25am09.Rmi.Server.RmiServerInterface;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.RmiClientCallback;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -52,6 +51,21 @@ public class RmiServer extends UnicastRemoteObject implements RmiServerInterface
 
         // Rimuovi dalla gestione observer
         ObserverManager.getInstance(null).removePlayerConnection(playerName);
+    }
+
+    public void send(String message) {
+        try {
+            // Display the message for the user to see
+            System.out.println("Sending message to server: " + message);
+
+            // Convert JSON string to GameMessage object
+            GameMessage gameMessage = serializer.deserializeMessage(message);
+
+            // Send the message via RMI
+            serverStub.createAndAddCommand(gameMessage);
+        } catch (Exception e) {
+            System.err.println("Error sending message via RMI: " + e.getMessage());
+        }
     }
 
     @Override

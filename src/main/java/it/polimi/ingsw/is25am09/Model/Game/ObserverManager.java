@@ -1,10 +1,9 @@
 package it.polimi.ingsw.is25am09.Model.Game;
 
-import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.StateUpdateMessage;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
-import it.polimi.ingsw.is25am09.Socket.SocketConnection; // Interfaccia per le connessioni socket
+import it.polimi.ingsw.is25am09.CommunicationLayer.ClientConnection;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,9 +18,9 @@ public class ObserverManager {
     private final Serializer serializer;
 
     // Lista delle connessioni socket attive
-    private final List<VirtualViewSocket> connections;
+    private final List<ClientConnection> connections;
 
-    private final Map<String, VirtualViewSocket> playerConnections;
+    private final Map<String, ClientConnection> playerConnections;
 
     private final Game game;
 
@@ -54,7 +53,7 @@ public class ObserverManager {
         return instance;
     }
 
-    public void addConnection(VirtualViewSocket connection, String playerName) {
+    public void addConnection(ClientConnection connection, String playerName) {
         synchronized (connections) {
             if (!connections.contains(connection)) {
                 connections.add(connection);
@@ -74,11 +73,11 @@ public class ObserverManager {
         }
     }
 
-    public List<VirtualViewSocket> getConnections() {
+    public List<ClientConnection> getConnections() {
         return new ArrayList<>(connections);
     }
 
-    public void removeConnection(VirtualViewSocket connection) {
+    public void removeConnection(ClientConnection connection) {
         synchronized (connections) {
             connections.remove(connection);
         }
@@ -112,7 +111,7 @@ public class ObserverManager {
 
             // Invia a tutte le connessioni
             synchronized (connections) {
-                for (VirtualViewSocket connection : connections) {
+                for (ClientConnection connection : connections) {
                     try {
                         connection.showUpdate(jsonMessage);
                     } catch (Exception e) {
@@ -157,7 +156,7 @@ public class ObserverManager {
                 if (update.isBroadcastToAll()) {
                     // Invia a tutti
                     synchronized (connections) {
-                        for (VirtualViewSocket connection : connections) {
+                        for (ClientConnection connection : connections) {
                             try {
                                 connection.showUpdate(jsonMessage);
                             } catch (Exception e) {
@@ -167,7 +166,7 @@ public class ObserverManager {
                     }
                 } else {
                     // Invia solo al giocatore specifico
-                    VirtualViewSocket targetConnection = playerConnections.get(update.getTargetPlayer());
+                    ClientConnection targetConnection = playerConnections.get(update.getTargetPlayer());
                     if (targetConnection != null) {
                         try {
                             targetConnection.showUpdate(jsonMessage);
@@ -204,7 +203,7 @@ public class ObserverManager {
     }
 
     public void removePlayerConnection(String playerName) {
-        VirtualViewSocket connection = playerConnections.get(playerName);
+        ClientConnection connection = playerConnections.get(playerName);
         if (connection != null) {
             removeConnection(connection);
             playerConnections.remove(playerName);

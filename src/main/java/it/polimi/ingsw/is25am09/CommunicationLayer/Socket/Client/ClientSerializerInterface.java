@@ -1,11 +1,12 @@
-package it.polimi.ingsw.is25am09.Socket.Server;
+package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
 import java.io.IOException;
 
-public interface ServerSerializerInterface {
+public interface ClientSerializerInterface {
+
     /**
      * Serializes a GameMessage object to a JSON string.
      *

@@ -1,6 +1,4 @@
-package it.polimi.ingsw.is25am09.Socket.Client;
-
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client;
 
 import java.io.BufferedWriter;
 import java.io.PrintWriter;
