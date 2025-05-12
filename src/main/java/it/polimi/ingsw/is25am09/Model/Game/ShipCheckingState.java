@@ -7,6 +7,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,7 +21,6 @@ import java.util.Map;
  */
 public class ShipCheckingState implements State {
     private final Game game;
-    private boolean start_checking_pressed;
     private Map<Player, List<int[]>> wrongComponentsMap;
     private Map<Player, Boolean> finishedCheckingMap;
 
@@ -32,7 +32,6 @@ public class ShipCheckingState implements State {
      */
     public ShipCheckingState(Game game) {
         this.game = game;
-        this.start_checking_pressed = false;
         this.wrongComponentsMap = new HashMap<>();
         this.finishedCheckingMap = new HashMap<>();
     }
@@ -159,19 +158,21 @@ public class ShipCheckingState implements State {
         Map<Integer, List<int[]>> errors;
         List<int[]> wrongComponents = new ArrayList<>();
 
-        if (!start_checking_pressed){
-            start_checking_pressed = true;
-            for(Player p : game.getPlayers()){
-                errors = p.getShipBoard().checkShipStructure();
-                wrongComponents.clear();
-                for (int i = 0; i < errors.keySet().size(); i++) {
-                    for(int[] component : errors.get(i)){
-                        wrongComponents.add(component);
-                    }
+        for(Player p : game.getPlayers()){
+            errors = p.getShipBoard().checkShipStructure();
+            wrongComponents.clear();
+            for (int i = 0; i < errors.keySet().size(); i++) {
+                for(int[] component : errors.get(i)){
+                    wrongComponents.add(component);
                 }
-                if (!errors.isEmpty()){
-                    this.wrongComponentsMap.put(p, wrongComponents);
-                }
+            }
+            if (!errors.isEmpty()){
+                this.wrongComponentsMap.put(p, wrongComponents);
+                this.game.sendConfirmMessage(p.getName(), "List of components with error " + wrongComponents);
+            }
+            if (wrongComponentsMap.isEmpty())
+            {
+                this.endChecking(player);
             }
         }
     }
@@ -189,9 +190,6 @@ public class ShipCheckingState implements State {
     public void removeComponent(Player player, int x, int y) throws Exception {
         List<int[]> wrongComponents;
         ShipComponent componentToRemove = player.getShipBoard().getComponent(x, y);
-        if(start_checking_pressed == false){
-            throw new Exception("Invalid action!");
-        }
 
         // check if the component is empty
         if(componentToRemove == null){
@@ -207,6 +205,10 @@ public class ShipCheckingState implements State {
 
             if (wrongComponents.size() == 0){
                 this.wrongComponentsMap.remove(player);
+                if (wrongComponentsMap.isEmpty())
+                {
+                    this.endChecking(player);
+                }
             }
         }else{
             throw new Exception("Invalid action! Cannot remove a correct component");
@@ -222,18 +224,17 @@ public class ShipCheckingState implements State {
      */
     @Override
     public void endChecking(Player player) throws Exception {
-        if (start_checking_pressed == false){
-            throw new Exception("Invalid action!");
-        }
         if(!wrongComponentsMap.isEmpty()){
             throw new Exception("Invalid action!");
         }
+
+        System.out.println("endchecking");
 
         // Fill every battery holder
         List<Player> players = this.game.getPlayers();
 
         for (Player p : players){
-            ShipBoard shipBoard = player.getShipBoard();
+            ShipBoard shipBoard = p.getShipBoard();
 
             List<ShipComponent> cabins = shipBoard.getAllComponents(ShipComponentType.ENERGY_HOLDER);
 
@@ -242,8 +243,12 @@ public class ShipCheckingState implements State {
             }
         }
 
+        this.game.sendConfirmBroadcast("All ships are correct, going to inhabitants placing phase");
+
         // I can change state to DRAWING
         this.game.setState(this.game.getStatesMap().get("INHABITANTS_PLACING"));
+
+        this.game.getObserverManager().updateAllStates();
     }
 
     @Override

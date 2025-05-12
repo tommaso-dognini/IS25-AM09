@@ -92,14 +92,14 @@ public class GameCLI {
 
     public void onCurrentPlayerChanged(String newPlayer) {
         this.currentPlayer = newPlayer;
-        if (!currentState.equals("WAITING") &&  !currentState.equals("ASSEMBLING") && !currentState.equals("INHABITANTS_PLACING") && !currentState.equals("SHIP_CHECKING")) {
+        if (!currentState.equals("WAITING") &&  !currentState.equals("ASSEMBLING") && !currentState.equals("INHABITANTSPLACING") && !currentState.equals("SHIPCHECKING")) {
             System.out.println("[STATE UPDATE] Current player: " + newPlayer);
         }
     }
 
     public void onCurrentCardChanged(String newCard) {
         this.currentCard = newCard;
-        if (!currentState.equals("WAITING") &&  !currentState.equals("ASSEMBLING") && !currentState.equals("INHABITANTS_PLACING") && !currentState.equals("SHIP_CHECKING")) {
+        if (!currentState.equals("WAITING") &&  !currentState.equals("ASSEMBLING") && !currentState.equals("INHABITANTSPLACING") && !currentState.equals("SHIPCHECKING")) {
             System.out.println("[STATE UPDATE] Current card: " + newCard);
         }
     }
@@ -141,9 +141,7 @@ public class GameCLI {
 
         // SHIP_CHECKING state actions
         List<String> shipCheckingActions = new ArrayList<>();
-        shipCheckingActions.add("startChecking");
         shipCheckingActions.add("removeComponent");
-        shipCheckingActions.add("endChecking");
         validActions.put("SHIPCHECKING", shipCheckingActions);
 
         // INHABITANTS_PLACING state actions
@@ -388,8 +386,8 @@ public class GameCLI {
         // Check if current player for states that require it
         if (!Objects.equals(currentState, "WAITING") &&
                 !Objects.equals(currentState, "ASSEMBLING") &&
-                !Objects.equals(currentState, "SHIP_CHECKING") &&
-                !Objects.equals(currentState, "INHABITANTS_PLACING")) {
+                !Objects.equals(currentState, "SHIPCHECKING") &&
+                !Objects.equals(currentState, "INHABITANTSPLACING")) {
 
             if (!message.getPlayerName().equals(currentPlayer)) {
                 System.err.println("It's not your turn! Current player is: " + currentPlayer);

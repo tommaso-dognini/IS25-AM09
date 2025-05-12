@@ -197,13 +197,8 @@ public class InhabitantsPlacingState implements State {
             throw new Exception("Selected cell is not a cabin!");
         }
 
-        if (selected.getColor() != null){
+        if (selected.getColor() != null && !inhabitantType.equals(InhabitantsType.NORMAL)){
             throw new Exception("You can't place alien in central cabin");
-        }
-
-        if(selected instanceof CentralCabinComponent && inhabitantType != InhabitantsType.NORMAL)
-        {
-            throw new Exception("Invalid cell!");
         }
 
         boolean found = false;
@@ -275,6 +270,7 @@ public class InhabitantsPlacingState implements State {
         if (found)
         {
             this.finishedPlayers.add(player);
+            this.game.sendConfirmMessage(player.getName(), "Placed all inhabitans, wait for other players...");
         }
     }
 

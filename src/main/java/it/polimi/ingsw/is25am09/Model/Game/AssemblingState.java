@@ -377,15 +377,15 @@ public class AssemblingState implements State {
         HourGlass timer = game.getFlightBoard().getHourGlass();
         FlightBoard flightBoard = game.getFlightBoard();
         if(player == null){
-            if(flightBoard.getHourGlassPosition() == flightBoard.getNumHourGlassPositions()){
-                throw new Exception("Last position");
+            if(flightBoard.getHourGlassPosition() == flightBoard.getNumHourGlassPositions()-1){
+                throw new Exception("HourGlass at the end, starting the ship checking phase");
             }
             else{
                 return;
             }
         }
         boolean canMove = flightBoard.getFlightBoardPositions().containsValue(player.getRocket());
-        if((flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()-1 && !canMove) ||
+        if((flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()-2 && !canMove) ||
                 !timer.isExpired()){
             throw new Exception("You can't move the hourglass");
         }
@@ -412,7 +412,10 @@ public class AssemblingState implements State {
         } catch (Exception e) {
             throw new Exception("Invalid position");
         }
-
+        System.out.println(flightBoard.getRockets() + "\nsono "+ flightBoard.getRockets().size()+ " players:"+ this.game.getPlayers().size());
+        if(flightBoard.getRockets().size()==this.game.getPlayers().size()){
+            this.game.finishAssembling();
+        }
 //        if(flightBoard.getFlightBoardPositions().keySet().size() == this.game.getPlayers().size()){
 //            this.finishAssembling();
 //        }
@@ -427,19 +430,17 @@ public class AssemblingState implements State {
     @Override
     public void finishAssembling() throws Exception {
         FlightBoard flightBoard = game.getFlightBoard();
-        if(flightBoard.getHourGlassPosition()==flightBoard.getNumHourGlassPositions()){
-            game.getPlayers().stream()
-                    .map(Player::getRocket)
-                    .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
-                    .forEach(flightBoard::initRocketPositions);
-            this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
-            System.out.println("Assembling finished, going to ship checking");
-            this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
-            this.game.setDeck(new Deck(game.getPileCards(), game));
-            this.game.getDeck().shuffle();
+        game.getPlayers().stream()
+                .map(Player::getRocket)
+                .filter(r -> !flightBoard.getFlightBoardPositions().containsValue(r))
+                .forEach(flightBoard::initRocketPositions);
+        this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
+        System.out.println("Assembling finished, going to ship checking");
+        this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
+        this.game.setDeck(new Deck(game.getPileCards(), game));
+        this.game.getDeck().shuffle();
 
-            game.getPlayers().forEach(game::startChecking);
-        }
+        game.startChecking(null);
     }
 
 

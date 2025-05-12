@@ -26,8 +26,8 @@ import java.util.stream.Collectors;
 public class Game implements GameInterface {
     // ----------------------------------------------------
     // Constants
-    private static final int HOURGLASS_TIME = 60;
-    private static final int LOBBY_TIME = 20; // 20 seconds
+    private static final int HOURGLASS_TIME = 6;
+    private static final int LOBBY_TIME = 3; // 20 seconds
 
     // ----------------------------------------------------
     // Attributes
@@ -702,17 +702,30 @@ public class Game implements GameInterface {
     public void moveHourglass(Player player) {
         try {
             this.currentState.moveHourglass(player);
-            GameUpdateMessage update = createUpdateWithBuilder(
-                    "HOURGLASS_MOVED",
-                    "Hourglass moved successfully by " +  player.getName(),
-                    true,
-                    null,
-                    message -> {
-                        message.addModelUpdate("hourglass_position", this.flightBoard.getHourGlassPosition());
-                    }
-            );
-
-            sendModelUpdate(update);
+            if (player != null) {
+                GameUpdateMessage update = createUpdateWithBuilder(
+                        "HOURGLASS_MOVED",
+                        "Hourglass moved successfully by " + player.getName(),
+                        true,
+                        null,
+                        message -> {
+                            message.addModelUpdate("hourglass_position", this.flightBoard.getHourGlassPosition());
+                        }
+                );
+                sendModelUpdate(update);
+            }
+//            else {
+//                GameUpdateMessage update = createUpdateWithBuilder(
+//                        "HOURGLASS_MOVED",
+//                        "Hourglass moved successfully automatically ",
+//                        true,
+//                        null,
+//                        message -> {
+//                            message.addModelUpdate("hourglass_position", this.flightBoard.getHourGlassPosition());
+//                        }
+//                );
+//                sendModelUpdate(update);
+//            }
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -739,6 +752,8 @@ public class Game implements GameInterface {
 
                 sendModelUpdate(update);
             }
+
+
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);

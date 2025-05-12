@@ -56,9 +56,7 @@ public class CommandProcessor {
         syntax.put("checkcardpile", "checkCardPile <index>");
         syntax.put("movehourglass", "moveHourGlass");
         syntax.put("finishassembling", "finishAssembling <position>");
-        syntax.put("startchecking", "startChecking");
         syntax.put("removecomponent", "removeComponent <x> <y>");
-        syntax.put("endchecking", "endChecking");
         syntax.put("placeinhabitant", "placeInhabitant <inhabitantType> <x> <y>");
         syntax.put("finishplacinginhabitants", "finishPlacingInhabitants");
         syntax.put("getfirstcard", "getFirstCard");
@@ -251,9 +249,6 @@ public class CommandProcessor {
                         printUsage(command);
                     }
                     break;
-                case "startchecking":
-                    message = serializer.createStartCheckingMessage(playerName);
-                    break;
                 case "removecomponent":
                     if (tokens.length >= 3) {
                         int x = Integer.parseInt(tokens[1]);
@@ -263,9 +258,6 @@ public class CommandProcessor {
                         printUsage(command);
                         return null;
                     }
-                    break;
-                case "endchecking":
-                    message = serializer.createEndCheckingMessage(playerName);
                     break;
                 case "placeinhabitant":
                     if (tokens.length >= 4) {

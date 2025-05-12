@@ -232,7 +232,6 @@ public class CommandFactory {
                 x = message.getIntParameter("x");
                 y = message.getIntParameter("y");
                 return new ThrowComponentInCoordinatesCommand(game, player, id, x, y);
-
             default:
                 System.out.println("Azione non riconosciuta: " + action);
                 return null;
