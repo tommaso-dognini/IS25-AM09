@@ -5,6 +5,7 @@ import it.polimi.ingsw.is25am09.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.View.Color;
 
 import java.util.*;
 
@@ -84,23 +85,23 @@ public class GameCLI {
     public void onGameStateChanged(String newState) {
         try {
             this.currentState = newState;
-            System.err.println("[STATE UPDATE] Game state: " + this.currentState);
+            System.out.println( Color.RED  + "[STATE UPDATE] Game state: " + this.currentState+Color.RESET);
         } catch (IllegalArgumentException e) {
-            System.err.println("Unknown game state: " + newState);
+            System.out.println( Color.RED  +  "Unknown game state: " + newState+Color.RESET);
         }
     }
 
     public void onCurrentPlayerChanged(String newPlayer) {
         this.currentPlayer = newPlayer;
         if (!currentState.equals("WAITING") &&  !currentState.equals("ASSEMBLING") && !currentState.equals("INHABITANTSPLACING") && !currentState.equals("SHIPCHECKING")) {
-            System.err.println("[STATE UPDATE] Current player: " + newPlayer);
+            System.out.println( Color.RED + "[STATE UPDATE] Current player: " + newPlayer+Color.RESET);
         }
     }
 
     public void onCurrentCardChanged(String newCard) {
         this.currentCard = newCard;
         if (!currentState.equals("WAITING") &&  !currentState.equals("ASSEMBLING") && !currentState.equals("INHABITANTSPLACING") && !currentState.equals("SHIPCHECKING")) {
-            System.err.println("[STATE UPDATE] Current card: " + newCard);
+            System.out.println( Color.RED + "[STATE UPDATE] Current card: " + newCard+Color.RESET);
         }
     }
 
@@ -225,13 +226,43 @@ public class GameCLI {
         boolean nameAccepted = false;
         String tempPlayerName = "";
 
-        System.out.println("=== GALAXY TRUCKER GAME CLI ===");
+        System.out.println("........................................................................................................................\n" +
+                "....................................................@@.............@@@@@@......@@@@@....@@@@..@@@@@@...@@@@@............\n" +
+                "...............@@@@@@@@@@@@@.....@@@@@@@@@......@@@@@@...........@@@@@@@@@....@@@@@@@..@@@@@@.@@@@@@...@@@@@............\n" +
+                ".............@@@@@@@@@@@@@@@@....@@@@@@@@@@.....@@@@@@...........@@@@@@@@@.....@@@@@@.@@@@@@...@@@@@..@@@@@.............\n" +
+                ".............@@@@@@@@@@@@@@@....@@@@@@@@@@@.....@@@@@@..........@@@@@@@@@@......@@@@@@@@@@@....@@@@@@.@@@@@.............\n" +
+                ".............@@@@@@...@@@@@@....@@@@@@@@@@@.....@@@@@@..........@@@@@@@@@@@......@@@@@@@@@.....@@@@@@@@@@@..............\n" +
+                ".............@@@@@@...@@.......@@@@@@.@@@@@.....@@@@@@.........@@@@@@.@@@@@.......@@@@@@@.......@@@@@@@@@@..............\n" +
+                ".............@@@@@@............@@@@@@.@@@@@@....@@@@@..........@@@@@..@@@@@.......@@@@@@@.......@@@@@@@@@...............\n" +
+                ".............@@@@@@.@@@@@@@@...@@@@@..@@@@@@....@@@@@..........@@@@@..@@@@@......@@@@@@@@........@@@@@@@@...............\n" +
+                ".............@@@@@@.@@@@@@@...@@@@@@...@@@@@....@@@@@.........@@@@@@@@@@@@@@....@@@@@@@@@@........@@@@@..............@..\n" +
+                ".............@@@@@@..@@@@@@...@@@@@@@@@@@@@@@...@@@@@...@@@...@@@@@@@@@@@@@@...@@@@@@@@@@@@.......@@@@@.................\n" +
+                ".............@@@@@@...@@@@@...@@@@@@@@@@@@@@@...@@@@@@@@@@@...@@@@@....@@@@@..@@@@@@..@@@@@@......@@@@@.................\n" +
+                ".............@@@@@@@@@@@@@@..@@@@@@....@@@@@@..@@@@@@@@@@@@..@@@@@@....@@@@@@@@@@@@....@@@@@......@@@@@.................\n" +
+                "..............@@@@@@@@@@@@...@@@@@@.....@@@@@..@@@@@@@@@@@...@@@@@..............@@.....@@........@@@@@..@@@@@@@@@@@@....\n" +
+                "...............@@@@@@@@@.....@@@..............................@@@@@@@@.....@@@@@...@@@@@..@@@@@@@@@@@@..@@@@@@@@@@@@@...\n" +
+                ".................@.......@@@@@@@@@@.....@@@@@....@@@@@@....@@@@@@@@@@@@@..@@@@@@..@@@@@@..@@@@@@@@@@@@..@@@@@@@@@@@@@...\n" +
+                "......@@@@@@@@@@@@..@@@@@@@@@@@@@@@@...@@@@@@....@@@@@@...@@@@@@@@@@@@@@..@@@@@...@@@@@...@@@@@@@@@@@...@@@@@@@@@@@@@...\n" +
+                ".@@@@@@@@@@@@@@@@@.@@@@@@@@@@@@@@@@@@..@@@@@@....@@@@@@...@@@@@@@@@@@@@@..@@@@@..@@@@@.....@@@@@.........@@@@@..@@@@@...\n" +
+                ".@@@@@@@@@@@@@@@@@.@@@@@@@@@@@@@@@@@@..@@@@@@....@@@@@@...@@@@@@..@@@@@...@@@@@.@@@@@@.....@@@@@@@@@.....@@@@@.@@@@@....\n" +
+                ".@@@@@@@@@@@@@@@@....@@@@@@@..@@@@@@...@@@@@@....@@@@@@...@@@@@...........@@@@@@@@@@@......@@@@@@@@@.....@@@@@@@@@@.....\n" +
+                "......@@@@@@@........@@@@@@...@@@@@@...@@@@@@....@@@@@...@@@@@@...........@@@@@@@@@@......@@@@@@@@@@.....@@@@@@@@@@.....\n" +
+                "......@@@@@@@........@@@@@@..@@@@@@....@@@@@@...@@@@@@...@@@@@@...........@@@@@@@@@@......@@@@@..........@@@@@@@@@@@....\n" +
+                "......@@@@@@@........@@@@@@.@@@@@@.....@@@@@@...@@@@@@...@@@@@@...@@@@@...@@@@@@@@@@@.....@@@@@@@@@@.....@@@@..@@@@@@...\n" +
+                "......@@@@@@@........@@@@@@@@@@@@@.....@@@@@@...@@@@@@...@@@@@@..@@@@@...@@@@@.@@@@@@.....@@@@@@@@@@.....@@@....@@@@....\n" +
+                "......@@@@@@.........@@@@@@@@@@@@@@....@@@@@@..@@@@@@....@@@@@@@@@@@@@...@@@@@..@@@@@@....@@@@@@@@@@....@@@@............\n" +
+                "......@@@@@@.........@@@@@@.@@@@@@@@@...@@@@@@@@@@@@@.....@@@@@@@@@@@....@@@@@...@@@......@@............................\n" +
+                "......@@@@@@.........@@@@@....@@@@@@@...@@@@@@@@@@@@.......@@@@@@@@.....................................................\n" +
+                "......@@@@@@.........@@@@@.....@@@........@@@@@.........................................................................\n" +
+                "......@@@@@@.........@@.................................................................................................\n" +
+                "...............................................................................................@........................\n" +
+                "..............................................................................................@.........................");
         while (!nameAccepted) {
             System.out.print("Enter your player name: ");
             tempPlayerName = scanner.nextLine().trim();
 
             if (tempPlayerName.isEmpty()) {
-                System.err.println("Player name cannot be empty");
+                System.out.println( Color.RED + "Player name cannot be empty"+Color.RESET);
                 continue;
             }
 
@@ -259,7 +290,7 @@ public class GameCLI {
                     nameAccepted = true;
                 }
             } catch (Exception e) {
-                System.err.println("Error serializing add player message: " + e.getMessage());
+                System.out.println( Color.RED + "Error serializing add player message: " + e.getMessage()+Color.RESET);
                 continue;
             }
         }
@@ -309,7 +340,7 @@ public class GameCLI {
                     String jsonMessage = serializer.serializeMessage(quitMessage);
                     messageHandler.sendMessage(jsonMessage, out);
                 } catch (Exception e) {
-                    System.err.println("Error serializing quit message: " + e.getMessage());
+                    System.out.println( Color.RED + "Error serializing quit message: " + e.getMessage()+Color.RESET);
                     return;
                 }
                 System.out.println("Goodbye!");
@@ -379,7 +410,7 @@ public class GameCLI {
 
         // Check if action is valid for current state
         if (!isActionValidForCurrentState(action)) {
-            System.err.println("Action '" + action + "' is not valid in the " + currentState + " state!");
+            System.out.println( Color.RED + "Action '" + action + "' is not valid in the " + currentState + " state!"+Color.RESET);
             return;
         }
 
@@ -390,7 +421,7 @@ public class GameCLI {
                 !Objects.equals(currentState, "INHABITANTSPLACING")) {
 
             if (!message.getPlayerName().equals(currentPlayer)) {
-                System.err.println("It's not your turn! Current player is: " + currentPlayer);
+                System.out.println( Color.RED + "It's not your turn! Current player is: " + currentPlayer+Color.RESET);
                 return;
             }
         }
@@ -399,7 +430,7 @@ public class GameCLI {
         if (Objects.equals(currentState, "TURN")) {
             boolean isValid = validateTurnStateAction(action);
             if (!isValid) {
-                System.err.println("Action '" + action + "' is not valid with the current internal state: " + internalState);
+                System.out.println( Color.RED + "Action '" + action + "' is not valid with the current internal state: " + internalState+Color.RESET);
                 return;
             }
         }
@@ -408,7 +439,7 @@ public class GameCLI {
         if (Objects.equals(currentState, "ACTIVATE")) {
             boolean isValid = validateActivateStateAction(action);
             if (!isValid) {
-                System.err.println("Action '" + action + "' is not valid with the current internal state: " + internalState);
+                System.out.println( Color.RED + "Action '" + action + "' is not valid with the current internal state: " + internalState+Color.RESET);
                 return;
             }
         }
@@ -420,7 +451,7 @@ public class GameCLI {
                 jsonMessage = serializer.serializeMessage(message);
                 currentBatch.add(jsonMessage);
             } catch (JsonProcessingException e) {
-                System.err.println("Error serializing message: " + e.getMessage());
+                System.out.println( Color.RED + "Error serializing message: " + e.getMessage()+Color.RESET);
             }
         } else {
             // If non-rotation command, send any batched rotation commands first
@@ -434,7 +465,7 @@ public class GameCLI {
                 jsonMessage = serializer.serializeMessage(message);
                 messageHandler.sendMessage(jsonMessage, out);
             } catch (Exception e) {
-                System.err.println("Error serializing message: " + e.getMessage());
+                System.out.println( Color.RED + "Error serializing message: " + e.getMessage()+Color.RESET);
             }
         }
     }
@@ -1198,7 +1229,7 @@ public class GameCLI {
                         System.out.print("□ ");
                         break;
                     default:
-                        System.err.print("X ");
+                        System.out.print("X ");
                 }
             }
             System.out.println();
@@ -1606,7 +1637,7 @@ public class GameCLI {
             synchronized (registrationLock) {
                 switch (update.getMessageType()) {
                     case "REGISTRATION_ERROR" -> {
-                        System.err.println("\n[ERROR] " + update.getDescription());
+                        System.out.println( Color.RED + "\n[ERROR] " + update.getDescription()+Color.RESET);
                         registrationSuccess = false;
                         registrationPending = false;
                         registrationLock.notify();
@@ -1638,7 +1669,7 @@ public class GameCLI {
 
 
         // Mostra il messaggio descrittivo
-        System.err.println("\n[" + update.getMessageType() + "] " + update.getDescription());
+        System.out.println( Color.RED + "\n[" + update.getMessageType() + "] " + update.getDescription()+Color.RESET);
 
         // Aggiorna il model locale
         Map<String, Object> modelUpdates = update.getModelUpdates();
@@ -1655,19 +1686,19 @@ public class GameCLI {
         // Gestisci aggiornamenti specifici se necessario
         switch (key) {
             case "flightboard_positions":
-                System.err.println("  New positions: " + value);
+                System.out.println( Color.RED + "  New positions: " + value+Color.RESET);
                 break;
             case "hourglass_position":
-                System.err.println("  New hourglass position: " + value);
+                System.out.println( Color.RED + "  New hourglass position: " + value+Color.RESET);
                 break;
             case "reward_for_winners":
-                System.err.println("  Reward for winners: " + value);
+                System.out.println( Color.RED + "  Reward for winners: " + value+Color.RESET);
                 break;
             case "reward_for_best_ship":
-                System.err.println("  Reward for best ship: " + value);
+                System.out.println( Color.RED + "  Reward for best ship: " + value+Color.RESET);
                 break;
             case "reward_for_resources":
-                System.err.println("  Reward for resources: " + value);
+                System.out.println( Color.RED + "  Reward for resources: " + value+Color.RESET);
                 break;
             case "assembling_board":
                 showAssemblingBoard();
@@ -1676,64 +1707,64 @@ public class GameCLI {
                 showShipBoard();
                 break;
             case "day_to_use":
-                System.err.println("  Day to use: " + value);
+                System.out.println( Color.RED + "  Day to use: " + value+Color.RESET);
                 break;
             case "price_in_crew":
-                System.err.println("  Price in crew: " + value);
+                System.out.println( Color.RED + "  Price in crew: " + value+Color.RESET);
                 break;
             case "num_cosmic_credits":
-                System.err.println("  Number of cosmic credits: " + value);
+                System.out.println( Color.RED + "  Number of cosmic credits: " + value+Color.RESET);
                 break;
             case "crew_number_needed":
-                System.err.println("  Crew number needed: " + value);
+                System.out.println( Color.RED + "  Crew number needed: " + value+Color.RESET);
                 break;
             case "resources":
-                System.err.println("  Resources: " + value);
+                System.out.println( Color.RED + "  Resources: " + value+Color.RESET);
                 break;
             case "fire_power":
-                System.err.println("  Fire power: " + value);
+                System.out.println( Color.RED + "  Fire power: " + value+Color.RESET);
                 break;
             case "meteor_list":
-                System.err.println("  Meteor list: " + value);
+                System.out.println( Color.RED + "  Meteor list: " + value+Color.RESET);
                 break;
             case "planets_map":
-                System.err.println("  Planets map: " + value);
+                System.out.println( Color.RED + "  Planets map: " + value+Color.RESET);
                 break;
             case "crew_number_to_remove":
-                System.err.println("  Crew number to remove: " + value);
+                System.out.println( Color.RED + "  Crew number to remove: " + value+Color.RESET);
                 break;
             case "penalty_points":
-                System.err.println("  Penalty points: " + value);
+                System.out.println( Color.RED + "  Penalty points: " + value+Color.RESET);
                 break;
             case "reward":
-                System.err.println("  Reward: " + value);
+                System.out.println( Color.RED + "  Reward: " + value+Color.RESET);
                 break;
             case "rarest":
-                System.err.println("  Rarest resource: " + value);
+                System.out.println( Color.RED + "  Rarest resource: " + value+Color.RESET);
                 break;
             case "war_zone_lines":
-                System.err.println("  Warzone lines: " + value);
+                System.out.println( Color.RED + "  Warzone lines: " + value+Color.RESET);
                 break;
             case "penalty_lines":
-                System.err.println("  Penalty lines: " + value);
+                System.out.println( Color.RED + "  Penalty lines: " + value+Color.RESET);
                 break;
             case "penalty_values":
-                System.err.println("  Penalty values: " + value);
+                System.out.println( Color.RED + "  Penalty values: " + value+Color.RESET);
                 break;
             case "shots_list":
-                System.err.println("  Shots list: " + value);
+                System.out.println( Color.RED + "  Shots list: " + value+Color.RESET);
                 break;
             case "price_in_resources":
-                System.err.println("  Price in resources: " + value);
+                System.out.println( Color.RED + "  Price in resources: " + value+Color.RESET);
                 break;
             case "shots_direction":
-                System.err.println("  Shots direction: " + value);
+                System.out.println( Color.RED + "  Shots direction: " + value+Color.RESET);
                 break;
             case "shot_index":
-                System.err.println("  Shot index: " + value);
+                System.out.println( Color.RED + "  Shot index: " + value+Color.RESET);
                 break;
             case "penalty_line":
-                System.err.println("  Penalty line: " + value);
+                System.out.println( Color.RED + "  Penalty line: " + value+Color.RESET);
                 break;
             case "your_booked_component":
                 showBookedComponents();
@@ -1742,14 +1773,14 @@ public class GameCLI {
                 showHandledComponent();
                 break;
             case "your_cosmic_credits":
-                System.err.println("  Current cosmic credits: " + value);
+                System.out.println( Color.RED + "  Current cosmic credits: " + value+Color.RESET);
                 break;
             case "players":
 
-                System.err.println("  New player added. Player in game: " + value);
+                System.out.println( Color.RED + "  New player added. Player in game: " + value+Color.RESET);
                 break;
             default:
-                System.err.println("Invalid key: " + key);
+                System.out.println( Color.RED + "Invalid key: " + key+Color.RESET);
         }
     }
 
