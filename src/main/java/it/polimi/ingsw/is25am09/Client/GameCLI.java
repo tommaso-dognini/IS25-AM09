@@ -84,7 +84,7 @@ public class GameCLI {
     public void onGameStateChanged(String newState) {
         try {
             this.currentState = newState;
-            System.out.println("[STATE UPDATE] Game state: " + this.currentState);
+            System.err.println("[STATE UPDATE] Game state: " + this.currentState);
         } catch (IllegalArgumentException e) {
             System.err.println("Unknown game state: " + newState);
         }
@@ -93,14 +93,14 @@ public class GameCLI {
     public void onCurrentPlayerChanged(String newPlayer) {
         this.currentPlayer = newPlayer;
         if (!currentState.equals("WAITING") &&  !currentState.equals("ASSEMBLING") && !currentState.equals("INHABITANTSPLACING") && !currentState.equals("SHIPCHECKING")) {
-            System.out.println("[STATE UPDATE] Current player: " + newPlayer);
+            System.err.println("[STATE UPDATE] Current player: " + newPlayer);
         }
     }
 
     public void onCurrentCardChanged(String newCard) {
         this.currentCard = newCard;
         if (!currentState.equals("WAITING") &&  !currentState.equals("ASSEMBLING") && !currentState.equals("INHABITANTSPLACING") && !currentState.equals("SHIPCHECKING")) {
-            System.out.println("[STATE UPDATE] Current card: " + newCard);
+            System.err.println("[STATE UPDATE] Current card: " + newCard);
         }
     }
 
@@ -1166,6 +1166,43 @@ public class GameCLI {
         // Stampa la griglia con simboli
         System.out.println("\nShip grid:");
         // ... (mantieni la visualizzazione della griglia come prima) ...
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                String cellType = cellTypes.get(i).get(j);
+                switch(cellType) {
+                    case "ENGINE":
+                        System.out.print("E ");
+                        break;
+                    case "CANNON":
+                        System.out.print("C ");
+                        break;
+                    case "HOLD":
+                        System.out.print("H ");
+                        break;
+                    case "CABIN":
+                        System.out.print("B ");
+                        break;
+                    case "VITAL_SUPPORT":
+                        System.out.print("V ");
+                        break;
+                    case "ENERGY_HOLDER":
+                        System.out.print("G ");
+                        break;
+                    case "SHIELD":
+                        System.out.print("S ");
+                        break;
+                    case "OCCUPIED":
+                        System.out.print("■ ");
+                        break;
+                    case "EMPTY":
+                        System.out.print("□ ");
+                        break;
+                    default:
+                        System.err.print("X ");
+                }
+            }
+            System.out.println();
+        }
 
         // Aggiungi la sezione di dettagli dei componenti
         System.out.println("\n=== COMPONENTS DETAIL ===");
@@ -1569,7 +1606,7 @@ public class GameCLI {
             synchronized (registrationLock) {
                 switch (update.getMessageType()) {
                     case "REGISTRATION_ERROR" -> {
-                        System.out.println("\n[ERROR] " + update.getDescription());
+                        System.err.println("\n[ERROR] " + update.getDescription());
                         registrationSuccess = false;
                         registrationPending = false;
                         registrationLock.notify();
@@ -1601,7 +1638,7 @@ public class GameCLI {
 
 
         // Mostra il messaggio descrittivo
-        System.out.println("\n[" + update.getMessageType() + "] " + update.getDescription());
+        System.err.println("\n[" + update.getMessageType() + "] " + update.getDescription());
 
         // Aggiorna il model locale
         Map<String, Object> modelUpdates = update.getModelUpdates();
@@ -1618,19 +1655,19 @@ public class GameCLI {
         // Gestisci aggiornamenti specifici se necessario
         switch (key) {
             case "flightboard_positions":
-                System.out.println("  New positions: " + value);
+                System.err.println("  New positions: " + value);
                 break;
             case "hourglass_position":
-                System.out.println("  New hourglass position: " + value);
+                System.err.println("  New hourglass position: " + value);
                 break;
             case "reward_for_winners":
-                System.out.println("  Reward for winners: " + value);
+                System.err.println("  Reward for winners: " + value);
                 break;
             case "reward_for_best_ship":
-                System.out.println("  Reward for best ship: " + value);
+                System.err.println("  Reward for best ship: " + value);
                 break;
             case "reward_for_resources":
-                System.out.println("  Reward for resources: " + value);
+                System.err.println("  Reward for resources: " + value);
                 break;
             case "assembling_board":
                 showAssemblingBoard();
@@ -1639,64 +1676,64 @@ public class GameCLI {
                 showShipBoard();
                 break;
             case "day_to_use":
-                System.out.println("  Day to use: " + value);
+                System.err.println("  Day to use: " + value);
                 break;
             case "price_in_crew":
-                System.out.println("  Price in crew: " + value);
+                System.err.println("  Price in crew: " + value);
                 break;
             case "num_cosmic_credits":
-                System.out.println("  Number of cosmic credits: " + value);
+                System.err.println("  Number of cosmic credits: " + value);
                 break;
             case "crew_number_needed":
-                System.out.println("  Crew number needed: " + value);
+                System.err.println("  Crew number needed: " + value);
                 break;
             case "resources":
-                System.out.println("  Resources: " + value);
+                System.err.println("  Resources: " + value);
                 break;
             case "fire_power":
-                System.out.println("  Fire power: " + value);
+                System.err.println("  Fire power: " + value);
                 break;
             case "meteor_list":
-                System.out.println("  Meteor list: " + value);
+                System.err.println("  Meteor list: " + value);
                 break;
             case "planets_map":
-                System.out.println("  Planets map: " + value);
+                System.err.println("  Planets map: " + value);
                 break;
             case "crew_number_to_remove":
-                System.out.println("  Crew number to remove: " + value);
+                System.err.println("  Crew number to remove: " + value);
                 break;
             case "penalty_points":
-                System.out.println("  Penalty points: " + value);
+                System.err.println("  Penalty points: " + value);
                 break;
             case "reward":
-                System.out.println("  Reward: " + value);
+                System.err.println("  Reward: " + value);
                 break;
             case "rarest":
-                System.out.println("  Rarest resource: " + value);
+                System.err.println("  Rarest resource: " + value);
                 break;
             case "war_zone_lines":
-                System.out.println("  Warzone lines: " + value);
+                System.err.println("  Warzone lines: " + value);
                 break;
             case "penalty_lines":
-                System.out.println("  Penalty lines: " + value);
+                System.err.println("  Penalty lines: " + value);
                 break;
             case "penalty_values":
-                System.out.println("  Penalty values: " + value);
+                System.err.println("  Penalty values: " + value);
                 break;
             case "shots_list":
-                System.out.println("  Shots list: " + value);
+                System.err.println("  Shots list: " + value);
                 break;
             case "price_in_resources":
-                System.out.println("  Price in resources: " + value);
+                System.err.println("  Price in resources: " + value);
                 break;
             case "shots_direction":
-                System.out.println("  Shots direction: " + value);
+                System.err.println("  Shots direction: " + value);
                 break;
             case "shot_index":
-                System.out.println("  Shot index: " + value);
+                System.err.println("  Shot index: " + value);
                 break;
             case "penalty_line":
-                System.out.println("  Penalty line: " + value);
+                System.err.println("  Penalty line: " + value);
                 break;
             case "your_booked_component":
                 showBookedComponents();
@@ -1705,14 +1742,14 @@ public class GameCLI {
                 showHandledComponent();
                 break;
             case "your_cosmic_credits":
-                System.out.println("  Current cosmic credits: " + value);
+                System.err.println("  Current cosmic credits: " + value);
                 break;
             case "players":
 
-                System.out.println("  New player added. Player in game: " + value);
+                System.err.println("  New player added. Player in game: " + value);
                 break;
             default:
-                System.out.println("Invalid key: " + key);
+                System.err.println("Invalid key: " + key);
         }
     }
 
