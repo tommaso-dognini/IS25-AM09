@@ -18,6 +18,5 @@ public class FinishAssemblingCommand extends Command {
     @Override
     public void execute() {
         game.finishAssembling(player, position);
-        controller.finishAssembling(player);
     }
 }

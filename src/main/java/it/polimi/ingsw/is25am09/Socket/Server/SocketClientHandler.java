@@ -40,7 +40,6 @@ public class SocketClientHandler implements VirtualViewSocket {
         try {
             while ((line = input.readLine()) != null) {
                 System.out.println("Received message: " + line);
-
                 GameMessage message = serializer.deserializeMessage(line);
 
                 // Se è un messaggio addPlayer, associa la connessione al nome
@@ -61,6 +60,7 @@ public class SocketClientHandler implements VirtualViewSocket {
     public void showUpdate(String jsonMessage)  {
         jsonMessage = jsonMessage.replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
         this.output.println("update");
+
         this.output.println(jsonMessage);
         this.output.flush();
     }

@@ -17,9 +17,7 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
-import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
 
-import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -809,7 +807,7 @@ public class Game implements GameInterface {
     }
     public void endChecking(Player player) {
         try {
-            this.currentState.endChecking(player);
+            this.currentState.endChecking();
             updateShipBoard(player);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
@@ -818,9 +816,9 @@ public class Game implements GameInterface {
         this.observerManager.updateAllStates();
 
     }
-    public void startChecking(Player player) {
+    public void startChecking() {
         try {
-            this.currentState.startChecking(player);
+            this.currentState.startChecking();
         } catch (Exception e) {
             System.out.println(e);
         }

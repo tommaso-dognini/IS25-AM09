@@ -440,12 +440,12 @@ public class AssemblingState implements State {
         this.game.setDeck(new Deck(game.getPileCards(), game));
         this.game.getDeck().shuffle();
 
-        game.startChecking(null);
+        game.startChecking();
     }
 
 
     @Override
-    public void startChecking(Player player) throws Exception {
+    public void startChecking() throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -455,7 +455,7 @@ public class AssemblingState implements State {
     }
 
     @Override
-    public void endChecking(Player player) throws Exception {
+    public void endChecking() throws Exception {
         throw new Exception("Invalid action!");
     }
 

@@ -274,11 +274,10 @@ public class ActivateState implements State {
      * Starts the checking phase for a player.
      * Not valid in this state.
      *
-     * @param player The player starting the checking phase
      * @throws Exception Always throws exception as this action is invalid in this state
      */
     @Override
-    public void startChecking(Player player) throws Exception {
+    public void startChecking() throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -300,11 +299,10 @@ public class ActivateState implements State {
      * Ends the checking phase for a player.
      * Not valid in this state.
      *
-     * @param player The player ending the checking phase
      * @throws Exception Always throws exception as this action is invalid in this state
      */
     @Override
-    public void endChecking(Player player) throws Exception {
+    public void endChecking() throws Exception {
         throw new Exception("Invalid action!");
     }
 

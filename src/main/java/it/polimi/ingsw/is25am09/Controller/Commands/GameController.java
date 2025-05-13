@@ -128,13 +128,13 @@ public class GameController {
         }
     }
 
-    public void finishAssembling(Player player) {
-        playersFinishedAssembling++;
-        if (playersFinishedAssembling == game.getNumberOfPlayers()) {
-            game.finishAssembling();
-            playersFinishedAssembling = 0; // Reset for the next round
-        }
-    }
+//    public void finishAssembling(Player player) {
+//        playersFinishedAssembling++;
+//        if (playersFinishedAssembling == game.getNumberOfPlayers()) {
+//            game.finishAssembling();
+//            playersFinishedAssembling = 0; // Reset for the next round
+//        }
+//    }
 
     public void associateConnectionWithPlayer(String playerName, VirtualViewSocket connection) {
         game.getObserverManager().addConnection(connection, playerName);
