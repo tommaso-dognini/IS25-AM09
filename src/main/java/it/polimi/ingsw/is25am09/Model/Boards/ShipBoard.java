@@ -1457,7 +1457,7 @@ public class ShipBoard {
      * @return List of all connected components
      * @throws Exception If the starting cell is empty
      */
-    private List<ShipComponent> getAllConnectedComponents(int x, int y) throws Exception {
+    public List<ShipComponent> getAllConnectedComponents(int x, int y) throws Exception {
         ShipComponent start = getComponent(x + xCellsOfSet, y + yCellsOfSet);
         int tempx;
         int tempy;

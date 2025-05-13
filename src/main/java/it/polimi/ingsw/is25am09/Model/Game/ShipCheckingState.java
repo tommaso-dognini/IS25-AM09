@@ -195,24 +195,75 @@ public class ShipCheckingState implements State {
         if(componentToRemove == null){
             throw new Exception("Invalid action! Cannot remove an empty cell");
         }
-        // else
+
         // remove only if the component is wrong
         wrongComponents = this.wrongComponentsMap.get(player);
-        if(wrongComponents.contains(componentToRemove)){
-            player.getShipBoard().removeComponent(x, y);
-            wrongComponents.remove(componentToRemove);
-            wrongComponentsMap.put(player, wrongComponents);
 
-            if (wrongComponents.size() == 0){
-                this.wrongComponentsMap.remove(player);
-                if (wrongComponentsMap.isEmpty())
-                {
-                    this.endChecking(player);
+        //check if there are isolated parts
+        int shipWidth = player.getShipBoard().getWidth();
+        int shipHeight = player.getShipBoard().getHeight();
+        List<ShipComponent> componentList ;
+        ShipComponent centralCabin = null;
+        int[] coordinates;
+        int xCellsOfSet = player.getShipBoard().getXCellsOfSet();
+        int yCellsOfSet = player.getShipBoard().getYCellsOfSet();
+        Boolean isAlreadyRemoved = false;
+
+        for (int[] component : wrongComponents) {
+            if(component[0] == -shipWidth  && component[1] == -shipHeight){
+                //there are isolated parts
+                this.game.sendConfirmMessage(player.getName(),"Your ship has isolated parts, blocks other than the central cabin one will be removed..." );
+                //remove all components not connected to central cabin
+                componentList = player.getShipBoard().getAllComponents(ShipComponentType.CABIN);
+                for(ShipComponent c : componentList){
+                    if (c.getColor()!=null){
+                        centralCabin = c;
+                    }
+                }
+                componentList.clear();
+                if (centralCabin != null){
+                    coordinates = player.getShipBoard().getComponentCoordinates(centralCabin);
+                    player.getShipBoard().chooseIsolatedPart(coordinates[0], coordinates[1]);
+                    // remove from wrong components:
+                    // -7,-5
+                    // every wrong component that is no more in the shipboard.
+                    for(int[] c : wrongComponents){
+                        if(c[0] == -shipWidth  && c[1] == -shipHeight){
+                            wrongComponents.remove(c);
+                        }
+                        if(player.getShipBoard().getComponent(c[0],c[1])==null){
+                            wrongComponents.remove(c);
+                            if(componentToRemove == player.getShipBoard().getComponent(c[0],c[1])){
+                                isAlreadyRemoved = true;
+                            }
+                        }
+
+                    }
                 }
             }
-        }else{
-            throw new Exception("Invalid action! Cannot remove a correct component");
         }
+
+        // if there are no isolated parts
+        if(isAlreadyRemoved){
+            this.game.sendConfirmMessage(player.getName(), "Component already removed automatically");
+        }else{
+            if(wrongComponents.contains(componentToRemove)){
+                player.getShipBoard().removeComponent(x, y);
+                wrongComponents.remove(componentToRemove);
+                wrongComponentsMap.put(player, wrongComponents);
+
+                if (wrongComponents.size() == 0){
+                    this.wrongComponentsMap.remove(player);
+                    if (wrongComponentsMap.isEmpty())
+                    {
+                        this.endChecking(player);
+                    }
+                }
+            }else{
+                throw new Exception("Invalid action! Cannot remove a correct component");
+            }
+        }
+
     }
 
     /**
