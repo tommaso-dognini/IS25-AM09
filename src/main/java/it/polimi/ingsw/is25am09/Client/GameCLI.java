@@ -1598,6 +1598,8 @@ public class GameCLI {
             }
         }
 
+
+
         // Mostra il messaggio descrittivo
         System.out.println("\n[" + update.getMessageType() + "] " + update.getDescription());
 

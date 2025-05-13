@@ -64,6 +64,7 @@ public class SocketClient implements VirtualViewSocket {
             } else {
                 GameUpdateMessage gameUpdate = serializer.deserializeGameUpdateMessage(jsonMessage);
                 handleGameUpdate(gameUpdate);
+
             }
         } catch (IOException e) {
             System.err.println("Errore nella gestione dell'aggiornamento: " + e.getMessage());

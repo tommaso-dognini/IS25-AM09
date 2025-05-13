@@ -135,7 +135,7 @@ public class RewardState implements State {
     }
 
     @Override
-    public void startChecking(Player player) throws Exception {
+    public void startChecking() throws Exception {
         throw new Exception("Invalid action!");
     }
 
@@ -145,7 +145,7 @@ public class RewardState implements State {
     }
 
     @Override
-    public void endChecking(Player player) throws Exception {
+    public void endChecking() throws Exception {
         throw new Exception("Invalid action!");
     }
 

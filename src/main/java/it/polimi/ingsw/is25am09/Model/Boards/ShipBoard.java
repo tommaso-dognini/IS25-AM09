@@ -1029,6 +1029,14 @@ public class ShipBoard {
     public Map<Integer, List<int[]>> checkShipStructure() {
         Map<Integer, List<int[]>> errors = new HashMap<Integer, List<int[]>>();
 
+        errors.put(1, null);
+        errors.put(2, null);
+        errors.put(3, null);
+        errors.put(4, null);
+        errors.put(5, null);
+        errors.put(6, null);
+        errors.put(7, null);
+
         Boolean[] checkConnectors;
         int[] temp1 = new int[2];
         int[] temp2 = new int[2];

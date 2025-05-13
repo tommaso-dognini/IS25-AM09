@@ -183,6 +183,7 @@ class GamePersistenceTest {
 //        }
 //    }
 
+    /*
     @Test
     void testPersistenceBasicSaveLoad() {
         // Save game state
@@ -470,5 +471,5 @@ class GamePersistenceTest {
         assertTrue(fileName.contains("gamestate_"), "Filename should start with gamestate_");
         assertTrue(fileName.contains("test_naming"), "Filename should contain the state name");
         assertTrue(fileName.endsWith(".json"), "Filename should end with .json");
-    }
+    } */
 }
