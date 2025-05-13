@@ -1198,7 +1198,7 @@ public class GameCLI {
                         System.out.print("□ ");
                         break;
                     default:
-                        System.err.print("X ");
+                        System.out.print("X ");
                 }
             }
             System.out.println();

@@ -1521,7 +1521,7 @@ public class ShipBoard {
         // remove all the other components that are not linked
         for (int i = 0; i < height; i++) {
             for (int j = 0; j < width; j++) {
-                if (!connectedComponents.contains(grid[i][j])) {
+                if (!connectedComponents.contains(grid[i][j]) && grid[i][j] != null) {
                     addComponentToSlushPile(grid[i][j]);
                     grid[i][j] = null;
                 }
