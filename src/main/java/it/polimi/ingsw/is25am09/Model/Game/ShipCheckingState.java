@@ -150,32 +150,46 @@ public class ShipCheckingState implements State {
      * Initiates the ship checking process for all players.
      * Identifies incorrect components in each player's ship and stores them in the wrong components map.
      *
-     * @param player The player who initiated the checking process
      * @throws Exception If the action is invalid
      */
     @Override
-    public void startChecking(Player player) throws Exception {
+    public void startChecking() throws Exception {
         Map<Integer, List<int[]>> errors;
         List<int[]> wrongComponents = new ArrayList<>();
 
         for(Player p : game.getPlayers()){
             errors = p.getShipBoard().checkShipStructure();
+            System.out.println("Errors: " + errors);
             wrongComponents.clear();
-            for (int i = 0; i < errors.keySet().size(); i++) {
-                for(int[] component : errors.get(i)){
-                    wrongComponents.add(component);
+            for (int i : errors.keySet()) {
+                System.out.println(i);
+                if (errors.get(i) != null) {
+                    for (int[] component : errors.get(i)) {
+                        System.out.println("Component: " + component[0] + " " + component[1]);
+                        wrongComponents.add(component);
+                    }
                 }
             }
-            if (!errors.isEmpty()){
+            if (!wrongComponents.isEmpty()){
                 this.wrongComponentsMap.put(p, wrongComponents);
-                this.game.sendConfirmMessage(p.getName(), "List of components with error " + wrongComponents);
-            }
-            if (wrongComponentsMap.isEmpty())
-            {
-                this.endChecking(player);
+
+                // Crea un messaggio più dettagliato che includa informazioni sui componenti errati
+                StringBuilder errorMsg = new StringBuilder("Ship of player " + p.getName() + " has wrong components:");
+                for (int[] component : wrongComponents) {
+                    errorMsg.append("\nComponent at position (").append(component[0]).append(",").append(component[1]).append(")");
+                }
+
+                this.game.sendConfirmMessage(p.getName(), errorMsg.toString());
             }
         }
+        System.out.println("wrongComponentsMap: " + wrongComponentsMap);
+        if (wrongComponentsMap.isEmpty())
+        {
+            this.endChecking();
+        }
+        System.out.println("checking ok");
     }
+
 
     /**
      * Removes a component from a player's ship if it is identified as incorrect.
@@ -252,11 +266,11 @@ public class ShipCheckingState implements State {
                 wrongComponents.remove(componentToRemove);
                 wrongComponentsMap.put(player, wrongComponents);
 
-                if (wrongComponents.size() == 0){
+                if (wrongComponents.isEmpty()){
                     this.wrongComponentsMap.remove(player);
                     if (wrongComponentsMap.isEmpty())
                     {
-                        this.endChecking(player);
+                        this.endChecking();
                     }
                 }
             }else{
@@ -270,11 +284,10 @@ public class ShipCheckingState implements State {
      * Completes the ship checking phase and transitions to the inhabitants placing state.
      * Fills every battery holder in all players' ships before state transition.
      *
-     * @param player The player who initiated the end of checking
      * @throws Exception If the checking hasn't started or there are still incorrect components
      */
     @Override
-    public void endChecking(Player player) throws Exception {
+    public void endChecking() throws Exception {
         if(!wrongComponentsMap.isEmpty()){
             throw new Exception("Invalid action!");
         }
