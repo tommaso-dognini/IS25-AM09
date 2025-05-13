@@ -171,8 +171,14 @@ public class ShipCheckingState implements State {
             }
             if (!wrongComponents.isEmpty()){
                 this.wrongComponentsMap.put(p, wrongComponents);
-                System.out.println("wrongComponentsMap: " + wrongComponents);
-                this.game.sendErrorMessage(p.getName(), "Ship of player " + p.getName() + " has wrong components");
+
+                // Crea un messaggio più dettagliato che includa informazioni sui componenti errati
+                StringBuilder errorMsg = new StringBuilder("Ship of player " + p.getName() + " has wrong components:");
+                for (int[] component : wrongComponents) {
+                    errorMsg.append("\nComponent at position (").append(component[0]).append(",").append(component[1]).append(")");
+                }
+
+                this.game.sendConfirmMessage(p.getName(), errorMsg.toString());
             }
         }
         System.out.println("wrongComponentsMap: " + wrongComponentsMap);
