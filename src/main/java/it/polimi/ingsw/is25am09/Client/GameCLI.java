@@ -1,11 +1,7 @@
 package it.polimi.ingsw.is25am09.Client;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.VirtualViewRmi;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 
 import java.rmi.RemoteException;
@@ -21,7 +17,6 @@ public class GameCLI {
     private boolean running;
     //private final MessageHandler messageHandler;
     private List<GameMessage> currentBatch;
-    private final Serializer serializer;
     private boolean registrationPending = false;
     private boolean registrationSuccess = false;
     private final Object registrationLock = new Object();
@@ -52,7 +47,6 @@ public class GameCLI {
         this.currentCard = "";
         this.currentPlayer = "";
         this.internalState = 0;
-        this.serializer = new Serializer();
         this.localModel = new HashMap<>();
         localModel.put("flightboard_positions", new HashMap<>());
         localModel.put("hourglass_position", 0);
@@ -230,7 +224,7 @@ public class GameCLI {
     */
 
 
-    public void initialize(SocketServerHandler out) {
+    public void initialize() {
         Scanner scanner = new Scanner(System.in);
         boolean nameAccepted = false;
         String tempPlayerName = "";
@@ -297,7 +291,7 @@ public class GameCLI {
 
     public void run() {
         if (!running) {
-            initialize(socketHandler);
+            initialize();
             if (!running) return;
         }
 
@@ -373,28 +367,14 @@ public class GameCLI {
         }
     }
 
-    public void send(GameMessage message) {
+    public void send(GameMessage message) throws RemoteException {
         if (message == null) return;
 
         try {
+            server.send(message);
             System.out.println("[DEBUG] Message created: " + message);
-
-            if ("rmi".equals(technology) && rmiServer != null) {
-                // Use RMI
-                try {
-                    rmiServer.send(message);
-                } catch (RemoteException e) {
-                    System.err.println("RMI error when sending message: " + e.getMessage());
-                }
-            } else if ("socket".equals(technology) && socketHandler != null) {
-                String jsonMessage = serializer.serializeMessage(message);
-                // Use Socket
-                socketHandler.send(jsonMessage);
-            } else {
-                System.err.println("Cannot send message: invalid technology or missing handler");
-            }
-        } catch (Exception e) {
-            System.err.println("Error serializing or sending message: " + e.getMessage());
+        } catch (RemoteException e) {
+            System.err.println("Server connection error when sending message: " + e.getMessage());
         }
     }
 
@@ -407,30 +387,15 @@ public class GameCLI {
             return;
         }
 
-        try {
-            System.out.println("Sending batch with " + messages.size() + " commands:");
-
-            if ("rmi".equals(technology)) {
-                // For RMI: send each message directly through the RMI interface
-                for (GameMessage message : messages) {
-                    rmiServer.createAndAddCommand(message);
-                }
-            } else if ("socket".equals(technology)) {
-                // For Socket: serialize messages to JSON and send as batch
-                for (GameMessage message : messages) {
-                    String jsonMessage = serializer.serializeMessage(message);
-                    System.out.println("[DEBUG]   - " + message);
-                    socketHandler.send(jsonMessage);
-                }
-            } else {
-                System.err.println("Unknown technology: " + technology);
+        System.out.println("Sending batch with " + messages.size() + " commands:");
+        for (GameMessage message : messages) {
+            try {
+                server.send(message);
+                System.out.println("[DEBUG]   - " + message);
+            } catch (RemoteException e) {
+                System.err.println("Server connection error when sending message: " + e.getMessage());
             }
-        } catch (JsonProcessingException e) {
-            System.err.println("Error serializing batch messages: " + e.getMessage());
-        } catch (RemoteException e) {
-            System.err.println("RMI error when sending batch: " + e.getMessage());
         }
-
         currentBatch.clear();
     }
 
@@ -492,8 +457,11 @@ public class GameCLI {
             }
 
             // Send the current message according to the set technology
-            send(message);
-
+            try {
+                send(message);
+            } catch (RemoteException e) {
+                System.out.println("Error sending message: " + e.getMessage());
+            }
         }
     }
 

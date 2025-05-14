@@ -12,10 +12,10 @@ import java.rmi.RemoteException;
 public interface VirtualServerRmi extends Remote, VirtualServer{
 
     // Registration and Unregister connection
-    void registerClient(String playerName, VirtualViewRmi clientCallback);
-    void unregisterClient(String playerName);
+    void registerClient(String playerName, VirtualViewRmi clientCallback) throws RemoteException;
+    void unregisterClient(String playerName) throws RemoteException;
 
     // Create and execute command via controller
-    void send(GameMessage message);
+    void send(GameMessage message) throws RemoteException;
 
 }

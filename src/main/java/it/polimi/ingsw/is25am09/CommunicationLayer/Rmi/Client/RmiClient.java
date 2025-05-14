@@ -60,20 +60,22 @@ public class RmiClient extends UnicastRemoteObject implements VirtualViewRmi {
 
 
     public void run() {
-
-        cli.setTechnology("rmi");
-        cli.setRmiServer(server);
+        cli.setServer(server);
         cli.run();
     }
 
-    @Override
     public void send(GameMessage message) {
+        // Send to server via RMI
         try {
-            // Send to server via RMI
-            server.createAndAddCommand(message);
+            server.send(message);
         } catch (RemoteException e) {
-            System.err.println("RMI error when sending message: " + e.getMessage());
+            throw new RuntimeException(e);
         }
+    }
+
+    public void reportError(String details) {
+        // TODO. Attenzione, questo può causare data race con il thread dell'interfaccia o un altro thread!
+        System.err.print("\n[ERROR] " + details + "\n> ");
     }
 
 
