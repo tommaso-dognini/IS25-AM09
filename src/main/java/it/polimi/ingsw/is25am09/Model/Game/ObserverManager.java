@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.Game;
 
-import it.polimi.ingsw.is25am09.CommunicationLayer.ClientConnection;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
@@ -18,9 +18,9 @@ public class ObserverManager {
     private final Serializer serializer;
 
     // Lista delle connessioni socket attive
-    private final List<ClientConnection> connections;
+    private final List<VirtualView> connections;
 
-    private final Map<String, ClientConnection> playerConnections;
+    private final Map<String, VirtualView> playerConnections;
 
     private final Game game;
 
@@ -53,7 +53,7 @@ public class ObserverManager {
         return instance;
     }
 
-    public void addConnection(ClientConnection connection, String playerName) {
+    public void addConnection(VirtualView connection, String playerName) {
         synchronized (connections) {
             if (!connections.contains(connection)) {
                 connections.add(connection);
@@ -73,11 +73,11 @@ public class ObserverManager {
         }
     }
 
-    public List<ClientConnection> getConnections() {
+    public List<VirtualView> getConnections() {
         return new ArrayList<>(connections);
     }
 
-    public void removeConnection(ClientConnection connection) {
+    public void removeConnection(VirtualView connection) {
         synchronized (connections) {
             connections.remove(connection);
         }
@@ -111,7 +111,7 @@ public class ObserverManager {
 
             // Invia a tutte le connessioni
             synchronized (connections) {
-                for (ClientConnection connection : connections) {
+                for (VirtualView connection : connections) {
                     try {
                         connection.showUpdate(jsonMessage);
                     } catch (Exception e) {
@@ -156,7 +156,7 @@ public class ObserverManager {
                 if (update.isBroadcastToAll()) {
                     // Invia a tutti
                     synchronized (connections) {
-                        for (ClientConnection connection : connections) {
+                        for (VirtualView connection : connections) {
                             try {
                                 connection.showUpdate(jsonMessage);
                             } catch (Exception e) {
@@ -166,7 +166,7 @@ public class ObserverManager {
                     }
                 } else {
                     // Invia solo al giocatore specifico
-                    ClientConnection targetConnection = playerConnections.get(update.getTargetPlayer());
+                    VirtualView targetConnection = playerConnections.get(update.getTargetPlayer());
                     if (targetConnection != null) {
                         try {
                             targetConnection.showUpdate(jsonMessage);
@@ -203,7 +203,7 @@ public class ObserverManager {
     }
 
     public void removePlayerConnection(String playerName) {
-        ClientConnection connection = playerConnections.get(playerName);
+        VirtualView connection = playerConnections.get(playerName);
         if (connection != null) {
             removeConnection(connection);
             playerConnections.remove(playerName);

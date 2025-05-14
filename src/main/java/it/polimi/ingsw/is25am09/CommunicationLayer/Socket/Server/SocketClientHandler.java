@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server;
 
-import it.polimi.ingsw.is25am09.CommunicationLayer.ClientConnection;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
@@ -13,7 +13,7 @@ import java.net.SocketException;
 /**
  * Questa classe implementa la logica di interazione tra il server e un singolo client.
  */
-public class SocketClientHandler implements ClientConnection<String> {
+public class SocketClientHandler implements VirtualViewSocket {
 
     final ServerSerializerInterface serializer;
     final SocketServer server;
@@ -58,7 +58,7 @@ public class SocketClientHandler implements ClientConnection<String> {
 
     // comunicazione dal server al client
     @Override
-    public void showUpdate(String jsonMessage)  {
+    public void showUpdate(String jsonMessage) {
         jsonMessage = jsonMessage.replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
         this.output.println("update");
         this.output.println(jsonMessage);
@@ -72,4 +72,5 @@ public class SocketClientHandler implements ClientConnection<String> {
         this.output.println(details);
         this.output.flush();
     }
+
 }

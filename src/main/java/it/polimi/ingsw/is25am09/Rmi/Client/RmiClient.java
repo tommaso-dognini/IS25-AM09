@@ -1,13 +1,14 @@
-package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client;
+package it.polimi.ingsw.is25am09.Rmi.Client;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
-import it.polimi.ingsw.is25am09.CommunicationLayer.ClientConnection;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.RmiServerInterface;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
+import it.polimi.ingsw.is25am09.Rmi.Common.RmiServerInterface;
+import it.polimi.ingsw.is25am09.Socket.Client.VirtualServerSocket;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.StateUpdateMessage;
 
+import java.io.IOException;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -62,37 +63,38 @@ public class RmiClient extends UnicastRemoteObject implements RmiClientCallback 
     }
 
     @Override
-    public void showUpdate(Object message){
-
+    public void reportError(String errorMessage) throws RemoteException {
+        System.err.println("\n[ERROR] " + errorMessage);
     }
 
     @Override
-    public void reportError(Object errorDetails) {
-        System.err.println("\n[ERROR] " + errorDetails);
-    }
-
-
-    @Override
-    public String getPlayerName(){
+    public String getPlayerName() throws RemoteException {
         return playerName;
     }
 
     public void run() {
-
-        cli.setTechnology("rmi");
-        cli.setRmiServer(server);
-        cli.run();
+        // Create adapter to send commands via RMI
+        RmiServerHandler handler = new RmiServerHandler();
+        cli.run(handler);
     }
 
-    public void send(GameMessage message) {
-        try {
-            // Send to server via RMI
-            server.createAndAddCommand(message);
-        } catch (RemoteException e) {
-            System.err.println("RMI error when sending message: " + e.getMessage());
+    // Handler class to adapt GameCLI to RMI
+    private class RmiServerHandler implements VirtualServerSocket {
+        @Override
+        public void send(String message) {
+            try {
+                // Parse JSON to GameMessage
+                GameMessage gameMessage = serializer.deserializeMessage(message);
+
+                // Send to server via RMI
+                server.createAndAddCommand(gameMessage);
+            } catch (IOException e) {
+                System.err.println("Error parsing message: " + e.getMessage());
+            } catch (RemoteException e) {
+                System.err.println("Error sending command to server: " + e.getMessage());
+            }
         }
     }
-
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
@@ -107,7 +109,8 @@ public class RmiClient extends UnicastRemoteObject implements RmiClientCallback 
         String playerName = scanner.nextLine().trim();
 
         try {
-            GameCLI cli = new GameCLI();
+            GameCLI cli = new GameCLI(new GameCLI.ConsoleMessageHandler());
+            cli.setPlayerName(playerName);
 
             RmiClient client = new RmiClient(cli, playerName);
             if (client.connectToServer(serverAddress)) {

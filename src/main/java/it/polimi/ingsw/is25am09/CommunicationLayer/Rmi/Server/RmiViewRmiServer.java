@@ -2,7 +2,7 @@ package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server;
 
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.RmiClientCallback;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.VirtualServerRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 
@@ -13,15 +13,15 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.HashMap;
 import java.util.Map;
 
-public class RmiServer extends UnicastRemoteObject implements RmiServerInterface {
+public class RmiViewRmiServer extends UnicastRemoteObject implements RmiViewRmi {
     private static final int RMI_PORT = 1099;
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
 
     private final GameController controller;
-    private final Map<String, RmiClientCallback> clients;
+    private final Map<String, VirtualServerRmi> clients;
     private final Serializer serializer;
 
-    public RmiServer() throws RemoteException {
+    public RmiViewRmiServer() throws RemoteException {
         super();
         this.controller = new GameController();
         this.clients = new HashMap<>();
@@ -39,7 +39,7 @@ public class RmiServer extends UnicastRemoteObject implements RmiServerInterface
     }
 
     @Override
-    public void registerClient(String playerName, RmiClientCallback clientCallback) throws RemoteException {
+    public void registerClient(String playerName, VirtualServerRmi clientCallback) throws RemoteException {
         clients.put(playerName, clientCallback);
         System.out.println("Client registered: " + playerName);
 
@@ -80,7 +80,7 @@ public class RmiServer extends UnicastRemoteObject implements RmiServerInterface
 
     public static void main(String[] args) {
         try {
-            RmiServer server = new RmiServer();
+            RmiViewRmiServer server = new RmiViewRmiServer();
             server.startServer();
             System.out.println("Server is running. Press Ctrl+C to exit.");
         } catch (RemoteException e) {

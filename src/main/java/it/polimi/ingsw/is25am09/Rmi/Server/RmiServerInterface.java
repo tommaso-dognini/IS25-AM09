@@ -1,7 +1,7 @@
-package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server;
+package it.polimi.ingsw.is25am09.Rmi.Common;
 
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.RmiClientCallback;
+import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.Rmi.Client.RmiClientCallback;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;

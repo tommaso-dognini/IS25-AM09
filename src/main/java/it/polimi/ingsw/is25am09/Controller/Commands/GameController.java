@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is25am09.Controller.Commands;
 
-import it.polimi.ingsw.is25am09.CommunicationLayer.ClientConnection;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.Controller.Command;
 import it.polimi.ingsw.is25am09.Controller.CommandFactory;
 import it.polimi.ingsw.is25am09.Controller.CommandHistory;
@@ -135,7 +135,7 @@ public class GameController {
         }
     }
 
-    public void associateConnectionWithPlayer(String playerName, ClientConnection connection) {
+    public void associateConnectionWithPlayer(String playerName, VirtualView connection) {
         game.getObserverManager().addConnection(connection, playerName);
     }
 }

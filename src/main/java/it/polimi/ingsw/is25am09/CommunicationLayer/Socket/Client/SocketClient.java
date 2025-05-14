@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
-import it.polimi.ingsw.is25am09.CommunicationLayer.ClientConnection;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
@@ -13,7 +13,7 @@ import java.net.Socket;
 /**
  * Questa classe rappresenta la logica del client implementata con tecnologia Socket.
  */
-public class SocketClient implements ClientConnection<String> {
+public class SocketClient implements VirtualView<String> {
     final BufferedReader input;
     final SocketServerHandler output;
     final GameCLI cli;
