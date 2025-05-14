@@ -16,12 +16,12 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.HashMap;
 import java.util.Map;
 
-public class RmiServer extends UnicastRemoteObject implements VirtualViewRmi {
+public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     private static final int RMI_PORT = 1099;
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
 
     private final GameController controller;
-    private final Map<String, VirtualServerRmi> clients;
+    private final Map<String, VirtualViewRmi> clients;
 
     public RmiServer() throws RemoteException {
         super();
@@ -29,7 +29,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualViewRmi {
         this.clients = new HashMap<>();
     }
 
-    public void startServer() {
+    public void startServer() throws RemoteException {
         try {
             Registry registry = LocateRegistry.createRegistry(RMI_PORT);
             registry.rebind(SERVER_NAME, this);
@@ -40,7 +40,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualViewRmi {
     }
 
     @Override
-    public void registerClient(String playerName, VirtualViewRmi clientCallback) throws RemoteException {
+    public void registerClient(String playerName, VirtualViewRmi clientCallback){
         clients.put(playerName, clientCallback);
         System.out.println("Client registered: " + playerName);
 
@@ -49,7 +49,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualViewRmi {
     }
 
     @Override
-    public void unregisterClient(String playerName) throws RemoteException {
+    public void unregisterClient(String playerName){
         clients.remove(playerName);
         System.out.println("Client unregistered: " + playerName);
 
@@ -57,24 +57,9 @@ public class RmiServer extends UnicastRemoteObject implements VirtualViewRmi {
         ObserverManager.getInstance(null).removePlayerConnection(playerName);
     }
 
-    // da sistemare.
-//    public void send(String message) {
-//        try {
-//            // Display the message for the user to see
-//            System.out.println("Sending message to server: " + message);
-//
-//            // Convert JSON string to GameMessage object
-//            GameMessage gameMessage = serializer.deserializeMessage(message);
-//
-//            // Send the message via RMI
-//            serverStub.createAndAddCommand(gameMessage);
-//        } catch (Exception e) {
-//            System.err.println("Error sending message via RMI: " + e.getMessage());
-//        }
-//    }
 
     @Override
-    public void createAndAddCommand(GameMessage message) throws RemoteException {
+    public void send(GameMessage message){
         // Usa il controller per creare e aggiungere il comando alla command history
         controller.createAndAddToPileCommand(message);
     }

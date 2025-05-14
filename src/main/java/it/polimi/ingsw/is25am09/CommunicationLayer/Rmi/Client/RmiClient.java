@@ -3,6 +3,8 @@ package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client;
 import it.polimi.ingsw.is25am09.Client.GameCLI;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.VirtualViewRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
@@ -11,12 +13,12 @@ import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.Scanner;
 
-public class RmiClient extends UnicastRemoteObject implements VirtualServerRmi {
+public class RmiClient extends UnicastRemoteObject implements VirtualViewRmi {
     private static final int RMI_PORT = 1099;
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
 
     private final GameCLI cli;
-    private VirtualViewRmi server;
+    private VirtualServerRmi server;
     private final String playerName;
 
     public RmiClient(GameCLI cli, String playerName) throws RemoteException {
@@ -28,7 +30,7 @@ public class RmiClient extends UnicastRemoteObject implements VirtualServerRmi {
     public boolean connectToServer(String serverAddress) {
         try {
             Registry registry = LocateRegistry.getRegistry(serverAddress, RMI_PORT);
-            server = (VirtualViewRmi) registry.lookup(SERVER_NAME);
+            server = (VirtualServerRmi) registry.lookup(SERVER_NAME);
 
             // Register with the server
             server.registerClient(playerName, this);
@@ -40,9 +42,9 @@ public class RmiClient extends UnicastRemoteObject implements VirtualServerRmi {
         }
     }
 
-    /*
+
     @Override
-    public void updateState(StateUpdateMessage stateUpdate) throws RemoteException {
+    public void showStateUpdate(StateUpdateMessage stateUpdate){
         // Update CLI state
         cli.onGameStateChanged(stateUpdate.getGameState());
         cli.onCurrentPlayerChanged(stateUpdate.getCurrentPlayer());
@@ -51,11 +53,11 @@ public class RmiClient extends UnicastRemoteObject implements VirtualServerRmi {
     }
 
     @Override
-    public void receiveUpdate(GameUpdateMessage update) throws RemoteException {
+    public void showGameUpdate(GameUpdateMessage update){
         // Pass update to CLI
         cli.handleGameUpdate(update);
     }
-    */
+
 
     public void run() {
 

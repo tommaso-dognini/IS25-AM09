@@ -6,6 +6,7 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketServerHan
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 
 import java.rmi.RemoteException;
 import java.util.*;
@@ -13,9 +14,7 @@ import java.util.*;
 
 public class GameCLI {
     // technology
-    private String technology; // "socket" or "rmi"
-    private VirtualViewRmi rmiServer; // Reference to RMI server if using RMI
-    private SocketServerHandler socketHandler; // Reference to socket handler if using socket
+    private VirtualServer server; // Reference to the communication technology
 
     private final CommandProcessor commandProcessor;
     private String playerName;
@@ -37,29 +36,13 @@ public class GameCLI {
     private final Map<String, List<String>> validActionsPerState;
     private Map<String, Object> localModel;
 
-    public void setTechnology(String technology) {
-        this.technology = technology;
+    public void setServer(VirtualServer server) {
+        this.server = server;
     }
 
-    public void setRmiServer(VirtualViewRmi rmiServer) {
-        this.rmiServer = rmiServer;
-    }
-
-    public void setSocketHandler(SocketServerHandler socketHandler) {
-        this.socketHandler = socketHandler;
-    }
-
-    /*
-    // gestisce i messaggi, sarà passato nel costruttore (RMI o socket, ognuno lo implementa in modo diverso)
-    public interface MessageHandler {
-        void sendMessage(String message, SocketServerHandler out);
-        void sendBatchMessages(List<String> messages, SocketServerHandler out);
-    }
-    */
 
 
     public GameCLI() {
-        this.technology = "socket"; // change here to "rmi" if needed
         this.commandProcessor = new CommandProcessor();
         //this.messageHandler = messageHandler;
         this.running = false;
@@ -399,7 +382,7 @@ public class GameCLI {
             if ("rmi".equals(technology) && rmiServer != null) {
                 // Use RMI
                 try {
-                    rmiServer.createAndAddCommand(message);
+                    rmiServer.send(message);
                 } catch (RemoteException e) {
                     System.err.println("RMI error when sending message: " + e.getMessage());
                 }
