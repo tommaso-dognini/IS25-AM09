@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server;
 
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 
@@ -12,7 +13,7 @@ import java.util.List;
 public class SocketServer {
 
     final ServerSocket listenSocket;
-    final ServerSerializerInterface serializer;
+    final Serializer serializer;
     final List<SocketClientHandler> clients = new ArrayList<>();
     final GameController controller;
 
@@ -51,10 +52,10 @@ public class SocketServer {
         }
     }
 
-    public void broadcastUpdate(String jsonMessage) {
+    public void broadcastUpdate(StateUpdateMessage stateMessage) {
         synchronized (this.clients) {
             for (var client : this.clients) {
-                client.showUpdate(jsonMessage);
+                client.showStateUpdate(stateMessage);
             }
         }
     }
@@ -66,7 +67,6 @@ public class SocketServer {
             }
         }
     }
-
 
     public static void main(String[] args) throws IOException {
         int port = 5002; //Port number of the server

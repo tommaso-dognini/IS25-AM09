@@ -1,5 +1,9 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
@@ -15,7 +19,7 @@ import java.net.SocketException;
  */
 public class SocketClientHandler implements VirtualViewSocket {
 
-    final ServerSerializerInterface serializer;
+    final Serializer serializer;
     final SocketServer server;
     final BufferedReader input;
     final PrintWriter output;
@@ -23,7 +27,7 @@ public class SocketClientHandler implements VirtualViewSocket {
     final ObserverManager observerManager;
     private String playerName = null;
 
-    public SocketClientHandler(ServerSerializerInterface serializer, SocketServer server,
+    public SocketClientHandler(Serializer serializer, SocketServer server,
                                BufferedReader input, PrintWriter output,
                                GameController controller) {
         this.serializer = serializer;
@@ -58,7 +62,26 @@ public class SocketClientHandler implements VirtualViewSocket {
 
     // comunicazione dal server al client
     @Override
-    public void showUpdate(String jsonMessage) {
+    public void showGameUpdate(GameUpdateMessage state) {
+        String jsonMessage = null;
+        try {
+            jsonMessage = serializer.serializeGameUpdateMessage(state);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+        jsonMessage = jsonMessage.replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
+        this.output.println("update");
+        this.output.println(jsonMessage);
+        this.output.flush();
+    }
+    @Override
+    public void showStateUpdate(StateUpdateMessage state) {
+        String jsonMessage = null;
+        try {
+            jsonMessage = serializer.serializeStateUpdateMessage(state);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
         jsonMessage = jsonMessage.replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
         this.output.println("update");
         this.output.println(jsonMessage);

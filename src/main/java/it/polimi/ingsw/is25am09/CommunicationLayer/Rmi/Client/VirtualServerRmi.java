@@ -8,8 +8,6 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateM
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 
-public interface VirtualServerRmi extends Remote, VirtualServer<StateUpdateMessage, GameUpdateMessage, GameMessage> {
-    void updateState(StateUpdateMessage stateUpdate) throws RemoteException;
-    void receiveUpdate(GameUpdateMessage update) throws RemoteException;
+public interface VirtualServerRmi extends Remote, VirtualServer<GameMessage> {
     void send(GameMessage message) throws RemoteException;
 }

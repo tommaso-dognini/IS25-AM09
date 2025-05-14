@@ -5,9 +5,6 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateM
 
 import java.rmi.RemoteException;
 
-public interface VirtualServer<T, U, V> {
-     void updateState(T stateUpdate) throws RemoteException;
-     void receiveUpdate(U update) throws RemoteException;
-     void send(V message) throws RemoteException;
-
+public interface VirtualServer<T> {
+     void send(T message) throws RemoteException;
 }

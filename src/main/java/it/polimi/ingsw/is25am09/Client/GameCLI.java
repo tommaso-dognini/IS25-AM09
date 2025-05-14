@@ -1,7 +1,7 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.RmiViewRmi;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.VirtualViewRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
@@ -14,7 +14,7 @@ import java.util.*;
 public class GameCLI {
     // technology
     private String technology; // "socket" or "rmi"
-    private RmiViewRmi rmiServer; // Reference to RMI server if using RMI
+    private VirtualViewRmi rmiServer; // Reference to RMI server if using RMI
     private SocketServerHandler socketHandler; // Reference to socket handler if using socket
 
     private final CommandProcessor commandProcessor;
@@ -41,7 +41,7 @@ public class GameCLI {
         this.technology = technology;
     }
 
-    public void setRmiServer(RmiViewRmi rmiServer) {
+    public void setRmiServer(VirtualViewRmi rmiServer) {
         this.rmiServer = rmiServer;
     }
 

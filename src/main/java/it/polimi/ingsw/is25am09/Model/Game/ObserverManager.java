@@ -64,8 +64,8 @@ public class ObserverManager {
                 // Invia immediatamente lo stato corrente al nuovo client
                 try {
                     StateUpdateMessage initialState = createStateUpdateMessage();
-                    String jsonMessage = serializer.serializeStateUpdateMessage(initialState);
-                    connection.showUpdate(jsonMessage);
+                    //String jsonMessage = serializer.serializeStateUpdateMessage(initialState);
+                    connection.showStateUpdate(initialState);
                 } catch (Exception e) {
                     System.err.println("Errore nell'inviare lo stato iniziale: " + e.getMessage());
                 }
@@ -107,13 +107,13 @@ public class ObserverManager {
             StateUpdateMessage message = createStateUpdateMessage();
 
             // Serializza il messaggio
-            String jsonMessage = serializer.serializeStateUpdateMessage(message);
+            //String jsonMessage = serializer.serializeStateUpdateMessage(message);
 
             // Invia a tutte le connessioni
             synchronized (connections) {
                 for (VirtualView connection : connections) {
                     try {
-                        connection.showUpdate(jsonMessage);
+                        connection.showStateUpdate(message);
                     } catch (Exception e) {
                         System.err.println("Errore nell'inviare messaggio a una connessione: " + e.getMessage());
                     }
@@ -151,14 +151,14 @@ public class ObserverManager {
     public void sendGameUpdate(GameUpdateMessage update) {
         if(!playerConnections.isEmpty()) {
             try {
-                String jsonMessage = serializer.serializeGameUpdateMessage(update);
+                //String jsonMessage = serializer.serializeGameUpdateMessage(update);
 
                 if (update.isBroadcastToAll()) {
                     // Invia a tutti
                     synchronized (connections) {
                         for (VirtualView connection : connections) {
                             try {
-                                connection.showUpdate(jsonMessage);
+                                connection.showGameUpdate(update);
                             } catch (Exception e) {
                                 System.err.println("Errore nell'inviare messaggio a una connessione: " + e.getMessage());
                             }
@@ -169,7 +169,7 @@ public class ObserverManager {
                     VirtualView targetConnection = playerConnections.get(update.getTargetPlayer());
                     if (targetConnection != null) {
                         try {
-                            targetConnection.showUpdate(jsonMessage);
+                            targetConnection.showGameUpdate(update);
                         } catch (Exception e) {
                             System.err.println("Errore nell'inviare messaggio al giocatore " + update.getTargetPlayer() + ": " + e.getMessage());
                         }
