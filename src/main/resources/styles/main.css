@@ -1,0 +1,61 @@
+.root {
+    -fx-font-family: "System";
+    -fx-background-color: #f4f4f4;
+}
+
+.label {
+    -fx-font-size: 12px;
+}
+
+.button {
+    -fx-background-color: #3c7fb1;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 5 10 5 10;
+}
+
+.button:hover {
+    -fx-background-color: #4294d0;
+}
+
+.progress-bar {
+    -fx-accent: #3c7fb1;
+}
+
+.split-pane {
+    -fx-background-color: transparent;
+}
+
+.split-pane-divider {
+    -fx-background-color: #ddd;
+    -fx-padding: 2;
+}
+
+/* Component type colors */
+.engine-component {
+    -fx-fill: #0080ff;
+}
+
+.cannon-component {
+    -fx-fill: #ff0000;
+}
+
+.hold-component {
+    -fx-fill: #8b4513;
+}
+
+.cabin-component {
+    -fx-fill: #ffc0cb;
+}
+
+.vital-component {
+    -fx-fill: #00ff00;
+}
+
+.energy-component {
+    -fx-fill: #ffff00;
+}
+
+.shield-component {
+    -fx-fill: #800080;
+}
