@@ -14,6 +14,7 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.Scanner;
 
 public class RmiClient extends UnicastRemoteObject implements VirtualViewRmi {
+    private static final long serialVersionUID = 1L;
     private static final int RMI_PORT = 1099;
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
 
@@ -73,6 +74,7 @@ public class RmiClient extends UnicastRemoteObject implements VirtualViewRmi {
         }
     }
 
+    @Override
     public void reportError(String details) {
         // TODO. Attenzione, questo può causare data race con il thread dell'interfaccia o un altro thread!
         System.err.print("\n[ERROR] " + details + "\n> ");

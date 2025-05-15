@@ -5,12 +5,15 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class GameMessage {
+public class GameMessage implements Serializable{
+    private static final long serialVersionUID = 1L;
     protected String messageId;                 // ID univoco del messaggio
     protected String action;                    // Nome dell'azione
     protected String playerName;                // Giocatore che esegue l'azione

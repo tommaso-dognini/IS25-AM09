@@ -1,13 +1,10 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.VirtualServerRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
+
 
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -17,6 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
+    private static final long serialVersionUID = 1L;
     private static final int RMI_PORT = 1099;
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
 

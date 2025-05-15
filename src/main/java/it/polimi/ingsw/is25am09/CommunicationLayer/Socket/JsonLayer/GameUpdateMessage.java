@@ -1,9 +1,10 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
-public class GameUpdateMessage {
+public class GameUpdateMessage extends GameMessage {
     private String messageType;
     private String description;
     private Map<String, Object> modelUpdates;

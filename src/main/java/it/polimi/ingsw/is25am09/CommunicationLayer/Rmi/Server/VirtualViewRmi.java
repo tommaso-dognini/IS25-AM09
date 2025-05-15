@@ -12,7 +12,10 @@ import java.rmi.RemoteException;
 public interface VirtualViewRmi extends Remote, VirtualView {
 
     // server to client messages
+    @Override
     void showStateUpdate(StateUpdateMessage message) throws RemoteException;
+    @Override
     void showGameUpdate(GameUpdateMessage message) throws RemoteException;
+    @Override
     void reportError(String errorDetails) throws RemoteException;
 }
