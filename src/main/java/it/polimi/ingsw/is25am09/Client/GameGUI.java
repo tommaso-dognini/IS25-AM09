@@ -7,18 +7,19 @@ import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.StateUpdateMessage;
-import it.polimi.ingsw.is25am09.View.Color;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 public class GameGUI extends Application implements ClientConnection {
     private final String technology = "socket"; // change here to "rmi" if needed
@@ -37,6 +38,7 @@ public class GameGUI extends Application implements ClientConnection {
     private BorderPane root;
     private StatusPanel statusPanel;
     private MainGamePane gamePane;
+    private ScrollPane scrollPane;
 
     // Game state variables
     private String currentCard = "";
@@ -74,13 +76,28 @@ public class GameGUI extends Application implements ClientConnection {
         root = new BorderPane();
         root.setPadding(new Insets(10));
 
-        // Create status panel
+        // Create status panel with fixed height
         statusPanel = new StatusPanel(this);
         root.setTop(statusPanel);
 
         // Create main game pane
         gamePane = new MainGamePane(this);
-        root.setCenter(gamePane);
+
+        // Wrap the gamePane in a ScrollPane to make it scrollable
+        scrollPane = new ScrollPane();
+        scrollPane.setContent(gamePane);
+        scrollPane.setFitToWidth(true);      // Make it expand to fill width
+        scrollPane.setPannable(true);        // Allow panning with mouse
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scrollPane.getStyleClass().add("game-scroll-pane");
+
+        // Create a VBox to hold the ScrollPane and make it fill available space
+        VBox scrollContainer = new VBox(scrollPane);
+        VBox.setVgrow(scrollPane, Priority.ALWAYS);
+
+        // Add the scroll container to the center of the root
+        root.setCenter(scrollContainer);
 
         // Create scene
         Scene scene = new Scene(root, 1200, 800);
@@ -100,6 +117,28 @@ public class GameGUI extends Application implements ClientConnection {
         });
 
         primaryStage.show();
+
+        // Add CSS styles for the ScrollPane
+        addScrollPaneStyles();
+    }
+
+    /**
+     * Add CSS styles for the ScrollPane to match the game's theme
+     */
+    private void addScrollPaneStyles() {
+        scrollPane.setStyle(
+                "-fx-background: transparent;" +
+                        "-fx-background-color: transparent;" +
+                        "-fx-padding: 0;" +
+                        "-fx-border-width: 0;"
+        );
+
+        // Make sure the content isn't clipped
+        gamePane.setMinSize(800, 600);
+
+        // Set a good fit policy for the ScrollPane
+        scrollPane.setFitToHeight(false);
+        scrollPane.setFitToWidth(true);
     }
 
     private void initLocalModel() {
@@ -140,81 +179,132 @@ public class GameGUI extends Application implements ClientConnection {
         this.serverHandler = out;
         this.messageHandler = new ConsoleMessageHandler();
 
-        // Show login dialog
+        // Se siamo già in esecuzione, non fare nulla
+        if (running) {
+            System.out.println("[DEBUG] Già in esecuzione, saltando inizializzazione");
+            return;
+        }
+
+        // Usa un approccio diverso per il login
+        showLoginDialogAndWaitForConfirmation(out);
+    }
+
+    private void showLoginDialogAndWaitForConfirmation(SocketServerHandler out) {
+        // Mostra il dialog di login
         LoginDialog loginDialog = new LoginDialog();
         Optional<String> result = loginDialog.showAndWait();
 
-        if (result.isPresent()) {
-            String tempPlayerName = result.get();
-            if (tempPlayerName.isEmpty()) {
-                showError("Player name cannot be empty");
-                initialize(out);
-                return;
-            }
-
-            commandProcessor.setPlayerName(tempPlayerName);
-
-            // Send player addition message
-            GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName);
-            try {
-                String jsonMessage = serializer.serializeMessage(addPlayerMessage);
-
-                // Set waiting state before sending the message
-                synchronized (registrationLock) {
-                    registrationPending = true;
-                    registrationSuccess = false;
-                }
-
-                // Send the message
-                messageHandler.sendMessage(jsonMessage, out);
-
-                // Wait for confirmation
-                if (waitForRegistrationConfirmation()) {
-                    playerName = tempPlayerName;
-                    running = true;
-                    primaryStage.setTitle("Galaxy Trucker - " + playerName);
-                    primaryStage.show();
-                } else {
-                    // Registration failed, try again
-                    initialize(out);
-                }
-            } catch (Exception e) {
-                showError("Error serializing add player message: " + e.getMessage());
-                initialize(out);
-            }
-        } else {
-            // User cancelled, close application
+        if (!result.isPresent()) {
+            // User cancelled
             Platform.exit();
+            return;
+        }
+
+        String tempPlayerName = result.get().trim();
+        if (tempPlayerName.isEmpty()) {
+            DialogHelper.showErrorDialog("Login Error", "Player name cannot be empty");
+            // Riprova
+            showLoginDialogAndWaitForConfirmation(out);
+            return;
+        }
+
+        // Salva il nome
+        commandProcessor.setPlayerName(tempPlayerName);
+        System.out.println("[DEBUG] Tentativo di login con: " + tempPlayerName);
+
+        // Invia il messaggio
+        GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName);
+        try {
+            String jsonMessage = serializer.serializeMessage(addPlayerMessage);
+
+            // Imposta flag di registrazione in corso
+            synchronized (registrationLock) {
+                registrationPending = true;
+                registrationSuccess = false;
+            }
+
+            // Invia il messaggio
+            messageHandler.sendMessage(jsonMessage, out);
+
+            // Mostro un dialog di attesa con stile spaziale
+            showStyledWaitingDialog();
+        } catch (Exception e) {
+            DialogHelper.showErrorDialog("Connection Error", "Error during login: " + e.getMessage());
+            // Riprova
+            showLoginDialogAndWaitForConfirmation(out);
         }
     }
 
-    private boolean waitForRegistrationConfirmation() {
-        synchronized (registrationLock) {
-            try {
-                // Wait up to 3 seconds for response
-                if (registrationPending) {
-                    registrationLock.wait(3000);
+    private void showStyledWaitingDialog() {
+        // Usa il DialogHelper per mostrare un dialog di attesa animato
+        Consumer<Boolean> closeDialog = DialogHelper.showWaitingDialog(
+                "Registering Astronaut",
+                "Establishing connection with the space station...\nPlease stand by while your login is processed.",
+                () -> {
+                    // Callback per la cancellazione
+                    synchronized (registrationLock) {
+                        registrationSuccess = false;
+                        registrationPending = false;
+                        registrationLock.notify();
+                    }
+
+                    // Riprova il login
+                    Platform.runLater(() -> showLoginDialogAndWaitForConfirmation(serverHandler));
+                }
+        );
+
+        // Creo un thread che controlla periodicamente lo stato di registrazione
+        new Thread(() -> {
+            boolean confirmed = false;
+            // Attende fino a 30 secondi (con controlli ogni 500ms)
+            for (int i = 0; i < 60 && !confirmed; i++) {
+                synchronized (registrationLock) {
+                    confirmed = registrationSuccess;
                 }
 
-                boolean success = registrationSuccess;
+                if (confirmed) {
+                    break;
+                }
 
-                // Reset flags after waiting
-                registrationPending = false;
-                registrationSuccess = false;
-
-                return success;
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return false;
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
             }
-        }
+
+            // Chiudi il dialog e gestisci il risultato
+            Platform.runLater(() -> {
+                synchronized (registrationLock) {
+                    // Chiudi il dialog di attesa
+                    closeDialog.accept(registrationSuccess);
+
+                    if (registrationSuccess) {
+                        // Registrazione confermata
+                        playerName = commandProcessor.getPlayerName();
+                        running = true;
+                        primaryStage.setTitle("Galaxy Trucker - " + playerName);
+                    } else {
+                        // Timeout o errore
+                        DialogHelper.showErrorDialog(
+                                "Registration Failed",
+                                "Could not register with the server. Please try again."
+                        );
+                        showLoginDialogAndWaitForConfirmation(serverHandler);
+                    }
+                }
+            });
+        }).start();
     }
 
     public void run(SocketServerHandler out) {
-        if (!running) {
-            initialize(out);
-            if (!running) return;
+        // Controlla se siamo già in esecuzione con un nome valido
+        if (running) {
+            System.out.println("[DEBUG] Già in esecuzione come: " + playerName);
+            return;
         }
+
+        initialize(out);
     }
 
     /**
@@ -237,7 +327,10 @@ public class GameGUI extends Application implements ClientConnection {
 
         // Check if action is valid for current state
         if (!isActionValidForCurrentState(action)) {
-            showError("Action '" + action + "' is not valid in the " + currentState + " state!");
+            DialogHelper.showErrorDialog(
+                    "Invalid Action",
+                    "Action '" + action + "' is not valid in the " + currentState + " state!"
+            );
             return;
         }
 
@@ -248,7 +341,10 @@ public class GameGUI extends Application implements ClientConnection {
                 !Objects.equals(currentState, "INHABITANTSPLACING")) {
 
             if (!message.getPlayerName().equals(currentPlayer)) {
-                showError("It's not your turn! Current player is: " + currentPlayer);
+                DialogHelper.showErrorDialog(
+                        "Not Your Turn",
+                        "It's not your turn! Current player is: " + currentPlayer
+                );
                 return;
             }
         }
@@ -257,7 +353,10 @@ public class GameGUI extends Application implements ClientConnection {
         if (Objects.equals(currentState, "TURN")) {
             boolean isValid = validateTurnStateAction(action);
             if (!isValid) {
-                showError("Action '" + action + "' is not valid with the current internal state: " + internalState);
+                DialogHelper.showErrorDialog(
+                        "Invalid Action",
+                        "Action '" + action + "' is not valid with the current internal state: " + internalState
+                );
                 return;
             }
         }
@@ -266,7 +365,10 @@ public class GameGUI extends Application implements ClientConnection {
         if (Objects.equals(currentState, "ACTIVATE")) {
             boolean isValid = validateActivateStateAction(action);
             if (!isValid) {
-                showError("Action '" + action + "' is not valid with the current internal state: " + internalState);
+                DialogHelper.showErrorDialog(
+                        "Invalid Action",
+                        "Action '" + action + "' is not valid with the current internal state: " + internalState
+                );
                 return;
             }
         }
@@ -280,7 +382,10 @@ public class GameGUI extends Application implements ClientConnection {
                 jsonMessage = serializer.serializeMessage(message);
                 currentBatch.add(jsonMessage);
             } catch (JsonProcessingException e) {
-                showError("Error serializing message: " + e.getMessage());
+                DialogHelper.showErrorDialog(
+                        "Communication Error",
+                        "Error serializing message: " + e.getMessage()
+                );
             }
         } else {
             // If non-rotation command, send any batched rotation commands first
@@ -293,7 +398,10 @@ public class GameGUI extends Application implements ClientConnection {
                 jsonMessage = serializer.serializeMessage(message);
                 messageHandler.sendMessage(jsonMessage, out);
             } catch (Exception e) {
-                showError("Error serializing message: " + e.getMessage());
+                DialogHelper.showErrorDialog(
+                        "Communication Error",
+                        "Error serializing message: " + e.getMessage()
+                );
             }
         }
     }
@@ -322,7 +430,10 @@ public class GameGUI extends Application implements ClientConnection {
                     handleGameUpdate(gameUpdate);
                 }
             } catch (Exception e) {
-                showError("Error processing update: " + e.getMessage());
+                DialogHelper.showErrorDialog(
+                        "Update Error",
+                        "Error processing update: " + e.getMessage()
+                );
                 e.printStackTrace(); // For debugging
             }
         }
@@ -330,7 +441,7 @@ public class GameGUI extends Application implements ClientConnection {
 
     @Override
     public void reportError(String details) {
-        showError(details);
+        DialogHelper.showErrorDialog("Game Error", details);
     }
 
     @Override
@@ -345,9 +456,16 @@ public class GameGUI extends Application implements ClientConnection {
             Platform.runLater(() -> {
                 gamePane.showState(newState);
                 statusPanel.updateStatus();
+
+                // When the state changes, scroll to the top to ensure
+                // the user sees the new content
+                scrollPane.setVvalue(0);
             });
         } catch (IllegalArgumentException e) {
-            showError("Unknown game state: " + newState);
+            DialogHelper.showErrorDialog(
+                    "Invalid Game State",
+                    "Unknown game state: " + newState
+            );
         }
     }
 
@@ -375,40 +493,41 @@ public class GameGUI extends Application implements ClientConnection {
     }
 
     public void handleGameUpdate(GameUpdateMessage update) {
-        // Handle registration confirmation
-        if (registrationPending) {
-            synchronized (registrationLock) {
-                switch (update.getMessageType()) {
-                    case "REGISTRATION_ERROR":
-                        Platform.runLater(() -> showError(update.getDescription()));
-                        registrationSuccess = false;
-                        registrationPending = false;
-                        registrationLock.notify();
-                        return;
-                    case "REGISTRATION_SUCCESS":
+        // Log di debug
+        System.out.println("[DEBUG] Ricevuto messaggio: tipo=" + update.getMessageType() +
+                ", descrizione=" + update.getDescription());
+
+        // Gestione speciale per PLAYER_JOIN
+        if ("PLAYER_JOIN".equals(update.getMessageType()) ||
+                (update.getDescription() != null && update.getDescription().contains("join the game"))) {
+
+            Map<String, Object> modelUpdates = update.getModelUpdates();
+            if (modelUpdates.containsKey("players")) {
+                List<String> players = (List<String>) modelUpdates.get("players");
+                String attemptedPlayerName = commandProcessor.getPlayerName();
+
+                if (players != null && players.contains(attemptedPlayerName)) {
+                    synchronized (registrationLock) {
+                        System.out.println("[DEBUG] Registrazione confermata!");
                         registrationSuccess = true;
                         registrationPending = false;
                         registrationLock.notify();
-                        // Continue with normal processing for this message
-                        break;
-                    case "PLAYER_JOIN":
-                        // If there's no specific confirmation message, use this
-                        Map<String, Object> modelUpdates = update.getModelUpdates();
-                        List<String> players = (List<String>) modelUpdates.get("players");
-                        if (players != null && !players.isEmpty()) {
-                            String lastJoinedPlayer = players.get(players.size() - 1);
-                            if (lastJoinedPlayer.equals(commandProcessor.getPlayerName())) {
-                                registrationSuccess = true;
-                                registrationPending = false;
-                                registrationLock.notify();
-                            }
-                        }
-                        break;
+                    }
                 }
             }
+        } else if ("REGISTRATION_ERROR".equals(update.getMessageType())) {
+            synchronized (registrationLock) {
+                registrationSuccess = false;
+                registrationPending = false;
+                registrationLock.notify();
+            }
+            Platform.runLater(() -> DialogHelper.showErrorDialog(
+                    "Registration Error",
+                    update.getDescription()
+            ));
         }
 
-        // Show notification about update
+        // Continue processing update normally
         Platform.runLater(() -> statusPanel.showNotification(update.getMessageType() + ": " + update.getDescription()));
 
         // Update local model
@@ -627,17 +746,6 @@ public class GameGUI extends Application implements ClientConnection {
         }
     }
 
-    // UI Helper methods
-    public void showError(String message) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText(null);
-            alert.setContentText(message);
-            alert.showAndWait();
-        });
-    }
-
     // Getters for use by panels
     public Map<String, Object> getLocalModel() {
         return Collections.unmodifiableMap(localModel);
@@ -755,6 +863,10 @@ public class GameGUI extends Application implements ClientConnection {
         validActions.put("REWARD", rewardActions);
 
         return validActions;
+    }
+
+    public void showError(String errorMessage) {
+        DialogHelper.showErrorDialog("Error", errorMessage);
     }
 
     // Message handler implementation for console output (same as in GameCLI)
