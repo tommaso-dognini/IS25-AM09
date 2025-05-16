@@ -488,20 +488,4 @@ public class LoginDialog {
         }
         return result;
     }
-
-    public void setErrorMessage(String message) {
-        this.errorMessage = message;
-        // If dialog is already created, find error label and update
-        if (dialog != null && dialog.getDialogPane() != null) {
-            dialog.getDialogPane().lookupAll(".label").stream()
-                    .filter(node -> node instanceof Label &&
-                            ((Label) node).getTextFill() != null &&
-                            ((Label) node).getTextFill().equals(Color.ORANGE))
-                    .findFirst()
-                    .ifPresent(label -> {
-                        ((Label) label).setText(message);
-                        label.setVisible(message != null && !message.isEmpty());
-                    });
-        }
-    }
 }

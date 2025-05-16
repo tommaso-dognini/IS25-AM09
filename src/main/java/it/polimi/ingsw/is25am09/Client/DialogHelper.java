@@ -25,6 +25,7 @@ import javafx.scene.text.TextAlignment;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.stage.Window;
 import javafx.util.Duration;
 
 import java.util.ArrayList;
@@ -551,5 +552,18 @@ public class DialogHelper {
         innerRotation.play();
 
         return loadingPane;
+    }
+
+    public static void closeCurrentDialogs() {
+        // Close any open dialogs
+        List<Window> windows = new ArrayList<>(Window.getWindows());
+        for (Window window : windows) {
+            if (window instanceof Stage) {
+                Stage stage = (Stage) window;
+                if (stage.isShowing() && stage.getModality() == Modality.APPLICATION_MODAL) {
+                    stage.close();
+                }
+            }
+        }
     }
 }

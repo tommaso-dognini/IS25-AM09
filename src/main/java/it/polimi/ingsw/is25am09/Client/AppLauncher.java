@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.ConnectionFactory.RmiConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -20,6 +21,14 @@ public class AppLauncher extends Application {
         // Then establish connection using the factory
         if (connectionFactory != null) {
             connectionFactory.createConnection(gameGUI);
+        }
+    }
+
+    @Override
+    public void stop() {
+        // Clean up resources when the application is closing
+        if (connectionFactory != null) {
+            connectionFactory.closeConnection();
         }
     }
 
@@ -44,7 +53,7 @@ public class AppLauncher extends Application {
         if ("socket".equalsIgnoreCase(connectionType)) {
             connectionFactory = new SocketConnectionFactory(host, port);
         } else if ("rmi".equalsIgnoreCase(connectionType)) {
-            // In futuro: connectionFactory = new RmiConnectionFactory(host, port);
+            connectionFactory = new RmiConnectionFactory(host, port);
         }
 
         // Launch the JavaFX application

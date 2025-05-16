@@ -134,7 +134,7 @@ public class ObserverManager {
         );
     }
 
-    private String stateToString(State state) {
+    public String stateToString(State state) {
         if (state == null) return "UNKNOWN";
 
         // Ottieni il nome della classe senza il package

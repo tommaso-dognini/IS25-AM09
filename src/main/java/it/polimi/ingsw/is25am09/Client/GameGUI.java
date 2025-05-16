@@ -1,6 +1,8 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.View.MainGamePane;
 import it.polimi.ingsw.is25am09.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
@@ -22,7 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public class GameGUI extends Application implements ClientConnection {
-    private final String technology = "socket"; // change here to "rmi" if needed
     private final CommandProcessor commandProcessor;
     private String playerName;
     private boolean running;
@@ -48,6 +49,10 @@ public class GameGUI extends Application implements ClientConnection {
     private Map<String, List<String>> validActionsPerState;
     private Map<String, Object> localModel;
     private SocketServerHandler serverHandler;
+
+    // New fields for connection management
+    private ConnectionFactory connectionFactory;
+    private ServerUpdateQueue updateQueue;
 
     // Interface for message handling (same as CLI)
     public interface MessageHandler {
@@ -105,13 +110,25 @@ public class GameGUI extends Application implements ClientConnection {
 
         primaryStage.setScene(scene);
         primaryStage.setOnCloseRequest(e -> {
-            if (running && serverHandler != null) {
-                GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
-                try {
-                    String jsonMessage = serializer.serializeMessage(quitMessage);
-                    messageHandler.sendMessage(jsonMessage, serverHandler);
-                } catch (Exception ex) {
-                    System.err.println("Error sending quit message: " + ex.getMessage());
+            if (running) {
+                if (serverHandler != null) {
+                    GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
+                    try {
+                        String jsonMessage = serializer.serializeMessage(quitMessage);
+                        messageHandler.sendMessage(jsonMessage, serverHandler);
+                    } catch (Exception ex) {
+                        System.err.println("Error sending quit message: " + ex.getMessage());
+                    }
+                }
+
+                // Chiudi la coda di aggiornamenti se esiste
+                if (updateQueue != null) {
+                    updateQueue.shutdown();
+                }
+
+                // Chiudi la connessione se esiste
+                if (connectionFactory != null) {
+                    connectionFactory.closeConnection();
                 }
             }
         });
@@ -175,9 +192,23 @@ public class GameGUI extends Application implements ClientConnection {
         localModel.put("your_handled_component", new HashMap<>());
     }
 
-    public void initialize(SocketServerHandler out) {
-        this.serverHandler = out;
-        this.messageHandler = new ConsoleMessageHandler();
+    /**
+     * Inizializza il gioco con la factory di connessione fornita
+     */
+    public void initialize(ConnectionFactory connectionFactory) {
+        this.connectionFactory = connectionFactory;
+
+        // Prendi la coda di aggiornamenti dalla factory
+        this.updateQueue = connectionFactory.getUpdateQueue();
+
+        //this.messageSender = connectionFactory.createMessageSender();
+
+        // Per retrocompatibilità, se la factory è di tipo SocketConnectionFactory,
+        // prendi il serverHandler
+        if (connectionFactory instanceof SocketConnectionFactory) {
+            this.serverHandler = ((SocketConnectionFactory) connectionFactory).getServerHandler();
+            this.messageHandler = new ConsoleMessageHandler();
+        }
 
         // Se siamo già in esecuzione, non fare nulla
         if (running) {
@@ -185,11 +216,36 @@ public class GameGUI extends Application implements ClientConnection {
             return;
         }
 
-        // Usa un approccio diverso per il login
-        showLoginDialogAndWaitForConfirmation(out);
+        // Mostra dialog di login
+        showLoginDialogAndWaitForConfirmation();
     }
 
-    private void showLoginDialogAndWaitForConfirmation(SocketServerHandler out) {
+    /**
+     * Versione di initialize per retrocompatibilità
+     */
+    public void initialize(SocketServerHandler out) {
+        this.serverHandler = out;
+        this.messageHandler = new ConsoleMessageHandler();
+
+        // Se non esiste già una coda di aggiornamenti, creane una
+        if (this.updateQueue == null) {
+            this.updateQueue = new ServerUpdateQueue(this);
+        }
+
+        // Se siamo già in esecuzione, non fare nulla
+        if (running) {
+            System.out.println("[DEBUG] Già in esecuzione, saltando inizializzazione");
+            return;
+        }
+
+        // Mostra dialog di login
+        showLoginDialogAndWaitForConfirmation();
+    }
+
+    /**
+     * Mostra il dialog di login e attende la conferma della registrazione
+     */
+    public void showLoginDialogAndWaitForConfirmation() {
         // Mostra il dialog di login
         LoginDialog loginDialog = new LoginDialog();
         Optional<String> result = loginDialog.showAndWait();
@@ -204,7 +260,7 @@ public class GameGUI extends Application implements ClientConnection {
         if (tempPlayerName.isEmpty()) {
             DialogHelper.showErrorDialog("Login Error", "Player name cannot be empty");
             // Riprova
-            showLoginDialogAndWaitForConfirmation(out);
+            showLoginDialogAndWaitForConfirmation();
             return;
         }
 
@@ -224,14 +280,18 @@ public class GameGUI extends Application implements ClientConnection {
             }
 
             // Invia il messaggio
-            messageHandler.sendMessage(jsonMessage, out);
+            if (messageHandler != null && serverHandler != null) {
+                messageHandler.sendMessage(jsonMessage, serverHandler);
+            } else {
+                throw new IllegalStateException("MessageHandler or ServerHandler is null");
+            }
 
             // Mostro un dialog di attesa con stile spaziale
             showStyledWaitingDialog();
         } catch (Exception e) {
             DialogHelper.showErrorDialog("Connection Error", "Error during login: " + e.getMessage());
             // Riprova
-            showLoginDialogAndWaitForConfirmation(out);
+            showLoginDialogAndWaitForConfirmation();
         }
     }
 
@@ -249,7 +309,7 @@ public class GameGUI extends Application implements ClientConnection {
                     }
 
                     // Riprova il login
-                    Platform.runLater(() -> showLoginDialogAndWaitForConfirmation(serverHandler));
+                    Platform.runLater(this::showLoginDialogAndWaitForConfirmation);
                 }
         );
 
@@ -290,13 +350,16 @@ public class GameGUI extends Application implements ClientConnection {
                                 "Registration Failed",
                                 "Could not register with the server. Please try again."
                         );
-                        showLoginDialogAndWaitForConfirmation(serverHandler);
+                        showLoginDialogAndWaitForConfirmation();
                     }
                 }
             });
         }).start();
     }
 
+    /**
+     * Per retrocompatibilità con il codice esistente
+     */
     public void run(SocketServerHandler out) {
         // Controlla se siamo già in esecuzione con un nome valido
         if (running) {
@@ -375,34 +438,15 @@ public class GameGUI extends Application implements ClientConnection {
 
         String jsonMessage = null;
 
-        // Special case for batch handling of rotations
-        if (action.contains("rotate")) {
-            // Rotation commands can be batched
-            try {
-                jsonMessage = serializer.serializeMessage(message);
-                currentBatch.add(jsonMessage);
-            } catch (JsonProcessingException e) {
-                DialogHelper.showErrorDialog(
-                        "Communication Error",
-                        "Error serializing message: " + e.getMessage()
-                );
-            }
-        } else {
-            // If non-rotation command, send any batched rotation commands first
-            if (!currentBatch.isEmpty()) {
-                sendCurrentBatch(out);
-            }
-
-            // Send the current message
-            try {
-                jsonMessage = serializer.serializeMessage(message);
-                messageHandler.sendMessage(jsonMessage, out);
-            } catch (Exception e) {
-                DialogHelper.showErrorDialog(
-                        "Communication Error",
-                        "Error serializing message: " + e.getMessage()
-                );
-            }
+        // Send the current message
+        try {
+            jsonMessage = serializer.serializeMessage(message);
+            messageHandler.sendMessage(jsonMessage, out);
+        } catch (Exception e) {
+            DialogHelper.showErrorDialog(
+                    "Communication Error",
+                    "Error serializing message: " + e.getMessage()
+            );
         }
     }
 
@@ -447,6 +491,22 @@ public class GameGUI extends Application implements ClientConnection {
     @Override
     public String getPlayerName() {
         return playerName;
+    }
+
+    /**
+     * Gets the update queue for this GUI
+     * @return The ServerUpdateQueue instance
+     */
+    public ServerUpdateQueue getUpdateQueue() {
+        return updateQueue;
+    }
+
+    /**
+     * Sets the update queue for this GUI
+     * @param updateQueue The ServerUpdateQueue to set
+     */
+    public void setUpdateQueue(ServerUpdateQueue updateQueue) {
+        this.updateQueue = updateQueue;
     }
 
     // Methods to handle state updates
@@ -520,6 +580,16 @@ public class GameGUI extends Application implements ClientConnection {
                 registrationSuccess = false;
                 registrationPending = false;
                 registrationLock.notify();
+            }
+
+            if(update.getDescription().contains("already started")) {
+                DialogHelper.closeCurrentDialogs();
+                Platform.runLater(() -> DialogHelper.showErrorDialog(
+                        "Registration Error",
+                        update.getDescription()
+                ));
+                primaryStage.close();
+                return;
             }
             Platform.runLater(() -> DialogHelper.showErrorDialog(
                     "Registration Error",
