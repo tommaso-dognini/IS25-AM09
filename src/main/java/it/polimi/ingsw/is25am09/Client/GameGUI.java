@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.View.MainGamePane;
+import it.polimi.ingsw.is25am09.Client.View.WaitingPane;
 import it.polimi.ingsw.is25am09.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
@@ -291,6 +292,7 @@ public class GameGUI extends Application implements ClientConnection {
         } catch (Exception e) {
             DialogHelper.showErrorDialog("Connection Error", "Error during login: " + e.getMessage());
             // Riprova
+            DialogHelper.closeCurrentDialogs();
             showLoginDialogAndWaitForConfirmation();
         }
     }
@@ -596,10 +598,18 @@ public class GameGUI extends Application implements ClientConnection {
                     update.getDescription()
             ));
         }
-        else if("Connection reset".contains(update.getDescription()))
+        else if((update.getDescription()).contains("Connection reset"))
         {
             primaryStage.close();
             return;
+        }
+        else if((update.getDescription()).contains("seconds left to"))
+        {
+            // Assicurati che gamePane sia il pannello corrente e che sia di tipo WaitingPane
+            if (gamePane.getCurrentPane() instanceof WaitingPane) {
+                WaitingPane waitingPane = (WaitingPane) gamePane.getCurrentPane();
+                waitingPane.disableLaunchButton("Launch countdown already in progress");
+            }
         }
 
         // Continue processing update normally

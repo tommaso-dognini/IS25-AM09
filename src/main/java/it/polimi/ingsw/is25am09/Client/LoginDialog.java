@@ -144,7 +144,8 @@ public class LoginDialog {
             resultRef.set(null);
             dialog.setResult(null);
             dialog.close();
-
+            // Add this line to exit the application when Abort is clicked
+            Platform.exit();
         });
         
         // Validazione del campo nome

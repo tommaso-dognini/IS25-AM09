@@ -123,6 +123,11 @@ public class MainGamePane extends StackPane {
         }
     }
 
+    public GameStatePane getCurrentPane() {
+        GameStatePane pane = statePanes.get(currentState);
+            return pane;
+    }
+
     // Interface for panes that contain a ship board
     public interface HasShipBoard {
         void updateShipBoard();

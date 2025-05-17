@@ -449,6 +449,23 @@ public class WaitingPane extends GameStatePane {
         }
     }
 
+    /**
+     * Metodo pubblico che può essere chiamato da GameGUI per disabilitare il bottone di lancio
+     * @param message Il messaggio da mostrare
+     */
+    public void disableLaunchButton(String message) {
+        javafx.application.Platform.runLater(() -> {
+            startGameButton.setDisable(true);
+            startGameButton.setOpacity(0.6);
+            playerCountLabel.setText(message);
+            playerCountLabel.setTextFill(Color.YELLOW);
+            
+            // Cambia l'effetto del bottone per indicare chiaramente che è disabilitato
+            DropShadow shadow = new DropShadow(5, Color.GRAY);
+            startGameButton.setEffect(shadow);
+        });
+    }
+
     private void onStartGame() {
         // Add a launch effect
         FadeTransition fade = new FadeTransition(Duration.seconds(0.5), mainContainer);
