@@ -4,27 +4,35 @@ import it.polimi.ingsw.is25am09.Client.GameGUI;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.*;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.effect.Glow;
+import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class AssemblingBoardView extends BorderPane {
     private final GameGUI gameGUI;
     private final Canvas canvas;
-    private final int cellSize = 40;
+    private final int cellSize = 50; // Increased cell size for better visibility
     private int gridSize = 0;
     private List<Map<String, Object>> flippedComponents;
     private int unflippedCount = 0;
 
+    // Cache for loaded images
+    private final Map<String, Image> imageCache = new HashMap<>();
+
     // Colors
-    private final Color backgroundColor = Color.LIGHTBLUE;
-    private final Color gridLineColor = Color.BLACK;
-    private final Color highlightColor = Color.YELLOW.deriveColor(1, 1, 1, 0.3);
+    private final Color backgroundColor = Color.rgb(20, 30, 60, 0.6);
+    private final Color gridLineColor = Color.rgb(41, 182, 246, 0.7);
+    private final Color highlightColor = Color.rgb(255, 255, 0, 0.3);
 
     // Cell selection
     private int selectedX = -1;
@@ -33,20 +41,42 @@ public class AssemblingBoardView extends BorderPane {
     public AssemblingBoardView(GameGUI gameGUI) {
         this.gameGUI = gameGUI;
 
-        // Use a set size for the canvas
-        this.canvas = new Canvas(600, 400);
+        // Larger canvas for better visibility, with size constraints
+        this.canvas = new Canvas(800, 500);
+
+        // Set size constraints to prevent infinite growth
+        setMinWidth(400);
+        setPrefWidth(800);
+        setMaxWidth(1000);
+
+        setMinHeight(300);
+        setPrefHeight(500);
+        setMaxHeight(600);
 
         setCenter(canvas);
-        setBorder(new javafx.scene.layout.Border(new javafx.scene.layout.BorderStroke(
-                javafx.scene.paint.Color.BLACK,
-                javafx.scene.layout.BorderStrokeStyle.SOLID,
-                new javafx.scene.layout.CornerRadii(5),
-                javafx.scene.layout.BorderWidths.DEFAULT)));
 
-        // Add title
-        Label titleLabel = new Label("Assembling Board");
-        titleLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
-        setTop(titleLabel);
+        // Apply space-themed styling
+        setStyle(
+                "-fx-background-color: rgba(20, 30, 60, 0.6);" +
+                        "-fx-background-radius: 15;" +
+                        "-fx-border-color: #29B6F6;" +
+                        "-fx-border-width: 2;" +
+                        "-fx-border-radius: 15;" +
+                        "-fx-padding: 10;"
+        );
+
+        // Add drop shadow effect
+        setEffect(new DropShadow(10, Color.DEEPSKYBLUE));
+
+        // Add stylish title
+        Text titleText = new Text("COMPONENTS DEPOT");
+        titleText.setFont(Font.font("System", FontWeight.BOLD, 16));
+        titleText.setFill(Color.LIGHTSKYBLUE);
+        titleText.setEffect(new DropShadow(5, Color.BLUE));
+
+        BorderPane titlePane = new BorderPane(titleText);
+        titlePane.setStyle("-fx-padding: 5 0 10 0;");
+        setTop(titlePane);
 
         // Add mouse click handler
         canvas.addEventHandler(MouseEvent.MOUSE_CLICKED, this::handleCanvasClick);
@@ -68,13 +98,14 @@ public class AssemblingBoardView extends BorderPane {
     private void drawAssemblingBoard() {
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        // Clear the canvas
+        // Clear the canvas with space-themed gradient background
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
         gc.setFill(backgroundColor);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
         if (flippedComponents == null) {
-            gc.setFill(Color.BLACK);
+            gc.setFill(Color.LIGHTSKYBLUE);
+            gc.setFont(Font.font("System", FontWeight.BOLD, 14));
             gc.fillText("Assembling board not initialized", 10, 20);
             return;
         }
@@ -82,6 +113,7 @@ public class AssemblingBoardView extends BorderPane {
         // Draw grid lines (assuming a 8x8 grid for flipped components)
         int boardSize = 8;
         gc.setStroke(gridLineColor);
+        gc.setLineWidth(1.5);
         for (int i = 0; i <= boardSize; i++) {
             gc.strokeLine(i * cellSize, 0, i * cellSize, boardSize * cellSize);
             gc.strokeLine(0, i * cellSize, boardSize * cellSize, i * cellSize);
@@ -98,54 +130,125 @@ public class AssemblingBoardView extends BorderPane {
         if (selectedX >= 0 && selectedY >= 0) {
             gc.setFill(highlightColor);
             gc.fillRect(selectedX * cellSize, selectedY * cellSize, cellSize, cellSize);
-            gc.setStroke(Color.RED);
+            gc.setStroke(Color.YELLOW);
+            gc.setLineWidth(2.0);
             gc.strokeRect(selectedX * cellSize, selectedY * cellSize, cellSize, cellSize);
         }
 
-        // Draw unflipped count
-        gc.setFill(Color.BLACK);
-        gc.fillText("Unflipped components: " + unflippedCount, 10, boardSize * cellSize + 20);
+        // Draw unflipped count with space-themed styling
+        gc.setFill(Color.LIGHTSKYBLUE);
+        gc.setFont(Font.font("System", FontWeight.BOLD, 14));
+        gc.fillText("Unflipped components: " + unflippedCount, 10, boardSize * cellSize + 25);
+
+        // Add glow effect to text
+        gc.save();
+        gc.setEffect(new Glow(0.5));
+        gc.fillText("Unflipped components: " + unflippedCount, 10, boardSize * cellSize + 25);
+        gc.restore();
     }
 
     private void drawComponent(GraphicsContext gc, int x, int y, Map<String, Object> componentData) {
+        String type = (String) componentData.get("type");
+
+        // Try to use image if available
+        String imageUrl = (String) componentData.getOrDefault("imageUrl", "");
+        boolean imageDrawn = false;
+
+        if (imageUrl != null && !imageUrl.isEmpty()) {
+            imageDrawn = drawComponentImage(gc, x, y, imageUrl);
+        }
+
+        // Fallback to color coding if image not available
+        if (!imageDrawn) {
+            drawComponentFallback(gc, x, y, componentData);
+        }
+
+        // Add selection effect
+        if (x == selectedX && y == selectedY) {
+            gc.setStroke(Color.YELLOW);
+            gc.setLineWidth(2.0);
+            gc.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
+        }
+    }
+
+    private boolean drawComponentImage(GraphicsContext gc, int x, int y, String imageUrl) {
+        try {
+            // Check image cache first
+            Image image = imageCache.get(imageUrl);
+            if (image == null) {
+                image = new Image(imageUrl, true); // Load image asynchronously
+                imageCache.put(imageUrl, image);
+            }
+
+            if (image.isError()) {
+                return false;
+            }
+
+            // Draw image with slight padding
+            gc.drawImage(
+                    image,
+                    x * cellSize + 2,
+                    y * cellSize + 2,
+                    cellSize - 4,
+                    cellSize - 4
+            );
+
+            // Add a subtle glow effect
+            gc.setStroke(Color.rgb(100, 200, 255, 0.7));
+            gc.setLineWidth(1.0);
+            gc.strokeRect(x * cellSize + 2, y * cellSize + 2, cellSize - 4, cellSize - 4);
+
+            return true;
+        } catch (Exception e) {
+            System.err.println("Error loading component image: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private void drawComponentFallback(GraphicsContext gc, int x, int y, Map<String, Object> componentData) {
         String type = (String) componentData.get("type");
         Color componentColor;
 
         // Set color based on component type
         switch (type) {
             case "ENGINE":
-                componentColor = Color.BLUE;
+                componentColor = Color.rgb(66, 133, 244, 0.8); // Blue
                 break;
             case "CANNON":
-                componentColor = Color.RED;
+                componentColor = Color.rgb(219, 68, 55, 0.8); // Red
                 break;
             case "HOLD":
-                componentColor = Color.BROWN;
+                componentColor = Color.rgb(244, 180, 0, 0.8); // Amber
                 break;
             case "CABIN":
-                componentColor = Color.PINK;
+                componentColor = Color.rgb(123, 31, 162, 0.8); // Purple
                 break;
             case "VITAL_SUPPORT":
-                componentColor = Color.GREEN;
+                componentColor = Color.rgb(15, 157, 88, 0.8); // Green
                 break;
             case "ENERGY_HOLDER":
-                componentColor = Color.YELLOW;
+                componentColor = Color.rgb(255, 193, 7, 0.8); // Yellow
                 break;
             case "SHIELD":
-                componentColor = Color.PURPLE;
+                componentColor = Color.rgb(66, 66, 244, 0.8); // Deep Blue
                 break;
             default:
-                componentColor = Color.GRAY;
+                componentColor = Color.rgb(97, 97, 97, 0.8); // Gray
         }
 
-        // Draw component
+        // Draw component with cool space-themed effect
         gc.setFill(componentColor);
-        gc.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+        gc.fillRoundRect(x * cellSize + 3, y * cellSize + 3, cellSize - 6, cellSize - 6, 10, 10);
+
+        // Add a subtle glow/border effect
+        gc.setStroke(componentColor.brighter());
+        gc.setLineWidth(2.0);
+        gc.strokeRoundRect(x * cellSize + 3, y * cellSize + 3, cellSize - 6, cellSize - 6, 10, 10);
 
         // Draw component identifier
-        gc.setFill(Color.BLACK);
+        gc.setFill(Color.WHITE);
         Font originalFont = gc.getFont();
-        gc.setFont(Font.font("System", FontWeight.BOLD, 12));
+        gc.setFont(Font.font("System", FontWeight.BOLD, 14));
 
         String identifier = "";
         switch (type) {
@@ -172,10 +275,12 @@ public class AssemblingBoardView extends BorderPane {
                 break;
         }
 
-        // Draw the identifier in the center of the cell
+        // Draw the identifier in the center of the cell with a slight shadow effect
+        gc.setEffect(new DropShadow(2, Color.BLACK));
         gc.fillText(identifier,
                 x * cellSize + cellSize/2 - gc.getFont().getSize()/4,
                 y * cellSize + cellSize/2 + gc.getFont().getSize()/4);
+        gc.setEffect(null);
 
         gc.setFont(originalFont);
     }
@@ -227,12 +332,20 @@ public class AssemblingBoardView extends BorderPane {
             MenuItem pickItem = new MenuItem("Pick Component");
             pickItem.setOnAction(e ->
                     gameGUI.processCommand("pickFlippedComponent", selectedX, selectedY));
-            contextMenu.getItems().add(pickItem);
 
             MenuItem bookItem = new MenuItem("Book Component");
             bookItem.setOnAction(e ->
                     gameGUI.processCommand("setBookedComponent", selectedX, selectedY));
-            contextMenu.getItems().add(bookItem);
+
+            // Apply styling to the menu items
+            String menuItemStyle = "-fx-text-fill: white; -fx-font-weight: bold; -fx-background-color: rgba(20, 30, 60, 0.9);";
+            pickItem.setStyle(menuItemStyle);
+            bookItem.setStyle(menuItemStyle);
+
+            contextMenu.getItems().addAll(pickItem, bookItem);
+
+            // Style the context menu
+            contextMenu.setStyle("-fx-background-color: rgba(20, 30, 60, 0.9); -fx-background-radius: 8; -fx-border-color: #29B6F6; -fx-border-width: 1; -fx-border-radius: 8;");
 
             // Show the menu
             contextMenu.show(canvas, x, y);

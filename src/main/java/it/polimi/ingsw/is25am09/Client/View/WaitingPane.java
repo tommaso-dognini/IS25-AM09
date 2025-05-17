@@ -337,6 +337,7 @@ public class WaitingPane extends GameStatePane {
         return list;
     }
 
+
     private Button createStartButton() {
         Button button = new Button("LAUNCH MISSION");
         button.setOnAction(e -> onStartGame());

@@ -144,6 +144,7 @@ public class LoginDialog {
             resultRef.set(null);
             dialog.setResult(null);
             dialog.close();
+
         });
         
         // Validazione del campo nome

@@ -6,13 +6,20 @@ import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.*;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.effect.Glow;
+import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class HandledComponentView extends BorderPane {
@@ -20,39 +27,182 @@ public class HandledComponentView extends BorderPane {
     private final Canvas canvas;
     private Map<String, Object> handledComponent;
 
+    // Cache for loaded images
+    private final Map<String, Image> imageCache = new HashMap<>();
+
     public HandledComponentView(GameGUI gameGUI) {
         this.gameGUI = gameGUI;
 
-        // Create canvas for drawing the component
-        this.canvas = new Canvas(200, 200);
+        // Create canvas for drawing the component with more space
+        this.canvas = new Canvas(250, 250);
 
-        // Create control buttons
-        Button rotateButton = new Button("Rotate");
+        // Set size constraints to prevent infinite growth
+        setMinWidth(200);
+        setPrefWidth(250);
+        setMaxWidth(300);
+
+        setMinHeight(300);
+        setPrefHeight(400);
+        setMaxHeight(500);
+
+        // Apply space-themed styling
+        setStyle(
+                "-fx-background-color: rgba(20, 30, 60, 0.6);" +
+                        "-fx-background-radius: 15;" +
+                        "-fx-border-color: #43A047;" +
+                        "-fx-border-width: 2;" +
+                        "-fx-border-radius: 15;" +
+                        "-fx-padding: 10;"
+        );
+
+        // Add drop shadow effect
+        setEffect(new DropShadow(10, Color.GREEN));
+
+        // Add stylish title
+        Text titleText = new Text("HANDLED COMPONENT");
+        titleText.setFont(Font.font("System", FontWeight.BOLD, 16));
+        titleText.setFill(Color.LIGHTGREEN);
+        titleText.setEffect(new DropShadow(5, Color.GREEN));
+
+        BorderPane titlePane = new BorderPane(titleText);
+        titlePane.setStyle("-fx-padding: 5 0 10 0;");
+        setTop(titlePane);
+
+        // Create control buttons with space theme
+        Button rotateButton = createSpaceButton("Rotate", "#4285F4");
         rotateButton.setOnAction(e -> onRotate());
 
-        Button throwButton = new Button("Throw");
+        Button throwButton = createSpaceButton("Throw", "#DB4437");
         throwButton.setOnAction(e -> onThrow());
 
+        Button placeButton = createSpaceButton("Place", "#0F9D58");
+        placeButton.setOnAction(e -> onPlace());
+
         // Create controls container
-        HBox controlsBox = new HBox(10, rotateButton, throwButton);
+        HBox controlsBox = new HBox(15, rotateButton, placeButton, throwButton);
         controlsBox.setAlignment(Pos.CENTER);
-        controlsBox.setPadding(new Insets(10));
+        controlsBox.setPadding(new Insets(15, 10, 10, 10));
 
         // Create main container
         VBox mainContainer = new VBox(10, canvas, controlsBox);
         mainContainer.setAlignment(Pos.CENTER);
+        mainContainer.setMinHeight(300);
+        mainContainer.setPrefHeight(380);
+        mainContainer.setMaxHeight(450);
 
         setCenter(mainContainer);
-        setBorder(new javafx.scene.layout.Border(new javafx.scene.layout.BorderStroke(
-                javafx.scene.paint.Color.BLACK,
-                javafx.scene.layout.BorderStrokeStyle.SOLID,
-                new javafx.scene.layout.CornerRadii(5),
-                javafx.scene.layout.BorderWidths.DEFAULT)));
+    }
 
-        // Add title
-        Label titleLabel = new Label("Current Handled Component");
-        titleLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
-        setTop(titleLabel);
+    private Button createSpaceButton(String text, String colorId) {
+        Button button = new Button(text);
+
+        // Mappa i colori a valori esadecimali specifici
+        String baseColor;
+        String lightColor;
+        String darkColor;
+
+        switch (colorId) {
+            case "#4285F4": // Blue
+                baseColor = "#4285F4";
+                lightColor = "#90CAF9";
+                darkColor = "#1A73E8";
+                break;
+            case "#DB4437": // Red
+                baseColor = "#DB4437";
+                lightColor = "#EF9A9A";
+                darkColor = "#C62828";
+                break;
+            case "#0F9D58": // Green
+                baseColor = "#0F9D58";
+                lightColor = "#81C784";
+                darkColor = "#2E7D32";
+                break;
+            case "#F4B400": // Yellow/Amber
+                baseColor = "#F4B400";
+                lightColor = "#FFECB3";
+                darkColor = "#E65100";
+                break;
+            default: // Fallback to blue
+                baseColor = "#4285F4";
+                lightColor = "#90CAF9";
+                darkColor = "#1A73E8";
+        }
+
+        // Set space-themed styling
+        button.setStyle(
+                "-fx-background-color: linear-gradient(" + baseColor + ", " + darkColor + ");" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-border-color: " + lightColor + ";" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 20;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-padding: 10 20 10 20;"
+        );
+
+        // Add shadow effect
+        DropShadow shadow = new DropShadow(5, Color.rgb(0, 0, 0, 0.7));
+        button.setEffect(shadow);
+
+        // Add hover effects
+        button.setOnMouseEntered(e -> {
+            button.setStyle(
+                    "-fx-background-color: linear-gradient(" + lightColor + ", " + baseColor + ");" +
+                            "-fx-background-radius: 20;" +
+                            "-fx-text-fill: white;" +
+                            "-fx-border-color: white;" +
+                            "-fx-border-width: 1;" +
+                            "-fx-border-radius: 20;" +
+                            "-fx-font-weight: bold;" +
+                            "-fx-font-size: 14px;" +
+                            "-fx-padding: 10 20 10 20;"
+            );
+
+            // Enhance shadow on hover
+            shadow.setRadius(7);
+            button.setEffect(shadow);
+
+            // Add gentle pulse effect
+            javafx.animation.ScaleTransition scaleTransition =
+                    new javafx.animation.ScaleTransition(javafx.util.Duration.millis(200), button);
+            scaleTransition.setFromX(1.0);
+            scaleTransition.setFromY(1.0);
+            scaleTransition.setToX(1.05);
+            scaleTransition.setToY(1.05);
+            scaleTransition.setCycleCount(1);
+            scaleTransition.play();
+        });
+
+        button.setOnMouseExited(e -> {
+            button.setStyle(
+                    "-fx-background-color: linear-gradient(" + baseColor + ", " + darkColor + ");" +
+                            "-fx-background-radius: 20;" +
+                            "-fx-text-fill: white;" +
+                            "-fx-border-color: " + lightColor + ";" +
+                            "-fx-border-width: 1;" +
+                            "-fx-border-radius: 20;" +
+                            "-fx-font-weight: bold;" +
+                            "-fx-font-size: 14px;" +
+                            "-fx-padding: 10 20 10 20;"
+            );
+
+            // Restore normal shadow
+            shadow.setRadius(5);
+            button.setEffect(shadow);
+
+            // Restore normal scale
+            javafx.animation.ScaleTransition scaleTransition =
+                    new javafx.animation.ScaleTransition(javafx.util.Duration.millis(200), button);
+            scaleTransition.setFromX(1.05);
+            scaleTransition.setFromY(1.05);
+            scaleTransition.setToX(1.0);
+            scaleTransition.setToY(1.0);
+            scaleTransition.setCycleCount(1);
+            scaleTransition.play();
+        });
+
+        return button;
     }
 
     public void updateView() {
@@ -65,52 +215,205 @@ public class HandledComponentView extends BorderPane {
     private void drawHandledComponent() {
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        // Clear canvas
-        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+        // Create a nice space background with stars
+        createSpaceBackground(gc);
 
         if (handledComponent == null || handledComponent.isEmpty()) {
-            gc.setFill(Color.BLACK);
-            gc.fillText("No component in hand", 10, 20);
+            drawEmptyState(gc);
             return;
         }
 
+        // Get component type
         String type = (String) handledComponent.get("type");
+
+        // Try to use image if available
+        String imageUrl = (String) handledComponent.getOrDefault("imageUrl", "");
+        boolean imageDrawn = false;
+
+        if (imageUrl != null && !imageUrl.isEmpty()) {
+            imageDrawn = drawComponentImage(gc, imageUrl);
+        }
+
+        // Fallback to color coding if image not available
+        if (!imageDrawn) {
+            drawComponentFallback(gc, handledComponent);
+        }
+    }
+
+    private void createSpaceBackground(GraphicsContext gc) {
+        // Clear canvas
+        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
+        // Create a space background
+        Stop[] stops = new Stop[] {
+                new Stop(0, Color.rgb(10, 10, 40, 0.8)),
+                new Stop(0.5, Color.rgb(20, 20, 70, 0.7)),
+                new Stop(1, Color.rgb(5, 5, 20, 0.8))
+        };
+
+        LinearGradient gradient = new LinearGradient(0, 0, 1, 1, true,
+                javafx.scene.paint.CycleMethod.NO_CYCLE, stops);
+
+        gc.setFill(gradient);
+        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
+        // Draw some "stars"
+        gc.setFill(Color.WHITE);
+        java.util.Random random = new java.util.Random(123); // Fixed seed for consistent stars
+
+        for (int i = 0; i < 50; i++) {
+            double x = random.nextDouble() * canvas.getWidth();
+            double y = random.nextDouble() * canvas.getHeight();
+            double size = random.nextDouble() * 2 + 0.5;
+
+            gc.fillOval(x, y, size, size);
+        }
+    }
+
+    private void drawEmptyState(GraphicsContext gc) {
+        // Add a message
+        gc.setFill(Color.LIGHTGREEN);
+        gc.setFont(Font.font("System", FontWeight.BOLD, 16));
+        gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
+
+        String message = "No component in hand\nPickup a component\nfrom the depot";
+        gc.fillText(message, canvas.getWidth() / 2, canvas.getHeight() / 2);
+
+        // Add a slight glow effect
+        gc.setEffect(new Glow(0.3));
+        gc.fillText(message, canvas.getWidth() / 2, canvas.getHeight() / 2);
+        gc.setEffect(null);
+
+        // Draw a helpful indicator arrow pointing up
+        gc.setStroke(Color.LIGHTGREEN);
+        gc.setLineWidth(2.0);
+
+        double arrowX = canvas.getWidth() / 2;
+        double arrowY = canvas.getHeight() / 2 + 50;
+        double arrowSize = 20;
+
+        // Arrow
+        gc.strokeLine(arrowX, arrowY - arrowSize, arrowX, arrowY + arrowSize);
+        gc.strokeLine(arrowX, arrowY - arrowSize, arrowX - arrowSize/2, arrowY - arrowSize/2);
+        gc.strokeLine(arrowX, arrowY - arrowSize, arrowX + arrowSize/2, arrowY - arrowSize/2);
+    }
+
+    private boolean drawComponentImage(GraphicsContext gc, String imageUrl) {
+        try {
+            // Check image cache first
+            Image image = imageCache.get(imageUrl);
+            if (image == null) {
+                image = new Image(imageUrl, true); // Load image asynchronously
+                imageCache.put(imageUrl, image);
+            }
+
+            if (image.isError()) {
+                return false;
+            }
+
+            // Draw image larger and centered
+            gc.drawImage(
+                    image,
+                    (canvas.getWidth() - 150) / 2,
+                    40,
+                    150,
+                    150
+            );
+
+            // Add a subtle glowing effect
+            DropShadow glow = new DropShadow(15, Color.LIGHTGREEN);
+            gc.setEffect(glow);
+            gc.setStroke(Color.LIGHTGREEN);
+            gc.setLineWidth(2.0);
+            gc.strokeRoundRect(
+                    (canvas.getWidth() - 160) / 2,
+                    35,
+                    170,
+                    160,
+                    15,
+                    15
+            );
+            gc.setEffect(null);
+
+            // Add component details below the image
+            drawComponentDetails(gc);
+
+            return true;
+        } catch (Exception e) {
+            System.err.println("Error loading component image: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private void drawComponentFallback(GraphicsContext gc, Map<String, Object> component) {
+        String type = (String) component.get("type");
         Color componentColor;
 
         // Set color based on component type
         switch (type) {
             case "ENGINE":
-                componentColor = Color.BLUE;
+                componentColor = Color.rgb(66, 133, 244, 0.8); // Blue
                 break;
             case "CANNON":
-                componentColor = Color.RED;
+                componentColor = Color.rgb(219, 68, 55, 0.8); // Red
                 break;
             case "HOLD":
-                componentColor = Color.BROWN;
+                componentColor = Color.rgb(244, 180, 0, 0.8); // Amber
                 break;
             case "CABIN":
-                componentColor = Color.PINK;
+                componentColor = Color.rgb(123, 31, 162, 0.8); // Purple
                 break;
             case "VITAL_SUPPORT":
-                componentColor = Color.GREEN;
+                componentColor = Color.rgb(15, 157, 88, 0.8); // Green
                 break;
             case "ENERGY_HOLDER":
-                componentColor = Color.YELLOW;
+                componentColor = Color.rgb(255, 193, 7, 0.8); // Yellow
                 break;
             case "SHIELD":
-                componentColor = Color.PURPLE;
+                componentColor = Color.rgb(66, 66, 244, 0.8); // Deep Blue
                 break;
             default:
-                componentColor = Color.GRAY;
+                componentColor = Color.rgb(97, 97, 97, 0.8); // Gray
         }
 
-        // Draw component
+        // Draw component with cool space-themed effect
         gc.setFill(componentColor);
-        gc.fillRect(50, 50, 100, 100);
+        gc.fillRoundRect(
+                (canvas.getWidth() - 150) / 2,
+                40,
+                150,
+                150,
+                20,
+                20
+        );
+
+        // Add a subtle glow/border effect
+        gc.setStroke(componentColor.brighter());
+        gc.setLineWidth(3.0);
+        gc.strokeRoundRect(
+                (canvas.getWidth() - 150) / 2,
+                40,
+                150,
+                150,
+                20,
+                20
+        );
+
+        // Add inner details
+        gc.setStroke(componentColor.darker());
+        gc.setLineWidth(1.5);
+        gc.strokeRoundRect(
+                (canvas.getWidth() - 130) / 2,
+                50,
+                110,
+                130,
+                15,
+                15
+        );
 
         // Draw component identifier
-        gc.setFill(Color.BLACK);
-        gc.setFont(Font.font("System", FontWeight.BOLD, 30));
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font("System", FontWeight.BOLD, 50));
 
         String identifier = "";
         switch (type) {
@@ -138,70 +441,107 @@ public class HandledComponentView extends BorderPane {
         }
 
         // Draw the identifier in the center
-        gc.fillText(identifier, 100, 110);
+        gc.setEffect(new DropShadow(5, Color.BLACK));
+        gc.fillText(
+                identifier,
+                canvas.getWidth() / 2 - gc.getFont().getSize() / 4,
+                115
+        );
+        gc.setEffect(null);
 
-        // Draw component details
-        gc.setFont(Font.font("System", 14));
-        int y = 170;
+        // Add component details
+        drawComponentDetails(gc);
+    }
 
-        // Type
-        gc.fillText("Type: " + type, 10, y);
-        y += 20;
+    private void drawComponentDetails(GraphicsContext gc) {
+        if (handledComponent == null || handledComponent.isEmpty()) {
+            return;
+        }
+
+        String type = (String) handledComponent.get("type");
+
+        // Draw component details at the bottom of canvas
+        gc.setFill(Color.LIGHTGREEN);
+        gc.setFont(Font.font("System", FontWeight.BOLD, 16));
+        gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
+        gc.fillText(
+                "Component Type: " + formatTypeForDisplay(type),
+                canvas.getWidth() / 2,
+                210
+        );
 
         // Add type-specific details
+        gc.setFont(Font.font("System", FontWeight.NORMAL, 14));
+        int y = 230;
+
         switch (type) {
             case "ENGINE":
                 String pointing = (String) handledComponent.get("pointing");
                 boolean isDouble = (boolean) handledComponent.getOrDefault("is_double", false);
-                gc.fillText("Pointing: " + pointing, 10, y);
-                y += 20;
+                gc.fillText("Pointing: " + pointing, canvas.getWidth() / 2, y);
                 if (isDouble) {
-                    gc.fillText("Double Engine", 10, y);
+                    gc.fillText("Double Engine", canvas.getWidth() / 2, y + 20);
                 }
                 break;
 
             case "CANNON":
                 pointing = (String) handledComponent.get("pointing");
                 isDouble = (boolean) handledComponent.getOrDefault("is_double", false);
-                gc.fillText("Pointing: " + pointing, 10, y);
-                y += 20;
+                gc.fillText("Pointing: " + pointing, canvas.getWidth() / 2, y);
                 if (isDouble) {
-                    gc.fillText("Double Cannon", 10, y);
+                    gc.fillText("Double Cannon", canvas.getWidth() / 2, y + 20);
                 }
                 break;
 
             case "HOLD":
                 int size = (int) handledComponent.getOrDefault("size", 0);
                 boolean isSpecial = (boolean) handledComponent.getOrDefault("is_special", false);
-                gc.fillText("Size: " + size, 10, y);
-                y += 20;
+                gc.fillText("Size: " + size, canvas.getWidth() / 2, y);
                 if (isSpecial) {
-                    gc.fillText("Special Hold", 10, y);
+                    gc.fillText("Special Hold", canvas.getWidth() / 2, y + 20);
                 }
                 break;
 
             case "CABIN":
                 int maxInhabitants = 2; // Default value
-                gc.fillText("Max inhabitants: " + maxInhabitants, 10, y);
+                gc.fillText("Max inhabitants: " + maxInhabitants, canvas.getWidth() / 2, y);
                 break;
 
             case "SHIELD":
                 Object protectedSides = handledComponent.get("protected_sides");
                 if (protectedSides != null) {
-                    gc.fillText("Protected sides: " + protectedSides, 10, y);
+                    gc.fillText("Protected sides: " + protectedSides, canvas.getWidth() / 2, y);
                 }
                 break;
 
             case "ENERGY_HOLDER":
                 int maxBatteries = (int) handledComponent.getOrDefault("max_batteries", 0);
-                gc.fillText("Max batteries: " + maxBatteries, 10, y);
+                gc.fillText("Max batteries: " + maxBatteries, canvas.getWidth() / 2, y);
                 break;
 
             case "VITAL_SUPPORT":
                 String color = (String) handledComponent.getOrDefault("color", "");
-                gc.fillText("For: " + color + " aliens", 10, y);
+                gc.fillText("For: " + color + " aliens", canvas.getWidth() / 2, y);
                 break;
         }
+    }
+
+    private String formatTypeForDisplay(String type) {
+        if (type == null) return "";
+
+        // Convert SNAKE_CASE to Title Case
+        String[] words = type.split("_");
+        StringBuilder result = new StringBuilder();
+
+        for (String word : words) {
+            if (word.length() > 0) {
+                result.append(word.substring(0, 1).toUpperCase());
+                result.append(word.substring(1).toLowerCase());
+                result.append(" ");
+            }
+        }
+
+        return result.toString().trim();
     }
 
     private void onRotate() {
@@ -210,5 +550,118 @@ public class HandledComponentView extends BorderPane {
 
     private void onThrow() {
         gameGUI.processCommand("throwComponent");
+    }
+
+    private void onPlace() {
+        // Show dialog to get coordinates
+        Dialog<javafx.util.Pair<Integer, Integer>> dialog = new Dialog<>();
+        dialog.setTitle("Place Component");
+        dialog.setHeaderText("Enter coordinates to place the component");
+
+        // Apply space styling to dialog
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.getStyleClass().add("dialog-pane");
+        dialogPane.setStyle(
+                "-fx-background-color: rgba(20, 30, 60, 0.9);" +
+                        "-fx-background-radius: 15;" +
+                        "-fx-border-color: #43A047;" +
+                        "-fx-border-width: 2;" +
+                        "-fx-border-radius: 15;"
+        );
+
+        dialogPane.setEffect(new DropShadow(15, Color.GREEN));
+
+        // Set header styling
+        Text headerTextNode = new Text(dialog.getHeaderText());
+        headerTextNode.setFont(Font.font("System", FontWeight.BOLD, 14));
+        headerTextNode.setFill(Color.LIGHTGREEN);
+        headerTextNode.setEffect(new DropShadow(5, Color.GREEN));
+        dialogPane.setHeader(new HBox(10, headerTextNode));
+
+        // Set button types
+        ButtonType placeButtonType = new ButtonType("Place", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(placeButtonType, ButtonType.CANCEL);
+
+        // Create grid for inputs
+        javafx.scene.layout.GridPane grid = new javafx.scene.layout.GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(20, 20, 10, 10));
+
+        TextField xField = new TextField();
+        xField.setPromptText("X");
+        xField.setStyle(
+                "-fx-background-color: rgba(40, 60, 100, 0.8);" +
+                        "-fx-text-fill: white;" +
+                        "-fx-prompt-text-fill: lightgray;" +
+                        "-fx-border-color: #43A047;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 5;"
+        );
+
+        TextField yField = new TextField();
+        yField.setPromptText("Y");
+        yField.setStyle(
+                "-fx-background-color: rgba(40, 60, 100, 0.8);" +
+                        "-fx-text-fill: white;" +
+                        "-fx-prompt-text-fill: lightgray;" +
+                        "-fx-border-color: #43A047;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 5;"
+        );
+
+        Label xLabel = new Label("X:");
+        xLabel.setTextFill(Color.LIGHTGREEN);
+        Label yLabel = new Label("Y:");
+        yLabel.setTextFill(Color.LIGHTGREEN);
+
+        grid.add(xLabel, 0, 0);
+        grid.add(xField, 1, 0);
+        grid.add(yLabel, 0, 1);
+        grid.add(yField, 1, 1);
+
+        dialog.getDialogPane().setContent(grid);
+
+        // Style buttons
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(placeButtonType);
+        okButton.setStyle(
+                "-fx-background-color: linear-gradient(#43A047, #2E7D32);" +
+                        "-fx-background-radius: 15;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-border-color: #81C784;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 15;" +
+                        "-fx-font-weight: bold;"
+        );
+
+        Button cancelButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL);
+        cancelButton.setStyle(
+                "-fx-background-color: linear-gradient(#616161, #212121);" +
+                        "-fx-background-radius: 15;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-border-color: #9E9E9E;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 15;" +
+                        "-fx-font-weight: bold;"
+        );
+
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == placeButtonType) {
+                try {
+                    int x = Integer.parseInt(xField.getText());
+                    int y = Integer.parseInt(yField.getText());
+                    return new javafx.util.Pair<>(x, y);
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+            }
+            return null;
+        });
+
+        java.util.Optional<javafx.util.Pair<Integer, Integer>> result = dialog.showAndWait();
+
+        result.ifPresent(pair -> {
+            gameGUI.processCommand("placeComponent", pair.getKey(), pair.getValue());
+        });
     }
 }

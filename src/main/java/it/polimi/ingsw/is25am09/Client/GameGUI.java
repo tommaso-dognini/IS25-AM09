@@ -596,6 +596,11 @@ public class GameGUI extends Application implements ClientConnection {
                     update.getDescription()
             ));
         }
+        else if("Connection reset".contains(update.getDescription()))
+        {
+            primaryStage.close();
+            return;
+        }
 
         // Continue processing update normally
         Platform.runLater(() -> statusPanel.showNotification(update.getMessageType() + ": " + update.getDescription()));

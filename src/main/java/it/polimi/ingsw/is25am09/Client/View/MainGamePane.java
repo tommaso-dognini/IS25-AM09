@@ -1,8 +1,11 @@
 package it.polimi.ingsw.is25am09.Client.View;
 import it.polimi.ingsw.is25am09.Client.GameGUI;
 import it.polimi.ingsw.is25am09.Client.View.*;
+import javafx.geometry.Insets;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -14,6 +17,11 @@ public class MainGamePane extends StackPane {
 
     public MainGamePane(GameGUI gameGUI) {
         this.gameGUI = gameGUI;
+
+        // Set sizing constraints to prevent infinite expansion
+        setMinSize(800, 600);
+        setPrefSize(1000, 750);
+        // No max size to allow responsive behavior, but content will be constrained
 
         // Initialize state panes
         statePanes = new HashMap<>();
@@ -27,9 +35,20 @@ public class MainGamePane extends StackPane {
         statePanes.put("CHECKTURN", new CheckTurnPane(gameGUI));
         statePanes.put("REWARD", new RewardPane(gameGUI));
 
-        // Add all panes to stack, only the current one will be visible
+        // Apply size constraints to all panes to prevent infinite expansion
         for (GameStatePane pane : statePanes.values()) {
+            // Let the panes fill the available space but prevent them from forcing expansion
+            pane.setMinSize(800, 600);
+            pane.setPrefSize(1000, 750);
+            pane.setMaxSize(USE_COMPUTED_SIZE, USE_COMPUTED_SIZE);
+
+            // Set fitting constraints - these prevent a child from forcing its parent larger
+            StackPane.setMargin(pane, new Insets(0));
+
+            // Make sure each pane is initially invisible
             pane.setVisible(false);
+
+            // Add to container
             getChildren().add(pane);
         }
 
