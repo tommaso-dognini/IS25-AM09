@@ -27,7 +27,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
      * @param firePower the fire power of the card
      * @param crewNumberToRemove the number of crew members to remove as part of the card's effect
      */
-    public SlaversCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
+    public SlaversCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                        int numCosmicCredits, int firePower, int crewNumberToRemove) {
         super(name, dayToUse, usableOnce, game, level, numCosmicCredits, firePower);
         this.crewNumberToRemove = crewNumberToRemove;

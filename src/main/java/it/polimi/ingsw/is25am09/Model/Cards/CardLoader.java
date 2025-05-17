@@ -58,6 +58,7 @@ public class CardLoader {
                 int level = node.get("level").asInt();
                 int numCosmicCredits = node.get("numCosmicCredits").asInt();
                 int firePower = node.get("firePower").asInt();
+                String path = node.get("img").asText();
                 int crewNumberToRemove = node.get("crewNumberToRemove").asInt();
                 Card card = CardFactory.createCard(
                         CardType.SLAVERS,
@@ -66,6 +67,7 @@ public class CardLoader {
                         usableOnce,
                         game,
                         level,
+                        path,
                         numCosmicCredits, firePower, crewNumberToRemove);
                 cards.add(card);
             }
@@ -78,6 +80,7 @@ public class CardLoader {
                 int dayToUse = node.get("dayToUse").asInt();
                 boolean usableOnce = node.get("usableOnce").asBoolean();
                 int level = node.get("level").asInt();
+                String path = node.get("img").asText();
                 List<WarZoneLine> warZoneLineList = new ArrayList<>();
                 for (JsonNode el : node.get("warZoneLines")) {
                     warZoneLineList.add(WarZoneLine.valueOf(el.asText()));
@@ -110,6 +113,7 @@ public class CardLoader {
                         usableOnce,
                         game,
                         level,
+                        path,
                         warZoneLines, penaltyLines, penaltyValues, meteorsList);
                 cards.add(card);
             }
@@ -123,6 +127,7 @@ public class CardLoader {
                 boolean usableOnce = node.get("usableOnce").asBoolean();
                 int level = node.get("level").asInt();
                 int priceInCrew = node.get("priceInCrew").asInt();
+                String path = node.get("img").asText();
                 int numCosmicCredits = node.get("numCosmicCredits").asInt();
                 Card card = CardFactory.createCard(
                         CardType.ABANDONED_SHIP,
@@ -131,6 +136,7 @@ public class CardLoader {
                         usableOnce,
                         game,
                         level,
+                        path,
                         priceInCrew, numCosmicCredits);
                 cards.add(card);
             }
@@ -143,13 +149,15 @@ public class CardLoader {
                 int dayToUse = node.get("dayToUse").asInt();
                 boolean usableOnce = node.get("usableOnce").asBoolean();
                 int level = node.get("level").asInt();
+                String path = node.get("img").asText();
                 Card card = CardFactory.createCard(
                         CardType.EPIDEMY,
                         name,
                         dayToUse,
                         usableOnce,
                         game,
-                        level);
+                        level,
+                        path);
                 cards.add(card);
             }
         }
@@ -161,6 +169,7 @@ public class CardLoader {
                 int dayToUse = node.get("dayToUse").asInt();
                 boolean usableOnce = node.get("usableOnce").asBoolean();
                 int level = node.get("level").asInt();
+                String path = node.get("img").asText();
                 List<Meteor> meteorsList = new ArrayList<>();
                 for (JsonNode mNode : node.get("meteorsList")) {
                     int size = mNode.get("size").asInt();
@@ -174,6 +183,7 @@ public class CardLoader {
                         usableOnce,
                         game,
                         level,
+                        path,
                         meteorsList);
                 cards.add(card);
             }
@@ -188,6 +198,7 @@ public class CardLoader {
                 int level = node.get("level").asInt();
                 int numCosmicCredits = node.get("numCosmicCredits").asInt();
                 int firePower = node.get("firePower").asInt();
+                String path = node.get("img").asText();
                 List<Shot> shotsList = new ArrayList<>();
                 for (JsonNode sNode : node.get("shotsList")) {
                     int size = sNode.get("size").asInt();
@@ -201,6 +212,7 @@ public class CardLoader {
                         usableOnce,
                         game,
                         level,
+                        path,
                         numCosmicCredits, firePower, shotsList);
                 cards.add(card);
             }
@@ -213,13 +225,15 @@ public class CardLoader {
                 int dayToUse = node.get("dayToUse").asInt();
                 boolean usableOnce = node.get("usableOnce").asBoolean();
                 int level = node.get("level").asInt();
+                String path = node.get("img").asText();
                 Card card = CardFactory.createCard(
                         CardType.STAR_DUST,
                         name,
                         dayToUse,
                         usableOnce,
                         game,
-                        level);
+                        level,
+                        path);
                 cards.add(card);
             }
         }
@@ -231,6 +245,7 @@ public class CardLoader {
                 int dayToUse = node.get("dayToUse").asInt();
                 boolean usableOnce = node.get("usableOnce").asBoolean();
                 int level = node.get("level").asInt();
+                String path = node.get("img").asText();
                 Map<Planet, Player> planetsMap = new HashMap<>();
                 for (JsonNode mappingNode : node.get("planetsMap")) {
                     JsonNode planetNode = mappingNode.get("planet");
@@ -253,6 +268,7 @@ public class CardLoader {
                         usableOnce,
                         game,
                         level,
+                        path,
                         planetsMap);
                 cards.add(card);
             }
@@ -267,6 +283,7 @@ public class CardLoader {
                 int level = node.get("level").asInt();
                 int penaltyPoints = node.get("penaltyPoints").asInt();
                 int firePower = node.get("firePower").asInt();
+                String path = node.get("img").asText();
                 JsonNode rewardNode = node.get("reward");
                 Map<ResourceType, Integer> reward = new HashMap<>();
                 Iterator<String> fields = rewardNode.fieldNames();
@@ -283,6 +300,7 @@ public class CardLoader {
                         usableOnce,
                         game,
                         level,
+                        path,
                         penaltyPoints, firePower, reward);
                 cards.add(card);
             }
@@ -295,13 +313,15 @@ public class CardLoader {
                 int dayToUse = node.get("dayToUse").asInt();
                 boolean usableOnce = node.get("usableOnce").asBoolean();
                 int level = node.get("level").asInt();
+                String path = node.get("img").asText();
                 Card card = CardFactory.createCard(
                         CardType.OPEN_SPACE,
                         name,
                         dayToUse,
                         usableOnce,
                         game,
-                        level);
+                        level,
+                        path);
                 cards.add(card);
             }
         }
@@ -312,6 +332,7 @@ public class CardLoader {
                 int dayToUse = node.get("dayToUse").asInt();
                 boolean usableOnce = node.get("usableOnce").asBoolean();
                 int level = node.get("level").asInt();
+                String path = node.get("img").asText();
                 int crewNumberNeeded = node.get("crewNumberNeeded").asInt();
                 JsonNode resourcesNode = node.get("resources");
                 Map<ResourceType, Integer> resources = new HashMap<>();
@@ -328,6 +349,7 @@ public class CardLoader {
                         usableOnce,
                         game,
                         level,
+                        path,
                         crewNumberNeeded, resources);
                 cards.add(card);
             }

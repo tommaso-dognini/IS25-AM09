@@ -7,9 +7,9 @@ public final class EnergyHolderComponent extends ShipComponent{
     private final int totalNumOfBatteries;
     private int numOfBatteries;
 
-    public EnergyHolderComponent(Map<Side, Integer> connectorsMap,
+    public EnergyHolderComponent(Map<Side, Integer> connectorsMap, String path,
                                  int size, int numOfBatteries){
-        super(connectorsMap);
+        super(connectorsMap, path);
         this.flipped=false;
         this.size = size;
         this.totalNumOfBatteries = numOfBatteries;

@@ -8,10 +8,11 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
     protected Map<Side, Integer> connectorsMap;   //Gli interi vanno da 0 (liscio) a 3 (universale)
     protected boolean flipped;
     protected boolean welded = false;
+    protected String imagePath;
 
     //Constructor methods
 
-    public ShipComponent(Map<Side, Integer> connectorsMap) {
+    public ShipComponent(Map<Side, Integer> connectorsMap, String path) {
         this.connectorsMap = connectorsMap;
         this.flipped = false;
     }

@@ -6,8 +6,8 @@ public sealed class EngineComponent extends ShipComponent permits DoubleEngineCo
     protected boolean active;
     protected Side pointing;
 
-    public EngineComponent(Map<Side, Integer> connectorsMap){
-        super(connectorsMap);
+    public EngineComponent(Map<Side, Integer> connectorsMap, String path){
+        super(connectorsMap, path);
         this.flipped=false;
         this.active = false;
         this.pointing = Side.SOUTH;

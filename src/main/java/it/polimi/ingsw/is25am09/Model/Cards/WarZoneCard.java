@@ -46,10 +46,10 @@ public class WarZoneCard extends Card {
     private int shotIndex;
     private int penaltyLine;
 
-    public WarZoneCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
+    public WarZoneCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                        WarZoneLine[] warZoneLines, PenaltyLine[] penaltyLines,
                        int[] penaltyValues, List<Shot> shotsList) {
-        super(name, dayToUse, usableOnce, game, level);
+        super(name, dayToUse, usableOnce, game, level, path);
         this.warZoneLines = warZoneLines;
         this.penaltyLines = penaltyLines;
         this.penaltyValues = penaltyValues;

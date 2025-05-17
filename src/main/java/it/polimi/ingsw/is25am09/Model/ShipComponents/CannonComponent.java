@@ -5,8 +5,8 @@ import java.util.*;
 public sealed class CannonComponent extends ShipComponent permits DoubleCannonComponent {
     protected Side pointing;
 
-    public CannonComponent(Map<Side, Integer> connectorsMap){
-        super(connectorsMap);
+    public CannonComponent(Map<Side, Integer> connectorsMap, String path){
+        super(connectorsMap, path);
         this.flipped=false;
         this.pointing = Side.NORTH;
     }

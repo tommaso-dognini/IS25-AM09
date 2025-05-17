@@ -22,8 +22,8 @@ public class OpenSpaceCard extends Card {
      * @param game         the current game instance.
      * @param level        the level of the card.
      */
-    public OpenSpaceCard(String name, int dayToUse, boolean usableOnce, Game game, int level) {
-        super(name, dayToUse, usableOnce, game, level);
+    public OpenSpaceCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
+        super(name, dayToUse, usableOnce, game, level, path);
     }
 
     /**

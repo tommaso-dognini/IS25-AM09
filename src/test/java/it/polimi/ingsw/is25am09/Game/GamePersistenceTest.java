@@ -4,20 +4,13 @@ import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Model.Cards.*;
 import it.polimi.ingsw.is25am09.Model.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
-import it.polimi.ingsw.is25am09.Model.Game.PersistenceUtils;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
-import it.polimi.ingsw.is25am09.PhysicalComponents.DiceTest;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.io.File;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -101,7 +94,7 @@ class GamePersistenceTest {
         this.connectorsMap.put(Side.WEST, 3);
         this.connectorsMap.put(Side.SOUTH, 3);
         this.connectorsMap.put(Side.EAST, 3);
-        this.shipComponent = new ShipComponent(connectorsMap);
+        this.shipComponent = new ShipComponent(connectorsMap, );
 
         // Setup shipboards
         this.shipBoard1 = player1.getShipBoard();

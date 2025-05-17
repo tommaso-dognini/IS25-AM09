@@ -44,6 +44,7 @@ public class BoardsLoader {
         int level = Integer.parseInt(shipBoardNode.get("level").asText());
 
         JsonNode dimensions = shipBoardNode.get("dimensions");
+        String path = shipBoardNode.get("img").asText();
         int width = dimensions.get("width").asInt();
         int height = dimensions.get("height").asInt();
 
@@ -87,7 +88,7 @@ public class BoardsLoader {
             }
         }
 
-        return new ShipBoard(player, width, height, xOffset, yOffset, grid, usableGrid);
+        return new ShipBoard(player, width, height, xOffset, yOffset, grid, usableGrid, path);
     }
 
     /**
@@ -118,6 +119,7 @@ public class BoardsLoader {
         JsonNode flightBoardNode = flightBoardArray.get(0);
         String name = flightBoardNode.get("name").asText();
         int level = Integer.parseInt(flightBoardNode.get("level").asText());
+        String path = flightBoardNode.get("img").asText();
         int numHourGlassPositions = flightBoardNode.get("numHourGlassPositions").asInt();
 
         List<Integer> startingPositions = new ArrayList<>();
@@ -127,6 +129,6 @@ public class BoardsLoader {
 
         int positionsPerLap = flightBoardNode.get("positionsPerLap").asInt();
 
-        return new FlightBoard(positionsPerLap, numHourGlassPositions, startingPositions, game);
+        return new FlightBoard(positionsPerLap, numHourGlassPositions, startingPositions, game, path);
     }
 }

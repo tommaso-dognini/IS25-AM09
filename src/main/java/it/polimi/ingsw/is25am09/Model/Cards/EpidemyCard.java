@@ -25,8 +25,8 @@ public class EpidemyCard extends Card {
      * @param game       the game instance
      * @param level      the level of the card
      */
-    public EpidemyCard(String name, int dayToUse, boolean usableOnce, Game game, int level) {
-        super(name, dayToUse, usableOnce, game, level);
+    public EpidemyCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
+        super(name, dayToUse, usableOnce, game, level, path);
     }
 
     /**

@@ -4,9 +4,9 @@ import java.util.*;
 
 public final class SpecialHoldComponent extends HoldComponent{
 
-    public SpecialHoldComponent(Map<Side, Integer> connectorsMap,
+    public SpecialHoldComponent(Map<Side, Integer> connectorsMap, String path,
                                 int size, Map<ResourceType, Integer> resourceMap) {
-        super(connectorsMap, size, resourceMap);
+        super(connectorsMap, path, size, resourceMap);
         this.flipped=false;
     }
 

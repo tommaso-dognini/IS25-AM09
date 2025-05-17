@@ -4,8 +4,8 @@ import java.util.*;
 
 public final class DoubleEngineComponent extends EngineComponent{
 
-    public DoubleEngineComponent(Map<Side, Integer> connectorsMap) {
-        super(connectorsMap);
+    public DoubleEngineComponent(Map<Side, Integer> connectorsMap, String path) {
+        super(connectorsMap, path);
         this.flipped=false;
         this.pointing = Side.SOUTH;
         this.active = false;

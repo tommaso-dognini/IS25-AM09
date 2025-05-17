@@ -6,11 +6,10 @@ import it.polimi.ingsw.is25am09.Model.Boards.FlightBoard;
 import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Rocket;
-import it.polimi.ingsw.is25am09.Model.PlayerInterface;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.RocketColor;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 
-public class Player implements PlayerInterface {
+public class Player {
     private ShipComponent handledComponent;
     private ShipComponent lastHandledComponent;
     private final String name;
