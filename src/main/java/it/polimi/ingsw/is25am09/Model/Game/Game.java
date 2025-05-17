@@ -273,9 +273,21 @@ public class Game implements GameInterface {
     //WAITING
     public void addPlayer(String name) {
         try{
-
-
             for (Player player : players) {
+                String state = observerManager.stateToString(this.getState());
+                if (!state.equals("WAITING"))
+                {
+                    GameUpdateMessage errorUpdate = createUpdateWithBuilder(
+                            "REGISTRATION_ERROR",
+                            "The game has already started, you can't join now! Retry later",
+                            false,
+                            name,
+                            message -> {}
+                    );
+                    sendModelUpdate(errorUpdate);
+
+                    return;
+                }
                 if (player.getName().equals(name)) {
                     // Invia un GameUpdateMessage di errore al client che sta cercando di aggiungersi
                     GameUpdateMessage errorUpdate = createUpdateWithBuilder(
