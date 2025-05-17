@@ -76,7 +76,6 @@ public class GameController {
 
 
     public void createAndAddToPileCommand(GameMessage message) {
-
         Command command = CommandFactory.createCommand(message, this.game, this);
         synchronized (this.commandHistory) {
             if (command != null) {

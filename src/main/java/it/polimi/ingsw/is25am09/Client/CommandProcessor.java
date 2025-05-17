@@ -482,4 +482,390 @@ public class CommandProcessor {
     public Map<String, String> getCommandSyntax() {
         return new HashMap<>(commandSyntax);
     }
+
+
+    /**
+     * Crea un GameMessage basato su un'azione e parametri variabili.
+     * Questo metodo è utilizzato principalmente dalla GUI per creare messaggi di comando.
+     *
+     * @param action Il nome dell'azione da eseguire
+     * @param playerName Il nome del giocatore che esegue l'azione
+     * @param params I parametri variabili per l'azione
+     * @return Un GameMessage configurato con l'azione e i parametri specificati, o null in caso di errore
+     */
+    public GameMessage createMessage(String action, String playerName, Object... params) {
+        if (action == null || action.trim().isEmpty()) {
+            return null;
+        }
+
+        try {
+            // Normalizza l'azione per il confronto case-insensitive
+            String normalizedAction = action.toLowerCase();
+
+            switch (normalizedAction) {
+                case "addplayer":
+                    if (params.length > 0 && params[0] instanceof String) {
+                        return serializer.createAddPlayerMessage((String) params[0]);
+                    } else {
+                        return serializer.createAddPlayerMessage(playerName);
+                    }
+
+                case "startgame":
+                    return serializer.createStartGameMessage();
+
+                case "quitgame":
+                    return serializer.createQuitGameMessage(playerName);
+
+                case "setbookedcomponent":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createSetBookedComponentMessage(playerName);
+                    } else {
+                        return serializer.createSetBookedComponentMessage(playerName);
+                    }
+
+                case "pickcomponent":
+                    return serializer.createPickComponentMessage(playerName);
+
+                case "pickcomponentfromshipboard":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createPickComponentFromShipBoardMessage(playerName, x, y);
+                    }
+                    break;
+
+                case "pickcomponentfrombookedcomponents":
+                    if (params.length >= 1) {
+                        int index = toInt(params[0]);
+                        return serializer.createPickComponentFromBookedComponentsMessage(playerName, index);
+                    }
+                    break;
+
+                case "pickflippedcomponent":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createPickFlippedComponentMessage(playerName, x, y);
+                    }
+                    break;
+
+                case "placecomponent":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createPlaceComponentMessage(playerName, x, y);
+                    }
+                    break;
+
+                case "throwcomponent":
+                    return serializer.createThrowComponentMessage(playerName);
+
+                case "throwcomponentincoordinates":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createThrowComponentMessage(playerName, x, y);
+                    }
+                    break;
+
+                case "rotatehandlingcomponent":
+                    boolean clockwise = params.length >= 1 && toBool(params[0]);
+                    return serializer.createRotateHandlingComponentMessage(playerName, clockwise);
+
+                case "rotatehandlingcomponentntimes":
+                    if (params.length >= 2) {
+                        int nTimes = toInt(params[0]);
+                        boolean clockwiseNTimes = toBool(params[1]);
+                        return serializer.createRotateHandlingComponentNTimesMessage(playerName, nTimes, clockwiseNTimes);
+                    }
+                    break;
+
+                case "rotateshipboardcomponent":
+                    if (params.length >= 3) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        boolean clockwiseShip = toBool(params[2]);
+                        return serializer.createRotateShipBoardComponentMessage(playerName, x, y, clockwiseShip);
+                    }
+                    break;
+
+                case "rotateshipboardcomponentntimes":
+                    if (params.length >= 4) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        int nTimes = toInt(params[2]);
+                        boolean clockwiseShipNTimes = toBool(params[3]);
+                        return serializer.createRotateShipBoardComponentNTimesComponentMessage(playerName, x, y, nTimes, clockwiseShipNTimes);
+                    }
+                    break;
+
+                case "checkcardpile":
+                    if (params.length >= 1) {
+                        int index = toInt(params[0]);
+                        return serializer.createCheckCardPileMessage(playerName, index);
+                    }
+                    break;
+
+                case "movehourglass":
+                    return serializer.createMoveHourglassMessage(playerName);
+
+                case "finishassembling":
+                    if (params.length >= 1) {
+                        int position = toInt(params[0]);
+                        return serializer.createFinishAssemblingMessage(playerName, position);
+                    }
+                    break;
+
+                case "removecomponent":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createRemoveComponentMessage(playerName, x, y);
+                    }
+                    break;
+
+                case "placeinhabitant":
+                    if (params.length >= 3) {
+                        InhabitantsType type = toInhabitantType(params[0]);
+                        int x = toInt(params[1]);
+                        int y = toInt(params[2]);
+                        return serializer.createPlaceInhabitantMessage(playerName, type, x, y);
+                    }
+                    break;
+
+                case "finishplacinginhabitants":
+                    return serializer.createFinishPlacingInhabitantsMessage(playerName);
+
+                case "getfirstcard":
+                    return serializer.createGetFirstCardMessage(playerName);
+
+                case "acceptenginepower":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createAcceptEnginePowerMessage(playerName, x, y);
+                    } else {
+                        return serializer.createAcceptEnginePowerMessage(playerName);
+                    }
+
+                case "declineenginepower":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createDeclineEnginePowerMessage(playerName, x, y);
+                    } else {
+                        return serializer.createDeclineEnginePowerMessage(playerName);
+                    }
+
+                case "declinefirepower":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createDeclineFirePowerMessage(playerName, x, y);
+                    } else {
+                        return serializer.createDeclineFirePowerMessage(playerName);
+                    }
+
+                case "acceptfirepower":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createAcceptFirePowerMessage(playerName, x, y);
+                    } else {
+                        return serializer.createAcceptFirePowerMessage(playerName);
+                    }
+
+                case "acceptpaymentandreward":
+                    return serializer.createAcceptPaymentAndRewardMessage(playerName);
+
+                case "removeastro":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createRemoveAstroMessage(playerName, x, y);
+                    }
+                    break;
+
+                case "decline":
+                    return serializer.createDeclineMessage(playerName);
+
+                case "accept":
+                    return serializer.createAcceptMessage(playerName);
+
+                case "stopeffect":
+                    return serializer.createStopEffectMessage(playerName);
+
+                case "removeresources":
+                    if (params.length >= 4) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        ResourceType resourceType = toResourceType(params[2]);
+                        int quantity = toInt(params[3]);
+                        return serializer.createRemoveResourcesMessage(playerName, x, y, resourceType, quantity);
+                    }
+                    break;
+
+                case "addresources":
+                    if (params.length >= 4) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        ResourceType resourceType = toResourceType(params[2]);
+                        int quantity = toInt(params[3]);
+                        return serializer.createAddResourcesMessage(playerName, x, y, resourceType, quantity);
+                    }
+                    break;
+
+                case "chooseplanet":
+                    if (params.length >= 1) {
+                        int planetIndex = toInt(params[0]);
+                        return serializer.createChoosePlanetMessage(playerName, planetIndex);
+                    }
+                    break;
+
+                case "removebatteryfromcomponent":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createRemoveBatteryFromComponentMessage(playerName, x, y);
+                    }
+                    break;
+
+                case "removerare":
+                    if (params.length >= 3) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        int quantity = toInt(params[2]);
+                        return serializer.createRemoveRareMessage(playerName, x, y, quantity);
+                    }
+                    break;
+
+                case "rollshotdice":
+                    return serializer.createRollShotDiceMessage(playerName);
+
+                case "declineshield":
+                    return serializer.createDeclineShieldMessage(playerName);
+
+                case "activateshield":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createActivateShieldMessage(playerName, x, y);
+                    }
+                    break;
+
+                case "rollmeteordice":
+                    return serializer.createRollMeteorDiceMessage(playerName);
+
+                case "activatedoublecannon":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createActivateDoubleCannonMessage(playerName, x, y);
+                    }
+                    break;
+
+                case "declinedoublecannon":
+                    return serializer.createDeclineDoubleCannonMessage(playerName);
+
+                case "acceptreward":
+                    return serializer.createAcceptRewardMessage(playerName);
+
+                case "declinereward":
+                    return serializer.createDeclineRewardMessage(playerName);
+
+                case "removeaninhabitant":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createRemoveAnInhabitantMessage(playerName, x, y);
+                    }
+                    break;
+
+                case "applyeffect":
+                    return serializer.createApplyEffectMessage(playerName);
+
+                case "removebattery":
+                    if (params.length >= 2) {
+                        int x = toInt(params[0]);
+                        int y = toInt(params[1]);
+                        return serializer.createRemoveBatteryMessage(playerName, x, y);
+                    }
+                    break;
+
+                case "choosebestship":
+                    if (params.length >= 1 && params[0] instanceof String) {
+                        String playerWithBestShip = (String) params[0];
+                        return serializer.createChooseBestShipMessage(playerName, playerWithBestShip);
+                    }
+                    break;
+
+                default:
+                    System.out.println("Unknown action: " + action);
+                    return null;
+            }
+
+            // Se arriviamo qui, significa che qualche parametro obbligatorio manca
+            System.out.println("Missing required parameters for action: " + action);
+            return null;
+
+        } catch (Exception e) {
+            System.err.println("Error creating message for action " + action + ": " + e.getMessage());
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /**
+     * Converte un oggetto in un intero.
+     */
+    private int toInt(Object obj) {
+        if (obj instanceof Integer) {
+            return (Integer) obj;
+        } else if (obj instanceof Number) {
+            return ((Number) obj).intValue();
+        } else if (obj instanceof String) {
+            return Integer.parseInt((String) obj);
+        }
+        throw new IllegalArgumentException("Cannot convert to int: " + obj);
+    }
+
+    /**
+     * Converte un oggetto in un booleano.
+     */
+    private boolean toBool(Object obj) {
+        if (obj instanceof Boolean) {
+            return (Boolean) obj;
+        } else if (obj instanceof String) {
+            String str = (String) obj;
+            return str.equalsIgnoreCase("true") || str.equalsIgnoreCase("clockwise");
+        }
+        throw new IllegalArgumentException("Cannot convert to boolean: " + obj);
+    }
+
+    /**
+     * Converte un oggetto in un tipo di risorsa.
+     */
+    private ResourceType toResourceType(Object obj) {
+        if (obj instanceof ResourceType) {
+            return (ResourceType) obj;
+        } else if (obj instanceof String) {
+            return ResourceType.valueOf(((String) obj).toUpperCase());
+        }
+        throw new IllegalArgumentException("Cannot convert to ResourceType: " + obj);
+    }
+
+    /**
+     * Converte un oggetto in un tipo di abitante.
+     */
+    private InhabitantsType toInhabitantType(Object obj) {
+        if (obj instanceof InhabitantsType) {
+            return (InhabitantsType) obj;
+        } else if (obj instanceof String) {
+            return InhabitantsType.valueOf(((String) obj).toUpperCase());
+        }
+        throw new IllegalArgumentException("Cannot convert to InhabitantsType: " + obj);
+    }
+
 }
