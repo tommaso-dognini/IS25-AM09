@@ -34,8 +34,8 @@ public class StarDustCard extends Card {
      * @param game the current game instance
      * @param level the level of the card
      */
-    public StarDustCard(String name, int dayToUse, boolean usableOnce, Game game, int level) {
-        super(name, dayToUse, usableOnce, game, level);
+    public StarDustCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
+        super(name, dayToUse, usableOnce, game, level, path);
         this.penaltyMap = new HashMap<>();
     }
 

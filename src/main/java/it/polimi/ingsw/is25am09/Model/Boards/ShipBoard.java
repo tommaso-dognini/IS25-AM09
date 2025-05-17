@@ -20,6 +20,7 @@ public class ShipBoard {
     private final List<ShipComponent> bookedComponents;
     private Boolean assemblingTerminated;
     private Boolean noConstructionErrors;
+    private String imagePath;
 
     /** Dimensions of the board */
     private final int xCellsOfSet;
@@ -37,7 +38,7 @@ public class ShipBoard {
      * @param grid The component grid
      * @param usableGrid The grid indicating which cells are usable
      */
-    public ShipBoard(int width, int height, int xCellsOfSet, int yCellsOfSet, ShipComponent[][] grid, Boolean[][] usableGrid) {
+    public ShipBoard(int width, int height, int xCellsOfSet, int yCellsOfSet, ShipComponent[][] grid, Boolean[][] usableGrid, String path) {
         this.owner = null;
         this.totalBattery = 0;
         this.slushPile = new ArrayList<ShipComponent>();
@@ -50,6 +51,7 @@ public class ShipBoard {
         this.yCellsOfSet = yCellsOfSet;
         this.grid = grid;
         this.usableGrid = usableGrid;
+        this.imagePath = path;
     }
 
     /**
@@ -63,7 +65,7 @@ public class ShipBoard {
      * @param grid The component grid
      * @param usableGrid The grid indicating which cells are usable
      */
-    public ShipBoard(Player owner, int width, int height, int xCellsOfSet, int yCellsOfSet, ShipComponent[][] grid, Boolean[][] usableGrid) {
+    public ShipBoard(Player owner, int width, int height, int xCellsOfSet, int yCellsOfSet, ShipComponent[][] grid, Boolean[][] usableGrid, String path) {
         this.owner = owner;
         this.slushPile = new ArrayList<ShipComponent>();
         this.bookedComponents = new ArrayList<ShipComponent>();
@@ -76,6 +78,7 @@ public class ShipBoard {
         this.yCellsOfSet = yCellsOfSet;
         this.grid = grid;
         this.usableGrid = usableGrid;
+        this.imagePath = path;
     }
 
     public int getHeight() {

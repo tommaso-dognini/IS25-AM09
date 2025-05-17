@@ -238,7 +238,7 @@ class ShipCheckingStateTest {
         map88.put(Side.SOUTH, 3);
         map88.put(Side.EAST, 1);
         map88.put(Side.WEST, 0);
-        c88 = new ShipComponent(map88);
+        c88 = new ShipComponent(map88, );
         try {
             shipBoard.placeComponent(c88, 8, 8);
         } catch (Exception e) {
@@ -286,7 +286,7 @@ class ShipCheckingStateTest {
         map57.put(Side.EAST, 1);
         map57.put(Side.SOUTH, 3);
         map57.put(Side.NORTH, 0);
-        c57 = new ShipComponent(map57);
+        c57 = new ShipComponent(map57, );
         try {
             shipBoard.placeComponent(c57, 5, 7);
         } catch (Exception e) {
@@ -336,7 +336,7 @@ class ShipCheckingStateTest {
         map97.put(Side.EAST, 3);
         map97.put(Side.NORTH, 2);
         map97.put(Side.SOUTH, 3);
-        c97 = new ShipComponent(map97);
+        c97 = new ShipComponent(map97, );
         try {
             shipBoard.placeComponent(c97, 9, 7);
         } catch (Exception e) {

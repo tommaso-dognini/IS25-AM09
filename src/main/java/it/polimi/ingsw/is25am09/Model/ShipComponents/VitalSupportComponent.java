@@ -5,9 +5,9 @@ import java.util.*;
 public final class VitalSupportComponent extends ShipComponent{
     private final AlienType color;
 
-    public VitalSupportComponent(Map<Side, Integer> connectorsMap,
+    public VitalSupportComponent(Map<Side, Integer> connectorsMap, String path,
                                  AlienType color){
-        super(connectorsMap);
+        super(connectorsMap, path);
         this.flipped=false;
         this.color = color;
     }

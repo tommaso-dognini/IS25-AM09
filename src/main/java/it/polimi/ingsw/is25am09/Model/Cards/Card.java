@@ -28,6 +28,7 @@ public abstract class Card {
     protected int precState;
     protected final int level;
     protected Runnable postBatteryRemovalAction = null;
+    protected String imgPath;
 
     public List<int []> getFireOrCannonCoordinates() {
         List<int []> coordinates = new ArrayList<>();
@@ -41,7 +42,7 @@ public abstract class Card {
         return coordinates;
     }
 
-    public Card(String name, int dayToUse, boolean usableOnce, Game game, int level) {
+    public Card(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         this.name = name;
         this.dayToUse = dayToUse;
         this.usableOnce = usableOnce;
@@ -52,6 +53,7 @@ public abstract class Card {
         this.fireOrCannonPower = 0;
         this.precState = 0;
         this.level = level;
+        this.imgPath = path;
     }
 
     public int getLevel() {

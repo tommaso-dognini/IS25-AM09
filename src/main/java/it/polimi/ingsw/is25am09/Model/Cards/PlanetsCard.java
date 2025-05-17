@@ -25,8 +25,8 @@ public class PlanetsCard extends Card {
      * @param game the current game instance.
      * @param level the card level.
      */
-    public PlanetsCard(String name, int dayToUse, boolean usableOnce, Game game, int level) {
-        super(name, dayToUse, usableOnce, game, level);
+    public PlanetsCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
+        super(name, dayToUse, usableOnce, game, level, path);
         this.planetsMap = new LinkedHashMap<>();
         this.selectedPlanet = null;
     }

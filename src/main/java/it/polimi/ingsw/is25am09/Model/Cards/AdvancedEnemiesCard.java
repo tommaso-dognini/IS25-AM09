@@ -45,9 +45,9 @@ public abstract class AdvancedEnemiesCard extends Card {
      * @param numCosmicCredits the number of cosmic credits
      * @param firePower       the fire power value
      */
-    public AdvancedEnemiesCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
+    public AdvancedEnemiesCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                                int numCosmicCredits, int firePower) {
-        super(name, dayToUse, usableOnce, game, level);
+        super(name, dayToUse, usableOnce, game, level, path);
         this.numCosmicCredits = numCosmicCredits;
         this.firePower = firePower;
         this.defeated = false;

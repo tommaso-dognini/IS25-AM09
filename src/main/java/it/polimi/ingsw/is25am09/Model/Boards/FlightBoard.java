@@ -27,6 +27,7 @@ public class FlightBoard {
     private final List<Integer> rewardForWinners;
     private final int rewardForBestShip;
     private final Map<ResourceType, Integer> rewardForResources;
+    private String imagePath;
 
     /**
      * Constructor for the FlightBoard.
@@ -36,7 +37,7 @@ public class FlightBoard {
      * @param startingPositions List of starting positions for the rockets
      * @param game Reference to the game
      */
-    public FlightBoard(int positionPerLap, int numHourGlassPositions, List<Integer> startingPositions, Game game) {
+    public FlightBoard(int positionPerLap, int numHourGlassPositions, List<Integer> startingPositions, Game game, String path) {
         this.positionPerLap = positionPerLap;
         this.positions = new HashMap<Integer, Rocket>();
         this.hourGlassPosition = 0;
@@ -45,6 +46,7 @@ public class FlightBoard {
         this.game = game;
         this.hourGlass = new HourGlass("HourGlass", "HourGlass", game);
         this.rewardForWinners = new ArrayList<>();
+        this.imagePath = path;
         // hard coded for level 2
         this.rewardForWinners.add(4);
         this.rewardForWinners.add(3);

@@ -5,9 +5,9 @@ import java.util.*;
 public final class CentralCabinComponent extends CabinComponent{
     private final RocketColor color;
 
-    public CentralCabinComponent(Map<Side, Integer> connectorsMap,
+    public CentralCabinComponent(Map<Side, Integer> connectorsMap, String path,
                                  List<InhabitantsType> inhabitants , RocketColor color) {
-        super(connectorsMap, inhabitants);
+        super(connectorsMap, path, inhabitants);
         this.flipped=true;
         this.color = color;
     }

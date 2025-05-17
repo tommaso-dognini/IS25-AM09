@@ -224,7 +224,7 @@ class ShipBoardTest {
         map88.put(Side.SOUTH, 3);
         map88.put(Side.EAST, 1);
         map88.put(Side.WEST, 0);
-        c88 = new ShipComponent(map88);
+        c88 = new ShipComponent(map88, );
         try {
             shipBoard.placeComponent(c88, 8, 8);
         } catch (Exception e) {
@@ -272,7 +272,7 @@ class ShipBoardTest {
         map57.put(Side.EAST, 1);
         map57.put(Side.SOUTH, 3);
         map57.put(Side.NORTH, 0);
-        c57 = new ShipComponent(map57);
+        c57 = new ShipComponent(map57, );
         try {
             shipBoard.placeComponent(c57, 5, 7);
         } catch (Exception e) {
@@ -322,7 +322,7 @@ class ShipBoardTest {
         map97.put(Side.EAST, 3);
         map97.put(Side.NORTH, 2);
         map97.put(Side.SOUTH, 3);
-        c97 = new ShipComponent(map97);
+        c97 = new ShipComponent(map97, );
         try {
             shipBoard.placeComponent(c97, 9, 7);
         } catch (Exception e) {
@@ -988,7 +988,7 @@ class ShipBoardTest {
         temMap.put(Side.EAST, 0);
         temMap.put(Side.SOUTH, 1);
         temMap.put(Side.WEST, 1);
-        ShipComponent tempComponent = new ShipComponent(temMap);
+        ShipComponent tempComponent = new ShipComponent(temMap, );
         try {
             shipBoard.removeComponent(c89);
             shipBoard.placeComponent(tempComponent, 8,9);
@@ -1273,7 +1273,7 @@ class ShipBoardTest {
         tempMap1.put(Side.SOUTH, 3);
         tempMap1.put(Side.EAST, 3);
         tempMap1.put(Side.WEST, 3);
-        ShipComponent temp1 = new ShipComponent(tempMap1);
+        ShipComponent temp1 = new ShipComponent(tempMap1, );
         try {
             shipBoard.removeComponent(6,9);
             shipBoard.placeComponent(temp1,6,9);

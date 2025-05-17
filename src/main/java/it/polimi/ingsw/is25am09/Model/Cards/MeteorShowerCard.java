@@ -38,9 +38,9 @@ public class MeteorShowerCard extends Card {
     private int shotIndex;
 
 
-    public MeteorShowerCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
+    public MeteorShowerCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                             List<Meteor> meteorsList) {
-        super(name, dayToUse, usableOnce, game, level);
+        super(name, dayToUse, usableOnce, game, level, path);
         this.meteorsList = meteorsList;
         this.shotIndex = 0;
         this.numDicesRolled = 0;

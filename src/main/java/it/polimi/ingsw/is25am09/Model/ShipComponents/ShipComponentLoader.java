@@ -29,6 +29,7 @@ public class ShipComponentLoader {
                 int num = node.get("num").asInt();
                 Map<Side, Integer> cMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -36,7 +37,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENGINE, cMap, false);
+                                ShipComponentType.ENGINE, cMap, path, false);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -51,6 +52,7 @@ public class ShipComponentLoader {
                 int num = node.get("num").asInt();
                 Map<Side, Integer> cMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -58,7 +60,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENGINE, cMap, true);
+                                ShipComponentType.ENGINE, cMap, path, true);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -73,6 +75,7 @@ public class ShipComponentLoader {
                 int num = node.get("num").asInt();
                 Map<Side, Integer> cMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -80,7 +83,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.CANNON, cMap, false);
+                                ShipComponentType.CANNON, cMap, path, false);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -95,6 +98,7 @@ public class ShipComponentLoader {
                 int num = node.get("num").asInt();
                 Map<Side, Integer> cMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -102,7 +106,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.CANNON, cMap, true);
+                                ShipComponentType.CANNON, cMap, path, true);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -117,6 +121,7 @@ public class ShipComponentLoader {
                 int num = node.get("num").asInt();
                 Map<Side, Integer> cMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -124,7 +129,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENERGY_HOLDER, cMap, 2, 2);
+                                ShipComponentType.ENERGY_HOLDER, cMap, path, 2, 2);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -139,6 +144,7 @@ public class ShipComponentLoader {
                 int num = node.get("num").asInt();
                 Map<Side, Integer> cMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -146,7 +152,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try{
                         ShipComponent shipComponent =  ShipComponentFactory.createShipComponent(
-                                ShipComponentType.ENERGY_HOLDER, cMap, 3, 3);
+                                ShipComponentType.ENERGY_HOLDER, cMap, path, 3, 3);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -161,6 +167,7 @@ public class ShipComponentLoader {
                 int num = node.get("num").asInt();
                 Map<Side, Integer> cMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -168,7 +175,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.PIPE, cMap);
+                                ShipComponentType.PIPE, cMap, path);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -183,6 +190,7 @@ public class ShipComponentLoader {
                 int num = node.get("num").asInt();
                 Map<Side, Integer> cMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -199,7 +207,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.SHIELD, cMap, pointing);
+                                ShipComponentType.SHIELD, cMap, path, pointing);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -214,6 +222,7 @@ public class ShipComponentLoader {
                 int num = node.get("num").asInt();
                 Map<Side, Integer> cMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -221,7 +230,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.CABIN, cMap, new ArrayList<>());
+                                ShipComponentType.CABIN, cMap, path, new ArrayList<>());
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -239,6 +248,7 @@ public class ShipComponentLoader {
                 else color=AlienType.BROWN;
                 Map<Side, Integer> cMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -246,7 +256,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.VITAL_SUPPORT, cMap, color);
+                                ShipComponentType.VITAL_SUPPORT, cMap, path, color);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -263,6 +273,7 @@ public class ShipComponentLoader {
                 Map<Side, Integer> cMap = new HashMap<>();
                 Map<ResourceType, Integer> rMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -274,7 +285,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.HOLD, cMap, 3, rMap, special);
+                                ShipComponentType.HOLD, cMap, path, 3, rMap, special);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -291,6 +302,7 @@ public class ShipComponentLoader {
                 Map<Side, Integer> cMap = new HashMap<>();
                 Map<ResourceType, Integer> rMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -302,7 +314,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.HOLD, cMap, 2, rMap, special);
+                                ShipComponentType.HOLD, cMap, path, 2, rMap, special);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());
@@ -319,6 +331,7 @@ public class ShipComponentLoader {
                 Map<Side, Integer> cMap = new HashMap<>();
                 Map<ResourceType, Integer> rMap = new HashMap<>();
                 JsonNode mapNode = node.get("connectors");
+                String path = node.get("img").asText();
                 cMap.put(Side.NORTH, mapNode.get("NORTH").asInt());
                 cMap.put(Side.SOUTH, mapNode.get("SOUTH").asInt());
                 cMap.put(Side.WEST, mapNode.get("WEST").asInt());
@@ -330,7 +343,7 @@ public class ShipComponentLoader {
                 for(int i=0; i<num; i++) {
                     try {
                         ShipComponent shipComponent = ShipComponentFactory.createShipComponent(
-                                ShipComponentType.HOLD, cMap, 1, rMap, special);
+                                ShipComponentType.HOLD, cMap, path, 1, rMap, special);
                         shipComponents.add(shipComponent);
                     } catch (Exception e){
                         System.err.println(e.getMessage());

@@ -30,9 +30,9 @@ public class AbandonedStationCard extends Card {
      * @param crewNumberNeeded the number of crew members required to accept the card
      * @param resources        the map of resources available on the card
      */
-    public AbandonedStationCard(String name, int dayToUse, boolean usableOnce, Game game, int level,
+    public AbandonedStationCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                                 int crewNumberNeeded, Map<ResourceType, Integer> resources) {
-        super(name, dayToUse, usableOnce, game, level);
+        super(name, dayToUse, usableOnce, game, level, path);
         this.crewNumberNeeded = crewNumberNeeded;
         this.resources = resources;
     }

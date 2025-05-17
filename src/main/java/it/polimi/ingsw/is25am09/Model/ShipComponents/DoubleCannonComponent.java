@@ -4,8 +4,8 @@ import java.util.*;
 
 public final class DoubleCannonComponent extends CannonComponent{
 
-    public DoubleCannonComponent(Map<Side, Integer> connectorsMap) {
-        super(connectorsMap);
+    public DoubleCannonComponent(Map<Side, Integer> connectorsMap, String path) {
+        super(connectorsMap, path);
         this.flipped=false;
         this.pointing = Side.NORTH;
     }

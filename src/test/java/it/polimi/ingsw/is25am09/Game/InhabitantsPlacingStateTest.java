@@ -69,7 +69,7 @@ public class InhabitantsPlacingStateTest {
         this.connectorsMap.put(Side.WEST, 3);
         this.connectorsMap.put(Side.SOUTH, 3);
         this.connectorsMap.put(Side.EAST, 3);
-        this.shipComponent = new ShipComponent(connectorsMap);
+        this.shipComponent = new ShipComponent(connectorsMap, );
 
 
         this.shipBoard1 = player1.getShipBoard();
