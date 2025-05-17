@@ -103,8 +103,21 @@ public class WaitingState implements State {
                     .map(Player::getShipBoard)
                     .forEach(shipBoard -> {
                         try {
-                            shipBoard.placeComponent(new CentralCabinComponent(cmap,
-                                    new ArrayList<>(), shipBoard.getOwner().getRocket().getColor()), 7, 7);
+                            switch (shipBoard.getOwner().getRocket().getColor()) {
+                                case BLUE -> shipBoard.placeComponent(new CentralCabinComponent(cmap,
+                                        "/main/resources/images/tiles/GT-new_tiles_16_for web33.jpg",
+                                        new ArrayList<>(), shipBoard.getOwner().getRocket().getColor()), 7, 7);
+                                case GREEN -> shipBoard.placeComponent(new CentralCabinComponent(cmap,
+                                        "/main/resources/images/tiles/GT-new_tiles_16_for web34.jpg",
+                                        new ArrayList<>(), shipBoard.getOwner().getRocket().getColor()), 7, 7);
+                                case RED -> shipBoard.placeComponent(new CentralCabinComponent(cmap,
+                                        "/main/resources/images/tiles/GT-new_tiles_16_for web52.jpg",
+                                        new ArrayList<>(), shipBoard.getOwner().getRocket().getColor()), 7, 7);
+                                case YELLOW -> shipBoard.placeComponent(new CentralCabinComponent(cmap,
+                                        "/main/resources/images/tiles/GT-new_tiles_16_for web61.jpg",
+                                        new ArrayList<>(), shipBoard.getOwner().getRocket().getColor()), 7, 7);
+                            }
+
                         } catch (Exception ex) {
                             throw new RuntimeException(ex);
                         }

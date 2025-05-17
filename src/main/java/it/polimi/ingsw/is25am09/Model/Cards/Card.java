@@ -28,7 +28,7 @@ public abstract class Card {
     protected int precState;
     protected final int level;
     protected Runnable postBatteryRemovalAction = null;
-    protected String imgPath;
+    protected String imagePath;
 
     public List<int []> getFireOrCannonCoordinates() {
         List<int []> coordinates = new ArrayList<>();
@@ -53,7 +53,7 @@ public abstract class Card {
         this.fireOrCannonPower = 0;
         this.precState = 0;
         this.level = level;
-        this.imgPath = path;
+        this.imagePath = path;
     }
 
     public int getLevel() {
@@ -981,5 +981,9 @@ public abstract class Card {
 
     public List<Player> getDefeatedPlayersForGame() {
         return null;
+    }
+
+    public String getImagePath() {
+        return imagePath;
     }
 }

@@ -30,7 +30,7 @@ public class AbandonedShipCard extends Card {
      * @param priceInCrew       the crew price required to use the card
      * @param numCosmicCredits  the number of cosmic credits awarded
      */
-    public AbandonedShipCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path, String path,
+    public AbandonedShipCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                              int priceInCrew, int numCosmicCredits) {
         super(name, dayToUse, usableOnce, game, level, path);
         this.priceInCrew = priceInCrew;

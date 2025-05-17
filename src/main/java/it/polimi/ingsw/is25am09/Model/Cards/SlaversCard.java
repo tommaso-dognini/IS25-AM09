@@ -29,7 +29,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
      */
     public SlaversCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                        int numCosmicCredits, int firePower, int crewNumberToRemove) {
-        super(name, dayToUse, usableOnce, game, level, numCosmicCredits, firePower);
+        super(name, dayToUse, usableOnce, game, level, path, numCosmicCredits, firePower);
         this.crewNumberToRemove = crewNumberToRemove;
         this.remainingToRemove = crewNumberToRemove;
     }
