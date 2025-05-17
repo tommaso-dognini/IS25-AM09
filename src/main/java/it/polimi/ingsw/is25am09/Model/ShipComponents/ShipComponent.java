@@ -47,6 +47,10 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
         connectorsMap.put(Side.EAST, mem);
     }
 
+    public String getImageUrl() {
+        return this.imagePath;
+    }
+
     //+getType() : ShipComponentType
 
     public ShipComponentType getType() {

@@ -47,7 +47,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
      */
     public PiratesCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                        int numCosmicCredits, int firePower, List<Shot> shotsList) {
-        super(name, dayToUse, usableOnce, game, level, numCosmicCredits, firePower);
+        super(name, dayToUse, usableOnce, game, level, path, numCosmicCredits, firePower);
         this.shotsList = shotsList;
         this.shotsDirections = new ArrayList<>();
         this.validShots = new ArrayList<>();

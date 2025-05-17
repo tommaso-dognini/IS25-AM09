@@ -6,6 +6,7 @@ import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
+import it.polimi.ingsw.is25am09.View.Color;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -99,11 +100,18 @@ public class WaitingState implements State {
             cmap.put(Side.NORTH,3);
             cmap.put(Side.SOUTH,3);
             cmap.put(Side.WEST,3);
+
+            Map<Color, String> srcmap = new HashMap<>();
+            srcmap.put(Color.BLUE, "/main/resources/images/tiles/GT-new_tiles_16_for web33.jpg");
+            srcmap.put(Color.GREEN, "/main/resources/images/tiles/GT-new_tiles_16_for web34.jpg");
+            srcmap.put(Color.RED, "/main/resources/images/tiles/GT-new_tiles_16_for web52.jpg");
+            srcmap.put(Color.YELLOW, "/main/resources/images/tiles/GT-new_tiles_16_for web61.jpg");
+
             this.game.getPlayers().stream()
                     .map(Player::getShipBoard)
                     .forEach(shipBoard -> {
                         try {
-                            shipBoard.placeComponent(new CentralCabinComponent(cmap,
+                            shipBoard.placeComponent(new CentralCabinComponent(cmap, srcmap.get(shipBoard.getOwner().getRocket().getColor()),
                                     new ArrayList<>(), shipBoard.getOwner().getRocket().getColor()), 7, 7);
                         } catch (Exception ex) {
                             throw new RuntimeException(ex);

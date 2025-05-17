@@ -1465,6 +1465,7 @@ public class Game implements GameInterface {
         connectors.put("EAST", component.getConnectors(Side.EAST));
         connectors.put("WEST", component.getConnectors(Side.WEST));
         details.put("connectors", connectors);
+        details.put("imageUrl", component.getImageUrl());
 
         // Aggiungi dettagli specifici per tipo
         switch (component.getType()) {
@@ -1632,6 +1633,7 @@ public class Game implements GameInterface {
 
         // Parametri comuni a tutte le carte
         updates.put("day_to_use", card.getDayToUse());
+        updates.put("imageUrl", card.getImageUrl());
 
         // Parametri specifici per tipo di carta
         if (card instanceof AbandonedShipCard) {
@@ -1788,6 +1790,7 @@ public class Game implements GameInterface {
         componentMap.put("type", component.getType().toString());
         componentMap.put("flipped", component.isFlipped());
         componentMap.put("welded", component.isWelded());
+        componentMap.put("imageUrl", component.getImageUrl());
 
         // Connettori
         Map<String, Integer> connectors = new HashMap<>();

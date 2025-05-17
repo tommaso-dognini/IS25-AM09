@@ -982,7 +982,7 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
             }
 
             // Aggiungi path dell'immagine (in produzione sarebbe basato su tipo e nome della carta)
-            cardInfo.put("imagePath", "file:resources/images/cards/" + cardInfo.get("imageUrl") + ".png");
+            cardInfo.put("imagePath", cardInfo.get("imageUrl"));
 
             cards.add(cardInfo);
         }
