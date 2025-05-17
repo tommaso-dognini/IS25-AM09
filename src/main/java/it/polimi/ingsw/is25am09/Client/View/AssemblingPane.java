@@ -2,25 +2,15 @@ package it.polimi.ingsw.is25am09.Client.View;
 
 import it.polimi.ingsw.is25am09.Client.GameGUI;
 import it.polimi.ingsw.is25am09.Client.View.MainGamePane.HasShipBoard;
-import it.polimi.ingsw.is25am09.Client.View.Components.AssemblingBoardView;
-import it.polimi.ingsw.is25am09.Client.View.Components.BookedComponentsView;
-import it.polimi.ingsw.is25am09.Client.View.Components.HandledComponentView;
-import it.polimi.ingsw.is25am09.Client.View.Components.ShipBoardView;
 import javafx.animation.*;
-import javafx.application.Platform;
 import javafx.geometry.Insets;
-import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.control.*;
-import javafx.scene.effect.BlurType;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Glow;
-import javafx.scene.effect.InnerShadow;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Circle;
@@ -28,220 +18,243 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
-import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 import javafx.util.Pair;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Random;
+import javax.swing.*;
+import java.util.*;
 
 public class AssemblingPane extends GameStatePane implements HasShipBoard {
-    // Componenti principali della vista
-    private final AssemblingBoardView assemblingBoardView;
-    private final ShipBoardView shipBoardView;
-    private final BookedComponentsView bookedComponentsView;
-    private final HandledComponentView handledComponentView;
+    // PopUp views manager
+    private final GameViewManager viewManager;
 
-    // Elementi UI
-    private final ProgressBar hourglassBar;
+    private ProgressIndicator hourglassBar = new ProgressIndicator();
+    private final VBox buttonsContainer;
+    private final FlowPane contextButtonPane;
     private final BorderPane mainContainer;
-    private final VBox controlsPanel;
     private final List<Node> animatedElements = new ArrayList<>();
     private ParallelTransition animation;
-
-    // Costanti per gli stili e colori
-    private static final Color ACCENT_COLOR_PRIMARY = Color.rgb(41, 182, 246);    // Blu chiaro
-    private static final Color ACCENT_COLOR_SECONDARY = Color.rgb(123, 31, 162);  // Viola
-    private static final Color ACCENT_COLOR_TERTIARY = Color.rgb(255, 160, 0);    // Arancione/ambra
-    private static final Color ACCENT_COLOR_QUATERNARY = Color.rgb(67, 160, 71);  // Verde
-
-    // Costanti per le dimensioni e spaziature
-    private static final int DEFAULT_SPACING = 15;
-    private static final int PADDING_SMALL = 10;
-    private static final int PADDING_MEDIUM = 15;
-    private static final int PADDING_LARGE = 20;
-    private static final int BORDER_RADIUS = 15;
 
     public AssemblingPane(GameGUI gameGUI) {
         super(gameGUI);
 
-        // Dimensioni responsive iniziali con vincoli minimi chiari
-        setPrefSize(1280, 900);
-        setMinSize(960, 720);
+        // Creazione del gestore dei PopUp
+        viewManager = new GameViewManager(gameGUI);
 
-        // Crea il contenitore principale con uno sfondo spaziale migliorato
+        // Create main container with space background
         mainContainer = new BorderPane();
-        mainContainer.setBackground(createEnhancedSpaceBackground());
-        mainContainer.setMinSize(960, 720);
-        mainContainer.setPrefSize(1280, 900);
+        mainContainer.setBackground(createSpaceBackground());
 
-        // Pannello per gli elementi spaziali animati
+        // Add animated stars and space elements
         Pane spaceElementsPane = new Pane();
-        spaceElementsPane.setMinSize(960, 720);
-        spaceElementsPane.setPrefSize(1280, 900);
-
-        // Aggiungi stelle ed elementi celesti animati
-        createCelestialElements(spaceElementsPane);
+        createStarsAndElements(spaceElementsPane);
         mainContainer.getChildren().add(spaceElementsPane);
 
-        // Crea le viste principali
-        assemblingBoardView = new AssemblingBoardView(gameGUI);
-        shipBoardView = new ShipBoardView(gameGUI);
-        bookedComponentsView = new BookedComponentsView(gameGUI);
-        handledComponentView = new HandledComponentView(gameGUI);
+        // Create game phase title bar
+        HBox titleBar = createTitleBar();
+        mainContainer.setTop(titleBar);
 
-        // Imposta le dimensioni minime per le viste
-        // Questi valori sono cruciali per evitare sovrapposizioni
-        assemblingBoardView.setMinSize(520, 300);
-        assemblingBoardView.setPrefSize(600, 320);
+        // Titolo per i bottoni di azione
+        Text actionTitle = new Text("AVAILABLE ACTIONS");
+        actionTitle.setFont(Font.font("System", FontWeight.BOLD, 18));
+        actionTitle.setFill(Color.LIGHTGREEN);
+        actionTitle.setEffect(new DropShadow(5, Color.GREEN));
 
-        shipBoardView.setMinSize(420, 220);
-        shipBoardView.setPrefSize(480, 240);
+        // Container per il titolo
+        HBox actionTitleBox = new HBox();
+        actionTitleBox.setAlignment(Pos.CENTER);
+        actionTitleBox.setPadding(new Insets(10, 0, 5, 0));
+        actionTitleBox.getChildren().add(actionTitle);
 
-        bookedComponentsView.setMinSize(220, 220);
-        bookedComponentsView.setPrefSize(240, 240);
+        // Context-sensitive button pane
+        contextButtonPane = new FlowPane(10, 10);
+        contextButtonPane.setPadding(new Insets(15));
+        contextButtonPane.setAlignment(Pos.CENTER);
+        contextButtonPane.setStyle("-fx-background-color: rgba(20, 30, 60, 0.7); " +
+                "-fx-background-radius: 10; " +
+                "-fx-border-color: #29B6F6; " +
+                "-fx-border-width: 1; " +
+                "-fx-border-radius: 10;");
 
-        handledComponentView.setMinSize(240, 240);
-        handledComponentView.setPrefSize(260, 260);
 
-        // Applica stili alle viste
-        styleComponentViews();
+        // Create view buttons - Pulsanti per aprire i PopUp
+        VBox viewButtons = new VBox(15);
+        viewButtons.setAlignment(Pos.CENTER);
+        viewButtons.setPadding(new Insets(15));
+        viewButtons.setStyle("-fx-background-color: rgba(20, 30, 60, 0.7); " +
+                "-fx-background-radius: 10; " +
+                "-fx-border-color: #FFA000; " +
+                "-fx-border-width: 1; " +
+                "-fx-border-radius: 10;");
 
-        // Crea la barra del timer cosmico
-        hourglassBar = createCosmicTimerBar();
+        Button openAssemblingBoardButton = createViewButton("Open Components Depot", e -> openAssemblingBoard());
+        Button openShipBoardButton = createViewButton("Open Your Spacecraft", e -> openShipBoard());
+        Button openBookedComponentsButton = createViewButton("Open Booked Components", e -> openBookedComponents());
+        Button openHandledComponentButton = createViewButton("Open Handled Component", e -> openHandledComponent());
+        Button openAllViewsButton = createViewButton("Open All Views", e -> openAllViews());
 
-        // Crea il pannello dei controlli
-        controlsPanel = createControlsPanel();
-        controlsPanel.setMinSize(240, 180);
-        controlsPanel.setPrefSize(260, 200);
+        // Add descriptive text for each view
+        Text assemblingBoardText = createDescriptionText("View and pick components from the common depot");
+        Text shipBoardText = createDescriptionText("Manage components on your ship under construction");
+        Text bookedComponentsText = createDescriptionText("Access your reserved components for later use");
+        Text handledComponentText = createDescriptionText("Interact with the component in your hand");
+        Text openAllText = createDescriptionText("Open all views in separate windows for a better overview");
 
-        // Avvia le animazioni spaziali
-        startAnimations();
-
-        // Disponi tutti i componenti con layout migliorato
-        createLayout();
-
-        // Imposta il contenitore principale come centro
-        setCenter(mainContainer);
-
-        // Configura il comportamento responsive
-        setupResponsiveBehavior();
-
-        // Applica spaziature fisse per evitare sovrapposizioni di componenti
-        Platform.runLater(this::applyFixedSpacing);
-    }
-
-    /**
-     * Crea un background spaziale migliorato con gradiente
-     */
-    private Background createEnhancedSpaceBackground() {
-        Stop[] stops = new Stop[] {
-                new Stop(0, Color.rgb(5, 5, 20)),
-                new Stop(0.3, Color.rgb(15, 15, 40)),
-                new Stop(0.5, Color.rgb(25, 25, 60)),
-                new Stop(0.7, Color.rgb(40, 30, 70)),
-                new Stop(0.9, Color.rgb(20, 10, 50)),
-                new Stop(1, Color.rgb(10, 5, 30))
-        };
-
-        LinearGradient gradient = new LinearGradient(
-                0, 0, 1, 1,
-                true,
-                CycleMethod.NO_CYCLE,
-                stops
+        viewButtons.getChildren().addAll(
+                openAssemblingBoardButton, assemblingBoardText,
+                openShipBoardButton, shipBoardText,
+                openBookedComponentsButton, bookedComponentsText,
+                openHandledComponentButton, handledComponentText,
+                new Separator(),
+                openAllViewsButton, openAllText
         );
 
+        // Main buttons container
+        buttonsContainer = new VBox(20);
+        buttonsContainer.setAlignment(Pos.CENTER);
+        buttonsContainer.setPadding(new Insets(20));
+
+        // IMPORTANTE: Aggiungere i componenti al buttonsContainer
+        buttonsContainer.getChildren().addAll(
+                viewButtons,
+                new Separator(),
+                new Separator(),
+                actionTitleBox,
+                contextButtonPane
+        );
+
+        // Add styled container to the center
+        ScrollPane scrollPane = new ScrollPane(buttonsContainer);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background: transparent; " +
+                "-fx-background-color: transparent; " +
+                "-fx-padding: 0;");
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+
+        mainContainer.setCenter(scrollPane);
+
+        // Set main container as the center of this BorderPane
+        setCenter(mainContainer);
+
+        // Start animations
+        startAnimations();
+
+        // Update buttons based on initial state
+        updateContextButtons();
+    }
+
+    private Text createDescriptionText(String text) {
+        Text descriptionText = new Text(text);
+        descriptionText.setFont(Font.font("System", FontWeight.NORMAL, 12));
+        descriptionText.setFill(Color.LIGHTGREY);
+        descriptionText.setWrappingWidth(300);
+        return descriptionText;
+    }
+
+    private Button createViewButton(String text, javafx.event.EventHandler<javafx.event.ActionEvent> action) {
+        Button button = new Button(text);
+        button.setOnAction(action);
+        button.setPrefWidth(300);
+        button.setPrefHeight(40);
+
+        // Apply styling
+        button.setStyle("-fx-background-color: linear-gradient(#1A237E, #0D47A1); " +
+                "-fx-background-radius: 15; " +
+                "-fx-border-color: #5C6BC0; " +
+                "-fx-border-width: 1; " +
+                "-fx-border-radius: 15; " +
+                "-fx-text-fill: white; " +
+                "-fx-font-weight: bold;");
+
+        // Add drop shadow
+        DropShadow shadow = new DropShadow(5, Color.rgb(0, 0, 100));
+        button.setEffect(shadow);
+
+        // Hover effects
+        button.setOnMouseEntered(e -> {
+            button.setStyle("-fx-background-color: linear-gradient(#303F9F, #1565C0); " +
+                    "-fx-background-radius: 15; " +
+                    "-fx-border-color: #7986CB; " +
+                    "-fx-border-width: 1; " +
+                    "-fx-border-radius: 15; " +
+                    "-fx-text-fill: white; " +
+                    "-fx-font-weight: bold;");
+            shadow.setRadius(8);
+            button.setEffect(shadow);
+        });
+
+        button.setOnMouseExited(e -> {
+            button.setStyle("-fx-background-color: linear-gradient(#1A237E, #0D47A1); " +
+                    "-fx-background-radius: 15; " +
+                    "-fx-border-color: #5C6BC0; " +
+                    "-fx-border-width: 1; " +
+                    "-fx-border-radius: 15; " +
+                    "-fx-text-fill: white; " +
+                    "-fx-font-weight: bold;");
+            shadow.setRadius(5);
+            button.setEffect(shadow);
+        });
+
+        return button;
+    }
+
+    private Background createSpaceBackground() {
+        // Create a deep space gradient background
+        Stop[] stops = new Stop[] {
+                new Stop(0, Color.rgb(10, 10, 40)),
+                new Stop(0.5, Color.rgb(20, 20, 70)),
+                new Stop(1, Color.rgb(5, 5, 20))
+        };
+
+        LinearGradient gradient = new LinearGradient(0, 0, 1, 1, true, null, stops);
         return new Background(new BackgroundFill(gradient, CornerRadii.EMPTY, Insets.EMPTY));
     }
 
-    /**
-     * Crea elementi celesti per lo sfondo
-     */
-    private void createCelestialElements(Pane container) {
+    private void createStarsAndElements(Pane container) {
         Random random = new Random();
-        double containerWidth = container.getPrefWidth();
-        double containerHeight = container.getPrefHeight();
 
-        // Aggiungi stelle (piccole e medie)
-        for (int i = 0; i < 140; i++) {
-            double size = random.nextDouble() * 2 + 0.5; // 0.5-2.5px
-            double xPos = random.nextDouble() * containerWidth;
-            double yPos = random.nextDouble() * containerHeight;
-
-            Circle star = new Circle(xPos, yPos, size);
-
-            // Varia i colori delle stelle (principalmente bianche con sfumature blu/gialle)
-            double colorVariation = random.nextDouble();
-            if (colorVariation > 0.85) {
-                // Stelle bluastre (più fredde)
-                star.setFill(Color.rgb(220, 235, 255, random.nextDouble() * 0.3 + 0.7));
-            } else if (colorVariation > 0.7) {
-                // Stelle giallastre (più calde)
-                star.setFill(Color.rgb(255, 255, 220, random.nextDouble() * 0.3 + 0.7));
-            } else {
-                // Stelle bianche (più comuni)
-                star.setFill(Color.rgb(255, 255, 255, random.nextDouble() * 0.3 + 0.7));
-            }
-
-            // Aggiungi effetto luminoso alle stelle più grandi
-            if (size > 1.5) {
-                Glow glow = new Glow(0.8);
-                star.setEffect(glow);
-                animatedElements.add(star);
-            }
-
-            container.getChildren().add(star);
-        }
-
-        // Aggiungi regioni nebulari colorate (3-5)
-        for (int i = 0; i < 4; i++) {
-            Circle nebula = new Circle(
-                    random.nextDouble() * (containerWidth - 200) + 100,
-                    random.nextDouble() * (containerHeight - 200) + 100,
-                    random.nextDouble() * 120 + 80
+        // Add stars
+        for (int i = 0; i < 100; i++) {
+            Circle star = new Circle(
+                    random.nextDouble() * 800,
+                    random.nextDouble() * 600,
+                    random.nextDouble() * 1.5 + 0.5
             );
 
-            // Crea nebulose con colori tenui
-            Color nebulaColor;
-            switch(i % 4) {
-                case 0: nebulaColor = Color.rgb(100, 50, 200, 0.1); break; // Viola
-                case 1: nebulaColor = Color.rgb(50, 100, 200, 0.1); break; // Blu
-                case 2: nebulaColor = Color.rgb(200, 80, 50, 0.1); break;  // Rosso-arancione
-                default: nebulaColor = Color.rgb(50, 150, 100, 0.1); break; // Verde acqua
-            }
+            star.setFill(Color.WHITE);
+            star.setOpacity(random.nextDouble() * 0.7 + 0.3);
 
-            nebula.setFill(nebulaColor);
-            container.getChildren().add(nebula);
+            container.getChildren().add(star);
+
+            // Only animate some of the stars (the larger ones)
+            if (star.getRadius() > 1.0) {
+                animatedElements.add(star);
+            }
         }
 
-        // Aggiungi elementi spaziali (parti di astronavi, meteoriti, ecc.)
-        for (int i = 0; i < 12; i++) {
+        // Add space elements (ship parts, meteor-like objects)
+        for (int i = 0; i < 10; i++) {
             Node element;
 
-            // Crea vari oggetti spaziali
+            // Create either a rectangle or circle element
             if (random.nextBoolean()) {
-                // Detriti spaziali o parti di astronavi (rettangoli)
                 Rectangle rect = new Rectangle(
-                        random.nextDouble() * (containerWidth - 100) + 50,
-                        random.nextDouble() * (containerHeight - 100) + 50,
-                        random.nextDouble() * 25 + 15,
-                        random.nextDouble() * 25 + 15
+                        random.nextDouble() * 700 + 50,
+                        random.nextDouble() * 500 + 50,
+                        random.nextDouble() * 20 + 10,
+                        random.nextDouble() * 20 + 10
                 );
 
-                rect.setArcWidth(8);
-                rect.setArcHeight(8);
+                rect.setArcWidth(5);
+                rect.setArcHeight(5);
                 rect.setRotate(random.nextDouble() * 360);
 
                 if (random.nextBoolean()) {
-                    // Oggetti metallici delineati
                     rect.setFill(Color.TRANSPARENT);
-                    rect.setStroke(Color.rgb(200, 200, 220));
+                    rect.setStroke(Color.GOLD);
                     rect.setStrokeWidth(2);
                 } else {
-                    // Oggetti colorati solidi
                     rect.setFill(Color.rgb(
                             150 + random.nextInt(105),
                             150 + random.nextInt(105),
@@ -252,25 +265,22 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
 
                 element = rect;
             } else {
-                // Pianeti, asteroidi (cerchi)
                 Circle circle = new Circle(
-                        random.nextDouble() * (containerWidth - 100) + 50,
-                        random.nextDouble() * (containerHeight - 100) + 50,
-                        random.nextDouble() * 12 + 8
+                        random.nextDouble() * 700 + 50,
+                        random.nextDouble() * 500 + 50,
+                        random.nextDouble() * 10 + 5
                 );
 
                 if (random.nextBoolean()) {
-                    // Cerchi delineati
                     circle.setFill(Color.TRANSPARENT);
-                    circle.setStroke(Color.rgb(220, 220, 220));
+                    circle.setStroke(Color.SILVER);
                     circle.setStrokeWidth(2);
                 } else {
-                    // Pianeti/asteroidi colorati
                     circle.setFill(Color.rgb(
                             100 + random.nextInt(155),
                             100 + random.nextInt(155),
                             100 + random.nextInt(155),
-                            0.8
+                            0.7
                     ));
                 }
 
@@ -280,958 +290,113 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
             container.getChildren().add(element);
             animatedElements.add(element);
         }
-
-        // Aggiungi speciali elementi componenti di astronavi
-        for (int i = 0; i < 7; i++) {
-            Rectangle shipPart = new Rectangle(
-                    random.nextDouble() * (containerWidth - 150) + 75,
-                    random.nextDouble() * (containerHeight - 150) + 75,
-                    random.nextDouble() * 35 + 25,
-                    random.nextDouble() * 35 + 25
-            );
-
-            // Usa colori che corrispondono alla palette dei componenti del gioco
-            Color[] componentColors = {
-                    Color.rgb(200, 100, 50, 0.8),   // Motore (arancione-rosso)
-                    Color.rgb(50, 150, 200, 0.8),   // Scudo (blu)
-                    Color.rgb(200, 180, 40, 0.8),   // Carico (giallo)
-                    Color.rgb(80, 180, 80, 0.8),    // Equipaggio (verde)
-                    Color.rgb(180, 80, 180, 0.8)    // Cannone (viola)
-            };
-
-            shipPart.setFill(componentColors[random.nextInt(componentColors.length)]);
-            shipPart.setArcWidth(12);
-            shipPart.setArcHeight(12);
-            shipPart.setRotate(random.nextDouble() * 360);
-
-            // Aggiungi effetto luminoso
-            Glow glow = new Glow(0.4);
-            shipPart.setEffect(glow);
-
-            container.getChildren().add(shipPart);
-            animatedElements.add(shipPart);
-        }
     }
 
-    /**
-     * Avvia le animazioni degli elementi spaziali
-     */
     private void startAnimations() {
         animation = new ParallelTransition();
         Random random = new Random();
 
-        // Limita il range di animazione per evitare espansione oltre l'area visibile
-        double maxMovement = 50;
-
+        // Create animations for each element
         for (Node element : animatedElements) {
-            // Animazione di fluttuazione
+            // Create a floating motion
             TranslateTransition translate = new TranslateTransition(
-                    Duration.seconds(random.nextDouble() * 20 + 15),
+                    Duration.seconds(random.nextDouble() * 15 + 10),
                     element
             );
-
-            // Limita i movimenti per prevenire espansione oltre il contenitore
-            translate.setByX(random.nextDouble() * maxMovement - maxMovement/2);
-            translate.setByY(random.nextDouble() * maxMovement - maxMovement/2);
+            translate.setByX(random.nextDouble() * 70 - 35);
+            translate.setByY(random.nextDouble() * 70 - 35);
             translate.setCycleCount(TranslateTransition.INDEFINITE);
             translate.setAutoReverse(true);
 
-            // Aggiungi animazioni più complesse per elementi non circolari
+            // Create a rotation if the element is not a circle
             if (!(element instanceof Circle)) {
-                // Animazione di rotazione
                 RotateTransition rotate = new RotateTransition(
-                        Duration.seconds(random.nextDouble() * 30 + 20),
+                        Duration.seconds(random.nextDouble() * 20 + 15),
                         element
                 );
-                rotate.setByAngle(random.nextDouble() * 360 - 180);
+                rotate.setByAngle(random.nextDouble() * 720 - 360);
                 rotate.setCycleCount(RotateTransition.INDEFINITE);
                 rotate.setAutoReverse(true);
-                animation.getChildren().add(rotate);
 
-                // Aggiungi animazione di scalatura per alcuni elementi per maggiore profondità
-                if (random.nextDouble() > 0.7) {
-                    ScaleTransition scale = new ScaleTransition(
-                            Duration.seconds(random.nextDouble() * 15 + 15),
-                            element
-                    );
-                    double scaleFactor = random.nextDouble() * 0.3 + 0.85; // Scala tra 0.85-1.15
-                    scale.setToX(scaleFactor);
-                    scale.setToY(scaleFactor);
-                    scale.setCycleCount(ScaleTransition.INDEFINITE);
-                    scale.setAutoReverse(true);
-                    animation.getChildren().add(scale);
-                }
+                animation.getChildren().add(rotate);
             }
 
-            // Aggiungi effetto di dissolvenza ad alcuni elementi
-            if (random.nextDouble() > 0.4) {
+            // Create a fade effect for some elements
+            if (random.nextBoolean()) {
                 FadeTransition fade = new FadeTransition(
-                        Duration.seconds(random.nextDouble() * 10 + 8),
+                        Duration.seconds(random.nextDouble() * 8 + 4),
                         element
                 );
                 fade.setFromValue(element.getOpacity());
-                fade.setToValue(Math.max(0.3, element.getOpacity() * 0.6));
+                fade.setToValue(element.getOpacity() * 0.5);
                 fade.setCycleCount(FadeTransition.INDEFINITE);
                 fade.setAutoReverse(true);
+
                 animation.getChildren().add(fade);
             }
 
             animation.getChildren().add(translate);
         }
 
-        // Avvia tutte le animazioni
+        // Start the animation
         animation.play();
     }
 
-    /**
-     * Imposta stili alle viste dei componenti
-     */
-    private void styleComponentViews() {
-        // Proprietà di stile comuni
-        String baseStyle =
-                "-fx-background-radius: " + BORDER_RADIUS + ";" +
-                        "-fx-border-radius: " + BORDER_RADIUS + ";" +
-                        "-fx-border-width: 2;" +
-                        "-fx-padding: " + PADDING_LARGE + ";" +
-                        "-fx-spacing: " + DEFAULT_SPACING + ";";
+    private HBox createTitleBar() {
+        HBox titleBar = new HBox();
+        titleBar.setAlignment(Pos.CENTER);
+        titleBar.setPadding(new Insets(15));
+        titleBar.setStyle("-fx-background-color: rgba(20, 30, 60, 0.8);");
 
-        // Assembling board - Accento blu
-        assemblingBoardView.setStyle(
-                "-fx-background-color: rgba(15, 25, 55, 0.75);" +
-                        "-fx-border-color: " + toRgbString(ACCENT_COLOR_PRIMARY) + ";" +
-                        baseStyle
-        );
-        DropShadow assemblingBoardShadow = new DropShadow(12, Color.rgb(41, 182, 246, 0.8));
-        assemblingBoardShadow.setBlurType(BlurType.GAUSSIAN);
-        assemblingBoardView.setEffect(assemblingBoardShadow);
-
-        // Ship board - Accento viola
-        shipBoardView.setStyle(
-                "-fx-background-color: rgba(15, 25, 55, 0.75);" +
-                        "-fx-border-color: " + toRgbString(ACCENT_COLOR_SECONDARY) + ";" +
-                        baseStyle
-        );
-        DropShadow shipBoardShadow = new DropShadow(12, Color.rgb(123, 31, 162, 0.8));
-        shipBoardShadow.setBlurType(BlurType.GAUSSIAN);
-        shipBoardView.setEffect(shipBoardShadow);
-
-        // Booked components - Accento arancione/ambra
-        bookedComponentsView.setStyle(
-                "-fx-background-color: rgba(15, 25, 55, 0.75);" +
-                        "-fx-border-color: " + toRgbString(ACCENT_COLOR_TERTIARY) + ";" +
-                        baseStyle
-        );
-        DropShadow bookedCompShadow = new DropShadow(12, Color.rgb(255, 160, 0, 0.8));
-        bookedCompShadow.setBlurType(BlurType.GAUSSIAN);
-        bookedComponentsView.setEffect(bookedCompShadow);
-
-        // Handled component - Accento verde
-        handledComponentView.setStyle(
-                "-fx-background-color: rgba(15, 25, 55, 0.75);" +
-                        "-fx-border-color: " + toRgbString(ACCENT_COLOR_QUATERNARY) + ";" +
-                        baseStyle
-        );
-        DropShadow handledCompShadow = new DropShadow(12, Color.rgb(67, 160, 71, 0.8));
-        handledCompShadow.setBlurType(BlurType.GAUSSIAN);
-        handledComponentView.setEffect(handledCompShadow);
-    }
-
-    /**
-     * Crea la barra del timer cosmico
-     */
-    private ProgressBar createCosmicTimerBar() {
-        ProgressBar bar = new ProgressBar(0);
-        bar.setPrefWidth(Double.MAX_VALUE);
-        bar.setPrefHeight(22);
-
-        // Stile personalizzato con colori solidi per maggiore compatibilità
-        bar.setStyle(
-                "-fx-accent: " + toRgbString(ACCENT_COLOR_TERTIARY) + ";" +
-                        "-fx-control-inner-background: rgba(15, 25, 55, 0.6);" +
-                        "-fx-background-radius: 10;" +
-                        "-fx-border-radius: 10;" +
-                        "-fx-border-color: rgba(255, 180, 0, 0.6);" +
-                        "-fx-border-width: 1;"
-        );
-
-        // Aggiungi effetto luminoso
-        Glow glow = new Glow(0.4);
-        bar.setEffect(glow);
-
-        return bar;
-    }
-
-    /**
-     * Crea un pulsante stilizzato
-     */
-    private Button createStyledButton(String text, String colorHex) {
-        Button button = new Button(text);
-
-        // Calcola sfumature più chiare e più scure per il gradiente
-        Color baseColor = Color.web(colorHex);
-        Color darkerColor = baseColor.darker();
-        Color lighterColor = baseColor.brighter();
-
-        // Crea stile con corretta sintassi del gradiente
-        button.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, " +
-                        toRgbString(lighterColor) + ", " +
-                        toRgbString(baseColor) + ", " +
-                        toRgbString(darkerColor) + ");" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-border-color: " + toRgbString(lighterColor) + ";" +
-                        "-fx-border-width: 1.5;" +
-                        "-fx-border-radius: 20;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-font-size: 13px;" +
-                        "-fx-padding: 8 16 8 16;"
-        );
-
-        // Aggiungi effetto ombra
-        DropShadow shadow = new DropShadow(6, Color.rgb(0, 0, 0, 0.7));
-        button.setEffect(shadow);
-
-        // Effetti hover
-        button.setOnMouseEntered(e -> {
-            button.setStyle(
-                    "-fx-background-color: linear-gradient(to bottom, " +
-                            toRgbString(lighterColor.brighter()) + ", " +
-                            toRgbString(lighterColor) + ", " +
-                            toRgbString(baseColor) + ");" +
-                            "-fx-background-radius: 20;" +
-                            "-fx-text-fill: white;" +
-                            "-fx-border-color: white;" +
-                            "-fx-border-width: 1.5;" +
-                            "-fx-border-radius: 20;" +
-                            "-fx-font-weight: bold;" +
-                            "-fx-font-size: 13px;" +
-                            "-fx-padding: 8 16 8 16;"
-            );
-
-            shadow.setRadius(8);
-            button.setEffect(shadow);
-        });
-
-        button.setOnMouseExited(e -> {
-            button.setStyle(
-                    "-fx-background-color: linear-gradient(to bottom, " +
-                            toRgbString(lighterColor) + ", " +
-                            toRgbString(baseColor) + ", " +
-                            toRgbString(darkerColor) + ");" +
-                            "-fx-background-radius: 20;" +
-                            "-fx-text-fill: white;" +
-                            "-fx-border-color: " + toRgbString(lighterColor) + ";" +
-                            "-fx-border-width: 1.5;" +
-                            "-fx-border-radius: 20;" +
-                            "-fx-font-weight: bold;" +
-                            "-fx-font-size: 13px;" +
-                            "-fx-padding: 8 16 8 16;"
-            );
-
-            shadow.setRadius(6);
-            button.setEffect(shadow);
-        });
-
-        // Aggiunge effetto al click
-        button.setOnMousePressed(e -> {
-            button.setStyle(
-                    "-fx-background-color: linear-gradient(to bottom, " +
-                            toRgbString(darkerColor) + ", " +
-                            toRgbString(baseColor) + ", " +
-                            toRgbString(baseColor) + ");" +
-                            "-fx-background-radius: 20;" +
-                            "-fx-text-fill: white;" +
-                            "-fx-border-color: " + toRgbString(baseColor) + ";" +
-                            "-fx-border-width: 1.5;" +
-                            "-fx-border-radius: 20;" +
-                            "-fx-font-weight: bold;" +
-                            "-fx-font-size: 13px;" +
-                            "-fx-padding: 8 16 8 16;"
-            );
-
-            shadow.setRadius(3);
-            shadow.setOffsetX(1);
-            shadow.setOffsetY(1);
-            button.setEffect(shadow);
-        });
-
-        button.setOnMouseReleased(e -> {
-            button.setStyle(
-                    "-fx-background-color: linear-gradient(to bottom, " +
-                            toRgbString(lighterColor) + ", " +
-                            toRgbString(baseColor) + ", " +
-                            toRgbString(darkerColor) + ");" +
-                            "-fx-background-radius: 20;" +
-                            "-fx-text-fill: white;" +
-                            "-fx-border-color: " + toRgbString(lighterColor) + ";" +
-                            "-fx-border-width: 1.5;" +
-                            "-fx-border-radius: 20;" +
-                            "-fx-font-weight: bold;" +
-                            "-fx-font-size: 13px;" +
-                            "-fx-padding: 8 16 8 16;"
-            );
-
-            shadow.setRadius(6);
-            shadow.setOffsetX(0);
-            shadow.setOffsetY(0);
-            button.setEffect(shadow);
-        });
-
-        return button;
-    }
-
-    /**
-     * Assicura che i componenti all'interno di una vista non si sovrappongano
-     */
-    private void ensureComponentsDoNotOverlap(Node container) {
-        if (container instanceof Parent) {
-            Parent parent = (Parent) container;
-            for (Node node : parent.getChildrenUnmodifiable()) {
-                if (node instanceof Region) {
-                    Region region = (Region) node;
-
-                    // Imposta dimensione minima garantita per ogni componente interno
-                    region.setMinSize(45, 45);
-
-                    // Aggiungi un margine adeguato
-                    Insets currentMargin = StackPane.getMargin(region);
-                    if (currentMargin == null ||
-                            currentMargin.getTop() < PADDING_SMALL ||
-                            currentMargin.getRight() < PADDING_SMALL ||
-                            currentMargin.getBottom() < PADDING_SMALL ||
-                            currentMargin.getLeft() < PADDING_SMALL) {
-
-                        StackPane.setMargin(region, new Insets(PADDING_SMALL));
-                    }
-                }
-
-                // Applica ricorsivamente ai figli
-                if (node instanceof Parent) {
-                    ensureComponentsDoNotOverlap(node);
-                }
-            }
-        }
-    }
-
-    /**
-     * Crea il layout principale dell'interfaccia
-     */
-    /**
-     * Crea il layout principale dell'interfaccia con spaziature corrette e senza sovrapposizioni
-     */
-    private void createLayout() {
-        // Crea i contenitori principali con padding costanti
-        BorderPane contentContainer = new BorderPane();
-        contentContainer.setPadding(new Insets(PADDING_LARGE));
-
-        // Crea il pannello dell'intestazione
-        VBox headerBox = createHeaderBox();
-        contentContainer.setTop(headerBox);
-
-        // Aggiungi spazio dopo l'intestazione
-        BorderPane.setMargin(headerBox, new Insets(0, 0, PADDING_MEDIUM, 0));
-
-        // -------- STRUTTURA PRINCIPALE RIORGANIZZATA --------
-
-        // Usa GridPane invece di BorderPane annidati per un miglior controllo del layout
-        GridPane mainGrid = new GridPane();
-        mainGrid.setPadding(new Insets(PADDING_MEDIUM));
-        mainGrid.setHgap(PADDING_LARGE);  // Spazio orizzontale tra colonne
-        mainGrid.setVgap(PADDING_LARGE);  // Spazio verticale tra righe
-
-        // Configura le colonne - 70% per la colonna sinistra, 30% per la destra
-        ColumnConstraints col1 = new ColumnConstraints();
-        col1.setPercentWidth(70);
-        col1.setHgrow(Priority.ALWAYS);
-
-        ColumnConstraints col2 = new ColumnConstraints();
-        col2.setPercentWidth(30);
-
-        mainGrid.getColumnConstraints().addAll(col1, col2);
-
-        // Configura le righe - top row per assemblingBoard, bottom row per shipBoard e bookedComponents
-        RowConstraints row1 = new RowConstraints();
-        row1.setPercentHeight(60);
-        row1.setVgrow(Priority.ALWAYS);
-
-        RowConstraints row2 = new RowConstraints();
-        row2.setPercentHeight(40);
-
-        mainGrid.getRowConstraints().addAll(row1, row2);
-
-        // Crea contenitori per ogni vista con padding appropriato
-        StackPane assemblingBoardContainer = createPanelWithPadding(assemblingBoardView, PADDING_MEDIUM);
-        // Imposta un minimo assoluto per prevenire il ridimensionamento estremo
-        assemblingBoardContainer.setMinSize(520, 300);
-        GridPane.setHgrow(assemblingBoardContainer, Priority.ALWAYS);
-        GridPane.setVgrow(assemblingBoardContainer, Priority.ALWAYS);
-
-        // Crea un HBox per organizzare shipBoard e bookedComponents orizzontalmente
-        HBox bottomLeftContainer = new HBox(PADDING_LARGE);
-        bottomLeftContainer.setAlignment(Pos.CENTER);
-
-        StackPane shipBoardContainer = createPanelWithPadding(shipBoardView, PADDING_MEDIUM);
-        shipBoardContainer.setMinSize(320, 200);
-        HBox.setHgrow(shipBoardContainer, Priority.ALWAYS);
-
-        StackPane bookedComponentsContainer = createPanelWithPadding(bookedComponentsView, PADDING_MEDIUM);
-        bookedComponentsContainer.setMinSize(200, 200);
-
-        bottomLeftContainer.getChildren().addAll(shipBoardContainer, bookedComponentsContainer);
-
-        // Contenitore destro per il componente in mano
-        StackPane handledComponentContainer = createPanelWithPadding(handledComponentView, PADDING_MEDIUM);
-        handledComponentContainer.setMinSize(240, 240);
-        GridPane.setRowSpan(handledComponentContainer, 2);  // Occupa entrambe le righe
-        GridPane.setVgrow(handledComponentContainer, Priority.ALWAYS);
-
-        // Aggiungi tutti i contenitori al mainGrid
-        mainGrid.add(assemblingBoardContainer, 0, 0);
-        mainGrid.add(bottomLeftContainer, 0, 1);
-        mainGrid.add(handledComponentContainer, 1, 0);
-
-        contentContainer.setCenter(mainGrid);
-
-        // -------- FINE STRUTTURA PRINCIPALE RIORGANIZZATA --------
-
-        // Crea il pannello dei comandi in basso
-        HBox commandsBox = createCommandConsoleBox();
-        contentContainer.setBottom(commandsBox);
-
-        // Aggiungi spazio prima del pannello comandi
-        BorderPane.setMargin(commandsBox, new Insets(PADDING_MEDIUM, 0, 0, 0));
-
-        // Crea un contenitore con sfondo semitrasparente
-        StackPane contentWithBg = createEnhancedPanel(contentContainer);
-        contentWithBg.setMinSize(960, 720);
-
-        // Imposta come centro del contenitore principale con margini
-        mainContainer.setCenter(contentWithBg);
-        BorderPane.setMargin(contentWithBg, new Insets(PADDING_LARGE));
-    }
-
-    /**
-     * Applica spaziature fisse per evitare sovrapposizioni
-     */
-    private void applyFixedSpacing() {
-        // Assicura che ogni componente abbia dimensioni e padding adeguati
-        ensureComponentHasMinSize(assemblingBoardView, 520, 300);
-        ensureComponentHasMinSize(shipBoardView, 320, 200);
-        ensureComponentHasMinSize(bookedComponentsView, 200, 200);
-        ensureComponentHasMinSize(handledComponentView, 240, 240);
-
-        // Cerca tutti i container che potrebbero contenere le nostre viste
-        for (Node node : mainContainer.lookupAll(".stack-pane")) {
-            if (node instanceof StackPane) {
-                StackPane stackPane = (StackPane) node;
-
-                // Imposta padding consistente su tutti gli StackPane
-                stackPane.setPadding(new Insets(PADDING_MEDIUM));
-
-                // Applica margini specifici per ogni vista
-                for (Node child : stackPane.getChildren()) {
-                    if (child == assemblingBoardView) {
-                        StackPane.setMargin(child, new Insets(PADDING_MEDIUM));
-                    }
-                    else if (child == shipBoardView) {
-                        StackPane.setMargin(child, new Insets(PADDING_MEDIUM));
-                    }
-                    else if (child == bookedComponentsView) {
-                        StackPane.setMargin(child, new Insets(PADDING_MEDIUM));
-                    }
-                    else if (child == handledComponentView) {
-                        StackPane.setMargin(child, new Insets(PADDING_MEDIUM));
-                    }
-                }
-            }
-        }
-
-        // Assicura che ogni vista abbia il proprio spazio all'interno dei contenitori
-        ensureComponentsDoNotOverlap(assemblingBoardView);
-        ensureComponentsDoNotOverlap(shipBoardView);
-        ensureComponentsDoNotOverlap(bookedComponentsView);
-        ensureComponentsDoNotOverlap(handledComponentView);
-    }
-
-    /**
-     * Assicura che un componente abbia almeno le dimensioni minime specificate
-     */
-    private void ensureComponentHasMinSize(Region component, double minWidth, double minHeight) {
-        if (component.getMinWidth() < minWidth) {
-            component.setMinWidth(minWidth);
-        }
-        if (component.getMinHeight() < minHeight) {
-            component.setMinHeight(minHeight);
-        }
-    }
-
-    /**
-     * Configura il comportamento responsive
-     */
-    private void setupResponsiveBehavior() {
-        // Aggiungi listener per gestire il layout responsive
-        widthProperty().addListener((obs, oldVal, newVal) -> {
-            Platform.runLater(this::applyFixedSpacing);
-            updateAnimations();
-        });
-
-        heightProperty().addListener((obs, oldVal, newVal) -> {
-            Platform.runLater(this::applyFixedSpacing);
-            updateAnimations();
-        });
-
-        // Aggiungi listener ai componenti principali per garantire layout corretto
-        assemblingBoardView.layoutBoundsProperty().addListener((obs, old, newBounds) ->
-                Platform.runLater(this::applyFixedSpacing));
-        shipBoardView.layoutBoundsProperty().addListener((obs, old, newBounds) ->
-                Platform.runLater(this::applyFixedSpacing));
-        bookedComponentsView.layoutBoundsProperty().addListener((obs, old, newBounds) ->
-                Platform.runLater(this::applyFixedSpacing));
-        handledComponentView.layoutBoundsProperty().addListener((obs, old, newBounds) ->
-                Platform.runLater(this::applyFixedSpacing));
-    }
-    /**
-     * Crea un pannello con padding attorno a un nodo
-     */
-    private StackPane createPanelWithPadding(Node content, int padding) {
-        StackPane container = new StackPane(content);
-        container.setPadding(new Insets(padding));
-        container.getStyleClass().add("stack-pane"); // Per trovarlo facilmente con CSS lookups
-        return container;
-    }
-
-    /**
-     * Crea il box dell'intestazione con titolo e timer
-     */
-    private VBox createHeaderBox() {
-        VBox headerBox = new VBox(DEFAULT_SPACING);
-        headerBox.setAlignment(Pos.CENTER);
-        headerBox.setMinHeight(110);
-        headerBox.setPadding(new Insets(PADDING_MEDIUM, 0, PADDING_LARGE, 0));
-
-        // Crea il titolo con effetto luminoso
-        Text title = new Text("SHIP ASSEMBLY PHASE");
-        title.setFont(Font.font("System", FontWeight.BOLD, 32));
+        Text title = new Text("SHIP ASSEMBLING PHASE");
+        title.setFont(Font.font("System", FontWeight.BOLD, 28));
         title.setFill(Color.YELLOW);
         title.setStroke(Color.ORANGE);
         title.setStrokeWidth(1.5);
+        title.setEffect(new DropShadow(10, Color.rgb(255, 150, 0)));
 
-        // Aggiungi effetto luminoso e ombra migliorati
-        DropShadow titleShadow = new DropShadow(15, Color.rgb(255, 150, 0, 0.8));
-        Glow titleGlow = new Glow(0.8);
-        titleShadow.setInput(titleGlow);
-        title.setEffect(titleShadow);
+        titleBar.getChildren().add(title);
+        return titleBar;
+    }
 
-        // Crea timer cosmico con stile migliorato
-        HBox hourglassBox = new HBox(DEFAULT_SPACING);
-        hourglassBox.setAlignment(Pos.CENTER);
-        hourglassBox.setMinWidth(380);
-        hourglassBox.setPadding(new Insets(PADDING_SMALL, PADDING_MEDIUM, PADDING_SMALL, PADDING_MEDIUM));
-        hourglassBox.setStyle(
-                "-fx-background-color: rgba(10, 20, 40, 0.7);" +
-                        "-fx-background-radius: " + BORDER_RADIUS + ";" +
-                        "-fx-border-color: rgba(100, 180, 255, 0.5);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-border-radius: " + BORDER_RADIUS + ";"
-        );
+    // Metodi per aprire i popup
+    private void openAssemblingBoard() {
+        viewManager.showView("assemblingBoard");
+    }
 
-        Label hourglassLabel = new Label("COSMIC TIMER:");
-        hourglassLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
-        hourglassLabel.setTextFill(Color.LIGHTSKYBLUE);
-        hourglassLabel.setEffect(new DropShadow(3, Color.BLUE));
-
-        hourglassBar.setMinWidth(280);
-        hourglassBar.setPrefWidth(300);
-        HBox.setHgrow(hourglassBar, Priority.ALWAYS);
-        hourglassBox.getChildren().addAll(hourglassLabel, hourglassBar);
-
-        // Aggiungi titolo e timer all'intestazione
-        headerBox.getChildren().addAll(title, hourglassBox);
-
-        return headerBox;
+    public void openShipBoard() {
+        viewManager.showView("shipBoard");
     }
 
     /**
-     * Crea il box della console di comando in basso
+     * Get the view manager for this pane
+     * @return The GameViewManager instance
      */
-    private HBox createCommandConsoleBox() {
-        HBox commandsBox = new HBox(PADDING_LARGE);
-        commandsBox.setAlignment(Pos.CENTER);
-        commandsBox.setPadding(new Insets(PADDING_LARGE));
-        commandsBox.setMinHeight(180);
-        commandsBox.setPrefHeight(200);
-        commandsBox.setMaxHeight(220);
-
-        // Stile con accento verde per la console di comando
-        commandsBox.setStyle(
-                "-fx-background-color: rgba(15, 30, 15, 0.8);" +
-                        "-fx-background-radius: " + BORDER_RADIUS + ";" +
-                        "-fx-border-color: " + toRgbString(ACCENT_COLOR_QUATERNARY) + ";" +
-                        "-fx-border-width: 2;" +
-                        "-fx-border-radius: " + BORDER_RADIUS + ";" +
-                        "-fx-spacing: " + PADDING_LARGE + ";"
-        );
-
-        // Aggiungi effetto luminoso e ombra migliorati
-        DropShadow consoleShadow = new DropShadow(12, Color.rgb(30, 120, 30, 0.8));
-        consoleShadow.setBlurType(BlurType.GAUSSIAN);
-        commandsBox.setEffect(consoleShadow);
-
-        // Aggiungi il pannello dei controlli
-        commandsBox.getChildren().add(controlsPanel);
-        HBox.setHgrow(controlsPanel, Priority.ALWAYS);
-
-        return commandsBox;
+    public GameViewManager getViewManager() {
+        return viewManager;
     }
 
     /**
-     * Crea un pannello migliorato con sfondo e bordo luminoso
+     * Updates all popup views
      */
-    private StackPane createEnhancedPanel(Node content) {
-        // Crea sfondo del pannello migliorato con bordo luminoso
-        Rectangle bgRect = new Rectangle();
-        bgRect.setFill(Color.rgb(10, 20, 40, 0.85));
-        bgRect.setStroke(Color.rgb(100, 150, 255, 0.7));
-        bgRect.setStrokeWidth(1.5);
-        bgRect.setArcWidth(BORDER_RADIUS * 2);
-        bgRect.setArcHeight(BORDER_RADIUS * 2);
-
-        // Aggiungi ombra interna per maggiore profondità
-        InnerShadow innerShadow = new InnerShadow(BlurType.GAUSSIAN, Color.rgb(0, 0, 30, 0.7), 10, 0, 0, 0);
-        bgRect.setEffect(innerShadow);
-
-        // Aggiungi contenuto al pannello con margine
-        StackPane panel = new StackPane(bgRect, content);
-        panel.setMinSize(920, 650);
-
-        // Collega dimensione del rettangolo a quella del pannello
-        bgRect.widthProperty().bind(panel.widthProperty());
-        bgRect.heightProperty().bind(panel.heightProperty());
-
-        // Imposta margine attorno al contenuto
-        StackPane.setMargin(content, new Insets(BORDER_RADIUS));
-
-        return panel;
+    public void updateAllPopupViews() {
+        // Use the viewManager to update all views
+        viewManager.updateAllViews();
     }
 
-    /**
-     * Crea il pannello dei controlli
-     */
-    private VBox createControlsPanel() {
-        VBox panel = new VBox(DEFAULT_SPACING);
-        panel.setAlignment(Pos.CENTER);
-        panel.setPadding(new Insets(PADDING_MEDIUM));
-        panel.setMinHeight(140);
-        panel.setStyle(
-                "-fx-background-color: rgba(10, 25, 10, 0.6);" +
-                        "-fx-background-radius: " + BORDER_RADIUS + ";" +
-                        "-fx-border-color: rgba(80, 180, 80, 0.5);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-border-radius: " + BORDER_RADIUS + ";"
-        );
-
-        // Titolo del pannello con stile migliorato
-        Text controlsTitle = new Text("COMMAND CONSOLE");
-        controlsTitle.setFont(Font.font("System", FontWeight.BOLD, 18));
-        controlsTitle.setFill(Color.LIGHTGREEN);
-        controlsTitle.setTextAlignment(TextAlignment.CENTER);
-
-        // Aggiungi effetto luminoso
-        Glow titleGlow = new Glow(0.6);
-        DropShadow titleShadow = new DropShadow(5, Color.GREEN);
-        titleShadow.setInput(titleGlow);
-        controlsTitle.setEffect(titleShadow);
-
-        // Contenitore per i controlli
-        HBox mainControls = new HBox(DEFAULT_SPACING);
-        mainControls.setAlignment(Pos.CENTER);
-        mainControls.setSpacing(PADDING_LARGE);
-        mainControls.setPadding(new Insets(PADDING_SMALL, 0, 0, 0));
-
-        panel.getChildren().addAll(controlsTitle, mainControls);
-
-        return panel;
+    private void openBookedComponents() {
+        viewManager.showView("bookedComponents");
     }
 
-    /**
-     * Aggiorna le animazioni in base alle dimensioni del contenitore
-     */
-    private void updateAnimations() {
-        // Ottieni le dimensioni attuali del contenitore
-        double containerWidth = mainContainer.getWidth();
-        double containerHeight = mainContainer.getHeight();
-
-        if (containerWidth <= 0 || containerHeight <= 0) {
-            return; // Salta se le dimensioni non sono valide
-        }
-
-        // Limita il movimento delle animazioni in base alle dimensioni del contenitore
-        double newMaxMovement = Math.min(containerWidth, containerHeight) * 0.05;
-
-        // Aggiorna le animazioni per rispettare le nuove dimensioni del contenitore
-        if (animation != null) {
-            animation.stop();
-            animation.getChildren().clear();
-
-            Random random = new Random();
-
-            for (Node element : animatedElements) {
-                // Controlla se l'elemento è ancora entro i confini visibili
-                double elementX = 0;
-                double elementY = 0;
-                double elementWidth = 0;
-                double elementHeight = 0;
-
-                if (element instanceof Circle) {
-                    Circle circle = (Circle) element;
-                    elementX = circle.getCenterX();
-                    elementY = circle.getCenterY();
-                    elementWidth = circle.getRadius() * 2;
-                    elementHeight = circle.getRadius() * 2;
-                } else if (element instanceof Rectangle) {
-                    Rectangle rect = (Rectangle) element;
-                    elementX = rect.getX();
-                    elementY = rect.getY();
-                    elementWidth = rect.getWidth();
-                    elementHeight = rect.getHeight();
-                }
-
-                // Riposiziona se fuori dall'area visibile
-                if (elementX < 0 || elementY < 0 ||
-                        elementX > containerWidth || elementY > containerHeight) {
-                    if (element instanceof Circle) {
-                        Circle circle = (Circle) element;
-                        circle.setCenterX(random.nextDouble() * (containerWidth - 20) + 10);
-                        circle.setCenterY(random.nextDouble() * (containerHeight - 20) + 10);
-                    } else if (element instanceof Rectangle) {
-                        Rectangle rect = (Rectangle) element;
-                        rect.setX(random.nextDouble() * (containerWidth - rect.getWidth() - 20) + 10);
-                        rect.setY(random.nextDouble() * (containerHeight - rect.getHeight() - 20) + 10);
-                    }
-                }
-
-                // Crea nuove animazioni con limiti appropriati
-                TranslateTransition translate = new TranslateTransition(
-                        Duration.seconds(random.nextDouble() * 15 + 10),
-                        element
-                );
-
-                // Limita il movimento in base alle dimensioni del contenitore
-                translate.setByX(random.nextDouble() * newMaxMovement - newMaxMovement/2);
-                translate.setByY(random.nextDouble() * newMaxMovement - newMaxMovement/2);
-                translate.setCycleCount(TranslateTransition.INDEFINITE);
-                translate.setAutoReverse(true);
-
-                // Aggiungi animazioni specifiche per elementi non circolari
-                if (!(element instanceof Circle)) {
-                    RotateTransition rotate = new RotateTransition(
-                            Duration.seconds(random.nextDouble() * 20 + 15),
-                            element
-                    );
-                    rotate.setByAngle(random.nextDouble() * 720 - 360);
-                    rotate.setCycleCount(RotateTransition.INDEFINITE);
-                    rotate.setAutoReverse(true);
-
-                    animation.getChildren().add(rotate);
-                }
-
-                // Aggiungi effetto di dissolvenza ad alcuni elementi
-                if (random.nextBoolean()) {
-                    FadeTransition fade = new FadeTransition(
-                            Duration.seconds(random.nextDouble() * 8 + 4),
-                            element
-                    );
-                    fade.setFromValue(element.getOpacity());
-                    fade.setToValue(element.getOpacity() * 0.5);
-                    fade.setCycleCount(FadeTransition.INDEFINITE);
-                    fade.setAutoReverse(true);
-
-                    animation.getChildren().add(fade);
-                }
-
-                animation.getChildren().add(translate);
-            }
-
-            animation.play();
-        }
+    private void openHandledComponent() {
+        viewManager.showView("handledComponent");
     }
 
-    /**
-     * Aggiorna il pannello dei controlli in base al contesto attuale
-     */
-    private void updateControlsPanel() {
-        // Ottieni il contenitore dei controlli principali
-        HBox mainControls = (HBox) controlsPanel.getChildren().get(1);
-        mainControls.getChildren().clear();
-        mainControls.setSpacing(PADDING_LARGE);
-
-        // Verifica se il giocatore ha un componente in mano
-        Map<String, Object> handledComponent = (Map<String, Object>) gameGUI.getLocalModel().get("your_handled_component");
-        boolean hasComponentInHand = handledComponent != null && !handledComponent.isEmpty();
-
-        // Crea pannelli verticali per categorie di azioni
-        VBox pickActions = createActionPanel("PICK ACTIONS", ACCENT_COLOR_PRIMARY);
-        VBox placeActions = createActionPanel("PLACEMENT ACTIONS", ACCENT_COLOR_SECONDARY);
-        VBox utilityActions = createActionPanel("UTILITY ACTIONS", ACCENT_COLOR_TERTIARY);
-        VBox systemActions = createActionPanel("SYSTEM ACTIONS", Color.rgb(200, 50, 50));
-
-        // Pulsanti per azioni di sistema comuni
-        Button moveHourglassBtn = createStyledButton("Move Hourglass", "#DB4437");
-        moveHourglassBtn.setOnAction(e -> onMoveHourglass());
-        moveHourglassBtn.setPrefWidth(180);
-
-        Button finishAssemblingBtn = createStyledButton("Finish Assembling", "#0F9D58");
-        finishAssemblingBtn.setOnAction(e -> onFinishAssembling());
-        finishAssemblingBtn.setPrefWidth(180);
-
-        // Aggiungi pulsanti al pannello delle azioni di sistema
-        systemActions.getChildren().addAll(
-                moveHourglassBtn,
-                finishAssemblingBtn
-        );
-
-        if (hasComponentInHand) {
-            // Pulsanti per quando il giocatore ha un componente in mano
-            Button placeComponentBtn = createStyledButton("Place Component", "#0F9D58");
-            placeComponentBtn.setOnAction(e -> onPlaceComponent());
-            placeComponentBtn.setPrefWidth(180);
-
-            Button rotateComponentBtn = createStyledButton("Rotate Component", "#4285F4");
-            rotateComponentBtn.setOnAction(e -> onRotateComponent());
-            rotateComponentBtn.setPrefWidth(180);
-
-            Button throwComponentBtn = createStyledButton("Throw Component", "#DB4437");
-            throwComponentBtn.setOnAction(e -> onThrowComponent());
-            throwComponentBtn.setPrefWidth(180);
-
-            Button setBookedBtn = createStyledButton("Book Component", "#F4B400");
-            setBookedBtn.setOnAction(e -> onBookComponent());
-            setBookedBtn.setPrefWidth(180);
-
-            Button pickComponentBtn = createStyledButton("Pick Component", "#4285F4");
-            pickComponentBtn.setOnAction(e -> gameGUI.processCommand("pickComponent"));
-            pickComponentBtn.setPrefWidth(180);
-
-            // Organizza i pulsanti per categoria
-            pickActions.getChildren().add(pickComponentBtn);
-
-            placeActions.getChildren().addAll(
-                    placeComponentBtn,
-                    rotateComponentBtn
-            );
-
-            utilityActions.getChildren().addAll(
-                    throwComponentBtn,
-                    setBookedBtn
-            );
-
-            // Aggiungi tutte le categorie di azioni al pannello dei controlli
-            mainControls.getChildren().addAll(
-                    pickActions,
-                    createVerticalSeparator(),
-                    placeActions,
-                    createVerticalSeparator(),
-                    utilityActions,
-                    createVerticalSeparator(),
-                    systemActions
-            );
-        } else {
-            // Pulsanti per quando il giocatore non ha un componente in mano
-            Button pickComponentBtn = createStyledButton("Pick Component", "#4285F4");
-            pickComponentBtn.setOnAction(e -> gameGUI.processCommand("pickComponent"));
-            pickComponentBtn.setPrefWidth(180);
-
-            Button pickFlippedBtn = createStyledButton("Pick Flipped", "#4285F4");
-            pickFlippedBtn.setOnAction(e -> onPickFlippedComponent());
-            pickFlippedBtn.setPrefWidth(180);
-
-            Button pickFromShipBtn = createStyledButton("Pick From Ship", "#0F9D58");
-            pickFromShipBtn.setOnAction(e -> onPickFromShip());
-            pickFromShipBtn.setPrefWidth(180);
-
-            Button pickBookedBtn = createStyledButton("Pick Booked", "#F4B400");
-            pickBookedBtn.setOnAction(e -> onPickBooked());
-            pickBookedBtn.setPrefWidth(180);
-
-            Button rotateShipCompBtn = createStyledButton("Rotate Ship Comp", "#4285F4");
-            rotateShipCompBtn.setOnAction(e -> onRotateShipBoardComponent());
-            rotateShipCompBtn.setPrefWidth(180);
-
-            Button checkPileBtn = createStyledButton("Check Card Pile", "#7B1FA2");
-            checkPileBtn.setOnAction(e -> onCheckCardPile());
-            checkPileBtn.setPrefWidth(180);
-
-            // Organizza i pulsanti per categoria
-            pickActions.getChildren().addAll(
-                    pickComponentBtn,
-                    pickFlippedBtn,
-                    pickBookedBtn
-            );
-
-            placeActions.getChildren().addAll(
-                    pickFromShipBtn,
-                    rotateShipCompBtn
-            );
-
-            utilityActions.getChildren().add(checkPileBtn);
-
-            // Aggiungi tutte le categorie di azioni al pannello dei controlli
-            mainControls.getChildren().addAll(
-                    pickActions,
-                    createVerticalSeparator(),
-                    placeActions,
-                    createVerticalSeparator(),
-                    utilityActions,
-                    createVerticalSeparator(),
-                    systemActions
-            );
-        }
-    }
-
-    /**
-     * Crea un pannello per le azioni
-     */
-    private VBox createActionPanel(String title, Color accentColor) {
-        VBox panel = new VBox(PADDING_SMALL);
-        panel.setAlignment(Pos.CENTER);
-        panel.setPrefWidth(220);
-        panel.setMinWidth(200);
-        panel.setStyle(
-                "-fx-background-color: rgba(10, 20, 30, 0.4);" +
-                        "-fx-background-radius: 10;" +
-                        "-fx-border-color: " + toRgbString(accentColor.deriveColor(0, 1, 1, 0.5)) + ";" +
-                        "-fx-border-width: 1;" +
-                        "-fx-border-radius: 10;" +
-                        "-fx-padding: 8 5 8 5;"
-        );
-
-        // Testo del titolo con colore di accento
-        Text titleText = new Text(title);
-        titleText.setFont(Font.font("System", FontWeight.BOLD, 14));
-        titleText.setFill(accentColor.brighter());
-        titleText.setEffect(new DropShadow(3, accentColor.darker()));
-
-        panel.getChildren().add(titleText);
-
-        return panel;
-    }
-
-    /**
-     * Crea un separatore verticale
-     */
-    private Separator createVerticalSeparator() {
-        Separator separator = new Separator();
-        separator.setOrientation(Orientation.VERTICAL);
-        separator.setStyle(
-                "-fx-background-color: rgba(120, 200, 120, 0.3);" +
-                        "-fx-opacity: 0.8;" +
-                        "-fx-padding: 1;" +
-                        "-fx-min-height: 130;" +
-                        "-fx-pref-height: 140;" +
-                        "-fx-max-height: 150;"
-        );
-        return separator;
+    private void openAllViews() {
+        viewManager.showView("assemblingBoard");
+        viewManager.showView("shipBoard");
+        viewManager.showView("bookedComponents");
+        viewManager.showView("handledComponent");
     }
 
     @Override
@@ -1240,87 +405,175 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         updateShipBoard();
         updateBookedComponents();
         updateHandledComponent();
+        updateContextButtons();
         updateHourglassPosition();
-        updateControlsPanel();
-
-        // Assicura una corretta spaziatura dei componenti dopo gli aggiornamenti
-        Platform.runLater(this::applyFixedSpacing);
     }
 
     public void updateAssemblingBoard() {
-        assemblingBoardView.updateView();
-    }
-
-    @Override
-    public void updateShipBoard() {
-        shipBoardView.updateView();
-    }
-
-    public void updateBookedComponents() {
-        bookedComponentsView.updateView();
-    }
-
-    public void updateHandledComponent() {
-        handledComponentView.updateView();
-        // Aggiorna i controlli in base a se il giocatore ha un componente in mano
-        updateControlsPanel();
+        // La view verrà aggiornata solo quando il popup viene mostrato
     }
 
     public void updateHourglassPosition() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
         int position = (int) localModel.getOrDefault("hourglass_position", 0);
-        int maxPosition = 8; // Supponiamo che il massimo sia 8
+        // Assuming hourglass position is 0-8 (or whatever your game uses)
+        int maxPosition = 2;
         double progress = (double) position / maxPosition;
 
-        // Aggiorna la barra di progresso
         hourglassBar.setProgress(progress);
+    }
 
-        // Cambia colore in base al progresso (più urgente quando il tempo sta finendo)
-        if (progress > 0.75) {
-            hourglassBar.setStyle(
-                    "-fx-accent: #F44336;" +  // Rosso quando quasi alla fine
-                            "-fx-control-inner-background: rgba(15, 25, 55, 0.6);" +
-                            "-fx-background-radius: 10;" +
-                            "-fx-border-radius: 10;" +
-                            "-fx-border-color: rgba(244, 67, 54, 0.6);" +
-                            "-fx-border-width: 1;"
-            );
-        } else if (progress > 0.5) {
-            hourglassBar.setStyle(
-                    "-fx-accent: #FF9800;" +  // Arancione a metà
-                            "-fx-control-inner-background: rgba(15, 25, 55, 0.6);" +
-                            "-fx-background-radius: 10;" +
-                            "-fx-border-radius: 10;" +
-                            "-fx-border-color: rgba(255, 152, 0, 0.6);" +
-                            "-fx-border-width: 1;"
-            );
+    @Override
+    public void updateShipBoard() {
+        // La view verrà aggiornata solo quando il popup viene mostrato
+    }
+
+    public void updateBookedComponents() {
+        // La view verrà aggiornata solo quando il popup viene mostrato
+    }
+
+    public void updateHandledComponent() {
+        // La view verrà aggiornata solo quando il popup viene mostrato
+    }
+
+
+
+    private void updateContextButtons() {
+        // Clear existing buttons
+        contextButtonPane.getChildren().clear();
+
+        // Check if player has component in hand
+        boolean hasComponentInHand = hasComponentInHand();
+
+        // Always available buttons
+        Button pickComponentButton = createActionButton("Pick Component", e -> onPickComponent(),
+                "Pick an unflipped component from the assembling board");
+        Button pickFlippedButton = createActionButton("Pick Flipped", e -> onPickFlippedComponent(),
+                "Pick a flipped component from the assembling board at specific coordinates");
+        Button finishButton = createActionButton("Finish Assembling", e -> onFinishAssembling(),
+                "Finish the assembling phase");
+        Button moveHourglassButton = createActionButton("Move Hourglass", e -> onMoveHourglass(),
+                "Move the hourglass forward");
+
+        // Add always available buttons
+        contextButtonPane.getChildren().addAll(pickComponentButton, pickFlippedButton,
+                finishButton, moveHourglassButton);
+
+        // Buttons available when component is in hand
+        if (hasComponentInHand) {
+            Button placeButton = createActionButton("Place Component", e -> onPlaceComponent(),
+                    "Place the currently handled component on your ship");
+            Button rotateButton = createActionButton("Rotate", e -> onRotateComponent(),
+                    "Rotate the currently handled component once");
+            Button rotateNTimesButton = createActionButton("Rotate N Times", e -> onRotateComponentNTimes(),
+                    "Rotate the currently handled component multiple times");
+            Button throwButton = createActionButton("Throw", e -> onThrowComponent(),
+                    "Discard the currently handled component");
+            Button bookButton = createActionButton("Book Component", e -> onBookComponent(),
+                    "Book the currently handled component for later use");
+
+            contextButtonPane.getChildren().addAll(placeButton, rotateButton, rotateNTimesButton,
+                    throwButton, bookButton);
         } else {
-            hourglassBar.setStyle(
-                    "-fx-accent: " + toRgbString(ACCENT_COLOR_TERTIARY) + ";" +  // Predefinito giallo/ambra
-                            "-fx-control-inner-background: rgba(15, 25, 55, 0.6);" +
-                            "-fx-background-radius: 10;" +
-                            "-fx-border-radius: 10;" +
-                            "-fx-border-color: rgba(255, 180, 0, 0.6);" +
-                            "-fx-border-width: 1;"
-            );
+            // Buttons available when no component is in hand
+            Button pickBookedButton = createActionButton("Pick Booked", e -> onPickBooked(),
+                    "Pick a component from your booked components");
+            Button pickFromShipButton = createActionButton("Pick From Ship", e -> onPickFromShip(),
+                    "Pick a component from your ship board");
+            Button rotateShipButton = createActionButton("Rotate Ship Comp", e -> onRotateShipBoardComponent(),
+                    "Rotate a component on your ship board once");
+            Button rotateShipNButton = createActionButton("Rotate Ship N Times", e -> onRotateShipBoardComponentNTimes(),
+                    "Rotate a component on your ship board multiple times");
+            Button checkPileButton = createActionButton("Check Card Pile", e -> onCheckCardPile(),
+                    "Check the remaining card pile");
+            Button throwCoordsButton = createActionButton("Throw At Coords", e -> onThrowComponentInCoordinates(),
+                    "Throw a component at specific coordinates");
+
+            contextButtonPane.getChildren().addAll(pickBookedButton, pickFromShipButton, rotateShipButton,
+                    rotateShipNButton, checkPileButton, throwCoordsButton);
         }
     }
 
-    // Gestori azioni per i pulsanti
-    private void onPickComponent() {
-        showEnhancedCoordinateDialog("Pick Component", "Enter coordinates to pick a component", (x, y) -> {
-            gameGUI.processCommand("pickComponent", x, y);
+    private Button createActionButton(String text, javafx.event.EventHandler<javafx.event.ActionEvent> action, String tooltipText) {
+        Button button = new Button(text);
+        button.setOnAction(action);
+        button.setPrefWidth(150);
+        button.setPrefHeight(40);
+
+        // Apply styling
+        button.setStyle("-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                "-fx-background-radius: 15; " +
+                "-fx-border-color: #81C784; " +
+                "-fx-border-width: 1; " +
+                "-fx-border-radius: 15; " +
+                "-fx-text-fill: white; " +
+                "-fx-font-weight: bold;");
+
+        // Add drop shadow
+        DropShadow shadow = new DropShadow(5, Color.rgb(0, 100, 0));
+        button.setEffect(shadow);
+
+        // Add tooltip
+        button.setTooltip(new Tooltip(tooltipText));
+
+        // Hover effects
+        button.setOnMouseEntered(e -> {
+            button.setStyle("-fx-background-color: linear-gradient(#66BB6A, #388E3C); " +
+                    "-fx-background-radius: 15; " +
+                    "-fx-border-color: #A5D6A7; " +
+                    "-fx-border-width: 1; " +
+                    "-fx-border-radius: 15; " +
+                    "-fx-text-fill: white; " +
+                    "-fx-font-weight: bold;");
+            shadow.setRadius(8);
+            button.setEffect(shadow);
         });
+
+        button.setOnMouseExited(e -> {
+            button.setStyle("-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                    "-fx-background-radius: 15; " +
+                    "-fx-border-color: #81C784; " +
+                    "-fx-border-width: 1; " +
+                    "-fx-border-radius: 15; " +
+                    "-fx-text-fill: white; " +
+                    "-fx-font-weight: bold;");
+            shadow.setRadius(5);
+            button.setEffect(shadow);
+        });
+
+        return button;
+    }
+
+    private boolean hasComponentInHand() {
+        Map<String, Object> localModel = gameGUI.getLocalModel();
+        Map<String, Object> component = (Map<String, Object>) localModel.get("your_handled_component");
+        // Check if "handling_component" exists and is not null in the model
+        return component != null && !component.isEmpty();
+    }
+
+    // Action handlers
+    private void onPickComponent() {
+        gameGUI.processCommand("pickComponent");
+        viewManager.showView("handledComponent");
     }
 
     private void onPlaceComponent() {
-        showEnhancedCoordinateDialog("Place Component", "Enter coordinates to place the component", (x, y) -> {
-            gameGUI.processCommand("placeComponent", x, y);
+        Dialog<Pair<Integer, Integer>> dialog = createCoordinateDialog("Place Component",
+                "Enter coordinates to place the component", "Place");
+
+        Optional<Pair<Integer, Integer>> result = dialog.showAndWait();
+
+        result.ifPresent(pair -> {
+            gameGUI.processCommand("placeComponent", pair.getKey(), pair.getValue());
+            // After processing the command, open the ship board view to see the result
+            viewManager.showView("shipBoard");
         });
     }
 
     private void onRotateComponent() {
         gameGUI.processCommand("rotateHandlingComponent");
+        // After rotating, update and show the handled component view
+        viewManager.showView("handledComponent");
     }
 
     private void onThrowComponent() {
@@ -1329,17 +582,46 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
 
     private void onBookComponent() {
         gameGUI.processCommand("setBookedComponent");
+        // After booking, show the booked components view
+        viewManager.showView("bookedComponents");
     }
 
     private void onPickBooked() {
-        showEnhancedIndexDialog("Pick Booked Component", "Enter the index of the booked component to pick", index -> {
-            gameGUI.processCommand("pickComponentFromBookedComponents", index);
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Pick Booked Component");
+        dialog.setHeaderText("Enter the index of the booked component to pick");
+        dialog.setContentText("Index:");
+
+        // Apply styling to match the theme
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setStyle("-fx-background-color: #1a2746; -fx-text-fill: white;");
+        dialogPane.getStyleClass().add("custom-dialog");
+
+        Optional<String> result = dialog.showAndWait();
+
+        result.ifPresent(index -> {
+            try {
+                int i = Integer.parseInt(index);
+                gameGUI.processCommand("pickComponentFromBookedComponents", i);
+                // After picking, show the handled component view
+                viewManager.showView("handledComponent");
+            } catch (NumberFormatException e) {
+                gameGUI.showError("Please enter a valid number");
+            }
         });
     }
 
     private void onPickFromShip() {
-        showEnhancedCoordinateDialog("Pick From Ship", "Enter coordinates on your ship to pick from", (x, y) -> {
-            gameGUI.processCommand("pickComponentFromShipBoard", x, y);
+        Dialog<Pair<Integer, Integer>> dialog = createCoordinateDialog("Pick From Ship",
+                "Enter coordinates on your ship to pick from", "Pick");
+
+        Optional<Pair<Integer, Integer>> result = dialog.showAndWait();
+
+        result.ifPresent(pair -> {
+            gameGUI.processCommand("pickComponentFromShipBoard", pair.getKey(), pair.getValue());
+            // After picking, show both the ship board and handled component views
+            viewManager.showView("shipBoard");
+            viewManager.showView("handledComponent");
         });
     }
 
@@ -1348,99 +630,231 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
     }
 
     private void onFinishAssembling() {
-        List<String> players = (List<String>) gameGUI.getLocalModel().getOrDefault("players", new ArrayList<>());
-        int playerCount = players.size();
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Finish Assembling");
+        dialog.setHeaderText("Enter your desired position (1-4)");
+        dialog.setContentText("Position:");
 
-        showEnhancedIndexDialog("Finish Assembling",
-                "Enter your desired position (1-" + playerCount + ")",
-                position -> {
-                    gameGUI.processCommand("finishAssembling", position);
-                });
+        // Apply styling to match the theme
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setStyle("-fx-background-color: #1a2746; -fx-text-fill: white;");
+        dialogPane.getStyleClass().add("custom-dialog");
+
+        Optional<String> result = dialog.showAndWait();
+
+        result.ifPresent(position -> {
+            try {
+                int pos = Integer.parseInt(position);
+                gameGUI.processCommand("finishAssembling", pos);
+            } catch (NumberFormatException e) {
+                gameGUI.showError("Please enter a valid number");
+            }
+        });
     }
 
     private void onPickFlippedComponent() {
-        showEnhancedCoordinateDialog("Pick Flipped Component", "Enter coordinates to pick a flipped component", (x, y) -> {
-            gameGUI.processCommand("pickFlippedComponent", x, y);
+        Dialog<Pair<Integer, Integer>> dialog = createCoordinateDialog("Pick Flipped Component",
+                "Enter coordinates to pick a flipped component", "Pick");
+
+        Optional<Pair<Integer, Integer>> result = dialog.showAndWait();
+
+        result.ifPresent(pair -> {
+            gameGUI.processCommand("pickFlippedComponent", pair.getKey(), pair.getValue());
+            // After picking, show the handled component view
+            viewManager.showView("handledComponent");
+        });
+    }
+
+    private void onRotateComponentNTimes() {
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Rotate Component N Times");
+        dialog.setHeaderText("Enter the number of rotations (clockwise)");
+        dialog.setContentText("Number of rotations:");
+
+        // Apply styling to match the theme
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setStyle("-fx-background-color: #1a2746; -fx-text-fill: white;");
+        dialogPane.getStyleClass().add("custom-dialog");
+
+        Optional<String> result = dialog.showAndWait();
+
+        result.ifPresent(n -> {
+            try {
+                int rotations = Integer.parseInt(n);
+                gameGUI.processCommand("rotateHandlingComponentNTimes", rotations);
+                // After rotating, show the handled component view
+                viewManager.showView("handledComponent");
+            } catch (NumberFormatException e) {
+                gameGUI.showError("Please enter a valid number");
+            }
+        });
+    }
+
+    private void onThrowComponentInCoordinates() {
+        Dialog<Pair<Integer, Integer>> dialog = createCoordinateDialog("Throw Component at Coordinates",
+                "Enter coordinates where to throw the component", "Throw");
+
+        Optional<Pair<Integer, Integer>> result = dialog.showAndWait();
+
+        result.ifPresent(pair -> {
+            gameGUI.processCommand("throwComponentInCoordinates", pair.getKey(), pair.getValue());
+            // After throwing, update the assembling board view
+            viewManager.showView("assemblingBoard");
         });
     }
 
     private void onRotateShipBoardComponent() {
-        showEnhancedCoordinateDialog("Rotate Ship Board Component", "Enter coordinates of the component to rotate", (x, y) -> {
-            gameGUI.processCommand("rotateShipBoardComponent", x, y);
+        Dialog<Pair<Integer, Integer>> dialog = createCoordinateDialog("Rotate Ship Board Component",
+                "Enter coordinates of the component to rotate (clockwise)", "Rotate");
+
+        Optional<Pair<Integer, Integer>> result = dialog.showAndWait();
+
+        result.ifPresent(pair -> {
+            // Passa true per la rotazione in senso orario
+            gameGUI.processCommand("rotateShipBoardComponent", pair.getKey(), pair.getValue(), true);
+            // After rotating, show the ship board view
+            viewManager.showView("shipBoard");
+        });
+    }
+
+    private void onRotateShipBoardComponentNTimes() {
+        Dialog<Triple<Integer, Integer, Integer>> dialog = new Dialog<>();
+        dialog.setTitle("Rotate Ship Board Component N Times");
+        dialog.setHeaderText("Enter coordinates and number of rotations (clockwise)");
+
+        ButtonType rotateButtonType = new ButtonType("Rotate", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(rotateButtonType, ButtonType.CANCEL);
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(20, 150, 10, 10));
+        grid.setStyle("-fx-background-color: #1a2746;");
+
+        TextField xField = new TextField();
+        xField.setPromptText("X");
+        TextField yField = new TextField();
+        yField.setPromptText("Y");
+        TextField nField = new TextField();
+        nField.setPromptText("Number of rotations");
+
+        // Style the text fields
+        String textFieldStyle = "-fx-background-color: #2a3756; -fx-text-fill: white; -fx-prompt-text-fill: lightgray;";
+        xField.setStyle(textFieldStyle);
+        yField.setStyle(textFieldStyle);
+        nField.setStyle(textFieldStyle);
+
+        // Style the labels
+        Label xLabel = new Label("X:");
+        Label yLabel = new Label("Y:");
+        Label nLabel = new Label("Rotations:");
+        String labelStyle = "-fx-text-fill: white;";
+        xLabel.setStyle(labelStyle);
+        yLabel.setStyle(labelStyle);
+        nLabel.setStyle(labelStyle);
+
+        grid.add(xLabel, 0, 0);
+        grid.add(xField, 1, 0);
+        grid.add(yLabel, 0, 1);
+        grid.add(yField, 1, 1);
+        grid.add(nLabel, 0, 2);
+        grid.add(nField, 1, 2);
+
+        dialog.getDialogPane().setContent(grid);
+
+        // Apply styling to the dialog pane
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setStyle("-fx-background-color: #1a2746;");
+        dialogPane.getStyleClass().add("custom-dialog");
+
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == rotateButtonType) {
+                try {
+                    int x = Integer.parseInt(xField.getText());
+                    int y = Integer.parseInt(yField.getText());
+                    int n = Integer.parseInt(nField.getText());
+                    return new Triple<>(x, y, n);
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+            }
+            return null;
+        });
+
+        Optional<Triple<Integer, Integer, Integer>> result = dialog.showAndWait();
+
+        result.ifPresent(triple -> {
+            // Passa true per la rotazione in senso orario
+            gameGUI.processCommand("rotateShipBoardComponentNTimes",
+                    triple.getFirst(), triple.getSecond(), triple.getThird(), true);
+            // After rotating, show the ship board view
+            viewManager.showView("shipBoard");
         });
     }
 
     private void onCheckCardPile() {
-        showEnhancedIndexDialog("Check Card Pile", "Enter the index of the pile to check (2-4)", index -> {
-            gameGUI.processCommand("checkCardPile", index);
+        TextInputDialog dialog = new TextInputDialog("2");
+        dialog.setTitle("Check Card Pile");
+        dialog.setHeaderText("Enter the index of the card pile to check (2-4)");
+        dialog.setContentText("Index:");
+
+        // Apply styling to match the theme
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setStyle("-fx-background-color: #1a2746; -fx-text-fill: white;");
+        dialogPane.getStyleClass().add("custom-dialog");
+
+        Optional<String> result = dialog.showAndWait();
+
+        result.ifPresent(index -> {
+            try {
+                int cardIndex = Integer.parseInt(index);
+                // Verifica che l'indice sia nell'intervallo corretto (2-4)
+                if (cardIndex < 2 || cardIndex > 4) {
+                    gameGUI.showError("Index should be between 2 and 4");
+                    return;
+                }
+
+                // Invia il comando per controllare il mazzo
+                gameGUI.processCommand("checkCardPile", cardIndex);
+
+                // Il popup verrà mostrato dal GameGUI quando riceverà la risposta
+            } catch (NumberFormatException e) {
+                gameGUI.showError("Please enter a valid number");
+            }
         });
     }
 
-    // Dialog migliorati con stile elaborato
-    private void showEnhancedCoordinateDialog(String title, String headerText, CoordinateHandler handler) {
+    private Dialog<Pair<Integer, Integer>> createCoordinateDialog(String title, String headerText, String actionButtonText) {
         Dialog<Pair<Integer, Integer>> dialog = new Dialog<>();
         dialog.setTitle(title);
         dialog.setHeaderText(headerText);
 
-        // Applica stile a tema spaziale al dialog
-        DialogPane dialogPane = dialog.getDialogPane();
-        dialogPane.getStyleClass().add("dialog-pane");
-        dialogPane.setStyle(
-                "-fx-background-color: rgba(15, 25, 55, 0.95);" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-border-color: " + toRgbString(ACCENT_COLOR_PRIMARY) + ";" +
-                        "-fx-border-width: 2;" +
-                        "-fx-border-radius: 20;" +
-                        "-fx-padding: 20;"
-        );
-
-        // Aggiungi effetto luminoso al dialog
-        DropShadow dialogShadow = new DropShadow(15, Color.rgb(41, 182, 246, 0.8));
-        dialogShadow.setBlurType(BlurType.GAUSSIAN);
-        dialogPane.setEffect(dialogShadow);
-
-        // Stile testuale dell'intestazione migliorato
-        Text headerTextNode = new Text(headerText);
-        headerTextNode.setFont(Font.font("System", FontWeight.BOLD, 16));
-        headerTextNode.setFill(Color.LIGHTBLUE);
-
-        Glow textGlow = new Glow(0.5);
-        DropShadow textShadow = new DropShadow(5, Color.BLUE);
-        textShadow.setInput(textGlow);
-        headerTextNode.setEffect(textShadow);
-
-        // Contenitore intestazione personalizzato
-        VBox headerBox = new VBox(10);
-        headerBox.setAlignment(Pos.CENTER);
-        headerBox.getChildren().add(headerTextNode);
-        headerBox.setPadding(new Insets(10, 0, 20, 0));
-        dialogPane.setHeader(headerBox);
-
-        // Tipi di pulsanti
-        ButtonType actionButtonType = new ButtonType(title.split(" ")[0], ButtonBar.ButtonData.OK_DONE);
+        ButtonType actionButtonType = new ButtonType(actionButtonText, ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(actionButtonType, ButtonType.CANCEL);
 
-        // Griglia di input con stile migliorato
         GridPane grid = new GridPane();
-        grid.setHgap(15);
-        grid.setVgap(15);
-        grid.setPadding(new Insets(20, 20, 10, 10));
-        grid.setAlignment(Pos.CENTER);
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(20, 150, 10, 10));
+        grid.setStyle("-fx-background-color: #1a2746;");
 
-        // Campi di input stilizzati
-        TextField xField = createStyledTextField("X");
-        TextField yField = createStyledTextField("Y");
+        TextField xField = new TextField();
+        xField.setPromptText("X");
+        TextField yField = new TextField();
+        yField.setPromptText("Y");
 
-        // Etichette con stile coerente
-        Label xLabel = new Label("X Coordinate:");
-        xLabel.setTextFill(Color.LIGHTBLUE);
-        xLabel.setFont(Font.font("System", FontWeight.NORMAL, 14));
+        // Style the text fields
+        String textFieldStyle = "-fx-background-color: #2a3756; -fx-text-fill: white; -fx-prompt-text-fill: lightgray;";
+        xField.setStyle(textFieldStyle);
+        yField.setStyle(textFieldStyle);
 
-        Label yLabel = new Label("Y Coordinate:");
-        yLabel.setTextFill(Color.LIGHTBLUE);
-        yLabel.setFont(Font.font("System", FontWeight.NORMAL, 14));
+        // Style the labels
+        Label xLabel = new Label("X:");
+        Label yLabel = new Label("Y:");
+        String labelStyle = "-fx-text-fill: white;";
+        xLabel.setStyle(labelStyle);
+        yLabel.setStyle(labelStyle);
 
-        // Aggiungi alla griglia
         grid.add(xLabel, 0, 0);
         grid.add(xField, 1, 0);
         grid.add(yLabel, 0, 1);
@@ -1448,34 +862,11 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
 
         dialog.getDialogPane().setContent(grid);
 
-        // Stile pulsanti
-        Button okButton = (Button) dialog.getDialogPane().lookupButton(actionButtonType);
-        okButton.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, #64B5F6, #2196F3, #1976D2);" +
-                        "-fx-background-radius: 15;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-border-color: #90CAF9;" +
-                        "-fx-border-width: 1.5;" +
-                        "-fx-border-radius: 15;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-padding: 8 20 8 20;"
-        );
-        okButton.setEffect(new DropShadow(5, Color.rgb(0, 100, 200, 0.7)));
+        // Apply styling to the dialog pane
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setStyle("-fx-background-color: #1a2746;");
+        dialogPane.getStyleClass().add("custom-dialog");
 
-        Button cancelButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL);
-        cancelButton.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, #757575, #616161, #424242);" +
-                        "-fx-background-radius: 15;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-border-color: #9E9E9E;" +
-                        "-fx-border-width: 1.5;" +
-                        "-fx-border-radius: 15;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-padding: 8 20 8 20;"
-        );
-        cancelButton.setEffect(new DropShadow(5, Color.rgb(0, 0, 0, 0.5)));
-
-        // Converti il risultato del dialog
         dialog.setResultConverter(dialogButton -> {
             if (dialogButton == actionButtonType) {
                 try {
@@ -1489,200 +880,138 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
             return null;
         });
 
-        // Mostra dialog ed elabora risultato
-        Optional<Pair<Integer, Integer>> result = dialog.showAndWait();
-        result.ifPresent(pair -> {
-            handler.handle(pair.getKey(), pair.getValue());
-        });
-    }
-
-    private void showEnhancedIndexDialog(String title, String headerText, IndexHandler handler) {
-        Dialog<Integer> dialog = new Dialog<>();
-        dialog.setTitle(title);
-        dialog.setHeaderText(headerText);
-
-        // Applica stile a tema spaziale al dialog
-        DialogPane dialogPane = dialog.getDialogPane();
-        dialogPane.getStyleClass().add("dialog-pane");
-        dialogPane.setStyle(
-                "-fx-background-color: rgba(15, 25, 55, 0.95);" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-border-color: " + toRgbString(ACCENT_COLOR_TERTIARY) + ";" +
-                        "-fx-border-width: 2;" +
-                        "-fx-border-radius: 20;" +
-                        "-fx-padding: 20;"
-        );
-
-        // Aggiungi effetto luminoso al dialog
-        DropShadow dialogShadow = new DropShadow(15, Color.rgb(255, 160, 0, 0.8));
-        dialogShadow.setBlurType(BlurType.GAUSSIAN);
-        dialogPane.setEffect(dialogShadow);
-
-        // Stile testuale dell'intestazione migliorato
-        Text headerTextNode = new Text(headerText);
-        headerTextNode.setFont(Font.font("System", FontWeight.BOLD, 16));
-        headerTextNode.setFill(Color.LIGHTYELLOW);
-
-        Glow textGlow = new Glow(0.5);
-        DropShadow textShadow = new DropShadow(5, Color.ORANGE);
-        textShadow.setInput(textGlow);
-        headerTextNode.setEffect(textShadow);
-
-        // Contenitore intestazione personalizzato
-        VBox headerBox = new VBox(10);
-        headerBox.setAlignment(Pos.CENTER);
-        headerBox.getChildren().add(headerTextNode);
-        headerBox.setPadding(new Insets(10, 0, 20, 0));
-        dialogPane.setHeader(headerBox);
-
-        // Tipi di pulsanti
-        ButtonType actionButtonType = new ButtonType(title.split(" ")[0], ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(actionButtonType, ButtonType.CANCEL);
-
-        // Griglia di input con stile migliorato
-        GridPane grid = new GridPane();
-        grid.setHgap(15);
-        grid.setVgap(15);
-        grid.setPadding(new Insets(20, 20, 10, 10));
-        grid.setAlignment(Pos.CENTER);
-
-        // Campo di input stilizzato
-        TextField indexField = createStyledTextField("Value");
-        indexField.setPrefWidth(100);
-
-        // Etichetta con stile coerente
-        Label indexLabel = new Label("Value:");
-        indexLabel.setTextFill(Color.LIGHTYELLOW);
-        indexLabel.setFont(Font.font("System", FontWeight.NORMAL, 14));
-
-        // Aggiungi alla griglia
-        grid.add(indexLabel, 0, 0);
-        grid.add(indexField, 1, 0);
-
-        dialog.getDialogPane().setContent(grid);
-
-        // Stile pulsanti
-        Button okButton = (Button) dialog.getDialogPane().lookupButton(actionButtonType);
-        okButton.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, #FFB74D, #FF9800, #F57C00);" +
-                        "-fx-background-radius: 15;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-border-color: #FFCC80;" +
-                        "-fx-border-width: 1.5;" +
-                        "-fx-border-radius: 15;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-padding: 8 20 8 20;"
-        );
-        okButton.setEffect(new DropShadow(5, Color.rgb(200, 100, 0, 0.7)));
-
-        Button cancelButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL);
-        cancelButton.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, #757575, #616161, #424242);" +
-                        "-fx-background-radius: 15;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-border-color: #9E9E9E;" +
-                        "-fx-border-width: 1.5;" +
-                        "-fx-border-radius: 15;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-padding: 8 20 8 20;"
-        );
-        cancelButton.setEffect(new DropShadow(5, Color.rgb(0, 0, 0, 0.5)));
-
-        // Converti il risultato del dialog
-        dialog.setResultConverter(dialogButton -> {
-            if (dialogButton == actionButtonType) {
-                try {
-                    return Integer.parseInt(indexField.getText());
-                } catch (NumberFormatException e) {
-                    return null;
-                }
-            }
-            return null;
-        });
-
-        // Mostra dialog ed elabora risultato
-        Optional<Integer> result = dialog.showAndWait();
-        result.ifPresent(handler::handle);
+        return dialog;
     }
 
     /**
-     * Crea un campo di testo stilizzato in modo coerente
+     * Clean up method to stop animations when no longer needed
      */
-    private TextField createStyledTextField(String promptText) {
-        TextField field = new TextField();
-        field.setPromptText(promptText);
-        field.setPrefWidth(150);
-        field.setPrefHeight(35);
-        field.setStyle(
-                "-fx-background-color: rgba(30, 40, 70, 0.8);" +
-                        "-fx-text-fill: white;" +
-                        "-fx-prompt-text-fill: lightgray;" +
-                        "-fx-border-color: rgba(100, 180, 255, 0.6);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-border-radius: 8;" +
-                        "-fx-background-radius: 8;" +
-                        "-fx-padding: 5 10 5 10;" +
-                        "-fx-font-size: 14px;"
-        );
-
-        // Aggiungi effetto luminoso interno quando focalizzato
-        field.focusedProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal) {
-                field.setStyle(
-                        "-fx-background-color: rgba(40, 60, 100, 0.8);" +
-                                "-fx-text-fill: white;" +
-                                "-fx-prompt-text-fill: lightgray;" +
-                                "-fx-border-color: rgba(150, 200, 255, 0.8);" +
-                                "-fx-border-width: 2;" +
-                                "-fx-border-radius: 8;" +
-                                "-fx-background-radius: 8;" +
-                                "-fx-padding: 5 10 5 10;" +
-                                "-fx-font-size: 14px;"
-                );
-                field.setEffect(new InnerShadow(BlurType.GAUSSIAN, Color.rgb(100, 150, 255, 0.5), 5, 0, 0, 0));
-            } else {
-                field.setStyle(
-                        "-fx-background-color: rgba(30, 40, 70, 0.8);" +
-                                "-fx-text-fill: white;" +
-                                "-fx-prompt-text-fill: lightgray;" +
-                                "-fx-border-color: rgba(100, 180, 255, 0.6);" +
-                                "-fx-border-width: 1;" +
-                                "-fx-border-radius: 8;" +
-                                "-fx-background-radius: 8;" +
-                                "-fx-padding: 5 10 5 10;" +
-                                "-fx-font-size: 14px;"
-                );
-                field.setEffect(null);
-            }
-        });
-
-        return field;
-    }
-
-    /**
-     * Converti un colore in stringa RGB per uso negli stili
-     */
-    private String toRgbString(Color color) {
-        return String.format("rgba(%d, %d, %d, %.1f)",
-                (int)(color.getRed() * 255),
-                (int)(color.getGreen() * 255),
-                (int)(color.getBlue() * 255),
-                color.getOpacity());
-    }
-
-    // Interfacce per gestori di dialog
-    private interface CoordinateHandler {
-        void handle(int x, int y);
-    }
-
-    private interface IndexHandler {
-        void handle(int index);
-    }
-
-    // Metodo di pulizia per fermare le animazioni quando il componente non è più necessario
     public void cleanup() {
         if (animation != null) {
             animation.stop();
         }
+
+        // Chiudi tutti i popup quando si cambia schermata
+        viewManager.closeAllViews();
+    }
+
+    // Helper class for three parameters
+    private static class Triple<A, B, C> {
+        private final A first;
+        private final B second;
+        private final C third;
+
+        public Triple(A first, B second, C third) {
+            this.first = first;
+            this.second = second;
+            this.third = third;
+        }
+
+        public A getFirst() {
+            return first;
+        }
+
+        public B getSecond() {
+            return second;
+        }
+
+        public C getThird() {
+            return third;
+        }
+    }
+
+    /**
+     * Analizza il messaggio ricevuto dal server per estrarre le informazioni sulle carte
+     */
+    private List<Map<String, Object>> parseCardInfoMessage(String message) {
+        List<Map<String, Object>> cards = new ArrayList<>();
+
+        // Dividi il messaggio in sezioni per ogni carta (separate da "-------------------")
+        String[] cardSections = message.split("-------------------");
+
+        // Cerca il primo segno di utilizzo della carta
+        int startIndex = message.indexOf("Card 1:");
+        if (startIndex == -1) return cards; // Non ci sono carte
+
+        // Estrai la parte del messaggio che contiene le carte
+        String cardsData = message.substring(startIndex);
+
+        // Dividi per ogni carta
+        String[] cardTexts = cardsData.split("Card \\d+:");
+
+        // Il primo elemento è vuoto, quindi iniziamo dal secondo
+        for (int i = 1; i < cardTexts.length; i++) {
+            String cardText = cardTexts[i].trim();
+            Map<String, Object> cardInfo = new HashMap<>();
+
+            // Analizza le righe della carta
+            String[] lines = cardText.split("\n");
+            for (String line : lines) {
+                line = line.trim();
+                if (line.isEmpty() || line.equals("-------------------")) continue;
+
+                // Estrai la chiave e il valore (formato "Chiave: Valore")
+                int separatorIndex = line.indexOf(":");
+                if (separatorIndex > 0) {
+                    String key = line.substring(0, separatorIndex).trim().toLowerCase().replace(" ", "_");
+                    String value = line.substring(separatorIndex + 1).trim();
+
+                    // Gestisci casi speciali come le mappe (ad es. "Reward: {RED=1, YELLOW=2, ...}")
+                    if (value.startsWith("{") && value.endsWith("}")) {
+                        Map<String, Integer> rewardMap = new HashMap<>();
+                        String mapContent = value.substring(1, value.length() - 1);
+                        String[] entries = mapContent.split(", ");
+                        for (String entry : entries) {
+                            String[] keyValue = entry.split("=");
+                            if (keyValue.length == 2) {
+                                rewardMap.put(keyValue[0], Integer.parseInt(keyValue[1]));
+                            }
+                        }
+                        cardInfo.put(key, rewardMap);
+                    } else {
+                        // Per gli altri valori, gestisci numeri e booleani
+                        if (value.matches("\\d+")) {
+                            cardInfo.put(key, Integer.parseInt(value));
+                        } else if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false")) {
+                            cardInfo.put(key, Boolean.parseBoolean(value));
+                        } else {
+                            cardInfo.put(key, value);
+                        }
+                    }
+                }
+            }
+
+            // Aggiungi path dell'immagine (in produzione sarebbe basato su tipo e nome della carta)
+            cardInfo.put("imagePath", "file:resources/images/cards/" + cardInfo.get("imageUrl") + ".png");
+
+            cards.add(cardInfo);
+        }
+
+        return cards;
+    }
+
+    /**
+     * Mostra le informazioni delle carte in un popup
+     */
+    private void showCardInfoPopup(List<Map<String, Object>> cards, String title) {
+        CardInfoPopUp popup = new CardInfoPopUp(gameGUI, title);
+        popup.clearCards();
+
+        // Aggiungi ogni carta al popup
+        for (Map<String, Object> card : cards) {
+            popup.addCard(card);
+        }
+
+        popup.show();
+    }
+
+    /**
+     * Show card information for a specific pile
+     * @param pileNumber The pile number
+     * @param message The message containing card information
+     */
+    public void showCardInfoForPile(int pileNumber, String message) {
+        List<Map<String, Object>> cards = parseCardInfoMessage(message);
+        showCardInfoPopup(cards, "Card Pile " + pileNumber);
     }
 }

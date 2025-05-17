@@ -21,6 +21,7 @@ import javafx.scene.text.Text;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 public class HandledComponentView extends BorderPane {
     private final GameGUI gameGUI;
@@ -34,16 +35,16 @@ public class HandledComponentView extends BorderPane {
         this.gameGUI = gameGUI;
 
         // Create canvas for drawing the component with more space
-        this.canvas = new Canvas(250, 250);
+        this.canvas = new Canvas(330, 330);
 
         // Set size constraints to prevent infinite growth
-        setMinWidth(200);
-        setPrefWidth(250);
-        setMaxWidth(300);
+        setMinWidth(300);
+        setPrefWidth(350);
+        setMaxWidth(400);
 
-        setMinHeight(300);
-        setPrefHeight(400);
-        setMaxHeight(500);
+        setMinHeight(400);
+        setPrefHeight(500);
+        setMaxHeight(600);
 
         // Apply space-themed styling
         setStyle(
@@ -72,23 +73,42 @@ public class HandledComponentView extends BorderPane {
         Button rotateButton = createSpaceButton("Rotate", "#4285F4");
         rotateButton.setOnAction(e -> onRotate());
 
+        Button rotateNTimesButton = createSpaceButton("Rotate N Times", "#4285F4");
+        rotateNTimesButton.setOnAction(e -> onRotateNTimes());
+
         Button throwButton = createSpaceButton("Throw", "#DB4437");
         throwButton.setOnAction(e -> onThrow());
 
         Button placeButton = createSpaceButton("Place", "#0F9D58");
         placeButton.setOnAction(e -> onPlace());
 
-        // Create controls container
-        HBox controlsBox = new HBox(15, rotateButton, placeButton, throwButton);
+// Create a label mentioning rotation direction
+        Text rotationLabel = new Text("* All rotations are clockwise");
+        rotationLabel.setFill(Color.LIGHTGREEN);
+        rotationLabel.setFont(Font.font("System", 12));
+
+// Update the layout - split buttons into two rows for better spacing
+        VBox controlsBox = new VBox(15);
         controlsBox.setAlignment(Pos.CENTER);
         controlsBox.setPadding(new Insets(15, 10, 10, 10));
 
-        // Create main container
+// First row of buttons
+        HBox topButtonsRow = new HBox(15, rotateButton, rotateNTimesButton);
+        topButtonsRow.setAlignment(Pos.CENTER);
+
+// Second row of buttons
+        HBox bottomButtonsRow = new HBox(15, placeButton, throwButton);
+        bottomButtonsRow.setAlignment(Pos.CENTER);
+
+// Add everything to the controls box
+        controlsBox.getChildren().addAll(topButtonsRow, bottomButtonsRow, rotationLabel);
+
+// Create main container
         VBox mainContainer = new VBox(10, canvas, controlsBox);
         mainContainer.setAlignment(Pos.CENTER);
-        mainContainer.setMinHeight(300);
-        mainContainer.setPrefHeight(380);
-        mainContainer.setMaxHeight(450);
+        mainContainer.setMinHeight(350);
+        mainContainer.setPrefHeight(430);
+        mainContainer.setMaxHeight(500);
 
         setCenter(mainContainer);
     }
@@ -662,6 +682,97 @@ public class HandledComponentView extends BorderPane {
 
         result.ifPresent(pair -> {
             gameGUI.processCommand("placeComponent", pair.getKey(), pair.getValue());
+        });
+    }
+
+    private void onRotateNTimes() {
+        // Create a dialog to get the number of rotations
+        TextInputDialog dialog = new TextInputDialog("1");
+        dialog.setTitle("Rotate N Times");
+        dialog.setHeaderText("Enter number of rotations");
+        dialog.setContentText("Number of rotations (clockwise):");
+
+        // Apply space-themed styling
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setStyle(
+                "-fx-background-color: rgba(20, 30, 60, 0.9);" +
+                        "-fx-background-radius: 15;" +
+                        "-fx-border-color: #4285F4;" +
+                        "-fx-border-width: 2;" +
+                        "-fx-border-radius: 15;"
+        );
+        dialogPane.setEffect(new DropShadow(10, Color.BLUE));
+
+        // Set text color
+        dialogPane.lookupAll(".label").forEach(label -> {
+            if (label instanceof Label) {
+                ((Label) label).setTextFill(Color.WHITE);
+            }
+        });
+
+        // Style the text field
+        TextField textField = dialog.getEditor();
+        textField.setStyle(
+                "-fx-background-color: rgba(40, 60, 100, 0.8);" +
+                        "-fx-text-fill: white;" +
+                        "-fx-prompt-text-fill: lightgray;" +
+                        "-fx-border-color: #4285F4;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 5;"
+        );
+
+        // Style the buttons
+        dialog.getDialogPane().getButtonTypes().forEach(buttonType -> {
+            Button button = (Button) dialog.getDialogPane().lookupButton(buttonType);
+            String color = buttonType == ButtonType.OK ? "#4285F4" : "#616161";
+            String hoverColor = buttonType == ButtonType.OK ? "#5C9CFF" : "#9E9E9E";
+
+            button.setStyle(
+                    "-fx-background-color: " + color + ";" +
+                            "-fx-background-radius: 15;" +
+                            "-fx-text-fill: white;" +
+                            "-fx-border-color: " + hoverColor + ";" +
+                            "-fx-border-width: 1;" +
+                            "-fx-border-radius: 15;" +
+                            "-fx-font-weight: bold;"
+            );
+
+            button.setOnMouseEntered(e -> button.setStyle(
+                    "-fx-background-color: " + hoverColor + ";" +
+                            "-fx-background-radius: 15;" +
+                            "-fx-text-fill: white;" +
+                            "-fx-border-color: white;" +
+                            "-fx-border-width: 1;" +
+                            "-fx-border-radius: 15;" +
+                            "-fx-font-weight: bold;"
+            ));
+
+            button.setOnMouseExited(e -> button.setStyle(
+                    "-fx-background-color: " + color + ";" +
+                            "-fx-background-radius: 15;" +
+                            "-fx-text-fill: white;" +
+                            "-fx-border-color: " + hoverColor + ";" +
+                            "-fx-border-width: 1;" +
+                            "-fx-border-radius: 15;" +
+                            "-fx-font-weight: bold;"
+            ));
+        });
+
+        // Show dialog and wait for input
+        Optional<String> result = dialog.showAndWait();
+
+        result.ifPresent(numStr -> {
+            try {
+                int numRotations = Integer.parseInt(numStr);
+                if (numRotations > 0) {
+                    // Call the command with the number of rotations and true for clockwise
+                    gameGUI.processCommand("rotateHandlingComponentNTimes", numRotations, true);
+                } else {
+                    gameGUI.showError("Number of rotations must be positive");
+                }
+            } catch (NumberFormatException e) {
+                gameGUI.showError("Please enter a valid number");
+            }
         });
     }
 }

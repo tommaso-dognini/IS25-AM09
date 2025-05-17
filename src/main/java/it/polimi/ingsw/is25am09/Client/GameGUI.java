@@ -3,6 +3,7 @@ package it.polimi.ingsw.is25am09.Client;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.View.AssemblingPane;
 import it.polimi.ingsw.is25am09.Client.View.MainGamePane;
 import it.polimi.ingsw.is25am09.Client.View.WaitingPane;
 import it.polimi.ingsw.is25am09.Socket.Client.SocketServerHandler;
@@ -611,6 +612,25 @@ public class GameGUI extends Application implements ClientConnection {
                 waitingPane.disableLaunchButton("Launch countdown already in progress");
             }
         }
+        else if ("CONFIRM".equals(update.getMessageType()) &&
+                update.getDescription() != null &&
+                update.getDescription().contains("Pile") &&
+                update.getDescription().contains("contains:")) {
+            // This is a response from checkCardPile command
+            // Extract pile number from the description
+            String description = update.getDescription();
+            String pileNumberStr = description.substring(description.indexOf("Pile ") + 5, description.indexOf(" contains:"));
+            int pileNumber = Integer.parseInt(pileNumberStr);
+
+            // Call the method to show the card info popup
+            Platform.runLater(() -> {
+                if (gamePane != null && gamePane.getCurrentPane() instanceof AssemblingPane) {
+                    AssemblingPane assemblingPane = (AssemblingPane) gamePane.getCurrentPane();
+                    assemblingPane.showCardInfoForPile(pileNumber, description);
+                }
+            });
+            return;
+        }
 
         // Continue processing update normally
         Platform.runLater(() -> statusPanel.showNotification(update.getMessageType() + ": " + update.getDescription()));
@@ -619,6 +639,12 @@ public class GameGUI extends Application implements ClientConnection {
         Map<String, Object> modelUpdates = update.getModelUpdates();
         for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
             updateLocalModel(entry.getKey(), entry.getValue());
+        }
+
+        if (gamePane != null && gamePane.getCurrentPane() instanceof AssemblingPane) {
+            AssemblingPane assemblingPane = (AssemblingPane) gamePane.getCurrentPane();
+            // Update all views through the AssemblingPane
+            assemblingPane.updateAllPopupViews();
         }
     }
 
@@ -658,6 +684,11 @@ public class GameGUI extends Application implements ClientConnection {
                     break;
             }
         });
+    }
+
+    // In GameGUI class
+    public MainGamePane getGamePane() {
+        return gamePane;
     }
 
     // Helper methods for validation

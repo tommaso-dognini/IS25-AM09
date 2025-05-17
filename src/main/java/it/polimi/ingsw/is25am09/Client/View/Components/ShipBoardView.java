@@ -657,12 +657,16 @@ public class ShipBoardView extends BorderPane {
     }
 
     private void showCellMenu(double x, double y) {
+
+        String currentState = gameGUI.getCurrentState();
+        if ("ASSEMBLING".equals(currentState)) {
+            return;
+        }
+
         ContextMenu contextMenu = new ContextMenu();
 
         // Add menu items based on current state and cell content
         Map<String, Object> localModel = gameGUI.getLocalModel();
-        String currentState = gameGUI.getCurrentState();
-
         // Get real x,y with offsets - con controllo per evitare NullPointerException
         int xOffset = 0;
         int yOffset = 0;
@@ -690,17 +694,6 @@ public class ShipBoardView extends BorderPane {
             // Cell has a component
             switch (currentState) {
                 case "ASSEMBLING":
-                    MenuItem pickItem = new MenuItem("Pick Component");
-                    pickItem.setOnAction(e ->
-                            gameGUI.processCommand("pickComponentFromShipBoard", realX, realY));
-                    pickItem.setStyle(menuItemStyle);
-
-                    MenuItem rotateItem = new MenuItem("Rotate Component");
-                    rotateItem.setOnAction(e ->
-                            gameGUI.processCommand("rotateShipBoardComponent", realX, realY));
-                    rotateItem.setStyle(menuItemStyle);
-
-                    contextMenu.getItems().addAll(pickItem, rotateItem);
                     break;
 
                 case "SHIPCHECKING":
@@ -739,21 +732,6 @@ public class ShipBoardView extends BorderPane {
                         contextMenu.getItems().add(alienMenu);
                     }
                     break;
-            }
-        } else {
-            // Empty cell
-            if ("ASSEMBLING".equals(currentState)) {
-                // Only "Place Component" is applicable for empty cells in ASSEMBLING state
-                if (localModel.containsKey("your_handled_component") &&
-                        !((Map<String, Object>)localModel.get("your_handled_component")).isEmpty()) {
-
-                    MenuItem placeItem = new MenuItem("Place Component");
-                    placeItem.setOnAction(e ->
-                            gameGUI.processCommand("placeComponent", realX, realY));
-                    placeItem.setStyle(menuItemStyle);
-
-                    contextMenu.getItems().add(placeItem);
-                }
             }
         }
 

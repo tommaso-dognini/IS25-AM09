@@ -1,10 +1,13 @@
 package it.polimi.ingsw.is25am09.Client;
 
+import it.polimi.ingsw.is25am09.Client.View.AssemblingPane;
+import it.polimi.ingsw.is25am09.Client.View.MainGamePane;
 import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.SequentialTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.DropShadow;
@@ -31,6 +34,7 @@ public class StatusPanel extends BorderPane {
     private final Label positionsLabel;
     private final Text notificationText;
     private SequentialTransition notificationAnimation;
+    private final Button viewShipButton;
 
     // Style constants
     private static final Color TEXT_COLOR = Color.LIGHTBLUE;
@@ -47,16 +51,16 @@ public class StatusPanel extends BorderPane {
         setPadding(new Insets(5));
 
         // Set a preferred (but not maximum) height to maintain vertical size
-        setPrefHeight(230);
-        setMinHeight(230);
-        setMaxHeight(230);
+        setPrefHeight(260);
+        setMinHeight(260);
+        setMaxHeight(260);
 
         // Create the main content container that will adapt to width
         VBox mainContent = new VBox(10);
         mainContent.setPadding(new Insets(5));
         mainContent.setAlignment(Pos.TOP_CENTER);
-        mainContent.setPrefHeight(180);
-        mainContent.setMaxHeight(180);
+        mainContent.setPrefHeight(200);
+        mainContent.setMaxHeight(200);
         // Let the VBox fill the width of its parent, but with a maximum height
         VBox.setVgrow(mainContent, Priority.NEVER);
 
@@ -103,6 +107,64 @@ public class StatusPanel extends BorderPane {
         infoGrid.add(cardLabel, 0, 1);
         infoGrid.add(turnLabel, 1, 1);
 
+        viewShipButton = new Button("View Your Ship");
+        viewShipButton.setStyle(
+                "-fx-background-color: linear-gradient(#1A237E, #0D47A1); " +
+                        "-fx-background-radius: 15; " +
+                        "-fx-border-color: #5C6BC0; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 15; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold;"
+        );
+        viewShipButton.setMaxWidth(Double.MAX_VALUE); // Allow button to stretch
+        DropShadow buttonShadow = new DropShadow(5, Color.rgb(0, 0, 100));
+        viewShipButton.setEffect(buttonShadow);
+
+// Add hover effects
+        viewShipButton.setOnMouseEntered(e -> {
+            viewShipButton.setStyle(
+                    "-fx-background-color: linear-gradient(#303F9F, #1565C0); " +
+                            "-fx-background-radius: 15; " +
+                            "-fx-border-color: #7986CB; " +
+                            "-fx-border-width: 1; " +
+                            "-fx-border-radius: 15; " +
+                            "-fx-text-fill: white; " +
+                            "-fx-font-weight: bold;"
+            );
+            buttonShadow.setRadius(8);
+            viewShipButton.setEffect(buttonShadow);
+        });
+
+        viewShipButton.setOnMouseExited(e -> {
+            viewShipButton.setStyle(
+                    "-fx-background-color: linear-gradient(#1A237E, #0D47A1); " +
+                            "-fx-background-radius: 15; " +
+                            "-fx-border-color: #5C6BC0; " +
+                            "-fx-border-width: 1; " +
+                            "-fx-border-radius: 15; " +
+                            "-fx-text-fill: white; " +
+                            "-fx-font-weight: bold;"
+            );
+            buttonShadow.setRadius(5);
+            viewShipButton.setEffect(buttonShadow);
+        });
+
+// Set the button action - simple approach that works with AssemblingPane
+        viewShipButton.setOnAction(e -> {
+            if (gameGUI.getGamePane().getCurrentPane() instanceof AssemblingPane) {
+                AssemblingPane assemblingPane = (AssemblingPane) gameGUI.getGamePane().getCurrentPane();
+                assemblingPane.openShipBoard();
+            }
+        });
+
+// Initially hide the button
+        viewShipButton.setVisible(false);
+        viewShipButton.setManaged(false);
+
+// Add the button to the infoGrid
+        infoGrid.add(viewShipButton, 0, 2, 2, 1); // Span across both columns
+
         // Create a stack pane for the info section that adapts to width
         StackPane infoPane = new StackPane();
         infoPane.getChildren().addAll(infoBg, infoGrid);
@@ -127,8 +189,8 @@ public class StatusPanel extends BorderPane {
         // Use scroll pane to contain positions without expanding
         ScrollPane positionsScroll = new ScrollPane(positionsLabel);
         positionsScroll.setFitToWidth(true);
-        positionsScroll.setPrefHeight(45);
-        positionsScroll.setMaxHeight(45);
+        positionsScroll.setPrefHeight(65);
+        positionsScroll.setMaxHeight(65);
         positionsScroll.setStyle(
                 "-fx-background-color: rgba(0, 20, 40, 0.4);" +
                         "-fx-background: rgba(0, 20, 40, 0.4);" +
@@ -141,9 +203,6 @@ public class StatusPanel extends BorderPane {
                         "-fx-background-insets: 0;" +
                         "-fx-padding: 0;"
         );
-
-        // Non cercare più di modificare .viewport direttamente
-        // è meglio configurare tutto attraverso il CSS dello ScrollPane
 
         positionsScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         positionsScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
@@ -164,8 +223,8 @@ public class StatusPanel extends BorderPane {
         // Stack pane for positions that adapts to width
         StackPane positionsPane = new StackPane();
         positionsPane.getChildren().addAll(positionsBg, positionsContainer);
-        positionsPane.setPrefHeight(80);
-        positionsPane.setMaxHeight(80);
+        positionsPane.setPrefHeight(100);
+        positionsPane.setMaxHeight(100);
         // Make rectangle adapt to pane size
         positionsBg.widthProperty().bind(positionsPane.widthProperty().subtract(20));
         positionsBg.heightProperty().bind(positionsPane.heightProperty().subtract(10));
@@ -173,12 +232,13 @@ public class StatusPanel extends BorderPane {
         // Add components to main content
         mainContent.getChildren().addAll(headerPane, infoPane, positionsPane);
 
+
         // Create notification area that adapts to width
         StackPane notificationPane = new StackPane();
         notificationPane.setPrefHeight(40);
         notificationPane.setMaxHeight(40);
         notificationPane.setMinHeight(40);
-        notificationPane.setPadding(new Insets(5));
+        notificationPane.setPadding(new Insets(5, 5, 10, 5));
         BorderPane.setAlignment(notificationPane, Pos.CENTER);
 
         Rectangle notificationBg = new Rectangle();
@@ -195,6 +255,8 @@ public class StatusPanel extends BorderPane {
         notificationText.setEffect(new DropShadow(5, Color.BLUE));
         notificationText.setOpacity(0);
 
+        BorderPane.setMargin(notificationPane, new Insets(10, 0, 0, 0));
+
         notificationPane.getChildren().addAll(notificationBg, notificationText);
         // Make rectangle adapt to pane size
         notificationBg.widthProperty().bind(notificationPane.widthProperty().subtract(20));
@@ -202,6 +264,8 @@ public class StatusPanel extends BorderPane {
 
         // Set up notification animations
         setupNotificationAnimations();
+
+        mainContent.setSpacing(15);  // Increased from 10
 
         // Add components to main layout
         setCenter(mainContent);
@@ -283,8 +347,21 @@ public class StatusPanel extends BorderPane {
         // Set text with short labels to avoid expansion
         String state = gameGUI.getCurrentState();
         stateLabel.setText("State: " + state);
-        if (!state.equals("WAITING") && !state.equals("ASSEMBLING") && !state.equals("INHABITANTPLACING") && !state.equals("SHIPCHECKING"))
-        {
+
+        // Check if we're in a state where we should show player, card, and turn info
+        boolean showExtendedInfo = !state.equals("WAITING") &&
+                !state.equals("ASSEMBLING") &&
+                !state.equals("INHABITANTPLACING") &&
+                !state.equals("SHIPCHECKING");
+
+        // Only show the button when in a playing state AND the current pane is AssemblingPane
+        boolean showShipButton = showExtendedInfo &&
+                gameGUI.getGamePane().getCurrentPane() instanceof AssemblingPane;
+
+        viewShipButton.setVisible(showShipButton);
+        viewShipButton.setManaged(showShipButton);
+
+        if (showShipButton) {
             playerLabel.setText("Player: " + gameGUI.getCurrentPlayer());
             cardLabel.setText("Card: " + gameGUI.getCurrentCard());
 

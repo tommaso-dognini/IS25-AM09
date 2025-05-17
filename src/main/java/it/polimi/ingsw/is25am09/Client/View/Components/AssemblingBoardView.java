@@ -114,40 +114,61 @@ public class AssemblingBoardView extends BorderPane {
         int boardSize = 8;
         gc.setStroke(gridLineColor);
         gc.setLineWidth(1.5);
+
+        // Draw grid with column and row numbers
         for (int i = 0; i <= boardSize; i++) {
-            gc.strokeLine(i * cellSize, 0, i * cellSize, boardSize * cellSize);
-            gc.strokeLine(0, i * cellSize, boardSize * cellSize, i * cellSize);
+            gc.strokeLine(i * cellSize, cellSize, i * cellSize, (boardSize + 1) * cellSize); // Vertical lines
+            gc.strokeLine(cellSize, i * cellSize, (boardSize + 1) * cellSize, i * cellSize); // Horizontal lines
+
+            // Add row numbers (0-7)
+            if (i < boardSize) {
+                gc.setFill(Color.WHITE);
+                gc.setFont(Font.font("System", FontWeight.BOLD, 12));
+                gc.fillText(String.valueOf(i), 5, (i + 1) * cellSize + cellSize/2 + 5);
+            }
+
+            // Add column numbers (0-7)
+            if (i < boardSize) {
+                gc.setFill(Color.WHITE);
+                gc.setFont(Font.font("System", FontWeight.BOLD, 12));
+                gc.fillText(String.valueOf(i), (i + 1) * cellSize + cellSize/2 - 5, 15);
+            }
         }
+
+        // Update the drawing of components to account for the offset from numbers
+        int xOffset = cellSize;
+        int yOffset = cellSize;
 
         // Draw flipped components
         for (Map<String, Object> component : flippedComponents) {
             int x = (int) component.get("x");
             int y = (int) component.get("y");
-            drawComponent(gc, x, y, component);
+            drawComponent(gc, x, y, component, xOffset, yOffset);
         }
 
         // Draw selection highlight
         if (selectedX >= 0 && selectedY >= 0) {
             gc.setFill(highlightColor);
-            gc.fillRect(selectedX * cellSize, selectedY * cellSize, cellSize, cellSize);
+            gc.fillRect(selectedX * cellSize + xOffset, selectedY * cellSize + yOffset, cellSize, cellSize);
             gc.setStroke(Color.YELLOW);
             gc.setLineWidth(2.0);
-            gc.strokeRect(selectedX * cellSize, selectedY * cellSize, cellSize, cellSize);
+            gc.strokeRect(selectedX * cellSize + xOffset, selectedY * cellSize + yOffset, cellSize, cellSize);
         }
 
         // Draw unflipped count with space-themed styling
         gc.setFill(Color.LIGHTSKYBLUE);
         gc.setFont(Font.font("System", FontWeight.BOLD, 14));
-        gc.fillText("Unflipped components: " + unflippedCount, 10, boardSize * cellSize + 25);
+        gc.fillText("Unflipped components: " + unflippedCount, 10, (boardSize + 1) * cellSize + 25);
 
         // Add glow effect to text
         gc.save();
         gc.setEffect(new Glow(0.5));
-        gc.fillText("Unflipped components: " + unflippedCount, 10, boardSize * cellSize + 25);
+        gc.fillText("Unflipped components: " + unflippedCount, 10, (boardSize + 1) * cellSize + 25);
         gc.restore();
     }
 
-    private void drawComponent(GraphicsContext gc, int x, int y, Map<String, Object> componentData) {
+    // Update the drawComponent method to include offsets
+    private void drawComponent(GraphicsContext gc, int x, int y, Map<String, Object> componentData, int xOffset, int yOffset) {
         String type = (String) componentData.get("type");
 
         // Try to use image if available
@@ -155,23 +176,23 @@ public class AssemblingBoardView extends BorderPane {
         boolean imageDrawn = false;
 
         if (imageUrl != null && !imageUrl.isEmpty()) {
-            imageDrawn = drawComponentImage(gc, x, y, imageUrl);
+            imageDrawn = drawComponentImage(gc, x, y, imageUrl, xOffset, yOffset);
         }
 
         // Fallback to color coding if image not available
         if (!imageDrawn) {
-            drawComponentFallback(gc, x, y, componentData);
+            drawComponentFallback(gc, x, y, componentData, xOffset, yOffset);
         }
 
         // Add selection effect
         if (x == selectedX && y == selectedY) {
             gc.setStroke(Color.YELLOW);
             gc.setLineWidth(2.0);
-            gc.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
+            gc.strokeRect(x * cellSize + xOffset, y * cellSize + yOffset, cellSize, cellSize);
         }
     }
 
-    private boolean drawComponentImage(GraphicsContext gc, int x, int y, String imageUrl) {
+    private boolean drawComponentImage(GraphicsContext gc, int x, int y, String imageUrl, int xOffset, int yOffset) {
         try {
             // Check image cache first
             Image image = imageCache.get(imageUrl);
@@ -184,11 +205,11 @@ public class AssemblingBoardView extends BorderPane {
                 return false;
             }
 
-            // Draw image with slight padding
+            // Draw image with slight padding, including offsets
             gc.drawImage(
                     image,
-                    x * cellSize + 2,
-                    y * cellSize + 2,
+                    x * cellSize + 2 + xOffset,
+                    y * cellSize + 2 + yOffset,
                     cellSize - 4,
                     cellSize - 4
             );
@@ -196,7 +217,7 @@ public class AssemblingBoardView extends BorderPane {
             // Add a subtle glow effect
             gc.setStroke(Color.rgb(100, 200, 255, 0.7));
             gc.setLineWidth(1.0);
-            gc.strokeRect(x * cellSize + 2, y * cellSize + 2, cellSize - 4, cellSize - 4);
+            gc.strokeRect(x * cellSize + 2 + xOffset, y * cellSize + 2 + yOffset, cellSize - 4, cellSize - 4);
 
             return true;
         } catch (Exception e) {
@@ -205,7 +226,7 @@ public class AssemblingBoardView extends BorderPane {
         }
     }
 
-    private void drawComponentFallback(GraphicsContext gc, int x, int y, Map<String, Object> componentData) {
+    private void drawComponentFallback(GraphicsContext gc, int x, int y, Map<String, Object> componentData, int xOffset, int yOffset) {
         String type = (String) componentData.get("type");
         Color componentColor;
 
@@ -236,14 +257,14 @@ public class AssemblingBoardView extends BorderPane {
                 componentColor = Color.rgb(97, 97, 97, 0.8); // Gray
         }
 
-        // Draw component with cool space-themed effect
+        // Draw component with cool space-themed effect, including offsets
         gc.setFill(componentColor);
-        gc.fillRoundRect(x * cellSize + 3, y * cellSize + 3, cellSize - 6, cellSize - 6, 10, 10);
+        gc.fillRoundRect(x * cellSize + 3 + xOffset, y * cellSize + 3 + yOffset, cellSize - 6, cellSize - 6, 10, 10);
 
         // Add a subtle glow/border effect
         gc.setStroke(componentColor.brighter());
         gc.setLineWidth(2.0);
-        gc.strokeRoundRect(x * cellSize + 3, y * cellSize + 3, cellSize - 6, cellSize - 6, 10, 10);
+        gc.strokeRoundRect(x * cellSize + 3 + xOffset, y * cellSize + 3 + yOffset, cellSize - 6, cellSize - 6, 10, 10);
 
         // Draw component identifier
         gc.setFill(Color.WHITE);
@@ -278,16 +299,19 @@ public class AssemblingBoardView extends BorderPane {
         // Draw the identifier in the center of the cell with a slight shadow effect
         gc.setEffect(new DropShadow(2, Color.BLACK));
         gc.fillText(identifier,
-                x * cellSize + cellSize/2 - gc.getFont().getSize()/4,
-                y * cellSize + cellSize/2 + gc.getFont().getSize()/4);
+                x * cellSize + cellSize/2 - gc.getFont().getSize()/4 + xOffset,
+                y * cellSize + cellSize/2 + gc.getFont().getSize()/4 + yOffset);
         gc.setEffect(null);
 
         gc.setFont(originalFont);
     }
 
     private void handleCanvasClick(MouseEvent event) {
-        int cellX = (int) (event.getX() / cellSize);
-        int cellY = (int) (event.getY() / cellSize);
+        int xOffset = cellSize;
+        int yOffset = cellSize;
+
+        int cellX = (int) ((event.getX() - xOffset) / cellSize);
+        int cellY = (int) ((event.getY() - yOffset) / cellSize);
 
         if (isValidCell(cellX, cellY)) {
             selectedX = cellX;
