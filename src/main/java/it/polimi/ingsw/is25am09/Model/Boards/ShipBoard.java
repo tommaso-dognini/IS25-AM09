@@ -1614,4 +1614,13 @@ public class ShipBoard {
         }
         return resourcesMap;
     }
+
+    /**
+     * Gets the image path for the ship board.
+     *
+     * @return The image path
+     */
+    public String getImagePath() {
+        return imagePath;
+    }
 }

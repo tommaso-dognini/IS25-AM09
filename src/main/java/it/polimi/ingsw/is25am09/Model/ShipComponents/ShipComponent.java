@@ -126,6 +126,8 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
 
     public AlienType getVitalColor(){return null;}
     public void fillBattery(){
-
+    }
+    public String getImagePath() {
+        return imagePath;
     }
 }

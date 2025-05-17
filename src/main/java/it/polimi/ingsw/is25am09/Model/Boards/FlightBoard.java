@@ -410,4 +410,13 @@ public class FlightBoard {
     public Map<ResourceType, Integer> getRewardForResources() {
         return this.rewardForResources;
     }
+
+    /**
+     * Gets the image path for the flight board.
+     *
+     * @return The image path
+     */
+    public String getImagePath() {
+        return imagePath;
+    }
 }
