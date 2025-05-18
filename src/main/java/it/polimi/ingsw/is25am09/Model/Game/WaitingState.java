@@ -101,11 +101,11 @@ public class WaitingState implements State {
             cmap.put(Side.SOUTH,3);
             cmap.put(Side.WEST,3);
 
-            Map<Color, String> srcmap = new HashMap<>();
-            srcmap.put(Color.BLUE, "/main/resources/images/tiles/GT-new_tiles_16_for web33.jpg");
-            srcmap.put(Color.GREEN, "/main/resources/images/tiles/GT-new_tiles_16_for web34.jpg");
-            srcmap.put(Color.RED, "/main/resources/images/tiles/GT-new_tiles_16_for web52.jpg");
-            srcmap.put(Color.YELLOW, "/main/resources/images/tiles/GT-new_tiles_16_for web61.jpg");
+            Map<RocketColor, String> srcmap = new HashMap<>();
+            srcmap.put(RocketColor.BLUE, "/images/tiles/GT-new_tiles_16_for web33.jpg");
+            srcmap.put(RocketColor.GREEN, "/images/tiles/GT-new_tiles_16_for web34.jpg");
+            srcmap.put(RocketColor.RED, "/images/tiles/GT-new_tiles_16_for web52.jpg");
+            srcmap.put(RocketColor.YELLOW, "/images/tiles/GT-new_tiles_16_for web61.jpg");
 
             this.game.getPlayers().stream()
                     .map(Player::getShipBoard)

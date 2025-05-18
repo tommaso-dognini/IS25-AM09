@@ -16,6 +16,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -315,7 +316,6 @@ public class ShipBoardView extends BorderPane {
         // Try to use image if available
         String imageUrl = (String) componentData.getOrDefault("imageUrl", "");
         boolean imageDrawn = false;
-
         if (imageUrl != null && !imageUrl.isEmpty()) {
             imageDrawn = drawComponentImage(gc, x, y, imageUrl, xOffset, yOffset);
         }
@@ -331,8 +331,17 @@ public class ShipBoardView extends BorderPane {
             // Check image cache first
             Image image = imageCache.get(imageUrl);
             if (image == null) {
-                image = new Image(imageUrl, true); // Load image asynchronously
-                imageCache.put(imageUrl, image);
+                System.out.println(imageUrl);
+                InputStream stream = getClass().getResourceAsStream(imageUrl);
+                if (stream != null)
+                {
+                    image = new Image(stream); // Load image asynchronously
+                    imageCache.put(imageUrl, image);
+                }
+                else
+                {
+                    return false;
+                }
             }
 
             if (image.isError()) {

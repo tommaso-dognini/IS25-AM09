@@ -15,6 +15,7 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
     public ShipComponent(Map<Side, Integer> connectorsMap, String path) {
         this.connectorsMap = connectorsMap;
         this.flipped = false;
+        this.imagePath = path;
     }
 
     //+isWelded() : bool

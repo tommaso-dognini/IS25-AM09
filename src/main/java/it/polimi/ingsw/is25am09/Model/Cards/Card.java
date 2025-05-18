@@ -65,7 +65,7 @@ public abstract class Card {
     }
 
     public String getImageUrl(){
-        return this.imgPath;
+        return this.imagePath;
     }
 
     public Game getGame() {

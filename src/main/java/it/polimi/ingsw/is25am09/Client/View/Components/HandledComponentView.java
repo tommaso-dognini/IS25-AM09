@@ -19,6 +19,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -37,14 +38,14 @@ public class HandledComponentView extends BorderPane {
         // Create canvas for drawing the component with more space
         this.canvas = new Canvas(330, 330);
 
-        // Set size constraints to prevent infinite growth
+// Set size constraints to prevent infinite growth
         setMinWidth(300);
         setPrefWidth(350);
         setMaxWidth(400);
 
-        setMinHeight(400);
-        setPrefHeight(500);
-        setMaxHeight(600);
+        setMinHeight(430);    // Aumentato da 400
+        setPrefHeight(530);   // Aumentato da 500
+        setMaxHeight(630);    // Aumentato da 600
 
         // Apply space-themed styling
         setStyle(
@@ -82,6 +83,9 @@ public class HandledComponentView extends BorderPane {
         Button placeButton = createSpaceButton("Place", "#0F9D58");
         placeButton.setOnAction(e -> onPlace());
 
+        Button bookButton = createSpaceButton("Book Component", "#F4B400"); // Colore ambra/giallo
+        bookButton.setOnAction(e -> onBookComponent());
+
 // Create a label mentioning rotation direction
         Text rotationLabel = new Text("* All rotations are clockwise");
         rotationLabel.setFill(Color.LIGHTGREEN);
@@ -100,15 +104,20 @@ public class HandledComponentView extends BorderPane {
         HBox bottomButtonsRow = new HBox(15, placeButton, throwButton);
         bottomButtonsRow.setAlignment(Pos.CENTER);
 
+        // Third row just for the Book Component button
+        HBox bookButtonRow = new HBox(bookButton);
+        bookButtonRow.setAlignment(Pos.CENTER);
+        bookButtonRow.setPadding(new Insets(5, 0, 5, 0)); // Aggiungi un po' di spazio sopra e sotto
+
 // Add everything to the controls box
-        controlsBox.getChildren().addAll(topButtonsRow, bottomButtonsRow, rotationLabel);
+        controlsBox.getChildren().addAll(topButtonsRow, bottomButtonsRow, bookButtonRow, rotationLabel);
 
 // Create main container
         VBox mainContainer = new VBox(10, canvas, controlsBox);
         mainContainer.setAlignment(Pos.CENTER);
-        mainContainer.setMinHeight(350);
-        mainContainer.setPrefHeight(430);
-        mainContainer.setMaxHeight(500);
+        mainContainer.setMinHeight(380);        // Aumentato da 350
+        mainContainer.setPrefHeight(470);       // Aumentato da 430
+        mainContainer.setMaxHeight(550);        // Aumentato da 500
 
         setCenter(mainContainer);
     }
@@ -323,8 +332,16 @@ public class HandledComponentView extends BorderPane {
             // Check image cache first
             Image image = imageCache.get(imageUrl);
             if (image == null) {
-                image = new Image(imageUrl, true); // Load image asynchronously
-                imageCache.put(imageUrl, image);
+                InputStream stream = getClass().getResourceAsStream(imageUrl);
+                if (stream != null)
+                {
+                    image = new Image(stream); // Load image asynchronously
+                    imageCache.put(imageUrl, image);
+                }
+                else
+                {
+                    return false;
+                }
             }
 
             if (image.isError()) {
@@ -774,5 +791,9 @@ public class HandledComponentView extends BorderPane {
                 gameGUI.showError("Please enter a valid number");
             }
         });
+    }
+
+    private void onBookComponent() {
+        gameGUI.processCommand("setBookedComponent");
     }
 }

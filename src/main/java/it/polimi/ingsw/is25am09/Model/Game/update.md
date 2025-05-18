@@ -10,7 +10,7 @@ ASSEMBLINGBOARD:
 
 SHIPBOARD:  
     shipBoard -> your_ship_board (funzione a parte)
-    bookedComponent -> your_booked_component [Map]
+    bookedComponent -> your_booked_components [Map]
 
 CARD
     dayToUse -> day_to_use [int]

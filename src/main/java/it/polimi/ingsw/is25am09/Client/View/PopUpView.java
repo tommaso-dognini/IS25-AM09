@@ -30,6 +30,7 @@ import javafx.stage.StageStyle;
 import javafx.util.Duration;
 import javafx.util.Pair;
 
+import java.io.InputStream;
 import java.util.*;
 
 /**
@@ -312,7 +313,7 @@ class HandledComponentPopUp extends PopUpView {
 
         // Dimensione del popup
         popupStage.setWidth(400);
-        popupStage.setHeight(550);
+        popupStage.setHeight(600);
     }
 
     @Override
@@ -417,26 +418,36 @@ class CardInfoPopUp extends PopUpView {
         cardTitle.setEffect(new DropShadow(5, Color.ORANGE));
 
         // Aggiungi immagine se disponibile
-        if (cardInfo.containsKey("imagePath")) {
-            String imagePath = (String)cardInfo.get("imagePath");
+        if (cardInfo.containsKey("imageurl")) {
+            String imagePath = (String)cardInfo.get("imageurl");
+
             try {
-                Image cardImage = new Image(imagePath, true);
+                // Utilizza getResourceAsStream per un caricamento più affidabile
+                InputStream stream = getClass().getResourceAsStream(imagePath);
 
-                if (!cardImage.isError()) {
-                    ImageView imageView = new ImageView(cardImage);
-                    imageView.setFitWidth(350);
-                    imageView.setPreserveRatio(true);
-                    imageView.setSmooth(true);
+                if (stream != null) {
+                    Image cardImage = new Image(stream);
 
-                    // Effetto di evidenziazione
-                    imageView.setEffect(new DropShadow(15, Color.GOLD));
+                    if (!cardImage.isError()) {
+                        ImageView imageView = new ImageView(cardImage);
+                        imageView.setFitWidth(350);
+                        imageView.setPreserveRatio(true);
+                        imageView.setSmooth(true);
 
-                    cardBox.getChildren().add(imageView);
+                        // Effetto di evidenziazione
+                        imageView.setEffect(new DropShadow(15, Color.GOLD));
+
+                        cardBox.getChildren().add(imageView);
+                    } else {
+                        System.out.println("Errore caricamento immagine: " + imagePath);
+                        addCardDetails(cardBox, cardInfo);
+                    }
                 } else {
-                    // Se l'immagine non è disponibile, mostra i dettagli testuali
+                    System.out.println("Risorsa immagine non trovata: " + imagePath);
                     addCardDetails(cardBox, cardInfo);
                 }
             } catch (Exception e) {
+                System.out.println("Eccezione caricamento immagine: " + e.getMessage());
                 // Se c'è un errore nel caricamento dell'immagine, mostra i dettagli testuali
                 addCardDetails(cardBox, cardInfo);
             }
@@ -444,7 +455,6 @@ class CardInfoPopUp extends PopUpView {
             // Se non c'è path dell'immagine, mostra i dettagli testuali
             addCardDetails(cardBox, cardInfo);
         }
-
         // Aggiungi il titolo in cima
         cardBox.getChildren().add(0, cardTitle);
 
@@ -462,8 +472,8 @@ class CardInfoPopUp extends PopUpView {
 
         // Aggiungi ogni coppia chiave-valore come testo
         for (Map.Entry<String, Object> entry : cardInfo.entrySet()) {
-            // Salta l'imagePath, visto che è già stata gestita
-            if (entry.getKey().equals("imagePath")) continue;
+            // Salta l'imageurl, visto che è già stata gestita
+            if (entry.getKey().equals("imageurl")) continue;
 
             String key = entry.getKey();
             Object value = entry.getValue();

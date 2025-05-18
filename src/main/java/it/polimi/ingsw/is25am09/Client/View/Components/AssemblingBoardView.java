@@ -14,6 +14,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -197,8 +198,16 @@ public class AssemblingBoardView extends BorderPane {
             // Check image cache first
             Image image = imageCache.get(imageUrl);
             if (image == null) {
-                image = new Image(imageUrl, true); // Load image asynchronously
-                imageCache.put(imageUrl, image);
+                InputStream stream = getClass().getResourceAsStream(imageUrl);
+                if (stream != null)
+                {
+                    image = new Image(stream); // Load image asynchronously
+                    imageCache.put(imageUrl, image);
+                }
+                else
+                {
+                    return false;
+                }
             }
 
             if (image.isError()) {
@@ -317,8 +326,6 @@ public class AssemblingBoardView extends BorderPane {
             selectedX = cellX;
             selectedY = cellY;
 
-            // Show context menu for cell actions
-            showCellMenu(event.getX(), event.getY());
             drawAssemblingBoard();
         }
     }
@@ -335,44 +342,5 @@ public class AssemblingBoardView extends BorderPane {
             }
         }
         return false;
-    }
-
-    private void showCellMenu(double x, double y) {
-        ContextMenu contextMenu = new ContextMenu();
-
-        // Get the component at selected position
-        Map<String, Object> selectedComponent = null;
-        for (Map<String, Object> component : flippedComponents) {
-            int compX = (int) component.get("x");
-            int compY = (int) component.get("y");
-            if (compX == selectedX && compY == selectedY) {
-                selectedComponent = component;
-                break;
-            }
-        }
-
-        if (selectedComponent != null) {
-            // Add menu items for component actions
-            MenuItem pickItem = new MenuItem("Pick Component");
-            pickItem.setOnAction(e ->
-                    gameGUI.processCommand("pickFlippedComponent", selectedX, selectedY));
-
-            MenuItem bookItem = new MenuItem("Book Component");
-            bookItem.setOnAction(e ->
-                    gameGUI.processCommand("setBookedComponent", selectedX, selectedY));
-
-            // Apply styling to the menu items
-            String menuItemStyle = "-fx-text-fill: white; -fx-font-weight: bold; -fx-background-color: rgba(20, 30, 60, 0.9);";
-            pickItem.setStyle(menuItemStyle);
-            bookItem.setStyle(menuItemStyle);
-
-            contextMenu.getItems().addAll(pickItem, bookItem);
-
-            // Style the context menu
-            contextMenu.setStyle("-fx-background-color: rgba(20, 30, 60, 0.9); -fx-background-radius: 8; -fx-border-color: #29B6F6; -fx-border-width: 1; -fx-border-radius: 8;");
-
-            // Show the menu
-            contextMenu.show(canvas, x, y);
-        }
     }
 }

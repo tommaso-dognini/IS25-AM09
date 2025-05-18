@@ -17,6 +17,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -131,7 +132,7 @@ public class BookedComponentsView extends BorderPane {
         // Create a pick button
         Button pickButton = new Button("Pick Component");
         pickButton.setOnAction(e ->
-                gameGUI.processCommand("pickComponentFromBookedComponents", index));
+                gameGUI.processCommand("pickComponentFromBookedComponents", index + 1));
 
         // Style the button
         pickButton.setStyle(
@@ -264,8 +265,16 @@ public class BookedComponentsView extends BorderPane {
             // Check image cache first
             Image image = imageCache.get(imageUrl);
             if (image == null) {
-                image = new Image(imageUrl, true); // Load image asynchronously
-                imageCache.put(imageUrl, image);
+                InputStream stream = getClass().getResourceAsStream(imageUrl);
+                if (stream != null)
+                {
+                    image = new Image(stream); // Load image asynchronously
+                    imageCache.put(imageUrl, image);
+                }
+                else
+                {
+                    return false;
+                }
             }
 
             if (image.isError()) {

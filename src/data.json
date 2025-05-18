@@ -10,7 +10,7 @@
         {
           "name": "ShipBoard",
           "level": "2",
-          "img": "/main/resources/images/cardboard/cardboard-1b.jpg",
+          "img": "/images/cardboard/cardboard-1b.jpg",
           "dimensions": {
             "width": 7,
             "height": 5
@@ -47,7 +47,7 @@
         {
           "name": "FlightBoard",
           "level": "2",
-          "img": "/main/resources/images/cardboard/cardboard-4.png",
+          "img": "/images/cardboard/cardboard-4.png",
           "numHourGlassPositions": 3,
           "startingPositions": [
             1,
@@ -70,7 +70,7 @@
             "WEST": 3,
             "EAST": 2
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web90.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web90.jpg"
         },
         {
           "num": 1,
@@ -80,7 +80,7 @@
             "WEST": 3,
             "EAST": 0
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web91.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web91.jpg"
         },
         {
           "num": 2,
@@ -90,7 +90,7 @@
             "WEST": 0,
             "EAST": 3
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web71.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web71.jpg"
         },
         {
           "num": 2,
@@ -100,7 +100,7 @@
             "WEST": 0,
             "EAST": 0
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web73.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web73.jpg"
         },
         {
           "num": 1,
@@ -110,7 +110,7 @@
             "WEST": 0,
             "EAST": 1
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web75.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web75.jpg"
         },
         {
           "num": 2,
@@ -120,7 +120,7 @@
             "WEST": 0,
             "EAST": 0
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web76.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web76.jpg"
         },
         {
           "num": 1,
@@ -130,7 +130,7 @@
             "WEST": 0,
             "EAST": 3
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web78.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web78.jpg"
         },
         {
           "num": 1,
@@ -140,7 +140,7 @@
             "WEST": 0,
             "EAST": 2
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web79.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web79.jpg"
         },
         {
           "num": 1,
@@ -150,7 +150,7 @@
             "WEST": 1,
             "EAST": 3
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web80.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web80.jpg"
         },
         {
           "num": 1,
@@ -160,7 +160,7 @@
             "WEST": 1,
             "EAST": 1
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web81.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web81.jpg"
         },
         {
           "num": 1,
@@ -170,7 +170,7 @@
             "WEST": 1,
             "EAST": 0
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web82.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web82.jpg"
         },
         {
           "num": 1,
@@ -180,7 +180,7 @@
             "WEST": 1,
             "EAST": 2
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web83.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web83.jpg"
         },
         {
           "num": 1,
@@ -190,7 +190,7 @@
             "WEST": 2,
             "EAST": 1
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web84.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web84.jpg"
         },
         {
           "num": 1,
@@ -200,7 +200,7 @@
             "WEST": 2,
             "EAST": 2
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web85.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web85.jpg"
         },
         {
           "num": 1,
@@ -210,7 +210,7 @@
             "WEST": 2,
             "EAST": 0
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web86.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web86.jpg"
         },
         {
           "num": 1,
@@ -220,7 +220,7 @@
             "WEST": 2,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web87.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web87.jpg"
         },
         {
           "num": 2,
@@ -230,7 +230,7 @@
             "WEST": 3,
             "EAST": 0
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web88.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web88.jpg"
         }
       ],
       "doubleEngine": [
@@ -242,7 +242,7 @@
             "WEST": 3,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web99.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web99.jpg"
         },
         {
           "num": 1,
@@ -252,7 +252,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web100.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web100.jpg"
         },
         {
           "num": 1,
@@ -262,7 +262,7 @@
             "WEST": 0,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web92.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web92.jpg"
         },
         {
           "num": 1,
@@ -272,7 +272,7 @@
             "WEST": 0,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web93.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web93.jpg"
         },
         {
           "num": 1,
@@ -282,7 +282,7 @@
             "WEST": 0,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web94.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web94.jpg"
         },
         {
           "num": 1,
@@ -292,7 +292,7 @@
             "WEST": 0,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web95.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web95.jpg"
         },
         {
           "num": 1,
@@ -302,7 +302,7 @@
             "WEST": 1,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web96.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web96.jpg"
         },
         {
           "num": 1,
@@ -312,7 +312,7 @@
             "WEST": 2,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web97.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web97.jpg"
         },
         {
           "num": 1,
@@ -322,7 +322,7 @@
             "WEST": 2,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web98.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web98.jpg"
         }
       ],
       "singleCannon": [
@@ -334,7 +334,7 @@
             "WEST": 0,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web101.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web101.jpg"
         },
         {
           "num": 2,
@@ -344,7 +344,7 @@
             "WEST": 0,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web103.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web103.jpg"
         },
         {
           "num": 1,
@@ -354,7 +354,7 @@
             "WEST": 0,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web105.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web105.jpg"
         },
         {
           "num": 1,
@@ -364,7 +364,7 @@
             "WEST": 0,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web106.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web106.jpg"
         },
         {
           "num": 1,
@@ -374,7 +374,7 @@
             "WEST": 0,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web107.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web107.jpg"
         },
         {
           "num": 1,
@@ -384,7 +384,7 @@
             "WEST": 0,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web108.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web108.jpg"
         },
         {
           "num": 1,
@@ -394,7 +394,7 @@
             "WEST": 0,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web109.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web109.jpg"
         },
         {
           "num": 1,
@@ -404,7 +404,7 @@
             "WEST": 0,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web110.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web110.jpg"
         },
         {
           "num": 1,
@@ -414,7 +414,7 @@
             "WEST": 0,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web111.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web111.jpg"
         },
         {
           "num": 1,
@@ -424,7 +424,7 @@
             "WEST": 1,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web112.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web112.jpg"
         },
         {
           "num": 1,
@@ -434,7 +434,7 @@
             "WEST": 1,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web113.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web113.jpg"
         },
         {
           "num": 1,
@@ -444,7 +444,7 @@
             "WEST": 1,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web114.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web114.jpg"
         },
         {
           "num": 1,
@@ -454,7 +454,7 @@
             "WEST": 1,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web115.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web115.jpg"
         },
         {
           "num": 1,
@@ -464,7 +464,7 @@
             "WEST": 1,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web116.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web116.jpg"
         },
         {
           "num": 1,
@@ -474,7 +474,7 @@
             "WEST": 1,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web117.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web117.jpg"
         },
         {
           "num": 1,
@@ -484,7 +484,7 @@
             "WEST": 2,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web118.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web118.jpg"
         },
         {
           "num": 1,
@@ -494,7 +494,7 @@
             "WEST": 2,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web119.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web119.jpg"
         },
         {
           "num": 1,
@@ -504,7 +504,7 @@
             "WEST": 2,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web120.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web120.jpg"
         },
         {
           "num": 1,
@@ -514,7 +514,7 @@
             "WEST": 2,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web121.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web121.jpg"
         },
         {
           "num": 1,
@@ -524,7 +524,7 @@
             "WEST": 2,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web122.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web122.jpg"
         },
         {
           "num": 1,
@@ -534,7 +534,7 @@
             "WEST": 2,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web123.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web123.jpg"
         },
         {
           "num": 1,
@@ -544,7 +544,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web124.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web124.jpg"
         },
         {
           "num": 1,
@@ -554,7 +554,7 @@
             "WEST": 3,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web125.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web125.jpg"
         }
       ],
       "doubleCannon": [
@@ -566,7 +566,7 @@
             "WEST": 0,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web126.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web126.jpg"
         },
         {
           "num": 1,
@@ -576,7 +576,7 @@
             "WEST": 0,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web127.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web127.jpg"
         },
         {
           "num": 1,
@@ -586,7 +586,7 @@
             "WEST": 0,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web128.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web128.jpg"
         },
         {
           "num": 1,
@@ -596,7 +596,7 @@
             "WEST": 0,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web129.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web129.jpg"
         },
         {
           "num": 1,
@@ -606,7 +606,7 @@
             "WEST": 0,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web130.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web130.jpg"
         },
         {
           "num": 1,
@@ -616,7 +616,7 @@
             "WEST": 1,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web131.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web131.jpg"
         },
         {
           "num": 1,
@@ -626,7 +626,7 @@
             "WEST": 1,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web132.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web132.jpg"
         },
         {
           "num": 1,
@@ -636,7 +636,7 @@
             "WEST": 2,
             "EAST": 0
           } ,
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web133.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web133.jpg"
         },
         {
           "num": 1,
@@ -646,7 +646,7 @@
             "WEST": 2,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web134.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web134.jpg"
         },
         {
           "num": 1,
@@ -656,7 +656,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web135.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web135.jpg"
         },
         {
           "num": 1,
@@ -666,7 +666,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web136.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web136.jpg"
         }
       ],
       "doubleEnergyHolder": [
@@ -678,7 +678,7 @@
             "WEST": 0,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web.jpg"
         },
         {
           "num": 1,
@@ -688,7 +688,7 @@
             "WEST": 0,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web2.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web2.jpg"
         },
         {
           "num": 1,
@@ -698,7 +698,7 @@
             "WEST": 0,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web3.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web3.jpg"
         },
         {
           "num": 1,
@@ -708,7 +708,7 @@
             "WEST": 1,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web4.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web4.jpg"
         },
         {
           "num": 1,
@@ -718,7 +718,7 @@
             "WEST": 1,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web5.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web5.jpg"
         },
         {
           "num": 1,
@@ -728,7 +728,7 @@
             "WEST": 1,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web6.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web6.jpg"
         },
         {
           "num": 1,
@@ -738,7 +738,7 @@
             "WEST": 2,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web7.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web7.jpg"
         },
         {
           "num": 2,
@@ -748,7 +748,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web8.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web8.jpg"
         },
         {
           "num": 1,
@@ -758,7 +758,7 @@
             "WEST": 3,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web10.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web10.jpg"
         },
         {
           "num": 1,
@@ -768,7 +768,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web11.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web11.jpg"
         }
       ],
       "tripleEnergyHolder": [
@@ -780,7 +780,7 @@
             "WEST": 0,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web12.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web12.jpg"
         },
         {
           "num": 1,
@@ -790,7 +790,7 @@
             "WEST": 0,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web13.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web13.jpg"
         },
         {
           "num": 1,
@@ -800,7 +800,7 @@
             "WEST": 0,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web14.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web14.jpg"
         },
         {
           "num": 1,
@@ -810,7 +810,7 @@
             "WEST": 0,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web15.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web15.jpg"
         },
         {
           "num": 1,
@@ -820,7 +820,7 @@
             "WEST": 0,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web16.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web16.jpg"
         },
         {
           "num": 1,
@@ -830,7 +830,7 @@
             "WEST": 1,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web17.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web17.jpg"
         }
       ],
       "component": [
@@ -842,7 +842,7 @@
             "WEST": 3,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web55.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web55.jpg"
         },
         {
           "num": 1,
@@ -852,7 +852,7 @@
             "WEST": 3,
             "EAST": 3
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web54.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web54.jpg"
         },
         {
           "num": 1,
@@ -862,7 +862,7 @@
             "WEST": 1,
             "EAST": 3
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web53.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web53.jpg"
         },
         {
           "num": 1,
@@ -872,7 +872,7 @@
             "WEST": 3,
             "EAST": 2
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web60.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web60.jpg"
         },
         {
           "num": 1,
@@ -882,7 +882,7 @@
             "WEST": 3,
             "EAST": 2
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web59.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web59.jpg"
         },
         {
           "num": 1,
@@ -892,7 +892,7 @@
             "WEST": 3,
             "EAST": 3
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web56.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web56.jpg"
         },
         {
           "num": 1,
@@ -902,7 +902,7 @@
             "WEST": 3,
             "EAST": 3
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web57.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web57.jpg"
         },
         {
           "num": 1,
@@ -912,7 +912,7 @@
             "WEST": 3,
             "EAST": 1
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web58.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web58.jpg"
         }
       ],
       "shield": [
@@ -938,7 +938,7 @@
 
 
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web149.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web149.jpg"
         },
         {
           "num": 1,
@@ -962,7 +962,7 @@
 
 
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web150.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web150.jpg"
         },
         {
           "num": 1,
@@ -986,7 +986,7 @@
 
 
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web151.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web151.jpg"
         },
         {
           "num": 1,
@@ -1010,7 +1010,7 @@
 
 
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web152.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web152.jpg"
         },
         {
           "num": 1,
@@ -1034,7 +1034,7 @@
 
 
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web153.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web153.jpg"
         },
         {
           "num": 1,
@@ -1058,7 +1058,7 @@
 
 
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web154.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web154.jpg"
         },
         {
           "num": 1,
@@ -1082,7 +1082,7 @@
 
 
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web155.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web155.jpg"
         },
         {
           "num": 1,
@@ -1106,7 +1106,7 @@
 
 
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web156.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web156.jpg"
         }
       ],
       "centralCabinComponent": [
@@ -1119,7 +1119,7 @@
             "WEST": 3,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web33.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web33.jpg"
         },
         {
           "num": 1,
@@ -1130,7 +1130,7 @@
             "WEST": 3,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web34.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web34.jpg"
         },
         {
           "num": 1,
@@ -1141,7 +1141,7 @@
             "WEST": 3,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web52.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web52.jpg"
         },
         {
           "num": 1,
@@ -1152,7 +1152,7 @@
             "WEST": 3,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web61.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web61.jpg"
         }
       ],
       "cabinComponent": [
@@ -1164,7 +1164,7 @@
             "WEST": 1,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web35.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web35.jpg"
         },
         {
           "num": 1,
@@ -1174,7 +1174,7 @@
             "WEST": 1,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web36.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web36.jpg"
         },
         {
           "num": 1,
@@ -1184,7 +1184,7 @@
             "WEST": 1,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web37.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web37.jpg"
         },
         {
           "num": 1,
@@ -1194,7 +1194,7 @@
             "WEST": 1,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web38.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web38.jpg"
         },
         {
           "num": 1,
@@ -1204,7 +1204,7 @@
             "WEST": 1,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web39.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web39.jpg"
         },
         {
           "num": 1,
@@ -1214,7 +1214,7 @@
             "WEST": 1,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web40.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web40.jpg"
         },
         {
           "num": 1,
@@ -1224,7 +1224,7 @@
             "WEST": 2,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web41.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web41.jpg"
         },
         {
           "num": 1,
@@ -1234,7 +1234,7 @@
             "WEST": 2,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web42.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web42.jpg"
         },
         {
           "num": 1,
@@ -1244,7 +1244,7 @@
             "WEST": 2,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web43.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web43.jpg"
         },
         {
           "num": 1,
@@ -1254,7 +1254,7 @@
             "WEST": 2,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web44.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web44.jpg"
         },
         {
           "num": 1,
@@ -1264,7 +1264,7 @@
             "WEST": 3,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web45.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web45.jpg"
         },
         {
           "num": 1,
@@ -1274,7 +1274,7 @@
             "WEST": 3,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web46.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web46.jpg"
         },
         {
           "num": 1,
@@ -1284,7 +1284,7 @@
             "WEST": 3,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web47.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web47.jpg"
         },
         {
           "num": 1,
@@ -1294,7 +1294,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web48.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web48.jpg"
         },
         {
           "num": 1,
@@ -1304,7 +1304,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web49.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web49.jpg"
         },
         {
           "num": 1,
@@ -1314,7 +1314,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web50.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web50.jpg"
         },
         {
           "num": 1,
@@ -1324,7 +1324,7 @@
             "WEST": 3,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web51.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web51.jpg"
         }
       ],
       "vitalSupportComponent": [
@@ -1337,7 +1337,7 @@
             "WEST": 2,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web143.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web143.jpg"
         },
         {
           "num": 1,
@@ -1348,7 +1348,7 @@
             "WEST": 2,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web144.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web144.jpg"
         },
         {
           "num": 1,
@@ -1359,7 +1359,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web145.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web145.jpg"
         },
         {
           "num": 1,
@@ -1370,7 +1370,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web146.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web146.jpg"
         },
         {
           "num": 1,
@@ -1381,7 +1381,7 @@
             "WEST": 3,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web147.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web147.jpg"
         },
         {
           "num": 1,
@@ -1392,7 +1392,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web148.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web148.jpg"
         },
         {
           "num": 1,
@@ -1403,7 +1403,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web142.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web142.jpg"
         },
         {
           "num": 1,
@@ -1414,7 +1414,7 @@
             "WEST": 1,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web137.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web137.jpg"
         },
         {
           "num": 1,
@@ -1425,7 +1425,7 @@
             "WEST": 3,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web141.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web141.jpg"
         },
         {
           "num": 1,
@@ -1436,7 +1436,7 @@
             "WEST": 1,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web138.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web138.jpg"
         },
         {
           "num": 1,
@@ -1447,7 +1447,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web140.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web140.jpg"
         },
         {
           "num": 1,
@@ -1458,7 +1458,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web139.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web139.jpg"
         }
       ],
       "tripleHoldComponent": [
@@ -1473,7 +1473,7 @@
             "WEST": 2,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web32.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web32.jpg"
         },
         {
           "num": 1,
@@ -1486,7 +1486,7 @@
             "WEST": 1,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web31.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web31.jpg"
         },
         {
           "num": 1,
@@ -1499,7 +1499,7 @@
             "WEST": 0,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web30.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web30.jpg"
         },
         {
           "num": 1,
@@ -1512,7 +1512,7 @@
             "WEST": 2,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web29.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web29.jpg"
         },
         {
           "num": 1,
@@ -1525,7 +1525,7 @@
             "WEST": 0,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web28.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web28.jpg"
         },
         {
           "num": 1,
@@ -1538,7 +1538,7 @@
             "WEST": 1,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web27.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web27.jpg"
         }
       ],
       "doubleHoldComponent": [
@@ -1553,7 +1553,7 @@
             "WEST": 3,
             "EAST": 2
           },
-          "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web24.jpg"
+          "img":  "/images/tiles/GT-new_tiles_16_for web24.jpg"
         },
         {
           "num": 1,
@@ -1566,7 +1566,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web26.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web26.jpg"
         },
         {
           "num": 1,
@@ -1579,7 +1579,7 @@
             "WEST": 3,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web25.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web25.jpg"
         },
         {
           "num": 1,
@@ -1592,7 +1592,7 @@
             "WEST": 3,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web23.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web23.jpg"
         },
         {
           "num": 2,
@@ -1605,7 +1605,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web22.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web22.jpg"
         },
         {
           "num": 1,
@@ -1618,7 +1618,7 @@
             "WEST": 1,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web20.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web20.jpg"
         },
         {
           "num": 1,
@@ -1631,7 +1631,7 @@
             "WEST": 1,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web19.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web19.jpg"
         },
         {
           "num": 1,
@@ -1642,7 +1642,7 @@
             "WEST": 0,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web18.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web18.jpg"
         },
         {
           "num": 1,
@@ -1655,7 +1655,7 @@
             "WEST": 2,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web70.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web70.jpg"
         },
         {
           "num": 1,
@@ -1668,7 +1668,7 @@
             "WEST": 1,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web69.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web69.jpg"
         },
         {
           "num": 1,
@@ -1681,7 +1681,7 @@
             "WEST": 1,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web68.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web68.jpg"
         }
       ],
       "singleHoldComponent": [
@@ -1696,7 +1696,7 @@
             "WEST": 3,
             "EAST": 0
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web67.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web67.jpg"
         },
         {
           "num": 1,
@@ -1709,7 +1709,7 @@
             "WEST": 3,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web66.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web66.jpg"
         },
         {
           "num": 1,
@@ -1722,7 +1722,7 @@
             "WEST": 3,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web65.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web65.jpg"
         },
         {
           "num": 1,
@@ -1735,7 +1735,7 @@
             "WEST": 3,
             "EAST": 1
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web64.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web64.jpg"
         },
         {
           "num": 1,
@@ -1748,7 +1748,7 @@
             "WEST": 3,
             "EAST": 3
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web63.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web63.jpg"
         },
         {
           "num": 1,
@@ -1759,7 +1759,7 @@
             "WEST": 3,
             "EAST": 2
           },
-            "img":  "/main/resources/images/tiles/GT-new_tiles_16_for web62.jpg"
+            "img":  "/images/tiles/GT-new_tiles_16_for web62.jpg"
         }
       ]
     }
@@ -1779,7 +1779,7 @@
           "defeatedPlayers": null,
           "crewNumberToRemove": 4,
           "firePower": 7,
-          "img": "/main/resources/images/cards/GT-cards_II_IT_01.jpg"
+          "img": "/images/cards/GT-cards_II_IT_01.jpg"
         },
         {
           "name": "Slavers",
@@ -1793,7 +1793,7 @@
           "defeatedPlayers": null,
           "crewNumberToRemove": 3,
           "firePower": 6,
-          "img": "/main/resources/images/cards/GT-cards_I_IT_01.jpg"
+          "img": "/images/cards/GT-cards_I_IT_01.jpg"
         }
       ],
       "warZone": [
@@ -1829,7 +1829,7 @@
               "side": "SOUTH"
             }
           ],
-          "img": "/main/resources/images/cards/GT-cards_I_IT_0116.jpg"
+          "img": "/images/cards/GT-cards_I_IT_0116.jpg"
         },
         {
           "name": "WarZone",
@@ -1871,7 +1871,7 @@
               "side": "SOUTH"
             }
           ],
-          "img": "/main/resources/images/cards/GT-cards_II_IT_0116.jpg"
+          "img": "/images/cards/GT-cards_II_IT_0116.jpg"
         }
       ],
       "abandonedShip": [
@@ -1884,7 +1884,7 @@
           "usedBy": null,
           "priceInCrew": 5,
           "numCosmicCredits": 8,
-          "img": "/main/resources/images/cards/GT-cards_II_IT_0118.jpg"
+          "img": "/images/cards/GT-cards_II_IT_0118.jpg"
         },
         {
           "name": "AbandonedShip",
@@ -1895,7 +1895,7 @@
           "usedBy": null,
           "priceInCrew": 2,
           "numCosmicCredits": 3,
-          "img": "/main/resources/images/cards/GT-cards_I_IT_0117.jpg"
+          "img": "/images/cards/GT-cards_I_IT_0117.jpg"
         },
         {
           "name": "AbandonedShip",
@@ -1906,7 +1906,7 @@
           "usedBy": null,
           "priceInCrew": 4,
           "numCosmicCredits": 6,
-          "img": "/main/resources/images/cards/GT-cards_II_IT_0117.jpg"
+          "img": "/images/cards/GT-cards_II_IT_0117.jpg"
         },
         {
           "name": "AbandonedShip",
@@ -1917,7 +1917,7 @@
           "usedBy": null,
           "priceInCrew": 3,
           "numCosmicCredits": 4,
-          "img": "/main/resources/images/cards/GT-cards_I_IT_0118.jpg"
+          "img": "/images/cards/GT-cards_I_IT_0118.jpg"
         }
       ],
       "epidemy": [
@@ -1928,7 +1928,7 @@
           "level" : 2,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_II_IT_015.jpg"
+          "img": "/images/cards/GT-cards_II_IT_015.jpg"
         }
       ],
       "meteorShower": [
@@ -1961,7 +1961,7 @@
               "side": "EAST"
             }
           ],
-          "img": "/main/resources/images/cards/GT-cards_II_IT_0111.jpg"
+          "img": "/images/cards/GT-cards_II_IT_0111.jpg"
         },
         {
           "name": "MeteorShower",
@@ -1988,7 +1988,7 @@
               "side": "SOUTH"
             }
           ],
-            "img": "/main/resources/images/cards/GT-cards_II_IT_0110.jpg"
+            "img": "/images/cards/GT-cards_II_IT_0110.jpg"
         },
         {
           "name": "MeteorShower",
@@ -2011,7 +2011,7 @@
               "side": "NORTH"
             }
           ],
-          "img": "/main/resources/images/cards/GT-cards_II_IT_0111.jpg"
+          "img": "/images/cards/GT-cards_II_IT_0111.jpg"
         },
         {
           "name": "MeteorShower",
@@ -2042,7 +2042,7 @@
               "side": "SOUTH"
             }
           ],
-          "img": "/main/resources/images/cards/GT-cards_I_IT_0110.jpg"
+          "img": "/images/cards/GT-cards_I_IT_0110.jpg"
         },
         {
           "name": "MeteorShower",
@@ -2073,7 +2073,7 @@
               "side": "WEST"
             }
           ],
-          "img": "/main/resources/images/cards/GT-cards_II_IT_019.jpg"
+          "img": "/images/cards/GT-cards_II_IT_019.jpg"
         },
         {
           "name": "MeteorShower",
@@ -2096,7 +2096,7 @@
               "side": "EAST"
             }
           ],
-          "img": "/main/resources/images/cards/GT-cards_I_IT_019.jpg"
+          "img": "/images/cards/GT-cards_I_IT_019.jpg"
         }
       ],
       "pirates": [
@@ -2125,7 +2125,7 @@
               "side": "NORTH"
             }
           ],
-          "img": "/main/resources/images/cards/GT-cards_II_IT_013.jpg"
+          "img": "/images/cards/GT-cards_II_IT_013.jpg"
         },
         {
           "name": "Pirates",
@@ -2152,7 +2152,7 @@
               "side": "NORTH"
             }
           ],
-          "img": "/main/resources/images/cards/GT-cards_I_IT_013.jpg"
+          "img": "/images/cards/GT-cards_I_IT_013.jpg"
         }
       ],
       "starDust": [
@@ -2163,7 +2163,7 @@
           "level" : 1,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_I_IT_014.jpg"
+          "img": "/images/cards/GT-cards_I_IT_014.jpg"
         },
         {
           "name": "StarDust",
@@ -2172,7 +2172,7 @@
           "level" : 2,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_II_IT_014.jpg"
+          "img": "/images/cards/GT-cards_II_IT_014.jpg"
         }
       ],
       "planets": [
@@ -2183,7 +2183,7 @@
           "level" : 2,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_II_IT_0115.jpg",
+          "img": "/images/cards/GT-cards_II_IT_0115.jpg",
           "planetsMap": [
             {
               "planet": {
@@ -2227,7 +2227,7 @@
           "level" : 2,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_II_IT_0113.jpg",
+          "img": "/images/cards/GT-cards_II_IT_0113.jpg",
           "planetsMap": [
             {
               "planet": {
@@ -2260,7 +2260,7 @@
           "level" : 1,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_I_IT_0112.jpg",
+          "img": "/images/cards/GT-cards_I_IT_0112.jpg",
           "planetsMap": [
             {
               "planet": {
@@ -2315,7 +2315,7 @@
           "level" : 2,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_II_IT_0112.jpg",
+          "img": "/images/cards/GT-cards_II_IT_0112.jpg",
           "planetsMap": [
             {
               "planet": {
@@ -2359,7 +2359,7 @@
           "level" : 2,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_II_IT_0114.jpg",
+          "img": "/images/cards/GT-cards_II_IT_0114.jpg",
           "planetsMap": [
             {
               "planet": {
@@ -2414,7 +2414,7 @@
           "level" : 1,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_I_IT_0114.jpg",
+          "img": "/images/cards/GT-cards_I_IT_0114.jpg",
           "planetsMap": [
             {
               "planet": {
@@ -2447,7 +2447,7 @@
           "level" : 1,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_I_IT_0115.jpg",
+          "img": "/images/cards/GT-cards_I_IT_0115.jpg",
           "planetsMap": [
             {
               "planet": {
@@ -2491,7 +2491,7 @@
           "level" : 1,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_I_IT_0113.jpg",
+          "img": "/images/cards/GT-cards_I_IT_0113.jpg",
           "planetsMap": [
             {
               "planet": {
@@ -2546,7 +2546,7 @@
             "GREEN": 0,
             "BLUE": 0
           },
-          "img": "/main/resources/images/cards/GT-cards_II_IT_012.jpg"
+          "img": "/images/cards/GT-cards_II_IT_012.jpg"
         },
         {
           "name": "Smugglers",
@@ -2564,7 +2564,7 @@
             "GREEN": 1,
             "BLUE": 1
           },
-          "img": "/main/resources/images/cards/GT-cards_I_IT_012.jpg"
+          "img": "/images/cards/GT-cards_I_IT_012.jpg"
         }
       ],
       "openSpace": [
@@ -2575,7 +2575,7 @@
           "level" : 1,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_I_IT_015.jpg"
+          "img": "/images/cards/GT-cards_I_IT_015.jpg"
         },
         {
           "name": "OpenSpace",
@@ -2584,7 +2584,7 @@
           "level" : 1,
           "used": false,
           "usedBy": null,
-          "img": "/main/resources/images/cards/GT-cards_I_IT_016.jpg"
+          "img": "/images/cards/GT-cards_I_IT_016.jpg"
         },
         {
           "name": "OpenSpace",
@@ -2593,7 +2593,7 @@
           "level" : 1,
           "used": false,
           "usedBy": null,
-            "img": "/main/resources/images/cards/GT-cards_I_IT_017.jpg"
+            "img": "/images/cards/GT-cards_I_IT_017.jpg"
         },
         {
           "name": "OpenSpace",
@@ -2602,7 +2602,7 @@
           "level" : 1,
           "used": false,
           "usedBy": null,
-            "img": "/main/resources/images/cards/GT-cards_I_IT_018.jpg"
+            "img": "/images/cards/GT-cards_I_IT_018.jpg"
         },
         {
           "name": "OpenSpace",
@@ -2611,7 +2611,7 @@
           "level" : 2,
           "used": false,
           "usedBy": null,
-            "img": "/main/resources/images/cards/GT-cards_II_IT_016.jpg"
+            "img": "/images/cards/GT-cards_II_IT_016.jpg"
         },
         {
           "name": "OpenSpace",
@@ -2620,7 +2620,7 @@
           "level" : 2,
           "used": false,
           "usedBy": null,
-            "img": "/main/resources/images/cards/GT-cards_II_IT_017.jpg"
+            "img": "/images/cards/GT-cards_II_IT_017.jpg"
         },
         {
           "name": "OpenSpace",
@@ -2629,7 +2629,7 @@
           "level" : 2,
           "used": false,
           "usedBy": null,
-            "img": "/main/resources/images/cards/GT-cards_II_IT_018.jpg"
+            "img": "/images/cards/GT-cards_II_IT_018.jpg"
         }
       ],
       "abandonedStation": [
@@ -2647,7 +2647,7 @@
             "GREEN": 1,
             "BLUE": 0
           },
-          "img": "/main/resources/images/cards/GT-cards_II_IT_0120.jpg"
+          "img": "/images/cards/GT-cards_II_IT_0120.jpg"
         },
         {
           "name": "AbandonedStation",
@@ -2663,7 +2663,7 @@
             "GREEN": 0,
             "BLUE": 0
           },
-          "img": "/main/resources/images/cards/GT-cards_II_IT_0119.jpg"
+          "img": "/images/cards/GT-cards_II_IT_0119.jpg"
         },
         {
           "name": "AbandonedStation",
@@ -2679,7 +2679,7 @@
             "GREEN": 0,
             "BLUE": 0
           },
-          "img": "/main/resources/images/cards/GT-cards_I_IT_0120.jpg"
+          "img": "/images/cards/GT-cards_I_IT_0120.jpg"
         },
         {
           "name": "AbandonedStation",
@@ -2695,7 +2695,7 @@
             "GREEN": 1,
             "BLUE": 0
           },
-            "img": "/main/resources/images/cards/GT-cards_I_IT_0119.jpg"
+            "img": "/images/cards/GT-cards_I_IT_0119.jpg"
         }
       ]
     }
