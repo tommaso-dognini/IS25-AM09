@@ -88,7 +88,7 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
                 "-fx-border-radius: 10;");
 
         Button openAssemblingBoardButton = createViewButton("Open Components Depot", e -> openAssemblingBoard());
-        Button openShipBoardButton = createViewButton("Open Your Spacecraft", e -> openShipBoard());
+        Button openShipBoardButton = createViewButton("Open Your Shipboard", e -> openShipBoard());
         Button openBookedComponentsButton = createViewButton("Open Booked Components", e -> openBookedComponents());
         Button openHandledComponentButton = createViewButton("Open Handled Component", e -> openHandledComponent());
         Button openAllViewsButton = createViewButton("Open All Views", e -> openAllViews());

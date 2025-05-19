@@ -222,8 +222,8 @@ class AssemblingBoardPopUp extends PopUpView {
         root.setCenter(container);
 
         // Dimensione del popup
-        popupStage.setWidth(820);
-        popupStage.setHeight(550);
+        popupStage.setWidth(870);
+        popupStage.setHeight(870);
     }
 
     @Override

@@ -43,16 +43,16 @@ public class AssemblingBoardView extends BorderPane {
         this.gameGUI = gameGUI;
 
         // Larger canvas for better visibility, with size constraints
-        this.canvas = new Canvas(800, 500);
+        this.canvas = new Canvas(750, 700);
 
         // Set size constraints to prevent infinite growth
         setMinWidth(400);
-        setPrefWidth(800);
-        setMaxWidth(1000);
+        setPrefWidth(700);
+        setMaxWidth(950);
 
-        setMinHeight(300);
-        setPrefHeight(500);
-        setMaxHeight(600);
+        setMinHeight(350);
+        setPrefHeight(650);
+        setMaxHeight(800);
 
         setCenter(canvas);
 
@@ -112,27 +112,33 @@ public class AssemblingBoardView extends BorderPane {
         }
 
         // Draw grid lines (assuming a 8x8 grid for flipped components)
-        int boardSize = 8;
+        int boardColumns = 13;
+        int boardRows = 12;
+
         gc.setStroke(gridLineColor);
         gc.setLineWidth(1.5);
 
         // Draw grid with column and row numbers
-        for (int i = 0; i <= boardSize; i++) {
-            gc.strokeLine(i * cellSize, cellSize, i * cellSize, (boardSize + 1) * cellSize); // Vertical lines
-            gc.strokeLine(cellSize, i * cellSize, (boardSize + 1) * cellSize, i * cellSize); // Horizontal lines
+        for (int i = 0; i <= boardColumns; i++) {
+            gc.strokeLine(i * cellSize, cellSize, i * cellSize, (boardRows + 1) * cellSize); // Linee verticali
 
-            // Add row numbers (0-7)
-            if (i < boardSize) {
-                gc.setFill(Color.WHITE);
-                gc.setFont(Font.font("System", FontWeight.BOLD, 12));
-                gc.fillText(String.valueOf(i), 5, (i + 1) * cellSize + cellSize/2 + 5);
-            }
-
-            // Add column numbers (0-7)
-            if (i < boardSize) {
+            // Aggiungi numeri di colonna (0-12)
+            if (i < boardColumns) {
                 gc.setFill(Color.WHITE);
                 gc.setFont(Font.font("System", FontWeight.BOLD, 12));
                 gc.fillText(String.valueOf(i), (i + 1) * cellSize + cellSize/2 - 5, 15);
+            }
+        }
+
+// Per le righe (0-11)
+        for (int i = 0; i <= boardRows; i++) {
+            gc.strokeLine(cellSize, i * cellSize, (boardColumns + 1) * cellSize, i * cellSize); // Linee orizzontali
+
+            // Aggiungi numeri di riga (0-11)
+            if (i < boardRows) {
+                gc.setFill(Color.WHITE);
+                gc.setFont(Font.font("System", FontWeight.BOLD, 12));
+                gc.fillText(String.valueOf(i), 5, (i + 1) * cellSize + cellSize/2 + 5);
             }
         }
 
@@ -159,12 +165,12 @@ public class AssemblingBoardView extends BorderPane {
         // Draw unflipped count with space-themed styling
         gc.setFill(Color.LIGHTSKYBLUE);
         gc.setFont(Font.font("System", FontWeight.BOLD, 14));
-        gc.fillText("Unflipped components: " + unflippedCount, 10, (boardSize + 1) * cellSize + 25);
+        gc.fillText("Unflipped components: " + unflippedCount, 10, (boardRows + 2) * cellSize + 25);
 
         // Add glow effect to text
         gc.save();
         gc.setEffect(new Glow(0.5));
-        gc.fillText("Unflipped components: " + unflippedCount, 10, (boardSize + 1) * cellSize + 25);
+        gc.fillText("Unflipped components: " + unflippedCount, 10, (boardRows + 2) * cellSize + 25);
         gc.restore();
     }
 

@@ -27,7 +27,7 @@ import java.util.*;
 public class ShipBoardView extends BorderPane {
     private final GameGUI gameGUI;
     private final Canvas canvas;
-    private final int cellSize = 45; // Slightly larger cells for better visibility
+    private final int cellSize = 65; // Slightly larger cells for better visibility
     private int gridWidth = 0;
     private int gridHeight = 0;
     private Map<String, Object> shipBoardData;
@@ -237,13 +237,13 @@ public class ShipBoardView extends BorderPane {
         // Additional space for coordinate labels
         int labelSpace = cellSize;
 
-        // Calculate offset to center the grid, now with extra space for labels
-        double xOffset = (canvas.getWidth() - gridWidth * cellSize) / 2;
-        double yOffset = (canvas.getHeight() - gridHeight * cellSize) / 2;
+// Calcola lo spazio totale necessario includendo le etichette
+        double totalWidth = gridWidth * cellSize + labelSpace;
+        double totalHeight = gridHeight * cellSize + labelSpace;
 
-        // Shift the grid to make space for coordinate labels
-        xOffset += labelSpace;
-        yOffset += labelSpace;
+// Calcola l'offset per centrare l'intera griglia (incluse le etichette)
+        double xOffset = (canvas.getWidth() - totalWidth) / 2 + labelSpace;
+        double yOffset = (canvas.getHeight() - totalHeight) / 2 + labelSpace;
 
         // Draw grid cells
         for (int y = 0; y < gridHeight; y++) {
@@ -350,13 +350,13 @@ public class ShipBoardView extends BorderPane {
         // Additional space for coordinate labels
         int labelSpace = cellSize;
 
-        // Calculate offset to center the grid, now with extra space for labels
-        double xOffset = (canvas.getWidth() - gridWidth * cellSize) / 2;
-        double yOffset = (canvas.getHeight() - gridHeight * cellSize) / 2;
+// Calcola lo spazio totale necessario includendo le etichette
+        double totalWidth = gridWidth * cellSize + labelSpace;
+        double totalHeight = gridHeight * cellSize + labelSpace;
 
-        // Shift the grid to make space for coordinate labels
-        xOffset += labelSpace;
-        yOffset += labelSpace;
+// Calcola l'offset per centrare l'intera griglia (incluse le etichette)
+        double xOffset = (canvas.getWidth() - totalWidth) / 2 + labelSpace;
+        double yOffset = (canvas.getHeight() - totalHeight) / 2 + labelSpace;
 
         System.out.println("[DEBUG] Grid dimensions: " + gridWidth + "x" + gridHeight);
         System.out.println("[DEBUG] Grid drawing offsets: " + xOffset + "," + yOffset);
@@ -442,9 +442,13 @@ public class ShipBoardView extends BorderPane {
         // Additional space for coordinate labels
         int labelSpace = cellSize;
 
-        // Calculate offset including space for labels
-        double xOffset = (canvas.getWidth() - gridWidth * cellSize) / 2 + labelSpace;
-        double yOffset = (canvas.getHeight() - gridHeight * cellSize) / 2 + labelSpace;
+// Calcola lo spazio totale necessario includendo le etichette
+        double totalWidth = gridWidth * cellSize + labelSpace;
+        double totalHeight = gridHeight * cellSize + labelSpace;
+
+// Calcola l'offset per centrare l'intera griglia (incluse le etichette)
+        double xOffset = (canvas.getWidth() - totalWidth) / 2 + labelSpace;
+        double yOffset = (canvas.getHeight() - totalHeight) / 2 + labelSpace;
 
         // Convert to grid coordinates
         int cellX = (int) ((event.getX() - xOffset) / cellSize);

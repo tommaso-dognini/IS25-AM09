@@ -1238,19 +1238,6 @@ public class Game implements GameInterface {
     public void gameAddPlayer(Player player) {
         this.players.add(player);
         this.allPlayers.add(player);
-
-        List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
-        GameUpdateMessage update = createUpdateWithBuilder(
-                "PLAYER_LEFT",
-                player.getName() + " left or lose the game",
-                true,
-                null,
-                message -> {
-                    message.addModelUpdate("players", playersName);
-                }
-        );
-
-        sendModelUpdate(update);
     }
 
     public void gamePlaceInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) {
