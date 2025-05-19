@@ -3,9 +3,7 @@ package it.polimi.ingsw.is25am09.Client;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
-import it.polimi.ingsw.is25am09.Client.View.AssemblingPane;
-import it.polimi.ingsw.is25am09.Client.View.MainGamePane;
-import it.polimi.ingsw.is25am09.Client.View.WaitingPane;
+import it.polimi.ingsw.is25am09.Client.View.*;
 import it.polimi.ingsw.is25am09.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
@@ -35,6 +33,7 @@ public class GameGUI extends Application implements ClientConnection {
     private boolean registrationPending = false;
     private boolean registrationSuccess = false;
     private final Object registrationLock = new Object();
+    private String pendingShipErrorMessage = null;
 
     // JavaFX components
     private Stage primaryStage;
@@ -158,6 +157,12 @@ public class GameGUI extends Application implements ClientConnection {
         // Set a good fit policy for the ScrollPane
         scrollPane.setFitToHeight(false);
         scrollPane.setFitToWidth(true);
+    }
+
+    public String getPendingShipErrorMessage() {
+        String message = pendingShipErrorMessage;
+        pendingShipErrorMessage = null;
+        return message;
     }
 
     private void initLocalModel() {
@@ -627,6 +632,31 @@ public class GameGUI extends Application implements ClientConnection {
                 if (gamePane != null && gamePane.getCurrentPane() instanceof AssemblingPane) {
                     AssemblingPane assemblingPane = (AssemblingPane) gamePane.getCurrentPane();
                     assemblingPane.showCardInfoForPile(pileNumber, description);
+                }
+            });
+            return;
+        }
+        else if ("CONFIRM".equals(update.getMessageType()) &&
+                update.getDescription() != null &&
+                update.getDescription().contains("wrong components")) {
+
+            System.out.println("[DEBUG] Detected ship error message: " + update.getDescription());
+
+            // Store the message for later processing
+            pendingShipErrorMessage = update.getDescription();
+
+            // Try to apply it immediately if we're already in the right pane
+            final String errorMsg = update.getDescription();
+            Platform.runLater(() -> {
+                if (gamePane != null) {
+                    GameStatePane currentPane = gamePane.getCurrentPane();
+                    if (currentPane instanceof ShipCheckingPane) {
+                        System.out.println("[DEBUG] Already in ShipCheckingPane, processing error");
+                        ShipCheckingPane checkingPane = (ShipCheckingPane) currentPane;
+                        checkingPane.processShipErrorMessage(errorMsg);
+                    } else {
+                        System.out.println("[DEBUG] Current pane is not ShipCheckingPane, storing message for later");
+                    }
                 }
             });
             return;

@@ -56,6 +56,8 @@ public class MainGamePane extends StackPane {
         showState("WAITING");
     }
 
+// Modify the showState method in MainGamePane.java
+
     public void showState(String state) {
         // Hide all panes
         for (GameStatePane pane : statePanes.values()) {
@@ -68,6 +70,18 @@ public class MainGamePane extends StackPane {
             pane.setVisible(true);
             pane.updateState(); // Update the pane when it becomes visible
             currentState = state;
+
+            // Special handling for SHIPCHECKING state - check for pending error messages
+            if ("SHIPCHECKING".equals(state) && pane instanceof ShipCheckingPane) {
+                // Get any pending ship error message
+                String pendingError = gameGUI.getPendingShipErrorMessage();
+                if (pendingError != null && !pendingError.isEmpty()) {
+                    System.out.println("[DEBUG] Processing pending ship error message in showState");
+                    ((ShipCheckingPane) pane).processShipErrorMessage(pendingError);
+                } else {
+                    System.out.println("[DEBUG] No pending ship error message to process");
+                }
+            }
         }
     }
 

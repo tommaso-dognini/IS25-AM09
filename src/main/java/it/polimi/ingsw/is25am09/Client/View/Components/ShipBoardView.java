@@ -6,6 +6,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Glow;
+import javafx.scene.effect.Light;
 import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
@@ -16,10 +17,12 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 
+import java.util.Objects;
+import java.util.Set;
+import java.util.HashSet;
+
 import java.io.InputStream;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class ShipBoardView extends BorderPane {
     private final GameGUI gameGUI;
@@ -30,6 +33,10 @@ public class ShipBoardView extends BorderPane {
     private Map<String, Object> shipBoardData;
     private List<List<Map<String, Object>>> grid;
     private List<List<String>> cellTypes;
+    private final Color invalidCellColor = Color.rgb(255, 0, 0, 0.7);
+    private Set<Point> invalidCells = new HashSet<>();
+    private ContextMenu activeContextMenu = null;
+
 
     // Cache for loaded images
     private final Map<String, Image> imageCache = new HashMap<>();
@@ -201,6 +208,8 @@ public class ShipBoardView extends BorderPane {
         }
     }
 
+// Modifica il metodo drawShipBoard() per aggiungere la visualizzazione delle coordinate con offset
+
     private void drawShipBoard() {
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
@@ -214,9 +223,27 @@ public class ShipBoardView extends BorderPane {
             return;
         }
 
-        // Calculate offset to center the grid
+        // Get offset values from shipBoardData
+        int boardXOffset = 0;
+        int boardYOffset = 0;
+
+        if (shipBoardData != null &&
+                shipBoardData.containsKey("x_offset") &&
+                shipBoardData.containsKey("y_offset")) {
+            boardXOffset = ((Number) shipBoardData.get("x_offset")).intValue();
+            boardYOffset = ((Number) shipBoardData.get("y_offset")).intValue();
+        }
+
+        // Additional space for coordinate labels
+        int labelSpace = cellSize;
+
+        // Calculate offset to center the grid, now with extra space for labels
         double xOffset = (canvas.getWidth() - gridWidth * cellSize) / 2;
         double yOffset = (canvas.getHeight() - gridHeight * cellSize) / 2;
+
+        // Shift the grid to make space for coordinate labels
+        xOffset += labelSpace;
+        yOffset += labelSpace;
 
         // Draw grid cells
         for (int y = 0; y < gridHeight; y++) {
@@ -233,6 +260,7 @@ public class ShipBoardView extends BorderPane {
         gc.setLineWidth(1.5);
         gc.setEffect(new Glow(0.3));
 
+        // Draw vertical grid lines
         for (int i = 0; i <= gridWidth; i++) {
             gc.strokeLine(
                     xOffset + i * cellSize,
@@ -240,8 +268,20 @@ public class ShipBoardView extends BorderPane {
                     xOffset + i * cellSize,
                     yOffset + gridHeight * cellSize
             );
+
+            // Add column numbers (starting from boardXOffset)
+            if (i < gridWidth) {
+                gc.setFill(Color.WHITE);
+                gc.setFont(Font.font("System", FontWeight.BOLD, 12));
+                gc.fillText(
+                        String.valueOf(i + boardXOffset),
+                        xOffset + i * cellSize + cellSize/2 - 5,
+                        yOffset - 10
+                );
+            }
         }
 
+        // Draw horizontal grid lines
         for (int i = 0; i <= gridHeight; i++) {
             gc.strokeLine(
                     xOffset,
@@ -249,6 +289,17 @@ public class ShipBoardView extends BorderPane {
                     xOffset + gridWidth * cellSize,
                     yOffset + i * cellSize
             );
+
+            // Add row numbers (starting from boardYOffset)
+            if (i < gridHeight) {
+                gc.setFill(Color.WHITE);
+                gc.setFont(Font.font("System", FontWeight.BOLD, 12));
+                gc.fillText(
+                        String.valueOf(i + boardYOffset),
+                        xOffset - 20,
+                        yOffset + i * cellSize + cellSize/2 + 5
+                );
+            }
         }
 
         gc.setEffect(null);
@@ -272,9 +323,140 @@ public class ShipBoardView extends BorderPane {
             );
         }
 
-        // Draw ship stats if available
-        if (shipBoardData != null) {
-            drawShipStats(gc);
+        drawInvalidCellHighlights(gc);
+
+    }
+
+    // Updated version of the drawInvalidCellHighlights method with more debugging
+    private void drawInvalidCellHighlights(GraphicsContext gc) {
+        if (invalidCells.isEmpty()) {
+            return;
+        }
+
+        System.out.println("[DEBUG] Drawing " + invalidCells.size() + " invalid cell highlights");
+
+        // Get offset values
+        int boardXOffset = 0;
+        int boardYOffset = 0;
+
+        if (shipBoardData != null &&
+                shipBoardData.containsKey("x_offset") &&
+                shipBoardData.containsKey("y_offset")) {
+            boardXOffset = ((Number) shipBoardData.get("x_offset")).intValue();
+            boardYOffset = ((Number) shipBoardData.get("y_offset")).intValue();
+            System.out.println("[DEBUG] Board offsets: " + boardXOffset + "," + boardYOffset);
+        }
+
+        // Additional space for coordinate labels
+        int labelSpace = cellSize;
+
+        // Calculate offset to center the grid, now with extra space for labels
+        double xOffset = (canvas.getWidth() - gridWidth * cellSize) / 2;
+        double yOffset = (canvas.getHeight() - gridHeight * cellSize) / 2;
+
+        // Shift the grid to make space for coordinate labels
+        xOffset += labelSpace;
+        yOffset += labelSpace;
+
+        System.out.println("[DEBUG] Grid dimensions: " + gridWidth + "x" + gridHeight);
+        System.out.println("[DEBUG] Grid drawing offsets: " + xOffset + "," + yOffset);
+
+        // Draw invalid cell highlights with a very visible style
+        gc.save(); // Save current state
+
+        // Draw all invalid cells, including those outside the visible grid
+        for (Point point : invalidCells) {
+            // Convert from absolute coordinates to grid coordinates
+            int gridX = point.x - boardXOffset;
+            int gridY = point.y - boardYOffset;
+
+            System.out.println("[DEBUG] Invalid cell at grid coords: " + gridX + "," + gridY +
+                    " from absolute: " + point.x + "," + point.y);
+
+            // First attempt: If the cell is outside the visible grid, still try to show
+            // some visual indication at the edge of the grid
+            if (gridX < 0 || gridX >= gridWidth || gridY < 0 || gridY >= gridHeight) {
+                System.out.println("[DEBUG] Cell outside visible grid, showing indicator");
+
+                // Calculate position for an indicator at the grid edge
+                int edgeX = Math.min(Math.max(gridX, 0), gridWidth-1);
+                int edgeY = Math.min(Math.max(gridY, 0), gridHeight-1);
+
+                // Draw a special indicator at the edge of the grid
+                gc.setFill(Color.RED);
+                gc.fillOval(
+                        xOffset + edgeX * cellSize + cellSize/4,
+                        yOffset + edgeY * cellSize + cellSize/4,
+                        cellSize/2,
+                        cellSize/2
+                );
+                gc.setStroke(Color.YELLOW);
+                gc.setLineWidth(2.0);
+                gc.strokeOval(
+                        xOffset + edgeX * cellSize + cellSize/4,
+                        yOffset + edgeY * cellSize + cellSize/4,
+                        cellSize/2,
+                        cellSize/2
+                );
+            } else {
+                // Regular cell highlight for cells in the visible grid
+                gc.setFill(Color.rgb(255, 0, 0, 0.5));
+                gc.fillRect(
+                        xOffset + gridX * cellSize,
+                        yOffset + gridY * cellSize,
+                        cellSize,
+                        cellSize
+                );
+                gc.setStroke(Color.RED);
+                gc.setLineWidth(3.0);
+                gc.strokeRect(
+                        xOffset + gridX * cellSize,
+                        yOffset + gridY * cellSize,
+                        cellSize,
+                        cellSize
+                );
+
+                // Add an X pattern for extra visibility
+                gc.setStroke(Color.YELLOW);
+                gc.setLineWidth(2.0);
+                gc.strokeLine(
+                        xOffset + gridX * cellSize,
+                        yOffset + gridY * cellSize,
+                        xOffset + (gridX + 1) * cellSize,
+                        yOffset + (gridY + 1) * cellSize
+                );
+                gc.strokeLine(
+                        xOffset + (gridX + 1) * cellSize,
+                        yOffset + gridY * cellSize,
+                        xOffset + gridX * cellSize,
+                        yOffset + (gridY + 1) * cellSize
+                );
+            }
+        }
+
+        gc.restore(); // Restore previous state
+    }
+
+    // Modifica anche il metodo handleCanvasClick per tener conto del nuovo offset per le coordinate
+    private void handleCanvasClick(MouseEvent event) {
+        // Additional space for coordinate labels
+        int labelSpace = cellSize;
+
+        // Calculate offset including space for labels
+        double xOffset = (canvas.getWidth() - gridWidth * cellSize) / 2 + labelSpace;
+        double yOffset = (canvas.getHeight() - gridHeight * cellSize) / 2 + labelSpace;
+
+        // Convert to grid coordinates
+        int cellX = (int) ((event.getX() - xOffset) / cellSize);
+        int cellY = (int) ((event.getY() - yOffset) / cellSize);
+
+        if (isValidCell(cellX, cellY)) {
+            selectedX = cellX;
+            selectedY = cellY;
+
+            // Show context menu for cell actions
+            showCellMenu(event.getX(), event.getY());
+            drawShipBoard();
         }
     }
 
@@ -607,57 +789,6 @@ public class ShipBoardView extends BorderPane {
         }
     }
 
-    private void drawShipStats(GraphicsContext gc) {
-        // Draw ship statistics at the bottom of the canvas
-        double statsY = (canvas.getHeight() - gridHeight * cellSize) / 2 + gridHeight * cellSize + 20;
-
-        gc.setFill(Color.rgb(209, 196, 233)); // Light purple
-        gc.setFont(Font.font("System", FontWeight.BOLD, 14));
-
-        // Draw total battery info
-        int totalBattery = ((Number) shipBoardData.getOrDefault("total_battery", 0)).intValue();
-        gc.fillText("Total Batteries: " + totalBattery, 20, statsY);
-
-        // Draw assembly status
-        boolean assemblingTerminated = (boolean) shipBoardData.getOrDefault("assembling_terminated", false);
-        boolean noConstructionErrors = (boolean) shipBoardData.getOrDefault("no_construction_errors", false);
-
-        String statusText = "Status: ";
-        if (assemblingTerminated) {
-            if (noConstructionErrors) {
-                statusText += "Ship Ready for Flight";
-                gc.setFill(Color.LIGHTGREEN);
-            } else {
-                statusText += "Construction Errors Detected";
-                gc.setFill(Color.ORANGE);
-            }
-        } else {
-            statusText += "Assembly in Progress";
-            gc.setFill(Color.LIGHTSKYBLUE);
-        }
-
-        gc.fillText(statusText, canvas.getWidth() - 250, statsY);
-    }
-
-    private void handleCanvasClick(MouseEvent event) {
-        // Calculate offset to center the grid
-        double xOffset = (canvas.getWidth() - gridWidth * cellSize) / 2;
-        double yOffset = (canvas.getHeight() - gridHeight * cellSize) / 2;
-
-        // Convert to grid coordinates
-        int cellX = (int) ((event.getX() - xOffset) / cellSize);
-        int cellY = (int) ((event.getY() - yOffset) / cellSize);
-
-        if (isValidCell(cellX, cellY)) {
-            selectedX = cellX;
-            selectedY = cellY;
-
-            // Show context menu for cell actions
-            showCellMenu(event.getX(), event.getY());
-            drawShipBoard();
-        }
-    }
-
     private boolean isValidCell(int x, int y) {
         return cellTypes != null &&
                 y >= 0 && y < cellTypes.size() &&
@@ -666,6 +797,10 @@ public class ShipBoardView extends BorderPane {
     }
 
     private void showCellMenu(double x, double y) {
+        // Close any existing context menu first
+        if (activeContextMenu != null) {
+            activeContextMenu.hide();
+        }
 
         String currentState = gameGUI.getCurrentState();
         if ("ASSEMBLING".equals(currentState)) {
@@ -747,7 +882,53 @@ public class ShipBoardView extends BorderPane {
         // Show the menu if it has items and style it
         if (!contextMenu.getItems().isEmpty()) {
             contextMenu.setStyle("-fx-background-color: rgba(20, 30, 60, 0.9); -fx-background-radius: 8; -fx-border-color: #7B1FA2; -fx-border-width: 1; -fx-border-radius: 8;");
+
+            // Store the active context menu reference
+            activeContextMenu = contextMenu;
+
+            // Add a handler when the menu is hidden to clear the reference
+            contextMenu.setOnHidden(e -> {
+                if (activeContextMenu == contextMenu) {
+                    activeContextMenu = null;
+                }
+            });
+
             contextMenu.show(canvas, x, y);
+        }
+    }
+
+    public void markInvalidCells(List<Point> points) {
+        invalidCells.clear();
+        invalidCells.addAll(points);
+        drawShipBoard();
+    }
+
+    // Add a method to clear invalid cell highlights
+    public void clearInvalidCells() {
+        invalidCells.clear();
+        drawShipBoard();
+    }
+
+    public static class Point {
+        public final int x;
+        public final int y;
+
+        public Point(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            Point point = (Point) o;
+            return x == point.x && y == point.y;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(x, y);
         }
     }
 }

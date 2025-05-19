@@ -348,20 +348,17 @@ public class StatusPanel extends BorderPane {
         String state = gameGUI.getCurrentState();
         stateLabel.setText("State: " + state);
 
+        System.out.println("Current state: " + state);
         // Check if we're in a state where we should show player, card, and turn info
         boolean showExtendedInfo = !state.equals("WAITING") &&
                 !state.equals("ASSEMBLING") &&
                 !state.equals("INHABITANTPLACING") &&
                 !state.equals("SHIPCHECKING");
 
-        // Only show the button when in a playing state AND the current pane is AssemblingPane
-        boolean showShipButton = showExtendedInfo &&
-                gameGUI.getGamePane().getCurrentPane() instanceof AssemblingPane;
+        viewShipButton.setVisible(showExtendedInfo);
+        viewShipButton.setManaged(showExtendedInfo);
 
-        viewShipButton.setVisible(showShipButton);
-        viewShipButton.setManaged(showShipButton);
-
-        if (showShipButton) {
+        if (showExtendedInfo) {
             playerLabel.setText("Player: " + gameGUI.getCurrentPlayer());
             cardLabel.setText("Card: " + gameGUI.getCurrentCard());
 

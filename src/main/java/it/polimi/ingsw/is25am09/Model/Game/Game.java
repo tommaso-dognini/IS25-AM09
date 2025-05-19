@@ -255,7 +255,7 @@ public class Game implements GameInterface {
                     null,
                     message -> {
                                 message.addModelUpdate("players", playersName);
-                                message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositions());
+                                message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
                     }
             );
 
@@ -387,7 +387,6 @@ public class Game implements GameInterface {
                 cardDetails.append("Name: ").append(card.getName()).append("\n");
                 cardDetails.append("Day to use: ").append(card.getDayToUse()).append("\n");
                 cardDetails.append("imageUrl: ").append(card.getImageUrl()).append("\n");
-                System.out.println(cardDetails.toString());
 
                 // Aggiungi dettagli specifici per tipo di carta
                 if (card instanceof AbandonedShipCard) {
@@ -759,6 +758,7 @@ public class Game implements GameInterface {
                             message.addModelUpdate("your_handled_component", serializeHandledComponent(p.getHandledComponent()));
                             message.addModelUpdate("your_ship_board", shipBoardToMap(p.getShipBoard()));
                             message.addModelUpdate("your_booked_components", serializeBookedComponents(p.getShipBoard().getBookedComponents()));
+                            message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
                         }
                 );
 
@@ -789,6 +789,7 @@ public class Game implements GameInterface {
                             message.addModelUpdate("your_handled_component", serializeHandledComponent(p.getHandledComponent()));
                             message.addModelUpdate("your_ship_board", shipBoardToMap(p.getShipBoard()));
                             message.addModelUpdate("your_booked_components", serializeBookedComponents(p.getShipBoard().getBookedComponents()));
+                            message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
                         }
                 );
 
@@ -1468,7 +1469,6 @@ public class Game implements GameInterface {
         connectors.put("WEST", component.getConnectors(Side.WEST));
         details.put("connectors", connectors);
         details.put("imageUrl", component.getImageUrl());
-        System.out.println("imageUrl: " + component.getImageUrl());
 
         // Aggiungi dettagli specifici per tipo
         switch (component.getType()) {
@@ -1637,7 +1637,6 @@ public class Game implements GameInterface {
         // Parametri comuni a tutte le carte
         updates.put("day_to_use", card.getDayToUse());
         updates.put("imageUrl", card.getImageUrl());
-        System.out.println("Card imageUrl: " + card.getImageUrl());
 
         // Parametri specifici per tipo di carta
         if (card instanceof AbandonedShipCard) {
@@ -1795,7 +1794,6 @@ public class Game implements GameInterface {
         componentMap.put("flipped", component.isFlipped());
         componentMap.put("welded", component.isWelded());
         componentMap.put("imageUrl", component.getImageUrl());
-        System.out.println("imageUrl: " + component.getImageUrl());
 
         // Connettori
         Map<String, Integer> connectors = new HashMap<>();

@@ -168,6 +168,16 @@ public class FlightBoard {
         return rocketsPositions;
     }
 
+    public Map<String, Integer> getRocketsPositionsView() {
+        Map<String, Integer> rocketsPositions = new HashMap<>();
+        for (int i = 1; i <= this.positionPerLap; i++) {
+            if (!this.positions.isEmpty() && this.positions.get(i) != null) {
+                rocketsPositions.put(this.positions.get(i).getPlayer().getName(), i);
+            }
+        }
+        return rocketsPositions;
+    }
+
     /**
      * Gets the position of a specific rocket on the flight board.
      *
