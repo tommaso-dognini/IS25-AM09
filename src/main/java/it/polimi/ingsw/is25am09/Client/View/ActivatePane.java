@@ -3,73 +3,341 @@ package it.polimi.ingsw.is25am09.Client.View;
 import it.polimi.ingsw.is25am09.Client.GameGUI;
 import it.polimi.ingsw.is25am09.Client.View.Components.ShipBoardView;
 import it.polimi.ingsw.is25am09.Client.View.MainGamePane.HasShipBoard;
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.RotateTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.effect.Glow;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextAlignment;
+import javafx.stage.Stage;
+import javafx.util.Duration;
+import javafx.util.Pair;
+
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class ActivatePane extends GameStatePane implements HasShipBoard {
     private final ShipBoardView shipBoardView;
-    private final Label instructionLabel;
-    private final VBox actionsBox;
+    private final Text titleText;
+    private final Text instructionText;
+    private final VBox componentsListBox;
+    private final BorderPane mainContainer;
+    private final ScrollPane componentsScrollPane;
+    private final List<Node> animatedElements = new ArrayList<>();
+    private ParallelTransition animation;
+
+    // Maps to store components that need activation
+    private final Map<String, List<Pair<Integer, Integer>>> engineCoordinates = new HashMap<>();
+    private final Map<String, List<Pair<Integer, Integer>>> cannonCoordinates = new HashMap<>();
+    private int enginePower = 0;
+    private int firePower = 0;
 
     public ActivatePane(GameGUI gameGUI) {
         super(gameGUI);
 
-        // Create title
-        Label titleLabel = new Label("Activate Components");
-        titleLabel.setFont(Font.font("System", FontWeight.BOLD, 20));
+        // Create main container with space background
+        mainContainer = new BorderPane();
+        mainContainer.setBackground(createSpaceBackground());
 
-        // Create instruction label
-        instructionLabel = new Label("Activate your engines and cannons");
+        // Add animated stars and space elements
+        Pane spaceElementsPane = new Pane();
+        createStarsAndElements(spaceElementsPane);
+        mainContainer.getChildren().add(spaceElementsPane);
+
+        // Create title bar
+        HBox titleBar = createTitleBar();
+        mainContainer.setTop(titleBar);
 
         // Create ship board view
         shipBoardView = new ShipBoardView(gameGUI);
+        shipBoardView.setMaxWidth(500);
+        shipBoardView.setMaxHeight(400);
 
-        // Create actions container
-        actionsBox = new VBox(10);
-        actionsBox.setPadding(new Insets(10));
-        actionsBox.setBorder(new Border(new BorderStroke(
-                javafx.scene.paint.Color.LIGHTGRAY,
-                BorderStrokeStyle.SOLID,
-                new CornerRadii(5),
-                BorderWidths.DEFAULT)));
+        // Create instruction text
+        instructionText = new Text("Activate your ship's systems. Accept or decline engine and cannon power.");
+        instructionText.setFont(Font.font("System", FontWeight.NORMAL, 16));
+        instructionText.setFill(Color.WHITE);
+        instructionText.setWrappingWidth(750);
+        instructionText.setTextAlignment(TextAlignment.CENTER);
 
-        ScrollPane actionsScroll = new ScrollPane(actionsBox);
-        actionsScroll.setFitToWidth(true);
-        actionsScroll.setPrefHeight(200);
+        // Style the instruction panel
+        VBox instructionBox = new VBox(instructionText);
+        instructionBox.setPadding(new Insets(15));
+        instructionBox.setStyle("-fx-background-color: rgba(20, 30, 60, 0.7); -fx-background-radius: 10; -fx-border-color: #29B6F6; -fx-border-width: 1; -fx-border-radius: 10;");
+        instructionBox.setEffect(new DropShadow(5, Color.rgb(0, 150, 255, 0.6)));
 
-        // Create main layout
-        BorderPane mainLayout = new BorderPane();
+        // Create title for the components list
+        titleText = new Text("COMPONENTS TO ACTIVATE");
+        titleText.setFont(Font.font("System", FontWeight.BOLD, 18));
+        titleText.setFill(Color.LIGHTGREEN);
+        titleText.setEffect(new DropShadow(5, Color.GREEN));
 
-        // Create top section with instructions
-        VBox topSection = new VBox(10);
-        topSection.setPadding(new Insets(10));
-        topSection.getChildren().addAll(titleLabel, instructionLabel);
-        mainLayout.setTop(topSection);
+        // Container for component title
+        HBox componentTitleBox = new HBox(titleText);
+        componentTitleBox.setAlignment(Pos.CENTER);
+        componentTitleBox.setPadding(new Insets(10, 0, 5, 0));
 
-        // Create center section with ship board
-        mainLayout.setCenter(shipBoardView);
+        // Create components list container
+        componentsListBox = new VBox(15);
+        componentsListBox.setPadding(new Insets(15));
+        componentsListBox.setAlignment(Pos.TOP_CENTER);
+        componentsListBox.setStyle("-fx-background-color: rgba(20, 30, 60, 0.7); -fx-background-radius: 10; -fx-border-color: #4CAF50; -fx-border-width: 1; -fx-border-radius: 10;");
 
-        // Create bottom section with actions
-        VBox bottomSection = new VBox(10);
-        bottomSection.setPadding(new Insets(10));
-        bottomSection.getChildren().addAll(new Label("Available Actions:"), actionsScroll);
-        mainLayout.setBottom(bottomSection);
+        // Wrap in scroll pane
+        componentsScrollPane = new ScrollPane(componentsListBox);
+        componentsScrollPane.setFitToWidth(true);
+        componentsScrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+        componentsScrollPane.setPrefHeight(300);
 
-        setCenter(mainLayout);
+        // Creiamo un singolo contenitore centrale per le azioni e le istruzioni
+        VBox centerContent = new VBox(10, componentTitleBox, componentsScrollPane);
+        centerContent.setAlignment(Pos.CENTER);
+        centerContent.setPadding(new Insets(15));
+        centerContent.setMaxWidth(700); // Limitiamo la larghezza per un aspetto migliore
+
+        // Create the central content area with instruction at the top
+        VBox centralContent = new VBox(20, instructionBox, centerContent);
+        centralContent.setAlignment(Pos.CENTER);
+        centralContent.setPadding(new Insets(15));
+
+        // Centra tutto il contenuto inserendolo in uno StackPane
+        StackPane centeredContent = new StackPane(centralContent);
+        centeredContent.setAlignment(Pos.CENTER);
+
+        // Create a scroll pane for the entire content
+        ScrollPane mainScrollPane = new ScrollPane(centeredContent);
+        mainScrollPane.setFitToWidth(true);
+        mainScrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+        mainScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        mainScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+
+        mainContainer.setCenter(mainScrollPane);
+
+        // Set the main container as the center of this BorderPane
+        setCenter(mainContainer);
+
+        // Start animations
+        startAnimations();
 
         // Initial update
         updateState();
+    }
+
+    private Background createSpaceBackground() {
+        // Create a deep space gradient background
+        Stop[] stops = new Stop[] {
+                new Stop(0, Color.rgb(10, 10, 40)),
+                new Stop(0.5, Color.rgb(20, 20, 70)),
+                new Stop(1, Color.rgb(5, 5, 20))
+        };
+
+        LinearGradient gradient = new LinearGradient(0, 0, 1, 1, true, null, stops);
+        return new Background(new BackgroundFill(gradient, CornerRadii.EMPTY, Insets.EMPTY));
+    }
+
+    private void createStarsAndElements(Pane container) {
+        Random random = new Random();
+
+        // Add stars
+        for (int i = 0; i < 100; i++) {
+            Circle star = new Circle(
+                    random.nextDouble() * 800,
+                    random.nextDouble() * 600,
+                    random.nextDouble() * 1.5 + 0.5
+            );
+
+            star.setFill(Color.WHITE);
+            star.setOpacity(random.nextDouble() * 0.7 + 0.3);
+
+            container.getChildren().add(star);
+
+            // Only animate some of the stars (the larger ones)
+            if (star.getRadius() > 1.0) {
+                animatedElements.add(star);
+            }
+        }
+
+        // Add space elements (engine/cannon-like objects)
+        for (int i = 0; i < 10; i++) {
+            Node element;
+
+            // Create either a rectangle or circle element
+            if (random.nextBoolean()) {
+                Rectangle rect = new Rectangle(
+                        random.nextDouble() * 700 + 50,
+                        random.nextDouble() * 500 + 50,
+                        random.nextDouble() * 20 + 10,
+                        random.nextDouble() * 20 + 10
+                );
+
+                rect.setArcWidth(5);
+                rect.setArcHeight(5);
+                rect.setRotate(random.nextDouble() * 360);
+
+                if (random.nextBoolean()) {
+                    rect.setFill(Color.TRANSPARENT);
+                    rect.setStroke(Color.GOLD);
+                    rect.setStrokeWidth(2);
+                } else {
+                    rect.setFill(Color.rgb(
+                            150 + random.nextInt(105),
+                            150 + random.nextInt(105),
+                            150 + random.nextInt(105),
+                            0.7
+                    ));
+                }
+
+                element = rect;
+            } else {
+                Circle circle = new Circle(
+                        random.nextDouble() * 700 + 50,
+                        random.nextDouble() * 500 + 50,
+                        random.nextDouble() * 10 + 5
+                );
+
+                if (random.nextBoolean()) {
+                    circle.setFill(Color.TRANSPARENT);
+                    circle.setStroke(Color.SILVER);
+                    circle.setStrokeWidth(2);
+                } else {
+                    circle.setFill(Color.rgb(
+                            100 + random.nextInt(155),
+                            100 + random.nextInt(155),
+                            100 + random.nextInt(155),
+                            0.7
+                    ));
+                }
+
+                element = circle;
+            }
+
+            container.getChildren().add(element);
+            animatedElements.add(element);
+        }
+
+        // Add engine/cannon-like elements
+        for (int i = 0; i < 5; i++) {
+            // Create an engine-like element
+            Rectangle engine = new Rectangle(
+                    random.nextDouble() * 700 + 50,
+                    random.nextDouble() * 500 + 50,
+                    20,
+                    30
+            );
+            engine.setFill(Color.rgb(66, 133, 244, 0.6)); // Blue for engines
+            engine.setArcWidth(10);
+            engine.setArcHeight(10);
+            engine.setRotate(random.nextDouble() * 360);
+
+            // Create a cannon-like element
+            Rectangle cannon = new Rectangle(
+                    random.nextDouble() * 700 + 50,
+                    random.nextDouble() * 500 + 50,
+                    25,
+                    15
+            );
+            cannon.setFill(Color.rgb(219, 68, 55, 0.6)); // Red for cannons
+            cannon.setArcWidth(5);
+            cannon.setArcHeight(5);
+            cannon.setRotate(random.nextDouble() * 360);
+
+            container.getChildren().addAll(engine, cannon);
+            animatedElements.add(engine);
+            animatedElements.add(cannon);
+        }
+    }
+
+    private void startAnimations() {
+        animation = new ParallelTransition();
+        Random random = new Random();
+
+        // Create animations for each element
+        for (Node element : animatedElements) {
+            // Create a floating motion
+            TranslateTransition translate = new TranslateTransition(
+                    Duration.seconds(random.nextDouble() * 15 + 10),
+                    element
+            );
+            translate.setByX(random.nextDouble() * 70 - 35);
+            translate.setByY(random.nextDouble() * 70 - 35);
+            translate.setCycleCount(TranslateTransition.INDEFINITE);
+            translate.setAutoReverse(true);
+
+            // Create a rotation if the element is not a circle
+            if (!(element instanceof Circle)) {
+                RotateTransition rotate = new RotateTransition(
+                        Duration.seconds(random.nextDouble() * 20 + 15),
+                        element
+                );
+                rotate.setByAngle(random.nextDouble() * 720 - 360);
+                rotate.setCycleCount(RotateTransition.INDEFINITE);
+                rotate.setAutoReverse(true);
+
+                animation.getChildren().add(rotate);
+            }
+
+            // Create a fade effect for some elements
+            if (random.nextBoolean()) {
+                FadeTransition fade = new FadeTransition(
+                        Duration.seconds(random.nextDouble() * 8 + 4),
+                        element
+                );
+                fade.setFromValue(element.getOpacity());
+                fade.setToValue(element.getOpacity() * 0.5);
+                fade.setCycleCount(FadeTransition.INDEFINITE);
+                fade.setAutoReverse(true);
+
+                animation.getChildren().add(fade);
+            }
+
+            animation.getChildren().add(translate);
+        }
+
+        // Start the animation
+        animation.play();
+    }
+
+    private HBox createTitleBar() {
+        HBox titleBar = new HBox();
+        titleBar.setAlignment(Pos.CENTER);
+        titleBar.setPadding(new Insets(15));
+        titleBar.setStyle("-fx-background-color: rgba(20, 30, 60, 0.8);");
+
+        Text title = new Text("SHIP SYSTEMS ACTIVATION");
+        title.setFont(Font.font("System", FontWeight.BOLD, 28));
+        title.setFill(Color.YELLOW);
+        title.setStroke(Color.ORANGE);
+        title.setStrokeWidth(1.5);
+        title.setEffect(new DropShadow(10, Color.rgb(255, 150, 0)));
+
+        titleBar.getChildren().add(title);
+        return titleBar;
     }
 
     @Override
     public void updateState() {
         updateShipBoard();
         updateInstructions();
-        updateActions();
+        checkForActivationMessages();
+        updateComponentsList();
     }
 
     @Override
@@ -79,106 +347,401 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
 
     private void updateInstructions() {
         int internalState = gameGUI.getInternalState();
+        boolean isCurrentPlayer = gameGUI.isCurrentPlayer();
 
-        if (internalState == -5) {
-            instructionLabel.setText("You need to remove a battery. Click on an energy holder component on your ship.");
-        } else if (internalState == 0) {
-            instructionLabel.setText("Activate your engines. You can accept or decline engine power for each engine.");
-        } else if (internalState == 1) {
-            instructionLabel.setText("Activate your cannons. You can accept or decline fire power for each cannon.");
-        } else {
-            instructionLabel.setText("Activate your components (current internal state: " + internalState + ")");
-        }
-    }
-
-    private void updateActions() {
-        actionsBox.getChildren().clear();
-
-        // If it's not the player's turn, show a message
-        if (!gameGUI.isCurrentPlayer()) {
-            Label waitLabel = new Label("Waiting for " + gameGUI.getCurrentPlayer() + " to make a move...");
-            actionsBox.getChildren().add(waitLabel);
+        if (!isCurrentPlayer) {
+            instructionText.setText("Waiting for " + gameGUI.getCurrentPlayer() + " to activate their ship's systems...");
             return;
         }
 
+        if (internalState == -5) {
+            instructionText.setText("You need to remove a battery. Click on an energy holder component on your ship.");
+        } else if (internalState == 0) {
+            instructionText.setText("ACTIVATE ENGINES: Accept or decline engine power for each engine. " +
+                    "Current engine power: " + enginePower);
+        } else if (internalState == 1) {
+            instructionText.setText("ACTIVATE CANNONS: Accept or decline fire power for each cannon. " +
+                    "Current fire power: " + firePower);
+        } else {
+            instructionText.setText("Activate your ship's systems (Internal state: " + internalState + ")");
+        }
+    }
+
+    private void checkForActivationMessages() {
+        // This method would be called from the update state and from the GameGUI when new updates arrive
+        // In this implementation, we'll rely on the messages being stored in the model
+        // and we'll just parse existing notifications if they haven't been parsed yet
+    }
+
+    public void processActivationMessage(String message) {
+        if (message == null || message.isEmpty()) {
+            return;
+        }
+
+        // Parse engine messages
+        if (message.contains("Found double engine at coordinates")) {
+            Pattern pattern = Pattern.compile("Found double engine at coordinates: (\\d+), (\\d+)");
+            Matcher matcher = pattern.matcher(message);
+            if (matcher.find()) {
+                int x = Integer.parseInt(matcher.group(1));
+                int y = Integer.parseInt(matcher.group(2));
+
+                if (!engineCoordinates.containsKey("double")) {
+                    engineCoordinates.put("double", new ArrayList<>());
+                }
+                engineCoordinates.get("double").add(new Pair<>(x, y));
+                updateComponentsList();
+            }
+        }
+        // Parse cannon messages
+        else if (message.contains("Found double cannon at coordinates")) {
+            Pattern pattern = Pattern.compile("Found double cannon at coordinates: (\\d+), (\\d+)");
+            Matcher matcher = pattern.matcher(message);
+            if (matcher.find()) {
+                int x = Integer.parseInt(matcher.group(1));
+                int y = Integer.parseInt(matcher.group(2));
+
+                if (!cannonCoordinates.containsKey("double")) {
+                    cannonCoordinates.put("double", new ArrayList<>());
+                }
+                cannonCoordinates.get("double").add(new Pair<>(x, y));
+                updateComponentsList();
+            }
+        }
+        // Parse power messages
+        else if (message.contains("Actual engine power")) {
+            Pattern pattern = Pattern.compile("Actual engine power: (\\d+)");
+            Matcher matcher = pattern.matcher(message);
+            if (matcher.find()) {
+                enginePower = Integer.parseInt(matcher.group(1));
+                updateInstructions();
+            }
+        }
+        else if (message.contains("Actual fire power")) {
+            Pattern pattern = Pattern.compile("Actual fire power: (\\d+)");
+            Matcher matcher = pattern.matcher(message);
+            if (matcher.find()) {
+                firePower = Integer.parseInt(matcher.group(1));
+                updateInstructions();
+            }
+        }
+    }
+
+    private void updateComponentsList() {
+        componentsListBox.getChildren().clear();
+
         int internalState = gameGUI.getInternalState();
+        boolean isCurrentPlayer = gameGUI.isCurrentPlayer();
+
+        if (!isCurrentPlayer) {
+            Label waitingLabel = new Label("Waiting for " + gameGUI.getCurrentPlayer() + " to make a move...");
+            waitingLabel.setFont(Font.font("System", FontWeight.NORMAL, 14));
+            waitingLabel.setTextFill(Color.LIGHTGRAY);
+            componentsListBox.getChildren().add(waitingLabel);
+            return;
+        }
 
         // Special case for battery removal state
         if (internalState == -5) {
-            Label batteryLabel = new Label("You need to remove a battery. Click on an energy holder on your ship.");
-            actionsBox.getChildren().add(batteryLabel);
+            createBatteryRemovalUI();
             return;
         }
 
+        // Engine activation state
         if (internalState == 0) {
-            // Engine activation
-            Button acceptButton = new Button("Accept Engine Power");
-            acceptButton.setOnAction(e -> showCoordinateDialog("Accept Engine Power", "acceptEnginePower"));
+            if (engineCoordinates.isEmpty()) {
+                Label noEnginesLabel = new Label("No engines to activate found.");
+                noEnginesLabel.setFont(Font.font("System", FontWeight.NORMAL, 14));
+                noEnginesLabel.setTextFill(Color.LIGHTGRAY);
+                componentsListBox.getChildren().add(noEnginesLabel);
+            } else {
+                Label engineHeaderLabel = new Label("ENGINES TO ACTIVATE");
+                engineHeaderLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
+                engineHeaderLabel.setTextFill(Color.rgb(66, 133, 244)); // Blue for engines
+                componentsListBox.getChildren().add(engineHeaderLabel);
 
-            Button declineButton = new Button("Decline Engine Power");
-            declineButton.setOnAction(e -> showCoordinateDialog("Decline Engine Power", "declineEnginePower"));
+                // Create component cards for each engine
+                for (Map.Entry<String, List<Pair<Integer, Integer>>> entry : engineCoordinates.entrySet()) {
+                    String engineType = entry.getKey();
+                    List<Pair<Integer, Integer>> coordinates = entry.getValue();
 
-            actionsBox.getChildren().addAll(
-                    new Label("Engine Activation:"),
-                    new HBox(10, acceptButton, declineButton)
-            );
-        } else if (internalState == 1) {
-            // Cannon activation
-            Button acceptButton = new Button("Accept Fire Power");
-            acceptButton.setOnAction(e -> showCoordinateDialog("Accept Fire Power", "acceptFirePower"));
+                    for (Pair<Integer, Integer> coord : coordinates) {
+                        HBox engineCard = createComponentCard(
+                                "Engine",
+                                engineType,
+                                coord.getKey(),
+                                coord.getValue(),
+                                true
+                        );
+                        componentsListBox.getChildren().add(engineCard);
+                    }
+                }
+            }
+        }
+        // Cannon activation state
+        else if (internalState == 1) {
+            if (cannonCoordinates.isEmpty()) {
+                Label noCannonLabel = new Label("No cannons to activate found.");
+                noCannonLabel.setFont(Font.font("System", FontWeight.NORMAL, 14));
+                noCannonLabel.setTextFill(Color.LIGHTGRAY);
+                componentsListBox.getChildren().add(noCannonLabel);
+            } else {
+                Label cannonHeaderLabel = new Label("CANNONS TO ACTIVATE");
+                cannonHeaderLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
+                cannonHeaderLabel.setTextFill(Color.rgb(219, 68, 55)); // Red for cannons
+                componentsListBox.getChildren().add(cannonHeaderLabel);
 
-            Button declineButton = new Button("Decline Fire Power");
-            declineButton.setOnAction(e -> showCoordinateDialog("Decline Fire Power", "declineFirePower"));
+                // Create component cards for each cannon
+                for (Map.Entry<String, List<Pair<Integer, Integer>>> entry : cannonCoordinates.entrySet()) {
+                    String cannonType = entry.getKey();
+                    List<Pair<Integer, Integer>> coordinates = entry.getValue();
 
-            actionsBox.getChildren().addAll(
-                    new Label("Cannon Activation:"),
-                    new HBox(10, acceptButton, declineButton)
-            );
-        } else {
-            Label noActionsLabel = new Label("No actions available for this state.");
-            actionsBox.getChildren().add(noActionsLabel);
+                    for (Pair<Integer, Integer> coord : coordinates) {
+                        HBox cannonCard = createComponentCard(
+                                "Cannon",
+                                cannonType,
+                                coord.getKey(),
+                                coord.getValue(),
+                                false
+                        );
+                        componentsListBox.getChildren().add(cannonCard);
+                    }
+                }
+            }
         }
     }
 
-    private void showCoordinateDialog(String title, String command) {
-        Dialog<javafx.util.Pair<Integer, Integer>> dialog = new Dialog<>();
-        dialog.setTitle(title);
-        dialog.setHeaderText("Enter coordinates");
+    private HBox createComponentCard(String componentType, String componentSubtype, int x, int y, boolean isEngine) {
+        HBox card = new HBox(15);
+        card.setAlignment(Pos.CENTER_LEFT);
+        card.setPadding(new Insets(10));
+        card.setMinHeight(80);
 
-        ButtonType okButton = new ButtonType("OK", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(okButton, ButtonType.CANCEL);
+        // Set card style based on component type
+        String cardColor = isEngine ? "#1A237E" : "#B71C1C"; // Blue for engines, Red for cannons
+        card.setStyle(
+                "-fx-background-color: rgba(20, 30, 60, 0.8); " +
+                        "-fx-background-radius: 10; " +
+                        "-fx-border-color: " + cardColor + "; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 10;"
+        );
 
-        GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(10);
-        grid.setPadding(new Insets(20, 150, 10, 10));
+        // Create icon/representation of the component
+        Rectangle componentIcon = new Rectangle(40, 40);
+        componentIcon.setArcWidth(5);
+        componentIcon.setArcHeight(5);
 
-        TextField xField = new TextField();
-        TextField yField = new TextField();
+        // Set color based on component type
+        LinearGradient gradient;
+        if (isEngine) {
+            Stop[] stops = new Stop[] {
+                    new Stop(0, Color.rgb(66, 133, 244)),
+                    new Stop(1, Color.rgb(25, 118, 210))
+            };
+            gradient = new LinearGradient(0, 0, 1, 1, true, null, stops);
+        } else {
+            Stop[] stops = new Stop[] {
+                    new Stop(0, Color.rgb(219, 68, 55)),
+                    new Stop(1, Color.rgb(183, 28, 28))
+            };
+            gradient = new LinearGradient(0, 0, 1, 1, true, null, stops);
+        }
+        componentIcon.setFill(gradient);
 
-        grid.add(new Label("X:"), 0, 0);
-        grid.add(xField, 1, 0);
-        grid.add(new Label("Y:"), 0, 1);
-        grid.add(yField, 1, 1);
+        // Add glow effect to icon
+        componentIcon.setEffect(new Glow(0.5));
 
-        dialog.getDialogPane().setContent(grid);
+        // Create label with component info
+        VBox infoBox = new VBox(5);
+        Label typeLabel = new Label(componentSubtype.toUpperCase() + " " + componentType.toUpperCase());
+        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
+        typeLabel.setTextFill(Color.WHITE);
 
-        dialog.setResultConverter(dialogButton -> {
-            if (dialogButton == okButton) {
-                try {
-                    int x = Integer.parseInt(xField.getText());
-                    int y = Integer.parseInt(yField.getText());
-                    return new javafx.util.Pair<>(x, y);
-                } catch (NumberFormatException e) {
-                    return null;
+        Label coordLabel = new Label("Coordinates: (" + x + ", " + y + ")");
+        coordLabel.setFont(Font.font("System", FontWeight.NORMAL, 12));
+        coordLabel.setTextFill(Color.LIGHTGRAY);
+
+        infoBox.getChildren().addAll(typeLabel, coordLabel);
+
+        // Create buttons container
+        HBox buttonsBox = new HBox(10);
+        buttonsBox.setAlignment(Pos.CENTER_RIGHT);
+
+        // Accept button
+        Button acceptButton = new Button("ACCEPT");
+        acceptButton.setStyle(
+                "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                        "-fx-background-radius: 5; " +
+                        "-fx-border-color: #81C784; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 5; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold;"
+        );
+        acceptButton.setOnAction(e -> {
+            if (isEngine) {
+                gameGUI.processCommand("acceptEnginePower", x, y);
+            } else {
+                gameGUI.processCommand("acceptFirePower", x, y);
+            }
+            // Remove this component from the list
+            if (isEngine) {
+                removeComponentFromList(engineCoordinates, x, y);
+            } else {
+                removeComponentFromList(cannonCoordinates, x, y);
+            }
+            updateComponentsList();
+        });
+
+        // Decline button
+        Button declineButton = new Button("DECLINE");
+        declineButton.setStyle(
+                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                        "-fx-background-radius: 5; " +
+                        "-fx-border-color: #E57373; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 5; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold;"
+        );
+        declineButton.setOnAction(e -> {
+            if (isEngine) {
+                gameGUI.processCommand("declineEnginePower", x, y);
+            } else {
+                gameGUI.processCommand("declineFirePower", x, y);
+            }
+            // Remove this component from the list
+            if (isEngine) {
+                removeComponentFromList(engineCoordinates, x, y);
+            } else {
+                removeComponentFromList(cannonCoordinates, x, y);
+            }
+            updateComponentsList();
+        });
+
+        buttonsBox.getChildren().addAll(acceptButton, declineButton);
+
+        // Add spacer to push buttons to the right
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        // Assemble the card
+        card.getChildren().addAll(componentIcon, infoBox, spacer, buttonsBox);
+
+        // Add drop shadow effect
+        DropShadow shadow = new DropShadow(10, Color.BLACK);
+        card.setEffect(shadow);
+
+        // Add hover effect
+        card.setOnMouseEntered(e -> {
+            shadow.setRadius(15);
+            card.setEffect(shadow);
+        });
+
+        card.setOnMouseExited(e -> {
+            shadow.setRadius(10);
+            card.setEffect(shadow);
+        });
+
+        return card;
+    }
+
+    private void removeComponentFromList(Map<String, List<Pair<Integer, Integer>>> componentsMap, int x, int y) {
+        for (List<Pair<Integer, Integer>> coordinates : componentsMap.values()) {
+            Iterator<Pair<Integer, Integer>> iterator = coordinates.iterator();
+            while (iterator.hasNext()) {
+                Pair<Integer, Integer> coord = iterator.next();
+                if (coord.getKey() == x && coord.getValue() == y) {
+                    iterator.remove();
+                    return;
                 }
             }
-            return null;
+        }
+    }
+
+    private void createBatteryRemovalUI() {
+        // Title
+        Label batteryTitle = new Label("REMOVE BATTERY FROM ENERGY HOLDER");
+        batteryTitle.setFont(Font.font("System", FontWeight.BOLD, 16));
+        batteryTitle.setTextFill(Color.rgb(255, 193, 7)); // Amber color for batteries
+
+        // Instruction
+        Text instructionText = new Text("Select coordinates of an energy holder to remove a battery from:");
+        instructionText.setFont(Font.font("System", FontWeight.NORMAL, 14));
+        instructionText.setFill(Color.WHITE);
+        instructionText.setWrappingWidth(400);
+
+        // Input fields container
+        GridPane coordGrid = new GridPane();
+        coordGrid.setHgap(10);
+        coordGrid.setVgap(10);
+        coordGrid.setAlignment(Pos.CENTER);
+        coordGrid.setPadding(new Insets(15));
+        coordGrid.setStyle(
+                "-fx-background-color: rgba(20, 30, 60, 0.6); " +
+                        "-fx-background-radius: 10; " +
+                        "-fx-border-color: #FFC107; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 10;"
+        );
+
+        // X coordinate input
+        Label xLabel = new Label("X Coordinate:");
+        xLabel.setTextFill(Color.WHITE);
+        TextField xField = new TextField();
+        xField.setPromptText("X");
+        xField.setPrefWidth(80);
+
+        // Y coordinate input
+        Label yLabel = new Label("Y Coordinate:");
+        yLabel.setTextFill(Color.WHITE);
+        TextField yField = new TextField();
+        yField.setPromptText("Y");
+        yField.setPrefWidth(80);
+
+        // Remove button
+        Button removeButton = new Button("REMOVE BATTERY");
+        removeButton.setStyle(
+                "-fx-background-color: linear-gradient(#FF9800, #E65100); " +
+                        "-fx-background-radius: 5; " +
+                        "-fx-border-color: #FFB74D; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 5; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold;" +
+                        "-fx-font-size: 14px;"
+        );
+
+        removeButton.setOnAction(e -> {
+            try {
+                int x = Integer.parseInt(xField.getText());
+                int y = Integer.parseInt(yField.getText());
+                gameGUI.processCommand("removeBattery", x, y);
+
+                // Clear the text fields
+                xField.clear();
+                yField.clear();
+            } catch (NumberFormatException ex) {
+                gameGUI.showError("Please enter valid coordinates");
+            }
         });
 
-        dialog.showAndWait().ifPresent(pair -> {
-            gameGUI.processCommand(command, pair.getKey(), pair.getValue());
-        });
+        // Add elements to grid
+        coordGrid.add(xLabel, 0, 0);
+        coordGrid.add(xField, 1, 0);
+        coordGrid.add(yLabel, 0, 1);
+        coordGrid.add(yField, 1, 1);
+        coordGrid.add(removeButton, 0, 2, 2, 1);
+
+        // Add hint
+        Text hintText = new Text("Tip: Click directly on an energy holder component in your ship display to select it");
+        hintText.setFont(Font.font("System", FontWeight.NORMAL, 12));
+        hintText.setFill(Color.LIGHTGRAY);
+        hintText.setWrappingWidth(400);
+
+        // Add all elements to the components list
+        componentsListBox.getChildren().addAll(batteryTitle, instructionText, coordGrid, hintText);
     }
 
     @Override
@@ -186,5 +749,98 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         if ("your_ship_board".equals(key)) {
             updateShipBoard();
         }
+    }
+
+    /**
+     * Clean up method to stop animations when no longer needed
+     */
+    public void cleanup() {
+        if (animation != null) {
+            animation.stop();
+        }
+    }
+
+    /**
+     * Mostra la ship board in una finestra separata
+     */
+    private void showShipBoard() {
+        Stage shipBoardStage = new Stage();
+        shipBoardStage.initModality(javafx.stage.Modality.NONE); // Non bloccante
+        shipBoardStage.setTitle("Your Ship");
+
+        BorderPane shipBoardRoot = new BorderPane();
+        shipBoardRoot.setBackground(createSpaceBackground());
+        shipBoardRoot.setPadding(new Insets(15));
+
+        Text shipTitle = new Text("YOUR SPACECRAFT");
+        shipTitle.setFont(Font.font("System", FontWeight.BOLD, 18));
+        shipTitle.setFill(Color.LIGHTSKYBLUE);
+        shipTitle.setEffect(new DropShadow(5, Color.BLUE));
+
+        HBox shipTitleBox = new HBox(shipTitle);
+        shipTitleBox.setAlignment(Pos.CENTER);
+        shipTitleBox.setPadding(new Insets(10));
+
+        shipBoardRoot.setTop(shipTitleBox);
+        shipBoardRoot.setCenter(shipBoardView);
+
+        Scene shipScene = new Scene(shipBoardRoot, 650, 550);
+        shipBoardStage.setScene(shipScene);
+
+        // Aggiorna la ship board prima di mostrarla
+        shipBoardView.updateView();
+
+        shipBoardStage.show();
+    }
+
+    /**
+     * Crea un pulsante stilizzato
+     */
+    private Button createStylizedButton(String text, javafx.event.EventHandler<javafx.event.ActionEvent> action) {
+        Button button = new Button(text);
+        button.setOnAction(action);
+        button.setPrefWidth(200);
+        button.setPrefHeight(40);
+
+        // Apply styling
+        button.setStyle(
+                "-fx-background-color: linear-gradient(#1A237E, #0D47A1); " +
+                        "-fx-background-radius: 15; " +
+                        "-fx-border-color: #5C6BC0; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 15; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold;");
+
+        // Add drop shadow
+        DropShadow shadow = new DropShadow(5, Color.rgb(0, 0, 100));
+        button.setEffect(shadow);
+
+        // Hover effects
+        button.setOnMouseEntered(e -> {
+            button.setStyle("-fx-background-color: linear-gradient(#303F9F, #1565C0); " +
+                    "-fx-background-radius: 15; " +
+                    "-fx-border-color: #7986CB; " +
+                    "-fx-border-width: 1; " +
+                    "-fx-border-radius: 15; " +
+                    "-fx-text-fill: white; " +
+                    "-fx-font-weight: bold;");
+            shadow.setRadius(8);
+            button.setEffect(shadow);
+        });
+
+        button.setOnMouseExited(e -> {
+            button.setStyle("-fx-background-color: linear-gradient(#1A237E, #0D47A1); " +
+                    "-fx-background-radius: 15; " +
+                    "-fx-border-color: #5C6BC0; " +
+                    "-fx-border-width: 1; " +
+                    "-fx-border-radius: 15; " +
+                    "-fx-text-fill: white; " +
+                    "-fx-font-weight: bold;");
+            shadow.setRadius(5);
+            button.setEffect(shadow);
+        });
+
+        return button;
     }
 }

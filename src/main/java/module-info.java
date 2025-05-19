@@ -25,4 +25,10 @@ module it.polimi.ingsw.is25am09 {
     exports it.polimi.ingsw.is25am09.Model.Player;
     exports it.polimi.ingsw.is25am09.Socket.JsonLayer to com.fasterxml.jackson.databind;
     exports it.polimi.ingsw.is25am09.Client to javafx.graphics;
+
+    // TEST
+    // NUOVE ESPORTAZIONI - necessarie per il test di ActivatePane
+    exports it.polimi.ingsw.is25am09.Client.Test to javafx.graphics;
+    exports it.polimi.ingsw.is25am09.Client.View to javafx.graphics;
+    exports it.polimi.ingsw.is25am09.Client.View.Components to javafx.graphics;
 }

@@ -404,12 +404,6 @@ public class Serializer implements ServerSerializerInterface, ClientSerializerIn
     // il resto del procedimento è analogo: creo prima il comando e poi lo serializzo, appena arriva al client
     // lo deserializzo e aggiorno i valori
 
-
-    public StateUpdateMessage createStateUpdateMessage(String gameState, String currentPlayer,
-                                                       String currentCard, int internalState) {
-        return new StateUpdateMessage(gameState, currentPlayer, currentCard, internalState);
-    }
-
     public String serializeStateUpdateMessage(StateUpdateMessage message) throws JsonProcessingException {
         return objectMapper.writeValueAsString(message);
     }

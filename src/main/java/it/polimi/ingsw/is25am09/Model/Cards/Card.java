@@ -538,14 +538,14 @@ public abstract class Card {
             }
             else
             {
-                this.game.sendConfirmMessage(player.getName(), " No double cannon to activate");
+                this.game.sendConfirmMessage(player.getName(), "No double cannon to activate");
                 this.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("TURN"));
                 this.game.getCurrentCard().applyEffectCard();
             }
         }
         else {
-            this.game.sendConfirmMessage(player.getName(), "Actual fire power: " + this.fireOrCannonPower + " Go on with the activations");
+            this.game.sendConfirmMessage(player.getName(), "Actual fire power: " + this.fireOrCannonPower + ". Go on with the activations");
             this.getGame().setInternalState(1);
         }
     }
@@ -605,7 +605,7 @@ public abstract class Card {
             }
             else
             {
-                this.game.sendConfirmMessage(player.getName(), " No double engine to activate");
+                this.game.sendConfirmMessage(player.getName(), "No double engine to activate");
                 this.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("TURN"));
                 this.game.getCurrentCard().applyEffectCard();
@@ -613,7 +613,7 @@ public abstract class Card {
         }
         else
         {
-            this.game.sendConfirmMessage(player.getName(), "Actual engine power: " + this.fireOrCannonPower + " Go on with the activations");
+            this.game.sendConfirmMessage(player.getName(), "Actual engine power: " + this.fireOrCannonPower + ". Go on with the activations");
             this.getGame().setInternalState(0);
         }
     }

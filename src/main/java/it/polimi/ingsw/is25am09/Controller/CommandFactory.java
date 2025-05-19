@@ -8,6 +8,8 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
 
+import java.util.Map;
+
 public class CommandFactory {
     public static Command createCommand(GameMessage message, GameInterface game, GameController controller ) {
         String action = message.getAction();
@@ -187,12 +189,74 @@ public class CommandFactory {
                 return new RemoveResourcesCommand(game, player, id, x, y, resource, quantity);
 
             case "rollMeteorDice":
-                dice = (Dice) message.getParameters().get("dice");
-                return new RollMeteorDiceCommand(game, player, id, dice);
+                // Gestione del parametro dice che potrebbe essere Map o Dice
+                Object meteorDiceObj = message.getParameters().get("dice");
+                Dice meteorDice;
+                if (meteorDiceObj instanceof Dice) {
+                    meteorDice = (Dice) meteorDiceObj;
+                } else if (meteorDiceObj instanceof Map) {
+                    // Estrai i valori dalla mappa
+                    Map<String, Object> diceMap = (Map<String, Object>) meteorDiceObj;
+                    String name = diceMap.containsKey("name") ? (String) diceMap.get("name") : "dado";
+                    String description = diceMap.containsKey("description") ? (String) diceMap.get("description") : "dado";
+
+                    // Estrai il valore sides con conversione sicura se è un Number
+                    int sides = 6; // valore di default
+                    if (diceMap.containsKey("sides")) {
+                        Object sidesObj = diceMap.get("sides");
+                        if (sidesObj instanceof Number) {
+                            sides = ((Number) sidesObj).intValue();
+                        } else if (sidesObj instanceof String) {
+                            try {
+                                sides = Integer.parseInt((String) sidesObj);
+                            } catch (NumberFormatException e) {
+                                // Usa il valore predefinito se non riesce a convertire
+                            }
+                        }
+                    }
+
+                    // Crea un nuovo oggetto Dice con i valori estratti
+                    meteorDice = new Dice(name, description, sides);
+                } else {
+                    // Se il parametro non è presente o è null, crea un dado predefinito
+                    meteorDice = new Dice("dado", "dado", 6);
+                }
+                return new RollMeteorDiceCommand(game, player, id, meteorDice);
 
             case "rollShotDice":
-                dice = (Dice) message.getParameters().get("dice");
-                return new RollShotDiceCommand(game, player, id, dice);
+                // Gestione del parametro dice che potrebbe essere Map o Dice
+                Object shotDiceObj = message.getParameters().get("dice");
+                Dice shotDice;
+                if (shotDiceObj instanceof Dice) {
+                    shotDice = (Dice) shotDiceObj;
+                } else if (shotDiceObj instanceof Map) {
+                    // Estrai i valori dalla mappa
+                    Map<String, Object> diceMap = (Map<String, Object>) shotDiceObj;
+                    String name = diceMap.containsKey("name") ? (String) diceMap.get("name") : "dado";
+                    String description = diceMap.containsKey("description") ? (String) diceMap.get("description") : "dado";
+
+                    // Estrai il valore sides con conversione sicura se è un Number
+                    int sides = 6; // valore di default
+                    if (diceMap.containsKey("sides")) {
+                        Object sidesObj = diceMap.get("sides");
+                        if (sidesObj instanceof Number) {
+                            sides = ((Number) sidesObj).intValue();
+                        } else if (sidesObj instanceof String) {
+                            try {
+                                sides = Integer.parseInt((String) sidesObj);
+                            } catch (NumberFormatException e) {
+                                // Usa il valore predefinito se non riesce a convertire
+                            }
+                        }
+                    }
+
+                    // Crea un nuovo oggetto Dice con i valori estratti
+                    shotDice = new Dice(name, description, sides);
+                } else {
+                    // Se il parametro non è presente o è null, crea un dado predefinito
+                    shotDice = new Dice("dado", "dado", 6);
+                }
+                return new RollShotDiceCommand(game, player, id, shotDice);
 
             case "rotateHandlingComponent":
                 isClockwise = message.getBooleanParameter("clockwise");

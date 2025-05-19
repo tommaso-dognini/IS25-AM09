@@ -355,8 +355,6 @@ public class ShipCheckingState implements State {
 
         // I can change state to DRAWING
         this.game.setState(this.game.getStatesMap().get("INHABITANTS_PLACING"));
-
-        this.game.getObserverManager().updateAllStates();
     }
 
     @Override

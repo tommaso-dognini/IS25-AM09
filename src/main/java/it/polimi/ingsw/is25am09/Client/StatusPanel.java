@@ -152,8 +152,9 @@ public class StatusPanel extends BorderPane {
 
 // Set the button action - simple approach that works with AssemblingPane
         viewShipButton.setOnAction(e -> {
-            if (gameGUI.getGamePane().getCurrentPane() instanceof AssemblingPane) {
-                AssemblingPane assemblingPane = (AssemblingPane) gameGUI.getGamePane().getCurrentPane();
+            // Recupera l'AssemblingPane dal MainGamePane e usa il suo metodo
+            AssemblingPane assemblingPane = (AssemblingPane) gameGUI.getGamePane().getStatePanes().get("ASSEMBLING");
+            if (assemblingPane != null) {
                 assemblingPane.openShipBoard();
             }
         });

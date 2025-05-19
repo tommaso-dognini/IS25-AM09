@@ -142,6 +142,11 @@ public class MainGamePane extends StackPane {
             return pane;
     }
 
+    public Map<String, GameStatePane> getStatePanes() {
+        return this.statePanes;
+    }
+
+
     // Interface for panes that contain a ship board
     public interface HasShipBoard {
         void updateShipBoard();

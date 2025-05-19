@@ -11,7 +11,7 @@ public class Rocket extends PhysicalComponent {
     private final Player player;
     @JsonBackReference("rocket-flightboard")
     private final FlightBoard flightBoard;
-    private int lap;
+    private int lap = 0;
 
     public Rocket(String name, String description, RocketColor color, Player player, FlightBoard flightBoard) {
         super(name, description);

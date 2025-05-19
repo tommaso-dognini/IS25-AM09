@@ -44,6 +44,7 @@ public class GameGUI extends Application implements ClientConnection {
 
     // Game state variables
     private String currentCard = "";
+    private String currentCardImage = "";
     private String currentPlayer = "";
     private int internalState = 0;
     private String currentState = "WAITING";
@@ -54,6 +55,10 @@ public class GameGUI extends Application implements ClientConnection {
     // New fields for connection management
     private ConnectionFactory connectionFactory;
     private ServerUpdateQueue updateQueue;
+
+    public void testSetInternalState(int i) {
+        this.internalState = i;
+    }
 
     // Interface for message handling (same as CLI)
     public interface MessageHandler {
@@ -225,6 +230,10 @@ public class GameGUI extends Application implements ClientConnection {
 
         // Mostra dialog di login
         showLoginDialogAndWaitForConfirmation();
+    }
+
+    public String getCurrentCardImage() {
+        return this.currentCardImage;
     }
 
     /**
@@ -542,8 +551,9 @@ public class GameGUI extends Application implements ClientConnection {
         Platform.runLater(() -> statusPanel.updateStatus());
     }
 
-    public void onCurrentCardChanged(String newCard) {
+    public void onCurrentCardChanged(String newCard, String newCardImage) {
         this.currentCard = newCard;
+        this.currentCardImage = newCardImage;
         Platform.runLater(() -> statusPanel.updateStatus());
     }
 
@@ -552,11 +562,54 @@ public class GameGUI extends Application implements ClientConnection {
         Platform.runLater(() -> statusPanel.updateStatus());
     }
 
+    /**
+     * Verifica se un messaggio è di attivazione e lo inoltra all'ActivatePane se necessario.
+     * @return true se il messaggio è stato gestito come messaggio di attivazione
+     */
+    private boolean checkActivationMessage(GameUpdateMessage update) {
+        if (update == null || update.getDescription() == null) {
+            return false;
+        }
+
+        String description = update.getDescription();
+        String currentState = getCurrentState();
+
+        // Controlla se siamo nello stato ACTIVATE
+        if (!"ACTIVATE".equals(currentState)) {
+            return false;
+        }
+
+        boolean isActivationMessage = false;
+
+        // Verifica se è un messaggio di attivazione motore/cannone
+        if (description.contains("Found double engine at coordinates") ||
+                description.contains("Found double cannon at coordinates") ||
+                description.contains("No double engine to activate") ||
+                description.contains("No double cannon to activate") ||
+                description.contains("Actual engine power:") ||
+                description.contains("Actual fire power:")) {
+
+            isActivationMessage = true;
+
+            // Inoltra il messaggio all'ActivatePane
+            MainGamePane mainPane = getGamePane();
+            if (mainPane != null) {
+                GameStatePane currentPane = mainPane.getCurrentPane();
+                if (currentPane instanceof ActivatePane) {
+                    System.out.println("[DEBUG] Inoltrando messaggio di attivazione all'ActivatePane: " + description);
+                    ((ActivatePane) currentPane).processActivationMessage(description);
+                }
+            }
+        }
+
+        return isActivationMessage;
+    }
+
     // Handlers for different message types
     private void handleStateUpdate(StateUpdateMessage update) {
         onGameStateChanged(update.getGameState());
         onCurrentPlayerChanged(update.getCurrentPlayer());
-        onCurrentCardChanged(update.getCurrentCard());
+        onCurrentCardChanged(update.getCurrentCard(), update.getCurrentCardImage());
         onInternalStateChanged(update.getInternalState());
     }
 
@@ -564,6 +617,8 @@ public class GameGUI extends Application implements ClientConnection {
         // Log di debug
         System.out.println("[DEBUG] Ricevuto messaggio: tipo=" + update.getMessageType() +
                 ", descrizione=" + update.getDescription());
+
+        boolean isActivationMessage = checkActivationMessage(update);
 
         // Gestione speciale per PLAYER_JOIN
         if ("PLAYER_JOIN".equals(update.getMessageType()) ||
@@ -660,6 +715,52 @@ public class GameGUI extends Application implements ClientConnection {
                 }
             });
             return;
+        }
+        else if ("CONFIRM".equals(update.getMessageType()) &&
+                update.getDescription() != null &&
+                update.getDescription().startsWith("Planet: ")) {
+
+            try {
+                // Extract planet index and occupation status
+                String desc = update.getDescription();
+                // Extract the planet index (after "Planet: " but before " - ")
+                int startIdx = "Planet: ".length();
+                int endIdx = desc.indexOf(" - ");
+                if (endIdx > startIdx) {
+                    int planetIndex = Integer.parseInt(desc.substring(startIdx, endIdx).trim());
+                    String occupationStatus = desc.substring(endIdx + 3).trim(); // Get everything after " - "
+
+                    // Get or create the planet occupation map in the local model
+                    Map<Integer, String> planetOccupationMap;
+                    if (localModel.containsKey("planet_occupation")) {
+                        planetOccupationMap = (Map<Integer, String>) localModel.get("planet_occupation");
+                    } else {
+                        planetOccupationMap = new HashMap<>();
+                        localModel.put("planet_occupation", planetOccupationMap);
+                    }
+
+                    // Update the occupation status for this planet
+                    planetOccupationMap.put(planetIndex, occupationStatus);
+
+                    // Don't update the view yet - we'll do that when the selection message arrives
+                    return; // Skip standard notification for these special messages
+                }
+            } catch (NumberFormatException e) {
+                // Not a valid planet message, continue with normal processing
+            }
+        }
+
+        // Check for the message that tells the player to select a planet
+        else if ("CONFIRM".equals(update.getMessageType()) &&
+                update.getDescription() != null &&
+                update.getDescription().contains("To land on a planet, enter the corresponding index")) {
+
+            // Now we have all planet information, so update the TurnPane
+            Platform.runLater(() -> {
+                if (gamePane != null && gamePane.getCurrentPane() instanceof TurnPane) {
+                    ((TurnPane) gamePane.getCurrentPane()).updatePlanetOccupation();
+                }
+            });
         }
 
         // Continue processing update normally

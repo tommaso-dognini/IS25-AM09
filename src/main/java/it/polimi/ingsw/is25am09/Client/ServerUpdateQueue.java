@@ -155,9 +155,12 @@ public class ServerUpdateQueue {
                             // Messaggio che cambia stato - aspettiamo un po' più a lungo
                             // per dare il tempo di vedere i messaggi precedenti
                             Thread.sleep(500);
-                        } else {
+                        } else if (gameGUI.getCurrentState().equals("ACTIVATE") || gameGUI.getCurrentState().equals("TURN") || gameGUI.getCurrentState().equals("REWARD")) {
+                            Thread.sleep(1500);
+                        }
+                        else {
                             // Altri messaggi - ritardo breve
-                            Thread.sleep(50);
+                            Thread.sleep(1500);
                         }
                     } else {
                         // Per ErrorMessage o altri tipi di update

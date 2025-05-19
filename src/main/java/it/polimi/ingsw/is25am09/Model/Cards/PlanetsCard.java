@@ -89,7 +89,7 @@ public class PlanetsCard extends Card {
             Planet p = planetList.get(i);
             String status = (this.isBusy(p) != null) ? " (occupato da " + planetsMap.get(p).getName() + ")" : " (libero)";
             System.out.println(i + " - " + status);
-            super.game.sendConfirmMessage(super.game.getCurrentPlayer().getName(), i + " - " + status);
+            super.game.sendConfirmMessage(super.game.getCurrentPlayer().getName(), "Planet: " + i + " - " + status);
         }
         super.game.sendConfirmMessage(super.game.getCurrentPlayer().getName(), "To land on a planet, enter the corresponding index");
         System.out.println("\nPer atterrare su un pianeta inserire l\\'indice corrispettivo");

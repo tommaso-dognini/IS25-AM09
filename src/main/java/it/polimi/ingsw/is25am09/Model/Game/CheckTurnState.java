@@ -10,6 +10,10 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
 /**
  * Represents the state where the game checks whose turn is next.
  * This implementation of the State interface handles checking game conditions and
@@ -297,20 +301,38 @@ public class CheckTurnState implements State {
      */
     @Override
     public void checkTurn() throws Exception {
+        List<Player> playersToRemove = new ArrayList<>();
+
+// Identifica quali giocatori devono essere rimossi
         for (Player player : game.getPlayers()) {
-            if (player.getShipBoard().getTotalInhabitants().get(InhabitantsType.NORMAL) == 0)
-            {
-                this.game.gameLeaveGame(player);
-            }
-            if (player.getRocket().isDubbed())
-            {
-                this.game.gameLeaveGame(player);
-            }
-            if (player.getShipBoard().getAllComponents(ShipComponentType.ENGINE).isEmpty())
-            {
-                this.game.gameLeaveGame(player);
+            if (player.getShipBoard().getTotalInhabitants().get(InhabitantsType.NORMAL) == 0 ||
+                    player.getRocket().isDubbed() ||
+                    player.getShipBoard().getAllComponents(ShipComponentType.ENGINE).isEmpty()) {
+                playersToRemove.add(player);
             }
         }
+
+        System.out.println("Player attuali: " + game.getPlayers().stream().map(x -> x.getName()).toList());
+
+// Rimuovi i giocatori dopo aver completato l'iterazione
+        for (Player player : playersToRemove) {
+            System.out.println("Rimuovo il giocatore: " + player.getName());
+            List<String> playersName = this.game.getPlayers().stream().map(Player::getName).collect(Collectors.toList());
+            playersName.remove(player.getName());
+            GameUpdateMessage update = this.game.createUpdateWithBuilder(
+                    "PLAYERS_UPDATE",
+                    "Players in game updated successfully",
+                    true,  // non broadcast, solo al giocatore specifico
+                    null,
+                    message -> {
+                        message.addModelUpdate("players", playersName);
+                    }
+            );
+            this.game.sendModelUpdate(update);
+            this.game.getPlayerRankingBeforeDrawing().remove(player);
+            this.game.gameLeaveGame(player);
+        }
+        System.out.println("Player dopo rimozione: " + game.getPlayers().stream().map(x -> x.getName()).toList());
         Card currentCard = game.getCurrentCard();
 
         GameUpdateMessage update = this.game.createUpdateWithBuilder(
@@ -335,12 +357,14 @@ public class CheckTurnState implements State {
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
                     this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                     
                 }
                 else
                 {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                     this.game.getPlayerRankingBeforeDrawing().removeFirst();
                     this.game.setState(this.game.getStatesMap().get("TURN"));
+                     
                     this.game.getCurrentCard().applyEffectCard();
                 }
                 break;
@@ -349,19 +373,22 @@ public class CheckTurnState implements State {
             case "StarDust":
                 this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
                 this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                 
                 break;
 
             case "MeteorShower":
                 if(this.game.getPlayerRankingBeforeDrawing().isEmpty())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+
+                     
                 }
                 else {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                     this.game.getPlayerRankingBeforeDrawing().removeFirst();
                     this.game.setState(this.game.getStatesMap().get("TURN"));
                     this.game.setInternalState(1);
+                     
                     this.game.getCurrentCard().applyEffectCard();
                 }
                 break;
@@ -371,12 +398,14 @@ public class CheckTurnState implements State {
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
                     this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                     
                 }
                 else
                 {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                     this.game.getPlayerRankingBeforeDrawing().removeFirst();
                     this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                     
                     this.game.getCurrentCard().enginePower(this.game.getCurrentPlayer());
                 }
                 break;
@@ -388,6 +417,7 @@ public class CheckTurnState implements State {
                     {
                         this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
                         this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                         
                     }
                     else
                     {
@@ -402,6 +432,7 @@ public class CheckTurnState implements State {
                         {
                             this.game.setInternalState(2);
                         }
+                         
                     }
                 }
                 else
@@ -409,6 +440,7 @@ public class CheckTurnState implements State {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                     this.game.getPlayerRankingBeforeDrawing().removeFirst();
                     this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                     
                     this.game.getCurrentCard().firePower(this.game.getCurrentPlayer());
                 }
                 break;
@@ -418,12 +450,14 @@ public class CheckTurnState implements State {
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
                     this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                     
                 }
                 else
                 {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                     this.game.getPlayerRankingBeforeDrawing().removeFirst();
                     this.game.setState(this.game.getStatesMap().get("TURN"));
+                     
                     this.game.getCurrentCard().applyEffectCard();
                 }
                 break;
@@ -434,12 +468,14 @@ public class CheckTurnState implements State {
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
                     this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                     
                 }
                 else
                 {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                     this.game.getPlayerRankingBeforeDrawing().removeFirst();
                     this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                     
                     this.game.getCurrentCard().firePower(this.game.getCurrentPlayer());
                 }
                 break;
@@ -449,6 +485,7 @@ public class CheckTurnState implements State {
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
                     this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                     
                 }
                 else {
                     // get the current penalty
@@ -459,17 +496,20 @@ public class CheckTurnState implements State {
                     if(type == WarZoneLine.LESSCREWMAN)
                     {
                         this.game.setState(this.game.getStatesMap().get("TURN"));
+                         
                         current.applyEffectCard();
 
                     }
                     else if (type == WarZoneLine.LESSENGINEPOWER)
                     {
                         this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                         
                         this.game.getCurrentCard().enginePower(this.game.getCurrentPlayer());
                     }
                     else if (type == WarZoneLine.LESSFIREPOWER)
                     {
                         this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
+                         
                         this.game.getCurrentCard().firePower(this.game.getCurrentPlayer());
                     }
                     else

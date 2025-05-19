@@ -30,6 +30,7 @@ public class ObserverManager {
     private String currentPlayer;
     private String currentCard;
     private int internalState;
+    private String currentCardImage;
 
     // Costruttore privato per singleton
     private ObserverManager(Game game) {
@@ -43,6 +44,7 @@ public class ObserverManager {
         this.currentState = "WAITING";
         this.currentPlayer = "";
         this.currentCard = "";
+        this.currentCardImage = "";
         this.internalState = 0;
     }
 
@@ -94,9 +96,11 @@ public class ObserverManager {
 
         if(this.game.getCurrentCard()!=null) {
             this.currentCard = this.game.getCurrentCard().getName();
+            this.currentCardImage = this.game.getCurrentCard().getImagePath();
         }
         else{
             this.currentCard = "";
+            this.currentCardImage = "";
         }
 
         this.internalState = this.game.getInternalState();
@@ -130,6 +134,7 @@ public class ObserverManager {
                 currentState,
                 currentPlayer,
                 currentCard,
+                currentCardImage,
                 internalState
         );
     }

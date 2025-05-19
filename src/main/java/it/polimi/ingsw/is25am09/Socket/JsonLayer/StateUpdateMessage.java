@@ -13,6 +13,7 @@ public class StateUpdateMessage extends GameMessage {
     private String gameState;
     private String currentPlayer;
     private String currentCard;
+    private String currentCardImage;
     private int internalState;
 
     /**
@@ -26,13 +27,14 @@ public class StateUpdateMessage extends GameMessage {
     /**
      * Costruttore con parametri.
      */
-    public StateUpdateMessage(String gameState, String currentPlayer, String currentCard, int internalState) {
+    public StateUpdateMessage(String gameState, String currentPlayer, String currentCard, String currentCardImage, int internalState) {
         super();
         this.setAction("stateUpdate");
         this.setMessageId(java.util.UUID.randomUUID().toString());
         this.gameState = gameState;
         this.currentPlayer = currentPlayer;
         this.currentCard = currentCard;
+        this.currentCardImage = currentCardImage;
         this.internalState = internalState;
         this.parameters.put("gameState", gameState);
         this.parameters.put("currentPlayer", currentPlayer);
@@ -43,6 +45,10 @@ public class StateUpdateMessage extends GameMessage {
     // Getters and setters
     public String getGameState() {
         return gameState;
+    }
+
+    public String getCurrentCardImage() {
+        return currentCardImage;
     }
 
     public void setGameState(String gameState) {
@@ -81,6 +87,7 @@ public class StateUpdateMessage extends GameMessage {
                 ", gameState='" + gameState + '\'' +
                 ", currentPlayer='" + currentPlayer + '\'' +
                 ", currentCard='" + currentCard + '\'' +
+                ", currentCardImage='" + currentCardImage + '\'' +
                 ", internalState=" + internalState +
                 '}';
     }
