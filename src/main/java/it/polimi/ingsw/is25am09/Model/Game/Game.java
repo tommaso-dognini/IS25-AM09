@@ -590,8 +590,8 @@ public class Game implements GameInterface {
         try{
             this.currentState.throwComponent(player);
             GameUpdateMessage update = createUpdateWithBuilder(
-                    "PICKED_COMPONENT",
-                    "Component picked successfully",
+                    "THROWED_COMPONENT",
+                    "Component throwed successfully",
                     false,
                     player.getName(),
                     message -> {
@@ -612,8 +612,8 @@ public class Game implements GameInterface {
         try{
             this.currentState.throwComponent(player, gridX, gridY);
             GameUpdateMessage update = createUpdateWithBuilder(
-                    "PICKED_COMPONENT",
-                    "Component picked successfully",
+                    "THROWED_COMPONENT",
+                    "Component throwed successfully",
                     false,
                     player.getName(),
                     message -> {

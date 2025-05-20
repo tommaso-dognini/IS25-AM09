@@ -762,6 +762,20 @@ public class GameGUI extends Application implements ClientConnection {
                 }
             });
         }
+        else if ("ASSEMBLING_BOARD_UPDATE".equals(update.getMessageType()) || "SHIP_BOARD_INIT".equals(update.getMessageType()) || "SHIP_BOARD_UPDATE".equals(update.getMessageType())) {
+            // Update local model
+            Map<String, Object> modelUpdates = update.getModelUpdates();
+            for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
+                updateLocalModel(entry.getKey(), entry.getValue());
+            }
+
+            if (gamePane != null && gamePane.getCurrentPane() instanceof AssemblingPane) {
+                AssemblingPane assemblingPane = (AssemblingPane) gamePane.getCurrentPane();
+                // Update all views through the AssemblingPane
+                assemblingPane.updateAllPopupViews();
+            }
+            return;
+        }
 
         // Continue processing update normally
         Platform.runLater(() -> statusPanel.showNotification(update.getMessageType() + ": " + update.getDescription()));

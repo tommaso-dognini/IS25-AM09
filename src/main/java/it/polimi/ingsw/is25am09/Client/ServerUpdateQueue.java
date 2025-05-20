@@ -160,7 +160,7 @@ public class ServerUpdateQueue {
                         }
                         else {
                             // Altri messaggi - ritardo breve
-                            Thread.sleep(1500);
+                            Thread.sleep(50);
                         }
                     } else {
                         // Per ErrorMessage o altri tipi di update
