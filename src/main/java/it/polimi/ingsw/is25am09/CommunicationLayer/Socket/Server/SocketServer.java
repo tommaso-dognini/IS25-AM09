@@ -17,13 +17,14 @@ public class SocketServer {
     final List<SocketClientHandler> clients = new ArrayList<>();
     final GameController controller;
 
-    public SocketServer(ServerSocket listenSocket) {
+    // Costruttore che accetta GameController esterno
+    public SocketServer(ServerSocket listenSocket, GameController gameController) {
         this.listenSocket = listenSocket;
         this.serializer = new Serializer();
-        this.controller = GameController.getInstance();
+        this.controller = gameController; // Usa l'istanza passata
     }
 
-    private void runServer() throws IOException {
+    public void runServer() throws IOException {
         Socket clientSocket = null;
         while ((clientSocket = this.listenSocket.accept()) != null) {
             InputStreamReader socketRx = new InputStreamReader(clientSocket.getInputStream());
@@ -35,10 +36,10 @@ public class SocketServer {
                     this,
                     new BufferedReader(socketRx),
                     new PrintWriter(socketTx),
-                    this.controller
+                    this.controller // Usa il controller condiviso
             );
 
-            synchronized (this.clients){
+            synchronized (this.clients) {
                 clients.add(handler);
             }
 
@@ -50,30 +51,5 @@ public class SocketServer {
                 }
             }).start();
         }
-    }
-
-    public void broadcastUpdate(StateUpdateMessage stateMessage) {
-        synchronized (this.clients) {
-            for (var client : this.clients) {
-                client.showStateUpdate(stateMessage);
-            }
-        }
-    }
-
-    public void broadcastError() {
-        synchronized (this.clients) {
-            for (var client : clients) {
-                client.reportError("already reset");
-            }
-        }
-    }
-
-    public static void main(String[] args) throws IOException {
-        int port = 5002; //Port number of the server
-
-        ServerSocket listenSocket = new ServerSocket(port);
-
-        new SocketServer(listenSocket).runServer();
-
     }
 }

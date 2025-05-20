@@ -21,9 +21,9 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     private final GameController controller;
     private final Map<String, VirtualViewRmi> clients;
 
-    public RmiServer() throws RemoteException {
+    public RmiServer(GameController gameController) throws RemoteException {
         super();
-        this.controller = GameController.getInstance();
+        this.controller = gameController; // Usa l'istanza passata
         this.clients = new HashMap<>();
     }
 
@@ -34,6 +34,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
             System.out.println("RMI Server started on port " + RMI_PORT);
         } catch (RemoteException e) {
             System.err.println("RMI Server startup failed: " + e.getMessage());
+            throw e;
         }
     }
 
@@ -41,9 +42,6 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     public void registerClient(String playerName, VirtualViewRmi clientCallback){
         clients.put(playerName, clientCallback);
         System.out.println("Client registered: " + playerName);
-
-        // Assumendo che ObserverManager ora accetti direttamente RmiClientCallback
-        ObserverManager.getInstance(null).addConnection(clientCallback, playerName);
     }
 
     @Override
@@ -58,18 +56,15 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
 
     @Override
     public void send(GameMessage message){
+        if ("addPlayer".equals(message.getAction())) {
+            String playerName = message.getPlayerName();
+            VirtualViewRmi callback = clients.get(playerName);
+            if (callback != null) {
+                controller.associateConnectionWithPlayer(playerName, callback);
+            }
+        }
+
         // Usa il controller per creare e aggiungere il comando alla command history
         controller.createAndAddToPileCommand(message);
-    }
-
-
-    public static void main(String[] args) {
-        try {
-            RmiServer server = new RmiServer();
-            server.startServer();
-            System.out.println("Server is running. Press Ctrl+C to exit.");
-        } catch (RemoteException e) {
-            System.err.println("Failed to create RMI server: " + e.getMessage());
-        }
     }
 }
