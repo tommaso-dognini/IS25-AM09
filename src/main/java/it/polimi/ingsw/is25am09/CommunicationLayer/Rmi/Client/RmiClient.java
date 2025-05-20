@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
+import it.polimi.ingsw.is25am09.Client.UI;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.VirtualViewRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
@@ -18,13 +19,13 @@ public class RmiClient extends UnicastRemoteObject implements VirtualViewRmi {
     private static final int RMI_PORT = 1099;
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
 
-    private final GameCLI cli;
+    private final UI ui;
     private VirtualServerRmi server;
     private final String playerName;
 
-    public RmiClient(GameCLI cli, String playerName) throws RemoteException {
+    public RmiClient(UI ui, String playerName) throws RemoteException {
         super();
-        this.cli = cli;
+        this.ui = ui;
         this.playerName = playerName;
     }
 
@@ -47,22 +48,19 @@ public class RmiClient extends UnicastRemoteObject implements VirtualViewRmi {
     @Override
     public void showStateUpdate(StateUpdateMessage stateUpdate){
         // Update CLI state
-        cli.onGameStateChanged(stateUpdate.getGameState());
-        cli.onCurrentPlayerChanged(stateUpdate.getCurrentPlayer());
-        cli.onCurrentCardChanged(stateUpdate.getCurrentCard());
-        cli.onInternalStateChanged(stateUpdate.getInternalState());
-    }
+        ui.handleStateUpdate(stateUpdate);
+}
 
     @Override
     public void showGameUpdate(GameUpdateMessage update){
         // Pass update to CLI
-        cli.handleGameUpdate(update);
+        ui.handleGameUpdate(update);
     }
 
 
     public void run() {
-        cli.setServer(server);
-        cli.run();
+        ui.setServer(server);
+        ui.run();
     }
 
     public void send(GameMessage message) {
@@ -79,7 +77,6 @@ public class RmiClient extends UnicastRemoteObject implements VirtualViewRmi {
         // TODO. Attenzione, questo può causare data race con il thread dell'interfaccia o un altro thread!
         System.err.print("\n[ERROR] " + details + "\n> ");
     }
-
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);

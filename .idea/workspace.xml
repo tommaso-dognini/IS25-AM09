@@ -5,18 +5,23 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_05_05_25__23_02__Changes_.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_05_05_25__23_15__Changes_.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_06_05_25__10_31__Changes_.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/AppLauncher.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/AppLauncher.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/ClientConnection.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/ConnectionFactory/ConnectionFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/ConnectionFactory/ConnectionFactory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/ConnectionFactory/RmiConnectionFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/ConnectionFactory/RmiConnectionFactory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/ConnectionFactory/SocketConnectionFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/ConnectionFactory/SocketConnectionFactory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/GameCLI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/GameCLI.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/GameGUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/GameGUI.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Client/RmiClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Client/RmiClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Client/VirtualServerRmi.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Client/VirtualServerRmi.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Server/RmiServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Server/RmiServer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Server/VirtualViewRmi.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Server/VirtualViewRmi.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Socket/JsonLayer/GameMessage.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Socket/JsonLayer/GameMessage.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Socket/JsonLayer/GameUpdateMessage.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Socket/JsonLayer/GameUpdateMessage.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/VirtualView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/VirtualView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Socket/Client/SocketClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Socket/Client/SocketClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Socket/Server/SocketServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Socket/Server/SocketServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Controller/Commands/GameController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Controller/Commands/GameController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Game/ShipCheckingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Game/ShipCheckingState.java" afterDir="false" />
+    </list>
+    <list id="a32377ad-ef1b-4952-a1bc-9e9fc05ec606" name="Changes by tommasodognini" comment="">
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/GameCLI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/GameCLI.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -31,8 +36,8 @@
         <option value="package-info" />
         <option value="JUnit5 Test Class" />
         <option value="UML Sequence" />
-        <option value="Interface" />
         <option value="Class" />
+        <option value="Interface" />
       </list>
     </option>
   </component>
@@ -61,6 +66,20 @@
       <run-configuration type="JUnit" name="GeneralCardStateTest.testSecondDeck" />
     </enabled-run-configurations>
   </component>
+  <component name="LineStatusTrackerManager">
+    <file path="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/GameCLI.java">
+      <ranges>
+        <range start1="4" end1="4" start2="4" end2="6" changelist="ea4c418d-6d10-4b74-9c99-da746e24ca88" />
+        <range start1="7" end1="7" start2="9" end2="10" changelist="ea4c418d-6d10-4b74-9c99-da746e24ca88" />
+        <range start1="11" end1="12" start2="14" end2="15" changelist="ea4c418d-6d10-4b74-9c99-da746e24ca88" />
+        <range start1="29" end1="29" start2="32" end2="33" changelist="a32377ad-ef1b-4952-a1bc-9e9fc05ec606" />
+        <range start1="51" end1="51" start2="55" end2="56" changelist="a32377ad-ef1b-4952-a1bc-9e9fc05ec606" />
+        <range start1="111" end1="111" start2="116" end2="122" changelist="ea4c418d-6d10-4b74-9c99-da746e24ca88" />
+        <range start1="398" end1="398" start2="409" end2="433" changelist="ea4c418d-6d10-4b74-9c99-da746e24ca88" />
+        <range start1="1641" end1="1641" start2="1676" end2="1682" changelist="ea4c418d-6d10-4b74-9c99-da746e24ca88" />
+      </ranges>
+    </file>
+  </component>
   <component name="MavenImportPreferences">
     <option name="generalSettings">
       <MavenGeneralSettings>
@@ -84,6 +103,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "Application.AppLauncher.executor": "Run",
     "Application.GameCLI.executor": "Run",
     "Application.RmiClient.executor": "Run",
     "Application.RmiServer.executor": "Run",
@@ -203,7 +223,7 @@
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
     "extract.method.default.visibility": "private",
-    "git-widget-placeholder": "rmi__implementation",
+    "git-widget-placeholder": "main",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/amich/Desktop/IS25-AM09/src/main/java/it/polimi/ingsw/is25am09/Model/Game",
@@ -215,7 +235,7 @@
     "project.structure.last.edited": "Modules",
     "project.structure.proportion": "0.15",
     "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "Runtime.Targets.Configurable",
+    "settings.editor.selected.configurable": "reference.settings.project.maven.repository.indices",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -246,7 +266,20 @@
       <command value="mvn install" />
     </option>
   </component>
-  <component name="RunManager" selected="Application.it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketClient">
+  <component name="RunManager" selected="Application.it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server.SocketServer">
+    <configuration name="AppLauncher" type="Application" factoryName="Application" singleton="false" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Client.AppLauncher" />
+      <module name="IS25AM09" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Client.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="RmiClient" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.RmiClient" />
       <module name="IS25AM09" />
@@ -266,19 +299,6 @@
       <extension name="coverage">
         <pattern>
           <option name="PATTERN" value="it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="SocketClient" type="Application" factoryName="Application" singleton="false" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Socket.Client.SocketClient" />
-      <module name="IS25AM09" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="it.polimi.ingsw.is25am09.Socket.Client.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -313,27 +333,27 @@
       </method>
     </configuration>
     <list>
+      <item itemvalue="Application.AppLauncher" />
       <item itemvalue="Application.RmiClient" />
       <item itemvalue="Application.RmiServer" />
       <item itemvalue="Application.it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketClient" />
       <item itemvalue="Application.it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server.SocketServer" />
-      <item itemvalue="Application.SocketClient" />
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Application.it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketClient" />
+        <item itemvalue="Application.AppLauncher" />
         <item itemvalue="Application.it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server.SocketServer" />
-        <item itemvalue="Application.RmiClient" />
         <item itemvalue="Application.RmiServer" />
-        <item itemvalue="Application.SocketClient" />
+        <item itemvalue="Application.it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketClient" />
+        <item itemvalue="Application.RmiClient" />
       </list>
     </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-b114ca120d71-intellij.indexing.shared.core-IU-242.21829.227" />
-        <option value="bundled-js-predefined-d6986cc7102b-7c0b70fcd90d-JavaScript-IU-242.21829.227" />
+        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.24978.46" />
+        <option value="bundled-js-predefined-d6986cc7102b-76f8388c3a79-JavaScript-IU-243.24978.46" />
       </set>
     </attachedChunks>
   </component>
@@ -423,6 +443,7 @@
       <workItem from="1744611569908" duration="26000" />
       <workItem from="1746349340529" duration="9134000" />
       <workItem from="1747299900276" duration="2301000" />
+      <workItem from="1747734695738" duration="3567000" />
     </task>
     <servers />
   </component>

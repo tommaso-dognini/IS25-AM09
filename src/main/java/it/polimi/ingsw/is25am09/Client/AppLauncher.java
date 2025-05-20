@@ -6,19 +6,19 @@ import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory
 import javafx.application.Application;
 import javafx.stage.Stage;
 
+import java.util.Scanner;
+
 public class AppLauncher extends Application {
     private static ConnectionFactory connectionFactory;
     private static String[] appArgs;
 
     @Override
     public void start(Stage primaryStage) {
-        // Create the GUI
+        // Create and start GUI
         GameGUI gameGUI = new GameGUI();
-
-        // Setup the GUI first (this is safe since we're in the JavaFX thread)
         gameGUI.start(primaryStage);
 
-        // Then establish connection using the factory
+        // Establish connection using the factory for GUI
         if (connectionFactory != null) {
             connectionFactory.createConnection(gameGUI);
         }
@@ -34,29 +34,48 @@ public class AppLauncher extends Application {
 
     public static void main(String[] args) {
         appArgs = args;
-
-        // Default to socket, but can be changed based on command line args
-        String connectionType = "socket";
         String host = "localhost";
         int port = 5002;
 
-        // Parse arguments for connection type and details
-        if (args.length > 0) {
-            connectionType = args[0];
-            if (args.length > 2) {
-                host = args[1];
-                port = Integer.parseInt(args[2]);
-            }
+        System.out.println("Choose connection type: Socket or RMI?");
+        Scanner sc = new Scanner(System.in);
+        String connectionChoice = sc.nextLine().trim();
+        String connectionType = null;
+
+        if ("rmi".equalsIgnoreCase(connectionChoice)) {
+            connectionType = "rmi";
+        } else {
+            connectionType = "socket";
         }
 
         // Create the appropriate connection factory
-        if ("socket".equalsIgnoreCase(connectionType)) {
-            connectionFactory = new SocketConnectionFactory(host, port);
-        } else if ("rmi".equalsIgnoreCase(connectionType)) {
-            connectionFactory = new RmiConnectionFactory(host, port);
+        switch (connectionType) {
+            case "socket" -> {
+                connectionFactory = new SocketConnectionFactory(host, port);
+                System.out.println("Using Socket connection to " + host + ":" + port);
+            }
+            case "rmi" -> {
+                connectionFactory = new RmiConnectionFactory(host, port);
+                System.out.println("Using RMI connection to " + host);
+            }
+            default -> {
+                System.err.println("Unknown connection type: " + connectionType + ". Using Socket as default.");
+                connectionFactory = new SocketConnectionFactory(host, port);
+            }
         }
 
-        // Launch the JavaFX application
-        launch(args);
+        // Choose UI type
+        System.out.println("Choose user interface: TUI or GUI?");
+        String uiChoice = sc.nextLine().trim();
+
+        if ("TUI".equalsIgnoreCase(uiChoice)) {
+            // Start CLI directly without JavaFX
+            GameCLI gameCLI = new GameCLI();
+            connectionFactory.createConnection(gameCLI);
+        } else {
+            // Launch JavaFX application for GUI
+            System.out.println("Starting GUI...");
+            launch(args);
+        }
     }
 }

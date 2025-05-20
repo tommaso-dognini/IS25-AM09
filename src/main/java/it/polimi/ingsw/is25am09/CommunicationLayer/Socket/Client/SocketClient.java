@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
+import it.polimi.ingsw.is25am09.Client.UI;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server.SocketClientHandler;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server.VirtualViewSocket;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
@@ -18,13 +19,13 @@ import java.net.Socket;
 public class SocketClient{
     final BufferedReader input;
     final SocketServerHandler output;
-    final GameCLI cli;
+    final UI ui;
     final Serializer serializer;
 
-    protected SocketClient(BufferedReader input, BufferedWriter output, GameCLI cli) {
+    protected SocketClient(BufferedReader input, BufferedWriter output, UI ui) {
         this.input = input;
         this.output = new SocketServerHandler(output);
-        this.cli = cli;
+        this.ui = ui;
         this.serializer = new Serializer();
     }
 
@@ -36,8 +37,8 @@ public class SocketClient{
                 throw new RuntimeException(e);
             }
         }).start();
-        cli.setServer(output);
-        cli.run();
+        ui.setServer(output);
+        ui.run();
     }
 
     // comunicazione dal server al client
@@ -103,15 +104,12 @@ public class SocketClient{
 
     private void handleStateUpdate(StateUpdateMessage update) {
         // Aggiorna lo stato del gioco
-        cli.onGameStateChanged(update.getGameState());
-        cli.onCurrentPlayerChanged(update.getCurrentPlayer());
-        cli.onCurrentCardChanged(update.getCurrentCard());
-        cli.onInternalStateChanged(update.getInternalState());
+        ui.handleStateUpdate(update);
     }
 
     private void handleGameUpdate(GameUpdateMessage update) {
         // Passa l'aggiornamento al CLI
-        cli.handleGameUpdate(update);
+        ui.handleGameUpdate(update);
     }
 
 }

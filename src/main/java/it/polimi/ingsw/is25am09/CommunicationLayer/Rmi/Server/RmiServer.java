@@ -23,7 +23,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
 
     public RmiServer() throws RemoteException {
         super();
-        this.controller = new GameController();
+        this.controller = GameController.getInstance();
         this.clients = new HashMap<>();
     }
 

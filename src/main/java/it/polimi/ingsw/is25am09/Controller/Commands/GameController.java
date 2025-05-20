@@ -5,6 +5,7 @@ import it.polimi.ingsw.is25am09.Controller.Command;
 import it.polimi.ingsw.is25am09.Controller.CommandFactory;
 import it.polimi.ingsw.is25am09.Controller.CommandHistory;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
+import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
@@ -15,6 +16,7 @@ public class GameController {
     private Thread commandExecutor;
     private volatile boolean running;
     private int playersFinishedAssembling;
+    private static GameController instance;
 
     public GameController() {
         this.game = new Game();
@@ -22,6 +24,13 @@ public class GameController {
         this.commandExecutor = null;
         this.running = true;
         this.playersFinishedAssembling = 0;
+    }
+
+    public static synchronized GameController getInstance() {
+        if (instance == null) {
+            instance = new GameController();
+        }
+        return instance;
     }
 
     // ESEMPIO DI COME GESTIRE NELLE SOCKET.

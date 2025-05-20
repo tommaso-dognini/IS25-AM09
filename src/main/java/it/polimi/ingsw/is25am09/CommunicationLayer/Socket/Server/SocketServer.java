@@ -20,7 +20,7 @@ public class SocketServer {
     public SocketServer(ServerSocket listenSocket) {
         this.listenSocket = listenSocket;
         this.serializer = new Serializer();
-        this.controller = new GameController();
+        this.controller = GameController.getInstance();
     }
 
     private void runServer() throws IOException {

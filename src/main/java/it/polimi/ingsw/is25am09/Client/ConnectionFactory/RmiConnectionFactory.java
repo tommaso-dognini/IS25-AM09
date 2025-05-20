@@ -1,67 +1,111 @@
 package it.polimi.ingsw.is25am09.Client.ConnectionFactory;
 
-import it.polimi.ingsw.is25am09.Client.ClientConnection;
+import it.polimi.ingsw.is25am09.Client.GameCLI;
 import it.polimi.ingsw.is25am09.Client.GameGUI;
 import it.polimi.ingsw.is25am09.Client.ServerUpdateQueue;
+import it.polimi.ingsw.is25am09.Client.UI;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.VirtualServerRmi;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.VirtualViewRmi;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 import javafx.application.Platform;
 
+import java.rmi.NotBoundException;
+import java.rmi.RemoteException;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 
 /**
  * RMI implementation of ConnectionFactory.
- * This is a skeleton that will need to be implemented when RMI support is added.
+ * Handles both GUI and CLI connections using RMI callbacks.
  */
 public class RmiConnectionFactory implements ConnectionFactory {
+    private static final int RMI_PORT = 1099;
+    private static final String SERVER_NAME = "GalaxyTruckerRMI";
+
     private final String host;
     private final int port;
-    private ServerUpdateQueue updateQueue;
-    private Object rmiServerStub; // Will be the actual RMI stub
-    private ClientConnection clientStub; // Will be the exported client stub
+    private final Serializer serializer;
+
+    // Connection components
+    private VirtualServerRmi rmiServer;
+    private ServerUpdateQueue updateQueue; // Only for GUI
+    private VirtualViewRmi clientCallback;
 
     public RmiConnectionFactory(String host, int port) {
         this.host = host;
         this.port = port;
+        this.serializer = new Serializer();
     }
 
     @Override
-    public void createConnection(GameGUI gameGUI) {
-        // Initialize the update queue
+    public void createConnection(UI ui) {
+        if (ui instanceof GameGUI) {
+            createGUIConnection((GameGUI) ui);
+        } else if (ui instanceof GameCLI) {
+            createCLIConnection((GameCLI) ui);
+        }
+    }
+
+    /**
+     * Creates RMI connection for GUI using ServerUpdateQueue
+     */
+    private void createGUIConnection(GameGUI gameGUI) {
         updateQueue = new ServerUpdateQueue(gameGUI);
 
-        // Create connection in a background thread to not block JavaFX
         new Thread(() -> {
             try {
-                // This section is a placeholder for the actual RMI connection
-                // Implementation will depend on your RMI setup
+                // Connect to RMI server
+                Registry registry = LocateRegistry.getRegistry(host, RMI_PORT);
+                rmiServer = (VirtualServerRmi) registry.lookup(SERVER_NAME);
 
-                // TODO: Replace with actual RMI lookup code
-                /*
-                Registry registry = LocateRegistry.getRegistry(host, port);
-                rmiServerStub = registry.lookup("ServerRMI");
+                // Create callback for GUI
+                clientCallback = new GuiCallback(updateQueue);
 
-                // Create a client callback object to receive updates from the server
-                RmiClientCallback clientCallback = new RmiClientCallback(updateQueue);
-                clientStub = (ClientConnection) UnicastRemoteObject.exportObject(clientCallback, 0);
+                System.out.println("RMI GUI connection established to " + host);
 
-                // Register the client with the server for callbacks
-                serverStub.registerClient(clientStub);
-                */
-
-                // For now, just create a dummy stub
-                rmiServerStub = new Object();
-
-                // Initialize the game GUI with the server handler
-                Platform.runLater(() -> gameGUI.initialize(this)); // Will need to pass the correct stub
+                // Initialize GUI
+                Platform.runLater(() -> gameGUI.initialize(this));
 
             } catch (Exception e) {
-                updateQueue.enqueueError("Failed to connect to RMI server: " + e.getMessage());
+                Platform.runLater(() ->
+                        gameGUI.reportError("RMI connection failed: " + e.getMessage()));
+            }
+        }).start();
+    }
+
+    /**
+     * Creates RMI connection for CLI with direct forwarding
+     */
+    private void createCLIConnection(GameCLI gameCLI) {
+        new Thread(() -> {
+            try {
+                // Connect to RMI server
+                Registry registry = LocateRegistry.getRegistry(host, RMI_PORT);
+                rmiServer = (VirtualServerRmi) registry.lookup(SERVER_NAME);
+
+                // Create callback for CLI
+                clientCallback = new CliCallback(gameCLI);
+
+                System.out.println("RMI CLI connection established to " + host);
+
+                // Set server and start CLI
+                gameCLI.setServer(new ServerWrapper());
+                gameCLI.run();
+
+            } catch (Exception e) {
+                gameCLI.reportError("RMI connection failed: " + e.getMessage());
             }
         }).start();
     }
 
     @Override
     public ServerUpdateQueue getUpdateQueue() {
-        return updateQueue;
+        return updateQueue; // null for CLI
     }
 
     @Override
@@ -70,44 +114,101 @@ public class RmiConnectionFactory implements ConnectionFactory {
             updateQueue.shutdown();
         }
 
-        // Clean up RMI resources
-        try {
-            // TODO: Implement actual RMI cleanup
-            // if (clientStub != null) {
-            //     UnicastRemoteObject.unexportObject(clientStub, true);
-            // }
-        } catch (Exception e) {
-            System.err.println("Error closing RMI connection: " + e.getMessage());
+        if (clientCallback != null) {
+            try {
+                UnicastRemoteObject.unexportObject(clientCallback, true);
+            } catch (Exception e) {
+                System.err.println("Error closing RMI callback: " + e.getMessage());
+            }
         }
     }
 
-    /**
-     * Example RMI client callback implementation that would queue updates from the server.
-     * This is a skeleton that will need to be implemented when RMI support is added.
-     */
-    private static class RmiClientCallback implements ClientConnection {
-        private final ServerUpdateQueue updateQueue;
+    @Override
+    public VirtualServer createMessageSender() {
+        return new ServerWrapper();
+    }
 
-        public RmiClientCallback(ServerUpdateQueue updateQueue) {
-            this.updateQueue = updateQueue;
+    /**
+     * RMI callback for GUI - converts RMI objects to JSON for ServerUpdateQueue
+     */
+    private class GuiCallback extends UnicastRemoteObject implements VirtualViewRmi {
+        private static final long serialVersionUID = 1L;
+        private final ServerUpdateQueue queue;
+
+        public GuiCallback(ServerUpdateQueue queue) throws RemoteException {
+            super();
+            this.queue = queue;
         }
 
         @Override
-        public void showUpdate(Object update) {
-            if (update instanceof String) {
-                updateQueue.enqueueGameUpdate((String) update);
+        public void showStateUpdate(StateUpdateMessage stateUpdate) throws RemoteException {
+            try {
+                String json = serializer.serializeStateUpdateMessage(stateUpdate);
+                queue.enqueueGameUpdate(json);
+            } catch (Exception e) {
+                System.err.println("Error processing state update: " + e.getMessage());
             }
         }
 
         @Override
-        public void reportError(String details) {
-            updateQueue.enqueueError(details);
+        public void showGameUpdate(GameUpdateMessage update) throws RemoteException {
+            try {
+                String json = serializer.serializeGameUpdateMessage(update);
+                queue.enqueueGameUpdate(json);
+            } catch (Exception e) {
+                System.err.println("Error processing game update: " + e.getMessage());
+            }
         }
 
         @Override
-        public String getPlayerName() {
-            // This would need to be implemented to return the player's name
-            return "";
+        public void reportError(String details) throws RemoteException {
+            queue.enqueueError(details);
+        }
+    }
+
+    /**
+     * RMI callback for CLI - forwards RMI objects directly to GameCLI
+     */
+    private class CliCallback extends UnicastRemoteObject implements VirtualViewRmi {
+        private static final long serialVersionUID = 1L;
+        private final GameCLI cli;
+
+        public CliCallback(GameCLI cli) throws RemoteException {
+            super();
+            this.cli = cli;
+        }
+
+        @Override
+        public void showStateUpdate(StateUpdateMessage stateUpdate) throws RemoteException {
+            cli.handleStateUpdate(stateUpdate);
+        }
+
+        @Override
+        public void showGameUpdate(GameUpdateMessage update) throws RemoteException {
+            cli.handleGameUpdate(update);
+        }
+
+        @Override
+        public void reportError(String details) throws RemoteException {
+            cli.reportError(details);
+        }
+    }
+
+    /**
+     * Wrapper that implements VirtualServer and handles RMI registration
+     */
+    private class ServerWrapper implements VirtualServer {
+        @Override
+        public void send(GameMessage message) throws RemoteException {
+            // Register client callback on first addPlayer message
+            if ("addPlayer".equals(message.getAction()) && clientCallback != null) {
+                String playerName = message.getPlayerName();
+                rmiServer.registerClient(playerName, clientCallback);
+                System.out.println("Registered RMI client for player: " + playerName);
+            }
+
+            // Send message to server
+            rmiServer.send(message);
         }
     }
 }

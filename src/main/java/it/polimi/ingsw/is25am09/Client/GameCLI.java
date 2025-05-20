@@ -2,14 +2,17 @@ package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 import it.polimi.ingsw.is25am09.View.Color;
 
+import java.io.IOException;
 import java.rmi.RemoteException;
 import java.util.*;
 
 
-public class GameCLI {
+public class GameCLI implements UI{
     // technology
     private VirtualServer server; // Reference to the communication technology
 
@@ -27,6 +30,7 @@ public class GameCLI {
     private String currentPlayer;
     private int internalState;
     private String currentState;
+    private Serializer serializer;
 
     // Map of valid actions for each game state
     private final Map<String, List<String>> validActionsPerState;
@@ -49,6 +53,7 @@ public class GameCLI {
         this.currentPlayer = "";
         this.internalState = 0;
         this.localModel = new HashMap<>();
+        this.serializer = new Serializer();
         localModel.put("flightboard_positions", new HashMap<>());
         localModel.put("hourglass_position", 0);
         localModel.put("reward_for_winners", new ArrayList<>());
@@ -107,6 +112,12 @@ public class GameCLI {
 
     public void onInternalStateChanged(int newInternalState) {
         this.internalState = newInternalState;
+    }
+
+
+    @Override
+    public void reportError(String errorMessage) {
+        System.err.println(errorMessage);
     }
 
     /**
@@ -394,6 +405,30 @@ public class GameCLI {
                 processMessage(message); //invocazione socket
             }
 
+        }
+    }
+
+    // Metodo per gestire gli update da Socket (per CLI)
+    public void showUpdate(String jsonMessage) {
+        try {
+            // Prima, deserializza come GameMessage base per ottenere l'azione e identificare il tipo
+            GameMessage baseMessage = null;
+            try {
+                baseMessage = serializer.deserializeMessage(jsonMessage);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+
+            if ("stateUpdate".equals(baseMessage.getAction())) {
+                StateUpdateMessage stateUpdate = serializer.deserializeStateUpdateMessage(jsonMessage);
+                handleStateUpdate(stateUpdate);
+            } else {
+                GameUpdateMessage gameUpdate = serializer.deserializeGameUpdateMessage(jsonMessage);
+                handleGameUpdate(gameUpdate);
+            }
+        } catch (IOException e) {
+            System.err.println("Errore nella gestione dell'aggiornamento: " + e.getMessage());
+            e.printStackTrace(); // Per debugging
         }
     }
 
@@ -1639,6 +1674,12 @@ public class GameCLI {
         System.out.println("=============================\n");
     }
 
+    public void handleStateUpdate(StateUpdateMessage stateUpdate){
+        this.onGameStateChanged(stateUpdate.getGameState());
+        this.onCurrentPlayerChanged(stateUpdate.getCurrentPlayer());
+        this.onCurrentCardChanged(stateUpdate.getCurrentCard());
+        this.onInternalStateChanged(stateUpdate.getInternalState());
+    }
 
 
     // FUNZIONI PER GESTIRE I COMANDI RICEVUTI DAL MODEL (ANCHE NELLA GUI)

@@ -4,11 +4,13 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.View.*;
-import it.polimi.ingsw.is25am09.Socket.Client.SocketServerHandler;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.StateUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketServerHandler;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -23,11 +25,10 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
-public class GameGUI extends Application implements ClientConnection {
+public class GameGUI extends Application implements UI{
     private final CommandProcessor commandProcessor;
     private String playerName;
     private boolean running;
-    private MessageHandler messageHandler;
     private List<String> currentBatch;
     private final Serializer serializer;
     private boolean registrationPending = false;
@@ -50,7 +51,7 @@ public class GameGUI extends Application implements ClientConnection {
     private String currentState = "WAITING";
     private Map<String, List<String>> validActionsPerState;
     private Map<String, Object> localModel;
-    private SocketServerHandler serverHandler;
+    private VirtualServer messageSender;
 
     // New fields for connection management
     private ConnectionFactory connectionFactory;
@@ -78,7 +79,6 @@ public class GameGUI extends Application implements ClientConnection {
         initLocalModel();
     }
 
-    @Override
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
         primaryStage.setTitle("Galaxy Trucker");
@@ -117,11 +117,10 @@ public class GameGUI extends Application implements ClientConnection {
         primaryStage.setScene(scene);
         primaryStage.setOnCloseRequest(e -> {
             if (running) {
-                if (serverHandler != null) {
+                if (messageSender != null) {
                     GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
                     try {
-                        String jsonMessage = serializer.serializeMessage(quitMessage);
-                        messageHandler.sendMessage(jsonMessage, serverHandler);
+                        messageSender.send(quitMessage);
                     } catch (Exception ex) {
                         System.err.println("Error sending quit message: " + ex.getMessage());
                     }
@@ -213,14 +212,7 @@ public class GameGUI extends Application implements ClientConnection {
         // Prendi la coda di aggiornamenti dalla factory
         this.updateQueue = connectionFactory.getUpdateQueue();
 
-        //this.messageSender = connectionFactory.createMessageSender();
-
-        // Per retrocompatibilità, se la factory è di tipo SocketConnectionFactory,
-        // prendi il serverHandler
-        if (connectionFactory instanceof SocketConnectionFactory) {
-            this.serverHandler = ((SocketConnectionFactory) connectionFactory).getServerHandler();
-            this.messageHandler = new ConsoleMessageHandler();
-        }
+        this.messageSender = connectionFactory.createMessageSender();
 
         // Se siamo già in esecuzione, non fare nulla
         if (running) {
@@ -234,28 +226,6 @@ public class GameGUI extends Application implements ClientConnection {
 
     public String getCurrentCardImage() {
         return this.currentCardImage;
-    }
-
-    /**
-     * Versione di initialize per retrocompatibilità
-     */
-    public void initialize(SocketServerHandler out) {
-        this.serverHandler = out;
-        this.messageHandler = new ConsoleMessageHandler();
-
-        // Se non esiste già una coda di aggiornamenti, creane una
-        if (this.updateQueue == null) {
-            this.updateQueue = new ServerUpdateQueue(this);
-        }
-
-        // Se siamo già in esecuzione, non fare nulla
-        if (running) {
-            System.out.println("[DEBUG] Già in esecuzione, saltando inizializzazione");
-            return;
-        }
-
-        // Mostra dialog di login
-        showLoginDialogAndWaitForConfirmation();
     }
 
     /**
@@ -287,7 +257,6 @@ public class GameGUI extends Application implements ClientConnection {
         // Invia il messaggio
         GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName);
         try {
-            String jsonMessage = serializer.serializeMessage(addPlayerMessage);
 
             // Imposta flag di registrazione in corso
             synchronized (registrationLock) {
@@ -296,8 +265,8 @@ public class GameGUI extends Application implements ClientConnection {
             }
 
             // Invia il messaggio
-            if (messageHandler != null && serverHandler != null) {
-                messageHandler.sendMessage(jsonMessage, serverHandler);
+            if (messageSender != null) {
+                messageSender.send(addPlayerMessage);
             } else {
                 throw new IllegalStateException("MessageHandler or ServerHandler is null");
             }
@@ -375,32 +344,19 @@ public class GameGUI extends Application implements ClientConnection {
     }
 
     /**
-     * Per retrocompatibilità con il codice esistente
-     */
-    public void run(SocketServerHandler out) {
-        // Controlla se siamo già in esecuzione con un nome valido
-        if (running) {
-            System.out.println("[DEBUG] Già in esecuzione come: " + playerName);
-            return;
-        }
-
-        initialize(out);
-    }
-
-    /**
      * Process a command from the UI and send it to the server
      */
     public void processCommand(String action, Object... params) {
         GameMessage message = commandProcessor.createMessage(action, playerName, params);
         if (message != null) {
-            processMessage(message, serverHandler);
+            processMessage(message);
         }
     }
 
     /**
      * Process a message, validating it for current game state and player
      */
-    public void processMessage(GameMessage message, SocketServerHandler out) {
+    public void processMessage(GameMessage message) {
         if (message == null) return;
 
         String action = message.getAction();
@@ -457,8 +413,7 @@ public class GameGUI extends Application implements ClientConnection {
 
         // Send the current message
         try {
-            jsonMessage = serializer.serializeMessage(message);
-            messageHandler.sendMessage(jsonMessage, out);
+            this.messageSender.send(message);
         } catch (Exception e) {
             DialogHelper.showErrorDialog(
                     "Communication Error",
@@ -467,14 +422,6 @@ public class GameGUI extends Application implements ClientConnection {
         }
     }
 
-    private void sendCurrentBatch(SocketServerHandler out) {
-        if (!currentBatch.isEmpty()) {
-            messageHandler.sendBatchMessages(new ArrayList<>(currentBatch), out);
-            currentBatch.clear();
-        }
-    }
-
-    @Override
     public void showUpdate(Object update) {
         if (update instanceof String) {
             String jsonMessage = (String) update;
@@ -500,12 +447,10 @@ public class GameGUI extends Application implements ClientConnection {
         }
     }
 
-    @Override
     public void reportError(String details) {
         DialogHelper.showErrorDialog("Game Error", details);
     }
 
-    @Override
     public String getPlayerName() {
         return playerName;
     }
@@ -606,7 +551,7 @@ public class GameGUI extends Application implements ClientConnection {
     }
 
     // Handlers for different message types
-    private void handleStateUpdate(StateUpdateMessage update) {
+    public void handleStateUpdate(StateUpdateMessage update) {
         onGameStateChanged(update.getGameState());
         onCurrentPlayerChanged(update.getCurrentPlayer());
         onCurrentCardChanged(update.getCurrentCard(), update.getCurrentCardImage());
@@ -790,6 +735,16 @@ public class GameGUI extends Application implements ClientConnection {
             // Update all views through the AssemblingPane
             assemblingPane.updateAllPopupViews();
         }
+    }
+
+    @Override
+    public void setServer(VirtualServer server) {
+        this.messageSender = server;
+    }
+
+    @Override
+    public void run() {
+
     }
 
     // Update local model
@@ -1127,24 +1082,6 @@ public class GameGUI extends Application implements ClientConnection {
 
     public void showError(String errorMessage) {
         DialogHelper.showErrorDialog("Error", errorMessage);
-    }
-
-    // Message handler implementation for console output (same as in GameCLI)
-    public static class ConsoleMessageHandler implements MessageHandler {
-        @Override
-        public void sendMessage(String message, SocketServerHandler out) {
-            System.out.println("[DEBUG] Message created: " + message);
-            out.send(message);
-        }
-
-        @Override
-        public void sendBatchMessages(List<String> messages, SocketServerHandler out) {
-            System.out.println("[DEBUG] Batch with " + messages.size() + " messages created");
-            for (String message : messages) {
-                System.out.println("[DEBUG]   - " + message);
-                out.send(message);
-            }
-        }
     }
 
     public static void main(String[] args) {
