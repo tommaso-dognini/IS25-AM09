@@ -44,6 +44,7 @@ public class AppLauncher extends Application {
 
         if ("rmi".equalsIgnoreCase(connectionChoice)) {
             connectionType = "rmi";
+            port = 1099; // RMI default port
         } else {
             connectionType = "socket";
         }

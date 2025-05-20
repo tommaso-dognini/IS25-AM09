@@ -7,13 +7,11 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Arrays;
 import java.util.Iterator;
 
 /**
@@ -24,7 +22,6 @@ import java.util.Iterator;
 public class ShipCheckingState implements State {
     private final Game game;
     private Map<Player, List<int[]>> wrongComponentsMap;
-    private Map<Player, Boolean> finishedCheckingMap;
 
     /**
      * Constructs a new ShipCheckingState with the specified game.
@@ -35,7 +32,6 @@ public class ShipCheckingState implements State {
     public ShipCheckingState(Game game) {
         this.game = game;
         this.wrongComponentsMap = new HashMap<>();
-        this.finishedCheckingMap = new HashMap<>();
     }
 
     /**
@@ -159,37 +155,103 @@ public class ShipCheckingState implements State {
         Map<Integer, List<int[]>> errors;
         List<int[]> wrongComponents = new ArrayList<>();
 
+        //check every player's shipboard
         for(Player p : game.getPlayers()){
-            errors = p.getShipBoard().checkShipStructure();
-            System.out.println("Errors: " + errors);
-            wrongComponents.clear();
-            for (int i : errors.keySet()) {
-                System.out.println(i);
-                if (errors.get(i) != null) {
-                    for (int[] component : errors.get(i)) {
-                        System.out.println("Component: " + component[0] + " " + component[1]);
-                        wrongComponents.add(component);
-                    }
-                }
-            }
-            if (!wrongComponents.isEmpty()){
-                this.wrongComponentsMap.put(p, wrongComponents);
-
-                // Crea un messaggio più dettagliato che includa informazioni sui componenti errati
-                StringBuilder errorMsg = new StringBuilder("Ship of player " + p.getName() + " has wrong components:");
-                for (int[] component : wrongComponents) {
-                    errorMsg.append("\nComponent at position (").append(component[0]).append(",").append(component[1]).append(")");
-                }
-
-                this.game.sendConfirmMessage(p.getName(), errorMsg.toString());
-            }
+            checkPlayer(p);
         }
+
         System.out.println("wrongComponentsMap: " + wrongComponentsMap);
-        if (wrongComponentsMap.isEmpty())
-        {
+
+        // if all the shipboards are correct go to next state.
+        if (wrongComponentsMap.isEmpty()){
             this.endChecking();
         }
         System.out.println("checking ok");
+    }
+
+    // CHECK PLAYER
+    private void checkPlayer (Player player) throws Exception {
+        Map<Integer, List<int[]>> errors;
+        List<int[]> wrongComponents = new ArrayList<>();
+
+        // get all the wrong components
+        errors = player.getShipBoard().checkShipStructure();
+        for (int i : errors.keySet()) {
+            if (errors.get(i) != null) {
+                for (int[] component : errors.get(i)) {
+                    wrongComponents.add(component);
+                }
+            }
+        }
+
+        if (!wrongComponents.isEmpty()){
+            // check if player's shipboard has isolated parts
+            checkIsolatedForPlayer(player, wrongComponents);
+
+            // Crea un messaggio più dettagliato che includa informazioni sui componenti errati
+            StringBuilder errorMsg = new StringBuilder("Ship of player " + player.getName() + " has wrong components:");
+            for (int[] component : wrongComponents) {
+                errorMsg.append("\nComponent at position (").append(component[0]).append(",").append(component[1]).append(")");
+            }
+            this.game.sendConfirmMessage(player.getName(), errorMsg.toString());
+        }
+
+        // save all the remaining wrong components in the wrongComponentsMap
+        // do it if there are some and also if not
+        this.wrongComponentsMap.put(player, wrongComponents);
+    }
+
+
+    // CHECK ISOLATED PARTS
+    private void checkIsolatedForPlayer (Player player, List<int[]> wrongComponents) throws Exception {
+        // Flag per tenere traccia se ci sono parti isolate
+        boolean hasIsolatedParts = false;
+        boolean componentWasRemoved = false;
+        ShipComponent centralCabin = null;
+
+        // Verifica se ci sono parti isolate (indicato dal marker speciale [-width,-height])
+        for (int[] component : wrongComponents) {
+            if (component[0] == -player.getShipBoard().getWidth() && component[1] == -player.getShipBoard().getHeight()) {
+                hasIsolatedParts = true;
+
+                // Avvisa l'utente che verranno rimosse le parti isolate
+                this.game.sendConfirmMessage(player.getName(), "Your ship has isolated parts, blocks other than the central cabin one will be removed...");
+
+                // Trova la cabina centrale
+                List<ShipComponent> cabins = player.getShipBoard().getAllComponents(ShipComponentType.CABIN);
+                for (ShipComponent c : cabins) {
+                    if (c!=null && c.getColor() != null) {
+                        centralCabin = c;
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+        // Se abbiamo trovato la cabina centrale, rimuovo le parti isolate
+        if (centralCabin != null) {
+            int[] cabinCoords = player.getShipBoard().getComponentCoordinates(centralCabin);
+
+            // Rimuovi le parti isolate
+            player.getShipBoard().chooseIsolatedPart(cabinCoords[0], cabinCoords[1]);
+
+            // Rimuovo il marker delle parti isolate e i componenti che non esistono più
+            Iterator<int[]> iterator = wrongComponents.iterator();
+            while (iterator.hasNext()) {
+                int[] c = iterator.next();
+
+                // Rimuovi il marker speciale
+                if (c[0] == -player.getShipBoard().getWidth() && c[1] == -player.getShipBoard().getHeight()) {
+                    iterator.remove();
+                    continue;
+                }
+
+                // Rimuovi coordinate di componenti che non esistono più nella board
+                if (c[0] >= 0 && c[1] >= 0 && player.getShipBoard().getComponent(c[0], c[1]) == null) {
+                    iterator.remove();
+                }
+            }
+        }
     }
 
 
@@ -208,84 +270,6 @@ public class ShipCheckingState implements State {
             throw new Exception("Invalid action! Cannot remove a correct component");
         }
 
-        // Salva le coordinate del componente che l'utente vuole rimuovere
-        int[] userSelectedCoords = new int[]{x, y};
-
-        // Flag per tenere traccia se ci sono parti isolate
-        boolean hasIsolatedParts = false;
-        boolean componentWasRemoved = false;
-
-        // Verifica se ci sono parti isolate (indicato dal marker speciale)
-        for (int[] component : new ArrayList<>(wrongComponents)) {
-            if (component[0] == -player.getShipBoard().getWidth() && component[1] == -player.getShipBoard().getHeight()) {
-                hasIsolatedParts = true;
-
-                // Avvisa l'utente che verranno rimosse le parti isolate
-                this.game.sendConfirmMessage(player.getName(), "Your ship has isolated parts, blocks other than the central cabin one will be removed...");
-
-                // Trova la cabina centrale
-                List<ShipComponent> cabins = player.getShipBoard().getAllComponents(ShipComponentType.CABIN);
-                ShipComponent centralCabin = null;
-                for (ShipComponent c : cabins) {
-                    if (c.getColor() != null) {
-                        centralCabin = c;
-                        break;
-                    }
-                }
-
-                // Se abbiamo trovato la cabina centrale, rimuovi le parti isolate
-                if (centralCabin != null) {
-                    int[] cabinCoords = player.getShipBoard().getComponentCoordinates(centralCabin);
-
-                    // Rimuovi le parti isolate
-                    player.getShipBoard().chooseIsolatedPart(cabinCoords[0], cabinCoords[1]);
-
-                    // Controlla se il componente selezionato dall'utente è stato rimosso durante la rimozione delle parti isolate
-                    if (player.getShipBoard().getComponent(x, y) == null) {
-                        componentWasRemoved = true;
-                    }
-                }
-
-                break;
-            }
-        }
-
-        // Se abbiamo gestito parti isolate, aggiorna la lista dei componenti errati
-        if (hasIsolatedParts) {
-            // Rimuovi il marker delle parti isolate e i componenti che non esistono più
-            Iterator<int[]> iterator = wrongComponents.iterator();
-            while (iterator.hasNext()) {
-                int[] c = iterator.next();
-
-                // Rimuovi il marker speciale
-                if (c[0] == -player.getShipBoard().getWidth() && c[1] == -player.getShipBoard().getHeight()) {
-                    iterator.remove();
-                    continue;
-                }
-
-                // Rimuovi coordinate di componenti che non esistono più nella board
-                if (c[0] >= 0 && c[1] >= 0 && player.getShipBoard().getComponent(c[0], c[1]) == null) {
-                    iterator.remove();
-                }
-            }
-        }
-
-        // Se il componente è stato rimosso automaticamente durante la gestione delle parti isolate
-// Se il componente è stato rimosso automaticamente durante la gestione delle parti isolate
-        if (componentWasRemoved) {
-            this.game.sendConfirmMessage(player.getName(), "Component already removed automatically");
-
-            // Controlla se abbiamo finito anche in questo caso
-            if (wrongComponents.isEmpty()) {
-                this.wrongComponentsMap.remove(player);
-                if (wrongComponentsMap.isEmpty()) {
-                    this.endChecking();
-                }
-            }
-
-            return;
-        }
-
         // A questo punto, verifica se il componente è nella lista dei componenti errati
         boolean isComponentInWrongList = false;
         for (int[] wrongComp : wrongComponents) {
@@ -294,7 +278,6 @@ public class ShipCheckingState implements State {
                 break;
             }
         }
-
         if (isComponentInWrongList) {
             // Rimuovi il componente dalla nave
             player.getShipBoard().removeComponent(x, y);
@@ -310,6 +293,9 @@ public class ShipCheckingState implements State {
 
             // Aggiorna la mappa
             wrongComponentsMap.put(player, wrongComponents);
+
+            // check again if after the changes the ship is correct
+            checkPlayer(player);
 
             // Controlla se abbiamo finito
             if (wrongComponents.isEmpty()) {
