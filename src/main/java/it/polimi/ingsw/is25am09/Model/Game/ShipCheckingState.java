@@ -22,6 +22,16 @@ import java.util.Iterator;
 public class ShipCheckingState implements State {
     private final Game game;
     private Map<Player, List<int[]>> wrongComponentsMap;
+    private List<String> rules;
+    /* Rules:
+     * 1) Single connectors can go with single or triple connectors
+     * 2) Double connectors can go with double or triple connectors
+     * 3) Connectors near to a plain side
+     * 4) Engine should point south
+     * 5) Engine should not have a south component
+     * 6) Cannons should not have a close component in the fire direction
+     * 7) Isolated parts of the ship should not exist
+     * */
 
     /**
      * Constructs a new ShipCheckingState with the specified game.
@@ -32,6 +42,14 @@ public class ShipCheckingState implements State {
     public ShipCheckingState(Game game) {
         this.game = game;
         this.wrongComponentsMap = new HashMap<>();
+        this.rules = new ArrayList<>();
+        this.rules.add("Single connectors can go with single or triple connectors");
+        this.rules.add("Double connectors can go with double or triple connectors");
+        this.rules.add("Connectors near to a plain side");
+        this.rules.add("Engine should point south");
+        this.rules.add("Engine should not have a south component");
+        this.rules.add("Cannons should not have a close component in the fire direction");
+        this.rules.add("Isolated parts of the ship should not exist");
     }
 
     /**
@@ -160,13 +178,10 @@ public class ShipCheckingState implements State {
             checkPlayer(p);
         }
 
-        System.out.println("wrongComponentsMap: " + wrongComponentsMap);
-
         // if all the shipboards are correct go to next state.
         if (wrongComponentsMap.isEmpty()){
             this.endChecking();
         }
-        System.out.println("checking ok");
     }
 
     // CHECK PLAYER
@@ -175,10 +190,13 @@ public class ShipCheckingState implements State {
         List<int[]> wrongComponents = new ArrayList<>();
 
         // get all the wrong components
+        System.out.println("Checking ship of player " + player.getName());
+
         errors = player.getShipBoard().checkShipStructure();
         for (int i : errors.keySet()) {
             if (errors.get(i) != null) {
                 for (int[] component : errors.get(i)) {
+                    System.out.println("Component at position (" + component[0] + "," + component[1] + ") is wrong : " + this.rules.get(i-1));
                     wrongComponents.add(component);
                 }
             }
@@ -194,6 +212,8 @@ public class ShipCheckingState implements State {
                 errorMsg.append("\nComponent at position (").append(component[0]).append(",").append(component[1]).append(")");
             }
             this.game.sendConfirmMessage(player.getName(), errorMsg.toString());
+        }else{
+            this.game.sendConfirmMessage(player.getName(), "Your ship is now correct - waiting for other players to finish checking");
         }
 
         // save all the remaining wrong components in the wrongComponentsMap
@@ -284,18 +304,15 @@ public class ShipCheckingState implements State {
 
             // Rimuovi tutte le occorrenze delle coordinate dalla lista dei componenti errati
             Iterator<int[]> it = wrongComponents.iterator();
+            System.out.println("wrongComponents before removing: ");
             while (it.hasNext()) {
                 int[] coords = it.next();
+                System.out.println(coords[0] + " " + coords[1]);
                 if (coords[0] == x && coords[1] == y) {
+                    System.out.println("Removing " + coords[0] + " " + coords[1]);
                     it.remove();
                 }
             }
-
-            // Aggiorna la mappa
-            wrongComponentsMap.put(player, wrongComponents);
-
-            // check again if after the changes the ship is correct
-            checkPlayer(player);
 
             // Controlla se abbiamo finito
             if (wrongComponents.isEmpty()) {
@@ -304,6 +321,12 @@ public class ShipCheckingState implements State {
                 if (wrongComponentsMap.isEmpty()) {
                     this.endChecking();
                 }
+            }else{
+                // Aggiorna la mappa
+                wrongComponentsMap.put(player, wrongComponents);
+
+                // check again if after the changes the ship is correct
+                checkPlayer(player);
             }
         } else {
             throw new Exception("Invalid action! Cannot remove a correct component");
