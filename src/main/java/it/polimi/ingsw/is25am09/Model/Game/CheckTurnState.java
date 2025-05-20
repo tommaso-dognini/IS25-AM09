@@ -8,7 +8,7 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 
 import java.util.ArrayList;
 import java.util.List;

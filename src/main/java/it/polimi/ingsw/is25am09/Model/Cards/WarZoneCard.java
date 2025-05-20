@@ -11,7 +11,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.Side;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 
 import java.util.List;
 import java.util.ArrayList;

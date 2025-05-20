@@ -2,7 +2,6 @@ package it.polimi.ingsw.is25am09.Controller;
 
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
 
 public abstract class Command {
     protected GameInterface game;

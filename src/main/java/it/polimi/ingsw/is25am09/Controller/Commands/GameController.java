@@ -1,13 +1,13 @@
 package it.polimi.ingsw.is25am09.Controller.Commands;
 
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.Controller.Command;
 import it.polimi.ingsw.is25am09.Controller.CommandFactory;
 import it.polimi.ingsw.is25am09.Controller.CommandHistory;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
-import it.polimi.ingsw.is25am09.Socket.Server.VirtualViewSocket;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
 public class GameController {
     private final GameInterface game;
@@ -135,7 +135,7 @@ public class GameController {
 //        }
 //    }
 
-    public void associateConnectionWithPlayer(String playerName, VirtualViewSocket connection) {
+    public void associateConnectionWithPlayer(String playerName, VirtualView connection) {
         game.getObserverManager().addConnection(connection, playerName);
     }
 }

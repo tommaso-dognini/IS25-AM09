@@ -1,23 +1,23 @@
 package it.polimi.ingsw.is25am09.Client;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import it.polimi.ingsw.is25am09.Socket.Client.SocketServerHandler;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameMessage;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.GameUpdateMessage;
-import it.polimi.ingsw.is25am09.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 import it.polimi.ingsw.is25am09.View.Color;
 
+import java.rmi.RemoteException;
 import java.util.*;
 
 
 public class GameCLI {
-    private final String technology; // "socket" or "rmi"
+    // technology
+    private VirtualServer server; // Reference to the communication technology
+
     private final CommandProcessor commandProcessor;
     private String playerName;
     private boolean running;
-    private final MessageHandler messageHandler;
-    private List<String> currentBatch;
-    private final Serializer serializer;
+    //private final MessageHandler messageHandler;
+    private List<GameMessage> currentBatch;
     private boolean registrationPending = false;
     private boolean registrationSuccess = false;
     private final Object registrationLock = new Object();
@@ -32,16 +32,15 @@ public class GameCLI {
     private final Map<String, List<String>> validActionsPerState;
     private Map<String, Object> localModel;
 
-    // gestisce i messaggi, sarà passato nel costruttore (RMI o socket, ognuno lo implementa in modo diverso)
-    public interface MessageHandler {
-        void sendMessage(String message, SocketServerHandler out);
-        void sendBatchMessages(List<String> messages, SocketServerHandler out);
+    public void setServer(VirtualServer server) {
+        this.server = server;
     }
 
-    public GameCLI(MessageHandler messageHandler) {
-        this.technology = "socket"; // change here to "rmi" if needed
+
+
+    public GameCLI() {
         this.commandProcessor = new CommandProcessor();
-        this.messageHandler = messageHandler;
+        //this.messageHandler = messageHandler;
         this.running = false;
         this.currentState = "WAITING";
         this.currentBatch = new ArrayList<>();
@@ -49,7 +48,6 @@ public class GameCLI {
         this.currentCard = "";
         this.currentPlayer = "";
         this.internalState = 0;
-        this.serializer = new Serializer();
         this.localModel = new HashMap<>();
         localModel.put("flightboard_positions", new HashMap<>());
         localModel.put("hourglass_position", 0);
@@ -205,6 +203,7 @@ public class GameCLI {
         return validActions;
     }
 
+    /*
     // stampa i messaggi a console (per debug)
     public static class ConsoleMessageHandler implements MessageHandler {
         @Override
@@ -222,8 +221,10 @@ public class GameCLI {
             }
         }
     }
+    */
 
-    public void initialize(SocketServerHandler out) {
+
+    public void initialize() {
         Scanner scanner = new Scanner(System.in);
         boolean nameAccepted = false;
         String tempPlayerName = "";
@@ -273,8 +274,6 @@ public class GameCLI {
             // Invia il messaggio di aggiunta del giocatore
             GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName);
             try {
-                String jsonMessage = serializer.serializeMessage(addPlayerMessage);
-
                 // Imposta lo stato di attesa PRIMA di inviare il messaggio
                 synchronized (registrationLock) {
                     registrationPending = true;
@@ -282,7 +281,7 @@ public class GameCLI {
                 }
 
                 // Invia il messaggio
-                messageHandler.sendMessage(jsonMessage, out);
+                send(addPlayerMessage);
 
                 // Attendi la risposta
                 if (waitForRegistrationConfirmation()) {
@@ -320,9 +319,9 @@ public class GameCLI {
         }
     }
 
-    public void run(SocketServerHandler out) {
+    public void run() {
         if (!running) {
-            initialize(out);
+            initialize();
             if (!running) return;
         }
 
@@ -335,12 +334,11 @@ public class GameCLI {
             if (input.equalsIgnoreCase("exit")) {
                 running = false;
                 if (!currentBatch.isEmpty()) {
-                    sendCurrentBatch(out);
+                    sendBatch(currentBatch);
                 }
                 GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
                 try {
-                    String jsonMessage = serializer.serializeMessage(quitMessage);
-                    messageHandler.sendMessage(jsonMessage, out);
+                    send(quitMessage);
                 } catch (Exception e) {
                     System.out.println( Color.RED + "Error serializing quit message: " + e.getMessage()+Color.RESET);
                     return;
@@ -355,7 +353,7 @@ public class GameCLI {
             }
 
             if (input.equalsIgnoreCase("sendbatch")) {
-                sendCurrentBatch(out);
+                sendBatch(currentBatch);
                 continue;
             }
 
@@ -393,14 +391,42 @@ public class GameCLI {
             // Processa il comando normale
             GameMessage message = commandProcessor.parseCommand(input);
             if (message != null ) { //and socket
-                processMessage(message, out); //invocazione socket
+                processMessage(message); //invocazione socket
             }
-            else {
-                //se rmi
-                //invocazione rmi
-                //RmiServerHandler.send(message);
+
+        }
+    }
+
+    public void send(GameMessage message) throws RemoteException {
+        if (message == null) return;
+
+        try {
+            server.send(message);
+            System.out.println("[DEBUG] Message created: " + message);
+        } catch (RemoteException e) {
+            System.err.println("Server connection error when sending message: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Sends a batch of GameMessages using the configured technology (Socket or RMI)
+     * @param messages List of GameMessages to send as a batch
+     */
+    public void sendBatch(List<GameMessage> messages) {
+        if (messages == null || messages.isEmpty()) {
+            return;
+        }
+
+        System.out.println("Sending batch with " + messages.size() + " commands:");
+        for (GameMessage message : messages) {
+            try {
+                server.send(message);
+                System.out.println("[DEBUG]   - " + message);
+            } catch (RemoteException e) {
+                System.err.println("Server connection error when sending message: " + e.getMessage());
             }
         }
+        currentBatch.clear();
     }
 
     /**
@@ -408,9 +434,8 @@ public class GameCLI {
      * and internal state before sending it to the server.
      *
      * @param message The GameMessage to process
-     * @param out     The SocketServerHandler to send the message to
      */
-    public void processMessage(GameMessage message, SocketServerHandler out) {
+    public void processMessage(GameMessage message) {
         if (message == null) return;
 
         String action = message.getAction();
@@ -450,46 +475,22 @@ public class GameCLI {
                 return;
             }
         }
-        String jsonMessage = null;
         // Special case for batch handling of rotations
-        if (action.contains("rotate")) {
-            // Rotation commands can be batched
-            try {
-                jsonMessage = serializer.serializeMessage(message);
-                currentBatch.add(jsonMessage);
-            } catch (JsonProcessingException e) {
-                System.out.println( Color.RED + "Error serializing message: " + e.getMessage()+Color.RESET);
-            }
-        } else {
-            // If non-rotation command, send any batched rotation commands first
-            if (!currentBatch.isEmpty()) {
-                sendCurrentBatch(out);
-            }
-
-            //send(message);
 
 
-            // Send the current message
-            //if socket
-            try {
-                jsonMessage = serializer.serializeMessage(message);
-                messageHandler.sendMessage(jsonMessage, out);
-            } catch (Exception e) {
-                System.out.println( Color.RED + "Error serializing message: " + e.getMessage()+Color.RESET);
-            }
-            // if rmi
-            // RmiServerHandler.send(message);
+        // If non-rotation command, send any batched rotation commands first
+        if (!currentBatch.isEmpty()) {
+            sendBatch(currentBatch);
         }
+
+        // Send the current message according to the set technology
+        try {
+            send(message);
+        } catch (RemoteException e) {
+            System.out.println("Error sending message: " + e.getMessage());
+        }
+
     }
-
-//    public void send(GameMessage message) {
-//        if(this.technology.equals("socket")){
-//
-//        }else{
-//
-//        }
-//    }
-
 
     /**
      * Validates if an action is valid for the current internal state in TURN state
@@ -1008,13 +1009,6 @@ public class GameCLI {
         return validActions.contains(action);
     }
 
-    private void sendCurrentBatch(SocketServerHandler out) {
-        if (!currentBatch.isEmpty()) {
-            System.out.println("Sending batch with " + currentBatch.size() + " commands...");
-            messageHandler.sendBatchMessages(new ArrayList<>(currentBatch), out);
-            currentBatch.clear();
-        }
-    }
 
     /**
      * Prints help information based on the current game state and internal state
@@ -1164,7 +1158,7 @@ public class GameCLI {
 
         if (!currentBatch.isEmpty()) {
             System.out.println("Batch contents:");
-            for (String message : currentBatch) {
+            for (GameMessage message : currentBatch) {
                 System.out.println("  - " + message);
             }
         }
