@@ -749,7 +749,6 @@ public class GameGUI extends Application implements ClientConnection {
                 // Not a valid planet message, continue with normal processing
             }
         }
-
         // Check for the message that tells the player to select a planet
         else if ("CONFIRM".equals(update.getMessageType()) &&
                 update.getDescription() != null &&
