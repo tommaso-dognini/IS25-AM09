@@ -333,13 +333,10 @@ public class HandledComponentView extends BorderPane {
             Image image = imageCache.get(imageUrl);
             if (image == null) {
                 InputStream stream = getClass().getResourceAsStream(imageUrl);
-                if (stream != null)
-                {
-                    image = new Image(stream); // Load image asynchronously
+                if (stream != null) {
+                    image = new Image(stream);
                     imageCache.put(imageUrl, image);
-                }
-                else
-                {
+                } else {
                     return false;
                 }
             }
@@ -348,28 +345,43 @@ public class HandledComponentView extends BorderPane {
                 return false;
             }
 
-            // Draw image larger and centered
-            gc.drawImage(
-                    image,
-                    (canvas.getWidth() - 150) / 2,
-                    40,
-                    150,
-                    150
-            );
+            // Get rotation parameter
+            int rotated = (int) handledComponent.getOrDefault("rotated", 0);
+
+            // Calculate position and size
+            double imageX = (canvas.getWidth() - 150) / 2;
+            double imageY = 40;
+            double imageSize = 150;
+
+            // Save graphics context state
+            gc.save();
+
+            if (rotated != 0) {
+                // Calculate center point for rotation
+                double centerX = imageX + imageSize / 2;
+                double centerY = imageY + imageSize / 2;
+
+                // Translate to center, rotate, translate back
+                gc.translate(centerX, centerY);
+                gc.rotate(rotated * 90); // rotated * 90 degrees
+                gc.translate(-imageSize / 2, -imageSize / 2);
+
+                // Draw image at origin (0,0) since we've translated
+                gc.drawImage(image, 0, 0, imageSize, imageSize);
+            } else {
+                // Draw image normally
+                gc.drawImage(image, imageX, imageY, imageSize, imageSize);
+            }
+
+            // Restore graphics context state
+            gc.restore();
 
             // Add a subtle glowing effect
             DropShadow glow = new DropShadow(15, Color.LIGHTGREEN);
             gc.setEffect(glow);
             gc.setStroke(Color.LIGHTGREEN);
             gc.setLineWidth(2.0);
-            gc.strokeRoundRect(
-                    (canvas.getWidth() - 160) / 2,
-                    35,
-                    170,
-                    160,
-                    15,
-                    15
-            );
+            gc.strokeRoundRect(imageX - 5, imageY - 5, imageSize + 10, imageSize + 10, 15, 15);
             gc.setEffect(null);
 
             // Add component details below the image
@@ -381,6 +393,7 @@ public class HandledComponentView extends BorderPane {
             return false;
         }
     }
+
 
     private void drawComponentFallback(GraphicsContext gc, Map<String, Object> component) {
         String type = (String) component.get("type");

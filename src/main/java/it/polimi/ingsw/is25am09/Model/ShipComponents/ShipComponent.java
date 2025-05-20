@@ -9,6 +9,7 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
     protected boolean flipped;
     protected boolean welded = false;
     protected String imagePath;
+    protected int rotated=0;
 
     //Constructor methods
 
@@ -36,6 +37,7 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
         connectorsMap.put(Side.EAST, connectorsMap.get(Side.SOUTH));
         connectorsMap.put(Side.SOUTH, connectorsMap.get(Side.WEST));
         connectorsMap.put(Side.WEST, mem);
+        rotated = (rotated - 1) % 4;
     }
 
     //+rightRotate() : void
@@ -46,6 +48,7 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
         connectorsMap.put(Side.WEST, connectorsMap.get(Side.SOUTH));
         connectorsMap.put(Side.SOUTH, connectorsMap.get(Side.EAST));
         connectorsMap.put(Side.EAST, mem);
+        rotated = (rotated + 1) % 4;
     }
 
     public String getImageUrl() {
@@ -87,6 +90,10 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
 
     public void flip(){
         flipped = true;
+    }
+
+    public int getRotated(){
+        return rotated;
     }
 
     //subclasses methods

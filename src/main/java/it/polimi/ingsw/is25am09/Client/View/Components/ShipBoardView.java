@@ -519,13 +519,10 @@ public class ShipBoardView extends BorderPane {
             if (image == null) {
                 System.out.println(imageUrl);
                 InputStream stream = getClass().getResourceAsStream(imageUrl);
-                if (stream != null)
-                {
-                    image = new Image(stream); // Load image asynchronously
+                if (stream != null) {
+                    image = new Image(stream);
                     imageCache.put(imageUrl, image);
-                }
-                else
-                {
+                } else {
                     return false;
                 }
             }
@@ -534,24 +531,47 @@ public class ShipBoardView extends BorderPane {
                 return false;
             }
 
-            // Draw image with slight padding
-            gc.drawImage(
-                    image,
-                    xOffset + x * cellSize + 2,
-                    yOffset + y * cellSize + 2,
-                    cellSize - 4,
-                    cellSize - 4
-            );
+            // Get rotation parameter from component data
+            int rotated = 0;
+            if (grid != null && y < grid.size() && x < grid.get(y).size()) {
+                Map<String, Object> componentData = grid.get(y).get(x);
+                if (componentData != null) {
+                    rotated = (int) componentData.getOrDefault("rotated", 0);
+                }
+            }
+
+            // Calculate position and size
+            double imageX = xOffset + x * cellSize + 2;
+            double imageY = yOffset + y * cellSize + 2;
+            double imageSize = cellSize - 4;
+
+            // Save graphics context state
+            gc.save();
+
+            if (rotated != 0) {
+                // Calculate center point for rotation
+                double centerX = imageX + imageSize / 2;
+                double centerY = imageY + imageSize / 2;
+
+                // Translate to center, rotate, translate back
+                gc.translate(centerX, centerY);
+                gc.rotate(rotated * 90); // rotated * 90 degrees
+                gc.translate(-imageSize / 2, -imageSize / 2);
+
+                // Draw image at origin (0,0) since we've translated
+                gc.drawImage(image, 0, 0, imageSize, imageSize);
+            } else {
+                // Draw image normally
+                gc.drawImage(image, imageX, imageY, imageSize, imageSize);
+            }
+
+            // Restore graphics context state
+            gc.restore();
 
             // Add a subtle glow effect
             gc.setStroke(Color.rgb(150, 120, 220, 0.7));
             gc.setLineWidth(1.0);
-            gc.strokeRect(
-                    xOffset + x * cellSize + 2,
-                    yOffset + y * cellSize + 2,
-                    cellSize - 4,
-                    cellSize - 4
-            );
+            gc.strokeRect(imageX, imageY, imageSize, imageSize);
 
             return true;
         } catch (Exception e) {

@@ -205,13 +205,10 @@ public class AssemblingBoardView extends BorderPane {
             Image image = imageCache.get(imageUrl);
             if (image == null) {
                 InputStream stream = getClass().getResourceAsStream(imageUrl);
-                if (stream != null)
-                {
-                    image = new Image(stream); // Load image asynchronously
+                if (stream != null) {
+                    image = new Image(stream);
                     imageCache.put(imageUrl, image);
-                }
-                else
-                {
+                } else {
                     return false;
                 }
             }
@@ -220,19 +217,51 @@ public class AssemblingBoardView extends BorderPane {
                 return false;
             }
 
-            // Draw image with slight padding, including offsets
-            gc.drawImage(
-                    image,
-                    x * cellSize + 2 + xOffset,
-                    y * cellSize + 2 + yOffset,
-                    cellSize - 4,
-                    cellSize - 4
-            );
+            // Get rotation parameter (aggiungi questo per ottenere i dati del componente)
+            int rotated = 0;
+            if (flippedComponents != null) {
+                for (Map<String, Object> component : flippedComponents) {
+                    int compX = (int) component.get("x");
+                    int compY = (int) component.get("y");
+                    if (compX == x && compY == y) {
+                        rotated = (int) component.getOrDefault("rotated", 0);
+                        break;
+                    }
+                }
+            }
+
+            // Calculate position and size
+            double imageX = x * cellSize + 2 + xOffset;
+            double imageY = y * cellSize + 2 + yOffset;
+            double imageSize = cellSize - 4;
+
+            // Save graphics context state
+            gc.save();
+
+            if (rotated != 0) {
+                // Calculate center point for rotation
+                double centerX = imageX + imageSize / 2;
+                double centerY = imageY + imageSize / 2;
+
+                // Translate to center, rotate, translate back
+                gc.translate(centerX, centerY);
+                gc.rotate(rotated * 90); // rotated * 90 degrees
+                gc.translate(-imageSize / 2, -imageSize / 2);
+
+                // Draw image at origin (0,0) since we've translated
+                gc.drawImage(image, 0, 0, imageSize, imageSize);
+            } else {
+                // Draw image normally
+                gc.drawImage(image, imageX, imageY, imageSize, imageSize);
+            }
+
+            // Restore graphics context state
+            gc.restore();
 
             // Add a subtle glow effect
             gc.setStroke(Color.rgb(100, 200, 255, 0.7));
             gc.setLineWidth(1.0);
-            gc.strokeRect(x * cellSize + 2 + xOffset, y * cellSize + 2 + yOffset, cellSize - 4, cellSize - 4);
+            gc.strokeRect(imageX, imageY, imageSize, imageSize);
 
             return true;
         } catch (Exception e) {
@@ -240,6 +269,7 @@ public class AssemblingBoardView extends BorderPane {
             return false;
         }
     }
+
 
     private void drawComponentFallback(GraphicsContext gc, int x, int y, Map<String, Object> componentData, int xOffset, int yOffset) {
         String type = (String) componentData.get("type");
