@@ -251,7 +251,8 @@ public class BookedComponentsView extends BorderPane {
         boolean imageDrawn = false;
 
         if (imageUrl != null && !imageUrl.isEmpty()) {
-            imageDrawn = drawComponentImage(gc, imageUrl);
+            imageDrawn = drawComponentImage(gc, imageUrl, component);
+
         }
 
         // Fallback to color coding if image not available
@@ -260,19 +261,16 @@ public class BookedComponentsView extends BorderPane {
         }
     }
 
-    private boolean drawComponentImage(GraphicsContext gc, String imageUrl) {
+    private boolean drawComponentImage(GraphicsContext gc, String imageUrl, Map<String, Object> component) {
         try {
             // Check image cache first
             Image image = imageCache.get(imageUrl);
             if (image == null) {
                 InputStream stream = getClass().getResourceAsStream(imageUrl);
-                if (stream != null)
-                {
-                    image = new Image(stream); // Load image asynchronously
+                if (stream != null) {
+                    image = new Image(stream);
                     imageCache.put(imageUrl, image);
-                }
-                else
-                {
+                } else {
                     return false;
                 }
             }
@@ -281,10 +279,40 @@ public class BookedComponentsView extends BorderPane {
                 return false;
             }
 
-            // Draw image
-            gc.drawImage(image, 25, 15, 100, 100);
+            // *** AGGIUNGI QUESTA PARTE PER LA ROTAZIONE ***
+            // Get rotation parameter
+            int rotated = (int) component.getOrDefault("rotated", 0);
 
-            // Add a subtle glow effect
+            // Calculate position and size
+            double imageX = 25;
+            double imageY = 15;
+            double imageSize = 100;
+
+            // Save graphics context state
+            gc.save();
+
+            if (rotated != 0) {
+                // Calculate center point for rotation
+                double centerX = imageX + imageSize / 2;
+                double centerY = imageY + imageSize / 2;
+
+                // Translate to center, rotate, translate back
+                gc.translate(centerX, centerY);
+                gc.rotate(rotated * 90); // rotated * 90 degrees
+                gc.translate(-imageSize / 2, -imageSize / 2);
+
+                // Draw image at origin (0,0) since we've translated
+                gc.drawImage(image, 0, 0, imageSize, imageSize);
+            } else {
+                // Draw image normally
+                gc.drawImage(image, imageX, imageY, imageSize, imageSize);
+            }
+
+            // Restore graphics context state SUBITO DOPO aver disegnato l'immagine
+            gc.restore();
+            // *** FINE PARTE ROTAZIONE ***
+
+            // Add a subtle glow effect (questo NON è ruotato)
             DropShadow glow = new DropShadow(10, Color.GOLD);
             gc.setEffect(glow);
             gc.setStroke(Color.GOLD);

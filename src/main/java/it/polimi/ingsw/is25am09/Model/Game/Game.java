@@ -1488,6 +1488,7 @@ public class Game implements GameInterface {
         details.put("type", component.getType().toString());
         details.put("flipped", component.isFlipped());
         details.put("welded", component.isWelded());
+        details.put("rotated", component.getRotated());
 
         Map<String, Integer> connectors = new HashMap<>();
         connectors.put("NORTH", component.getConnectors(Side.NORTH));
@@ -1821,6 +1822,7 @@ public class Game implements GameInterface {
         componentMap.put("flipped", component.isFlipped());
         componentMap.put("welded", component.isWelded());
         componentMap.put("imageUrl", component.getImageUrl());
+        componentMap.put("rotated", component.getRotated());
 
         // Connettori
         Map<String, Integer> connectors = new HashMap<>();
