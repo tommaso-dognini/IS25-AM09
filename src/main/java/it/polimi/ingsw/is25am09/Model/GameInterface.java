@@ -1,10 +1,13 @@
 package it.polimi.ingsw.is25am09.Model;
 
 import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
+import it.polimi.ingsw.is25am09.Model.Game.State;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
+
+import java.util.List;
 
 public interface GameInterface  {
 
@@ -242,6 +245,12 @@ public interface GameInterface  {
 
     Player getPlayerByName(String name) ;
 
+    // solo per controller e gestione multipartita, non esposti al client
+
     ObserverManager getObserverManager();
+
+    State getState() ;
+
+    List<Player> getPlayers();
 }
 

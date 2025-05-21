@@ -4,9 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
-import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
-import it.polimi.ingsw.is25am09.Model.Game.ObserverManager;
+import it.polimi.ingsw.is25am09.Server.GameManager;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
 import java.io.BufferedReader;
@@ -14,52 +13,138 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.SocketException;
 
-/**
- * Questa classe implementa la logica di interazione tra il server e un singolo client.
- */
 public class SocketClientHandler implements VirtualViewSocket {
-
     final Serializer serializer;
     final SocketServer server;
     final BufferedReader input;
     final PrintWriter output;
-    final GameController controller;
-    final ObserverManager observerManager;
+    final GameManager gameManager;
+    final String connectionId;
+
     private String playerName = null;
+    private String currentGameId = null;
+    private boolean inLobby = true;
 
     public SocketClientHandler(Serializer serializer, SocketServer server,
                                BufferedReader input, PrintWriter output,
-                               GameController controller) {
+                               GameManager gameManager, String connectionId) {
         this.serializer = serializer;
         this.server = server;
         this.input = input;
         this.output = output;
-        this.controller = controller;
-        this.observerManager = ObserverManager.getInstance(null);
+        this.gameManager = gameManager;
+        this.connectionId = connectionId;
     }
 
-    //comunicazione dal client al server
     public void runVirtualView() throws IOException {
         String line;
         try {
             while ((line = input.readLine()) != null) {
-                System.out.println("Received message: " + line);
+                System.out.println("Received message from " + connectionId + ": " + line);
                 GameMessage message = serializer.deserializeMessage(line);
 
-                // Se è un messaggio addPlayer, associa la connessione al nome
-                if ("addPlayer".equals(message.getAction())) {
-                    this.playerName = message.getPlayerName();
-                    controller.associateConnectionWithPlayer(this.playerName, this);
+                if (inLobby) {
+                    handleLobbyMessage(message);
+                } else {
+                    handleGameMessage(message);
                 }
-
-                controller.createAndAddToPileCommand(message);
             }
         } catch (SocketException e) {
-            System.out.println("Connection Problem : " + e.getMessage());
+            System.out.println("Connection Problem for " + connectionId + ": " + e.getMessage());
+        } finally {
+            cleanup();
         }
     }
 
-    // comunicazione dal server al client
+
+    private void handleLobbyMessage(GameMessage message) {
+        switch (message.getAction()) {
+            case "listGames":
+            case "createGame":
+                gameManager.routeLobbyMessage(connectionId, message);
+                break;
+            case "joinGame":
+                String gameId = message.getGameId();
+                if (gameId != null && !gameId.isEmpty()) {
+                    this.currentGameId = gameId;
+                    System.out.println("SocketClientHandler " + connectionId + " joined game: " + gameId);
+                }
+
+                // POI inoltra al GameManager
+                gameManager.routeLobbyMessage(connectionId, message);
+                break;
+            case "addPlayer":
+                if (currentGameId != null) {
+                    joinSpecificGame(message);
+                } else {
+                    reportError("No game selected. Use joinGame first.");
+                }
+                break;
+            default:
+                reportError("Invalid lobby command: " + message.getAction());
+        }
+    }
+
+    private void handleGameMessage(GameMessage message) {
+        if (currentGameId == null) {
+            reportError("Not in a game");
+            return;
+        }
+
+        GameController gameController = gameManager.getGame(currentGameId);
+        if (gameController == null) {
+            reportError("Game no longer exists: " + currentGameId);
+            return;
+        }
+
+        if ("addPlayer".equals(message.getAction())) {
+            this.playerName = message.getPlayerName();
+            gameController.associateConnectionWithPlayer(this.playerName, this);
+        }
+
+        gameController.createAndAddToPileCommand(message);
+    }
+
+    private void joinSpecificGame(GameMessage message) {
+        if (currentGameId == null) {
+            reportError("No game selected");
+            return;
+        }
+
+        GameController gameController = gameManager.getGame(currentGameId);
+        if (gameController == null) {
+            reportError("Game does not exist: " + currentGameId);
+            return;
+        }
+
+        gameManager.removeFromLobby(connectionId);
+        inLobby = false;
+
+        this.playerName = message.getPlayerName();
+        gameController.associateConnectionWithPlayer(this.playerName, this);
+        gameController.createAndAddToPileCommand(message);
+    }
+
+    public void setCurrentGame(String gameId) {
+        this.currentGameId = gameId;
+        this.inLobby = false;
+    }
+
+    private void cleanup() {
+        if (inLobby) {
+            gameManager.removeFromLobby(connectionId);
+        } else if (currentGameId != null && playerName != null) {
+            GameController game = gameManager.getGame(currentGameId);
+            if (game != null) {
+                try {
+                    game.getGame().getObserverManager().removePlayerConnection(playerName);
+                } catch (Exception e) {
+                    System.err.println("Error removing player from game: " + e.getMessage());
+                }
+            }
+        }
+    }
+
     @Override
     public void showGameUpdate(GameUpdateMessage state) {
         String jsonMessage = null;
@@ -73,6 +158,7 @@ public class SocketClientHandler implements VirtualViewSocket {
         this.output.println(jsonMessage);
         this.output.flush();
     }
+
     @Override
     public void showStateUpdate(StateUpdateMessage state) {
         String jsonMessage = null;
@@ -83,7 +169,6 @@ public class SocketClientHandler implements VirtualViewSocket {
         }
         jsonMessage = jsonMessage.replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
         this.output.println("update");
-
         this.output.println(jsonMessage);
         this.output.flush();
     }
@@ -95,5 +180,4 @@ public class SocketClientHandler implements VirtualViewSocket {
         this.output.println(details);
         this.output.flush();
     }
-
 }

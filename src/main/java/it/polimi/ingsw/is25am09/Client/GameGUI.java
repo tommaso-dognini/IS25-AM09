@@ -57,14 +57,18 @@ public class GameGUI extends Application implements UI{
     private ConnectionFactory connectionFactory;
     private ServerUpdateQueue updateQueue;
 
+    private String gameId;
+    private GUILobbyInterface lobbyInterface;
+    private boolean inLobby = true;
+
+    private ConnectionFactory connectionFactoryToUse;
+
     public void testSetInternalState(int i) {
         this.internalState = i;
     }
 
-    // Interface for message handling (same as CLI)
-    public interface MessageHandler {
-        void sendMessage(String message, SocketServerHandler out);
-        void sendBatchMessages(List<String> messages, SocketServerHandler out);
+    public void setConnectionFactory(ConnectionFactory factory) {
+        this.connectionFactoryToUse = factory;
     }
 
     public GameGUI() {
@@ -73,15 +77,61 @@ public class GameGUI extends Application implements UI{
         this.currentBatch = new ArrayList<>();
         this.validActionsPerState = initValidActionsPerState();
         this.serializer = new Serializer();
+        this.inLobby = true;
+        this.gameId = null;
 
         // Initialize local model (same as in GameCLI)
         this.localModel = new ConcurrentHashMap<>();
         initLocalModel();
     }
 
+    public void setGameId(String gameId) {
+        this.gameId = gameId;
+        this.inLobby = false;
+    }
+
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
         primaryStage.setTitle("Galaxy Trucker");
+
+        // ✅ DEBUG: Traccia eventi della finestra
+        primaryStage.setOnCloseRequest(e -> {
+            System.err.println("[DEBUG] ❌ primaryStage.onCloseRequest chiamato!");
+            System.err.println("[DEBUG] running: " + running + ", inLobby: " + inLobby);
+
+            if (running) {
+                if (messageSender != null) {
+                    GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
+                    try {
+                        messageSender.send(quitMessage);
+                    } catch (Exception ex) {
+                        System.err.println("Error sending quit message: " + ex.getMessage());
+                    }
+                }
+
+                if (updateQueue != null) {
+                    updateQueue.shutdown();
+                }
+
+                if (connectionFactory != null) {
+                    connectionFactory.closeConnection();
+                }
+            }
+        });
+
+        primaryStage.setOnHidden(e -> {
+            System.err.println("[DEBUG] ❌ primaryStage.onHidden chiamato!");
+        });
+
+        primaryStage.setOnShown(e -> {
+            System.out.println("[DEBUG] ✅ primaryStage.onShown chiamato!");
+        });
+
+        // ✅ Aggiungi exception handler globale
+        Thread.setDefaultUncaughtExceptionHandler((thread, ex) -> {
+            System.err.println("[ERROR] ❌ Uncaught exception in thread " + thread.getName() + ": " + ex.getMessage());
+            ex.printStackTrace();
+        });
 
         // Create root layout
         root = new BorderPane();
@@ -97,8 +147,8 @@ public class GameGUI extends Application implements UI{
         // Wrap the gamePane in a ScrollPane to make it scrollable
         scrollPane = new ScrollPane();
         scrollPane.setContent(gamePane);
-        scrollPane.setFitToWidth(true);      // Make it expand to fill width
-        scrollPane.setPannable(true);        // Allow panning with mouse
+        scrollPane.setFitToWidth(true);
+        scrollPane.setPannable(true);
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.getStyleClass().add("game-scroll-pane");
@@ -115,33 +165,12 @@ public class GameGUI extends Application implements UI{
         scene.getStylesheets().add(getClass().getResource("/styles/main.css").toExternalForm());
 
         primaryStage.setScene(scene);
-        primaryStage.setOnCloseRequest(e -> {
-            if (running) {
-                if (messageSender != null) {
-                    GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
-                    try {
-                        messageSender.send(quitMessage);
-                    } catch (Exception ex) {
-                        System.err.println("Error sending quit message: " + ex.getMessage());
-                    }
-                }
-
-                // Chiudi la coda di aggiornamenti se esiste
-                if (updateQueue != null) {
-                    updateQueue.shutdown();
-                }
-
-                // Chiudi la connessione se esiste
-                if (connectionFactory != null) {
-                    connectionFactory.closeConnection();
-                }
-            }
-        });
-
         primaryStage.show();
 
-        // Add CSS styles for the ScrollPane
+        System.out.println("[DEBUG] ✅ primaryStage.show() completato");
+
         addScrollPaneStyles();
+        System.out.println("[DEBUG] start() completato - aspettando initialize()");
     }
 
     /**
@@ -207,22 +236,158 @@ public class GameGUI extends Application implements UI{
      * Inizializza il gioco con la factory di connessione fornita
      */
     public void initialize(ConnectionFactory connectionFactory) {
+        System.out.println("[DEBUG] Initialize chiamato - inLobby: " + inLobby + ", gameId: " + gameId);
+
+        // Se abbiamo già connectionFactoryToUse, usa quella
+        if (this.connectionFactoryToUse != null) {
+            connectionFactory = this.connectionFactoryToUse;
+            System.out.println("[DEBUG] Usando connectionFactoryToUse in initialize");
+        }
+
         this.connectionFactory = connectionFactory;
 
-        // Prendi la coda di aggiornamenti dalla factory
-        this.updateQueue = connectionFactory.getUpdateQueue();
-
-        this.messageSender = connectionFactory.createMessageSender();
-
-        // Se siamo già in esecuzione, non fare nulla
         if (running) {
             System.out.println("[DEBUG] Già in esecuzione, saltando inizializzazione");
             return;
         }
 
-        // Mostra dialog di login
-        showLoginDialogAndWaitForConfirmation();
+        // Per modalità lobby, aspetta che la connessione sia stabilita
+        if (inLobby && gameId == null) {
+            System.out.println("[DEBUG] Initialize: Modalità lobby - connessione in corso");
+
+            // Inizializza updateQueue e messageSender dalle connection factory
+            this.updateQueue = connectionFactory.getUpdateQueue();
+            this.messageSender = connectionFactory.createMessageSender();
+
+            System.out.println("[DEBUG] Dopo initialize - messageSender: " +
+                    (messageSender != null ? "NOT NULL" : "NULL"));
+
+            // Se il messageSender è ancora null, aspetta
+            if (this.messageSender == null) {
+                System.out.println("[DEBUG] messageSender null, aspettando connessione...");
+
+                // Aspetta che la connessione si stabilisca
+                ConnectionFactory finalConnectionFactory = connectionFactory;
+                new Thread(() -> {
+                    int attempts = 0;
+                    while (attempts < 10 && this.messageSender == null) {
+                        try {
+                            Thread.sleep(500);
+                            this.messageSender = finalConnectionFactory.createMessageSender();
+                            attempts++;
+                            System.out.println("[DEBUG] Tentativo " + attempts + " - messageSender: " +
+                                    (messageSender != null ? "SUCCESS" : "NULL"));
+                        } catch (Exception e) {
+                            System.err.println("[ERROR] Errore durante attesa connessione: " + e.getMessage());
+                            break;
+                        }
+                    }
+
+                    if (this.messageSender != null) {
+                        Platform.runLater(() -> showLobbyInterface());
+                    } else {
+                        System.err.println("[ERROR] Timeout aspettando connessione");
+                        Platform.runLater(() ->
+                                DialogHelper.showErrorDialog("Connection Timeout",
+                                        "Could not establish connection to server"));
+                    }
+                }).start();
+            } else {
+                // messageSender disponibile subito
+                Platform.runLater(() -> showLobbyInterface());
+            }
+
+            return; // Non procedere oltre per lobby
+        }
+
+        // Connettiti normalmente se abbiamo un gameId specifico
+        if (gameId != null && connectionFactory != null) {
+            System.out.println("[DEBUG] GameId specifico - connessione normale");
+            this.updateQueue = connectionFactory.getUpdateQueue();
+            this.messageSender = connectionFactory.createMessageSender();
+            showLoginDialogAndWaitForConfirmation();
+        }
     }
+
+
+    private void showLobbyInterface() {
+        if (primaryStage == null) {
+            System.err.println("[ERROR] primaryStage è null in showLobbyInterface()");
+            return;
+        }
+
+        if (messageSender == null) {
+            System.err.println("[ERROR] messageSender è null in showLobbyInterface()");
+            return;
+        }
+
+        System.out.println("[DEBUG] Creando GUILobbyInterface...");
+        lobbyInterface = new GUILobbyInterface(messageSender);
+
+        lobbyInterface.showLobby(primaryStage).thenAccept(selectedGameId -> {
+            System.out.println("[DEBUG] Partita selezionata: " + selectedGameId);
+            this.gameId = selectedGameId;
+            this.inLobby = false;
+
+            Platform.runLater(() -> {
+                System.out.println("[DEBUG] Continuando con la connessione esistente per gameId: " + selectedGameId);
+
+                // ✅ IMPORTANTE: Ricrea la scena del gioco invece di quella della lobby
+                recreateGameScene();
+
+                // Ora mostra login per entrare nel gioco con la stessa connessione
+                showLoginDialogAndWaitForConfirmation();
+            });
+        });
+    }
+
+    private void recreateGameScene() {
+        System.out.println("[DEBUG] Ricreando scena del gioco...");
+
+        // Ricrea tutti i componenti della UI del gioco
+        root = new BorderPane();
+        root.setPadding(new Insets(10));
+
+        // Create status panel with fixed height
+        statusPanel = new StatusPanel(this);
+        root.setTop(statusPanel);
+
+        // Create main game pane
+        gamePane = new MainGamePane(this);
+
+        // Wrap the gamePane in a ScrollPane to make it scrollable
+        scrollPane = new ScrollPane();
+        scrollPane.setContent(gamePane);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setPannable(true);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scrollPane.getStyleClass().add("game-scroll-pane");
+
+        // Create a VBox to hold the ScrollPane and make it fill available space
+        VBox scrollContainer = new VBox(scrollPane);
+        VBox.setVgrow(scrollPane, Priority.ALWAYS);
+
+        // Add the scroll container to the center of the root
+        root.setCenter(scrollContainer);
+
+        // ✅ Sostituisci la scena esistente con quella del gioco
+        Scene gameScene = new Scene(root, 1200, 800);
+        gameScene.getStylesheets().add(getClass().getResource("/styles/main.css").toExternalForm());
+
+        primaryStage.setScene(gameScene);
+
+        // Assicurati che la finestra sia visibile
+        if (!primaryStage.isShowing()) {
+            primaryStage.show();
+        }
+
+        addScrollPaneStyles();
+
+        System.out.println("[DEBUG] Scena del gioco ricreata e impostata");
+    }
+
+
 
     public String getCurrentCardImage() {
         return this.currentCardImage;
@@ -326,10 +491,41 @@ public class GameGUI extends Application implements UI{
                     closeDialog.accept(registrationSuccess);
 
                     if (registrationSuccess) {
-                        // Registrazione confermata
+                        // ✅ Registrazione confermata
                         playerName = commandProcessor.getPlayerName();
                         running = true;
+
+                        // ✅ IMPORTANTE: Esci dalla modalità lobby
+                        inLobby = false;
+
+                        // ✅ Chiudi la lobby interface
+                        if (lobbyInterface != null) {
+                            lobbyInterface = null; // Non più necessaria
+                        }
+
                         primaryStage.setTitle("Galaxy Trucker - " + playerName);
+
+                        System.out.println("[DEBUG] ✅ Login confermato - running: " + running);
+                        System.out.println("[DEBUG] PlayerName: " + playerName);
+                        System.out.println("[DEBUG] CurrentState: " + currentState);
+                        System.out.println("[DEBUG] inLobby: " + inLobby); // Dovrebbe essere false
+                        System.out.println("[DEBUG] PrimaryStage showing: " + primaryStage.isShowing());
+                        System.out.println("[DEBUG] PrimaryStage focused: " + primaryStage.isFocused());
+
+                        // ✅ Verifica che la finestra sia ancora aperta
+                        if (!primaryStage.isShowing()) {
+                            System.err.println("[ERROR] ❌ primaryStage non è più visibile!");
+                            primaryStage.show(); // Prova a riaprirla
+                        }
+
+                        primaryStage.requestFocus();
+
+                        // ✅ IMPORTANTE: Forza l'aggiornamento dello stato del gioco
+                        Platform.runLater(() -> {
+                            System.out.println("[DEBUG] Forzando aggiornamento UI per stato WAITING");
+                            onGameStateChanged("WAITING");
+                            statusPanel.updateStatus();
+                        });
                     } else {
                         // Timeout o errore
                         DialogHelper.showErrorDialog(
@@ -448,7 +644,13 @@ public class GameGUI extends Application implements UI{
     }
 
     public void reportError(String details) {
-        DialogHelper.showErrorDialog("Game Error", details);
+        if (inLobby && lobbyInterface != null) {
+            lobbyInterface.handleLobbyResponse(details);
+        } else {
+            Platform.runLater(() -> {
+                DialogHelper.showErrorDialog("Game Error", details);
+            });
+        }
     }
 
     public String getPlayerName() {
@@ -563,6 +765,15 @@ public class GameGUI extends Application implements UI{
         System.out.println("[DEBUG] Ricevuto messaggio: tipo=" + update.getMessageType() +
                 ", descrizione=" + update.getDescription());
 
+        // Se siamo in lobby, inoltra i messaggi alla lobby interface
+        if (inLobby && lobbyInterface != null &&
+                !"PLAYER_JOIN".equals(update.getMessageType()) &&
+                !"REGISTRATION_ERROR".equals(update.getMessageType())) {
+
+            System.out.println("[DEBUG] Inoltrando a lobby interface");
+            lobbyInterface.handleLobbyResponse(update.getDescription());
+            return;
+        }
         boolean isActivationMessage = checkActivationMessage(update);
 
         // Gestione speciale per PLAYER_JOIN
@@ -611,7 +822,6 @@ public class GameGUI extends Application implements UI{
         }
         else if((update.getDescription()).contains("seconds left to"))
         {
-            // Assicurati che gamePane sia il pannello corrente e che sia di tipo WaitingPane
             if (gamePane.getCurrentPane() instanceof WaitingPane) {
                 WaitingPane waitingPane = (WaitingPane) gamePane.getCurrentPane();
                 waitingPane.disableLaunchButton("Launch countdown already in progress");
@@ -621,13 +831,10 @@ public class GameGUI extends Application implements UI{
                 update.getDescription() != null &&
                 update.getDescription().contains("Pile") &&
                 update.getDescription().contains("contains:")) {
-            // This is a response from checkCardPile command
-            // Extract pile number from the description
             String description = update.getDescription();
             String pileNumberStr = description.substring(description.indexOf("Pile ") + 5, description.indexOf(" contains:"));
             int pileNumber = Integer.parseInt(pileNumberStr);
 
-            // Call the method to show the card info popup
             Platform.runLater(() -> {
                 if (gamePane != null && gamePane.getCurrentPane() instanceof AssemblingPane) {
                     AssemblingPane assemblingPane = (AssemblingPane) gamePane.getCurrentPane();
@@ -642,10 +849,8 @@ public class GameGUI extends Application implements UI{
 
             System.out.println("[DEBUG] Detected ship error message: " + update.getDescription());
 
-            // Store the message for later processing
             pendingShipErrorMessage = update.getDescription();
 
-            // Try to apply it immediately if we're already in the right pane
             final String errorMsg = update.getDescription();
             Platform.runLater(() -> {
                 if (gamePane != null) {
@@ -666,16 +871,13 @@ public class GameGUI extends Application implements UI{
                 update.getDescription().startsWith("Planet: ")) {
 
             try {
-                // Extract planet index and occupation status
                 String desc = update.getDescription();
-                // Extract the planet index (after "Planet: " but before " - ")
                 int startIdx = "Planet: ".length();
                 int endIdx = desc.indexOf(" - ");
                 if (endIdx > startIdx) {
                     int planetIndex = Integer.parseInt(desc.substring(startIdx, endIdx).trim());
-                    String occupationStatus = desc.substring(endIdx + 3).trim(); // Get everything after " - "
+                    String occupationStatus = desc.substring(endIdx + 3).trim();
 
-                    // Get or create the planet occupation map in the local model
                     Map<Integer, String> planetOccupationMap;
                     if (localModel.containsKey("planet_occupation")) {
                         planetOccupationMap = (Map<Integer, String>) localModel.get("planet_occupation");
@@ -684,30 +886,26 @@ public class GameGUI extends Application implements UI{
                         localModel.put("planet_occupation", planetOccupationMap);
                     }
 
-                    // Update the occupation status for this planet
                     planetOccupationMap.put(planetIndex, occupationStatus);
-
-                    // Don't update the view yet - we'll do that when the selection message arrives
-                    return; // Skip standard notification for these special messages
+                    return;
                 }
             } catch (NumberFormatException e) {
-                // Not a valid planet message, continue with normal processing
+                // Non è un messaggio valido di pianeta, continua con l'elaborazione normale
             }
         }
-        // Check for the message that tells the player to select a planet
         else if ("CONFIRM".equals(update.getMessageType()) &&
                 update.getDescription() != null &&
                 update.getDescription().contains("To land on a planet, enter the corresponding index")) {
 
-            // Now we have all planet information, so update the TurnPane
             Platform.runLater(() -> {
                 if (gamePane != null && gamePane.getCurrentPane() instanceof TurnPane) {
                     ((TurnPane) gamePane.getCurrentPane()).updatePlanetOccupation();
                 }
             });
         }
-        else if ("ASSEMBLING_BOARD_UPDATE".equals(update.getMessageType()) || "SHIP_BOARD_INIT".equals(update.getMessageType()) || "SHIP_BOARD_UPDATE".equals(update.getMessageType())) {
-            // Update local model
+        else if ("ASSEMBLING_BOARD_UPDATE".equals(update.getMessageType()) ||
+                "SHIP_BOARD_INIT".equals(update.getMessageType()) ||
+                "SHIP_BOARD_UPDATE".equals(update.getMessageType())) {
             Map<String, Object> modelUpdates = update.getModelUpdates();
             for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
                 updateLocalModel(entry.getKey(), entry.getValue());
@@ -715,25 +913,23 @@ public class GameGUI extends Application implements UI{
 
             if (gamePane != null && gamePane.getCurrentPane() instanceof AssemblingPane) {
                 AssemblingPane assemblingPane = (AssemblingPane) gamePane.getCurrentPane();
-                // Update all views through the AssemblingPane
                 assemblingPane.updateAllPopupViews();
             }
             return;
         }
 
-        // Continue processing update normally
-        Platform.runLater(() -> statusPanel.showNotification(update.getMessageType() + ": " + update.getDescription()));
+        if (!inLobby) {
+            Platform.runLater(() -> statusPanel.showNotification(update.getMessageType() + ": " + update.getDescription()));
 
-        // Update local model
-        Map<String, Object> modelUpdates = update.getModelUpdates();
-        for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
-            updateLocalModel(entry.getKey(), entry.getValue());
-        }
+            Map<String, Object> modelUpdates = update.getModelUpdates();
+            for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
+                updateLocalModel(entry.getKey(), entry.getValue());
+            }
 
-        if (gamePane != null && gamePane.getCurrentPane() instanceof AssemblingPane) {
-            AssemblingPane assemblingPane = (AssemblingPane) gamePane.getCurrentPane();
-            // Update all views through the AssemblingPane
-            assemblingPane.updateAllPopupViews();
+            if (gamePane != null && gamePane.getCurrentPane() instanceof AssemblingPane) {
+                AssemblingPane assemblingPane = (AssemblingPane) gamePane.getCurrentPane();
+                assemblingPane.updateAllPopupViews();
+            }
         }
     }
 

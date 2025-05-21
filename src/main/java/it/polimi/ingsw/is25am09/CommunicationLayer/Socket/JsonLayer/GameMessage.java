@@ -18,12 +18,27 @@ public class GameMessage implements Serializable{
     protected String action;                    // Nome dell'azione
     protected String playerName;                // Giocatore che esegue l'azione
     protected Map<String, Object> parameters;   // Parametri dell'azione
+    private String gameId;
 
     /**
      * Costruttore di default.
      */
     public GameMessage() {
         this.parameters = new HashMap<>();
+    }
+
+    public GameMessage(String action, String gameId) {
+        this.action = action;
+        this.gameId = gameId;
+        this.parameters = new HashMap<>();
+    }
+
+    public String getGameId() {
+        return gameId;
+    }
+
+    public void setGameId(String gameId) {
+        this.gameId = gameId;
     }
 
     // Getters and setters

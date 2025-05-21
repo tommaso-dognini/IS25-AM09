@@ -19,6 +19,9 @@ public class SocketConnectionFactory implements ConnectionFactory {
     private Socket socket;
     private Thread listenerThread;
 
+    private boolean lobbyMode = true;
+    private String gameId;
+
     public SocketConnectionFactory(String host, int port) {
         this.host = host;
         this.port = port;
@@ -188,5 +191,14 @@ public class SocketConnectionFactory implements ConnectionFactory {
     @Override
     public VirtualServer createMessageSender() {
         return this.serverHandler;
+    }
+
+    public void setLobbyMode(boolean lobbyMode) {
+        this.lobbyMode = lobbyMode;
+    }
+
+    public void setGameId(String gameId) {
+        this.gameId = gameId;
+        this.lobbyMode = false;
     }
 }

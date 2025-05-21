@@ -1,43 +1,47 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server;
 
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
-import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
+import it.polimi.ingsw.is25am09.Server.GameManager;
 
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class SocketServer {
-
     final ServerSocket listenSocket;
     final Serializer serializer;
     final List<SocketClientHandler> clients = new ArrayList<>();
-    final GameController controller;
+    final GameManager gameManager;
+    private final AtomicLong connectionCounter = new AtomicLong(0);
 
-    // Costruttore che accetta GameController esterno
-    public SocketServer(ServerSocket listenSocket, GameController gameController) {
+    public SocketServer(ServerSocket listenSocket, GameManager gameManager) {
         this.listenSocket = listenSocket;
         this.serializer = new Serializer();
-        this.controller = gameController; // Usa l'istanza passata
+        this.gameManager = gameManager;
     }
 
     public void runServer() throws IOException {
         Socket clientSocket = null;
         while ((clientSocket = this.listenSocket.accept()) != null) {
+            String connectionId = generateConnectionId();
+
             InputStreamReader socketRx = new InputStreamReader(clientSocket.getInputStream());
             OutputStreamWriter socketTx = new OutputStreamWriter(clientSocket.getOutputStream());
-            System.out.println("Client connected: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort());
+            System.out.println("Client connected: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort() + " (ID: " + connectionId + ")");
 
             SocketClientHandler handler = new SocketClientHandler(
                     this.serializer,
                     this,
                     new BufferedReader(socketRx),
                     new PrintWriter(socketTx),
-                    this.controller // Usa il controller condiviso
+                    this.gameManager,
+                    connectionId
             );
+
+            gameManager.addToLobby(connectionId, handler);
 
             synchronized (this.clients) {
                 clients.add(handler);
@@ -47,9 +51,18 @@ public class SocketServer {
                 try {
                     handler.runVirtualView();
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    gameManager.removeFromLobby(connectionId);
+                    synchronized (clients) {
+                        clients.remove(handler);
+                    }
+                    System.out.println("Client disconnected: " + connectionId);
                 }
             }).start();
         }
     }
+
+    private String generateConnectionId() {
+        return "socket_" + System.currentTimeMillis() + "_" + connectionCounter.incrementAndGet();
+    }
+
 }

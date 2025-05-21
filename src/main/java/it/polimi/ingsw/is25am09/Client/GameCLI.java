@@ -36,6 +36,10 @@ public class GameCLI implements UI{
     private final Map<String, List<String>> validActionsPerState;
     private Map<String, Object> localModel;
 
+    private String gameId;
+    private LobbyInterface lobbyInterface;
+    private boolean inLobby = true;
+
     public void setServer(VirtualServer server) {
         this.server = server;
     }
@@ -116,8 +120,17 @@ public class GameCLI implements UI{
 
 
     @Override
-    public void reportError(String errorMessage) {
-        System.err.println(errorMessage);
+    public void reportError(String details) {
+        if (inLobby) {
+            handleLobbyResponse(details);
+        } else {
+            System.err.print("\n[ERROR] " + details + "\n> ");
+        }
+    }
+
+    public void setGameId(String gameId) {
+        this.gameId = gameId;
+        this.inLobby = false;
     }
 
     /**
@@ -330,28 +343,61 @@ public class GameCLI implements UI{
         }
     }
 
+    @Override
     public void run() {
-        if (!running) {
-            initialize();
-            if (!running) return;
+        if (inLobby && gameId == null) {
+            runLobby();
+        } else {
+            runGame();
+        }
+    }
+
+    private void runGame() {
+        // Se il player name non è stato ancora impostato, richiedilo
+        if (commandProcessor.getPlayerName() == null) {
+            Scanner scanner = new Scanner(System.in);
+            System.out.print("Enter your player name: ");
+            String playerName = scanner.nextLine().trim();
+
+            if (!playerName.isEmpty()) {
+                commandProcessor.setPlayerName(playerName);
+                GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(playerName);
+
+                try {
+                    server.send(addPlayerMessage);
+                } catch (Exception e) {
+                    System.err.println("Error adding player: " + e.getMessage());
+                    return;
+                }
+            } else {
+                System.out.println("Player name cannot be empty.");
+                return;
+            }
         }
 
+        // Imposta running a true
+        running = true;
+
         Scanner scanner = new Scanner(System.in);
+        String input;
+
+        System.out.println("Welcome to Galaxy Trucker!");
+        System.out.println("Type 'help' for available commands or 'quit' to exit.");
 
         while (running) {
             printHelp();
-            String input = scanner.nextLine().trim();
+            input = scanner.nextLine().trim();
 
             if (input.equalsIgnoreCase("exit")) {
                 running = false;
                 if (!currentBatch.isEmpty()) {
                     sendBatch(currentBatch);
                 }
-                GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
+                GameMessage quitMessage = commandProcessor.createQuitGameMessage(commandProcessor.getPlayerName());
                 try {
-                    send(quitMessage);
+                    server.send(quitMessage);
                 } catch (Exception e) {
-                    System.out.println( Color.RED + "Error serializing quit message: " + e.getMessage()+Color.RESET);
+                    System.out.println(Color.RED + "Error serializing quit message: " + e.getMessage() + Color.RESET);
                     return;
                 }
                 System.out.println("Goodbye!");
@@ -388,7 +434,6 @@ public class GameCLI implements UI{
                 continue;
             }
 
-
             if (input.equalsIgnoreCase("showship")) {
                 showShipBoard();
                 continue;
@@ -401,17 +446,48 @@ public class GameCLI implements UI{
 
             // Processa il comando normale
             GameMessage message = commandProcessor.parseCommand(input);
-            if (message != null ) { //and socket
-                processMessage(message); //invocazione socket
+            if (message != null) {
+                processMessage(message);
             }
-
         }
     }
 
+    private void runLobby() {
+        lobbyInterface = new LobbyInterface(server);
+        gameId = lobbyInterface.runLobby();
+        inLobby = false;
+
+        System.out.print("Enter your player name: ");
+        Scanner scanner = new Scanner(System.in);
+        String playerName = scanner.nextLine().trim();
+
+        if (!playerName.isEmpty()) {
+            commandProcessor.setPlayerName(playerName);
+            GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(playerName);
+
+            try {
+                server.send(addPlayerMessage);
+                runGame();
+            } catch (Exception e) {
+                System.err.println("Error joining game: " + e.getMessage());
+            }
+        }
+    }
+
+    public void handleLobbyResponse(String message) {
+        if (lobbyInterface != null) {
+            lobbyInterface.handleLobbyResponse(message);
+        }
+    }
+
+
     // Metodo per gestire gli update da Socket (per CLI)
     public void showUpdate(String jsonMessage) {
+        if (inLobby) {
+            return; // Ignora aggiornamenti di gioco quando in lobby
+        }
+
         try {
-            // Prima, deserializza come GameMessage base per ottenere l'azione e identificare il tipo
             GameMessage baseMessage = null;
             try {
                 baseMessage = serializer.deserializeMessage(jsonMessage);
@@ -428,7 +504,7 @@ public class GameCLI implements UI{
             }
         } catch (IOException e) {
             System.err.println("Errore nella gestione dell'aggiornamento: " + e.getMessage());
-            e.printStackTrace(); // Per debugging
+            e.printStackTrace();
         }
     }
 
@@ -1049,6 +1125,16 @@ public class GameCLI implements UI{
      * Prints help information based on the current game state and internal state
      */
     private void printHelp() {
+        if (inLobby) {
+            System.out.println("\n=== LOBBY COMMANDS ===");
+            System.out.println("Use the menu options to:");
+            System.out.println("1. List available games");
+            System.out.println("2. Create a new game");
+            System.out.println("3. Join an existing game");
+            System.out.println("4. Quit");
+            return;
+        }
+
         System.out.println("\n=== GALAXY TRUCKER ===");
         System.out.println("Current state: " + currentState);
         System.out.println("Internal state: " + internalState);
@@ -1072,7 +1158,6 @@ public class GameCLI implements UI{
 
         List<String> validActions = validActionsPerState.get(currentState);
         if (validActions != null) {
-            // Filter actions based on internal state for TURN and ACTIVATE states
             List<String> filteredActions = validActions;
 
             if (Objects.equals(currentState, "TURN")) {
@@ -1089,12 +1174,10 @@ public class GameCLI implements UI{
             }
         }
 
-        // Special case for battery removal state
         if (internalState == -5) {
             System.out.println("  removeBattery <x> <y> - Remove a battery from a component at the specified coordinates");
         }
 
-        // Display context-specific help based on current state and card
         printContextHelp();
 
         System.out.println("\nSpecial commands:");

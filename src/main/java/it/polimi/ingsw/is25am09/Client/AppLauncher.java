@@ -4,29 +4,45 @@ import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.RmiConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.stage.Stage;
 
 import java.util.Scanner;
+import java.util.concurrent.CompletableFuture;
 
 public class AppLauncher extends Application {
     private static ConnectionFactory connectionFactory;
     private static String[] appArgs;
+    private static String selectedGameId;
 
     @Override
     public void start(Stage primaryStage) {
-        // Create and start GUI
         GameGUI gameGUI = new GameGUI();
+
+        // IMPORTANTE: Non impostare gameId se è null
+        if (selectedGameId != null) {
+            gameGUI.setGameId(selectedGameId);
+        }
+
+        // FIX: Passa connectionFactory PRIMA di chiamare start()
+        if (connectionFactory != null) {
+            gameGUI.setConnectionFactory(connectionFactory);
+        }
+
         gameGUI.start(primaryStage);
 
-        // Establish connection using the factory for GUI
-        if (connectionFactory != null) {
+        // MODIFICA: Gestisci la connessione basata su lobby mode
+        if (selectedGameId != null && connectionFactory != null) {
+            // Se abbiamo già un gameId, connettiti normalmente
+            connectionFactory.createConnection(gameGUI);
+        } else if (selectedGameId == null && connectionFactory != null) {
+            // FIX: In modalità lobby, crea la connessione per far partire initialize()
+            System.out.println("[DEBUG] Lobby mode - creando connessione per lobby");
             connectionFactory.createConnection(gameGUI);
         }
     }
-
     @Override
     public void stop() {
-        // Clean up resources when the application is closing
         if (connectionFactory != null) {
             connectionFactory.closeConnection();
         }
@@ -44,12 +60,11 @@ public class AppLauncher extends Application {
 
         if ("rmi".equalsIgnoreCase(connectionChoice)) {
             connectionType = "rmi";
-            port = 1099; // RMI default port
+            port = 1099;
         } else {
             connectionType = "socket";
         }
 
-        // Create the appropriate connection factory
         switch (connectionType) {
             case "socket" -> {
                 connectionFactory = new SocketConnectionFactory(host, port);
@@ -65,18 +80,41 @@ public class AppLauncher extends Application {
             }
         }
 
-        // Choose UI type
         System.out.println("Choose user interface: TUI or GUI?");
         String uiChoice = sc.nextLine().trim();
 
         if ("TUI".equalsIgnoreCase(uiChoice)) {
-            // Start CLI directly without JavaFX
-            GameCLI gameCLI = new GameCLI();
-            connectionFactory.createConnection(gameCLI);
+            startCLIWithLobby();
         } else {
-            // Launch JavaFX application for GUI
-            System.out.println("Starting GUI...");
-            launch(args);
+            startGUIWithLobby(args);
         }
+    }
+
+    private static void startCLIWithLobby() {
+        GameCLI gameCLI = new GameCLI();
+
+        connectionFactory.createConnection(gameCLI);
+
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        LobbyInterface lobby = new LobbyInterface(connectionFactory.createMessageSender());
+        selectedGameId = lobby.runLobby();
+
+        gameCLI.setGameId(selectedGameId);
+        gameCLI.run();
+    }
+
+    private static void startGUIWithLobby(String[] args) {
+        selectedGameId = null;
+
+        System.out.println("Starting GUI with lobby interface...");
+        System.out.println("The lobby will appear after GUI initialization...");
+
+        // Avvia JavaFX direttamente - la lobby sarà gestita in GameGUI.start()
+        launch(args);
     }
 }

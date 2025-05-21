@@ -398,6 +398,18 @@ public class Serializer implements ServerSerializerInterface, ClientSerializerIn
         return createActionMessage("acceptFirePower", player, new HashMap<>());
     }
 
+    public GameMessage createListGamesMessage() {
+        return new GameMessage("listGames", null);
+    }
+
+    public GameMessage createCreateGameMessage(String gameId) {
+        return new GameMessage("createGame", gameId);
+    }
+
+    public GameMessage createJoinGameMessage(String gameId) {
+        return new GameMessage("joinGame", gameId);
+    }
+
 
     // PER OBSERVER
     // il resto del procedimento è analogo: creo prima il comando e poi lo serializzo, appena arriva al client

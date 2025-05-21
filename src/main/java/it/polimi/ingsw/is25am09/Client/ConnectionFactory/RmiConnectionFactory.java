@@ -36,6 +36,9 @@ public class RmiConnectionFactory implements ConnectionFactory {
     private ServerUpdateQueue updateQueue; // Only for GUI
     private VirtualViewRmi clientCallback;
 
+    private boolean lobbyMode = true;
+    private String gameId;
+
     public RmiConnectionFactory(String host, int port) {
         this.host = host;
         this.port = port;
@@ -126,6 +129,15 @@ public class RmiConnectionFactory implements ConnectionFactory {
     @Override
     public VirtualServer createMessageSender() {
         return new ServerWrapper();
+    }
+
+    public void setLobbyMode(boolean lobbyMode) {
+        this.lobbyMode = lobbyMode;
+    }
+
+    public void setGameId(String gameId) {
+        this.gameId = gameId;
+        this.lobbyMode = false;
     }
 
     /**

@@ -2,37 +2,29 @@ package it.polimi.ingsw.is25am09.CommunicationLayer.Server;
 
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.RmiServer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server.SocketServer;
-import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
+import it.polimi.ingsw.is25am09.Server.GameManager;
 
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.rmi.RemoteException;
 
-/**
- * Unified server that handles both RMI and Socket connections
- * using the same GameController instance.
- */
 public class UnifiedGameServer {
     private static final int SOCKET_PORT = 5002;
     private static final int RMI_PORT = 1099;
 
-    private final GameController gameController;
+    private final GameManager gameManager;
     private SocketServer socketServer;
     private RmiServer rmiServer;
     private Thread socketServerThread;
 
     public UnifiedGameServer() {
-        // Single GameController instance shared by both protocols
-        this.gameController = GameController.getInstance();
+        this.gameManager = GameManager.getInstance();
     }
 
     public void startServers() {
-        System.out.println("Starting Unified Game Server...");
+        System.out.println("Starting Unified Game Server with Multiple Games Support...");
 
-        // Start RMI Server
         startRmiServer();
-
-        // Start Socket Server
         startSocketServer();
 
         System.out.println("Both servers are running:");
@@ -43,7 +35,7 @@ public class UnifiedGameServer {
 
     private void startRmiServer() {
         try {
-            rmiServer = new RmiServer(gameController); // Passa il GameController condiviso
+            rmiServer = new RmiServer(gameManager);
             rmiServer.startServer();
             System.out.println("RMI Server started successfully");
         } catch (RemoteException e) {
@@ -55,9 +47,8 @@ public class UnifiedGameServer {
     private void startSocketServer() {
         try {
             ServerSocket listenSocket = new ServerSocket(SOCKET_PORT);
-            socketServer = new SocketServer(listenSocket, gameController); // Passa il GameController condiviso
+            socketServer = new SocketServer(listenSocket, gameManager);
 
-            // Run Socket server in separate thread
             socketServerThread = new Thread(() -> {
                 try {
                     socketServer.runServer();
@@ -79,16 +70,16 @@ public class UnifiedGameServer {
     public void shutdown() {
         System.out.println("Shutting down servers...");
 
-        // Shutdown GameController
-        if (gameController != null) {
-            gameController.shutdown();
+        // Shutdown GameManager
+        if (gameManager != null) {
+            gameManager.shutdown();
         }
 
         // Interrupt socket server thread
         if (socketServerThread != null && socketServerThread.isAlive()) {
             socketServerThread.interrupt();
             try {
-                socketServerThread.join(5000); // Wait up to 5 seconds
+                socketServerThread.join(5000);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -100,15 +91,11 @@ public class UnifiedGameServer {
     public static void main(String[] args) {
         UnifiedGameServer server = new UnifiedGameServer();
 
-        // Add shutdown hook for graceful cleanup
         Runtime.getRuntime().addShutdownHook(new Thread(server::shutdown));
 
         try {
             server.startServers();
-
-            // Keep main thread alive
             Thread.currentThread().join();
-
         } catch (Exception e) {
             System.err.println("Server failed: " + e.getMessage());
             e.printStackTrace();
