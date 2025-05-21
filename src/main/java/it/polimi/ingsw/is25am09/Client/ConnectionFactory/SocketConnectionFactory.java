@@ -2,21 +2,29 @@ package it.polimi.ingsw.is25am09.Client.ConnectionFactory;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
 import it.polimi.ingsw.is25am09.Client.GameGUI;
+import it.polimi.ingsw.is25am09.Client.ServerUpdateListener;
 import it.polimi.ingsw.is25am09.Client.ServerUpdateQueue;
 import it.polimi.ingsw.is25am09.Client.UI;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 import javafx.application.Platform;
 
-import javax.sound.midi.SysexMessage;
 import java.io.*;
 import java.net.Socket;
 
+/**
+ * Socket implementation of ConnectionFactory that provides similar functionality
+ * for both GUI and CLI by using a queue-based approach for both
+ */
 public class SocketConnectionFactory implements ConnectionFactory {
     private final String host;
     private final int port;
     private SocketServerHandler serverHandler;
-    private ServerUpdateQueue updateQueue; // Only for GUI
+
+    // Queue managers for both UI types
+    private ServerUpdateQueue guiUpdateQueue; // For GUI
+    private ServerUpdateListener cliUpdateListener; // For CLI
+
     private Socket socket;
     private Thread listenerThread;
 
@@ -30,7 +38,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
 
     @Override
     public void createConnection(UI ui) {
-        // Handle GUI and CLI differently
+        // Handle GUI and CLI differently but with similar pattern
         if (ui instanceof GameGUI) {
             createGUIConnection((GameGUI) ui);
         } else if (ui instanceof GameCLI) {
@@ -43,7 +51,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
      */
     private void createGUIConnection(GameGUI gameGUI) {
         // Initialize the update queue for GUI
-        updateQueue = new ServerUpdateQueue(gameGUI);
+        guiUpdateQueue = new ServerUpdateQueue(gameGUI);
 
         // Create connection in a background thread to not block JavaFX
         new Thread(() -> {
@@ -58,7 +66,9 @@ public class SocketConnectionFactory implements ConnectionFactory {
                 serverHandler = new SocketServerHandler(output);
 
                 // Setup message listener that uses the queue
-                listenerThread = setupGuiMessageListener(input, updateQueue);
+                listenerThread = setupMessageListener(input,
+                        (msg) -> guiUpdateQueue.enqueueGameUpdate(msg),
+                        (err) -> guiUpdateQueue.enqueueError(err));
 
                 // Initialize the GUI with this connection factory
                 Platform.runLater(() -> gameGUI.initialize(this));
@@ -71,7 +81,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
     }
 
     /**
-     * Create connection for CLI without ServerUpdateQueue
+     * Create connection for CLI using ServerUpdateListener
      */
     private void createCLIConnection(GameCLI gameCLI) {
         new Thread(() -> {
@@ -85,13 +95,16 @@ public class SocketConnectionFactory implements ConnectionFactory {
 
                 serverHandler = new SocketServerHandler(output);
 
-                // Setup message listener that directly forwards to CLI
-                listenerThread = setupCliMessageListener(input, gameCLI);
+                // Create the CLI update listener (works like ServerUpdateQueue)
+                cliUpdateListener = new ServerUpdateListener(gameCLI);
 
-                // Set the server and initialize CLI (similar to GUI flow)
+                // Setup message listener using the same pattern as GUI
+                listenerThread = setupMessageListener(input,
+                        (msg) -> cliUpdateListener.enqueueGameUpdate(msg),
+                        (err) -> cliUpdateListener.enqueueError(err));
+
+                // Set the server and initialize CLI
                 gameCLI.setServer(serverHandler);
-
-                // ✅ FIX: Call initialize() instead of run() to match GUI flow
                 gameCLI.initialize(this);
 
             } catch (IOException e) {
@@ -101,47 +114,13 @@ public class SocketConnectionFactory implements ConnectionFactory {
     }
 
     /**
-     * Setup message listener for GUI that uses ServerUpdateQueue
+     * Setup message listener that can be used by both GUI and CLI
+     * Takes callback functions for handling updates and errors
      */
-    private Thread setupGuiMessageListener(BufferedReader input, ServerUpdateQueue updateQueue) {
+    private Thread setupMessageListener(BufferedReader input,
+                                        MessageHandler updateHandler,
+                                        MessageHandler errorHandler) {
         Thread thread = new Thread(() -> {
-            try {
-                String line;
-                while ((line = input.readLine()) != null) {
-                    final String message = line;
-                    switch (message) {
-                        case "update" -> {
-                            String update = input.readLine()
-                                    .replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
-                            // Enqueue the update using ServerUpdateQueue
-                            updateQueue.enqueueGameUpdate(update);
-                        }
-                        case "error" -> {
-                            String error = input.readLine();
-                            // Enqueue the error using ServerUpdateQueue
-                            updateQueue.enqueueError(error);
-                        }
-                        default -> System.err.println("[INVALID MESSAGE]: " + message);
-                    }
-                }
-            } catch (IOException e) {
-                // Enqueue an error about connection loss
-                updateQueue.enqueueError("Lost connection to server: " + e.getMessage());
-            }
-        });
-        thread.start();
-        return thread;
-    }
-
-    /**
-     * Setup message listener for CLI that directly forwards messages
-     */
-    /**
-     * Setup message listener for CLI that handles lobby→game transition correctly
-     */
-    private Thread setupCliMessageListener(BufferedReader input, GameCLI gameCLI) {
-        Thread thread = new Thread(() -> {
-            System.out.println("[CLI LISTENER] Thread started for CLI");
             try {
                 String line;
                 int messageCount = 0;
@@ -149,103 +128,53 @@ public class SocketConnectionFactory implements ConnectionFactory {
                     messageCount++;
                     final String message = line.trim();
 
-                    System.out.println("═══════════════════════════════════════════════════════");
-                    System.out.println("║ [CLI MESSAGE #" + messageCount + "] RECEIVED: '" + message + "'");
-                    System.out.println("║ Length: " + message.length() + " bytes");
-
                     switch (message) {
                         case "update" -> {
-                            System.out.println("🟢 [CLI] DETECTED UPDATE MESSAGE");
                             String updateContent = input.readLine();
                             if (updateContent != null) {
                                 updateContent = updateContent.replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
-                                System.out.println("🟢 [CLI] Update JSON length: " + updateContent.length());
-                                System.out.println("🟢 [CLI] Update JSON preview: " +
-                                        (updateContent.length() > 150 ? updateContent.substring(0, 150) + "..." : updateContent));
 
-                                try {
-                                    // ✅ SEMPRE processa gli update - non filtrare qui
-                                    gameCLI.showUpdate(updateContent);
-                                    System.out.println("🟢 [CLI] Update processed successfully");
-                                } catch (Exception e) {
-                                    System.err.println("🔴 [CLI] Error processing update: " + e.getMessage());
-                                    e.printStackTrace();
-                                }
-                            } else {
-                                System.err.println("🔴 [CLI] Update header found but no JSON content!");
+                                // Forward to appropriate handler
+                                updateHandler.handleMessage(updateContent);
                             }
                         }
                         case "error" -> {
-                            System.out.println("🔶 [CLI] DETECTED ERROR MESSAGE");
                             String errorContent = input.readLine();
                             if (errorContent != null) {
-                                System.out.println("🔶 [CLI] Error content: " + errorContent);
 
-                                // ✅ Check if it's lobby-style response or actual error
-                                if (errorContent.startsWith("GAMES_LIST:") ||
-                                        errorContent.startsWith("GAME_CREATED:") ||
-                                        errorContent.startsWith("JOINED_GAME:")) {
-
-                                    System.out.println("🔶 [CLI] Error content is lobby response - routing to reportError");
-                                    gameCLI.reportError(errorContent);
-                                } else if (errorContent.startsWith("{") && errorContent.endsWith("}")) {
-                                    // È un JSON - processalo come update
-                                    System.out.println("🔶 [CLI] Error content is JSON - processing as update");
-                                    try {
-                                        gameCLI.showUpdate(errorContent);
-                                    } catch (Exception e) {
-                                        System.err.println("🔴 [CLI] Error processing JSON in error message: " + e.getMessage());
-                                        // Fallback: tratta come errore normale
-                                        gameCLI.reportError(errorContent);
-                                    }
-                                } else {
-                                    // È solo testo - processalo come errore normale
-                                    System.out.println("🔶 [CLI] Error content is text - processing as error");
-                                    gameCLI.reportError(errorContent);
-                                }
-                            } else {
-                                System.err.println("🔴 [CLI] Error header found but no content!");
+                                // Forward to appropriate handler
+                                errorHandler.handleMessage(errorContent);
                             }
-                        }
-                        default -> {
-                            System.err.println("🔴 [CLI - UNRECOGNIZED]: '" + message + "' (length: " + message.length() + ")");
-                            // Stampa i primi caratteri per debug
-                            System.out.print("🔴 [CLI] Raw bytes: ");
-                            for (int i = 0; i < Math.min(message.length(), 20); i++) {
-                                System.out.print((int)message.charAt(i) + " ");
-                            }
-                            System.out.println();
                         }
                     }
-                    System.out.println("═══════════════════════════════════════════════════════");
                 }
-                System.out.println("[CLI LISTENER] Input stream closed - exiting listener");
             } catch (IOException e) {
-                System.err.println("[CLI LISTENER] IOException: " + e.getMessage());
                 e.printStackTrace();
-                gameCLI.reportError("Lost connection to server: " + e.getMessage());
-            } catch (Exception e) {
-                System.err.println("[CLI LISTENER] Unexpected exception: " + e.getMessage());
-                e.printStackTrace();
+
+                // Report the error
+                errorHandler.handleMessage("Lost connection to server: " + e.getMessage());
             }
         });
 
-        thread.setName("CLI-MessageListener");
+        thread.setName("Socket-MessageListener");
         thread.setDaemon(false);
         thread.start();
-        System.out.println("[CLI LISTENER] Thread started with name: " + thread.getName());
         return thread;
     }
 
     @Override
     public ServerUpdateQueue getUpdateQueue() {
-        return updateQueue; // Will be null for CLI, but that's expected
+        return guiUpdateQueue; // Will be null for CLI
     }
 
     @Override
     public void closeConnection() {
-        if (updateQueue != null) {
-            updateQueue.shutdown();
+        if (guiUpdateQueue != null) {
+            guiUpdateQueue.shutdown();
+        }
+
+        if (cliUpdateListener != null) {
+            cliUpdateListener.shutdown();
         }
 
         if (listenerThread != null && listenerThread.isAlive()) {
@@ -258,13 +187,12 @@ public class SocketConnectionFactory implements ConnectionFactory {
                 socket.close();
             }
         } catch (IOException e) {
-            System.err.println("Error closing socket: " + e.getMessage());
         }
     }
 
     @Override
     public VirtualServer createMessageSender() {
-        return this.serverHandler;
+        return serverHandler;
     }
 
     public void setLobbyMode(boolean lobbyMode) {
@@ -274,5 +202,13 @@ public class SocketConnectionFactory implements ConnectionFactory {
     public void setGameId(String gameId) {
         this.gameId = gameId;
         this.lobbyMode = false;
+    }
+
+    /**
+     * Callback interface for handling socket messages
+     */
+    @FunctionalInterface
+    private interface MessageHandler {
+        void handleMessage(String message);
     }
 }
