@@ -11,6 +11,7 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
 public class GameController {
     private final GameInterface game;
+    private String gameId;
     private final CommandHistory commandHistory;
     private Thread commandExecutor;
     private volatile boolean running;
@@ -19,8 +20,9 @@ public class GameController {
     // private static GameController instance;
     // public static synchronized GameController getInstance() { ... }
 
-    public GameController() {
-        this.game = new Game();
+    public GameController(String gameId) {
+        this.gameId = gameId;
+        this.game = new Game(this.gameId);
         this.commandHistory = new CommandHistory();
         this.commandExecutor = null;
         this.running = true;

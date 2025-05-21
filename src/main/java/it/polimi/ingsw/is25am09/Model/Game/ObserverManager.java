@@ -11,18 +11,21 @@ import java.util.Map;
 import java.util.HashMap;
 
 public class ObserverManager {
-    // Singleton instance
-    private static ObserverManager instance;
+    // ✅ RIMUOVI SINGLETON - Ogni game avrà la propria istanza
+    // ❌ RIMOSSO: private static ObserverManager instance;
 
     // Serializzatore per convertire gli stati in messaggi
     private final Serializer serializer;
 
-    // Lista delle connessioni socket attive
+    // Lista delle connessioni socket attive PER QUESTO SPECIFICO GAME
     private final List<VirtualView> connections;
 
     private final Map<String, VirtualView> playerConnections;
 
     private final Game game;
+
+    // ✅ Aggiungi identificatore del game per debug
+    private final String gameId;
 
     // Stato corrente
     private String currentState;
@@ -31,13 +34,14 @@ public class ObserverManager {
     private int internalState;
     private String currentCardImage;
 
-    // Costruttore privato per singleton
-    private ObserverManager(Game game) {
+    // ✅ Costruttore pubblico - non più singleton
+    public ObserverManager(Game game, String gameId) {
         this.serializer = new Serializer();
         this.connections = new ArrayList<>();
         this.playerConnections = new HashMap<>();
 
         this.game = game;
+        this.gameId = gameId;
 
         // Stato iniziale
         this.currentState = "WAITING";
@@ -45,15 +49,12 @@ public class ObserverManager {
         this.currentCard = "";
         this.currentCardImage = "";
         this.internalState = 0;
+
+        System.out.println("ObserverManager created for game: " + gameId);
     }
 
-    // Metodo singleton
-    public static synchronized ObserverManager getInstance(Game game) {
-        if (instance == null) {
-            instance = new ObserverManager(game);
-        }
-        return instance;
-    }
+    // ✅ RIMUOVI METODO SINGLETON
+    // ❌ RIMOSSO: public static synchronized ObserverManager getInstance(Game game)
 
     public void addConnection(VirtualView connection, String playerName) {
         synchronized (connections) {
@@ -63,10 +64,12 @@ public class ObserverManager {
                     playerConnections.put(playerName, connection);
                 }
 
+                System.out.println("Player " + playerName + " added to ObserverManager for game: " + gameId);
+                System.out.println("Total connections for game " + gameId + ": " + connections.size());
+
                 // Invia immediatamente lo stato corrente al nuovo client
                 try {
                     StateUpdateMessage initialState = createStateUpdateMessage();
-                    //String jsonMessage = serializer.serializeStateUpdateMessage(initialState);
                     connection.showStateUpdate(initialState);
                 } catch (Exception e) {
                     System.err.println("Errore nell'inviare lo stato iniziale: " + e.getMessage());
@@ -82,6 +85,7 @@ public class ObserverManager {
     public void removeConnection(VirtualView connection) {
         synchronized (connections) {
             connections.remove(connection);
+            System.out.println("Connection removed from game " + gameId + ". Remaining: " + connections.size());
         }
     }
 
@@ -110,10 +114,9 @@ public class ObserverManager {
             // Crea il messaggio di stato
             StateUpdateMessage message = createStateUpdateMessage();
 
-            // Serializza il messaggio
-            //String jsonMessage = serializer.serializeStateUpdateMessage(message);
+            System.out.println("Sending state update for game " + gameId + " to " + connections.size() + " connections");
 
-            // Invia a tutte le connessioni
+            // Invia SOLO alle connessioni di QUESTO game
             synchronized (connections) {
                 for (VirtualView connection : connections) {
                     try {
@@ -156,11 +159,12 @@ public class ObserverManager {
     public void sendGameUpdate(GameUpdateMessage update) {
         if(!playerConnections.isEmpty()) {
             try {
-                //String jsonMessage = serializer.serializeGameUpdateMessage(update);
+                System.out.println("Sending game update for game " + gameId + ": " + update.getMessageType());
 
                 if (update.isBroadcastToAll()) {
-                    // Invia a tutti
+                    // Invia SOLO ai giocatori di QUESTO game
                     synchronized (connections) {
+                        System.out.println("Broadcasting to " + connections.size() + " connections in game " + gameId);
                         for (VirtualView connection : connections) {
                             try {
                                 connection.showGameUpdate(update);
@@ -170,16 +174,17 @@ public class ObserverManager {
                         }
                     }
                 } else {
-                    // Invia solo al giocatore specifico
+                    // Invia solo al giocatore specifico DI QUESTO game
                     VirtualView targetConnection = playerConnections.get(update.getTargetPlayer());
                     if (targetConnection != null) {
+                        System.out.println("Sending to specific player " + update.getTargetPlayer() + " in game " + gameId);
                         try {
                             targetConnection.showGameUpdate(update);
                         } catch (Exception e) {
                             System.err.println("Errore nell'inviare messaggio al giocatore " + update.getTargetPlayer() + ": " + e.getMessage());
                         }
                     } else {
-                        System.err.println("Connessione non trovata per il giocatore: " + update.getTargetPlayer());
+                        System.err.println("Connessione non trovata per il giocatore: " + update.getTargetPlayer() + " in game " + gameId);
                     }
                 }
             } catch (Exception e) {
@@ -187,7 +192,7 @@ public class ObserverManager {
             }
         }
         else {
-            System.err.println("Nessuna connessione disponibile per inviare l'aggiornamento del gioco.");
+            System.err.println("Nessuna connessione disponibile per inviare l'aggiornamento del gioco " + gameId);
         }
     }
 
@@ -212,6 +217,7 @@ public class ObserverManager {
         if (connection != null) {
             removeConnection(connection);
             playerConnections.remove(playerName);
+            System.out.println("Player " + playerName + " removed from game " + gameId);
         }
     }
 }

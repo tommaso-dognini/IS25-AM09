@@ -24,6 +24,7 @@ public class SocketClientHandler implements VirtualViewSocket {
     private String playerName = null;
     private String currentGameId = null;
     private boolean inLobby = true;
+    private boolean pendingGameJoin = false; // ✅ Track if we're transitioning
 
     public SocketClientHandler(Serializer serializer, SocketServer server,
                                BufferedReader input, PrintWriter output,
@@ -56,7 +57,6 @@ public class SocketClientHandler implements VirtualViewSocket {
         }
     }
 
-
     private void handleLobbyMessage(GameMessage message) {
         switch (message.getAction()) {
             case "listGames":
@@ -67,6 +67,7 @@ public class SocketClientHandler implements VirtualViewSocket {
                 String gameId = message.getGameId();
                 if (gameId != null && !gameId.isEmpty()) {
                     this.currentGameId = gameId;
+                    this.pendingGameJoin = true; // ✅ Mark as pending
                     System.out.println("SocketClientHandler " + connectionId + " joined game: " + gameId);
                 }
 
@@ -75,6 +76,7 @@ public class SocketClientHandler implements VirtualViewSocket {
                 break;
             case "addPlayer":
                 if (currentGameId != null) {
+                    // ✅ Handle addPlayer immediately after joinGame
                     joinSpecificGame(message);
                 } else {
                     reportError("No game selected. Use joinGame first.");
@@ -117,12 +119,21 @@ public class SocketClientHandler implements VirtualViewSocket {
             return;
         }
 
-        gameManager.removeFromLobby(connectionId);
-        inLobby = false;
-
+        // ✅ IMPORTANT: Keep inLobby=true until after we send the registration confirmation
         this.playerName = message.getPlayerName();
+
+        // ✅ Remove from lobby but keep inLobby=true temporarily
+        gameManager.removeFromLobby(connectionId);
+
+        // ✅ Associate with game controller
         gameController.associateConnectionWithPlayer(this.playerName, this);
         gameController.createAndAddToPileCommand(message);
+
+        // ✅ Now transition to game mode
+        inLobby = false;
+        pendingGameJoin = false;
+
+        System.out.println("SocketClientHandler " + connectionId + " successfully joined game " + currentGameId + " as " + playerName);
     }
 
     public void setCurrentGame(String gameId) {

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Client;
 
+import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
@@ -37,7 +38,7 @@ public class GameCLI implements UI{
     private Map<String, Object> localModel;
 
     private String gameId;
-    private LobbyInterface lobbyInterface;
+    private CLILobbyInterface lobbyInterface;
     private boolean inLobby = true;
 
     public void setServer(VirtualServer server) {
@@ -121,8 +122,8 @@ public class GameCLI implements UI{
 
     @Override
     public void reportError(String details) {
-        if (inLobby) {
-            handleLobbyResponse(details);
+        if (inLobby && lobbyInterface != null) {
+            lobbyInterface.handleLobbyResponse(details);
         } else {
             System.err.print("\n[ERROR] " + details + "\n> ");
         }
@@ -227,100 +228,6 @@ public class GameCLI implements UI{
         return validActions;
     }
 
-    /*
-    // stampa i messaggi a console (per debug)
-    public static class ConsoleMessageHandler implements MessageHandler {
-        @Override
-        public void sendMessage(String message, SocketServerHandler out) {
-            System.out.println("[DEBUG] Message created: " + message);
-            out.send(message);
-        }
-
-        @Override
-        public void sendBatchMessages(List<String> messages, SocketServerHandler out) {
-            System.out.println("[DEBUG] Batch with " + messages.size() + " messages created");
-            for (String message : messages) {
-                System.out.println("[DEBUG]   - " + message);
-                out.send(message);
-            }
-        }
-    }
-    */
-
-
-    public void initialize() {
-        Scanner scanner = new Scanner(System.in);
-        boolean nameAccepted = false;
-        String tempPlayerName = "";
-
-        System.out.println("........................................................................................................................\n" +
-                "....................................................@@.............@@@@@@......@@@@@....@@@@..@@@@@@...@@@@@............\n" +
-                "...............@@@@@@@@@@@@@.....@@@@@@@@@......@@@@@@...........@@@@@@@@@....@@@@@@@..@@@@@@.@@@@@@...@@@@@............\n" +
-                ".............@@@@@@@@@@@@@@@@....@@@@@@@@@@.....@@@@@@...........@@@@@@@@@.....@@@@@@.@@@@@@...@@@@@..@@@@@.............\n" +
-                ".............@@@@@@@@@@@@@@@....@@@@@@@@@@@.....@@@@@@..........@@@@@@@@@@......@@@@@@@@@@@....@@@@@@.@@@@@.............\n" +
-                ".............@@@@@@...@@@@@@....@@@@@@@@@@@.....@@@@@@..........@@@@@@@@@@@......@@@@@@@@@.....@@@@@@@@@@@..............\n" +
-                ".............@@@@@@...@@.......@@@@@@.@@@@@.....@@@@@@.........@@@@@@.@@@@@.......@@@@@@@.......@@@@@@@@@@..............\n" +
-                ".............@@@@@@............@@@@@@.@@@@@@....@@@@@..........@@@@@..@@@@@.......@@@@@@@.......@@@@@@@@@...............\n" +
-                ".............@@@@@@.@@@@@@@@...@@@@@..@@@@@@....@@@@@..........@@@@@..@@@@@......@@@@@@@@........@@@@@@@@...............\n" +
-                ".............@@@@@@.@@@@@@@...@@@@@@...@@@@@....@@@@@.........@@@@@@@@@@@@@@....@@@@@@@@@@........@@@@@..............@..\n" +
-                ".............@@@@@@..@@@@@@...@@@@@@@@@@@@@@@...@@@@@...@@@...@@@@@@@@@@@@@@...@@@@@@@@@@@@.......@@@@@.................\n" +
-                ".............@@@@@@...@@@@@...@@@@@@@@@@@@@@@...@@@@@@@@@@@...@@@@@....@@@@@..@@@@@@..@@@@@@......@@@@@.................\n" +
-                ".............@@@@@@@@@@@@@@..@@@@@@....@@@@@@..@@@@@@@@@@@@..@@@@@@....@@@@@@@@@@@@....@@@@@......@@@@@.................\n" +
-                "..............@@@@@@@@@@@@...@@@@@@.....@@@@@..@@@@@@@@@@@...@@@@@..............@@.....@@........@@@@@..@@@@@@@@@@@@....\n" +
-                "...............@@@@@@@@@.....@@@..............................@@@@@@@@.....@@@@@...@@@@@..@@@@@@@@@@@@..@@@@@@@@@@@@@...\n" +
-                ".................@.......@@@@@@@@@@.....@@@@@....@@@@@@....@@@@@@@@@@@@@..@@@@@@..@@@@@@..@@@@@@@@@@@@..@@@@@@@@@@@@@...\n" +
-                "......@@@@@@@@@@@@..@@@@@@@@@@@@@@@@...@@@@@@....@@@@@@...@@@@@@@@@@@@@@..@@@@@...@@@@@...@@@@@@@@@@@...@@@@@@@@@@@@@...\n" +
-                ".@@@@@@@@@@@@@@@@@.@@@@@@@@@@@@@@@@@@..@@@@@@....@@@@@@...@@@@@@@@@@@@@@..@@@@@..@@@@@.....@@@@@.........@@@@@..@@@@@...\n" +
-                ".@@@@@@@@@@@@@@@@@.@@@@@@@@@@@@@@@@@@..@@@@@@....@@@@@@...@@@@@@..@@@@@...@@@@@.@@@@@@.....@@@@@@@@@.....@@@@@.@@@@@....\n" +
-                ".@@@@@@@@@@@@@@@@....@@@@@@@..@@@@@@...@@@@@@....@@@@@@...@@@@@...........@@@@@@@@@@@......@@@@@@@@@.....@@@@@@@@@@.....\n" +
-                "......@@@@@@@........@@@@@@...@@@@@@...@@@@@@....@@@@@...@@@@@@...........@@@@@@@@@@......@@@@@@@@@@.....@@@@@@@@@@.....\n" +
-                "......@@@@@@@........@@@@@@..@@@@@@....@@@@@@...@@@@@@...@@@@@@...........@@@@@@@@@@......@@@@@..........@@@@@@@@@@@....\n" +
-                "......@@@@@@@........@@@@@@.@@@@@@.....@@@@@@...@@@@@@...@@@@@@...@@@@@...@@@@@@@@@@@.....@@@@@@@@@@.....@@@@..@@@@@@...\n" +
-                "......@@@@@@@........@@@@@@@@@@@@@.....@@@@@@...@@@@@@...@@@@@@..@@@@@...@@@@@.@@@@@@.....@@@@@@@@@@.....@@@....@@@@....\n" +
-                "......@@@@@@.........@@@@@@@@@@@@@@....@@@@@@..@@@@@@....@@@@@@@@@@@@@...@@@@@..@@@@@@....@@@@@@@@@@....@@@@............\n" +
-                "......@@@@@@.........@@@@@@.@@@@@@@@@...@@@@@@@@@@@@@.....@@@@@@@@@@@....@@@@@...@@@......@@............................\n" +
-                "......@@@@@@.........@@@@@....@@@@@@@...@@@@@@@@@@@@.......@@@@@@@@.....................................................\n" +
-                "......@@@@@@.........@@@@@.....@@@........@@@@@.........................................................................\n" +
-                "......@@@@@@.........@@.................................................................................................\n" +
-                "...............................................................................................@........................\n" +
-                "..............................................................................................@.........................");
-        while (!nameAccepted) {
-            System.out.print("Enter your player name: ");
-            tempPlayerName = scanner.nextLine().trim();
-
-            if (tempPlayerName.isEmpty()) {
-                System.out.println( Color.RED + "Player name cannot be empty"+Color.RESET);
-                continue;
-            }
-
-            commandProcessor.setPlayerName(tempPlayerName);
-
-            // Invia il messaggio di aggiunta del giocatore
-            GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName);
-            try {
-                // Imposta lo stato di attesa PRIMA di inviare il messaggio
-                synchronized (registrationLock) {
-                    registrationPending = true;
-                    registrationSuccess = false;
-                }
-
-                // Invia il messaggio
-                send(addPlayerMessage);
-
-                // Attendi la risposta
-                if (waitForRegistrationConfirmation()) {
-                    playerName = tempPlayerName;
-                    System.out.println("Player name set to: " + playerName);
-                    running = true;
-                    nameAccepted = true;
-                }
-            } catch (Exception e) {
-                System.out.println( Color.RED + "Error serializing add player message: " + e.getMessage()+Color.RESET);
-                continue;
-            }
-        }
-    }
-
     private boolean waitForRegistrationConfirmation() {
         synchronized (registrationLock) {
             try {
@@ -328,16 +235,23 @@ public class GameCLI implements UI{
                 if (registrationPending) {
                     registrationLock.wait(3000);
                 }
+                
+                // Save the success status before resetting
+                boolean wasSuccessful = registrationSuccess;
+                
+                // Reset the flags
+                registrationPending = false;
+                registrationSuccess = false;
+                registrationLock.notify();
 
-                boolean success = registrationSuccess;
-
+                // Return the status we saved
+                return wasSuccessful;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
                 // Reset dei flags dopo l'attesa
                 registrationPending = false;
                 registrationSuccess = false;
-
-                return success;
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+                registrationLock.notify();
                 return false;
             }
         }
@@ -345,44 +259,142 @@ public class GameCLI implements UI{
 
     @Override
     public void run() {
-        if (inLobby && gameId == null) {
-            runLobby();
+        System.out.println("[DEBUG] GameCLI.run() called, gameId=" + gameId);
+
+        if (gameId != null) {
+            System.out.println("[DEBUG] GameCLI: Direct game mode via run()");
+            this.inLobby = false;
+            runGame(); // ✅ Solo runGame(), non più initializeGame()
         } else {
-            runGame();
+            System.out.println("[DEBUG] GameCLI: Connection-only mode, not starting game flow");
         }
     }
 
+    public void initialize(ConnectionFactory connectionFactory) {
+        System.out.println("[DEBUG] GameCLI.initialize() called, inLobby=" + inLobby + ", gameId=" + gameId);
+
+        if (inLobby && gameId == null) {
+            System.out.println("[DEBUG] Lobby mode - showing lobby interface");
+            showLobbyInterface();
+        } else if (gameId != null) {
+            System.out.println("[DEBUG] Direct game mode");
+            this.inLobby = false;
+            runGame(); // ✅ Solo runGame(), non più initializeGame()
+        } else {
+            System.out.println("[DEBUG] Connection-only mode");
+        }
+    }
+
+    private void showLobbyInterface() {
+        System.out.println("[DEBUG] Creating CLILobbyInterface...");
+        lobbyInterface = new CLILobbyInterface(server);
+
+        lobbyInterface.showLobby().thenAccept(selectedGameId -> {
+            System.out.println("[DEBUG] Game selected: " + selectedGameId);
+            this.gameId = selectedGameId;
+            this.inLobby = false;
+
+            System.out.println("[DEBUG] Continuing with game for gameId: " + selectedGameId);
+            runGame(); // ✅ Solo runGame(), non più initializeGame()
+        });
+    }
+
     private void runGame() {
-        // Se il player name non è stato ancora impostato, richiedilo
+        Scanner scanner = new Scanner(System.in);
+
+        // ===== FASE REGISTRAZIONE NOME (da initializeGame) =====
         if (commandProcessor.getPlayerName() == null) {
-            Scanner scanner = new Scanner(System.in);
-            System.out.print("Enter your player name: ");
-            String playerName = scanner.nextLine().trim();
+            boolean nameAccepted = false;
+            String tempPlayerName = "";
 
-            if (!playerName.isEmpty()) {
-                commandProcessor.setPlayerName(playerName);
+            // Mostra ASCII art solo se non abbiamo già un nome
+            System.out.println("........................................................................................................................\n" +
+                    "....................................................@@.............@@@@@@......@@@@@....@@@@..@@@@@@...@@@@@............\n" +
+                    "...............@@@@@@@@@@@@@.....@@@@@@@@@......@@@@@@...........@@@@@@@@@....@@@@@@@..@@@@@@.@@@@@@...@@@@@............\n" +
+                    ".............@@@@@@@@@@@@@@@@....@@@@@@@@@@.....@@@@@@...........@@@@@@@@@.....@@@@@@.@@@@@@...@@@@@..@@@@@.............\n" +
+                    ".............@@@@@@@@@@@@@@@....@@@@@@@@@@@.....@@@@@@..........@@@@@@@@@@......@@@@@@@@@@@....@@@@@@.@@@@@.............\n" +
+                    ".............@@@@@@...@@@@@@....@@@@@@@@@@@.....@@@@@@..........@@@@@@@@@@@......@@@@@@@@@.....@@@@@@@@@@@..............\n" +
+                    ".............@@@@@@...@@.......@@@@@@.@@@@@.....@@@@@@.........@@@@@@.@@@@@.......@@@@@@@.......@@@@@@@@@@..............\n" +
+                    ".............@@@@@@............@@@@@@.@@@@@@....@@@@@..........@@@@@..@@@@@.......@@@@@@@.......@@@@@@@@@...............\n" +
+                    ".............@@@@@@.@@@@@@@@...@@@@@..@@@@@@....@@@@@..........@@@@@..@@@@@......@@@@@@@@........@@@@@@@@...............\n" +
+                    ".............@@@@@@.@@@@@@@...@@@@@@...@@@@@....@@@@@.........@@@@@@@@@@@@@@....@@@@@@@@@@........@@@@@..............@..\n" +
+                    ".............@@@@@@..@@@@@@...@@@@@@@@@@@@@@@...@@@@@...@@@...@@@@@@@@@@@@@@...@@@@@@@@@@@@.......@@@@@.................\n" +
+                    ".............@@@@@@...@@@@@...@@@@@@@@@@@@@@@...@@@@@@@@@@@...@@@@@....@@@@@..@@@@@@..@@@@@@......@@@@@.................\n" +
+                    ".............@@@@@@@@@@@@@@..@@@@@@....@@@@@@..@@@@@@@@@@@@..@@@@@@....@@@@@@@@@@@@....@@@@@......@@@@@.................\n" +
+                    "..............@@@@@@@@@@@@...@@@@@@.....@@@@@..@@@@@@@@@@@...@@@@@..............@@.....@@........@@@@@..@@@@@@@@@@@@....\n" +
+                    "...............@@@@@@@@@.....@@@..............................@@@@@@@@.....@@@@@...@@@@@..@@@@@@@@@@@@..@@@@@@@@@@@@@...\n" +
+                    ".................@.......@@@@@@@@@@.....@@@@@....@@@@@@....@@@@@@@@@@@@@..@@@@@@..@@@@@@..@@@@@@@@@@@@..@@@@@@@@@@@@@...\n" +
+                    "......@@@@@@@@@@@@..@@@@@@@@@@@@@@@@...@@@@@@....@@@@@@...@@@@@@@@@@@@@@..@@@@@...@@@@@...@@@@@@@@@@@...@@@@@@@@@@@@@...\n" +
+                    ".@@@@@@@@@@@@@@@@@.@@@@@@@@@@@@@@@@@@..@@@@@@....@@@@@@...@@@@@@@@@@@@@@..@@@@@..@@@@@.....@@@@@.........@@@@@..@@@@@...\n" +
+                    ".@@@@@@@@@@@@@@@@@.@@@@@@@@@@@@@@@@@@..@@@@@@....@@@@@@...@@@@@@..@@@@@...@@@@@.@@@@@@.....@@@@@@@@@.....@@@@@.@@@@@....\n" +
+                    ".@@@@@@@@@@@@@@@@....@@@@@@@..@@@@@@...@@@@@@....@@@@@@...@@@@@...........@@@@@@@@@@@......@@@@@@@@@.....@@@@@@@@@@.....\n" +
+                    "......@@@@@@@........@@@@@@...@@@@@@...@@@@@@....@@@@@...@@@@@@...........@@@@@@@@@@......@@@@@@@@@@.....@@@@@@@@@@.....\n" +
+                    "......@@@@@@@........@@@@@@..@@@@@@....@@@@@@...@@@@@@...@@@@@@...........@@@@@@@@@@......@@@@@..........@@@@@@@@@@@....\n" +
+                    "......@@@@@@@........@@@@@@.@@@@@@.....@@@@@@...@@@@@@...@@@@@@...@@@@@...@@@@@@@@@@@.....@@@@@@@@@@.....@@@@..@@@@@@...\n" +
+                    "......@@@@@@@........@@@@@@@@@@@@@.....@@@@@@...@@@@@@...@@@@@@..@@@@@...@@@@@.@@@@@@.....@@@@@@@@@@.....@@@....@@@@....\n" +
+                    "......@@@@@@.........@@@@@@@@@@@@@@....@@@@@@..@@@@@@....@@@@@@@@@@@@@...@@@@@..@@@@@@....@@@@@@@@@@....@@@@............\n" +
+                    "......@@@@@@.........@@@@@@.@@@@@@@@@...@@@@@@@@@@@@@.....@@@@@@@@@@@....@@@@@...@@@......@@............................\n" +
+                    "......@@@@@@.........@@@@@....@@@@@@@...@@@@@@@@@@@@.......@@@@@@@@.....................................................\n" +
+                    "......@@@@@@.........@@@@@.....@@@........@@@@@.........................................................................\n" +
+                    "......@@@@@@.........@@.................................................................................................\n" +
+                    "...............................................................................................@........................\n" +
+                    "..............................................................................................@.........................");
+
+            while (!nameAccepted) {
+                System.out.print("Enter your player name: ");
+                tempPlayerName = scanner.nextLine().trim();
+
+                if (tempPlayerName.isEmpty()) {
+                    System.out.println(Color.RED + "Player name cannot be empty" + Color.RESET);
+                    continue;
+                }
+
+                commandProcessor.setPlayerName(tempPlayerName);
+
+                // Invia il messaggio di aggiunta del giocatore
+                GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName);
+                try {
+                    // Imposta lo stato di attesa PRIMA di inviare il messaggio
+                    synchronized (registrationLock) {
+                        registrationPending = true;
+                        registrationSuccess = false;
+                    }
+
+                    // Invia il messaggio
+                    send(addPlayerMessage);
+
+                    // Attendi la risposta
+                    if (waitForRegistrationConfirmation()) {
+                        playerName = tempPlayerName;
+                        System.out.println("Player name set to: " + playerName);
+                        running = true;
+                        nameAccepted = true;
+                    }
+                } catch (Exception e) {
+                    System.out.println(Color.RED + "Error serializing add player message: " + e.getMessage() + Color.RESET);
+                    continue;
+                }
+            }
+        } else {
+            // Nome già impostato, solo per gameId mode
+            if (gameId != null) {
+                String playerName = commandProcessor.getPlayerName();
                 GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(playerName);
-
                 try {
                     server.send(addPlayerMessage);
+                    System.out.println("🔗 Sent player registration for existing game: " + gameId);
                 } catch (Exception e) {
-                    System.err.println("Error adding player: " + e.getMessage());
+                    System.err.println("❌ Error adding player to game: " + e.getMessage());
                     return;
                 }
-            } else {
-                System.out.println("Player name cannot be empty.");
-                return;
             }
+            running = true;
         }
 
-        // Imposta running a true
-        running = true;
-
-        Scanner scanner = new Scanner(System.in);
+        // ===== LOOP PRINCIPALE DEL GIOCO =====
         String input;
-
-        System.out.println("Welcome to Galaxy Trucker!");
-        System.out.println("Type 'help' for available commands or 'quit' to exit.");
+        System.out.println("🌌 Welcome to Galaxy Trucker!");
+        System.out.println("Type 'help' for available commands or 'exit' to quit.");
 
         while (running) {
             printHelp();
@@ -400,7 +412,7 @@ public class GameCLI implements UI{
                     System.out.println(Color.RED + "Error serializing quit message: " + e.getMessage() + Color.RESET);
                     return;
                 }
-                System.out.println("Goodbye!");
+                System.out.println("🌌 Goodbye, space traveler!");
                 continue;
             }
 
@@ -440,7 +452,7 @@ public class GameCLI implements UI{
             }
 
             if (input.equalsIgnoreCase("showpositions")) {
-                System.out.println("Positions: " + localModel.get("flightboard_positions"));
+                System.out.println("📍 Positions: " + localModel.get("flightboard_positions"));
                 continue;
             }
 
@@ -452,49 +464,38 @@ public class GameCLI implements UI{
         }
     }
 
-    private void runLobby() {
-        lobbyInterface = new LobbyInterface(server);
-        gameId = lobbyInterface.runLobby();
-        inLobby = false;
-
-        System.out.print("Enter your player name: ");
-        Scanner scanner = new Scanner(System.in);
-        String playerName = scanner.nextLine().trim();
-
-        if (!playerName.isEmpty()) {
-            commandProcessor.setPlayerName(playerName);
-            GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(playerName);
-
-            try {
-                server.send(addPlayerMessage);
-                runGame();
-            } catch (Exception e) {
-                System.err.println("Error joining game: " + e.getMessage());
-            }
-        }
-    }
-
-    public void handleLobbyResponse(String message) {
-        if (lobbyInterface != null) {
-            lobbyInterface.handleLobbyResponse(message);
-        }
-    }
-
-
     // Metodo per gestire gli update da Socket (per CLI)
     public void showUpdate(String jsonMessage) {
+        // Special cases for registration updates
+        String playerName = commandProcessor.getPlayerName();
+        
+        // Process registration messages even in lobby mode
         if (inLobby) {
-            return; // Ignora aggiornamenti di gioco quando in lobby
-        }
-
-        try {
-            GameMessage baseMessage = null;
-            try {
-                baseMessage = serializer.deserializeMessage(jsonMessage);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+            // If our player name is in the message, it's likely about our registration
+            if (playerName != null && !playerName.isEmpty() && 
+                jsonMessage.contains("\"playerName\":\"" + playerName + "\"")) {
+                System.out.println("[DEBUG] Found our player name in message - processing");
+                // Continue processing
             }
-
+            // Standard registration message types
+            else if (jsonMessage.contains("PLAYER_JOIN") || 
+                     jsonMessage.contains("REGISTRATION_ERROR") ||
+                     jsonMessage.contains("has join the game") ||
+                     jsonMessage.contains("REGISTRATION_SUCCESS")) {
+                System.out.println("[DEBUG] Found registration keyword in message - processing");
+                // Continue processing
+            }
+            else {
+                System.out.println("[DEBUG] Ignoring message in lobby: " + 
+                                  (jsonMessage.length() > 50 ? jsonMessage.substring(0, 50) + "..." : jsonMessage));
+                return; // Ignore other game updates when in lobby
+            }
+        }
+        
+        // Regular processing continues...
+        try {
+            GameMessage baseMessage = serializer.deserializeMessage(jsonMessage);
+            
             if ("stateUpdate".equals(baseMessage.getAction())) {
                 StateUpdateMessage stateUpdate = serializer.deserializeStateUpdateMessage(jsonMessage);
                 handleStateUpdate(stateUpdate);
@@ -1772,31 +1773,53 @@ public class GameCLI implements UI{
     // funzione per gestire gli update mandati dal server (da utilizzare anche nella GUI)
     public void handleGameUpdate(GameUpdateMessage update) {
 
+        // Se siamo in lobby, inoltra i messaggi alla lobby interface
+        if (inLobby && lobbyInterface != null &&
+                !"PLAYER_JOIN".equals(update.getMessageType()) &&
+                !"REGISTRATION_ERROR".equals(update.getMessageType())) {
+
+            System.out.println("[DEBUG] Forwarding to lobby interface: " + update.getMessageType());
+            String lobbyResponse = convertGameUpdateToLobbyResponse(update.getMessageType(),
+                    update.getDescription(), update);
+            lobbyInterface.handleLobbyResponse(lobbyResponse);
+            return;
+        }
+
         if (registrationPending) {
             synchronized (registrationLock) {
+                System.out.println("[DEBUG] Processing update: " + update.getMessageType());
+                
                 switch (update.getMessageType()) {
                     case "REGISTRATION_ERROR" -> {
-                        System.out.println( Color.RED + "\n[ERROR] " + update.getDescription()+Color.RESET);
+                        System.out.println("[DEBUG] Registration error received");
+                        System.out.println(Color.RED + "\n[ERROR] " + update.getDescription()+Color.RESET);
                         registrationSuccess = false;
                         registrationPending = false;
                         registrationLock.notify();
                         return;
                     }
                     case "REGISTRATION_SUCCESS" -> {
+                        System.out.println("[DEBUG] Registration success confirmed");
                         registrationSuccess = true;
                         registrationPending = false;
+                        inLobby = false;
                         registrationLock.notify();
                         // Continua con il processing normale per questo messaggio
                     }
                     case "PLAYER_JOIN" -> {
                         // Se non c'è un messaggio di conferma specifico, usa questo
+                        System.out.println("[DEBUG] Player join message received");
                         Map<String, Object> modelUpdates = update.getModelUpdates();
                         List<String> players = (List<String>) modelUpdates.get("players");
                         if (players != null && !players.isEmpty()) {
                             String lastJoinedPlayer = players.get(players.size() - 1);
+                            System.out.println("[DEBUG] Last joined player: " + lastJoinedPlayer + 
+                                              ", our player: " + commandProcessor.getPlayerName());
                             if (lastJoinedPlayer.equals(commandProcessor.getPlayerName())) {
+                                System.out.println("[DEBUG] Registration confirmed via player join");
                                 registrationSuccess = true;
                                 registrationPending = false;
+                                inLobby = false;
                                 registrationLock.notify();
                             }
                         }
@@ -1804,8 +1827,6 @@ public class GameCLI implements UI{
                 }
             }
         }
-
-
 
         // Mostra il messaggio descrittivo
         System.out.println( Color.RED + "\n[" + update.getMessageType() + "] " + update.getDescription()+Color.RESET);
@@ -1815,6 +1836,34 @@ public class GameCLI implements UI{
         for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
             updateLocalModel(entry.getKey(), entry.getValue());
         }
+    }
+
+    private String convertGameUpdateToLobbyResponse(String messageType, String description, GameUpdateMessage update) {
+        switch (messageType) {
+            case "GAMES_LIST":
+                return "GAMES_LIST:" + description;
+            case "GAME_CREATED":
+                return "GAME_CREATED:" + extractGameIdFromDescription(description);
+            case "JOINED_GAME":
+                return "JOINED_GAME:" + extractGameIdFromDescription(description);
+            case "REGISTRATION_ERROR":
+            case "ERROR":
+                return "ERROR: " + description;
+            default:
+                return description;
+        }
+    }
+
+    private String extractGameIdFromDescription(String description) {
+        // Extract game ID from description
+        if (description.contains("'")) {
+            int start = description.indexOf("'") + 1;
+            int end = description.indexOf("'", start);
+            if (end > start) {
+                return description.substring(start, end);
+            }
+        }
+        return description;
     }
 
     // tutti i parametri, si basa sul nome della key della mappa
@@ -1923,11 +1972,11 @@ public class GameCLI implements UI{
         }
     }
 
-
-//    public static void main(String[] args) {
-//        // Esempio di utilizzo con un handler che stampa a console
-//        // qui ci vanno socket o RMI
-//        GameCLI cli = new GameCLI(new ConsoleMessageHandler());
-//        cli.run();
-//    }
+    /**
+     * Metodo per disabilitare completamente la lobby interna
+     */
+    public void setLobbyMode(boolean lobbyMode) {
+        this.inLobby = lobbyMode;
+        System.out.println("🔧 GameCLI: Lobby mode set to " + lobbyMode);
+    }
 }

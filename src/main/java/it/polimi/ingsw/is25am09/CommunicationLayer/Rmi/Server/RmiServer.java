@@ -22,6 +22,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
 
     private final GameManager gameManager;
     private final Map<String, VirtualViewRmi> lobbyClients;
+    private final Map<VirtualViewRmi, String> callbackToGameId;
     private final Map<String, String> clientToGame;
     private final AtomicLong connectionCounter = new AtomicLong(0);
 
@@ -29,6 +30,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         super();
         this.gameManager = gameManager;
         this.lobbyClients = new HashMap<>();
+        this.callbackToGameId = new HashMap<>();
         this.clientToGame = new HashMap<>();
     }
 
@@ -93,32 +95,27 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     }
 
     private void handleLobbyMessage(GameMessage message) {
-        // ✅ Per messaggi di lobby, trova il primo client disponible
         if (lobbyClients.isEmpty()) {
             System.err.println("No clients in lobby to handle message: " + message.getAction());
             return;
         }
 
-        // Usa il primo client disponibile per i messaggi di lobby
-        String firstClientId = lobbyClients.keySet().iterator().next();
-        gameManager.routeLobbyMessage(firstClientId, message);
+        // ✅ Usa il primo client disponibile e il suo ID corretto
+        Map.Entry<String, VirtualViewRmi> firstClient = lobbyClients.entrySet().iterator().next();
+        String clientId = firstClient.getKey();
+
+        System.out.println("Routing lobby message " + message.getAction() + " to client: " + clientId);
+        gameManager.routeLobbyMessage(clientId, message);
     }
 
     private void handleGameMessage(String playerName, GameMessage message) {
-        String gameId = clientToGame.get(playerName);
-
-        if ("addPlayer".equals(message.getAction()) && gameId == null) {
-            try {
-                VirtualViewRmi callback = lobbyClients.get(playerName);
-                if (callback != null) {
-                    callback.reportError("Must join a game first. Use joinGame command.");
-                }
-            } catch (RemoteException e) {
-                System.err.println("Error sending error message: " + e.getMessage());
-            }
+        // ✅ Per addPlayer senza gameId, cerca tra i callback attivi
+        if ("addPlayer".equals(message.getAction())) {
+            handleAddPlayerMessage(playerName, message);
             return;
         }
 
+        String gameId = clientToGame.get(playerName);
         if (gameId == null) {
             System.err.println("Player not in any game: " + playerName);
             return;
@@ -130,14 +127,53 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
             return;
         }
 
-        if ("addPlayer".equals(message.getAction())) {
-            VirtualViewRmi callback = lobbyClients.remove(playerName);
-            if (callback != null) {
-                gameController.associateConnectionWithPlayer(playerName, callback);
-            }
+        gameController.createAndAddToPileCommand(message);
+    }
+
+    private void handleAddPlayerMessage(String playerName, GameMessage message) {
+        // ✅ Trova il callback del client che deve fare addPlayer
+        VirtualViewRmi clientCallback = null;
+        String clientId = null;
+
+        // Cerca tra i client in lobby
+        for (Map.Entry<String, VirtualViewRmi> entry : lobbyClients.entrySet()) {
+            clientCallback = entry.getValue();
+            clientId = entry.getKey();
+            break; // Prendi il primo (dovrebbe essere uno solo)
         }
 
+        if (clientCallback == null) {
+            System.err.println("No callback found for addPlayer: " + playerName);
+            return;
+        }
+
+        // ✅ Cerca il gameId per questo callback
+        String gameId = callbackToGameId.get(clientCallback);
+        if (gameId == null) {
+            try {
+                clientCallback.reportError("Must join a game first. Use joinGame command.");
+            } catch (RemoteException e) {
+                System.err.println("Error sending error message: " + e.getMessage());
+            }
+            return;
+        }
+
+        // ✅ Ora processa normalmente
+        GameController gameController = gameManager.getGame(gameId);
+        if (gameController == null) {
+            System.err.println("Game not found: " + gameId);
+            return;
+        }
+
+        // ✅ Rimuovi dalla lobby e registra nel gioco
+        lobbyClients.remove(clientId);
+        gameManager.removeFromLobby(clientId);
+
+        clientToGame.put(playerName, gameId);
+        gameController.associateConnectionWithPlayer(playerName, clientCallback);
         gameController.createAndAddToPileCommand(message);
+
+        System.out.println("Player " + playerName + " added to game " + gameId);
     }
 
     private String generateConnectionId(String playerName) {
@@ -146,18 +182,20 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
 
     private class LobbyRmiConnection implements it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView {
         private final VirtualViewRmi callback;
-        private final String playerName;
+        private final String clientId;
 
-        public LobbyRmiConnection(VirtualViewRmi callback, String playerName) {
+        public LobbyRmiConnection(VirtualViewRmi callback, String clientId) {
             this.callback = callback;
-            this.playerName = playerName;
+            this.clientId = clientId;
         }
 
         @Override
         public void reportError(String errorDetails) throws RemoteException {
             if (errorDetails.startsWith("JOINED_GAME:")) {
                 String gameId = errorDetails.substring("JOINED_GAME:".length());
-                clientToGame.put(playerName, gameId);
+                // ✅ Mappa il callback al gameId invece del nome
+                callbackToGameId.put(callback, gameId);
+                System.out.println("Client " + clientId + " mapped to game: " + gameId);
             }
             callback.reportError(errorDetails);
         }

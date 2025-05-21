@@ -41,6 +41,7 @@ public class AppLauncher extends Application {
             connectionFactory.createConnection(gameGUI);
         }
     }
+
     @Override
     public void stop() {
         if (connectionFactory != null) {
@@ -53,8 +54,15 @@ public class AppLauncher extends Application {
         String host = "localhost";
         int port = 5002;
 
-        System.out.println("Choose connection type: Socket or RMI?");
         Scanner sc = new Scanner(System.in);
+
+        System.out.println("🌌 GALAXY TRUCKER LAUNCHER");
+        System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+
+        System.out.println("🔗 Choose connection type:");
+        System.out.println("   Socket (default) / RMI");
+        System.out.print("🚀 > ");
+
         String connectionChoice = sc.nextLine().trim();
         String connectionType = null;
 
@@ -68,51 +76,66 @@ public class AppLauncher extends Application {
         switch (connectionType) {
             case "socket" -> {
                 connectionFactory = new SocketConnectionFactory(host, port);
-                System.out.println("Using Socket connection to " + host + ":" + port);
+                System.out.println("✅ Using Socket connection to " + host + ":" + port);
             }
             case "rmi" -> {
                 connectionFactory = new RmiConnectionFactory(host, port);
-                System.out.println("Using RMI connection to " + host);
+                System.out.println("✅ Using RMI connection to " + host);
             }
             default -> {
-                System.err.println("Unknown connection type: " + connectionType + ". Using Socket as default.");
+                System.err.println("❌ Unknown connection type: " + connectionType + ". Using Socket as default.");
                 connectionFactory = new SocketConnectionFactory(host, port);
             }
         }
 
-        System.out.println("Choose user interface: TUI or GUI?");
+        System.out.println("\n💻 Choose user interface:");
+        System.out.println("   GUI (default) / TUI");
+        System.out.print("🚀 > ");
+
         String uiChoice = sc.nextLine().trim();
 
+        // CRITICAL FIX: DO NOT close the scanner! This closes System.in and breaks LobbyInterface
+        // sc.close(); // ❌ This line was causing the "No line found" exception
+
         if ("TUI".equalsIgnoreCase(uiChoice)) {
+            System.out.println("✅ Starting Terminal User Interface...");
             startCLIWithLobby();
         } else {
+            System.out.println("✅ Starting Graphical User Interface...");
             startGUIWithLobby(args);
         }
     }
 
     private static void startCLIWithLobby() {
-        GameCLI gameCLI = new GameCLI();
+        System.out.println("🔗 Establishing connection to mission control...");
+        System.out.println("📡 Initializing lobby interface...");
 
-        connectionFactory.createConnection(gameCLI);
+        // Create GameCLI exactly like GameGUI approach
+        GameCLI gameCLI = new GameCLI();
+        // Don't set gameId - keep inLobby = true
+
+        System.out.println("[DEBUG] Creating GameCLI: SUCCESS");
+        System.out.println("[DEBUG] ConnectionFactory type: " + connectionFactory.getClass().getSimpleName());
 
         try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            System.out.println("[DEBUG] About to call createConnection()...");
+
+            // Use the same connection approach as GUI
+            connectionFactory.createConnection(gameCLI);
+
+            System.out.println("[DEBUG] createConnection() call completed");
+
+        } catch (Exception e) {
+            System.err.println("[ERROR] Exception in startCLIWithLobby: " + e.getMessage());
+            e.printStackTrace();
         }
-
-        LobbyInterface lobby = new LobbyInterface(connectionFactory.createMessageSender());
-        selectedGameId = lobby.runLobby();
-
-        gameCLI.setGameId(selectedGameId);
-        gameCLI.run();
     }
 
     private static void startGUIWithLobby(String[] args) {
         selectedGameId = null;
 
-        System.out.println("Starting GUI with lobby interface...");
-        System.out.println("The lobby will appear after GUI initialization...");
+        System.out.println("🖥️ Initializing GUI interface...");
+        System.out.println("🌌 The lobby will appear after GUI initialization...");
 
         // Avvia JavaFX direttamente - la lobby sarà gestita in GameGUI.start()
         launch(args);

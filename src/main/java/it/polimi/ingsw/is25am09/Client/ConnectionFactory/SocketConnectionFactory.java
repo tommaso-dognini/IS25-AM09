@@ -87,9 +87,11 @@ public class SocketConnectionFactory implements ConnectionFactory {
                 // Setup message listener that directly forwards to CLI
                 listenerThread = setupCliMessageListener(input, gameCLI);
 
-                // Set the server and start CLI
+                // Set the server and initialize CLI (similar to GUI flow)
                 gameCLI.setServer(serverHandler);
-                gameCLI.run();
+
+                // ✅ FIX: Call initialize() instead of run() to match GUI flow
+                gameCLI.initialize(this);
 
             } catch (IOException e) {
                 gameCLI.reportError("Failed to connect to server: " + e.getMessage());
@@ -139,6 +141,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
                 String line;
                 while ((line = input.readLine()) != null) {
                     final String message = line;
+                    System.out.println("[CLI]: " + message);
                     switch (message) {
                         case "update" -> {
                             String update = input.readLine()

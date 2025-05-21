@@ -69,12 +69,18 @@ public class RmiConnectionFactory implements ConnectionFactory {
                 // Create callback for GUI
                 clientCallback = new GuiCallback(updateQueue);
 
+                // ✅ IMPORTANTE: Registra IMMEDIATAMENTE il client in lobby
+                String tempClientId = "lobby_client_" + System.currentTimeMillis();
+                rmiServer.registerClient(tempClientId, clientCallback);
+
                 System.out.println("RMI GUI connection established to " + host);
+                System.out.println("Client registered in lobby with ID: " + tempClientId);
 
                 // Initialize GUI
                 Platform.runLater(() -> gameGUI.initialize(this));
 
             } catch (Exception e) {
+                e.printStackTrace(); // ✅ Debug per vedere eventuali errori
                 Platform.runLater(() ->
                         gameGUI.reportError("RMI connection failed: " + e.getMessage()));
             }
@@ -94,13 +100,21 @@ public class RmiConnectionFactory implements ConnectionFactory {
                 // Create callback for CLI
                 clientCallback = new CliCallback(gameCLI);
 
-                System.out.println("RMI CLI connection established to " + host);
+                // ✅ IMPORTANTE: Registra IMMEDIATAMENTE il client in lobby per CLI
+                String tempClientId = "lobby_cli_" + System.currentTimeMillis();
+                rmiServer.registerClient(tempClientId, clientCallback);
 
-                // Set server and start CLI
+                System.out.println("RMI CLI connection established to " + host);
+                System.out.println("CLI client registered in lobby with ID: " + tempClientId);
+
+                // Set server and initialize CLI (similar to GUI flow)
                 gameCLI.setServer(new ServerWrapper());
-                gameCLI.run();
+
+                // ✅ FIX: Call initialize() instead of run() to match GUI flow
+                gameCLI.initialize(this);
 
             } catch (Exception e) {
+                e.printStackTrace(); // ✅ Debug
                 gameCLI.reportError("RMI connection failed: " + e.getMessage());
             }
         }).start();
@@ -212,11 +226,16 @@ public class RmiConnectionFactory implements ConnectionFactory {
     private class ServerWrapper implements VirtualServer {
         @Override
         public void send(GameMessage message) throws RemoteException {
-            // Register client callback on first addPlayer message
+            // ✅ Debug per vedere i messaggi inviati
+            System.out.println("RMI ServerWrapper.send(): " + message.getAction() +
+                    " (playerName: " + message.getPlayerName() +
+                    ", gameId: " + message.getGameId() + ")");
+
+            // ✅ Per addPlayer, registra nuovamente con il nome del giocatore
             if ("addPlayer".equals(message.getAction()) && clientCallback != null) {
                 String playerName = message.getPlayerName();
                 rmiServer.registerClient(playerName, clientCallback);
-                System.out.println("Registered RMI client for player: " + playerName);
+                System.out.println("Re-registered RMI client with player name: " + playerName);
             }
 
             // Send message to server

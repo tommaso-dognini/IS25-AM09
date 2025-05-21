@@ -58,6 +58,7 @@ public class Game implements GameInterface {
     private State checkTurnState;
     private State rewardState;
     private final ObserverManager observerManager;
+    private final String gameId;
 
 
 
@@ -65,7 +66,7 @@ public class Game implements GameInterface {
     // Constructors
     //--------------------------------------------------------
 
-    public Game() {
+    public Game(String gameId) {
         this.allPlayers = new ArrayList<>();
         this.totalResourceMap = new HashMap<>();
         this.totalResourceMap.put(ResourceType.RED, 12);
@@ -83,6 +84,7 @@ public class Game implements GameInterface {
         this.gameLevel = 2; // hard coded for now
         this.currentState = null;
         this.statesMap = new HashMap<>();
+        this.gameId = gameId;
         try {
             initGame();
         } catch (Exception e) {
@@ -91,7 +93,7 @@ public class Game implements GameInterface {
         this.internalState = 0;
         this.players = new ArrayList<>();
 
-        this.observerManager = ObserverManager.getInstance(this);
+        this.observerManager = new ObserverManager(this, this.gameId);
     }
 
     // Initializes the game loading FlightBoard, ShipComponents and Cards and resources
