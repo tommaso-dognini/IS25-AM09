@@ -644,7 +644,10 @@ public class GUILobbyInterface {
                 FadeTransition fade = new FadeTransition(Duration.seconds(0.5), stage.getScene().getRoot());
                 fade.setFromValue(1.0);
                 fade.setToValue(0.0);
-                fade.setOnFinished(e -> stage.close());
+                fade.setOnFinished(e -> {
+                    // Just complete the future, don't close the stage
+                    resultFuture.complete(gameId);
+                });
                 fade.play();
             }
             else if (message.toLowerCase().contains("shutting down")) {

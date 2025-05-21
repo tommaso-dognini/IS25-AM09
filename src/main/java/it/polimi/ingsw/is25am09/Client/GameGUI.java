@@ -11,6 +11,7 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
+import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -20,6 +21,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -277,36 +279,45 @@ public class GameGUI extends Application implements UI{
             this.messageSender = connectionFactory.createMessageSender();
             showLoginDialogAndWaitForConfirmation();
         }
+        primaryStage.show();
     }
 
 
-    private void showLobbyInterface() {
-        if (primaryStage == null) {
-            return;
+private void showLobbyInterface() {
+    if (primaryStage == null || messageSender == null) {
+        return;
+    }
+
+    lobbyInterface = new GUILobbyInterface(messageSender);
+
+    lobbyInterface.showLobby(primaryStage).thenAccept(selectedGameId -> {
+        this.gameId = selectedGameId;
+        this.inLobby = false;
+
+        // Stop any animations before proceeding to avoid conflicts
+        if (lobbyInterface != null) {
+            lobbyInterface.cleanup(); 
         }
 
-        if (messageSender == null) {
-            return;
-        }
-
-        lobbyInterface = new GUILobbyInterface(messageSender);
-
-        lobbyInterface.showLobby(primaryStage).thenAccept(selectedGameId -> {
-            this.gameId = selectedGameId;
-            this.inLobby = false;
-
+        // Use a sequential approach to avoid animation conflicts
+        Platform.runLater(() -> {
+            // Recreate the game scene first
+            recreateGameScene();
+            
+            // Allow the scene to render
             Platform.runLater(() -> {
-
-                // ✅ IMPORTANTE: Ricrea la scena del gioco invece di quella della lobby
-                recreateGameScene();
-
-                // Ora mostra login per entrare nel gioco con la stessa connessione
+                // Now it's safe to show login
                 showLoginDialogAndWaitForConfirmation();
             });
         });
-    }
+    });
+}
 
     private void recreateGameScene() {
+
+            if (!primaryStage.isShowing()) {
+        primaryStage.show();
+    }
 
         // Ricrea tutti i componenti della UI del gioco
         root = new BorderPane();
@@ -342,9 +353,8 @@ public class GameGUI extends Application implements UI{
         primaryStage.setScene(gameScene);
 
         // Assicurati che la finestra sia visibile
-        if (!primaryStage.isShowing()) {
-            primaryStage.show();
-        }
+    primaryStage.toFront();
+    primaryStage.requestFocus();
 
         addScrollPaneStyles();
     }
@@ -359,9 +369,33 @@ public class GameGUI extends Application implements UI{
      * Mostra il dialog di login e attende la conferma della registrazione
      */
     public void showLoginDialogAndWaitForConfirmation() {
-        // Mostra il dialog di login
+        // Force the primary stage to be visible first
+        primaryStage.show();
+        primaryStage.toFront();
+        
+        // Instead of using PauseTransition and showing dialog in its callback,
+        // which triggers the "showAndWait is not allowed during animation" error,
+        // use Platform.runLater directly with a slight delay
+        
+        // First, ensure any pending animations are done
+        if (lobbyInterface != null) {
+            lobbyInterface.cleanup(); // Make sure animations are stopped
+        }
+        
+        // Schedule the dialog to show on the next UI cycle
+        Platform.runLater(() -> {
+        try {
+            // Add a small sleep to ensure any animation cycle is completed
+            Thread.sleep(50);
+        } catch (InterruptedException ignored) {}
+        
+        // Now show the login dialog safely
         LoginDialog loginDialog = new LoginDialog();
         Optional<String> result = loginDialog.showAndWait();
+
+        // Make sure the primary stage stays visible
+        primaryStage.show();
+        primaryStage.toFront();
 
         if (!result.isPresent()) {
             // User cancelled
@@ -399,12 +433,13 @@ public class GameGUI extends Application implements UI{
 
             // Mostro un dialog di attesa con stile spaziale
             showStyledWaitingDialog();
-        } catch (Exception e) {
-            DialogHelper.showErrorDialog("Connection Error", "Error during login: " + e.getMessage());
+        } catch (Exception er) {
+            DialogHelper.showErrorDialog("Connection Error", "Error during login: " + er.getMessage());
             // Riprova
             DialogHelper.closeCurrentDialogs();
             showLoginDialogAndWaitForConfirmation();
         }
+    });
     }
 
     private void showStyledWaitingDialog() {
@@ -751,19 +786,27 @@ public class GameGUI extends Application implements UI{
                 registrationLock.notify();
             }
 
+            DialogHelper.closeCurrentDialogs();
+
             if(update.getDescription().contains("already started")) {
                 DialogHelper.closeCurrentDialogs();
                 Platform.runLater(() -> DialogHelper.showErrorDialog(
                         "Registration Error",
                         update.getDescription()
                 ));
-                primaryStage.close();
                 return;
             }
-            Platform.runLater(() -> DialogHelper.showErrorDialog(
-                    "Registration Error",
-                    update.getDescription()
-            ));
+            
+            final String errorMessage = update.getDescription();
+            Platform.runLater(() -> {
+                // Show error dialog first
+                DialogHelper.showErrorDialog(
+                        "Registration Error",
+                        errorMessage
+                );
+                // Then show login dialog after error is dismissed
+                showLoginDialogAndWaitForConfirmation();
+            });
         }
         else if((update.getDescription()).contains("Connection reset"))
         {
