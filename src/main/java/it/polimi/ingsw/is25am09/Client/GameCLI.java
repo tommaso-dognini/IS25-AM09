@@ -330,7 +330,10 @@ private void performQuit() {
         lobbyInterface.showLobby().thenAccept(selectedGameId -> {
             System.out.println("[DEBUG] Game selected: " + selectedGameId);
             this.gameId = selectedGameId;
-            this.inLobby = false;
+
+            // ✅ IMPORTANTE: NON impostare subito inLobby = false
+            // Lo faremo solo DOPO aver registrato il player
+            System.out.println("[DEBUG] Mantengo inLobby=true fino alla registrazione del player");
 
             System.out.println("[DEBUG] Continuing with game for gameId: " + selectedGameId);
             runGame(); // ✅ Solo runGame(), non più initializeGame()
@@ -495,46 +498,81 @@ private void performQuit() {
 
     // Metodo per gestire gli update da Socket (per CLI)
     public void showUpdate(String jsonMessage) {
+        System.out.println("[GAMECLI] showUpdate() called - inLobby=" + inLobby + ", gameId=" + gameId);
+
         // Special cases for registration updates
         String playerName = commandProcessor.getPlayerName();
-        
-        // Process registration messages even in lobby mode
-        if (inLobby) {
+
+        // ✅ FIX: Process registration messages quando abbiamo un gameId (transizione lobby→game)
+        if (gameId != null && playerName != null && !playerName.isEmpty()) {
+
+            // Se abbiamo un gameId ma siamo ancora inLobby, significa che stiamo facendo la transizione
+            if (inLobby) {
+                System.out.println("[GAMECLI] Processing transition from lobby to game");
+
+                // Processa tutti i messaggi durante la transizione
+                if (jsonMessage.contains("PLAYER_JOIN") ||
+                        jsonMessage.contains("REGISTRATION_ERROR") ||
+                        jsonMessage.contains("has join the game") ||
+                        jsonMessage.contains("REGISTRATION_SUCCESS") ||
+                        jsonMessage.contains("\"playerName\":\"" + playerName + "\"")) {
+
+                    System.out.println("[GAMECLI] Processing registration message during transition");
+                    // Continua con il processing normale
+                } else {
+                    System.out.println("[GAMECLI] Processing general game message during transition");
+                    // Processa anche messaggi generali del gioco durante la transizione
+                }
+            }
+        }
+        // Messaggi di lobby normale (quando gameId è null)
+        else if (inLobby && gameId == null) {
             // If our player name is in the message, it's likely about our registration
-            if (playerName != null && !playerName.isEmpty() && 
-                jsonMessage.contains("\"playerName\":\"" + playerName + "\"")) {
-                System.out.println("[DEBUG] Found our player name in message - processing");
+            if (playerName != null && !playerName.isEmpty() &&
+                    jsonMessage.contains("\"playerName\":\"" + playerName + "\"")) {
+                System.out.println("[GAMECLI] Found our player name in lobby message - processing");
                 // Continue processing
             }
             // Standard registration message types
-            else if (jsonMessage.contains("PLAYER_JOIN") || 
-                     jsonMessage.contains("REGISTRATION_ERROR") ||
-                     jsonMessage.contains("has join the game") ||
-                     jsonMessage.contains("REGISTRATION_SUCCESS")) {
-                System.out.println("[DEBUG] Found registration keyword in message - processing");
+            else if (jsonMessage.contains("PLAYER_JOIN") ||
+                    jsonMessage.contains("REGISTRATION_ERROR") ||
+                    jsonMessage.contains("has join the game") ||
+                    jsonMessage.contains("REGISTRATION_SUCCESS")) {
+                System.out.println("[GAMECLI] Found registration keyword in lobby message - processing");
                 // Continue processing
             }
             else {
-                System.out.println("[DEBUG] Ignoring message in lobby: " + 
-                                  (jsonMessage.length() > 50 ? jsonMessage.substring(0, 50) + "..." : jsonMessage));
-                return; // Ignore other game updates when in lobby
+                System.out.println("[GAMECLI] Ignoring non-registration message in pure lobby mode: " +
+                        (jsonMessage.length() > 50 ? jsonMessage.substring(0, 50) + "..." : jsonMessage));
+                return; // Ignore other game updates when in pure lobby mode
             }
         }
-        
+
         // Regular processing continues...
         try {
+            System.out.println("[GAMECLI] Attempting to deserialize message...");
             GameMessage baseMessage = serializer.deserializeMessage(jsonMessage);
-            
+            System.out.println("[GAMECLI] Deserialized base message, action: " + baseMessage.getAction());
+
             if ("stateUpdate".equals(baseMessage.getAction())) {
+                System.out.println("[GAMECLI] Processing as StateUpdateMessage");
                 StateUpdateMessage stateUpdate = serializer.deserializeStateUpdateMessage(jsonMessage);
                 handleStateUpdate(stateUpdate);
             } else {
+                System.out.println("[GAMECLI] Processing as GameUpdateMessage");
                 GameUpdateMessage gameUpdate = serializer.deserializeGameUpdateMessage(jsonMessage);
+                System.out.println("[GAMECLI] GameUpdate type: " + gameUpdate.getMessageType());
                 handleGameUpdate(gameUpdate);
             }
+            System.out.println("[GAMECLI] Message processing completed successfully");
         } catch (IOException e) {
-            System.err.println("Errore nella gestione dell'aggiornamento: " + e.getMessage());
+            System.err.println("[GAMECLI] Error in message processing: " + e.getMessage());
             e.printStackTrace();
+            System.err.println("[GAMECLI] Problematic JSON: " + jsonMessage);
+        } catch (Exception e) {
+            System.err.println("[GAMECLI] Unexpected error in message processing: " + e.getMessage());
+            e.printStackTrace();
+            System.err.println("[GAMECLI] Problematic JSON: " + jsonMessage);
         }
     }
 
@@ -1801,13 +1839,14 @@ private void performQuit() {
 
     // funzione per gestire gli update mandati dal server (da utilizzare anche nella GUI)
     public void handleGameUpdate(GameUpdateMessage update) {
+        System.out.println("[GAMECLI] handleGameUpdate: type=" + update.getMessageType() + ", inLobby=" + inLobby + ", gameId=" + gameId);
 
-        // Se siamo in lobby, inoltra i messaggi alla lobby interface
-        if (inLobby && lobbyInterface != null &&
+        // ✅ Se siamo in lobby PURA (senza gameId), inoltra alla lobby interface
+        if (inLobby && gameId == null && lobbyInterface != null &&
                 !"PLAYER_JOIN".equals(update.getMessageType()) &&
                 !"REGISTRATION_ERROR".equals(update.getMessageType())) {
 
-            System.out.println("[DEBUG] Forwarding to lobby interface: " + update.getMessageType());
+            System.out.println("[GAMECLI] Forwarding to lobby interface: " + update.getMessageType());
             String lobbyResponse = convertGameUpdateToLobbyResponse(update.getMessageType(),
                     update.getDescription(), update);
             lobbyInterface.handleLobbyResponse(lobbyResponse);
@@ -1816,11 +1855,11 @@ private void performQuit() {
 
         if (registrationPending) {
             synchronized (registrationLock) {
-                System.out.println("[DEBUG] Processing update: " + update.getMessageType());
-                
+                System.out.println("[GAMECLI] Processing registration update: " + update.getMessageType());
+
                 switch (update.getMessageType()) {
                     case "REGISTRATION_ERROR" -> {
-                        System.out.println("[DEBUG] Registration error received");
+                        System.out.println("[GAMECLI] Registration error received");
                         System.out.println(Color.RED + "\n[ERROR] " + update.getDescription()+Color.RESET);
                         registrationSuccess = false;
                         registrationPending = false;
@@ -1828,27 +1867,35 @@ private void performQuit() {
                         return;
                     }
                     case "REGISTRATION_SUCCESS" -> {
-                        System.out.println("[DEBUG] Registration success confirmed");
+                        System.out.println("[GAMECLI] Registration success confirmed");
                         registrationSuccess = true;
                         registrationPending = false;
+
+                        // ✅ IMPORTANTE: Solo ora esci dalla modalità lobby
                         inLobby = false;
+                        System.out.println("[GAMECLI] Successfully transitioned from lobby to game mode");
+
                         registrationLock.notify();
                         // Continua con il processing normale per questo messaggio
                     }
                     case "PLAYER_JOIN" -> {
                         // Se non c'è un messaggio di conferma specifico, usa questo
-                        System.out.println("[DEBUG] Player join message received");
+                        System.out.println("[GAMECLI] Player join message received");
                         Map<String, Object> modelUpdates = update.getModelUpdates();
                         List<String> players = (List<String>) modelUpdates.get("players");
                         if (players != null && !players.isEmpty()) {
                             String lastJoinedPlayer = players.get(players.size() - 1);
-                            System.out.println("[DEBUG] Last joined player: " + lastJoinedPlayer + 
-                                              ", our player: " + commandProcessor.getPlayerName());
+                            System.out.println("[GAMECLI] Last joined player: " + lastJoinedPlayer +
+                                    ", our player: " + commandProcessor.getPlayerName());
                             if (lastJoinedPlayer.equals(commandProcessor.getPlayerName())) {
-                                System.out.println("[DEBUG] Registration confirmed via player join");
+                                System.out.println("[GAMECLI] Registration confirmed via player join");
                                 registrationSuccess = true;
                                 registrationPending = false;
+
+                                // ✅ IMPORTANTE: Solo ora esci dalla modalità lobby
                                 inLobby = false;
+                                System.out.println("[GAMECLI] Successfully transitioned from lobby to game mode");
+
                                 registrationLock.notify();
                             }
                         }
@@ -1858,7 +1905,7 @@ private void performQuit() {
         }
 
         // Mostra il messaggio descrittivo
-        System.out.println( Color.RED + "\n[" + update.getMessageType() + "] " + update.getDescription()+Color.RESET);
+        System.out.println(Color.RED + "\n[" + update.getMessageType() + "] " + update.getDescription()+Color.RESET);
 
         // Aggiorna il model locale
         Map<String, Object> modelUpdates = update.getModelUpdates();

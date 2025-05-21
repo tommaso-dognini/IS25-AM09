@@ -8,6 +8,7 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketServerHan
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 import javafx.application.Platform;
 
+import javax.sound.midi.SysexMessage;
 import java.io.*;
 import java.net.Socket;
 
@@ -135,34 +136,104 @@ public class SocketConnectionFactory implements ConnectionFactory {
     /**
      * Setup message listener for CLI that directly forwards messages
      */
+    /**
+     * Setup message listener for CLI that handles lobby→game transition correctly
+     */
     private Thread setupCliMessageListener(BufferedReader input, GameCLI gameCLI) {
         Thread thread = new Thread(() -> {
+            System.out.println("[CLI LISTENER] Thread started for CLI");
             try {
                 String line;
+                int messageCount = 0;
                 while ((line = input.readLine()) != null) {
-                    final String message = line;
-                    System.out.println("[CLI]: " + message);
+                    messageCount++;
+                    final String message = line.trim();
+
+                    System.out.println("═══════════════════════════════════════════════════════");
+                    System.out.println("║ [CLI MESSAGE #" + messageCount + "] RECEIVED: '" + message + "'");
+                    System.out.println("║ Length: " + message.length() + " bytes");
+
                     switch (message) {
                         case "update" -> {
-                            String update = input.readLine()
-                                    .replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
-                            // Process update directly in CLI
-                            gameCLI.showUpdate(update);
+                            System.out.println("🟢 [CLI] DETECTED UPDATE MESSAGE");
+                            String updateContent = input.readLine();
+                            if (updateContent != null) {
+                                updateContent = updateContent.replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
+                                System.out.println("🟢 [CLI] Update JSON length: " + updateContent.length());
+                                System.out.println("🟢 [CLI] Update JSON preview: " +
+                                        (updateContent.length() > 150 ? updateContent.substring(0, 150) + "..." : updateContent));
+
+                                try {
+                                    // ✅ SEMPRE processa gli update - non filtrare qui
+                                    gameCLI.showUpdate(updateContent);
+                                    System.out.println("🟢 [CLI] Update processed successfully");
+                                } catch (Exception e) {
+                                    System.err.println("🔴 [CLI] Error processing update: " + e.getMessage());
+                                    e.printStackTrace();
+                                }
+                            } else {
+                                System.err.println("🔴 [CLI] Update header found but no JSON content!");
+                            }
                         }
                         case "error" -> {
-                            String error = input.readLine();
-                            // Report error directly to CLI
-                            gameCLI.reportError(error);
+                            System.out.println("🔶 [CLI] DETECTED ERROR MESSAGE");
+                            String errorContent = input.readLine();
+                            if (errorContent != null) {
+                                System.out.println("🔶 [CLI] Error content: " + errorContent);
+
+                                // ✅ Check if it's lobby-style response or actual error
+                                if (errorContent.startsWith("GAMES_LIST:") ||
+                                        errorContent.startsWith("GAME_CREATED:") ||
+                                        errorContent.startsWith("JOINED_GAME:")) {
+
+                                    System.out.println("🔶 [CLI] Error content is lobby response - routing to reportError");
+                                    gameCLI.reportError(errorContent);
+                                } else if (errorContent.startsWith("{") && errorContent.endsWith("}")) {
+                                    // È un JSON - processalo come update
+                                    System.out.println("🔶 [CLI] Error content is JSON - processing as update");
+                                    try {
+                                        gameCLI.showUpdate(errorContent);
+                                    } catch (Exception e) {
+                                        System.err.println("🔴 [CLI] Error processing JSON in error message: " + e.getMessage());
+                                        // Fallback: tratta come errore normale
+                                        gameCLI.reportError(errorContent);
+                                    }
+                                } else {
+                                    // È solo testo - processalo come errore normale
+                                    System.out.println("🔶 [CLI] Error content is text - processing as error");
+                                    gameCLI.reportError(errorContent);
+                                }
+                            } else {
+                                System.err.println("🔴 [CLI] Error header found but no content!");
+                            }
                         }
-                        default -> System.err.println("[INVALID MESSAGE]: " + message);
+                        default -> {
+                            System.err.println("🔴 [CLI - UNRECOGNIZED]: '" + message + "' (length: " + message.length() + ")");
+                            // Stampa i primi caratteri per debug
+                            System.out.print("🔴 [CLI] Raw bytes: ");
+                            for (int i = 0; i < Math.min(message.length(), 20); i++) {
+                                System.out.print((int)message.charAt(i) + " ");
+                            }
+                            System.out.println();
+                        }
                     }
+                    System.out.println("═══════════════════════════════════════════════════════");
                 }
+                System.out.println("[CLI LISTENER] Input stream closed - exiting listener");
             } catch (IOException e) {
-                // Report error directly to CLI
+                System.err.println("[CLI LISTENER] IOException: " + e.getMessage());
+                e.printStackTrace();
                 gameCLI.reportError("Lost connection to server: " + e.getMessage());
+            } catch (Exception e) {
+                System.err.println("[CLI LISTENER] Unexpected exception: " + e.getMessage());
+                e.printStackTrace();
             }
         });
+
+        thread.setName("CLI-MessageListener");
+        thread.setDaemon(false);
         thread.start();
+        System.out.println("[CLI LISTENER] Thread started with name: " + thread.getName());
         return thread;
     }
 
