@@ -90,7 +90,41 @@ public class GameCLI implements UI{
         localModel.put("players", new ArrayList<>());
         localModel.put("your_booked_components", new ArrayList<>());
         localModel.put("your_handled_component", new HashMap<>());
+
+        Runtime.getRuntime().addShutdownHook(new Thread(this::performQuit));
     }
+
+    /**
+ * Handles graceful termination when application is shut down
+ */
+private void performQuit() {
+    if (!running || server == null || commandProcessor == null) {
+        return; // Nothing to do if not running or server not initialized
+    }
+    
+    System.out.println("\n🚀 Gracefully shutting down...");
+    
+    // Send any pending batch commands
+    if (!currentBatch.isEmpty()) {
+        try {
+            sendBatch(currentBatch);
+        } catch (Exception e) {
+            System.out.println(Color.RED + "Error sending batched commands during shutdown: " + e.getMessage() + Color.RESET);
+        }
+    }
+    
+    // Send quit message
+    try {
+        String playerName = commandProcessor.getPlayerName();
+        if (playerName != null && !playerName.isEmpty()) {
+            GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
+            server.send(quitMessage);
+            System.out.println("🌌 Goodbye, space traveler! Quit message sent.");
+        }
+    } catch (Exception e) {
+        System.out.println(Color.RED + "Error sending quit message during shutdown: " + e.getMessage() + Color.RESET);
+    }
+}
 
     public void onGameStateChanged(String newState) {
         try {
@@ -126,6 +160,10 @@ public class GameCLI implements UI{
             lobbyInterface.handleLobbyResponse(details);
         } else {
             System.err.print("\n[ERROR] " + details + "\n> ");
+            if (details.toLowerCase().contains("shutting down")) {
+                System.out.println("❌ Server is shutting down. Exiting...");
+                System.exit(0);
+            }
         }
     }
 
@@ -402,16 +440,7 @@ public class GameCLI implements UI{
 
             if (input.equalsIgnoreCase("exit")) {
                 running = false;
-                if (!currentBatch.isEmpty()) {
-                    sendBatch(currentBatch);
-                }
-                GameMessage quitMessage = commandProcessor.createQuitGameMessage(commandProcessor.getPlayerName());
-                try {
-                    server.send(quitMessage);
-                } catch (Exception e) {
-                    System.out.println(Color.RED + "Error serializing quit message: " + e.getMessage() + Color.RESET);
-                    return;
-                }
+                performQuit();
                 System.out.println("🌌 Goodbye, space traveler!");
                 continue;
             }

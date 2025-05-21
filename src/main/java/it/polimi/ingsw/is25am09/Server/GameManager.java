@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Server;
 
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
@@ -192,6 +193,12 @@ public class GameManager {
         for (Map.Entry<String, GameController> entry : activeGames.entrySet()) {
             System.out.println("Shutting down game: " + entry.getKey());
             try {
+                for (GameController game: activeGames.values()) {
+                    List<VirtualView> connections = game.getGame().getObserverManager().getConnections();
+                    for (VirtualView connection : connections) {
+                        connection.reportError("Server shutting down");
+                    }
+                }
                 entry.getValue().shutdown();
             } catch (Exception e) {
                 System.err.println("Error shutting down game " + entry.getKey() + ": " + e.getMessage());

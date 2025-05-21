@@ -583,7 +583,9 @@ public class GUILobbyInterface {
     private void createGame() {
         String gameName = gameNameField.getText().trim();
         if (gameName.isEmpty()) {
-            showAlert("Mission name cannot be empty.");
+            Platform.runLater(() -> {
+                DialogHelper.showErrorDialog("Error", "Mission name cannot be empty.");
+            });
             return;
         }
 
@@ -592,14 +594,18 @@ public class GUILobbyInterface {
             server.send(message);
             gameNameField.clear();
         } catch (Exception e) {
-            showAlert("Error creating mission: " + e.getMessage());
+            Platform.runLater(() -> {
+                DialogHelper.showErrorDialog("Error", "Error creating mission: " + e.getMessage());
+            });
         }
     }
 
     private void joinGame() {
         String gameName = joinGameField.getText().trim();
         if (gameName.isEmpty()) {
-            showAlert("Mission name cannot be empty.");
+            Platform.runLater(() -> {
+                DialogHelper.showErrorDialog("Error", "Mission name cannot be empty.");
+            });
             return;
         }
 
@@ -608,27 +614,10 @@ public class GUILobbyInterface {
             server.send(message);
             joinGameField.clear();
         } catch (Exception e) {
-            showAlert("Error joining mission: " + e.getMessage());
+            Platform.runLater(() -> {
+                DialogHelper.showErrorDialog("Error", "Error joining mission: " + e.getMessage());
+            });
         }
-    }
-
-    private void showAlert(String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Mission Control");
-        alert.setHeaderText("TRANSMISSION FROM COMMAND");
-        alert.setContentText(message);
-
-        // Style the alert to match the theme
-        DialogPane dialogPane = alert.getDialogPane();
-        dialogPane.setStyle(
-                "-fx-background-color: #1a2746; " +
-                        "-fx-text-fill: white; " +
-                        "-fx-border-color: #29B6F6; " +
-                        "-fx-border-width: 2; " +
-                        "-fx-border-radius: 10;"
-        );
-
-        alert.showAndWait();
     }
 
     public void handleLobbyResponse(String message) {
@@ -642,7 +631,9 @@ public class GUILobbyInterface {
                 }
             } else if (message.startsWith("GAME_CREATED:")) {
                 String gameId = message.substring("GAME_CREATED:".length());
-                showAlert("🚀 Mission '" + gameId + "' successfully launched!\nBroadcasting to all space stations...");
+                Platform.runLater(() -> {
+                    DialogHelper.showErrorDialog("🚀 Mission launched!", "🚀 Mission '" + gameId + "' successfully launched!\nBroadcasting to all space stations...");
+                });
                 listGames(); // Refresh list
             } else if (message.startsWith("JOINED_GAME:")) {
                 String gameId = message.substring("JOINED_GAME:".length());
@@ -655,8 +646,17 @@ public class GUILobbyInterface {
                 fade.setToValue(0.0);
                 fade.setOnFinished(e -> stage.close());
                 fade.play();
-            } else {
-                showAlert("🛸 Command Center: " + message);
+            }
+            else if (message.toLowerCase().contains("shutting down")) {
+                Platform.runLater(() -> {
+                    DialogHelper.showErrorDialog("Game Error", message);
+                });
+                stage.close();
+            }
+            else {
+                Platform.runLater(() -> {
+                    DialogHelper.showErrorDialog("Command Center: ", message);
+                });
             }
         });
     }

@@ -650,6 +650,13 @@ public class GameGUI extends Application implements UI{
             Platform.runLater(() -> {
                 DialogHelper.showErrorDialog("Game Error", details);
             });
+            System.err.println("[ERROR] " + details);
+            if (details.toLowerCase().contains("shutting down")) {
+                primaryStage.close();
+                Platform.runLater(() -> {
+                    DialogHelper.showErrorDialog("Game Error", details);
+                });
+            }
         }
     }
 

@@ -25,6 +25,7 @@ public class CLILobbyInterface {
         this.scanner = new Scanner(System.in);
         this.selectedGameId = null;
         this.resultFuture = new CompletableFuture<>();
+
     }
 
     public CompletableFuture<String> showLobby() {
@@ -206,7 +207,10 @@ public class CLILobbyInterface {
     public void handleLobbyResponse(String message) {
         waitingForResponse = false;
         System.out.println();
-
+        if (message.toLowerCase().contains("shutting down")) {
+            System.out.println("❌ Server is shutting down. Exiting...");
+            System.exit(0);
+        }
         System.out.println("🔔 Response received for action: " + pendingAction);
 
         if (message.startsWith("GAMES_LIST:")) {
@@ -227,7 +231,7 @@ public class CLILobbyInterface {
             resultFuture.complete(gameId);
             return;
 
-        } else {
+        }else {
             System.out.println("📻 Mission Control: " + message);
         }
 
