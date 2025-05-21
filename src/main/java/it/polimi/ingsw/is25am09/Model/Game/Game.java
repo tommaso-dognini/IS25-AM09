@@ -246,23 +246,6 @@ public class Game implements GameInterface {
     public void quitGame(Player player)  {
         try{
             this.currentState.quitGame(player);
-
-            // Rimuovi il giocatore dalle connessioni dell'ObserverManager
-            this.observerManager.removePlayerConnection(player.getName());
-            List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
-            GameUpdateMessage update = createUpdateWithBuilder(
-                    "PLAYER_QUITTED",
-                    player.getName() + " has left the game",
-                    true,
-                    null,
-                    message -> {
-                                message.addModelUpdate("players", playersName);
-                                message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
-                    }
-            );
-
-            sendModelUpdate(update);
-
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -1205,7 +1188,7 @@ public class Game implements GameInterface {
     public void gameLeaveGame(Player player) {
         this.players.remove(player);
         this.flightBoard.removeRocket(player.getRocket());
-
+        this.observerManager.removePlayerConnection(player.getName());
         List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
         GameUpdateMessage update = createUpdateWithBuilder(
                 "PLAYER_LEFT",
@@ -1214,6 +1197,7 @@ public class Game implements GameInterface {
                 null,
                 message -> {
                     message.addModelUpdate("players", playersName);
+                    message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
                 }
         );
 
@@ -1223,6 +1207,7 @@ public class Game implements GameInterface {
     public void gameQuitGame(Player player) {
         this.players.remove(player);
         this.allPlayers.remove(player);
+        this.observerManager.removePlayerConnection(player.getName());
         List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
         GameUpdateMessage update = createUpdateWithBuilder(
                 "PLAYER_LEFT",
@@ -1231,6 +1216,7 @@ public class Game implements GameInterface {
                 null,
                 message -> {
                     message.addModelUpdate("players", playersName);
+                    message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
                 }
         );
 
