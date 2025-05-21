@@ -388,6 +388,11 @@ public class RewardState implements State {
                 this.game.sendConfirmBroadcast(i+1 + ") " + orderedPlayers.get(i).getName() + "with " + orderedPlayers.get(i).getNumCosmicCredits() + "credits");
             }
         }
+
+        // mando un messaggio in cui dico che è finita e che tra tot tempo si chiude
+        // dopo mando il messaggio come shutdown che fa chiudere in automatico tutto
+        // poi chiudo le connessioni ed elimino il game dal gamemanager
+        // se c'è persistenza elimino anche i salvataggi
     }
 
     @Override
