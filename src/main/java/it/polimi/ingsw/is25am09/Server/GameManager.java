@@ -73,7 +73,7 @@ public class GameManager {
             return false;
         }
 
-        GameController newGame = new GameController(gameId);
+        GameController newGame = new GameController(gameId, this);
         activeGames.put(gameId, newGame);
         System.out.println("Created new game: " + gameId);
         return true;
