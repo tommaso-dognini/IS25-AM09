@@ -231,7 +231,7 @@ public class ShipBoard {
      * @param x The x-coordinate without offset
      * @param y The y-coordinate without offset
      */
-    private void checkAlien(int x, int y){
+    private void checkAlien(int x, int y) throws Exception {
         // check if the component is a vital support
         ShipComponent component = this.getComponent(x +xCellsOfSet , y+yCellsOfSet);
         if (component.getType() == ShipComponentType.VITAL_SUPPORT){
@@ -239,8 +239,7 @@ public class ShipBoard {
             try {
                 cabins = getConnectedComponents(x+xCellsOfSet, y+yCellsOfSet);
             } catch (Exception e) {
-                // TODO: perche' sono runtime???
-                throw new RuntimeException(e);
+                throw new Exception(e);
             }
 
             // For all interconnected cabins
@@ -1041,12 +1040,6 @@ public class ShipBoard {
         errors.put(7, null);
 
         Boolean[] checkConnectors;
-        int[] temp1 = new int[2];
-        int[] temp2 = new int[2];
-        int[] temp3 = new int[2];
-        int[] temp4 = new int[2];
-        int[] temp5 = new int[2];
-        int[] temp6 = new int[2];
         List<int[]> tempList;
 
         // loop over all the components and check rules 1,2,3,4,5,6
@@ -1061,38 +1054,35 @@ public class ShipBoard {
                         throw new RuntimeException(e);
                     }
                     if (!checkConnectors[0]) {
-                        temp1[0] = j + xCellsOfSet;
-                        temp1[1] = i + yCellsOfSet;
+                        int[] temp = new int[]{j + xCellsOfSet, i + yCellsOfSet};
                         if(errors.get(1)==null) {
                             tempList = new ArrayList<int[]>();
                         }else{
                             tempList = errors.get(1);
                         }
-                        tempList.add(temp1);
+                        tempList.add(temp);
                         errors.put(1, tempList);
 
                     }
                     if (!checkConnectors[1]) {
-                        temp2[0] = j + xCellsOfSet;
-                        temp2[1] = i + yCellsOfSet;
+                        int[] temp = new int[]{j + xCellsOfSet, i + yCellsOfSet};
                         if(errors.get(2)==null) {
                             tempList = new ArrayList<int[]>();
                         }else{
                             tempList = errors.get(2);
                         }
-                        tempList.add(temp2);
+                        tempList.add(temp);
                         errors.put(2, tempList);
 
                     }
                     if (!checkConnectors[2]) {
-                        temp3[0] = j + xCellsOfSet;
-                        temp3[1] = i + yCellsOfSet;
+                        int[] temp = new int[]{j + xCellsOfSet, i + yCellsOfSet};
                         if(errors.get(3)==null) {
                             tempList = new ArrayList<int[]>();
                         }else{
                             tempList = errors.get(3);
                         }
-                        tempList.add(temp3);
+                        tempList.add(temp);
                         errors.put(3, tempList);
 
                     }
@@ -1101,27 +1091,25 @@ public class ShipBoard {
                     if (grid[i][j].getType() == ShipComponentType.ENGINE) {
                         // check engine direction RULE 4
                         if (!checkEngineDirection(j, i)) {
-                            temp4[0] = j + xCellsOfSet;
-                            temp4[1] = i + yCellsOfSet;
+                            int[] temp = new int[]{j + xCellsOfSet, i + yCellsOfSet};
                             if(errors.get(4)==null) {
                                 tempList = new ArrayList<int[]>();
                             }else{
                                 tempList = errors.get(4);
                             }
-                            tempList.add(temp4);
+                            tempList.add(temp);
                             errors.put(4, tempList);
                         }
 
                         // check engine connection RULE 5
                         if (!checkEngineConnection(j, i)) {
-                            temp5[0] = j+xCellsOfSet;
-                            temp5[1] = i+yCellsOfSet;
+                            int[] temp = new int[]{j + xCellsOfSet, i + yCellsOfSet};
                             if(errors.get(5)==null) {
                                 tempList = new ArrayList<int[]>();
                             }else{
                                 tempList = errors.get(5);
                             }
-                            tempList.add(temp5);
+                            tempList.add(temp);
                             errors.put(5, tempList);
                         }
                     }
@@ -1130,14 +1118,13 @@ public class ShipBoard {
                     if (grid[i][j].getType() == ShipComponentType.CANNON) {
                         // check cannons RULE 6
                         if (!checkCannons(j, i)) {
-                            temp6[0] = j+xCellsOfSet;
-                            temp6[1] = i+yCellsOfSet;
+                            int[] temp = new int[]{j + xCellsOfSet, i + yCellsOfSet};
                             if(errors.get(6)==null) {
                                 tempList = new ArrayList<int[]>();
                             }else{
                                 tempList = errors.get(6);
                             }
-                            tempList.add(temp6);
+                            tempList.add(temp);
                             errors.put(6, tempList);
                         }
                     }
@@ -1148,15 +1135,13 @@ public class ShipBoard {
         // check isolated parts RULE 7
         if (!checkIsolatedParts()) {
             // Set as cell [-height,-width] --> indicates the entire ship
-            int[] temp7 = new int[2];
-            temp7[0] = -width;
-            temp7[1] = -height;
+            int[] temp = new int[]{-width, -height};
             if(errors.get(7)==null) {
                 tempList = new ArrayList<int[]>();
             }else{
                 tempList = errors.get(7);
             }
-            tempList.add(temp7);
+            tempList.add(temp);
             errors.put(7, tempList);
 
         }
