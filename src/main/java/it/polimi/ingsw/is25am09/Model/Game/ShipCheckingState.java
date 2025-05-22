@@ -186,13 +186,12 @@ public class ShipCheckingState implements State {
         }
     }
 
-    // CHECK PLAYER
-    private void checkPlayer (Player player) throws Exception {
+    private List<int[]> updateWrongComponentsForPlayer(Player player) {
         Map<Integer, List<int[]>> errors;
         List<int[]> wrongComponents = new ArrayList<>();
 
         // get all the wrong components
-        System.out.println("Checking ship of player " + player.getName());
+        System.out.println("Updating wrong components of player " + player.getName());
 
         errors = player.getShipBoard().checkShipStructure();
         for (int i : errors.keySet()) {
@@ -203,7 +202,15 @@ public class ShipCheckingState implements State {
                 }
             }
         }
+        return wrongComponents;
+    }
 
+    // CHECK PLAYER
+    private void checkPlayer (Player player) throws Exception {
+        // update wrong components
+        List<int[]> wrongComponents = updateWrongComponentsForPlayer(player);
+
+        // check player's shipboard
         if (!wrongComponents.isEmpty()){
             // check if player's shipboard has isolated parts
             checkIsolatedForPlayer(player, wrongComponents);
@@ -214,13 +221,16 @@ public class ShipCheckingState implements State {
                 errorMsg.append("\nComponent at position (").append(component[0]).append(",").append(component[1]).append(")");
             }
             this.game.sendConfirmMessage(player.getName(), errorMsg.toString());
+
+            //update wrong components map
+            this.wrongComponentsMap.put(player, wrongComponents);
         }else{
             this.game.sendConfirmMessage(player.getName(), "Your ship is now correct - waiting for other players to finish checking");
+            this.wrongComponentsMap.remove(player);
+            if (wrongComponentsMap.isEmpty()) {
+                this.endChecking();
+            }
         }
-
-        // save all the remaining wrong components in the wrongComponentsMap
-        // do it if there are some and also if not
-        this.wrongComponentsMap.put(player, wrongComponents);
     }
 
 
@@ -304,31 +314,18 @@ public class ShipCheckingState implements State {
             // Rimuovi il componente dalla nave
             player.getShipBoard().removeComponent(x, y);
 
-            // Rimuovi tutte le occorrenze delle coordinate dalla lista dei componenti errati
-            Iterator<int[]> it = wrongComponents.iterator();
-            System.out.println("wrongComponents before removing: ");
-            while (it.hasNext()) {
-                int[] coords = it.next();
-                System.out.println(coords[0] + " " + coords[1]);
-                if (coords[0] == x && coords[1] == y) {
-                    System.out.println("Removing " + coords[0] + " " + coords[1]);
-                    it.remove();
-                }
-            }
+            // check again if after the changes the ship is correct
+            // this will update wrongComponentsMap
+            checkPlayer(player);
+            wrongComponents = this.wrongComponentsMap.get(player);
 
             // Controlla se abbiamo finito
-            if (wrongComponents.isEmpty()) {
+            if (wrongComponents == null || wrongComponents.isEmpty()) {
                 this.wrongComponentsMap.remove(player);
                 System.out.println(wrongComponentsMap);
                 if (wrongComponentsMap.isEmpty()) {
                     this.endChecking();
                 }
-            }else{
-                // Aggiorna la mappa
-                wrongComponentsMap.put(player, wrongComponents);
-
-                // check again if after the changes the ship is correct
-                checkPlayer(player);
             }
         } else {
             throw new Exception("Invalid action! Cannot remove a correct component");
