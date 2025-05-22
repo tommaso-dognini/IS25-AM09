@@ -13,6 +13,7 @@ public interface GameInterface  {
 
     // IN THE BEGINNING: in waiting, assembling, ship_checking and inhabitants_placing it is possible to quit the game.
     void quitGame(Player player) ; // leaves the game without being in the final ranking
+    void leaveGame(Player player) ; // leaves the game and is considered in the final ranking
 
     //WAITING
     void addPlayer(String name);

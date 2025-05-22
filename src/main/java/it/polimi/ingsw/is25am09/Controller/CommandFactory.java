@@ -296,6 +296,8 @@ public class CommandFactory {
                 x = message.getIntParameter("x");
                 y = message.getIntParameter("y");
                 return new ThrowComponentInCoordinatesCommand(game, player, id, x, y);
+            case "leaveGame":
+                return new LeaveGameCommand(game, player, id);
             default:
                 System.out.println("Azione non riconosciuta: " + action);
                 return null;

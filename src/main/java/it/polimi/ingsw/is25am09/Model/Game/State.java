@@ -9,6 +9,7 @@ public interface State {
 
     // IN THE BEGINNING: in waiting, assembling, ship_checking and inhabitants_placing it is possible to quit the game.
     void quitGame(Player player) throws Exception; // leaves the game without being in the final ranking
+    void leaveGame(Player player) throws Exception; // leaves the game and is in the final ranking
 
     //WAITING
     void addPlayer(String name) throws Exception;

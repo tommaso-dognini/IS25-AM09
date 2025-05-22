@@ -211,6 +211,7 @@ public class GameGUI extends Application implements UI{
         localModel.put("players", new ArrayList<>());
         localModel.put("your_booked_components", new ArrayList<>());
         localModel.put("your_handled_component", new HashMap<>());
+        localModel.put("all_players", new ArrayList<>());
     }
 
     /**

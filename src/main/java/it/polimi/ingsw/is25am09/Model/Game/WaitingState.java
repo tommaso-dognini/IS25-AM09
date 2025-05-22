@@ -49,6 +49,11 @@ public class WaitingState implements State {
         this.game.gameQuitGame(player);
     }
 
+    @Override
+    public void leaveGame(Player player) throws Exception{
+        this.game.gameLeaveGame(player);
+    }
+
     /**
      * Adds a new player to the game with a unique name and assigns them a rocket color.
      * Also creates a ship board for the player.

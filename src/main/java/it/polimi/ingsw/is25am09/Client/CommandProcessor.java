@@ -41,6 +41,7 @@ public class CommandProcessor {
         syntax.put("addplayer", "addPlayer <playerName>");
         syntax.put("startgame", "startGame");
         syntax.put("quitgame", "quitGame");
+        syntax.put("leavegame", "leaveGame");
         syntax.put("setbookedcomponent", "setBookedComponent");
         syntax.put("pickcomponent", "pickComponent");
         syntax.put("pickcomponentfromshipboard", "pickComponentFromShipBoard <x> <y>");
@@ -97,6 +98,10 @@ public class CommandProcessor {
         return serializer.createQuitGameMessage(playerName);
     }
 
+    public GameMessage createLeaveGameMessage(String playerName) {
+        return serializer.createLeaveGameMessage(playerName);
+    }
+
     public GameMessage parseCommand(String input) {
         if (input == null || input.trim().isEmpty()) {
             return null;
@@ -128,6 +133,9 @@ public class CommandProcessor {
                     break;
                 case "quitgame":
                     message = serializer.createQuitGameMessage(playerName);
+                    break;
+                case "leavegame":
+                    message = serializer.createLeaveGameMessage(playerName);
                     break;
                 case "setbookedcomponent":
                     message = serializer.createSetBookedComponentMessage(playerName);
@@ -515,6 +523,9 @@ public class CommandProcessor {
 
                 case "quitgame":
                     return serializer.createQuitGameMessage(playerName);
+
+                case "leavegame":
+                    return serializer.createLeaveGameMessage(playerName);
 
                 case "setbookedcomponent":
                     if (params.length >= 2) {

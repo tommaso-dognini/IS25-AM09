@@ -92,6 +92,7 @@ public class GameCLI implements UI{
         localModel.put("players", new ArrayList<>());
         localModel.put("your_booked_components", new ArrayList<>());
         localModel.put("your_handled_component", new HashMap<>());
+        localModel.put("all_players", new ArrayList<>());
 
         Runtime.getRuntime().addShutdownHook(new Thread(this::performQuit));
     }
@@ -199,7 +200,6 @@ private void performQuit() {
 
         // WAITING state actions
         List<String> waitingActions = new ArrayList<>();
-        waitingActions.add("addPlayer");
         waitingActions.add("startGame");
         validActions.put("WAITING", waitingActions);
 
@@ -460,7 +460,7 @@ private void performQuit() {
         // ===== LOOP PRINCIPALE DEL GIOCO =====
         String input;
         System.out.println("🌌 Welcome to Galaxy Trucker!");
-        System.out.println("Type 'help' for available commands or 'exit' to quit.");
+        System.out.println("Type 'help' for available commands");
 
         while (running) {
             printHelp();
@@ -471,6 +471,23 @@ private void performQuit() {
                 performQuit();
                 System.out.println("🌌 Goodbye, space traveler!");
                 continue;
+            }
+
+            if (input.equalsIgnoreCase("leave") ) {
+                if (currentState.equals("DRAWING") || currentState.equals("CHECKTURN") || currentState.equals("TURN")){
+                    if(!this.currentPlayer.equals(playerName)){
+                        running = false;
+                        System.out.println("🌌 Leaving the game...");
+                        GameMessage leaveMessage = commandProcessor.createLeaveGameMessage(playerName);
+                        try {
+                            server.send(leaveMessage);
+                        } catch (RemoteException e) {
+                            throw new RuntimeException(e);
+                        }
+                        System.out.println("🌌 Waiting for the end of the game...");
+                        continue;
+                    }
+                }
             }
 
             if (input.equalsIgnoreCase("debug")) {
@@ -1231,7 +1248,12 @@ private void performQuit() {
         System.out.println("  showship - Show your shipboard");
         System.out.println("  showpositions - Show position on flightboard");
         System.out.println("  help - Show this help");
-        System.out.println("  exit - Quit the game");
+        if (currentState.equals("DRAWING") || currentState.equals("CHECKTURN") || currentState.equals("TURN")){
+            if(!this.currentPlayer.equals(playerName)){
+                System.out.println("  leave - Leave the game (you will be considered on final ranking)");
+            }
+        }
+        System.out.println("  exit - Quit the game (without be considered on final ranking)");
         System.out.println();
     }
 

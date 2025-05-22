@@ -61,14 +61,16 @@ public class ShipCheckingState implements State {
      */
     @Override
     public void quitGame(Player player) throws Exception{
-        if(player != this.game.getCurrentPlayer()){
-            throw new Exception("Invalid action!");
-        }
         // remove player from the wrongComponentsMap
         if (wrongComponentsMap.containsKey(player)) {
             wrongComponentsMap.remove(player);
         }
         this.game.gameQuitGame(player);
+    }
+
+    @Override
+    public void leaveGame(Player player) throws Exception{
+        this.game.gameLeaveGame(player);
     }
 
     // WAITING

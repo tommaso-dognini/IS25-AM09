@@ -35,11 +35,12 @@ public class DrawingState implements State {
      */
     @Override
     public void quitGame(Player player) throws Exception{
-        if(player != this.game.getCurrentPlayer()){
-            throw new Exception("Invalid action!");
-        }
-        this.game.gameLeaveGame(player);
+        this.game.gameQuitGame(player);
+    }
 
+    @Override
+    public void leaveGame(Player player) throws Exception{
+        this.game.gameLeaveGame(player);
     }
 
     @Override

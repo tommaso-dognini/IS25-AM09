@@ -36,10 +36,12 @@ public class InhabitantsPlacingState implements State {
      */
     @Override
     public void quitGame(Player player) throws Exception{
-        if(player != this.game.getCurrentPlayer()){
-            throw new Exception("Invalid action!");
-        }
         this.game.gameQuitGame(player);
+    }
+
+    @Override
+    public void leaveGame(Player player) throws Exception{
+        this.game.gameLeaveGame(player);
     }
 
     @Override

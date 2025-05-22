@@ -250,9 +250,15 @@ public class Game implements GameInterface {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
+    }
 
-
-
+    public void leaveGame(Player player)  {
+        try{
+            this.currentState.leaveGame(player);
+        } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
+            System.out.println(e);
+        }
     }
 
     //WAITING
@@ -1185,14 +1191,17 @@ public class Game implements GameInterface {
         return this.statesMap;
     }
 
-    public void gameLeaveGame(Player player) {
+    public void gameLeaveGame(Player player) throws Exception{
+        if (this.currentPlayer.equals(player)) {
+            this.sendErrorMessage(player.getName(), "You can't leave the game while it's your turn");
+            throw new Exception("You can't leave the game while it's your turn");
+        }
         this.players.remove(player);
         this.flightBoard.removeRocket(player.getRocket());
-        this.observerManager.removePlayerConnection(player.getName());
         List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
         GameUpdateMessage update = createUpdateWithBuilder(
-                "PLAYER_LEFT",
-                player.getName() + " left or lose the game",
+                "PLAYER_ABANDONED",
+                player.getName() + " abandoned the game",
                 true,
                 null,
                 message -> {
@@ -1207,16 +1216,19 @@ public class Game implements GameInterface {
     public void gameQuitGame(Player player) {
         this.players.remove(player);
         this.allPlayers.remove(player);
+        this.flightBoard.removeRocket(player.getRocket());
         this.observerManager.removePlayerConnection(player.getName());
         List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
+        List<String> allPlayersName = allPlayers.stream().map(Player::getName).collect(Collectors.toList());
         GameUpdateMessage update = createUpdateWithBuilder(
                 "PLAYER_LEFT",
-                player.getName() + " left or lose the game",
+                player.getName() + " left the game",
                 true,
                 null,
                 message -> {
                     message.addModelUpdate("players", playersName);
                     message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
+                    message.addModelUpdate("all_players", allPlayersName);
                 }
         );
 
@@ -1360,6 +1372,10 @@ public class Game implements GameInterface {
     }
 
     public void startWaitingTimer() {
+        if (this.players.size() < 2) {
+            sendErrorBroadcast("Not enough players to start the game.");
+            return;
+        }
         Thread waitingThread = new Thread(() -> {
             try {
                 for(int i=0; i < LOBBY_TIME; i++){

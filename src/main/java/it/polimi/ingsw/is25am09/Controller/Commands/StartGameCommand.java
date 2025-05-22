@@ -12,8 +12,6 @@ public class StartGameCommand extends Command {
 
     @Override
     public void execute() {
-        if(game.getNumberOfPlayers() >= 2) {
-            game.startWaitingTimer();
-        }
+        game.startWaitingTimer();
     }
 }

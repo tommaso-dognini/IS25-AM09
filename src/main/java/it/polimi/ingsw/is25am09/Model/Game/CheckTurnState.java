@@ -33,8 +33,13 @@ public class CheckTurnState implements State {
 
     // IN EVERY STATE
     @Override
-    public void quitGame(Player player) throws Exception {
-        throw new Exception("Invalid action!");
+    public void quitGame(Player player) throws Exception{
+        this.game.gameQuitGame(player);
+    }
+
+    @Override
+    public void leaveGame(Player player) throws Exception{
+        this.game.gameLeaveGame(player);
     }
 
     // WAITING

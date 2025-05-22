@@ -87,6 +87,10 @@ public class Serializer implements ServerSerializerInterface, ClientSerializerIn
         return createActionMessage("quitGame", player, new HashMap<>());
     }
 
+    public GameMessage createLeaveGameMessage(String player) {
+        return createActionMessage("leaveGame", player, new HashMap<>());
+    }
+
     public GameMessage createSetBookedComponentMessage(String player) {
         return createActionMessage("setBookedComponent", player, new HashMap<>());
     }
