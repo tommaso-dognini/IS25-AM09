@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Client.View.AssemblingPane;
-import it.polimi.ingsw.is25am09.Client.View.MainGamePane;
 import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.SequentialTransition;
@@ -421,7 +420,7 @@ public class StatusPanel extends BorderPane {
         }
     }
 
-    public void showNotification(String message) {
+    public void showNotification(String message, Color green) {
         // Stop any ongoing animation
         if (notificationAnimation.getStatus() == javafx.animation.Animation.Status.RUNNING) {
             notificationAnimation.stop();

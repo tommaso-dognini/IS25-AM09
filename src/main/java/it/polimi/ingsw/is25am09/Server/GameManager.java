@@ -169,14 +169,18 @@ public class GameManager {
         GameController game = getGame(gameId);
         String gameState = game.getGame().getObserverManager().stateToString(game.getGame().getState());
 
-        if (!"WAITING".equals(gameState)) {
-            connection.reportError("Game already started: " + gameId);
-            return;
-        }
-
-        if (game.getGame().getPlayers().size() >= 4) {
-            connection.reportError("Game is full: " + gameId);
-            return;
+        // NEW: Allow reconnection even if game started
+        if ("WAITING".equals(gameState)) {
+            if (game.getGame().getPlayers().size() >= 4) {
+                connection.reportError("Game is full: " + gameId);
+                return;
+            }
+        } else {
+            // Game already started - only allow if there are disconnected players
+            if (game.getGame().getDisconnectedPlayers().isEmpty()) {
+                connection.reportError("Game already started and no disconnected players: " + gameId);
+                return;
+            }
         }
 
         removeFromLobby(connectionId);

@@ -74,7 +74,12 @@ public class GameController {
     }
 
     public void shutdown() {
+        System.out.println("Shutting down GameController for game: " + gameId);
+
+        // 1. Ferma l'esecuzione dei comandi
         running = false;
+
+        // 2. Ferma il command executor thread
         if (commandExecutor != null && commandExecutor.isAlive()) {
             synchronized (this.commandHistory) {
                 this.commandHistory.notify();
@@ -85,6 +90,22 @@ public class GameController {
                 Thread.currentThread().interrupt();
             }
         }
+
+        // 3. Shutdown del Game (ferma tutti i timer e cleanup)
+        if (game instanceof Game) {
+            ((Game) game).shutdownGame();
+        }
+
+        // 4. Notifica tutti i player che il gioco si sta chiudendo
+        try {
+            if (game.getObserverManager() != null) {
+                game.getObserverManager().notifyGameShutdown();
+            }
+        } catch (Exception e) {
+            System.err.println("Error notifying players during shutdown: " + e.getMessage());
+        }
+
+        System.out.println("GameController shutdown complete for game: " + gameId);
     }
 
     public void associateConnectionWithPlayer(String playerName, VirtualView connection) {
