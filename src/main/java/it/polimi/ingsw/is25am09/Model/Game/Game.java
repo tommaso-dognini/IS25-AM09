@@ -445,9 +445,17 @@ public class Game implements GameInterface {
                 // Timer scaduto
                 if (lastPlayerTimerActive) {
                     // RIMUOVI Platform.runLater()
-                    sendConfirmBroadcast("⏰ Timer expired! Moving to final ranking...");
-                    setState(getStatesMap().get("REWARD"));
-                    observerManager.updateAllStates();
+                    if(!currentState.equals(getStatesMap().get("WAITING")) && !currentState.equals(getStatesMap().get("ASSEMBLING")) &&
+                            !currentState.equals(getStatesMap().get("SHIP_CHECKING")) && !currentState.equals(getStatesMap().get("INHABITANTS_PLACING")))
+                    {
+                        sendConfirmBroadcast("⏰ Timer expired! Quitting game...");
+                        this.shutdownGame();
+                    }
+                    else {
+                        sendConfirmBroadcast("⏰ Timer expired! Moving to final ranking...");
+                        setState(getStatesMap().get("REWARD"));
+                        observerManager.updateAllStates();
+                    }
                 }
 
             } catch (InterruptedException e) {
@@ -508,9 +516,7 @@ public class Game implements GameInterface {
             if (lastPlayerTimerActive) {
                 stopLastPlayerTimer();
             }
-            sendConfirmBroadcast("🏁 No players left, game is over");
-            setState(getStatesMap().get("REWARD"));
-            observerManager.updateAllStates();
+            this.shutdownGame();
         }
     }
 
@@ -1474,9 +1480,19 @@ public class Game implements GameInterface {
         // non controllo = 1 poiché significa che c'è almeno un altro player
         if (this.players.isEmpty())
         {
-            this.sendConfirmBroadcast("No players left, game is over");
-            this.setState(this.getStatesMap().get("REWARD"));
-            this.observerManager.updateAllStates();
+            if(!currentState.equals(getStatesMap().get("WAITING")) && !currentState.equals(getStatesMap().get("ASSEMBLING")) &&
+                    !currentState.equals(getStatesMap().get("SHIP_CHECKING")) && !currentState.equals(getStatesMap().get("INHABITANTS_PLACING")))
+            {
+                sendConfirmBroadcast("⏰ Timer expired! Quitting game...");
+                this.shutdownGame();
+            }
+            else
+            {
+                this.sendConfirmBroadcast("No players left, game is over");
+                this.setState(this.getStatesMap().get("REWARD"));
+                this.observerManager.updateAllStates();
+            }
+
         }
 
         checkLastPlayerTimer();
