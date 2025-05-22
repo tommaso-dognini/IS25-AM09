@@ -201,6 +201,10 @@ public class Serializer implements ServerSerializerInterface, ClientSerializerIn
         return createActionMessage("startChecking", player, new HashMap<>());
     }
 
+    public GameMessage createContinueGameMessage(String player) {
+        return createActionMessage("continueGame", player, new HashMap<>());
+    }
+
     public GameMessage createRemoveComponentMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);

@@ -42,6 +42,7 @@ public class CommandProcessor {
         syntax.put("startgame", "startGame");
         syntax.put("quitgame", "quitGame");
         syntax.put("leavegame", "leaveGame");
+        syntax.put("continuegame", "continueGame");
         syntax.put("setbookedcomponent", "setBookedComponent");
         syntax.put("pickcomponent", "pickComponent");
         syntax.put("pickcomponentfromshipboard", "pickComponentFromShipBoard <x> <y>");
@@ -136,6 +137,9 @@ public class CommandProcessor {
                     break;
                 case "leavegame":
                     message = serializer.createLeaveGameMessage(playerName);
+                    break;
+                case "continuegame":
+                    message = serializer.createContinueGameMessage(playerName);
                     break;
                 case "setbookedcomponent":
                     message = serializer.createSetBookedComponentMessage(playerName);

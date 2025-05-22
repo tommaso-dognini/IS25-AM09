@@ -54,6 +54,7 @@ public class Game implements GameInterface {
     private State assemblingState;
     private State shipCheckingState;
     private State inhabitantsPlacingState;
+    private State leaveState;
     private State drawingState;
     private State activateState;
     private State turnState;
@@ -234,6 +235,7 @@ public class Game implements GameInterface {
             this.assemblingState = new AssemblingState(this);
             this.shipCheckingState = new ShipCheckingState(this);
             this.inhabitantsPlacingState = new InhabitantsPlacingState(this);
+            this.leaveState = new LeaveState(this);
             this.drawingState = new DrawingState(this);
             this.activateState = new ActivateState(this);
             this.turnState = new TurnState(this);
@@ -245,6 +247,7 @@ public class Game implements GameInterface {
             this.statesMap.put("ASSEMBLING", this.assemblingState);
             this.statesMap.put("SHIP_CHECKING", this.shipCheckingState);
             this.statesMap.put("INHABITANTS_PLACING", this.inhabitantsPlacingState);
+            this.statesMap.put("LEAVE", this.leaveState);
             this.statesMap.put("DRAWING", this.drawingState);
             this.statesMap.put("ACTIVATE", this.activateState);
             this.statesMap.put("TURN", this.turnState);
@@ -1456,10 +1459,6 @@ public class Game implements GameInterface {
     }
 
     public void gameLeaveGame(Player player) throws Exception{
-        if (this.currentPlayer.equals(player)) {
-            this.sendErrorMessage(player.getName(), "You can't leave the game while it's your turn");
-            throw new Exception("You can't leave the game while it's your turn");
-        }
         this.players.remove(player);
         this.playerRankingBeforeDrawing.remove(player);
         this.flightBoard.removeRocket(player.getRocket());
@@ -1480,22 +1479,19 @@ public class Game implements GameInterface {
         // non controllo = 1 poiché significa che c'è almeno un altro player
         if (this.players.isEmpty())
         {
-            if(!currentState.equals(getStatesMap().get("WAITING")) && !currentState.equals(getStatesMap().get("ASSEMBLING")) &&
-                    !currentState.equals(getStatesMap().get("SHIP_CHECKING")) && !currentState.equals(getStatesMap().get("INHABITANTS_PLACING")))
-            {
-                sendConfirmBroadcast("⏰ Timer expired! Quitting game...");
-                this.shutdownGame();
-            }
-            else
-            {
-                this.sendConfirmBroadcast("No players left, game is over");
-                this.setState(this.getStatesMap().get("REWARD"));
-                this.observerManager.updateAllStates();
-            }
-
+            this.sendConfirmBroadcast("No players left, game is over");
+            this.setState(this.getStatesMap().get("REWARD"));
+            this.observerManager.updateAllStates();
         }
+    }
 
-        checkLastPlayerTimer();
+    public void continueGame(Player player) {
+        try{
+            this.currentState.continueGame(player);
+        } catch (Exception e) {
+            sendErrorMessage(player.getName(), e.getMessage());
+            System.out.println(e);
+        }
     }
 
     public void gameQuitGame(Player player) {

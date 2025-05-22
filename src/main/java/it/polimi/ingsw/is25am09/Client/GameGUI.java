@@ -1238,6 +1238,12 @@ private void showLobbyInterface() {
         inhabitantsPlacingActions.add("finishPlacingInhabitants");
         validActions.put("INHABITANTSPLACING", inhabitantsPlacingActions);
 
+        // LEAVE state actions
+        List<String> leaveActions = new ArrayList<>();
+        leaveActions.add("leaveGame");
+        leaveActions.add("continueGame");
+        validActions.put("DRAWING", leaveActions);
+
         // DRAWING state actions
         List<String> drawingActions = new ArrayList<>();
         drawingActions.add("getFirstCard");

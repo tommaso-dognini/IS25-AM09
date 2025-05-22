@@ -37,7 +37,12 @@ public class ActivateState implements State {
 
     @Override
     public void leaveGame(Player player) throws Exception{
-        this.game.gameLeaveGame(player);
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void continueGame(Player player) throws Exception {
+        throw new Exception("Invalid action!");
     }
 
     /**

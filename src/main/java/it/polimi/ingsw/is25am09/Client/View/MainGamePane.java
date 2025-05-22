@@ -29,6 +29,7 @@ public class MainGamePane extends StackPane {
         statePanes.put("ASSEMBLING", new AssemblingPane(gameGUI));
         statePanes.put("SHIPCHECKING", new ShipCheckingPane(gameGUI));
         statePanes.put("INHABITANTSPLACING", new InhabitantsPlacingPane(gameGUI));
+        statePanes.put("LEAVE", new LeavePane(gameGUI));
         statePanes.put("DRAWING", new DrawingPane(gameGUI));
         statePanes.put("TURN", new TurnPane(gameGUI));
         statePanes.put("ACTIVATE", new ActivatePane(gameGUI));

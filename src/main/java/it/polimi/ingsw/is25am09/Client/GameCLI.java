@@ -233,6 +233,12 @@ private void performQuit() {
         inhabitantsPlacingActions.add("finishPlacingInhabitants");
         validActions.put("INHABITANTSPLACING", inhabitantsPlacingActions);
 
+        // LEAVE state actions
+        List<String> leaveActions = new ArrayList<>();
+        leaveActions.add("leaveGame");
+        leaveActions.add("continueGame");
+        validActions.put("DRAWING", leaveActions);
+
         // DRAWING state actions
         List<String> drawingActions = new ArrayList<>();
         drawingActions.add("getFirstCard");
@@ -471,23 +477,6 @@ private void performQuit() {
                 performQuit();
                 System.out.println("🌌 Goodbye, space traveler!");
                 continue;
-            }
-
-            if (input.equalsIgnoreCase("leave") ) {
-                if (currentState.equals("DRAWING") || currentState.equals("CHECKTURN") || currentState.equals("TURN")){
-                    if(!this.currentPlayer.equals(playerName)){
-                        running = false;
-                        System.out.println("🌌 Leaving the game...");
-                        GameMessage leaveMessage = commandProcessor.createLeaveGameMessage(playerName);
-                        try {
-                            server.send(leaveMessage);
-                        } catch (RemoteException e) {
-                            throw new RuntimeException(e);
-                        }
-                        System.out.println("🌌 Waiting for the end of the game...");
-                        continue;
-                    }
-                }
             }
 
             if (input.equalsIgnoreCase("debug")) {
@@ -1248,11 +1237,6 @@ private void performQuit() {
         System.out.println("  showship - Show your shipboard");
         System.out.println("  showpositions - Show position on flightboard");
         System.out.println("  help - Show this help");
-        if (currentState.equals("DRAWING") || currentState.equals("CHECKTURN") || currentState.equals("TURN")){
-            if(!this.currentPlayer.equals(playerName)){
-                System.out.println("  leave - Leave the game (you will be considered on final ranking)");
-            }
-        }
         System.out.println("  exit - Quit the game (without be considered on final ranking)");
         System.out.println();
     }

@@ -4,6 +4,7 @@ public enum GameStatus {
     WAITING,
     ASSEMBLING,
     INHABITANTS_PLACING,
+    LEAVE,
     DRAWING,
     TURN,
     ACTIVATE,

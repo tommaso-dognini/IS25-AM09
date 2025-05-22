@@ -39,7 +39,12 @@ public class CheckTurnState implements State {
 
     @Override
     public void leaveGame(Player player) throws Exception{
-        this.game.gameLeaveGame(player);
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void continueGame(Player player) throws Exception {
+        throw new Exception("Invalid action!");
     }
 
     // WAITING
@@ -293,13 +298,13 @@ public class CheckTurnState implements State {
      * - Sets the current player for the next turn
      *
      * Each card type has different behavior for turn progression:
-     * - AbandonedShip/AbandonedStation: If used, go to DRAWING; otherwise next player gets a TURN
-     * - Epidemy/StarDust: Go directly to DRAWING state
-     * - MeteorShower: Either go to DRAWING or give next player a TURN with internal state 1
-     * - OpenSpace: Either go to DRAWING or set next player to ACTIVATE state for engine power
+     * - AbandonedShip/AbandonedStation: If used, go to LEAVE; otherwise next player gets a TURN
+     * - Epidemy/StarDust: Go directly to LEAVE state
+     * - MeteorShower: Either go to LEAVE or give next player a TURN with internal state 1
+     * - OpenSpace: Either go to LEAVE or set next player to ACTIVATE state for engine power
      * - Pirates: Complex logic for defeated players or setting ACTIVATE state for fire power
-     * - Planets: Either go to DRAWING or give next player a TURN
-     * - Slavers/Smugglers: Either go to DRAWING or set ACTIVATE state for fire power
+     * - Planets: Either go to LEAVE or give next player a TURN
+     * - Slavers/Smugglers: Either go to LEAVE or set ACTIVATE state for fire power
      * - WarZone: Different behavior based on penalty line type
      *
      * @throws Exception If the card is not recognized or penalty type is invalid
@@ -361,7 +366,7 @@ public class CheckTurnState implements State {
                 if(currentCard.getUsed())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
                      
                 }
                 else
@@ -377,7 +382,7 @@ public class CheckTurnState implements State {
             case "Epidemy":
             case "StarDust":
                 this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                this.game.setState(this.game.getStatesMap().get("LEAVE"));
                  
                 break;
 
@@ -402,7 +407,7 @@ public class CheckTurnState implements State {
                 if(this.game.getPlayerRankingBeforeDrawing().isEmpty())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
                      
                 }
                 else
@@ -421,7 +426,7 @@ public class CheckTurnState implements State {
                     if(currentCard.getDefeatedPlayersForGame().isEmpty())
                     {
                         this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                        this.game.setState(this.game.getStatesMap().get("LEAVE"));
                          
                     }
                     else
@@ -454,7 +459,7 @@ public class CheckTurnState implements State {
                 if(this.game.getPlayerRankingBeforeDrawing().isEmpty())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
                      
                 }
                 else
@@ -472,7 +477,7 @@ public class CheckTurnState implements State {
                 if(currentCard.getDefeated() || this.game.getPlayerRankingBeforeDrawing().isEmpty())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
                      
                 }
                 else
@@ -489,7 +494,7 @@ public class CheckTurnState implements State {
                 if (this.game.getCurrentCard().getPenaltyLine() == 3)
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
                      
                 }
                 else {

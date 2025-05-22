@@ -41,7 +41,12 @@ public class InhabitantsPlacingState implements State {
 
     @Override
     public void leaveGame(Player player) throws Exception{
-        this.game.gameLeaveGame(player);
+        throw new Exception("Invalid action!");
+    }
+
+    @Override
+    public void continueGame(Player player) throws Exception {
+        throw new Exception("Invalid action!");
     }
 
     @Override
@@ -291,7 +296,7 @@ public class InhabitantsPlacingState implements State {
         }
         if (this.finishedPlayers.size() == this.game.getPlayers().size())
         {
-            this.game.setState(this.game.getStatesMap().get("DRAWING"));
+            this.game.setState(this.game.getStatesMap().get("LEAVE"));
         }
         else
         {
