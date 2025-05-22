@@ -18,4 +18,6 @@ public interface VirtualViewRmi extends Remote, VirtualView {
     void showGameUpdate(GameUpdateMessage message) throws RemoteException;
     @Override
     void reportError(String errorDetails) throws RemoteException;
+
+    void ping() throws RemoteException;
 }

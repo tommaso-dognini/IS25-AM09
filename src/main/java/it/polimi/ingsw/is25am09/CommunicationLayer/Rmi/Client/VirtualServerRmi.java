@@ -19,4 +19,6 @@ public interface VirtualServerRmi extends Remote, VirtualServer{
     @Override
     void send(GameMessage message) throws RemoteException;
 
+    void heartbeat(String clientId) throws RemoteException;
+
 }

@@ -5,6 +5,7 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMe
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Server.GameManager;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
@@ -12,6 +13,11 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.SocketException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SocketClientHandler implements VirtualViewSocket {
     final Serializer serializer;
@@ -24,7 +30,19 @@ public class SocketClientHandler implements VirtualViewSocket {
     private String playerName = null;
     private String currentGameId = null;
     private boolean inLobby = true;
-    private boolean pendingGameJoin = false; // ✅ Track if we're transitioning
+    private boolean pendingGameJoin = false;
+
+    // Heartbeat system
+    private static final long HEARTBEAT_TIMEOUT_MS = 30000; // 30 secondi
+    private static final long HEARTBEAT_CHECK_INTERVAL_MS = 10000; // Controlla ogni 10 secondi
+
+    private final AtomicLong lastMessageTime = new AtomicLong(System.currentTimeMillis());
+    private final AtomicBoolean isRunning = new AtomicBoolean(true);
+    private final ScheduledExecutorService heartbeatExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "Heartbeat");
+        t.setDaemon(true);
+        return t;
+    });
 
     public SocketClientHandler(Serializer serializer, SocketServer server,
                                BufferedReader input, PrintWriter output,
@@ -35,13 +53,61 @@ public class SocketClientHandler implements VirtualViewSocket {
         this.output = output;
         this.gameManager = gameManager;
         this.connectionId = connectionId;
+
+        // Avvia il monitor del heartbeat
+        startHeartbeatMonitor();
+    }
+
+    private void startHeartbeatMonitor() {
+        heartbeatExecutor.scheduleAtFixedRate(() -> {
+            if (!isRunning.get()) {
+                return;
+            }
+
+            long timeSinceLastMessage = System.currentTimeMillis() - lastMessageTime.get();
+
+            if (timeSinceLastMessage > HEARTBEAT_TIMEOUT_MS) {
+                System.out.println("Heartbeat timeout for connection " + connectionId +
+                        " (last message " + timeSinceLastMessage + "ms ago)");
+
+                // Forza la chiusura della connessione
+                forceDisconnect("Heartbeat timeout");
+            }
+        }, HEARTBEAT_CHECK_INTERVAL_MS, HEARTBEAT_CHECK_INTERVAL_MS, TimeUnit.MILLISECONDS);
+    }
+
+    private void forceDisconnect(String reason) {
+        System.out.println("Forcing disconnect for " + connectionId + ": " + reason);
+        isRunning.set(false);
+
+        try {
+            // Chiudi gli stream per forzare l'uscita dal loop di lettura
+            if (input != null) {
+                input.close();
+            }
+            if (output != null) {
+                output.close();
+            }
+        } catch (IOException e) {
+            System.err.println("Error closing streams for " + connectionId + ": " + e.getMessage());
+        }
     }
 
     public void runVirtualView() throws IOException {
         String line;
         try {
-            while ((line = input.readLine()) != null) {
+            while (isRunning.get() && (line = input.readLine()) != null) {
+                // Aggiorna il timestamp dell'ultimo messaggio ricevuto
+                lastMessageTime.set(System.currentTimeMillis());
+
                 System.out.println("Received message from " + connectionId + ": " + line);
+
+                // Gestisci i messaggi di heartbeat
+                if ("heartbeat".equals(line.trim())) {
+                    handleHeartbeat();
+                    continue;
+                }
+
                 GameMessage message = serializer.deserializeMessage(line);
 
                 if (inLobby) {
@@ -51,9 +117,28 @@ public class SocketClientHandler implements VirtualViewSocket {
                 }
             }
         } catch (SocketException e) {
-            System.out.println("Connection Problem for " + connectionId + ": " + e.getMessage());
+            System.out.println("Socket connection lost for " + connectionId + ": " + e.getMessage());
+        } catch (java.net.SocketTimeoutException e) {
+            System.out.println("Socket timeout for " + connectionId + ": " + e.getMessage());
+        } catch (java.io.EOFException e) {
+            System.out.println("Client " + connectionId + " closed connection (EOF)");
+        } catch (IOException e) {
+            System.out.println("I/O error for " + connectionId + ": " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected error for " + connectionId + ": " + e.getMessage());
+            e.printStackTrace();
         } finally {
             cleanup();
+        }
+    }
+
+    private void handleHeartbeat() {
+        // Rispondi al heartbeat del client
+        try {
+            output.println("heartbeat_ack");
+            output.flush();
+        } catch (Exception e) {
+            System.err.println("Error sending heartbeat ack to " + connectionId + ": " + e.getMessage());
         }
     }
 
@@ -67,16 +152,13 @@ public class SocketClientHandler implements VirtualViewSocket {
                 String gameId = message.getGameId();
                 if (gameId != null && !gameId.isEmpty()) {
                     this.currentGameId = gameId;
-                    this.pendingGameJoin = true; // ✅ Mark as pending
+                    this.pendingGameJoin = true;
                     System.out.println("SocketClientHandler " + connectionId + " joined game: " + gameId);
                 }
-
-                // POI inoltra al GameManager
                 gameManager.routeLobbyMessage(connectionId, message);
                 break;
             case "addPlayer":
                 if (currentGameId != null) {
-                    // ✅ Handle addPlayer immediately after joinGame
                     joinSpecificGame(message);
                 } else {
                     reportError("No game selected. Use joinGame first.");
@@ -119,17 +201,11 @@ public class SocketClientHandler implements VirtualViewSocket {
             return;
         }
 
-        // ✅ IMPORTANT: Keep inLobby=true until after we send the registration confirmation
         this.playerName = message.getPlayerName();
-
-        // ✅ Remove from lobby but keep inLobby=true temporarily
         gameManager.removeFromLobby(connectionId);
-
-        // ✅ Associate with game controller
         gameController.associateConnectionWithPlayer(this.playerName, this);
         gameController.createAndAddToPileCommand(message);
 
-        // ✅ Now transition to game mode
         inLobby = false;
         pendingGameJoin = false;
 
@@ -142,22 +218,61 @@ public class SocketClientHandler implements VirtualViewSocket {
     }
 
     private void cleanup() {
+        System.out.println("Cleaning up connection for: " + connectionId + " (player: " + playerName + ")");
+
+        // Ferma il monitor del heartbeat
+        isRunning.set(false);
+        if (heartbeatExecutor != null && !heartbeatExecutor.isShutdown()) {
+            heartbeatExecutor.shutdown();
+            try {
+                if (!heartbeatExecutor.awaitTermination(1, TimeUnit.SECONDS)) {
+                    heartbeatExecutor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                heartbeatExecutor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }
+
         if (inLobby) {
             gameManager.removeFromLobby(connectionId);
+            System.out.println("Removed " + connectionId + " from lobby");
         } else if (currentGameId != null && playerName != null) {
             GameController game = gameManager.getGame(currentGameId);
             if (game != null) {
                 try {
-                    game.getGame().getObserverManager().removePlayerConnection(playerName);
+                    Player disconnectedPlayer = null;
+                    for (Player player : game.getGame().getPlayers()) {
+                        if (player.getName().equals(playerName)) {
+                            disconnectedPlayer = player;
+                            break;
+                        }
+                    }
+
+                    if (disconnectedPlayer != null) {
+                        game.getGame().gameQuitGame(disconnectedPlayer);
+                        System.out.println("Player " + playerName + " disconnected from game " + currentGameId);
+                    } else {
+                        game.getGame().getObserverManager().removePlayerConnection(playerName);
+                        System.out.println("Player " + playerName + " connection removed (player not found in active list)");
+                    }
+
                 } catch (Exception e) {
-                    System.err.println("Error removing player from game: " + e.getMessage());
+                    System.err.println("Error handling disconnection for player " + playerName + ": " + e.getMessage());
+                    e.printStackTrace();
                 }
+            } else {
+                System.err.println("Game " + currentGameId + " not found during cleanup for " + playerName);
             }
         }
     }
 
     @Override
     public void showGameUpdate(GameUpdateMessage state) {
+        if (!isRunning.get()) {
+            return;
+        }
+
         String jsonMessage = null;
         try {
             jsonMessage = serializer.serializeGameUpdateMessage(state);
@@ -172,6 +287,10 @@ public class SocketClientHandler implements VirtualViewSocket {
 
     @Override
     public void showStateUpdate(StateUpdateMessage state) {
+        if (!isRunning.get()) {
+            return;
+        }
+
         String jsonMessage = null;
         try {
             jsonMessage = serializer.serializeStateUpdateMessage(state);
@@ -186,6 +305,10 @@ public class SocketClientHandler implements VirtualViewSocket {
 
     @Override
     public void reportError(String details) {
+        if (!isRunning.get()) {
+            return;
+        }
+
         details = details.replaceAll("\\n\\r|\\n|\\r|\\r\\n", "");
         this.output.println("error");
         this.output.println(details);

@@ -1,6 +1,8 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server;
 
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
+import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Server.GameManager;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.VirtualServerRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
@@ -11,8 +13,14 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
@@ -20,11 +28,20 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     private static final int RMI_PORT = 1099;
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
 
+    // Heartbeat configuration
+    private static final long HEARTBEAT_INTERVAL_MS = 20000; // Controlla ogni 20 secondi
+    private static final long CLIENT_TIMEOUT_MS = 45000;     // Timeout dopo 45 secondi di inattività
+
     private final GameManager gameManager;
     private final Map<String, VirtualViewRmi> lobbyClients;
     private final Map<VirtualViewRmi, String> callbackToGameId;
     private final Map<String, String> clientToGame;
     private final AtomicLong connectionCounter = new AtomicLong(0);
+
+    // Heartbeat system
+    private final Map<String, Long> clientLastSeen = new ConcurrentHashMap<>();
+    private final ScheduledExecutorService heartbeatExecutor;
+    private volatile boolean serverRunning = true;
 
     public RmiServer(GameManager gameManager) throws RemoteException {
         super();
@@ -32,6 +49,136 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         this.lobbyClients = new HashMap<>();
         this.callbackToGameId = new HashMap<>();
         this.clientToGame = new HashMap<>();
+
+        // Initialize heartbeat system
+        this.heartbeatExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "RMI-HeartbeatMonitor");
+            t.setDaemon(true);
+            return t;
+        });
+
+        startHeartbeatMonitor();
+    }
+
+    private void startHeartbeatMonitor() {
+        heartbeatExecutor.scheduleAtFixedRate(() -> {
+            if (!serverRunning) {
+                return;
+            }
+
+            try {
+                checkAllClientConnections();
+            } catch (Exception e) {
+                System.err.println("Error in heartbeat monitor: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }, HEARTBEAT_INTERVAL_MS, HEARTBEAT_INTERVAL_MS, TimeUnit.MILLISECONDS);
+
+        System.out.println("RMI Heartbeat monitor started (interval: " + HEARTBEAT_INTERVAL_MS + "ms, timeout: " + CLIENT_TIMEOUT_MS + "ms)");
+    }
+
+    private void checkAllClientConnections() {
+        long currentTime = System.currentTimeMillis();
+        System.out.println("🔍 RMI Heartbeat check - " + lobbyClients.size() + " lobby clients, " + clientToGame.size() + " game clients");
+        List<String> deadClients = new ArrayList<>();
+
+        // Check lobby clients
+        synchronized (lobbyClients) {
+            for (Map.Entry<String, VirtualViewRmi> entry : lobbyClients.entrySet()) {
+                String clientId = entry.getKey();
+                VirtualViewRmi client = entry.getValue();
+
+                Long lastSeen = clientLastSeen.get(clientId);
+                if (lastSeen == null) {
+                    lastSeen = currentTime; // Prima volta che vediamo questo client
+                    clientLastSeen.put(clientId, lastSeen);
+                }
+
+                long timeSinceLastSeen = currentTime - lastSeen;
+
+                if (timeSinceLastSeen > CLIENT_TIMEOUT_MS) {
+                    // Timeout reached, test the connection
+                    if (!pingClient(client, clientId)) {
+                        deadClients.add(clientId);
+                        System.out.println("RMI Client " + clientId + " failed heartbeat (inactive for " + timeSinceLastSeen + "ms)");
+                    } else {
+                        // Client responded, update last seen time
+                        clientLastSeen.put(clientId, currentTime);
+                    }
+                } else {
+                    // Client is still fresh, do a lightweight ping
+                    if (!pingClient(client, clientId)) {
+                        deadClients.add(clientId);
+                        System.out.println("RMI Client " + clientId + " connection lost during ping");
+                    }
+                }
+            }
+        }
+
+        // Check game clients (clients that moved from lobby to game)
+        for (Map.Entry<String, String> entry : clientToGame.entrySet()) {
+            String playerName = entry.getKey();
+            String gameId = entry.getValue();
+
+            Long lastSeen = clientLastSeen.get(playerName);
+            if (lastSeen != null) {
+                long timeSinceLastSeen = currentTime - lastSeen;
+                if (timeSinceLastSeen > CLIENT_TIMEOUT_MS) {
+                    // Test if player is still in game and reachable
+                    GameController game = gameManager.getGame(gameId);
+                    if (game != null) {
+                        // Try to find the player's connection
+                        boolean isStillConnected = testGamePlayerConnection(game, playerName);
+                        if (!isStillConnected) {
+                            deadClients.add(playerName);
+                            System.out.println("RMI Game player " + playerName + " failed heartbeat in game " + gameId);
+                        } else {
+                            clientLastSeen.put(playerName, currentTime);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Remove dead clients
+        for (String deadClient : deadClients) {
+            System.out.println("Removing dead RMI client: " + deadClient);
+            unregisterClient(deadClient);
+        }
+    }
+
+    private boolean pingClient(VirtualViewRmi client, String clientId) {
+        try {
+            // Use ping method instead of reportError
+            client.ping();
+            return true;
+        } catch (RemoteException e) {
+            System.out.println("RMI ping failed for client " + clientId + ": " + e.getMessage());
+            return false;
+        }
+    }
+
+    private boolean testGamePlayerConnection(GameController game, String playerName) {
+        try {
+            // Find the player's VirtualView connection and test it
+            List<VirtualView> connections =
+                    game.getGame().getObserverManager().getConnections();
+
+            for (it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView connection : connections) {
+                if (connection instanceof VirtualViewRmi) {
+                    VirtualViewRmi rmiConnection = (VirtualViewRmi) connection;
+                    try {
+                        rmiConnection.ping();
+                        return true; // At least one connection is alive for this game
+                    } catch (RemoteException e) {
+                        // This connection is dead, continue checking others
+                    }
+                }
+            }
+            return false; // No alive connections found
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public void startServer() throws RemoteException {
@@ -45,11 +192,32 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         }
     }
 
+    public void stopServer() {
+        serverRunning = false;
+        if (heartbeatExecutor != null && !heartbeatExecutor.isShutdown()) {
+            heartbeatExecutor.shutdown();
+            try {
+                if (!heartbeatExecutor.awaitTermination(2, TimeUnit.SECONDS)) {
+                    heartbeatExecutor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                heartbeatExecutor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }
+        System.out.println("RMI Server stopped");
+    }
+
     @Override
     public void registerClient(String clientId, VirtualViewRmi clientCallback) {
         System.out.println("Registering client: " + clientId);
 
-        lobbyClients.put(clientId, clientCallback);
+        synchronized (lobbyClients) {
+            lobbyClients.put(clientId, clientCallback);
+        }
+
+        // Update last seen time
+        clientLastSeen.put(clientId, System.currentTimeMillis());
 
         LobbyRmiConnection lobbyConnection = new LobbyRmiConnection(clientCallback, clientId);
         gameManager.addToLobby(clientId, lobbyConnection);
@@ -57,35 +225,82 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         System.out.println("Client registered in lobby: " + clientId);
     }
 
-
     @Override
-    public void unregisterClient(String playerName) {
-        lobbyClients.remove(playerName);
+    public void unregisterClient(String clientId) {
+        System.out.println("Unregistering client: " + clientId);
 
-        String gameId = clientToGame.remove(playerName);
+        // Remove from heartbeat tracking
+        clientLastSeen.remove(clientId);
+
+        // Remove from lobby
+        VirtualViewRmi removedCallback;
+        synchronized (lobbyClients) {
+            removedCallback = lobbyClients.remove(clientId);
+        }
+
+        // Find if this client was in a game
+        String gameId = clientToGame.remove(clientId);
         if (gameId != null) {
+            // Client was in a game
             GameController game = gameManager.getGame(gameId);
             if (game != null) {
                 try {
-                    game.getGame().getObserverManager().removePlayerConnection(playerName);
+                    // Find the player in the game that corresponds to this clientId
+                    Player disconnectedPlayer = null;
+                    for (Player player : game.getGame().getPlayers()) {
+                        if (player.getName().equals(clientId)) {
+                            disconnectedPlayer = player;
+                            break;
+                        }
+                    }
+
+                    if (disconnectedPlayer != null) {
+                        // Involuntary disconnection - call gameQuitGame
+                        game.getGame().gameQuitGame(disconnectedPlayer);
+                        System.out.println("RMI Client " + clientId + " disconnected from game " + gameId);
+                    } else {
+                        // Fallback: remove only the connection
+                        game.getGame().getObserverManager().removePlayerConnection(clientId);
+                        System.out.println("RMI Client " + clientId + " connection removed (player not found)");
+                    }
+
                 } catch (Exception e) {
-                    System.err.println("Error removing player from game: " + e.getMessage());
+                    System.err.println("Error handling RMI disconnection for client " + clientId + ": " + e.getMessage());
+                    e.printStackTrace();
                 }
             }
+        } else {
+            // Was only in lobby
+            gameManager.removeFromLobby(clientId);
         }
 
-        System.out.println("Client unregistered: " + playerName);
+        // Cleanup maps
+        callbackToGameId.entrySet().removeIf(entry -> gameId != null && gameId.equals(entry.getValue()));
+
+        System.out.println("Client unregistered: " + clientId);
     }
 
     @Override
     public void send(GameMessage message) {
+        // Update last seen time for the sender
         String playerName = message.getPlayerName();
+        if (playerName != null && !playerName.isEmpty()) {
+            clientLastSeen.put(playerName, System.currentTimeMillis());
+        }
 
         if (isLobbyMessage(message)) {
             handleLobbyMessage(message);
         } else {
             handleGameMessage(playerName, message);
         }
+    }
+
+    @Override
+    public void heartbeat(String clientId) throws RemoteException {
+        // Update last seen time when client sends explicit heartbeat
+        clientLastSeen.put(clientId, System.currentTimeMillis());
+        System.out.println("💓 RMI Heartbeat received from: " + clientId);
+        // Return normally (implicit ACK)
     }
 
     private boolean isLobbyMessage(GameMessage message) {
@@ -95,21 +310,23 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     }
 
     private void handleLobbyMessage(GameMessage message) {
-        if (lobbyClients.isEmpty()) {
-            System.err.println("No clients in lobby to handle message: " + message.getAction());
-            return;
+        synchronized (lobbyClients) {
+            if (lobbyClients.isEmpty()) {
+                System.err.println("No clients in lobby to handle message: " + message.getAction());
+                return;
+            }
+
+            // Use the first client available and its correct ID
+            Map.Entry<String, VirtualViewRmi> firstClient = lobbyClients.entrySet().iterator().next();
+            String clientId = firstClient.getKey();
+
+            System.out.println("Routing lobby message " + message.getAction() + " to client: " + clientId);
+            gameManager.routeLobbyMessage(clientId, message);
         }
-
-        // ✅ Usa il primo client disponibile e il suo ID corretto
-        Map.Entry<String, VirtualViewRmi> firstClient = lobbyClients.entrySet().iterator().next();
-        String clientId = firstClient.getKey();
-
-        System.out.println("Routing lobby message " + message.getAction() + " to client: " + clientId);
-        gameManager.routeLobbyMessage(clientId, message);
     }
 
     private void handleGameMessage(String playerName, GameMessage message) {
-        // ✅ Per addPlayer senza gameId, cerca tra i callback attivi
+        // For addPlayer without gameId, search among active callbacks
         if ("addPlayer".equals(message.getAction())) {
             handleAddPlayerMessage(playerName, message);
             return;
@@ -131,15 +348,17 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     }
 
     private void handleAddPlayerMessage(String playerName, GameMessage message) {
-        // ✅ Trova il callback del client che deve fare addPlayer
+        // Find the callback of the client that needs to do addPlayer
         VirtualViewRmi clientCallback = null;
         String clientId = null;
 
-        // Cerca tra i client in lobby
-        for (Map.Entry<String, VirtualViewRmi> entry : lobbyClients.entrySet()) {
-            clientCallback = entry.getValue();
-            clientId = entry.getKey();
-            break; // Prendi il primo (dovrebbe essere uno solo)
+        // Search among lobby clients
+        synchronized (lobbyClients) {
+            for (Map.Entry<String, VirtualViewRmi> entry : lobbyClients.entrySet()) {
+                clientCallback = entry.getValue();
+                clientId = entry.getKey();
+                break; // Take the first (should be only one)
+            }
         }
 
         if (clientCallback == null) {
@@ -147,7 +366,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
             return;
         }
 
-        // ✅ Cerca il gameId per questo callback
+        // Find the gameId for this callback
         String gameId = callbackToGameId.get(clientCallback);
         if (gameId == null) {
             try {
@@ -158,15 +377,17 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
             return;
         }
 
-        // ✅ Ora processa normalmente
+        // Now process normally
         GameController gameController = gameManager.getGame(gameId);
         if (gameController == null) {
             System.err.println("Game not found: " + gameId);
             return;
         }
 
-        // ✅ Rimuovi dalla lobby e registra nel gioco
-        lobbyClients.remove(clientId);
+        // Remove from lobby and register in game
+        synchronized (lobbyClients) {
+            lobbyClients.remove(clientId);
+        }
         gameManager.removeFromLobby(clientId);
 
         clientToGame.put(playerName, gameId);
@@ -193,7 +414,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         public void reportError(String errorDetails) throws RemoteException {
             if (errorDetails.startsWith("JOINED_GAME:")) {
                 String gameId = errorDetails.substring("JOINED_GAME:".length());
-                // ✅ Mappa il callback al gameId invece del nome
+                // Map the callback to gameId instead of name
                 callbackToGameId.put(callback, gameId);
                 System.out.println("Client " + clientId + " mapped to game: " + gameId);
             }

@@ -627,6 +627,10 @@ private void showLobbyInterface() {
     }
 
     public void reportError(String details) {
+        if(details.equals("CONNECTION_TEST"))
+        {
+            return;
+        }
         if (inLobby && lobbyInterface != null) {
             lobbyInterface.handleLobbyResponse(details);
         } else {
@@ -805,6 +809,7 @@ private void showLobbyInterface() {
                         "Registration Error",
                         update.getDescription()
                 ));
+                primaryStage.close();
                 return;
             }
             

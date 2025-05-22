@@ -256,5 +256,7 @@ public interface GameInterface  {
     List<Player> getPlayers();
 
     List<Player> getDisconnectedPlayers();
+
+    void gameQuitGame(Player disconnectedPlayer);
 }
 

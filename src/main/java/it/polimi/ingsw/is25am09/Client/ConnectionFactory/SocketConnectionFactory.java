@@ -11,6 +11,10 @@ import javafx.application.Platform;
 
 import java.io.*;
 import java.net.Socket;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Socket implementation of ConnectionFactory that provides similar functionality
@@ -30,6 +34,10 @@ public class SocketConnectionFactory implements ConnectionFactory {
 
     private boolean lobbyMode = true;
     private String gameId;
+
+    private static final long HEARTBEAT_INTERVAL_MS = 15000; // Invia heartbeat ogni 15 secondi
+    private ScheduledExecutorService heartbeatSender;
+    private final AtomicBoolean isConnected = new AtomicBoolean(false);
 
     public SocketConnectionFactory(String host, int port) {
         this.host = host;
@@ -57,6 +65,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
         new Thread(() -> {
             try {
                 socket = new Socket(host, port);
+                isConnected.set(true);
 
                 BufferedReader input = new BufferedReader(
                         new InputStreamReader(socket.getInputStream()));
@@ -64,6 +73,8 @@ public class SocketConnectionFactory implements ConnectionFactory {
                         new OutputStreamWriter(socket.getOutputStream()));
 
                 serverHandler = new SocketServerHandler(output);
+
+                startHeartbeatSender(output);
 
                 // Setup message listener that uses the queue
                 listenerThread = setupMessageListener(input,
@@ -74,6 +85,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
                 Platform.runLater(() -> gameGUI.initialize(this));
 
             } catch (IOException e) {
+                isConnected.set(false);
                 Platform.runLater(() ->
                         gameGUI.reportError("Failed to connect to server: " + e.getMessage()));
             }
@@ -87,6 +99,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
         new Thread(() -> {
             try {
                 socket = new Socket(host, port);
+                isConnected.set(true);
 
                 BufferedReader input = new BufferedReader(
                         new InputStreamReader(socket.getInputStream()));
@@ -98,6 +111,8 @@ public class SocketConnectionFactory implements ConnectionFactory {
                 // Create the CLI update listener (works like ServerUpdateQueue)
                 cliUpdateListener = new ServerUpdateListener(gameCLI);
 
+                startHeartbeatSender(output);
+
                 // Setup message listener using the same pattern as GUI
                 listenerThread = setupMessageListener(input,
                         (msg) -> cliUpdateListener.enqueueGameUpdate(msg),
@@ -108,9 +123,33 @@ public class SocketConnectionFactory implements ConnectionFactory {
                 gameCLI.initialize(this);
 
             } catch (IOException e) {
+                isConnected.set(false);
                 gameCLI.reportError("Failed to connect to server: " + e.getMessage());
             }
         }).start();
+    }
+
+    private void startHeartbeatSender(BufferedWriter output) {
+        heartbeatSender = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "HeartbeatSender");
+            t.setDaemon(true);
+            return t;
+        });
+
+        heartbeatSender.scheduleAtFixedRate(() -> {
+            if (!isConnected.get()) {
+                return;
+            }
+
+            try {
+                output.write("heartbeat\n");
+                output.flush();
+            } catch (IOException e) {
+                System.err.println("Failed to send heartbeat: " + e.getMessage());
+                isConnected.set(false);
+                // La connessione è persa, il listener thread se ne accorgerà
+            }
+        }, HEARTBEAT_INTERVAL_MS, HEARTBEAT_INTERVAL_MS, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -129,6 +168,10 @@ public class SocketConnectionFactory implements ConnectionFactory {
                     final String message = line.trim();
 
                     switch (message) {
+                        case "heartbeat_ack" -> {
+                            // Heartbeat ack ricevuto, connessione OK
+                            // Non fare nulla, serve solo a mantenere viva la connessione
+                        }
                         case "update" -> {
                             String updateContent = input.readLine();
                             if (updateContent != null) {
@@ -149,10 +192,12 @@ public class SocketConnectionFactory implements ConnectionFactory {
                     }
                 }
             } catch (IOException e) {
-                e.printStackTrace();
-
-                // Report the error
-                errorHandler.handleMessage("Lost connection to server: " + e.getMessage());
+                if (isConnected.get()) {
+                    e.printStackTrace();
+                    errorHandler.handleMessage("Lost connection to server: " + e.getMessage());
+                }
+            } finally {
+                isConnected.set(false);
             }
         });
 
@@ -169,6 +214,19 @@ public class SocketConnectionFactory implements ConnectionFactory {
 
     @Override
     public void closeConnection() {
+        isConnected.set(false);
+        // Ferma l'invio del heartbeat
+        if (heartbeatSender != null && !heartbeatSender.isShutdown()) {
+            heartbeatSender.shutdown();
+            try {
+                if (!heartbeatSender.awaitTermination(1, TimeUnit.SECONDS)) {
+                    heartbeatSender.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                heartbeatSender.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }
         if (guiUpdateQueue != null) {
             guiUpdateQueue.shutdown();
         }
