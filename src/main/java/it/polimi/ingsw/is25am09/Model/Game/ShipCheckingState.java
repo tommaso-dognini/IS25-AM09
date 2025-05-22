@@ -283,6 +283,7 @@ public class ShipCheckingState implements State {
                     iterator.remove();
                 }
             }
+
         }
     }
 
