@@ -17,6 +17,7 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
+import it.polimi.ingsw.is25am09.Server.GameManager;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -59,6 +60,7 @@ public class Game implements GameInterface {
     private State rewardState;
     private final ObserverManager observerManager;
     private final String gameId;
+    private final GameManager gameManager;
 
 
 
@@ -66,7 +68,7 @@ public class Game implements GameInterface {
     // Constructors
     //--------------------------------------------------------
 
-    public Game(String gameId) {
+    public Game(String gameId, GameManager gameManager) {
         this.allPlayers = new ArrayList<>();
         this.totalResourceMap = new HashMap<>();
         this.totalResourceMap.put(ResourceType.RED, 12);
@@ -93,7 +95,17 @@ public class Game implements GameInterface {
         this.internalState = 0;
         this.players = new ArrayList<>();
 
+        this.gameManager = gameManager;
+
         this.observerManager = new ObserverManager(this, this.gameId);
+    }
+
+    public GameManager getGameManager() {
+        return this.gameManager;
+    }
+
+    public String getGameId(){
+        return this.gameId;
     }
 
     // Initializes the game loading FlightBoard, ShipComponents and Cards and resources
@@ -1197,6 +1209,7 @@ public class Game implements GameInterface {
             throw new Exception("You can't leave the game while it's your turn");
         }
         this.players.remove(player);
+        this.playerRankingBeforeDrawing.remove(player);
         this.flightBoard.removeRocket(player.getRocket());
         List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
         GameUpdateMessage update = createUpdateWithBuilder(
@@ -1212,11 +1225,23 @@ public class Game implements GameInterface {
 
         sendModelUpdate(update);
 
+        // non controllo = 1 poiché significa che c'è almeno un altro player
+        if (this.players.isEmpty())
+        {
+            this.sendConfirmBroadcast("No players left, game is over");
+            this.setState(this.getStatesMap().get("REWARD"));
+            this.observerManager.updateAllStates();
+        }
+
     }
     public void gameQuitGame(Player player) {
         this.players.remove(player);
+        this.playerRankingBeforeDrawing.remove(player);
         this.allPlayers.remove(player);
         this.flightBoard.removeRocket(player.getRocket());
+        if(this.currentPlayer.equals(player)) {
+            checkTurn();
+        }
         this.observerManager.removePlayerConnection(player.getName());
         List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
         List<String> allPlayersName = allPlayers.stream().map(Player::getName).collect(Collectors.toList());
@@ -1233,6 +1258,26 @@ public class Game implements GameInterface {
         );
 
         sendModelUpdate(update);
+
+        if(this.players.size() == 1) {
+            if(this.allPlayers.size() == 1) {
+                this.sendConfirmBroadcast("Only one player left, game is over");
+                this.setState(this.getStatesMap().get("REWARD"));
+                this.observerManager.updateAllStates();
+            }
+        }
+        else if(this.players.size() == 0)
+        {
+            if (this.allPlayers.size() > 0) {
+                this.sendConfirmBroadcast("No players left, game is over");
+                this.setState(this.getStatesMap().get("REWARD"));
+                this.observerManager.updateAllStates();
+            }
+            else {
+                this.getGameManager().removeGame(this.getGameId());
+                System.out.println("Game " + this.getGameId() + " removed from game manager");
+            }
+        }
 
     }
     public void gameAddPlayer(Player player) {

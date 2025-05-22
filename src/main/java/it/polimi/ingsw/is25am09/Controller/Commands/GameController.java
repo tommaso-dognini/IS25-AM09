@@ -8,10 +8,12 @@ import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
+import it.polimi.ingsw.is25am09.Server.GameManager;
 
 public class GameController {
     private final GameInterface game;
     private String gameId;
+    private final GameManager gameManager;
     private final CommandHistory commandHistory;
     private Thread commandExecutor;
     private volatile boolean running;
@@ -20,9 +22,10 @@ public class GameController {
     // private static GameController instance;
     // public static synchronized GameController getInstance() { ... }
 
-    public GameController(String gameId) {
+    public GameController(String gameId, GameManager gameManager) {
         this.gameId = gameId;
-        this.game = new Game(this.gameId);
+        this.gameManager = gameManager;
+        this.game = new Game(this.gameId, this.gameManager);
         this.commandHistory = new CommandHistory();
         this.commandExecutor = null;
         this.running = true;
