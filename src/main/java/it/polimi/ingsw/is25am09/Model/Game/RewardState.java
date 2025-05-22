@@ -392,37 +392,39 @@ public class RewardState implements State {
             }
         }
 
-        // mando un messaggio in cui dico che è finita e che tra tot tempo si chiude
-        this.game.sendConfirmBroadcast("Game has ended! The server will close in 30 seconds.");
+        if (playersWhoVoted.size() == this.game.getAllPlayers().size()) {
+            // mando un messaggio in cui dico che è finita e che tra tot tempo si chiude
+            this.game.sendConfirmBroadcast("Game has ended! The server will close in 30 seconds.");
 
-        // dopo mando il messaggio come shutdown che fa chiudere in automatico tutto
-        Timer shutdownTimer = new Timer();
-        shutdownTimer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                try {
-                    // Send shutdown message
-                    game.sendConfirmBroadcast("SHUTDOWN");
+            // dopo mando il messaggio come shutdown che fa chiudere in automatico tutto
+            Timer shutdownTimer = new Timer();
+            shutdownTimer.schedule(new TimerTask() {
+                @Override
+                public void run() {
+                    try {
+                        // Send shutdown message
+                        game.sendConfirmBroadcast("SHUTDOWN");
 
-                    // Close all players connections
-                    List <VirtualView> connections = game.getObserverManager().getConnections();
-                    for (VirtualView v : connections) {
-                        game.getObserverManager().removeConnection(v);
+                        // Close all players connections
+                        List <VirtualView> connections = game.getObserverManager().getConnections();
+                        for (VirtualView v : connections) {
+                            game.getObserverManager().removeConnection(v);
+                        }
+
+                        // remove the game and the controller from the game manager
+                        game.getGameManager().removeGame(game.getGameId());
+
+                        // Close timer
+                        shutdownTimer.cancel();
+
+                        // Log shutdown
+                        System.out.println("Game session terminated after showing final results");
+                    } catch (Exception e) {
+                        System.err.println("Error during game shutdown: " + e.getMessage());
                     }
-
-                    // remove the game and the controller from the game manager
-                    game.getGameManager().removeGame(game.getGameId());
-
-                    // Close timer
-                    shutdownTimer.cancel();
-
-                    // Log shutdown
-                    System.out.println("Game session terminated after showing final results");
-                } catch (Exception e) {
-                    System.err.println("Error during game shutdown: " + e.getMessage());
                 }
-            }
-        }, 30000); // 30 seconds delay
+            }, 30000); // 30 seconds delay
+        }
     }
 
     @Override

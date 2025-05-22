@@ -8,6 +8,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 
 import java.util.List;
+import java.util.Map;
 
 public interface GameInterface  {
 
@@ -253,5 +254,7 @@ public interface GameInterface  {
     State getState() ;
 
     List<Player> getPlayers();
+
+    List<Player> getDisconnectedPlayers();
 }
 

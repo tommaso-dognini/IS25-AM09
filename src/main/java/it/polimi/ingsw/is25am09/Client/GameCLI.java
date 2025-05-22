@@ -1856,6 +1856,23 @@ private void performQuit() {
                             registrationLock.notify();
                         }
                     }
+                    case "PLAYER_DISCONNECTED" -> {
+                        System.out.println(Color.YELLOW + "⚠️ " + update.getDescription() + Color.RESET);
+                    }
+                    case "PLAYER_RECONNECTED" -> {
+                        System.out.println(Color.GREEN + "✅ " + update.getDescription() + Color.RESET);
+                        if (update.getDescription().contains(commandProcessor.getPlayerName())) {
+                            System.out.println("[GAMECLI] Reconnection success: " + update.getDescription());
+                            registrationSuccess = true;
+                            registrationPending = false;
+                            inLobby = false; // ✅ Importante: usciamo dalla modalità lobby
+                            registrationLock.notify();
+                        }
+                    }
+                    case "SHIP_BOARD_RECONNECT" -> {
+                        System.out.println(Color.CYAN + "🔄 Game state restored after reconnection" + Color.RESET);
+                        showShipBoard();
+                    }
                 }
             }
         }

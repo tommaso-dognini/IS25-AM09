@@ -1,17 +1,12 @@
 package it.polimi.ingsw.is25am09.Client;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
-import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.View.*;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
-import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
-import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -20,8 +15,8 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -780,6 +775,21 @@ private void showLobbyInterface() {
                     }
                 }
             }
+        } else if ("PLAYER_RECONNECTED".equals(update.getMessageType()) &&
+                update.getDescription().contains(commandProcessor.getPlayerName())) {
+
+            // Assicurati che inLobby sia false
+            inLobby = false;
+
+            // Forza la chiusura di eventuali dialog aperti
+            Platform.runLater(() -> {
+                DialogHelper.closeCurrentDialogs();
+
+                // Aggiorna l'UI
+                primaryStage.setTitle("Galaxy Trucker - " + playerName + " (Reconnected)");
+                statusPanel.showNotification("🔄 Successfully reconnected!", javafx.scene.paint.Color.GREEN);
+                statusPanel.updateStatus();
+            });
         } else if ("REGISTRATION_ERROR".equals(update.getMessageType())) {
             synchronized (registrationLock) {
                 registrationSuccess = false;
@@ -836,6 +846,16 @@ private void showLobbyInterface() {
                 }
             });
             return;
+        }
+        else if ("PLAYER_RECONNECTED".equals(update.getMessageType())) {
+            Platform.runLater(() ->
+                    statusPanel.showNotification("🔄 " + update.getDescription(), Color.GREEN));
+        } else if ("PLAYER_DISCONNECTED".equals(update.getMessageType())) {
+            Platform.runLater(() ->
+                    statusPanel.showNotification("⚠️ " + update.getDescription(), Color.ORANGE));
+        } else if ("SHIP_BOARD_RECONNECT".equals(update.getMessageType())) {
+            Platform.runLater(() ->
+                    statusPanel.showNotification("🔄 Game state restored", Color.CYAN));
         }
         else if ("CONFIRM".equals(update.getMessageType()) &&
                 update.getDescription() != null &&
@@ -908,7 +928,7 @@ private void showLobbyInterface() {
         }
 
         if (!inLobby) {
-            Platform.runLater(() -> statusPanel.showNotification(update.getMessageType() + ": " + update.getDescription()));
+            Platform.runLater(() -> statusPanel.showNotification(update.getMessageType() + ": " + update.getDescription(), Color.GREEN));
 
             Map<String, Object> modelUpdates = update.getModelUpdates();
             for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {

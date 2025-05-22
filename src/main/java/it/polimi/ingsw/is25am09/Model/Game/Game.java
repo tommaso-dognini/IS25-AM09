@@ -27,6 +27,7 @@ public class Game implements GameInterface {
     // Constants
     private static final int HOURGLASS_TIME = 6;
     private static final int LOBBY_TIME = 3; // 20 seconds
+    private static final int LAST_PLAYER_TIMEOUT = 30;
 
     // ----------------------------------------------------
     // Attributes
@@ -62,6 +63,12 @@ public class Game implements GameInterface {
     private final String gameId;
     private final GameManager gameManager;
 
+    private List<Player> disconnectedPlayers;
+    private Map<String, Integer> disconnectedPlayersPositions;
+    private Map<String, Integer> disconnectedPlayersLaps;
+    private Thread lastPlayerTimer;
+    private volatile boolean lastPlayerTimerActive = false;
+
 
 
     //--------------------------------------------------------
@@ -70,6 +77,9 @@ public class Game implements GameInterface {
 
     public Game(String gameId, GameManager gameManager) {
         this.allPlayers = new ArrayList<>();
+        this.disconnectedPlayers = new ArrayList<>();
+        this.disconnectedPlayersPositions = new HashMap<>();
+        this.disconnectedPlayersLaps = new HashMap<>();
         this.totalResourceMap = new HashMap<>();
         this.totalResourceMap.put(ResourceType.RED, 12);
         this.totalResourceMap.put(ResourceType.BLUE, 14);
@@ -273,24 +283,260 @@ public class Game implements GameInterface {
         }
     }
 
+    // NEW: Find a disconnected player by name
+    private Player findDisconnectedPlayer(String name) {
+        return disconnectedPlayers.stream()
+                .filter(player -> player.getName().equals(name))
+                .findFirst()
+                .orElse(null);
+    }
+
+    // NEW: Handle player reconnection
+    public void reconnectPlayer(Player player) {
+        // Remove from disconnected and add back to active and all players
+        disconnectedPlayers.remove(player);
+        players.add(player);
+        allPlayers.add(player);
+
+// NEW: Restore rocket position and lap
+        String playerName = player.getName();
+        if (disconnectedPlayersPositions.containsKey(playerName) && disconnectedPlayersLaps.containsKey(playerName)) {
+            try {
+                int savedPosition = disconnectedPlayersPositions.get(playerName);
+                int savedLap = disconnectedPlayersLaps.get(playerName);
+
+                // Reset rocket lap to saved value
+                player.getRocket().increaseLap(savedLap - player.getRocket().getLap());
+
+                // Try to put rocket back at saved position
+                this.flightBoard.placeRocketAtPosition(player.getRocket(), savedPosition);
+
+                // Clean up saved data
+                disconnectedPlayersPositions.remove(playerName);
+                disconnectedPlayersLaps.remove(playerName);
+
+            } catch (Exception e) {
+                System.err.println("Could not restore exact position for " + playerName + ": " + e.getMessage());
+
+                // Fallback 1: Try to find nearest free position
+                try {
+                    int savedPosition = disconnectedPlayersPositions.get(playerName);
+                    List<Integer> freePositions = this.flightBoard.getFreePositions();
+
+                    if (!freePositions.isEmpty()) {
+                        // Find closest free position to saved position
+                        int closestPosition = freePositions.stream()
+                                .min((p1, p2) -> Integer.compare(
+                                        Math.abs(p1 - savedPosition),
+                                        Math.abs(p2 - savedPosition)))
+                                .orElse(freePositions.get(0));
+
+                        this.flightBoard.placeRocketAtPosition(player.getRocket(), closestPosition);
+                        System.out.println("Placed " + playerName + " at position " + closestPosition + " (closest to original " + savedPosition + ")");
+                    }
+
+                    // Clean up saved data
+                    disconnectedPlayersPositions.remove(playerName);
+                    disconnectedPlayersLaps.remove(playerName);
+
+                } catch (Exception fallbackException) {
+                    System.err.println("Complete failure restoring " + playerName + ": " + fallbackException.getMessage());
+                }
+            }
+        } else {
+            // No saved position, put in first available starting position
+            this.flightBoard.initRocketPositions(player.getRocket());
+        }
+
+        List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
+        List<String> allPlayersName = allPlayers.stream().map(Player::getName).collect(Collectors.toList());
+
+        GameUpdateMessage update = createUpdateWithBuilder(
+                "PLAYER_RECONNECTED",
+                player.getName() + " has reconnected to the game",
+                true,
+                null,
+                message -> {
+                    message.addModelUpdate("players", playersName);
+                    message.addModelUpdate("all_players", allPlayersName);
+                    message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
+                }
+        );
+        sendModelUpdate(update);
+
+        sendGameStateToPlayer(player);
+
+        checkLastPlayerTimer();
+        System.out.println("Player " + player.getName() + " has reconnected to game " + gameId);
+    }
+
+    // NEW: Send complete game state to reconnected player
+    private void sendGameStateToPlayer(Player player) {
+        Map<String, Object> shipBoardData = shipBoardToMap(player.getShipBoard());
+        GameUpdateMessage shipBoardUpdate = createUpdateWithBuilder(
+                "SHIP_BOARD_RECONNECT",
+                "Your ship board after reconnection",
+                false,
+                player.getName(),
+                message -> {
+                    message.addModelUpdate("your_ship_board", shipBoardData);
+                    message.addModelUpdate("your_booked_components", serializeBookedComponents(player.getShipBoard().getBookedComponents()));
+                    message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                }
+        );
+        sendModelUpdate(shipBoardUpdate);
+
+        if ("ASSEMBLING".equals(observerManager.stateToString(this.getState()))) {
+            updateAssemblingBoard();
+        }
+        if (currentCard != null) {
+            updateCardParameters(currentCard);
+        }
+    }
+
+    // NEW: Get disconnected players
+    @Override
+    public List<Player> getDisconnectedPlayers() {
+        return new ArrayList<>(disconnectedPlayers);
+    }
+
+    // NEW: Check if a player is disconnected
+    public boolean isPlayerDisconnected(String playerName) {
+        return disconnectedPlayers.stream().anyMatch(p -> p.getName().equals(playerName));
+    }
+
+    // Nuovo metodo da aggiungere
+    private void startLastPlayerTimer() {
+        // Ferma eventuali timer precedenti
+        stopLastPlayerTimer();
+
+        lastPlayerTimerActive = true;
+
+        lastPlayerTimer = new Thread(() -> {
+            try {
+                for (int i = LAST_PLAYER_TIMEOUT; i > 0 && lastPlayerTimerActive; i--) {
+                    final int secondsLeft = i;
+
+                    // Invia aggiornamento ogni 10 secondi o negli ultimi 5
+                    if (i % 10 == 0 || i <= 5) {
+                        // RIMUOVI Platform.runLater() - siamo già in un thread separato
+                        int disconnectedCount = disconnectedPlayers.size();
+                        int totalPlayersInGame = allPlayers.size();
+                        sendConfirmBroadcast("⏰ Only " + totalPlayersInGame + " player(s) left in game! " +
+                                disconnectedCount + " player(s) disconnected. " +
+                                "Game will end in " + secondsLeft + " seconds if no one reconnects...");
+                    }
+
+                    Thread.sleep(1000);
+
+                    // Controlla se cambiano le condizioni
+                    if (allPlayers.size() > 1 || disconnectedPlayers.size() == 0) {
+                        lastPlayerTimerActive = false;
+                        // RIMUOVI Platform.runLater()
+                        if (allPlayers.size() > 1) {
+                            sendConfirmBroadcast("✅ Multiple players in game! Game continues...");
+                        } else {
+                            sendConfirmBroadcast("✅ No more disconnected players. Game continues...");
+                        }
+                        return;
+                    }
+                }
+
+                // Timer scaduto
+                if (lastPlayerTimerActive) {
+                    // RIMUOVI Platform.runLater()
+                    sendConfirmBroadcast("⏰ Timer expired! Moving to final ranking...");
+                    setState(getStatesMap().get("REWARD"));
+                    observerManager.updateAllStates();
+                }
+
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("Last player timer interrupted");
+            } finally {
+                lastPlayerTimerActive = false;
+            }
+        });
+
+        lastPlayerTimer.setDaemon(true);
+        lastPlayerTimer.setName("LastPlayerTimer");
+        lastPlayerTimer.start();
+
+        System.out.println("Last player timer started: " + LAST_PLAYER_TIMEOUT + " seconds");
+    }
+
+    // Metodo per fermare il timer
+    private void stopLastPlayerTimer() {
+        lastPlayerTimerActive = false;
+
+        if (lastPlayerTimer != null && lastPlayerTimer.isAlive()) {
+            lastPlayerTimer.interrupt();
+            try {
+                lastPlayerTimer.join(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    // Metodo per controllare se è necessario avviare/fermare il timer
+    private void checkLastPlayerTimer() {
+        // Il timer si avvia SOLO quando:
+        // 1. Solo 1 player può vincere (allPlayers.size() == 1)
+        // 2. Ci sono player disconnessi che potrebbero riconnettersi (disconnectedPlayers.size() > 0)
+
+        if (allPlayers.size() == 1 && disconnectedPlayers.size() > 0 && !lastPlayerTimerActive) {
+            String lastPlayerName = allPlayers.get(0).getName();
+            sendConfirmBroadcast("⚠️ Only " + lastPlayerName + " remains in the game! " +
+                    disconnectedPlayers.size() + " player(s) disconnected. " +
+                    "Starting " + LAST_PLAYER_TIMEOUT + " second timer...");
+            startLastPlayerTimer();
+        }
+        // Il timer si ferma quando:
+        // 1. Più di un player può vincere (allPlayers.size() > 1)
+        // 2. Nessun player disconnesso può riconnettersi (disconnectedPlayers.size() == 0)
+        else if ((allPlayers.size() > 1 || disconnectedPlayers.size() == 0) && lastPlayerTimerActive) {
+            stopLastPlayerTimer();
+            if (allPlayers.size() > 1) {
+                sendConfirmBroadcast("✅ Multiple players in game! Timer cancelled.");
+            } else {
+                sendConfirmBroadcast("✅ No more disconnected players. Timer cancelled.");
+            }
+        }
+        // Caso speciale: nessun player può vincere
+        else if (allPlayers.size() == 0) {
+            if (lastPlayerTimerActive) {
+                stopLastPlayerTimer();
+            }
+            sendConfirmBroadcast("🏁 No players left, game is over");
+            setState(getStatesMap().get("REWARD"));
+            observerManager.updateAllStates();
+        }
+    }
+
     //WAITING
     public void addPlayer(String name) {
         try{
-            for (Player player : players) {
-                String state = observerManager.stateToString(this.getState());
-                if (!state.equals("WAITING"))
-                {
-                    GameUpdateMessage errorUpdate = createUpdateWithBuilder(
-                            "REGISTRATION_ERROR",
-                            "The game has already started, you can't join now! Retry later",
-                            false,
-                            name,
-                            message -> {}
-                    );
-                    sendModelUpdate(errorUpdate);
+            Player disconnectedPlayer = findDisconnectedPlayer(name);
+            if (disconnectedPlayer != null) {
+                reconnectPlayer(disconnectedPlayer);
+                return;
+            }
+            String state = observerManager.stateToString(this.getState());
+            if (!state.equals("WAITING"))
+            {
+                GameUpdateMessage errorUpdate = createUpdateWithBuilder(
+                        "REGISTRATION_ERROR",
+                        "The game has already started, you can't join now! Retry later",
+                        false,
+                        name,
+                        message -> {}
+                );
+                sendModelUpdate(errorUpdate);
 
-                    return;
-                }
+                return;
+            }
+            for (Player player : players) {
                 if (player.getName().equals(name)) {
                     // Invia un GameUpdateMessage di errore al client che sta cercando di aggiungersi
                     GameUpdateMessage errorUpdate = createUpdateWithBuilder(
@@ -1233,53 +1479,68 @@ public class Game implements GameInterface {
             this.observerManager.updateAllStates();
         }
 
+        checkLastPlayerTimer();
     }
+
     public void gameQuitGame(Player player) {
+        try {
+            int rocketPosition = this.flightBoard.getRocketPosition(player.getRocket());
+            int rocketLap = player.getRocket().getLap();
+            this.disconnectedPlayersPositions.put(player.getName(), rocketPosition);
+            this.disconnectedPlayersLaps.put(player.getName(), rocketLap);
+
+            // NEW: Remove rocket from flight board
+            this.flightBoard.removeRocket(player.getRocket());
+
+        } catch (Exception e) {
+            System.err.println("Could not save position for disconnected player: " + e.getMessage());
+        }
+
         this.players.remove(player);
+        this.disconnectedPlayers.add(player);
         this.playerRankingBeforeDrawing.remove(player);
         this.allPlayers.remove(player);
-        this.flightBoard.removeRocket(player.getRocket());
-        if(this.currentPlayer.equals(player)) {
+
+        if(this.currentPlayer != null && this.currentPlayer.equals(player)) {
+            this.currentPlayer = null;
             checkTurn();
         }
+
         this.observerManager.removePlayerConnection(player.getName());
+
         List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
         List<String> allPlayersName = allPlayers.stream().map(Player::getName).collect(Collectors.toList());
+
         GameUpdateMessage update = createUpdateWithBuilder(
-                "PLAYER_LEFT",
-                player.getName() + " left the game",
+                "PLAYER_DISCONNECTED",
+                player.getName() + " has disconnected from the game",
                 true,
                 null,
                 message -> {
                     message.addModelUpdate("players", playersName);
-                    message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
                     message.addModelUpdate("all_players", allPlayersName);
+                    message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
                 }
         );
-
         sendModelUpdate(update);
 
-        if(this.players.size() == 1) {
-            if(this.allPlayers.size() == 1) {
-                this.sendConfirmBroadcast("Only one player left, game is over");
-                this.setState(this.getStatesMap().get("REWARD"));
-                this.observerManager.updateAllStates();
-            }
-        }
-        else if(this.players.size() == 0)
+        if (this.allPlayers.isEmpty())
         {
-            if (this.allPlayers.size() > 0) {
-                this.sendConfirmBroadcast("No players left, game is over");
-                this.setState(this.getStatesMap().get("REWARD"));
-                this.observerManager.updateAllStates();
-            }
-            else {
-                this.getGameManager().removeGame(this.getGameId());
-                System.out.println("Game " + this.getGameId() + " removed from game manager");
-            }
+            this.getGameManager().removeGame(this.getGameId());
+            System.out.println("Game " + this.getGameId() + " removed from game manager");
         }
 
+        if(this.players.size() == 0 && this.disconnectedPlayers.size() > 0) {
+            this.sendConfirmBroadcast("All players disconnected, waiting for reconnections...");
+        } else if(this.players.size() + this.disconnectedPlayers.size() == 0) {
+            this.getGameManager().removeGame(this.getGameId());
+            System.out.println("Game " + this.getGameId() + " removed from game manager");
+        }
+
+        checkLastPlayerTimer();
+        System.out.println("Player " + player.getName() + " disconnected from game " + gameId);
     }
+
     public void gameAddPlayer(Player player) {
         this.players.add(player);
         this.allPlayers.add(player);
@@ -1934,6 +2195,24 @@ public class Game implements GameInterface {
         }
 
         return componentMap;
+    }
+
+    /**
+     * Metodo per shutdown completo del gioco
+     */
+    public void shutdownGame() {
+        System.out.println("Shutting down Game: " + gameId);
+
+        // Ferma tutti i timer attivi
+        stopLastPlayerTimer();
+
+
+        // Cleanup degli observer
+        if (observerManager != null) {
+            observerManager.cleanup();
+        }
+
+        System.out.println("Game shutdown complete: " + gameId);
     }
 
 }

@@ -220,4 +220,45 @@ public class ObserverManager {
             System.out.println("Player " + playerName + " removed from game " + gameId);
         }
     }
+
+    /**
+     * Notifica tutti i player che il gioco si sta chiudendo
+     */
+    public void notifyGameShutdown() {
+        String shutdownMessage = "Game is shutting down. Thank you for playing!";
+
+        System.out.println("Notifying game shutdown to " + connections.size() + " connections in game " + gameId);
+
+        // Invia messaggio a tutti i player connessi di questo gioco
+        synchronized (connections) {
+            for (VirtualView connection : connections) {
+                try {
+                    connection.reportError("GAME_SHUTDOWN: " + shutdownMessage);
+                } catch (Exception e) {
+                    System.err.println("Error notifying connection during shutdown: " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    /**
+     * Cleanup dell'observer manager
+     */
+    public void cleanup() {
+        System.out.println("Cleaning up ObserverManager for game: " + gameId);
+
+        synchronized (connections) {
+            connections.clear();
+        }
+        playerConnections.clear();
+
+        // Reset dello stato
+        currentState = "SHUTDOWN";
+        currentPlayer = "";
+        currentCard = "";
+        currentCardImage = "";
+        internalState = -1;
+
+        System.out.println("ObserverManager cleanup complete for game: " + gameId);
+    }
 }

@@ -145,6 +145,26 @@ public class FlightBoard {
     }
 
     /**
+     * Places a rocket at a specific position on the flight board.
+     * Used for reconnecting players to restore their previous position.
+     *
+     * @param rocket The rocket to place
+     * @param position The specific position where to place the rocket
+     * @throws Exception If the position is invalid or already occupied
+     */
+    public void placeRocketAtPosition(Rocket rocket, int position) throws Exception {
+        if (position < 1 || position > this.positionPerLap) {
+            throw new Exception("Invalid position: " + position);
+        }
+
+        if (this.positions.containsKey(position) && this.positions.get(position) != null) {
+            throw new Exception("Position " + position + " is already occupied");
+        }
+
+        this.positions.put(position, rocket);
+    }
+
+    /**
      * Gets the positions map of the flight board.
      *
      * @return Map of positions and rockets
