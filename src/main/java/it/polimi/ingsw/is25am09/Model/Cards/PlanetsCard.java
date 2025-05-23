@@ -31,6 +31,24 @@ public class PlanetsCard extends Card {
         this.selectedPlanet = null;
     }
 
+    @Override
+    public Map<String, Object> getCardSpecificParameters() {
+        Map<String, Object> params = new HashMap<>();
+        // Nota: la planets_map viene aggiornata durante il gioco, non all'inizio
+        params.put("planets_map", new HashMap<>());
+        return params;
+    }
+
+    @Override
+    public String getCardType() {
+        return "PLANETS";
+    }
+
+    @Override
+    public String getTypeSpecificDetails() {
+        return "Type: " + getCardType() + "\n";
+    }
+
     /**
      * Retrieves a planet by its index.
      *

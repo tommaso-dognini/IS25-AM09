@@ -64,6 +64,64 @@ public class WarZoneCard extends Card {
     }
 
     @Override
+    public Map<String, Object> getCardSpecificParameters() {
+        Map<String, Object> params = new HashMap<>();
+
+        WarZoneLine[] warZoneLines = getWarZoneLines();
+        List<String> warZoneLinesData = new ArrayList<>();
+        for (WarZoneLine line : warZoneLines) {
+            warZoneLinesData.add(line.toString());
+        }
+        params.put("war_zone_lines", warZoneLinesData);
+
+        PenaltyLine[] penaltyLines = getPenaltyLines();
+        List<String> penaltyLinesData = new ArrayList<>();
+        for (PenaltyLine line : penaltyLines) {
+            penaltyLinesData.add(line.toString());
+        }
+        params.put("penalty_lines", penaltyLinesData);
+
+        int[] penaltyValues = getPenaltyValues();
+        List<Integer> penaltyValuesData = new ArrayList<>();
+        for (int value : penaltyValues) {
+            penaltyValuesData.add(value);
+        }
+        params.put("penalty_values", penaltyValuesData);
+
+        List<Shot> shotsList = getShotsList();
+        List<Map<String, Object>> shotsData = new ArrayList<>();
+        for (int i = 0; i < shotsList.size(); i++) {
+            Shot shot = shotsList.get(i);
+            Map<String, Object> shotInfo = new HashMap<>();
+            shotInfo.put("index", i);
+            shotInfo.put("size", shot.getSize());
+            shotInfo.put("side", shot.getSide().toString());
+            shotsData.add(shotInfo);
+        }
+        params.put("shots_list", shotsData);
+
+        params.put("price_in_resources", 0);
+        params.put("penalty_line", 0);
+
+        return params;
+    }
+
+    @Override
+    public String getCardType() {
+        return "WAR_ZONE";
+    }
+
+    @Override
+    public String getTypeSpecificDetails() {
+        StringBuilder details = new StringBuilder();
+        details.append("Type: ").append(getCardType()).append("\n");
+        details.append("War zone lines: ").append(getWarZoneLines().length).append("\n");
+        details.append("Penalty lines: ").append(getPenaltyLines().length).append("\n");
+        details.append("Shots: ").append(getShotsList().size()).append("\n");
+        return details.toString();
+    }
+
+    @Override
     public WarZoneLine[] getWarZoneLines() {
         return warZoneLines;
     }

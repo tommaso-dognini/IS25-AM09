@@ -990,4 +990,41 @@ public abstract class Card {
     public String getImagePath() {
         return imagePath;
     }
+
+    /**
+     * Restituisce i dettagli specifici del tipo di carta per la visualizzazione
+     */
+    public abstract String getTypeSpecificDetails();
+
+    /**
+     * Restituisce il tipo di carta come stringa
+     */
+    public abstract String getCardType();
+
+    /**
+     * Restituisce i parametri specifici della carta per l'aggiornamento del modello
+     */
+    public abstract Map<String, Object> getCardSpecificParameters();
+
+    /**
+     * Restituisce i parametri comuni di tutte le carte
+     */
+    public Map<String, Object> getCommonParameters() {
+        Map<String, Object> common = new HashMap<>();
+        common.put("day_to_use", getDayToUse());
+        common.put("imageUrl", getImageUrl());
+        // Parametri di stato iniziali comuni
+        common.put("shots_direction", new ArrayList<>());
+        common.put("shot_index", 0);
+        return common;
+    }
+
+    /**
+     * Restituisce tutti i parametri della carta (comuni + specifici)
+     */
+    public final Map<String, Object> getAllParameters() {
+        Map<String, Object> allParams = getCommonParameters();
+        allParams.putAll(getCardSpecificParameters());
+        return allParams;
+    }
 }

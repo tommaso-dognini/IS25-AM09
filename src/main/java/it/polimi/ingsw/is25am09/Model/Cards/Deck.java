@@ -78,7 +78,7 @@ public class Deck {
 
         if (this.game.getPlayers().size() < 2)
         {
-            while (this.game.getCurrentCard() instanceof WarZoneCard) {
+            while (this.game.getCurrentCard().getName().equals("WarZone")) {
                 if (cards.isEmpty()) {
                     throw new Exception("Deck is empty");
                 }

@@ -6,6 +6,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -35,6 +36,44 @@ public class AbandonedStationCard extends Card {
         super(name, dayToUse, usableOnce, game, level, path);
         this.crewNumberNeeded = crewNumberNeeded;
         this.resources = resources;
+    }
+
+    @Override
+    public Map<String, Object> getCardSpecificParameters() {
+        Map<String, Object> params = new HashMap<>();
+        params.put("crew_number_needed", getCrewNumberNeeded());
+
+        // Converti le risorse in map serializabile
+        Map<String, Integer> resourcesMap = new HashMap<>();
+        for (ResourceType type : ResourceType.values()) {
+            int quantity = getResourceQuantity(type);
+            if (quantity > 0) {
+                resourcesMap.put(type.toString(), quantity);
+            }
+        }
+        params.put("resources", resourcesMap);
+        return params;
+    }
+
+    @Override
+    public String getCardType() {
+        return "ABANDONED_STATION";
+    }
+
+    @Override
+    public String getTypeSpecificDetails() {
+        StringBuilder details = new StringBuilder();
+        details.append("Type: ").append(getCardType()).append("\n");
+        details.append("Crew needed: ").append(getCrewNumberNeeded()).append("\n");
+
+        // Aggiungi le risorse
+        for (ResourceType type : ResourceType.values()) {
+            int quantity = getResourceQuantity(type);
+            if (quantity > 0) {
+                details.append(type).append(": ").append(quantity).append("\n");
+            }
+        }
+        return details.toString();
     }
 
     /**

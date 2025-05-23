@@ -12,4 +12,5 @@ public interface VirtualView{
     void showGameUpdate(GameUpdateMessage message) throws RemoteException;
     void reportError(String errorDetails) throws RemoteException;
 
+    void ping() throws RemoteException;
 }

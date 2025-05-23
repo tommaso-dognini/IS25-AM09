@@ -1670,6 +1670,7 @@ public class TurnPane extends GameStatePane {
         }
     }
 
+    @Override
     public void updatePlanetOccupation() {
         if (gameGUI.getLocalModel().containsKey("planet_occupation")) {
             planetOccupationStatus = (Map<Integer, String>) gameGUI.getLocalModel().get("planet_occupation");

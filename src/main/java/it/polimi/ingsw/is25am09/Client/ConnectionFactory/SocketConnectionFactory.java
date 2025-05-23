@@ -46,18 +46,13 @@ public class SocketConnectionFactory implements ConnectionFactory {
 
     @Override
     public void createConnection(UI ui) {
-        // Handle GUI and CLI differently but with similar pattern
-        if (ui instanceof GameGUI) {
-            createGUIConnection((GameGUI) ui);
-        } else if (ui instanceof GameCLI) {
-            createCLIConnection((GameCLI) ui);
-        }
+        ui.createConnectionWith(this);
     }
 
     /**
      * Create connection for GUI using ServerUpdateQueue
      */
-    private void createGUIConnection(GameGUI gameGUI) {
+    public void createGUIConnection(GameGUI gameGUI) {
         // Initialize the update queue for GUI
         guiUpdateQueue = new ServerUpdateQueue(gameGUI);
 
@@ -95,7 +90,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
     /**
      * Create connection for CLI using ServerUpdateListener
      */
-    private void createCLIConnection(GameCLI gameCLI) {
+    public void createCLIConnection(GameCLI gameCLI) {
         new Thread(() -> {
             try {
                 socket = new Socket(host, port);

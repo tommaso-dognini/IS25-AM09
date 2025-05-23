@@ -47,6 +47,31 @@ public class SmugglersCard extends Card {
         this.remainingToRemove = penaltyPoints;
     }
 
+    @Override
+    public Map<String, Object> getCardSpecificParameters() {
+        Map<String, Object> params = new HashMap<>();
+        params.put("penalty_points", getPenaltyPoints());
+        params.put("fire_power", getFirePower());
+        params.put("reward", getReward());
+        // rarest viene aggiornato durante il gioco, non all'inizio
+        return params;
+    }
+
+    @Override
+    public String getCardType() {
+        return "SMUGGLERS";
+    }
+
+    @Override
+    public String getTypeSpecificDetails() {
+        StringBuilder details = new StringBuilder();
+        details.append("Type: ").append(getCardType()).append("\n");
+        details.append("Penalty points: ").append(getPenaltyPoints()).append("\n");
+        details.append("Fire power: ").append(getFirePower()).append("\n");
+        details.append("Reward: ").append(getReward()).append("\n");
+        return details.toString();
+    }
+
     /**
      * Returns the penalty points of the card.
      *

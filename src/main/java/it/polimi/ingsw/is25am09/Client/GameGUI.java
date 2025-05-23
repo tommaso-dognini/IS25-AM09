@@ -1,12 +1,14 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.View.*;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
+import it.polimi.ingsw.is25am09.Model.Game.Game;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -81,6 +83,12 @@ public class GameGUI extends Application implements UI{
         this.localModel = new ConcurrentHashMap<>();
         initLocalModel();
     }
+
+    @Override
+    public void createConnectionWith(ConnectionFactory factory) {
+        factory.createGUIConnection(this);
+    }
+
 
     public void setGameId(String gameId) {
         this.gameId = gameId;
@@ -735,9 +743,7 @@ private void showLobbyInterface() {
             MainGamePane mainPane = getGamePane();
             if (mainPane != null) {
                 GameStatePane currentPane = mainPane.getCurrentPane();
-                if (currentPane instanceof ActivatePane) {
-                    ((ActivatePane) currentPane).processActivationMessage(description);
-                }
+                currentPane.processActivationMessage(description);
             }
         }
 
@@ -831,10 +837,8 @@ private void showLobbyInterface() {
         }
         else if((update.getDescription()).contains("seconds left to"))
         {
-            if (gamePane.getCurrentPane() instanceof WaitingPane) {
-                WaitingPane waitingPane = (WaitingPane) gamePane.getCurrentPane();
-                waitingPane.disableLaunchButton("Launch countdown already in progress");
-            }
+            GameStatePane currentPane = gamePane.getCurrentPane();
+            currentPane.disableLaunchButton("Launch countdown already in progress");
         }
         else if ("CONFIRM".equals(update.getMessageType()) &&
                 update.getDescription() != null &&
@@ -845,10 +849,8 @@ private void showLobbyInterface() {
             int pileNumber = Integer.parseInt(pileNumberStr);
 
             Platform.runLater(() -> {
-                if (gamePane != null && gamePane.getCurrentPane() instanceof AssemblingPane) {
-                    AssemblingPane assemblingPane = (AssemblingPane) gamePane.getCurrentPane();
-                    assemblingPane.showCardInfoForPile(pileNumber, description);
-                }
+                GameStatePane currentPane = gamePane.getCurrentPane();
+                currentPane.showCardInfoForPile(pileNumber, description);
             });
             return;
         }
@@ -872,10 +874,7 @@ private void showLobbyInterface() {
             Platform.runLater(() -> {
                 if (gamePane != null) {
                     GameStatePane currentPane = gamePane.getCurrentPane();
-                    if (currentPane instanceof ShipCheckingPane) {
-                        ShipCheckingPane checkingPane = (ShipCheckingPane) currentPane;
-                        checkingPane.processShipErrorMessage(errorMsg);
-                    }
+                    currentPane.processShipErrorMessage(errorMsg);
                 }
             });
             return;
@@ -912,8 +911,9 @@ private void showLobbyInterface() {
                 update.getDescription().contains("To land on a planet, enter the corresponding index")) {
 
             Platform.runLater(() -> {
-                if (gamePane != null && gamePane.getCurrentPane() instanceof TurnPane) {
-                    ((TurnPane) gamePane.getCurrentPane()).updatePlanetOccupation();
+                if (gamePane != null) {
+                    GameStatePane currentPane = gamePane.getCurrentPane();
+                    currentPane.updatePlanetOccupation();
                 }
             });
         }
@@ -925,9 +925,9 @@ private void showLobbyInterface() {
                 updateLocalModel(entry.getKey(), entry.getValue());
             }
 
-            if (gamePane != null && gamePane.getCurrentPane() instanceof AssemblingPane) {
-                AssemblingPane assemblingPane = (AssemblingPane) gamePane.getCurrentPane();
-                assemblingPane.updateAllPopupViews();
+            if (gamePane != null) {
+                GameStatePane currentPane = gamePane.getCurrentPane();
+                currentPane.updateAllPopupViews();
             }
             return;
         }
@@ -940,9 +940,9 @@ private void showLobbyInterface() {
                 updateLocalModel(entry.getKey(), entry.getValue());
             }
 
-            if (gamePane != null && gamePane.getCurrentPane() instanceof AssemblingPane) {
-                AssemblingPane assemblingPane = (AssemblingPane) gamePane.getCurrentPane();
-                assemblingPane.updateAllPopupViews();
+            if (gamePane != null) {
+                GameStatePane currentPane = gamePane.getCurrentPane();
+                currentPane.updateAllPopupViews();
             }
         }
     }

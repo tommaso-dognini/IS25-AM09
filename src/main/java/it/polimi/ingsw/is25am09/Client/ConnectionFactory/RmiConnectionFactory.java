@@ -55,14 +55,10 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
     @Override
     public void createConnection(UI ui) {
-        if (ui instanceof GameGUI) {
-            createGUIConnection((GameGUI) ui);
-        } else if (ui instanceof GameCLI) {
-            createCLIConnection((GameCLI) ui);
-        }
+        ui.createConnectionWith(this);
     }
 
-    private void createGUIConnection(GameGUI gameGUI) {
+    public void createGUIConnection(GameGUI gameGUI) {
         updateQueue = new ServerUpdateQueue(gameGUI);
 
         new Thread(() -> {
@@ -92,7 +88,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
         }).start();
     }
 
-    private void createCLIConnection(GameCLI gameCLI) {
+    public void createCLIConnection(GameCLI gameCLI) {
         new Thread(() -> {
             try {
                 Registry registry = LocateRegistry.getRegistry(host, RMI_PORT);

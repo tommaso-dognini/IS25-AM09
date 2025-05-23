@@ -625,7 +625,7 @@ public class Game implements GameInterface {
 
     //ASSEMBLING
 
-    public void checkCardPile(Player player, int index)  {
+    public void checkCardPile(Player player, int index) {
         try {
             this.currentState.checkCardPile(player, index);
 
@@ -646,63 +646,8 @@ public class Game implements GameInterface {
                 cardDetails.append("Day to use: ").append(card.getDayToUse()).append("\n");
                 cardDetails.append("imageUrl: ").append(card.getImageUrl()).append("\n");
 
-                // Aggiungi dettagli specifici per tipo di carta
-                if (card instanceof AbandonedShipCard) {
-                    cardDetails.append("Type: ABANDONED_SHIP\n");
-                    cardDetails.append("Price in crew: ").append(card.getPriceInCrew()).append("\n");
-                    cardDetails.append("Cosmic credits: ").append(card.getNumCosmicCredits()).append("\n");
-                }
-                else if (card instanceof AbandonedStationCard) {
-                    cardDetails.append("Type: ABANDONED_STATION\n");
-                    cardDetails.append("Crew needed: ").append(card.getCrewNumberNeeded()).append("\n");
-                    // Aggiungi le risorse
-                    for (ResourceType type : ResourceType.values()) {
-                        int quantity = card.getResourceQuantity(type);
-                        if (quantity > 0) {
-                            cardDetails.append(type).append(": ").append(quantity).append("\n");
-                        }
-                    }
-                }
-                else if (card instanceof EpidemyCard) {
-                    cardDetails.append("Type: EPIDEMY\n");
-                }
-                else if (card instanceof MeteorShowerCard) {
-                    cardDetails.append("Type: METEOR_SHOWER\n");
-                    cardDetails.append("Meteors: ").append(card.getMeteorsList().size()).append("\n");
-                }
-                else if (card instanceof OpenSpaceCard) {
-                    cardDetails.append("Type: OPEN_SPACE\n");
-                }
-                else if (card instanceof PiratesCard) {
-                    cardDetails.append("Type: PIRATES\n");
-                    cardDetails.append("Cosmic credits: ").append(card.getNumCosmicCredits()).append("\n");
-                    cardDetails.append("Fire power: ").append(card.getFirePower()).append("\n");
-                    cardDetails.append("Shots: ").append(card.getShotsList().size()).append("\n");
-                }
-                else if (card instanceof PlanetsCard) {
-                    cardDetails.append("Type: PLANETS\n");
-                }
-                else if (card instanceof SlaversCard) {
-                    cardDetails.append("Type: SLAVERS\n");
-                    cardDetails.append("Cosmic credits: ").append(card.getNumCosmicCredits()).append("\n");
-                    cardDetails.append("Fire power: ").append(card.getFirePower()).append("\n");
-                    cardDetails.append("Crew to remove: ").append(card.getCrewNumberToRemove()).append("\n");
-                }
-                else if (card instanceof SmugglersCard) {
-                    cardDetails.append("Type: SMUGGLERS\n");
-                    cardDetails.append("Penalty points: ").append(card.getPenaltyPoints()).append("\n");
-                    cardDetails.append("Fire power: ").append(card.getFirePower()).append("\n");
-                    cardDetails.append("Reward: ").append(card.getReward()).append("\n");
-                }
-                else if (card instanceof StarDustCard) {
-                    cardDetails.append("Type: STAR_DUST\n");
-                }
-                else if (card instanceof WarZoneCard) {
-                    cardDetails.append("Type: WAR_ZONE\n");
-                    cardDetails.append("War zone lines: ").append(card.getWarZoneLines().length).append("\n");
-                    cardDetails.append("Penalty lines: ").append(card.getPenaltyLines().length).append("\n");
-                    cardDetails.append("Shots: ").append(card.getShotsList().size()).append("\n");
-                }
+                // Usa il polimorfismo invece degli instanceof
+                cardDetails.append(card.getTypeSpecificDetails());
 
                 cardDetails.append("\n-------------------\n");
             }
@@ -1826,7 +1771,7 @@ public class Game implements GameInterface {
                 List<InhabitantsType> inhabitants = component.getInhabitants();
                 details.put("inhabitants", inhabitants);
                 details.put("inhabitants_count", inhabitants.size());
-                if (component instanceof CentralCabinComponent) {
+                if (component.getColor()!=null) { //centralcabincomponent
                     details.put("color", ((CentralCabinComponent) component).getColor().toString());
                 }
                 break;
@@ -1981,124 +1926,8 @@ public class Game implements GameInterface {
     }
 
     public void updateCardParameters(Card card) {
-        // Converte la carta in Map per aggiungere al GameUpdateMessage
-        Map<String, Object> updates = new HashMap<>();
-
-        // Parametri comuni a tutte le carte
-        updates.put("day_to_use", card.getDayToUse());
-        updates.put("imageUrl", card.getImageUrl());
-
-        // Parametri specifici per tipo di carta
-        if (card instanceof AbandonedShipCard) {
-            updates.put("price_in_crew", card.getPriceInCrew());
-            updates.put("num_cosmic_credits", card.getNumCosmicCredits());
-        }
-        else if (card instanceof AbandonedStationCard) {
-            updates.put("crew_number_needed", card.getCrewNumberNeeded());
-            // Converti le risorse in map serializabile
-            Map<String, Integer> resourcesMap = new HashMap<>();
-            for (ResourceType type : ResourceType.values()) {
-                int quantity = card.getResourceQuantity(type);
-                if (quantity > 0) {
-                    resourcesMap.put(type.toString(), quantity);
-                }
-            }
-            updates.put("resources", resourcesMap);
-        }
-        else if (card instanceof MeteorShowerCard) {
-            List<Meteor> meteorList = card.getMeteorsList();
-            List<Map<String, Object>> meteorData = new ArrayList<>();
-            for (int i = 0; i < meteorList.size(); i++) {
-                Meteor meteor = meteorList.get(i);
-                Map<String, Object> meteorInfo = new HashMap<>();
-                meteorInfo.put("index", i);
-                meteorInfo.put("size", meteor.getSize());
-                meteorInfo.put("side", meteor.getSide().toString());
-                meteorData.add(meteorInfo);
-            }
-            updates.put("meteor_list", meteorData);
-        }
-        else if (card instanceof PlanetsCard) {
-            // Nota: la planets_map viene aggiornata durante il gioco, non all'inizio
-            updates.put("planets_map", new HashMap<>());
-        }
-        else if (card instanceof PiratesCard) {
-            updates.put("num_cosmic_credits", card.getNumCosmicCredits());
-            updates.put("fire_power", card.getFirePower());
-
-            List<Shot> shotsList = card.getShotsList();
-            List<Map<String, Object>> shotsData = new ArrayList<>();
-            for (int i = 0; i < shotsList.size(); i++) {
-                Shot shot = shotsList.get(i);
-                Map<String, Object> shotInfo = new HashMap<>();
-                shotInfo.put("index", i);
-                shotInfo.put("size", shot.getSize());
-                shotInfo.put("side", shot.getSide().toString());
-                shotsData.add(shotInfo);
-            }
-            updates.put("shots_list", shotsData);
-        }
-        else if (card instanceof SlaversCard) {
-            updates.put("num_cosmic_credits", card.getNumCosmicCredits());
-            updates.put("fire_power", card.getFirePower());
-            updates.put("crew_number_to_remove", card.getCrewNumberToRemove());
-        }
-        else if (card instanceof SmugglersCard) {
-            updates.put("penalty_points", card.getPenaltyPoints());
-            updates.put("fire_power", card.getFirePower());
-            updates.put("reward", card.getReward());
-            // rarest viene aggiornato durante il gioco, non all'inizio
-        }
-        else if (card instanceof EpidemyCard) {
-            // Solo dayToUse, già aggiunto
-        }
-        else if (card instanceof OpenSpaceCard) {
-            // Solo dayToUse, già aggiunto
-        }
-        else if (card instanceof StarDustCard) {
-            // Solo dayToUse, già aggiunto
-        }
-        else if (card instanceof WarZoneCard) {
-            WarZoneLine[] warZoneLines = card.getWarZoneLines();
-            List<String> warZoneLinesData = new ArrayList<>();
-            for (WarZoneLine line : warZoneLines) {
-                warZoneLinesData.add(line.toString());
-            }
-            updates.put("war_zone_lines", warZoneLinesData);
-
-            PenaltyLine[] penaltyLines = card.getPenaltyLines();
-            List<String> penaltyLinesData = new ArrayList<>();
-            for (PenaltyLine line : penaltyLines) {
-                penaltyLinesData.add(line.toString());
-            }
-            updates.put("penalty_lines", penaltyLinesData);
-
-            int[] penaltyValues = card.getPenaltyValues();
-            List<Integer> penaltyValuesData = new ArrayList<>();
-            for (int value : penaltyValues) {
-                penaltyValuesData.add(value);
-            }
-            updates.put("penalty_values", penaltyValuesData);
-
-            List<Shot> shotsList = card.getShotsList();
-            List<Map<String, Object>> shotsData = new ArrayList<>();
-            for (int i = 0; i < shotsList.size(); i++) {
-                Shot shot = shotsList.get(i);
-                Map<String, Object> shotInfo = new HashMap<>();
-                shotInfo.put("index", i);
-                shotInfo.put("size", shot.getSize());
-                shotInfo.put("side", shot.getSide().toString());
-                shotsData.add(shotInfo);
-            }
-            updates.put("shots_list", shotsData);
-
-            updates.put("price_in_resources", 0);
-            updates.put("penalty_line", 0);
-        }
-
-        // Parametri di stato iniziali comuni (vengono aggiornati durante il gioco)
-        updates.put("shots_direction", new ArrayList<>());
-        updates.put("shot_index", 0);
+        // Ottieni tutti i parametri dalla carta (nessun instanceof!)
+        Map<String, Object> updates = card.getAllParameters();
 
         // Invia l'aggiornamento
         GameUpdateMessage update = createUpdateWithBuilder(

@@ -26,6 +26,13 @@ public class ServerUpdateQueue {
          * @param gameGUI The GameGUI to update
          */
         public abstract void process(GameGUI gameGUI);
+
+        /**
+         * Get the processing delay for this type of update
+         * @param gameGUI Current game GUI to check state
+         * @return delay in milliseconds
+         */
+        public abstract long getProcessingDelay(GameGUI gameGUI);
     }
 
     /**
@@ -48,6 +55,33 @@ public class ServerUpdateQueue {
         @Override
         public void process(GameGUI gameGUI) {
             gameGUI.showUpdate(jsonMessage);
+        }
+
+        @Override
+        public long getProcessingDelay(GameGUI gameGUI) {
+            if (isCountdownMessage()) {
+                // Messaggio di countdown - aspettiamo 1 secondo per ogni messaggio
+                return 1000;
+            } else if (isStateChangeMessage()) {
+                // Messaggio che cambia stato - aspettiamo un po' più a lungo
+                return 500;
+            } else if (isInSpecialState(gameGUI)) {
+                // Stati speciali che richiedono più tempo
+                return 1500;
+            } else {
+                // Altri messaggi - ritardo breve
+                return 50;
+            }
+        }
+
+        /**
+         * Verifica se il gioco è in uno stato speciale che richiede delay maggiore
+         */
+        private boolean isInSpecialState(GameGUI gameGUI) {
+            String currentState = gameGUI.getCurrentState();
+            return "ACTIVATE".equals(currentState) ||
+                    "TURN".equals(currentState) ||
+                    "REWARD".equals(currentState);
         }
 
         /**
@@ -83,6 +117,12 @@ public class ServerUpdateQueue {
         @Override
         public void process(GameGUI gameGUI) {
             gameGUI.reportError(errorMessage);
+        }
+
+        @Override
+        public long getProcessingDelay(GameGUI gameGUI) {
+            // Error messages hanno un delay breve
+            return 50;
         }
     }
 
@@ -139,34 +179,12 @@ public class ServerUpdateQueue {
                 // Poll with timeout to allow thread to exit if commanded
                 ServerUpdate update = updateQueue.poll(100, TimeUnit.MILLISECONDS);
                 if (update != null) {
-                    // Se l'update è un GameUpdateMessage, controlliamo il tipo di messaggio
-                    if (update instanceof GameUpdateMessage) {
-                        GameUpdateMessage gameUpdate = (GameUpdateMessage) update;
+                    // Process the update on the JavaFX thread to ensure thread safety
+                    javafx.application.Platform.runLater(() -> update.process(gameGUI));
 
-                        // Process the update on the JavaFX thread to ensure thread safety
-                        javafx.application.Platform.runLater(() -> update.process(gameGUI));
-
-                        // Aggiungiamo ritardi diversi in base al tipo di messaggio
-                        if (gameUpdate.isCountdownMessage()) {
-                            // Messaggio di countdown - aspettiamo 1 secondo per ogni messaggio
-                            // in modo che siano sincronizzati con il countdown reale
-                            Thread.sleep(1000);
-                        } else if (gameUpdate.isStateChangeMessage()) {
-                            // Messaggio che cambia stato - aspettiamo un po' più a lungo
-                            // per dare il tempo di vedere i messaggi precedenti
-                            Thread.sleep(500);
-                        } else if (gameGUI.getCurrentState().equals("ACTIVATE") || gameGUI.getCurrentState().equals("TURN") || gameGUI.getCurrentState().equals("REWARD")) {
-                            Thread.sleep(1500);
-                        }
-                        else {
-                            // Altri messaggi - ritardo breve
-                            Thread.sleep(50);
-                        }
-                    } else {
-                        // Per ErrorMessage o altri tipi di update
-                        javafx.application.Platform.runLater(() -> update.process(gameGUI));
-                        Thread.sleep(50);
-                    }
+                    // POLIMORFISMO! Ogni update sa quanto aspettare
+                    long delay = update.getProcessingDelay(gameGUI);
+                    Thread.sleep(delay);
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

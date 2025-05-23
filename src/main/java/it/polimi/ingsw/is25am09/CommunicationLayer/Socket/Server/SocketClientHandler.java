@@ -13,6 +13,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.SocketException;
+import java.rmi.RemoteException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -74,6 +75,11 @@ public class SocketClientHandler implements VirtualViewSocket {
                 forceDisconnect("Heartbeat timeout");
             }
         }, HEARTBEAT_CHECK_INTERVAL_MS, HEARTBEAT_CHECK_INTERVAL_MS, TimeUnit.MILLISECONDS);
+    }
+
+    @Override
+    public void ping() throws RemoteException {
+        // non faccio nulla, Ping socket gestito in connection factory e socket client handler
     }
 
     private void forceDisconnect(String reason) {

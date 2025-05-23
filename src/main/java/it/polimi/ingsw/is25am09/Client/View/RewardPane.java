@@ -544,7 +544,7 @@ public class RewardPane extends GameStatePane {
     public void updateState() {
         updateWinners();
         updateRewards();
-        updatePlayers();
+        updatePlayer();
 
         // Update instruction text based on game state
         updateInstructionText();
@@ -728,7 +728,7 @@ public class RewardPane extends GameStatePane {
         );
     }
 
-    private void updatePlayers() {
+    private void updatePlayer() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
         Object playersObj = localModel.get("players");
 

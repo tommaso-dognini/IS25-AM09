@@ -33,10 +33,49 @@ public abstract class GameStatePane extends BorderPane {
      */
     public abstract void updateState();
 
+    public void processActivationMessage(String message) {
+
+    }
+
     /**
      * Handle a specific model update
      */
     public void handleModelUpdate(String key, Object value) {
         // Default implementation does nothing, override in subclasses
+    }
+
+    public void disableLaunchButton(String launchCountdownAlreadyInProgress) {
+        
+    }
+
+    public void showCardInfoForPile(int pileNumber, String description) {
+    }
+
+    public void updatePlanetOccupation() {
+    }
+
+    public void updateAllPopupViews() {
+    }
+
+    public void processShipErrorMessage(String errorMsg) {
+    }
+
+    public void updateAssemblingBoard() {
+    }
+
+    public void updateShipBoard() {
+    }
+
+    public void updateBookedComponents() {
+    }
+
+    public void updateHandledComponent() {
+    }
+
+    public void updateHourglassPosition() {
+    }
+
+    public void updatePlayers() {
+
     }
 }

@@ -19,5 +19,6 @@ public interface VirtualViewRmi extends Remote, VirtualView {
     @Override
     void reportError(String errorDetails) throws RemoteException;
 
+    @Override
     void ping() throws RemoteException;
 }

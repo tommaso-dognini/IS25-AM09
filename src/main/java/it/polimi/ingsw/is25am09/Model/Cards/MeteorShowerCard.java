@@ -49,6 +49,37 @@ public class MeteorShowerCard extends Card {
     }
 
     @Override
+    public Map<String, Object> getCardSpecificParameters() {
+        Map<String, Object> params = new HashMap<>();
+
+        List<Meteor> meteorList = getMeteorsList();
+        List<Map<String, Object>> meteorData = new ArrayList<>();
+        for (int i = 0; i < meteorList.size(); i++) {
+            Meteor meteor = meteorList.get(i);
+            Map<String, Object> meteorInfo = new HashMap<>();
+            meteorInfo.put("index", i);
+            meteorInfo.put("size", meteor.getSize());
+            meteorInfo.put("side", meteor.getSide().toString());
+            meteorData.add(meteorInfo);
+        }
+        params.put("meteor_list", meteorData);
+        return params;
+    }
+
+    @Override
+    public String getCardType() {
+        return "METEOR_SHOWER";
+    }
+
+    @Override
+    public String getTypeSpecificDetails() {
+        StringBuilder details = new StringBuilder();
+        details.append("Type: ").append(getCardType()).append("\n");
+        details.append("Meteors: ").append(getMeteorsList().size()).append("\n");
+        return details.toString();
+    }
+
+    @Override
     public List<Meteor> getMeteorsList(){
         return meteorsList;
     }

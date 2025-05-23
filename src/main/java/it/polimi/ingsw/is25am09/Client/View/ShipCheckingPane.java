@@ -152,6 +152,7 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
      * Process and display ship error message with invalid component coordinates
      * @param errorMessage The error message from the server
      */
+    @Override
     public void processShipErrorMessage(String errorMessage) {
         // Reset state
         hasDisconnectedComponents = false;

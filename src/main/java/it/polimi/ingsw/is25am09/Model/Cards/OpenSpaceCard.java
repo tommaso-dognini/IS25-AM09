@@ -3,6 +3,9 @@ package it.polimi.ingsw.is25am09.Model.Cards;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * The OpenSpaceCard class represents a card that allows the player to advance their rocket.
  * <p>
@@ -24,6 +27,22 @@ public class OpenSpaceCard extends Card {
      */
     public OpenSpaceCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         super(name, dayToUse, usableOnce, game, level, path);
+    }
+
+    @Override
+    public Map<String, Object> getCardSpecificParameters() {
+        // Solo dayToUse, già aggiunto nei parametri comuni
+        return new HashMap<>();
+    }
+
+    @Override
+    public String getCardType() {
+        return "OPEN_SPACE";
+    }
+
+    @Override
+    public String getTypeSpecificDetails() {
+        return "Type: " + getCardType() + "\n";
     }
 
     /**

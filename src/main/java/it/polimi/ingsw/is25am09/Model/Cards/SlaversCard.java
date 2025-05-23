@@ -34,6 +34,30 @@ public class SlaversCard extends AdvancedEnemiesCard {
         this.remainingToRemove = crewNumberToRemove;
     }
 
+    @Override
+    public String getCardType() {
+        return "SLAVERS";
+    }
+
+    @Override
+    public String getTypeSpecificDetails() {
+        StringBuilder details = new StringBuilder();
+        details.append("Type: ").append(getCardType()).append("\n");
+        details.append("Cosmic credits: ").append(getNumCosmicCredits()).append("\n");
+        details.append("Fire power: ").append(getFirePower()).append("\n");
+        details.append("Crew to remove: ").append(getCrewNumberToRemove()).append("\n");
+        return details.toString();
+    }
+
+    @Override
+    public Map<String, Object> getCardSpecificParameters() {
+        Map<String, Object> params = new HashMap<>();
+        params.put("num_cosmic_credits", getNumCosmicCredits());
+        params.put("fire_power", getFirePower());
+        params.put("crew_number_to_remove", getCrewNumberToRemove());
+        return params;
+    }
+
     /**
      * Returns the number of crew members to remove.
      *

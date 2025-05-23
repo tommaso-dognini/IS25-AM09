@@ -57,6 +57,41 @@ public class PiratesCard extends AdvancedEnemiesCard {
         this.defeatedForGame = new ArrayList<>();
     }
 
+    @Override
+    public Map<String, Object> getCardSpecificParameters() {
+        Map<String, Object> params = new HashMap<>();
+        params.put("num_cosmic_credits", getNumCosmicCredits());
+        params.put("fire_power", getFirePower());
+
+        List<Shot> shotsList = getShotsList();
+        List<Map<String, Object>> shotsData = new ArrayList<>();
+        for (int i = 0; i < shotsList.size(); i++) {
+            Shot shot = shotsList.get(i);
+            Map<String, Object> shotInfo = new HashMap<>();
+            shotInfo.put("index", i);
+            shotInfo.put("size", shot.getSize());
+            shotInfo.put("side", shot.getSide().toString());
+            shotsData.add(shotInfo);
+        }
+        params.put("shots_list", shotsData);
+        return params;
+    }
+
+    @Override
+    public String getCardType() {
+        return "PIRATES";
+    }
+
+    @Override
+    public String getTypeSpecificDetails() {
+        StringBuilder details = new StringBuilder();
+        details.append("Type: ").append(getCardType()).append("\n");
+        details.append("Cosmic credits: ").append(getNumCosmicCredits()).append("\n");
+        details.append("Fire power: ").append(getFirePower()).append("\n");
+        details.append("Shots: ").append(getShotsList().size()).append("\n");
+        return details.toString();
+    }
+
     /**
      * Gets the list of defeated players.
      *

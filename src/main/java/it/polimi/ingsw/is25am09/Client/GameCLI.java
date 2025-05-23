@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
@@ -95,6 +96,11 @@ public class GameCLI implements UI{
         localModel.put("all_players", new ArrayList<>());
 
         Runtime.getRuntime().addShutdownHook(new Thread(this::performQuit));
+    }
+
+    @Override
+    public void createConnectionWith(ConnectionFactory factory) {
+        factory.createCLIConnection(this);
     }
 
     /**
