@@ -6,10 +6,18 @@ import org.junit.jupiter.api.*;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Unit tests for the Game class.
+ * Tests basic game functionality including player management and game state transitions.
+ */
 class GameTest {
 
     Game game;
 
+    /**
+     * Sets up a fresh game instance with all required states before each test.
+     */
     @BeforeEach
     void setUp() {
         game = new Game();
@@ -27,12 +35,19 @@ class GameTest {
         game.setState(game.getStatesMap().get("WAITING"));
     }
 
+    /**
+     * Tests that game creation returns a non-null instance.
+     */
     @Test
     void gameShouldNotBeNull() {
         Game game = new Game();
         assertNotNull(game);
     }
 
+    /**
+     * Tests player addition and removal functionality.
+     * Verifies that players are correctly added to the game and can be removed.
+     */
     @Test
     void shouldAddPlayer() throws Exception {
         game.addPlayer("MATTIA");
@@ -45,6 +60,10 @@ class GameTest {
         assertEquals("TOMMI", game.getPlayers().getFirst().getName());
     }
 
+    /**
+     * Tests game start functionality.
+     * Verifies that the game requires a minimum number of players and transitions to the correct state.
+     */
     @Test
     void shouldStartGame() throws Exception {
         game.addPlayer("MATTIA");
