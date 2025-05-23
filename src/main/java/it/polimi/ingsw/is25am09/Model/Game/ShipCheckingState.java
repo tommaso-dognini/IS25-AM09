@@ -219,6 +219,7 @@ public class ShipCheckingState implements State {
         if (!wrongComponents.isEmpty()){
             // check if player's shipboard has isolated parts
             checkIsolatedForPlayer(player, wrongComponents);
+            wrongComponents = updateWrongComponentsForPlayer(player);
 
             // Crea un messaggio più dettagliato che includa informazioni sui componenti errati
             StringBuilder errorMsg = new StringBuilder("Ship of player " + player.getName() + " has wrong components:");
