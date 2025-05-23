@@ -10,6 +10,10 @@ import javafx.stage.Stage;
 import java.util.Scanner;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * Application launcher that handles both GUI and CLI interfaces.
+ * Supports Socket and RMI connection types for client-server communication.
+ */
 public class AppLauncher extends Application {
     private static ConnectionFactory connectionFactory;
     private static String[] appArgs;
@@ -19,24 +23,24 @@ public class AppLauncher extends Application {
     public void start(Stage primaryStage) {
         GameGUI gameGUI = new GameGUI();
 
-        // IMPORTANTE: Non impostare gameId se è null
+        // Only set gameId if it's available
         if (selectedGameId != null) {
             gameGUI.setGameId(selectedGameId);
         }
 
-        // FIX: Passa connectionFactory PRIMA di chiamare start()
+        // Set connection factory before starting the GUI
         if (connectionFactory != null) {
             gameGUI.setConnectionFactory(connectionFactory);
         }
 
         gameGUI.start(primaryStage);
 
-        // MODIFICA: Gestisci la connessione basata su lobby mode
+        // Handle connection based on lobby mode
         if (selectedGameId != null && connectionFactory != null) {
-            // Se abbiamo già un gameId, connettiti normalmente
+            // Connect to specific game when gameId is available
             connectionFactory.createConnection(gameGUI);
         } else if (selectedGameId == null && connectionFactory != null) {
-            // FIX: In modalità lobby, crea la connessione per far partire initialize()
+            // Create lobby connection to enable initialization
             System.out.println("[DEBUG] Lobby mode - creando connessione per lobby");
             connectionFactory.createConnection(gameGUI);
         }
@@ -49,6 +53,12 @@ public class AppLauncher extends Application {
         }
     }
 
+    /**
+     * Main entry point for the application.
+     * Prompts user for connection type and interface preference.
+     * 
+     * @param args command line arguments
+     */
     public static void main(String[] args) {
         appArgs = args;
         String host = "";
@@ -94,8 +104,8 @@ public class AppLauncher extends Application {
 
         String uiChoice = sc.nextLine().trim();
 
-        // CRITICAL FIX: DO NOT close the scanner! This closes System.in and breaks LobbyInterface
-        // sc.close(); // ❌ This line was causing the "No line found" exception
+        // Keep scanner open to avoid closing System.in
+        // which would break subsequent input operations
 
         if ("TUI".equalsIgnoreCase(uiChoice)) {
             System.out.println("✅ Starting Terminal User Interface...");
@@ -106,13 +116,16 @@ public class AppLauncher extends Application {
         }
     }
 
+    /**
+     * Starts the command-line interface with lobby support.
+     */
     private static void startCLIWithLobby() {
         System.out.println("🔗 Establishing connection to mission control...");
         System.out.println("📡 Initializing lobby interface...");
 
-        // Create GameCLI exactly like GameGUI approach
+        // Create GameCLI instance similar to GameGUI approach
         GameCLI gameCLI = new GameCLI();
-        // Don't set gameId - keep inLobby = true
+        // Leave gameId unset to maintain lobby mode
 
         System.out.println("[DEBUG] Creating GameCLI: SUCCESS");
         System.out.println("[DEBUG] ConnectionFactory type: " + connectionFactory.getClass().getSimpleName());
@@ -120,7 +133,7 @@ public class AppLauncher extends Application {
         try {
             System.out.println("[DEBUG] About to call createConnection()...");
 
-            // Use the same connection approach as GUI
+            // Establish connection using the same approach as GUI
             connectionFactory.createConnection(gameCLI);
 
             System.out.println("[DEBUG] createConnection() call completed");
@@ -131,13 +144,18 @@ public class AppLauncher extends Application {
         }
     }
 
+    /**
+     * Starts the graphical user interface with lobby support.
+     * 
+     * @param args command line arguments to pass to JavaFX
+     */
     private static void startGUIWithLobby(String[] args) {
         selectedGameId = null;
 
         System.out.println("🖥️ Initializing GUI interface...");
         System.out.println("🌌 The lobby will appear after GUI initialization...");
 
-        // Avvia JavaFX direttamente - la lobby sarà gestita in GameGUI.start()
+        // Launch JavaFX directly - lobby will be handled in GameGUI.start()
         launch(args);
     }
 }
