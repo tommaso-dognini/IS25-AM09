@@ -99,7 +99,7 @@ public class GameGUI extends Application implements UI{
         this.primaryStage = primaryStage;
         primaryStage.setTitle("Galaxy Trucker");
 
-        // ✅ DEBUG: Traccia eventi della finestra
+        // DEBUG: Traccia eventi della finestra
         primaryStage.setOnCloseRequest(e -> {
             if (running) {
                 if (messageSender != null) {
@@ -190,6 +190,7 @@ public class GameGUI extends Application implements UI{
         localModel.put("reward_for_resources", new HashMap<>());
         localModel.put("assembling_board", new HashMap<>());
         localModel.put("your_ship_board", new HashMap<>());
+        localModel.put("other_ship_boards", new HashMap<>());
         localModel.put("day_to_use", 0);
         localModel.put("price_in_crew", 0);
         localModel.put("num_cosmic_credits", 0);

@@ -376,6 +376,10 @@ public class Game implements GameInterface {
     // NEW: Send complete game state to reconnected player
     private void sendGameStateToPlayer(Player player) {
         Map<String, Object> shipBoardData = shipBoardToMap(player.getShipBoard());
+        Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
+        players.stream()
+                .filter(p -> p!=player)
+                .forEach(p -> otherShipBoards.put(p.getName(), shipBoardToMap(p.getShipBoard())));
         GameUpdateMessage shipBoardUpdate = createUpdateWithBuilder(
                 "SHIP_BOARD_RECONNECT",
                 "Your ship board after reconnection",
@@ -385,6 +389,7 @@ public class Game implements GameInterface {
                     message.addModelUpdate("your_ship_board", shipBoardData);
                     message.addModelUpdate("your_booked_components", serializeBookedComponents(player.getShipBoard().getBookedComponents()));
                     message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
+                    message.addModelUpdate("other_ship_boards", otherShipBoards);
                 }
         );
         sendModelUpdate(shipBoardUpdate);
@@ -598,6 +603,10 @@ public class Game implements GameInterface {
                 // Ottieni la ShipBoard del giocatore dal modello
                 ShipBoard shipBoard = player.getShipBoard();
                 Map<String, Object> shipBoardData = shipBoardToMap(shipBoard);
+                Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
+                players.stream()
+                        .filter(p -> p!=player)
+                        .forEach(p -> otherShipBoards.put(p.getName(), shipBoardToMap(p.getShipBoard())));
 
                 // Crea un aggiornamento con la ShipBoard iniziale
                 GameUpdateMessage shipBoardInitMessage = createUpdateWithBuilder(
@@ -607,6 +616,7 @@ public class Game implements GameInterface {
                         player.getName(),
                         message -> {
                             message.addModelUpdate("your_ship_board", shipBoardData);
+                            message.addModelUpdate("other_ship_boards", otherShipBoards);
                         }
                 );
 
@@ -741,6 +751,18 @@ public class Game implements GameInterface {
             );
 
             sendModelUpdate(update);
+
+            players.stream()
+                    .filter(p->p!=player)
+                    .forEach(p-> {
+                        Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
+                        players.stream()
+                                .filter(p -> p!=player)
+                                .forEach(p -> otherShipBoards.put(p.getName(), shipBoardToMap(p.getShipBoard())));
+
+                    });
+
+
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
