@@ -51,7 +51,7 @@ public class AppLauncher extends Application {
 
     public static void main(String[] args) {
         appArgs = args;
-        String host = "192.168.1.165";
+        String host = "";
         int port = 5002;
 
         Scanner sc = new Scanner(System.in);

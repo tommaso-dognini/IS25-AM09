@@ -83,7 +83,7 @@
           "img":  "/images/tiles/GT-new_tiles_16_for web91.jpg"
         },
         {
-          "num": 2,
+          "num": 1,
           "connectors": {
             "NORTH": 0,
             "SOUTH": 0,
@@ -93,7 +93,17 @@
           "img":  "/images/tiles/GT-new_tiles_16_for web71.jpg"
         },
         {
-          "num": 2,
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 3
+          },
+          "img":  "/images/tiles/GT-new_tiles_16_for web72.jpg"
+        },
+        {
+          "num": 1,
           "connectors": {
             "NORTH": 1,
             "SOUTH": 0,
@@ -108,12 +118,22 @@
             "NORTH": 1,
             "SOUTH": 0,
             "WEST": 0,
+            "EAST": 0
+          },
+          "img":  "/images/tiles/GT-new_tiles_16_for web74.jpg"
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 1,
+            "SOUTH": 0,
+            "WEST": 0,
             "EAST": 1
           },
           "img":  "/images/tiles/GT-new_tiles_16_for web75.jpg"
         },
         {
-          "num": 2,
+          "num": 1,
           "connectors": {
             "NORTH": 2,
             "SOUTH": 0,
@@ -121,6 +141,16 @@
             "EAST": 0
           },
           "img":  "/images/tiles/GT-new_tiles_16_for web76.jpg"
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 2,
+            "SOUTH": 0,
+            "WEST": 0,
+            "EAST": 0
+          },
+          "img":  "/images/tiles/GT-new_tiles_16_for web77.jpg"
         },
         {
           "num": 1,
@@ -223,7 +253,7 @@
             "img":  "/images/tiles/GT-new_tiles_16_for web87.jpg"
         },
         {
-          "num": 2,
+          "num": 1,
           "connectors": {
             "NORTH": 0,
             "SOUTH": 0,
@@ -231,6 +261,16 @@
             "EAST": 0
           },
           "img":  "/images/tiles/GT-new_tiles_16_for web88.jpg"
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 0
+          },
+          "img":  "/images/tiles/GT-new_tiles_16_for web89.jpg"
         }
       ],
       "doubleEngine": [
@@ -327,7 +367,7 @@
       ],
       "singleCannon": [
         {
-          "num": 2,
+          "num": 1,
           "connectors": {
             "NORTH": 0,
             "SOUTH": 1,
@@ -337,7 +377,17 @@
             "img":  "/images/tiles/GT-new_tiles_16_for web101.jpg"
         },
         {
-          "num": 2,
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 1,
+            "WEST": 0,
+            "EAST": 0
+          },
+          "img":  "/images/tiles/GT-new_tiles_16_for web102.jpg"
+        },
+        {
+          "num": 1,
           "connectors": {
             "NORTH": 0,
             "SOUTH": 2,
@@ -345,6 +395,16 @@
             "EAST": 0
           },
             "img":  "/images/tiles/GT-new_tiles_16_for web103.jpg"
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 2,
+            "WEST": 0,
+            "EAST": 0
+          },
+          "img":  "/images/tiles/GT-new_tiles_16_for web104.jpg"
         },
         {
           "num": 1,
@@ -741,7 +801,7 @@
             "img":  "/images/tiles/GT-new_tiles_16_for web7.jpg"
         },
         {
-          "num": 2,
+          "num": 1,
           "connectors": {
             "NORTH": 0,
             "SOUTH": 0,
@@ -749,6 +809,16 @@
             "EAST": 0
           },
             "img":  "/images/tiles/GT-new_tiles_16_for web8.jpg"
+        },
+        {
+          "num": 1,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 0
+          },
+          "img":  "/images/tiles/GT-new_tiles_16_for web9.jpg"
         },
         {
           "num": 1,
@@ -1595,7 +1665,7 @@
             "img":  "/images/tiles/GT-new_tiles_16_for web23.jpg"
         },
         {
-          "num": 2,
+          "num": 1,
           "special": false
 
 ,
@@ -1606,6 +1676,19 @@
             "EAST": 0
           },
             "img":  "/images/tiles/GT-new_tiles_16_for web22.jpg"
+        },
+        {
+          "num": 1,
+          "special": false
+
+        ,
+          "connectors": {
+            "NORTH": 0,
+            "SOUTH": 0,
+            "WEST": 3,
+            "EAST": 0
+          },
+          "img":  "/images/tiles/GT-new_tiles_16_for web21.jpg"
         },
         {
           "num": 1,
