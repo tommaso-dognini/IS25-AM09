@@ -41,7 +41,7 @@ public class AppLauncher extends Application {
             connectionFactory.createConnection(gameGUI);
         } else if (selectedGameId == null && connectionFactory != null) {
             // Create lobby connection to enable initialization
-            System.out.println("[DEBUG] Lobby mode - creando connessione per lobby");
+            System.out.println("[DEBUG] Lobby mode - creating connection for lobby");
             connectionFactory.createConnection(gameGUI);
         }
     }
