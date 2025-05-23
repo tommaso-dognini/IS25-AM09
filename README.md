@@ -726,30 +726,5 @@ System.out.println("💓 RMI Heartbeat received from: " + clientId);
 
 ---
 
-## Estensibilità e Manutenibilità
-
-### Punti di Estensione
-1. **Nuovi tipi di carta**: Aggiunta via JSON + factory pattern
-2. **Nuove modalità di rete**: Implementazione VirtualView interface
-3. **Nuovi stati di gioco**: Estensione della State machine
-4. **Nuovi comandi**: Aggiunta via CommandFactory
-5. **Nuove view**: Implementazione VirtualView (es. web client)
-
-### Design per il Futuro
-- **Microservices ready**: Separazione netta dei concern
-- **Database integration**: Preparato per persistenza esterna
-- **Clustering support**: Architecture pronta per deployment distribuito
-- **API REST**: Estensibile per client web/mobile
-
----
-
-## Conclusioni
-
-Il progetto Galaxy Trucker implementa un'architettura software robusta e scalabile, dimostrando padronanza dei pattern di design e delle tecnologie Java enterprise. L'implementazione dual-network (Socket + RMI) con heartbeat monitoring, la gestione thread-safe di partite multiple simultanee, e l'automa a stati finiti per la logica di gioco rappresentano soluzioni eleganti a problemi complessi di ingegneria del software.
-
-La separazione MVC ben definita, l'uso estensivo del pattern Command e Observer, e la gestione avanzata della comunicazione di rete rendono il sistema facilmente manutenibile e estendibile per future implementazioni.
-
----
-
 *Documentazione del progetto IS25-AM09 - Galaxy Trucker*  
 *Politecnico di Milano - Ingegneria del Software 2024/2025*
