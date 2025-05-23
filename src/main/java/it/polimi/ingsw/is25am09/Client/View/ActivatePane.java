@@ -373,6 +373,7 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         // and we'll just parse existing notifications if they haven't been parsed yet
     }
 
+    @Override
     public void processActivationMessage(String message) {
         if (message == null || message.isEmpty()) {
             return;

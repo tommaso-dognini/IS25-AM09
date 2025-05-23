@@ -404,6 +404,7 @@ public class WaitingPane extends GameStatePane {
         updatePlayers();
     }
 
+    @Override
     public void updatePlayers() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
         List<String> players = (List<String>) localModel.get("players");
@@ -453,6 +454,7 @@ public class WaitingPane extends GameStatePane {
      * Metodo pubblico che può essere chiamato da GameGUI per disabilitare il bottone di lancio
      * @param message Il messaggio da mostrare
      */
+    @Override
     public void disableLaunchButton(String message) {
         javafx.application.Platform.runLater(() -> {
             startGameButton.setDisable(true);

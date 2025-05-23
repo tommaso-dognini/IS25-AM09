@@ -7,8 +7,10 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
 
 /**
  * Represents an Epidemy Card in the game.
@@ -27,6 +29,22 @@ public class EpidemyCard extends Card {
      */
     public EpidemyCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         super(name, dayToUse, usableOnce, game, level, path);
+    }
+
+    @Override
+    public Map<String, Object> getCardSpecificParameters() {
+        // Solo dayToUse, già aggiunto nei parametri comuni
+        return new HashMap<>();
+    }
+
+    @Override
+    public String getCardType() {
+        return "EPIDEMY";
+    }
+
+    @Override
+    public String getTypeSpecificDetails() {
+        return "Type: " + getCardType() + "\n";
     }
 
     /**

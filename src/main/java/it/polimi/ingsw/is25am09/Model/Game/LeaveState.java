@@ -33,13 +33,16 @@ public class LeaveState implements State {
      * @throws Exception If the player is not the current player
      */
     @Override
-    public synchronized void quitGame(Player player) throws Exception{
+    public void quitGame(Player player) throws Exception{
+        if(counter==0){
+            this.numPlayers = this.game.getPlayers().size();
+        }
         this.game.gameQuitGame(player);
         numPlayers--;
     }
 
     @Override
-    public synchronized void leaveGame(Player player) throws Exception{
+    public void leaveGame(Player player) throws Exception{
         if(counter==0){
             this.numPlayers = this.game.getPlayers().size();
         }
@@ -51,7 +54,7 @@ public class LeaveState implements State {
     }
 
     @Override
-    public synchronized void continueGame(Player player) throws Exception {
+    public void continueGame(Player player) throws Exception {
         if(counter==0){
             this.numPlayers = this.game.getPlayers().size();
         }

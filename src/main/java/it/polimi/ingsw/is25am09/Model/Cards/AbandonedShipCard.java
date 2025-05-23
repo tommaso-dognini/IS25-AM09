@@ -7,8 +7,10 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
 
 /**
  * Represents a card for an abandoned ship event.
@@ -36,6 +38,28 @@ public class AbandonedShipCard extends Card {
         this.priceInCrew = priceInCrew;
         this.numCosmicCredits = numCosmicCredits;
         this.removedCount = 0;
+    }
+
+    @Override
+    public Map<String, Object> getCardSpecificParameters() {
+        Map<String, Object> params = new HashMap<>();
+        params.put("price_in_crew", getPriceInCrew());
+        params.put("num_cosmic_credits", getNumCosmicCredits());
+        return params;
+    }
+
+    @Override
+    public String getCardType() {
+        return "ABANDONED_SHIP";
+    }
+
+    @Override
+    public String getTypeSpecificDetails() {
+        StringBuilder details = new StringBuilder();
+        details.append("Type: ").append(getCardType()).append("\n");
+        details.append("Price in crew: ").append(getPriceInCrew()).append("\n");
+        details.append("Cosmic credits: ").append(getNumCosmicCredits()).append("\n");
+        return details.toString();
     }
 
     /**

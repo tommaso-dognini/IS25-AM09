@@ -379,6 +379,7 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
     /**
      * Updates all popup views
      */
+    @Override
     public void updateAllPopupViews() {
         // Use the viewManager to update all views
         viewManager.updateAllViews();
@@ -409,10 +410,12 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         updateHourglassPosition();
     }
 
+    @Override
     public void updateAssemblingBoard() {
         // La view verrà aggiornata solo quando il popup viene mostrato
     }
 
+    @Override
     public void updateHourglassPosition() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
         int position = (int) localModel.getOrDefault("hourglass_position", 0);
@@ -428,10 +431,12 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         // La view verrà aggiornata solo quando il popup viene mostrato
     }
 
+    @Override
     public void updateBookedComponents() {
         // La view verrà aggiornata solo quando il popup viene mostrato
     }
 
+    @Override
     public void updateHandledComponent() {
         // La view verrà aggiornata solo quando il popup viene mostrato
     }
@@ -1009,6 +1014,7 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
      * @param pileNumber The pile number
      * @param message The message containing card information
      */
+    @Override
     public void showCardInfoForPile(int pileNumber, String message) {
         List<Map<String, Object>> cards = parseCardInfoMessage(message);
         showCardInfoPopup(cards, "Card Pile " + pileNumber);

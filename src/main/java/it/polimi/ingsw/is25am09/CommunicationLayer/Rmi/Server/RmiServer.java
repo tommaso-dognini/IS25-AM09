@@ -164,7 +164,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
             List<VirtualView> connections =
                     game.getGame().getObserverManager().getConnections();
 
-            for (it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView connection : connections) {
+            for (VirtualView connection : connections) {
                 if (connection instanceof VirtualViewRmi) {
                     VirtualViewRmi rmiConnection = (VirtualViewRmi) connection;
                     try {
@@ -401,7 +401,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         return "rmi_" + playerName + "_" + connectionCounter.incrementAndGet();
     }
 
-    private class LobbyRmiConnection implements it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView {
+    private class LobbyRmiConnection implements VirtualView {
         private final VirtualViewRmi callback;
         private final String clientId;
 
@@ -429,6 +429,10 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         @Override
         public void showGameUpdate(GameUpdateMessage message) throws RemoteException {
             callback.showGameUpdate(message);
+        }
+
+        @Override
+        public void ping() throws RemoteException {
         }
     }
 }

@@ -7,7 +7,18 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+/**
+ * Basic JavaFX application class for launching a simple hello world interface.
+ * This is primarily used for testing and development purposes.
+ */
 public class HelloApplication extends Application {
+    
+    /**
+     * Starts the JavaFX application and displays the hello world window.
+     * 
+     * @param stage the primary stage for this application
+     * @throws IOException if the FXML file cannot be loaded
+     */
     @Override
     public void start(Stage stage) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("hello-view.fxml"));
@@ -17,6 +28,11 @@ public class HelloApplication extends Application {
         stage.show();
     }
 
+    /**
+     * Main entry point for the application.
+     * 
+     * @param args command line arguments
+     */
     public static void main(String[] args) {
         launch();
     }

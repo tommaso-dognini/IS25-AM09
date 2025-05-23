@@ -51,7 +51,7 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
 
         // Apply margins to the ship board to add spacing
         // Ridotto il margine superiore per fare spazio all'header
-        VBox.setMargin(shipBoardView, new Insets(150, 0, 200, 0)); // Top, Right, Bottom, Left
+        VBox.setMargin(shipBoardView, new Insets(150, 0, 180, 0)); // Top, Right, Bottom, Left
 
         // Create instructions label with improved styling
         Label instructionsLabel = new Label(
@@ -76,7 +76,7 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
         );
 
         // Apply margin to the error container
-        VBox.setMargin(errorContainer, new Insets(20, 0, 30, 0));
+        VBox.setMargin(errorContainer, new Insets(0, 0, 30, 0));
 
         // Error message label
         errorMessageLabel = new Label();
@@ -152,6 +152,7 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
      * Process and display ship error message with invalid component coordinates
      * @param errorMessage The error message from the server
      */
+    @Override
     public void processShipErrorMessage(String errorMessage) {
         // Reset state
         hasDisconnectedComponents = false;

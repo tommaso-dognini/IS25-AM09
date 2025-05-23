@@ -1,6 +1,8 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.ConnectionFactory.RmiConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
@@ -33,6 +35,8 @@ public interface UI {
      * @param stateUpdate The state update message
      */
     void handleStateUpdate(StateUpdateMessage stateUpdate);
+
+    void createConnectionWith(ConnectionFactory factory);
 
     /**
      * Handle game updates from the server

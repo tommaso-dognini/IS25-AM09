@@ -1,5 +1,7 @@
 package it.polimi.ingsw.is25am09.Client.ConnectionFactory;
 
+import it.polimi.ingsw.is25am09.Client.GameCLI;
+import it.polimi.ingsw.is25am09.Client.GameGUI;
 import it.polimi.ingsw.is25am09.Client.ServerUpdateQueue;
 import it.polimi.ingsw.is25am09.Client.UI;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
@@ -36,4 +38,8 @@ public interface ConnectionFactory {
      * @return VirtualServer instance for sending messages
      */
     VirtualServer createMessageSender();
+
+    void createGUIConnection(GameGUI gameGUI);
+
+    void createCLIConnection(GameCLI gameCLI);
 }

@@ -316,8 +316,7 @@ public class CheckTurnState implements State {
 // Identifica quali giocatori devono essere rimossi
         for (Player player : game.getPlayers()) {
             if (player.getShipBoard().getTotalInhabitants().get(InhabitantsType.NORMAL) == 0 ||
-                    player.getRocket().isDubbed() ||
-                    player.getShipBoard().getAllComponents(ShipComponentType.ENGINE).isEmpty()) {
+                    player.getRocket().isDubbed()) {
                 playersToRemove.add(player);
             }
         }

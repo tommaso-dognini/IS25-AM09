@@ -39,6 +39,22 @@ public class StarDustCard extends Card {
         this.penaltyMap = new HashMap<>();
     }
 
+    @Override
+    public Map<String, Object> getCardSpecificParameters() {
+        // Solo dayToUse, già aggiunto nei parametri comuni
+        return new HashMap<>();
+    }
+
+    @Override
+    public String getCardType() {
+        return "STAR_DUST";
+    }
+
+    @Override
+    public String getTypeSpecificDetails() {
+        return "Type: " + getCardType() + "\n";
+    }
+
     /**
      * Calculates and assigns penalty values for each player based on the number of exposed
      * connectors on their ship board, then applies the card effect.

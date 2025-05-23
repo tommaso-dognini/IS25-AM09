@@ -73,12 +73,12 @@ public class MainGamePane extends StackPane {
             currentState = state;
 
             // Special handling for SHIPCHECKING state - check for pending error messages
-            if ("SHIPCHECKING".equals(state) && pane instanceof ShipCheckingPane) {
+            if ("SHIPCHECKING".equals(state)) {
                 // Get any pending ship error message
                 String pendingError = gameGUI.getPendingShipErrorMessage();
                 if (pendingError != null && !pendingError.isEmpty()) {
                     System.out.println("[DEBUG] Processing pending ship error message in showState");
-                    ((ShipCheckingPane) pane).processShipErrorMessage(pendingError);
+                    pane.processShipErrorMessage(pendingError);
                 } else {
                     System.out.println("[DEBUG] No pending ship error message to process");
                 }
@@ -89,45 +89,33 @@ public class MainGamePane extends StackPane {
     // Methods to update specific components on the active pane
     public void updateAssemblingBoard() {
         GameStatePane pane = statePanes.get(currentState);
-        if (pane instanceof AssemblingPane) {
-            ((AssemblingPane) pane).updateAssemblingBoard();
-        }
+        pane.updateAssemblingBoard();
     }
 
     public void updateShipBoard() {
         for (GameStatePane pane : statePanes.values()) {
-            if (pane instanceof HasShipBoard) {
-                ((HasShipBoard) pane).updateShipBoard();
-            }
+                pane.updateShipBoard();
         }
     }
 
     public void updateBookedComponents() {
         GameStatePane pane = statePanes.get(currentState);
-        if (pane instanceof AssemblingPane) {
-            ((AssemblingPane) pane).updateBookedComponents();
-        }
+            pane.updateBookedComponents();
     }
 
     public void updateHandledComponent() {
         GameStatePane pane = statePanes.get(currentState);
-        if (pane instanceof AssemblingPane) {
-            ((AssemblingPane) pane).updateHandledComponent();
-        }
+        pane.updateHandledComponent();
     }
 
     public void updateHourglassPosition() {
         GameStatePane pane = statePanes.get(currentState);
-        if (pane instanceof AssemblingPane) {
-            ((AssemblingPane) pane).updateHourglassPosition();
-        }
+        pane.updateHourglassPosition();
     }
 
     public void updatePlayers() {
         GameStatePane pane = statePanes.get(currentState);
-        if (pane instanceof WaitingPane) {
-            ((WaitingPane) pane).updatePlayers();
-        }
+        pane.updatePlayers();
     }
 
     // Generic update method that passes updates to the active pane
