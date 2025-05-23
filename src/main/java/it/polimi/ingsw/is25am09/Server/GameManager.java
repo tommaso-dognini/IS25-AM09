@@ -13,6 +13,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Singleton manager for handling multiple game instances and lobby connections.
+ * Manages game creation, player matchmaking, and message routing between lobby and active games.
+ */
 public class GameManager {
     private static GameManager instance;
     private final Map<String, GameController> activeGames;
@@ -24,6 +28,10 @@ public class GameManager {
         this.lobbyConnections = new ConcurrentHashMap<>();
     }
 
+    /**
+     * Gets the singleton instance of GameManager.
+     * @return the GameManager instance
+     */
     public static synchronized GameManager getInstance() {
         if (instance == null) {
             instance = new GameManager();
@@ -33,12 +41,21 @@ public class GameManager {
 
     // ============ LOBBY OPERATIONS ============
 
+    /**
+     * Adds a connection to the lobby for game browsing and creation.
+     * @param connectionId unique identifier for the connection
+     * @param connection the VirtualView connection to add
+     */
     public void addToLobby(String connectionId, VirtualView connection) {
         if (!running) return;
         lobbyConnections.put(connectionId, connection);
         System.out.println("Connection " + connectionId + " added to lobby");
     }
 
+    /**
+     * Removes a connection from the lobby.
+     * @param connectionId unique identifier for the connection to remove
+     */
     public void removeFromLobby(String connectionId) {
         VirtualView removed = lobbyConnections.remove(connectionId);
         if (removed != null) {
@@ -46,6 +63,10 @@ public class GameManager {
         }
     }
 
+    /**
+     * Gets a list of all active games with their current status.
+     * @return list of GameInfo objects containing game details
+     */
     public List<GameInfo> getGamesList() {
         List<GameInfo> gamesList = new ArrayList<>();
 
@@ -68,6 +89,11 @@ public class GameManager {
         return gamesList;
     }
 
+    /**
+     * Creates a new game with the specified ID.
+     * @param gameId unique identifier for the new game
+     * @return true if game was created successfully, false if ID already exists
+     */
     public boolean createGame(String gameId) {
         if (activeGames.containsKey(gameId)) {
             return false;
@@ -79,14 +105,28 @@ public class GameManager {
         return true;
     }
 
+    /**
+     * Gets the game controller for the specified game ID.
+     * @param gameId the game identifier
+     * @return the GameController instance, or null if not found
+     */
     public GameController getGame(String gameId) {
         return activeGames.get(gameId);
     }
 
+    /**
+     * Checks if a game with the specified ID exists.
+     * @param gameId the game identifier to check
+     * @return true if the game exists, false otherwise
+     */
     public boolean gameExists(String gameId) {
         return activeGames.containsKey(gameId);
     }
 
+    /**
+     * Removes and shuts down a game.
+     * @param gameId the game identifier to remove
+     */
     public void removeGame(String gameId) {
         GameController controller = activeGames.remove(gameId);
         if (controller != null) {
@@ -97,6 +137,11 @@ public class GameManager {
 
     // ============ MESSAGE ROUTING ============
 
+    /**
+     * Routes lobby messages from clients to appropriate handlers.
+     * @param connectionId the connection that sent the message
+     * @param message the game message to process
+     */
     public void routeLobbyMessage(String connectionId, GameMessage message) {
         VirtualView connection = lobbyConnections.get(connectionId);
         if (connection == null) {
@@ -169,7 +214,7 @@ public class GameManager {
         GameController game = getGame(gameId);
         String gameState = game.getGame().getObserverManager().stateToString(game.getGame().getState());
 
-        // NEW: Allow reconnection even if game started
+        // Allow reconnection even if game started
         if ("WAITING".equals(gameState)) {
             if (game.getGame().getPlayers().size() >= 4) {
                 connection.reportError("Game is full: " + gameId);
@@ -189,6 +234,10 @@ public class GameManager {
 
     // ============ SHUTDOWN ============
 
+    /**
+     * Shuts down the GameManager and all active games.
+     * Notifies all connected clients before closing connections.
+     */
     public void shutdown() {
         System.out.println("Shutting down GameManager...");
         running = false;

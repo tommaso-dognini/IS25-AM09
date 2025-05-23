@@ -1,11 +1,22 @@
 package it.polimi.ingsw.is25am09.Server;
 
+/**
+ * Data class containing information about a game session.
+ * Used for displaying game status and determining if a game can be joined.
+ */
 public class GameInfo {
     public final String gameId;
     public final int currentPlayers;
     public final String status;
     public final boolean joinable;
 
+    /**
+     * Constructs game information with the specified parameters.
+     * @param gameId unique identifier for the game
+     * @param currentPlayers number of players currently in the game
+     * @param status current game status (e.g., "WAITING", "IN_PROGRESS")
+     * @param joinable whether new players can join this game
+     */
     public GameInfo(String gameId, int currentPlayers, String status, boolean joinable) {
         this.gameId = gameId;
         this.currentPlayers = currentPlayers;
