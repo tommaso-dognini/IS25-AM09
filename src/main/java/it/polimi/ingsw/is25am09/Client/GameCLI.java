@@ -481,7 +481,7 @@ public class GameCLI implements UI{
             }
 
             try {
-                Thread.sleep(2000); // Give lobby thread time to clean up completely
+                Thread.sleep(300); // Give lobby thread time to clean up completely
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -511,7 +511,7 @@ public class GameCLI implements UI{
         if (commandProcessor.getPlayerName() == null) {
             // 🔧 CRITICAL FIX: Ensure lobby is completely terminated before starting registration
             try {
-                Thread.sleep(2500); // Extra time for lobby cleanup
+                Thread.sleep(300); // Extra time for lobby cleanup
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -535,8 +535,6 @@ public class GameCLI implements UI{
             } catch (Exception e) {
                 // Ignore - input clearing is best effort
             }
-
-            printInfo("🎮 Ready for player registration - lobby fully terminated");
 
             while (!nameAccepted) {
                 System.out.println();
@@ -667,19 +665,20 @@ public class GameCLI implements UI{
     private void displayWelcomeArt() {
         System.out.println(Color.CYAN + "\n" +
                 "╔════════════════════════════════════════════════════════════════════════════════════════════════════════╗\n" +
-                "║                                    🌌 GALAXY TRUCKER 🌌                                               ║\n" +
+                "║                                    🌌 GALAXY TRUCKER 🌌                                                ║\n" +
                 "╠════════════════════════════════════════════════════════════════════════════════════════════════════════╣\n" +
                 "║                                                                                                        ║\n" +
-                "║     ░██████╗░░█████╗░██╗░░░░░░█████╗░██╗░░██╗██╗░░░██╗  ████████╗██████╗░██╗░░░██╗░█████╗░██╗░░██╗    ║\n" +
-                "║     ██╔════╝░██╔══██╗██║░░░░░██╔══██╗╚██╗██╔╝╚██╗░██╔╝  ╚══██╔══╝██╔══██╗██║░░░██║██╔══██╗██║░██╔╝    ║\n" +
-                "║     ██║░░██╗░███████║██║░░░░░███████║░╚███╔╝░░╚████╔╝░  ░░░██║░░░██████╔╝██║░░░██║██║░░╚═╝█████═╝░    ║\n" +
-                "║     ██║░░╚██╗██╔══██║██║░░░░░██╔══██║░██╔██╗░░░╚██╔╝░░  ░░░██║░░░██╔══██╗██║░░░██║██║░░██╗██╔═██╗░    ║\n" +
-                "║     ╚██████╔╝██║░░██║███████╗██║░░██║██╔╝╚██╗░░░██║░░░  ░░░██║░░░██║░░██║╚██████╔╝╚█████╔╝██║░╚██╗    ║\n" +
-                "║     ░╚═════╝░╚═╝░░╚═╝╚══════╝╚═╝░░╚═╝╚═╝░░╚═╝░░░╚═╝░░░  ░░░╚═╝░░░╚═╝░░╚═╝░╚═════╝░░╚════╝░╚═╝░░╚═╝    ║\n" +
+                "║     ░██████╗░░█████╗░██╗░░░░░░█████╗░██╗░░██╗██╗░░░██╗  ████████╗██████╗░██╗░░░██╗░█████╗░██╗░░██╗     ║\n" +
+                "║     ██╔════╝░██╔══██╗██║░░░░░██╔══██╗╚██╗██╔╝╚██╗░██╔╝  ╚══██╔══╝██╔══██╗██║░░░██║██╔══██╗██║░██╔╝     ║\n" +
+                "║     ██║░░██╗░███████║██║░░░░░███████║░╚███╔╝░░╚████╔╝░  ░░░██║░░░██████╔╝██║░░░██║██║░░╚═╝█████═╝░     ║\n" +
+                "║     ██║░░╚██╗██╔══██║██║░░░░░██╔══██║░██╔██╗░░░╚██╔╝░░  ░░░██║░░░██╔══██╗██║░░░██║██║░░██╗██╔═██╗░     ║\n" +
+                "║     ╚██████╔╝██║░░██║███████╗██║░░██║██╔╝╚██╗░░░██║░░░  ░░░██║░░░██║░░██║╚██████╔╝╚█████╔╝██║░╚██╗     ║\n" +
+                "║     ░╚═════╝░╚═╝░░╚═╝╚══════╝╚═╝░░╚═╝╚═╝░░╚═╝░░░╚═╝░░░  ░░░╚═╝░░░╚═╝░░╚═╝░╚═════╝░░╚════╝░╚═╝░░╚═╝     ║\n" +
                 "║                                                                                                        ║\n" +
-                "║                               🚀 Build your ship • Explore the galaxy • Win! 🚀                     ║\n" +
+                "║                               🚀 Build your ship • Explore the galaxy • Win! 🚀                        ║\n" +
                 "║                                                                                                        ║\n" +
                 "╚════════════════════════════════════════════════════════════════════════════════════════════════════════╝" + Color.RESET);
+        System.out.println(Color.CYAN + "\n\n" + "🌌 Press enter to continue..."+ Color.RESET);
     }
 
     /**
