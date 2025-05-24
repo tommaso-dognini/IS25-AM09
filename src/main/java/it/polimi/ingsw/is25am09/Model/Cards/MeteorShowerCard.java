@@ -275,6 +275,7 @@ public class MeteorShowerCard extends Card {
                 throw new Exception("Error in removing the component");
             }
         }
+        super.game.updateShipBoard(player);
         System.out.println("Il componente colpito è stato rimosso!");
         super.game.sendConfirmMessage(player.getName(), "The hit component has been removed!");
     }

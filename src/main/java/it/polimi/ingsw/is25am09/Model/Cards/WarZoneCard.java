@@ -479,6 +479,7 @@ public class WarZoneCard extends Card {
         }
         this.priceInResources-=quantity;
         super.getGame().addResources(resourceType, quantity);
+        super.game.updateShipBoard(player);
         if(this.priceInResources == 0) {
             this.penaltyLine++;
 
@@ -662,6 +663,9 @@ public class WarZoneCard extends Card {
                 throw new Exception("Error in removing the component");
             }
         }
+        super.game.updateShipBoard(player);
+        super.game.sendConfirmMessage(player.getName(), "The component hit by the shoot has been removed!");
+        System.out.println("Il componente colpito è stato rimosso!");
     }
 
     @Override

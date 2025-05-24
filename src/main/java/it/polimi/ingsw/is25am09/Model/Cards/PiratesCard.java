@@ -227,7 +227,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
                 throw new Exception("Error in removing the component");
             }
         }
-        super.game.sendConfirmMessage(player.getName(), "The component hit by the shield has been removed!");
+        super.game.updateShipBoard(player);
+        super.game.sendConfirmMessage(player.getName(), "The component hit by the shoot has been removed!");
         System.out.println("Il componente colpito è stato rimosso!");
     }
 

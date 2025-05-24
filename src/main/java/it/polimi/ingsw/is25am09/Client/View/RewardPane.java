@@ -730,7 +730,7 @@ public class RewardPane extends GameStatePane {
 
     private void updatePlayer() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
-        Object playersObj = localModel.get("players");
+        Object playersObj = localModel.get("all_players");
 
         playersListView.getItems().clear();
 

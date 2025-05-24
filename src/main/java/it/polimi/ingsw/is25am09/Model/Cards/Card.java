@@ -923,6 +923,7 @@ public abstract class Card {
             throw new Exception(e);
         }
         player.getShipBoard().removeBattery();
+        this.game.updateShipBoard(player);
         this.game.setInternalState(this.precState);
 
         // vengo dalle carte (non ho runnable e non ho -1)

@@ -236,6 +236,7 @@ public class PlanetsCard extends Card {
         super.getGame().addResources(resourceType, quantity);
         Planet selected = this.selectedPlanet;
         selected.addResources(resourceType, quantity);
+        super.game.updateShipBoard(player);
     }
 
     /**
@@ -285,6 +286,7 @@ public class PlanetsCard extends Card {
         super.getGame().removeResources(resourceType, quantity);
         Planet selected = this.selectedPlanet;
         selected.removeResources(resourceType, quantity);
+        super.game.updateShipBoard(player);
     }
 
     /**

@@ -1509,6 +1509,7 @@ public class Game implements GameInterface {
         {
             this.getGameManager().removeGame(this.getGameId());
             System.out.println("Game " + this.getGameId() + " removed from game manager");
+            return;
         }
 
         if(this.players.size() == 0 && this.disconnectedPlayers.size() > 0) {
@@ -1516,6 +1517,7 @@ public class Game implements GameInterface {
         } else if(this.players.size() + this.disconnectedPlayers.size() == 0) {
             this.getGameManager().removeGame(this.getGameId());
             System.out.println("Game " + this.getGameId() + " removed from game manager");
+            return;
         }
 
         checkLastPlayerTimer();

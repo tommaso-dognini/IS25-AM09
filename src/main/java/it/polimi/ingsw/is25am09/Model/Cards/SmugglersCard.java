@@ -392,6 +392,7 @@ public class SmugglersCard extends Card {
         } catch (Exception e) {
             throw new Exception(e);
         }
+        super.game.updateShipBoard(player);
         this.remainingToRemove--;
         super.game.sendConfirmMessage(player.getName(), "Batteries removed!. Remaining: " + this.remainingToRemove);
         System.out.println("Remaining resources to remove: " + this.remainingToRemove);
@@ -450,6 +451,7 @@ public class SmugglersCard extends Card {
             } catch (Exception e) {
                 throw new Exception(e);
             }
+            super.game.updateShipBoard(player);
             super.getGame().addResources(this.rarest, quantity);
             this.remainingToRemove -= quantity;
             super.game.sendConfirmMessage(player.getName(), "Resources removed!. Remaining: " + this.remainingToRemove);
@@ -508,6 +510,7 @@ public class SmugglersCard extends Card {
         } else {
             reward.put(resourceType, reward.get(resourceType) + quantity);
         }
+        super.game.updateShipBoard(player);
     }
 
     /**
@@ -556,6 +559,7 @@ public class SmugglersCard extends Card {
         Map<ResourceType, Integer> newReward = getReward();
         newReward.put(resourceType, newReward.get(resourceType) - quantity);
         setReward(newReward);
+        super.game.updateShipBoard(player);
     }
 
     /**

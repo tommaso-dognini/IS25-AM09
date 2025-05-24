@@ -255,6 +255,7 @@ public class AbandonedStationCard extends Card {
         } else {
             resources.put(resourceType, resources.get(resourceType) + quantity);
         }
+        super.game.updateShipBoard(player);
     }
 
     /**
@@ -307,6 +308,7 @@ public class AbandonedStationCard extends Card {
         } catch (Exception e) {
             throw new Exception(e);
         }
+        super.game.updateShipBoard(player);
     }
 
     /**
