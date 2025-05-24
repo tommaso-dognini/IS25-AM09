@@ -561,6 +561,7 @@ private void showLobbyInterface() {
         // Check if current player for states that require it
         if (!Objects.equals(currentState, "WAITING") &&
                 !Objects.equals(currentState, "ASSEMBLING") &&
+                !Objects.equals(currentState, "LEAVE") &&
                 !Objects.equals(currentState, "SHIPCHECKING") &&
                 !Objects.equals(currentState, "INHABITANTSPLACING")) {
 
