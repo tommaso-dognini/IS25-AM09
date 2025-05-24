@@ -561,6 +561,7 @@ private void showLobbyInterface() {
         // Check if current player for states that require it
         if (!Objects.equals(currentState, "WAITING") &&
                 !Objects.equals(currentState, "ASSEMBLING") &&
+                !Objects.equals(currentState, "LEAVE") &&
                 !Objects.equals(currentState, "SHIPCHECKING") &&
                 !Objects.equals(currentState, "INHABITANTSPLACING")) {
 
@@ -1243,7 +1244,7 @@ private void showLobbyInterface() {
         List<String> leaveActions = new ArrayList<>();
         leaveActions.add("leaveGame");
         leaveActions.add("continueGame");
-        validActions.put("DRAWING", leaveActions);
+        validActions.put("LEAVE", leaveActions);
 
         // DRAWING state actions
         List<String> drawingActions = new ArrayList<>();
