@@ -531,6 +531,9 @@ public class CommandProcessor {
                 case "leavegame":
                     return serializer.createLeaveGameMessage(playerName);
 
+                case "continuegame":
+                    return serializer.createContinueGameMessage(playerName);
+
                 case "setbookedcomponent":
                     if (params.length >= 2) {
                         int x = toInt(params[0]);
