@@ -752,6 +752,7 @@ public class Game implements GameInterface {
 
             sendModelUpdate(update);
 
+            /*
             players.stream()
                     .filter(p->p!=player)
                     .forEach(p-> {
@@ -761,6 +762,7 @@ public class Game implements GameInterface {
                                 .forEach(p -> otherShipBoards.put(p.getName(), shipBoardToMap(p.getShipBoard())));
 
                     });
+             */
 
 
         } catch (Exception e) {

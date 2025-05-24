@@ -130,7 +130,7 @@ public class CommandProcessor {
                     }
                     break;
                 case "startgame":
-                    message = serializer.createStartGameMessage();
+                    message = serializer.createStartGameMessage(playerName);
                     break;
                 case "quitgame":
                     message = serializer.createQuitGameMessage(playerName);
@@ -523,7 +523,7 @@ public class CommandProcessor {
                     }
 
                 case "startgame":
-                    return serializer.createStartGameMessage();
+                    return serializer.createStartGameMessage(playerName);
 
                 case "quitgame":
                     return serializer.createQuitGameMessage(playerName);

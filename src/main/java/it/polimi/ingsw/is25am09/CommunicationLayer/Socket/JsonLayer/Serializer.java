@@ -74,9 +74,10 @@ public class Serializer implements ServerSerializerInterface, ClientSerializerIn
         return message;
     }
 
-    public GameMessage createStartGameMessage() {
+    public GameMessage createStartGameMessage(String playerName) {
         GameMessage message = new GameMessage();
         message.setAction("startGame");
+        message.setPlayerName(playerName);
         message.setMessageId(generateMessageId());
         return message;
     }
