@@ -283,7 +283,6 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     public void send(GameMessage message) {
         // Update last seen time for the sender
         String playerName = message.getPlayerName();
-        System.err.println("prima del send: " + playerName);
         if (playerName != null && !playerName.isEmpty()) {
             clientLastSeen.put(playerName, System.currentTimeMillis());
         }
@@ -333,7 +332,6 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         }
 
         String gameId = clientToGame.get(playerName);
-        System.err.println("prima dell'errore, nome del player:" + playerName);
         if (gameId == null) {
             System.err.println("Player not in any game: " + playerName);
             return;

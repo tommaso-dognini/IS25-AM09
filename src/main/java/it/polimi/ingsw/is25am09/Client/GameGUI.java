@@ -1243,7 +1243,7 @@ private void showLobbyInterface() {
         List<String> leaveActions = new ArrayList<>();
         leaveActions.add("leaveGame");
         leaveActions.add("continueGame");
-        validActions.put("DRAWING", leaveActions);
+        validActions.put("LEAVE", leaveActions);
 
         // DRAWING state actions
         List<String> drawingActions = new ArrayList<>();
