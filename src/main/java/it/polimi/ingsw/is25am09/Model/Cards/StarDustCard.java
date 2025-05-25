@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.Cards;
 
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Rocket;
@@ -145,6 +146,17 @@ public class StarDustCard extends Card {
                 super.game.sendConfirmBroadcast(p.getName() + " has no exposed connectors and does not lose flight days.");
             }
         }
+        GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                "NEW_FLIGHTBOARD_POSITIONS",
+                "FlightBoard positions updated",
+                true,
+                null,
+                message -> {
+                    message.addModelUpdate("flightboard_positions", super.game.getFlightBoard().getRocketsPositionsView());
+                }
+        );
+
+        super.game.sendModelUpdate(update);
         // Update game internal and current state after applying effect
         super.getGame().setInternalState(-1);
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));

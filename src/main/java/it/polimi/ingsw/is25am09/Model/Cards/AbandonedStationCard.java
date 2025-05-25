@@ -207,6 +207,10 @@ public class AbandonedStationCard extends Card {
         }
     }
 
+    public Map<ResourceType, Integer> getResourceMap() {
+        return resources;
+    }
+
     /**
      * Removes resources from a specified hold component and updates the card's resource map.
      *
@@ -256,6 +260,7 @@ public class AbandonedStationCard extends Card {
             resources.put(resourceType, resources.get(resourceType) + quantity);
         }
         super.game.updateShipBoard(player);
+        super.sendResourcesUpdate(player);
     }
 
     /**
@@ -309,6 +314,7 @@ public class AbandonedStationCard extends Card {
             throw new Exception(e);
         }
         super.game.updateShipBoard(player);
+        super.sendResourcesUpdate(player);
     }
 
     /**

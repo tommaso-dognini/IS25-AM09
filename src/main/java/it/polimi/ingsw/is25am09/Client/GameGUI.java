@@ -195,7 +195,6 @@ public class GameGUI extends Application implements UI{
         localModel.put("price_in_crew", 0);
         localModel.put("num_cosmic_credits", 0);
         localModel.put("crew_number_needed", 0);
-        localModel.put("resources", new HashMap<>());
         localModel.put("firePower", 0);
         localModel.put("meteorList", new HashMap<>());
         localModel.put("planetsMap", new HashMap<>());
@@ -218,6 +217,12 @@ public class GameGUI extends Application implements UI{
         localModel.put("all_players", new ArrayList<>());
         localModel.put("cabin_inhabitants", new HashMap<>());
         localModel.put("hold_resources", new HashMap<>());
+        localModel.put("rarest_holder", new ArrayList<>());
+        localModel.put("battery_holder", new ArrayList<>());
+        localModel.put("double_engines", new ArrayList<>());
+        localModel.put("double_cannons", new ArrayList<>());
+        localModel.put("card_resources", new HashMap<>());
+        localModel.put("planets_list", new HashMap<>());
     }
 
     /**

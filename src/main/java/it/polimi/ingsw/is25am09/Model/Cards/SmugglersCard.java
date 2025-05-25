@@ -194,6 +194,7 @@ public class SmugglersCard extends Card {
 
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
         super.checkAvailableResources(this.reward);
+        super.sendResourcesUpdate(player);
         super.getGame().setInternalState(4);
     }
 
@@ -306,9 +307,22 @@ public class SmugglersCard extends Card {
                 );
 
                 super.game.sendModelUpdate(update);
-                super.game.sendConfirmMessage(player.getName(), "Available holds for resource " + resource + ":" + availableHolds);
-                System.out.println(availableHolds);
+
+                List<int[]> availableHoldsCoordinates = availableHolds.stream()
+                        .map(hold -> {
+                            try {
+                                return shipBoard.getComponentCoordinates(hold);
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        })
+                        .toList();
+
+                super.game.sendModelUpdate(update);
+                super.game.sendConfirmMessage(player.getName(), "Available holds for resource " + resource + ":" + availableHoldsCoordinates);
+                System.out.println(availableHoldsCoordinates);
                 rarest = resource;
+                super.sendCoordinatesUpdate(player, "rarest_holder", availableHoldsCoordinates);
                 super.getGame().setInternalState(2);
                 break;
             }
@@ -346,15 +360,18 @@ public class SmugglersCard extends Card {
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
         } else {
+            List<int[]> availableHolder = new ArrayList<>();
             for (ShipComponent comp : energysources) {
                 int[] coord;
                 try {
                     coord = player.getShipBoard().getComponentCoordinates(comp);
+                    availableHolder.add(coord);
                 } catch (Exception e) {
                     throw new Exception(e);
                 }
                 super.game.sendConfirmMessage(player.getName(), "Component: " + coord[0] + ", " + coord[1]);
                 System.out.println("Componente: " + coord[0] + ", " + coord[1]);
+                super.sendCoordinatesUpdate(player, "battery_holder", availableHolder);
                 super.getGame().setInternalState(3);
             }
         }
@@ -468,6 +485,10 @@ public class SmugglersCard extends Card {
         }
     }
 
+    public Map<ResourceType, Integer> getResourceMap() {
+        return this.reward;
+    }
+
     /**
      * Removes a specified quantity of resources from a hold component and adds them to the game.
      *
@@ -511,6 +532,7 @@ public class SmugglersCard extends Card {
             reward.put(resourceType, reward.get(resourceType) + quantity);
         }
         super.game.updateShipBoard(player);
+        super.sendResourcesUpdate(player);
     }
 
     /**
@@ -560,6 +582,7 @@ public class SmugglersCard extends Card {
         newReward.put(resourceType, newReward.get(resourceType) - quantity);
         setReward(newReward);
         super.game.updateShipBoard(player);
+        super.sendResourcesUpdate(player);
     }
 
     /**

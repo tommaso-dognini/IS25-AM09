@@ -224,6 +224,18 @@ public abstract class Card {
         this.fireOrCannonPower += value;
     }
 
+    private List<int[]> fireOrCannonListCoordinates(){
+        List<int[]> coordinates = new ArrayList<>();
+        for (ShipComponent component : fireOrCannonList) {
+            try {
+                coordinates.add(this.game.getCurrentPlayer().getShipBoard().getComponentCoordinates(component));
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return coordinates;
+    }
+
     public void acceptFirePower(int x, int y, Player player) throws Exception {
         if (this.getGame().getInternalState() != 1 || this.game.getStatesMap().get("ACTIVATE") != this.game.getState()) {
             throw new Exception("Invalid action");
@@ -258,6 +270,7 @@ public abstract class Card {
         }
 
         fireOrCannonList.remove(selected);
+        this.sendCoordinatesUpdate(player, "double_cannons", fireOrCannonListCoordinates());
         this.increaseFireOrEngine(totalFirePower);
         this.postBatteryRemovalAction = () -> {
             try {
@@ -329,6 +342,7 @@ public abstract class Card {
         }
 
         fireOrCannonList.remove(selected);
+        this.sendCoordinatesUpdate(player, "double_cannons", fireOrCannonListCoordinates());
         this.increaseFireOrEngine(totalFirePower);
         this.game.sendConfirmMessage(player.getName(), "Cannon not activated. Actual cannon power: " + this.fireOrCannonPower);
         if (this.fireOrCannonList.isEmpty())
@@ -382,6 +396,7 @@ public abstract class Card {
         }
 
         fireOrCannonList.remove(selected);
+        this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
         System.out.println("Motore attivato!");
         this.game.sendConfirmMessage(player.getName(), "Engine activated! Actual engine power: " + this.fireOrCannonPower);
         this.increaseFireOrEngine(1);
@@ -446,6 +461,7 @@ public abstract class Card {
         }
 
         fireOrCannonList.remove(selected);
+        this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
         this.game.sendConfirmMessage(player.getName(), "Engine not activated. Actual engine power: " + this.fireOrCannonPower);
         if (this.fireOrCannonList.isEmpty())
         {
@@ -520,6 +536,8 @@ public abstract class Card {
         this.setFireOrCannonList(doublecannon);
         this.increaseFireOrEngine(totalFirePower);
 
+        this.sendCoordinatesUpdate(player, "double_cannons", fireOrCannonListCoordinates());
+
         // If there are no double cannons, set the internal state to -1
         if (this.fireOrCannonList.isEmpty()) {
             if(Objects.equals(this.getName(), "WarZone")) {
@@ -585,6 +603,8 @@ public abstract class Card {
         }
         this.setFireOrCannonList(doubleengine);
         this.increaseFireOrEngine(totalEnginePower);
+
+        this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
 
         // If there are no double engines, set the internal state to -1
         if (this.fireOrCannonList.isEmpty())
@@ -877,6 +897,7 @@ public abstract class Card {
                 .filter(comp -> comp.getNumOfBatteries() > 0)
                 .toList();
 
+        List<int[]> coordinates = new ArrayList<>();
         if(energysources.isEmpty()){
             throw new Exception("No more batteries to remove");
         }
@@ -885,6 +906,7 @@ public abstract class Card {
                 int[] coord;
                 try {
                     coord = this.game.getCurrentPlayer().getShipBoard().getComponentCoordinates(comp);
+                    coordinates.add(coord);
                 } catch (Exception e) {
                     throw new Exception(e);
                 }
@@ -892,6 +914,7 @@ public abstract class Card {
                 this.game.sendConfirmMessage(this.game.getCurrentPlayer().getName(), " Battery holder: " + coord[0] + ", " + coord[1]);
             }
         }
+        this.sendCoordinatesUpdate(this.game.getCurrentPlayer(), "battery_holder", coordinates);
         this.precState = game.getInternalState();
         this.game.setInternalState(-5);
         this.game.sendConfirmMessage(this.game.getCurrentPlayer().getName(), " Select a component to remove a battery from");
@@ -1077,6 +1100,21 @@ public abstract class Card {
         return cabinInhabitantsCount;
     }
 
+    public Map<ResourceType, Integer> getResourceMap() {
+        return null;
+    }
+
+    public Map<String, Integer> CurrentCardResouceMap()
+    {
+        Map<String, Integer> resourceMapAsString = this.game.getCurrentCard().getResourceMap().entrySet().stream()
+            .collect(Collectors.toMap(
+                    entry -> entry.getKey().toString(),  // enum -> string
+                    entry -> entry.getValue()            // mantieni il valore Integer
+            ));
+
+        return resourceMapAsString;
+    }
+
     public void sendResourcesUpdate(Player player) {
         GameUpdateMessage update = this.game.createUpdateWithBuilder(
                 "HOLD_WITH_RESOURCES",
@@ -1085,6 +1123,7 @@ public abstract class Card {
                 player.getName(),
                 message -> {
                     message.addModelUpdate("hold_resources", this.ResourceMap(player));
+                    message.addModelUpdate("card_resources", this.CurrentCardResouceMap());
                 }
         );
 
@@ -1099,6 +1138,20 @@ public abstract class Card {
                 player.getName(),
                 message -> {
                     message.addModelUpdate("cabin_inhabitants", this.CrewMap(player));
+                }
+        );
+
+        this.game.sendModelUpdate(update);
+    }
+
+    public void sendCoordinatesUpdate(Player player, String variable, List<int[]> coordinates) {
+        GameUpdateMessage update = this.game.createUpdateWithBuilder(
+                "LIST_OF_COMPONENTS",
+                "List of all available components",
+                false,
+                player.getName(),
+                message -> {
+                    message.addModelUpdate(variable, coordinates);
                 }
         );
 

@@ -140,6 +140,12 @@ public class GameCLI implements UI{
         localModel.put("all_players", new ArrayList<>());
         localModel.put("cabin_inhabitants", new HashMap<>());
         localModel.put("hold_resources", new HashMap<>());
+        localModel.put("rarest_holder", new ArrayList<>());
+        localModel.put("battery_holder", new ArrayList<>());
+        localModel.put("double_engines", new ArrayList<>());
+        localModel.put("double_cannons", new ArrayList<>());
+        localModel.put("card_resources", new HashMap<>());
+        localModel.put("planets_list", new HashMap<>());
     }
 
     @Override

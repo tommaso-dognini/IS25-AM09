@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.Cards;
 
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Cards.CardsObject.Planet;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
@@ -97,6 +98,26 @@ public class PlanetsCard extends Card {
     }
 
     /**
+     * Creates a map with planet indices as keys and player names (or "free") as values.
+     *
+     * @return Map<String, String> where key is planet index and value is player name or "free"
+     */
+    private Map<String, String> planetsMapUpdate() {
+        Map<String, String> planetsUpdate = new HashMap<>();
+        List<Planet> planetList = new ArrayList<>(planetsMap.keySet());
+
+        for (int i = 0; i < planetList.size(); i++) {
+            Planet planet = planetList.get(i);
+            Player occupyingPlayer = this.isBusy(planet);
+
+            String status = (occupyingPlayer != null) ? occupyingPlayer.getName() : "free";
+            planetsUpdate.put(String.valueOf(i), status);
+        }
+
+        return planetsUpdate;
+    }
+
+    /**
      * Displays the list of planets along with their status (occupied or free).
      * It instructs the player on how to select a planet.
      */
@@ -112,6 +133,19 @@ public class PlanetsCard extends Card {
         super.game.sendConfirmMessage(super.game.getCurrentPlayer().getName(), "To land on a planet, enter the corresponding index");
         System.out.println("\nPer atterrare su un pianeta inserire l\\'indice corrispettivo");
 
+
+
+        GameUpdateMessage update = this.game.createUpdateWithBuilder(
+                "PLANETS_LIST",
+                "List of available planets",
+                true,
+                null,
+                message -> {
+                    message.addModelUpdate("planets_list", this.planetsMapUpdate());
+                }
+        );
+
+        this.game.sendModelUpdate(update);
     }
 
     /**
@@ -161,6 +195,7 @@ public class PlanetsCard extends Card {
         System.out.println("Procedi con lo scarico e il carico delle merci.");
         super.game.sendConfirmMessage(player.getName(), " Go on with unloading and loading resources.");
         super.checkAvailableResources(selectedPlanet.getResourceMap());
+        super.sendResourcesUpdate(player);
         super.getGame().setInternalState(2);
     }
 
@@ -186,6 +221,10 @@ public class PlanetsCard extends Card {
         this.selectedPlanet = null;
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
         this.game.getState().checkTurn();
+    }
+
+    public Map<ResourceType, Integer> getResourceMap() {
+        return this.selectedPlanet.getResourceMap();
     }
 
     /**
@@ -237,6 +276,7 @@ public class PlanetsCard extends Card {
         Planet selected = this.selectedPlanet;
         selected.addResources(resourceType, quantity);
         super.game.updateShipBoard(player);
+        super.sendResourcesUpdate(player);
     }
 
     /**
@@ -287,6 +327,7 @@ public class PlanetsCard extends Card {
         Planet selected = this.selectedPlanet;
         selected.removeResources(resourceType, quantity);
         super.game.updateShipBoard(player);
+        super.sendResourcesUpdate(player);
     }
 
     /**

@@ -158,6 +158,7 @@ public class AbandonedShipCard extends Card {
             System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
             super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in position (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
         }
+        super.sendCrewUpdate(player);
         super.getGame().setInternalState(2);
     }
 
@@ -235,6 +236,9 @@ public class AbandonedShipCard extends Card {
         if (removedCount == this.priceInCrew) {
             super.getGame().setInternalState(3);
             this.addCosmicCredits(super.getGame().getCurrentPlayer());
+        }
+        else  {
+            super.sendCrewUpdate(player);
         }
     }
 
