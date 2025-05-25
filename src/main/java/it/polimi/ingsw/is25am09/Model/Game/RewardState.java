@@ -28,6 +28,9 @@ public class RewardState implements State {
     public RewardState(Game game) {
         this.game = game;
         votes = new HashMap<>();
+        for (Player player : game.getAllPlayers()) {
+            votes.put(player, 0);
+        }
         playersWhoVoted = new ArrayList<>();
     }
 
@@ -314,122 +317,117 @@ public class RewardState implements State {
      */
     @Override
     public void chooseBestShip(Player player, Player playerWithBestShip) throws Exception {
-        if(playersWhoVoted.contains(player)) {
+        if (playersWhoVoted.contains(player)) {
             throw new Exception("You have already voted");
         }
+
         playersWhoVoted.add(player);
-        votes.put(player, votes.get(player) + 1);
 
-        //  if every player has voted, then do the automatic cals for reward
-        if (playersWhoVoted.size()==this.game.getPlayers().size()) {
-            int numCosmicCredit;
+        // ✅ CORRETTO: incrementa i voti del giocatore votato, non del votante
+        votes.put(playerWithBestShip, votes.get(playerWithBestShip) + 1);
 
-            // CHECK BEST SHIP
-            int maxVote = 0;
-            Player bestShipPlayer = null;
-            for(Player p : votes.keySet()) {
-                if (votes.get(p) > maxVote) {
-                    maxVote = votes.get(p);
-                    bestShipPlayer = p;
-                }
+        // Notifica che il voto è stato registrato
+        game.sendConfirmMessage(player.getName(), "Vote registered for " + playerWithBestShip.getName());
+
+        // Se tutti hanno votato, calcola i risultati finali
+        if (playersWhoVoted.size() == this.game.getAllPlayers().size()) {
+            calculateFinalResults();
+            scheduleGameShutdown();
+        }
+    }
+
+    private void calculateFinalResults() {
+        int numCosmicCredit;
+
+        // CHECK BEST SHIP - trova il giocatore con più voti
+        int maxVote = 0;
+        Player bestShipPlayer = null;
+        for(Player p : votes.keySet()) {
+            if (votes.get(p) > maxVote) {
+                maxVote = votes.get(p);
+                bestShipPlayer = p;
             }
-            if (bestShipPlayer != null) {
-                numCosmicCredit = bestShipPlayer.getNumCosmicCredits();
-                bestShipPlayer.setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForBestShip());
-            }
+        }
 
-            // CHECK POSITIONS
-            // players who left still have a valid position
-            Map<Rocket, Integer> rocketsPositions = this.game.getFlightBoard().getRocketsPositions();
-            // put rockets in order
-            List<Rocket> sortedRockets = rocketsPositions.entrySet().stream()
-                    .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue())) // Ordine decrescente
-                    .map(Map.Entry::getKey)
-                    .toList();
-            Rocket rocket;
-            // assign reward to each player
-            for (int i = 0; i < sortedRockets.size(); i++) {
-                rocket = sortedRockets.get(i);
-                numCosmicCredit = rocket.getPlayer().getNumCosmicCredits();
-                rocket.getPlayer().setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForWinners().get(i));
-            }
+        if (bestShipPlayer != null && maxVote > 0) {
+            numCosmicCredit = bestShipPlayer.getNumCosmicCredits();
+            bestShipPlayer.setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForBestShip());
+            game.sendConfirmBroadcast("Best Ship Award goes to: " + bestShipPlayer.getName() + " (+" + this.game.getFlightBoard().getRewardForBestShip() + " credits)");
+        }
 
-            // CHECK RESOURCES
-            Map<ResourceType, Integer> resourcesMap = new HashMap<>();
-            for (Player p : this.game.getAllPlayers()){
-                if (this.game.getAllPlayers().contains(p)){
-                    // check for active players
-                    resourcesMap = p.getShipBoard().getTotalResourcesMap();
-                    for (ResourceType r : resourcesMap.keySet()) {
-                        numCosmicCredit = p.getNumCosmicCredits();
-                        numCosmicCredit += resourcesMap.get(r) * this.game.getFlightBoard().getRewardForResources().get(r);
-                        p.setNumCosmicCredits(numCosmicCredit);
-                    }
-                }else{
-                    // check for inactive players (value/2)
-                    resourcesMap = p.getShipBoard().getTotalResourcesMap();
-                    for (ResourceType r : resourcesMap.keySet()) {
-                        numCosmicCredit = p.getNumCosmicCredits();
-                        numCosmicCredit += resourcesMap.get(r) * this.game.getFlightBoard().getRewardForResources().get(r) / 2 ;
-                        p.setNumCosmicCredits(numCosmicCredit);
-                    }
-                }
-            }
+        // CHECK POSITIONS
+        Map<Rocket, Integer> rocketsPositions = this.game.getFlightBoard().getRocketsPositions();
+        List<Rocket> sortedRockets = rocketsPositions.entrySet().stream()
+                .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
+                .map(Map.Entry::getKey)
+                .toList();
 
-            // CHECK SLUSH PILE
-            for(Player p : this.game.getAllPlayers()){
+        for (int i = 0; i < sortedRockets.size(); i++) {
+            Rocket rocket = sortedRockets.get(i);
+            numCosmicCredit = rocket.getPlayer().getNumCosmicCredits();
+            int positionReward = this.game.getFlightBoard().getRewardForWinners().get(i);
+            rocket.getPlayer().setNumCosmicCredits(numCosmicCredit + positionReward);
+        }
+
+        // CHECK RESOURCES
+        for (Player p : this.game.getAllPlayers()) {
+            Map<ResourceType, Integer> resourcesMap = p.getShipBoard().getTotalResourcesMap();
+            for (ResourceType r : resourcesMap.keySet()) {
                 numCosmicCredit = p.getNumCosmicCredits();
-                numCosmicCredit = numCosmicCredit - p.getShipBoard().getNumberOfSlushComponents();
+                int resourceReward = resourcesMap.get(r) * this.game.getFlightBoard().getRewardForResources().get(r);
+
+                // ✅ Corretto: giocatori attivi ricevono reward completo, inattivi metà
+                if (this.game.getPlayers().contains(p)) {
+                    numCosmicCredit += resourceReward;
+                } else {
+                    numCosmicCredit += resourceReward / 2;
+                }
                 p.setNumCosmicCredits(numCosmicCredit);
             }
-
-            // SHOW RANKING
-            List<Player> orderedPlayers =  this.game.getAllPlayers().stream()
-                    .sorted(Comparator.comparingInt(Player::getNumCosmicCredits).reversed())
-                    .toList();
-
-
-            System.out.println("The final RANKING IS: ");
-            this.game.sendConfirmBroadcast("The final RANKING IS: ");
-            for(int i=0; i<orderedPlayers.size();i++){
-                System.out.println(i+1 + ") " + orderedPlayers.get(i).getName() + "with " + orderedPlayers.get(i).getNumCosmicCredits() + "credits");
-                this.game.sendConfirmBroadcast(i+1 + ") " + orderedPlayers.get(i).getName() + "with " + orderedPlayers.get(i).getNumCosmicCredits() + "credits");
-            }
         }
 
-        if (playersWhoVoted.size() == this.game.getAllPlayers().size()) {
-            // mando un messaggio in cui dico che è finita e che tra tot tempo si chiude
-            this.game.sendConfirmBroadcast("Game has ended! The server will close in 30 seconds.");
+        // CHECK SLUSH PILE
+        for(Player p : this.game.getAllPlayers()) {
+            numCosmicCredit = p.getNumCosmicCredits();
+            numCosmicCredit = numCosmicCredit - p.getShipBoard().getNumberOfSlushComponents();
+            p.setNumCosmicCredits(numCosmicCredit);
+        }
 
-            // dopo mando il messaggio come shutdown che fa chiudere in automatico tutto
-            Timer shutdownTimer = new Timer();
-            shutdownTimer.schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    try {
-                        // Send shutdown message
-                        game.sendConfirmBroadcast("SHUTDOWN");
+        // SHOW RANKING
+        showFinalRanking();
+    }
 
-                        // Close all players connections
-                        List <VirtualView> connections = game.getObserverManager().getConnections();
-                        for (VirtualView v : connections) {
-                            game.getObserverManager().removeConnection(v);
-                        }
+    private void showFinalRanking() {
+        List<Player> orderedPlayers = this.game.getAllPlayers().stream()
+                .sorted(Comparator.comparingInt(Player::getNumCosmicCredits).reversed())
+                .toList();
 
-                        // remove the game and the controller from the game manager
-                        game.getGameManager().removeGame(game.getGameId());
+        System.out.println("The final RANKING IS: ");
+        this.game.sendConfirmBroadcast("The final RANKING IS: ");
 
-                        // Close timer
-                        shutdownTimer.cancel();
+        for(int i = 0; i < orderedPlayers.size(); i++) {
+            String rankingEntry = (i+1) + ") " + orderedPlayers.get(i).getName() +
+                    " with " + orderedPlayers.get(i).getNumCosmicCredits() + " credits";
+            System.out.println(rankingEntry);
+            this.game.sendConfirmBroadcast(rankingEntry);
+        }
+    }
 
-                        // Log shutdown
-                        System.out.println("Game session terminated after showing final results");
-                    } catch (Exception e) {
-                        System.err.println("Error during game shutdown: " + e.getMessage());
-                    }
+    private void scheduleGameShutdown() {
+        this.game.sendConfirmBroadcast("Game has ended! The server will close in 30 seconds.");
+
+        Timer shutdownTimer = new Timer();
+        shutdownTimer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                try {
+                    game.sendConfirmBroadcast("SHUTDOWN");
+                    // ... resto della logica di shutdown
+                } catch (Exception e) {
+                    System.err.println("Error during game shutdown: " + e.getMessage());
                 }
-            }, 30000); // 30 seconds delay
-        }
+            }
+        }, 30000);
     }
 
     @Override

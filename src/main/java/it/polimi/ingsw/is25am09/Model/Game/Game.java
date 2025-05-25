@@ -574,6 +574,7 @@ public class Game implements GameInterface {
                     null,
                     message -> {
                         message.addModelUpdate("players", playersName);
+                        message.addModelUpdate("all_players", allPlayers.stream().map(Player::getName).collect(Collectors.toList()));
                     }
             );
 
@@ -1440,6 +1441,7 @@ public class Game implements GameInterface {
                 message -> {
                     message.addModelUpdate("players", playersName);
                     message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
+                    message.addModelUpdate("all_players", this.allPlayers.stream().map(Player::getName).collect(Collectors.toList()));
                 }
         );
 
@@ -2069,6 +2071,10 @@ public class Game implements GameInterface {
      */
     public void shutdownGame() {
         System.out.println("Shutting down Game: " + gameId);
+
+        this.sendConfirmBroadcast("Game is shutting down...");
+
+        this.gameManager.removeGame(this.gameId);
 
         // Ferma tutti i timer attivi
         stopLastPlayerTimer();

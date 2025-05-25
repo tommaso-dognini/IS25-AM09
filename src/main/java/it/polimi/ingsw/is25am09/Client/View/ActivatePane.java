@@ -352,32 +352,58 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
             case "double_engines":
                 // Aggiorna specificamente i doppi motori
                 engineCoordinates.clear();
-                if (value instanceof List) {
-                    List<int[]> doubleEngines = (List<int[]>) value;
-                    if (!doubleEngines.isEmpty()) {
-                        List<Pair<Integer, Integer>> engineList = new ArrayList<>();
-                        for (int[] coord : doubleEngines) {
-                            engineList.add(new Pair<>(coord[0], coord[1]));
-                        }
-                        engineCoordinates.put("double", engineList);
+
+                // VECCHIO (SOSTITUIRE):
+                // if (value instanceof List) {
+                //     List<int[]> doubleEngines = (List<int[]>) value;
+                //     if (!doubleEngines.isEmpty()) {
+                //         List<Pair<Integer, Integer>> engineList = new ArrayList<>();
+                //         for (int[] coord : doubleEngines) {
+                //             engineList.add(new Pair<>(coord[0], coord[1]));
+                //         }
+                //         engineCoordinates.put("double", engineList);
+                //     }
+                // }
+
+                // NUOVO (SICURO):
+                List<int[]> doubleEngines = safeCastToIntArrayList(value);
+                if (!doubleEngines.isEmpty()) {
+                    List<Pair<Integer, Integer>> engineList = new ArrayList<>();
+                    for (int[] coord : doubleEngines) {
+                        engineList.add(new Pair<>(coord[0], coord[1]));
                     }
+                    engineCoordinates.put("double", engineList);
                 }
+
                 updateComponentsList();
                 break;
 
             case "double_cannons":
                 // Aggiorna specificamente i doppi cannoni
                 cannonCoordinates.clear();
-                if (value instanceof List) {
-                    List<int[]> doubleCannons = (List<int[]>) value;
-                    if (!doubleCannons.isEmpty()) {
-                        List<Pair<Integer, Integer>> cannonList = new ArrayList<>();
-                        for (int[] coord : doubleCannons) {
-                            cannonList.add(new Pair<>(coord[0], coord[1]));
-                        }
-                        cannonCoordinates.put("double", cannonList);
+
+                // VECCHIO (SOSTITUIRE):
+                // if (value instanceof List) {
+                //     List<int[]> doubleCannons = (List<int[]>) value;
+                //     if (!doubleCannons.isEmpty()) {
+                //         List<Pair<Integer, Integer>> cannonList = new ArrayList<>();
+                //         for (int[] coord : doubleCannons) {
+                //             cannonList.add(new Pair<>(coord[0], coord[1]));
+                //         }
+                //         cannonCoordinates.put("double", cannonList);
+                //     }
+                // }
+
+                // NUOVO (SICURO):
+                List<int[]> doubleCannons = safeCastToIntArrayList(value);
+                if (!doubleCannons.isEmpty()) {
+                    List<Pair<Integer, Integer>> cannonList = new ArrayList<>();
+                    for (int[] coord : doubleCannons) {
+                        cannonList.add(new Pair<>(coord[0], coord[1]));
                     }
+                    cannonCoordinates.put("double", cannonList);
                 }
+
                 updateComponentsList();
                 break;
 
@@ -393,6 +419,7 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
                 break;
         }
     }
+
 
     @Override
     public void updateShipBoard() {
@@ -438,7 +465,13 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
 
         // Aggiorna i doppi motori dalle coordinate del model
         if (localModel.containsKey("double_engines")) {
-            List<int[]> doubleEngines = (List<int[]>) localModel.get("double_engines");
+
+            // VECCHIO (SOSTITUIRE):
+            // List<int[]> doubleEngines = (List<int[]>) localModel.get("double_engines");
+
+            // NUOVO (SICURO):
+            List<int[]> doubleEngines = safeCastToIntArrayList(localModel.get("double_engines"));
+
             if (doubleEngines != null && !doubleEngines.isEmpty()) {
                 List<Pair<Integer, Integer>> engineList = new ArrayList<>();
                 for (int[] coord : doubleEngines) {
@@ -450,7 +483,13 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
 
         // Aggiorna i doppi cannoni dalle coordinate del model
         if (localModel.containsKey("double_cannons")) {
-            List<int[]> doubleCannons = (List<int[]>) localModel.get("double_cannons");
+
+            // VECCHIO (SOSTITUIRE):
+            // List<int[]> doubleCannons = (List<int[]>) localModel.get("double_cannons");
+
+            // NUOVO (SICURO):
+            List<int[]> doubleCannons = safeCastToIntArrayList(localModel.get("double_cannons"));
+
             if (doubleCannons != null && !doubleCannons.isEmpty()) {
                 List<Pair<Integer, Integer>> cannonList = new ArrayList<>();
                 for (int[] coord : doubleCannons) {
@@ -756,7 +795,12 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
         // Ottieni le coordinate dei battery holders dal model
-        List<int[]> batteryHolders = (List<int[]>) localModel.get("battery_holder");
+
+        // VECCHIO (SOSTITUIRE):
+        // List<int[]> batteryHolders = (List<int[]>) localModel.get("battery_holder");
+
+        // NUOVO (SICURO):
+        List<int[]> batteryHolders = safeCastToIntArrayList(localModel.get("battery_holder"));
 
         if (batteryHolders == null || batteryHolders.isEmpty()) {
             Label noBatteryLabel = new Label("No energy holders with batteries found.");
@@ -955,4 +999,71 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
 
         return button;
     }
+
+    /**
+     * Metodi helper per cast sicuri - prevenzione ClassCastException
+     */
+    private List<int[]> safeCastToIntArrayList(Object obj) {
+        if (obj == null) {
+            System.err.println("Warning: Object is null, returning empty list");
+            return new ArrayList<>();
+        }
+
+        if (!(obj instanceof List)) {
+            System.err.println("Warning: Expected List for coordinates, found: " + obj.getClass());
+            return new ArrayList<>();
+        }
+
+        try {
+            List<?> list = (List<?>) obj;
+            List<int[]> result = new ArrayList<>();
+
+            for (Object item : list) {
+                if (item instanceof int[]) {
+                    result.add((int[]) item);
+                } else if (item instanceof String) {
+                    // Prova a parsare stringhe come "1,2" o "[1,2]"
+                    try {
+                        String str = (String) item;
+                        str = str.replace("[", "").replace("]", "").trim();
+                        String[] parts = str.split(",");
+                        if (parts.length == 2) {
+                            int x = Integer.parseInt(parts[0].trim());
+                            int y = Integer.parseInt(parts[1].trim());
+                            result.add(new int[]{x, y});
+                            System.out.println("ActivatePane: Parsed coordinate string: " + item + " -> [" + x + ", " + y + "]");
+                        }
+                    } catch (NumberFormatException e) {
+                        System.err.println("ActivatePane: Cannot parse coordinate string: " + item);
+                    }
+                } else if (item instanceof List) {
+                    // Prova a parsare liste come [1, 2]
+                    try {
+                        List<?> coordList = (List<?>) item;
+                        if (coordList.size() == 2 &&
+                                coordList.get(0) instanceof Number &&
+                                coordList.get(1) instanceof Number) {
+                            int x = ((Number) coordList.get(0)).intValue();
+                            int y = ((Number) coordList.get(1)).intValue();
+                            result.add(new int[]{x, y});
+                            System.out.println("ActivatePane: Parsed coordinate list: " + item + " -> [" + x + ", " + y + "]");
+                        }
+                    } catch (Exception e) {
+                        System.err.println("ActivatePane: Cannot parse coordinate list: " + item);
+                    }
+                } else {
+                    System.err.println("ActivatePane: List item is not int[], found: " +
+                            (item != null ? item.getClass() + " = " + item : "null"));
+                }
+            }
+
+            System.out.println("ActivatePane: Successfully parsed " + result.size() + " coordinates from list");
+            return result;
+
+        } catch (Exception e) {
+            System.err.println("ActivatePane: Error casting to List<int[]>: " + e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
 }

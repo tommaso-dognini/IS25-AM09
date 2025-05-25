@@ -72,9 +72,12 @@ public class OpenSpaceCard extends Card {
         if (totalEnginePower == 0)
         {
             super.game.gameLeaveGame(player);
-            super.getGame().setInternalState(-1);
-            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-            this.game.getState().checkTurn();
+            if(super.game.getState().equals(super.game.getStatesMap().get("REWARD")))
+            {
+                super.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+                this.game.getState().checkTurn();
+            }
         }
         else {
             try {

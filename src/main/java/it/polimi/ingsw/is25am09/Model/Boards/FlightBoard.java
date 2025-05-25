@@ -120,7 +120,7 @@ public class FlightBoard {
      */
     public List<Rocket> getRockets() {
         List<Rocket> rockets = new ArrayList<>();
-        for (int i = 0; i < this.positionPerLap; i++) {
+        for (int i = 1; i <= this.positionPerLap; i++) {
             if (!this.positions.isEmpty() && this.positions.get(i) != null) {
                 rockets.add(this.positions.get(i));
             }
@@ -136,7 +136,7 @@ public class FlightBoard {
      */
     public List<Integer> getFreePositions() {
         List<Integer> freePositions = new ArrayList<>();
-        for (int i = 0; i < this.positionPerLap; i++) {
+        for (int i = 1; i <= this.positionPerLap; i++) {
             if (!this.positions.containsKey(i) || this.positions.get(i) == null) {
                 freePositions.add(i);
             }
@@ -208,7 +208,7 @@ public class FlightBoard {
     public int getRocketPosition(Rocket rocket) throws Exception {
         int rocketPosition = -1;
 
-        for (int i = 0; i <= this.positionPerLap; i++) {
+        for (int i = 1; i <= this.positionPerLap; i++) {
             if (this.positions.get(i) == rocket) {
                 rocketPosition = i;
                 break;
@@ -229,7 +229,7 @@ public class FlightBoard {
      * @param rocket The rocket to remove
      */
     public void removeRocket(Rocket rocket) {
-        for (int i = 0; i < this.positionPerLap; i++) {
+        for (int i = 1; i <= this.positionPerLap; i++) {
             if (this.positions.get(i) == rocket){
                 this.positions.remove(i);
             }
@@ -245,7 +245,7 @@ public class FlightBoard {
     public Rocket getFirstRocket() throws Exception {
         int candidateLeaderLap = 0;
         Rocket candidateLeader = null;
-        for (int i = 0; i < this.positionPerLap; i++) {
+        for (int i = 1; i <= this.positionPerLap; i++) {
             if ( this.positions.get(i) != null && this.positions.get(i).getLap() >= candidateLeaderLap) {
                 candidateLeaderLap = this.positions.get(i).getLap();
                 candidateLeader = this.positions.get(i);
@@ -362,7 +362,7 @@ public class FlightBoard {
             throw new Exception("Rocket not found");
         }
 
-        for (int i = 0; i < this.positionPerLap; i++) {
+        for (int i = 1; i <= this.positionPerLap; i++) {
             if (!this.positions.isEmpty() && this.positions.get(i) != null){
                 if(this.positions.get(i).getLap() > rocket.getLap() && i > rocketPosition){
                     return true;

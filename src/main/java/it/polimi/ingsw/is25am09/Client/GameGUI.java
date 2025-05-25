@@ -690,10 +690,6 @@ private void showLobbyInterface() {
             Platform.runLater(() -> {
                 gamePane.showState(newState);
                 statusPanel.updateStatus();
-
-                // When the state changes, scroll to the top to ensure
-                // the user sees the new content
-                scrollPane.setVvalue(0);
             });
         } catch (IllegalArgumentException e) {
             DialogHelper.showErrorDialog(
@@ -1056,6 +1052,7 @@ private void showLobbyInterface() {
             case "WarZone":
                 return validateWarZoneAction(action, internalState);
             case "Epidemy":
+            case "OpenSpace":
             case "StarDust":
                 return false; // Effetti automatici
             default:

@@ -27,10 +27,7 @@ import javafx.util.Duration;
 import javafx.util.Pair;
 
 import java.io.InputStream;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.List;
+import java.util.*;
 
 public class TurnPane extends GameStatePane {
     private final Label cardTitleLabel;
@@ -453,6 +450,12 @@ public class TurnPane extends GameStatePane {
     }
 
     private void updateActions() {
+        System.out.println("=== DEBUG updateActions ===");
+        System.out.println("Current card: " + gameGUI.getCurrentCard());
+        System.out.println("Internal state: " + gameGUI.getInternalState());
+        System.out.println("Is current player: " + gameGUI.isCurrentPlayer());
+        System.out.println("Current state: " + gameGUI.getCurrentState());
+        System.out.println("============================");
         // Clear current buttons
         actionsContainer.getChildren().clear();
 
@@ -481,6 +484,9 @@ public class TurnPane extends GameStatePane {
             case "MeteorShower":
                 addMeteorShowerActions(internalState);
                 break;
+            case "OpenSpace":
+                addOpenSpaceActions(internalState);
+                break;
             case "Pirates":
                 addPiratesActions(internalState);
                 break;
@@ -502,6 +508,18 @@ public class TurnPane extends GameStatePane {
                 break;
             default:
                 addInfoLabel("Waiting for mission to start...", false);
+                break;
+        }
+    }
+
+    private void addOpenSpaceActions(int internalState) {
+        switch (internalState) {
+            case 0:
+                addInfoLabel("You're in open space! Your ship systems will be activated to determine movement.", false);
+                break;
+
+            default:
+                addInfoLabel("Processing open space effects...", false);
                 break;
         }
     }
@@ -541,13 +559,16 @@ public class TurnPane extends GameStatePane {
     }
 
     /**
-     * Crea l'interfaccia per la rimozione batterie basata sui parametri corretti
+     * Modifica del metodo addBatteryRemovalButtons() - riga circa 516
      */
     private void addBatteryRemovalButtons() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
-        // Ottieni le coordinate dei battery holders dal model
-        List<int[]> batteryHolders = (List<int[]>) localModel.get("battery_holder");
+        // VECCHIO (SOSTITUIRE):
+        // List<int[]> batteryHolders = (List<int[]>) localModel.get("battery_holder");
+
+        // NUOVO (SICURO):
+        List<int[]> batteryHolders = safeCastToIntArrayList(localModel.get("battery_holder"));
 
         if (batteryHolders == null || batteryHolders.isEmpty()) {
             addInfoLabel("No energy holders with batteries available.", true);
@@ -556,7 +577,6 @@ public class TurnPane extends GameStatePane {
 
         addInfoLabel("Select an energy holder to remove a battery from:", true);
 
-        // Crea bottoni per ogni battery holder disponibile
         for (int[] coord : batteryHolders) {
             Button batteryButton = createActionButton(
                     "Remove Battery from (" + coord[0] + ", " + coord[1] + ")",
@@ -564,7 +584,6 @@ public class TurnPane extends GameStatePane {
                     "Remove a battery from energy holder at coordinates " + coord[0] + ", " + coord[1]
             );
 
-            // Stile specifico per batterie
             batteryButton.setStyle(
                     "-fx-background-color: linear-gradient(#FF9800, #E65100); " +
                             "-fx-background-radius: 15; " +
@@ -580,6 +599,9 @@ public class TurnPane extends GameStatePane {
         }
     }
 
+    /**
+     * Modifica del metodo addAbandonedShipActions() - riga circa 550
+     */
     private void addAbandonedShipActions(int internalState) {
         switch (internalState) {
             case 0:
@@ -592,7 +614,6 @@ public class TurnPane extends GameStatePane {
                         "Decline the mission and continue your journey");
 
                 addInfoLabel("An abandoned ship has been found! Do you want to salvage it?", false);
-
                 actionsContainer.getChildren().addAll(acceptButton, declineButton);
                 break;
 
@@ -600,8 +621,14 @@ public class TurnPane extends GameStatePane {
                 addInfoLabel("Select crew to assign to the salvage operation:", true);
 
                 Map<String, Object> localModel = gameGUI.getLocalModel();
+
+                // VECCHIO (SOSTITUIRE):
+                // Map<int[], List<String>> cabinInhabitants =
+                //         (Map<int[], List<String>>) localModel.get("cabin_inhabitants");
+
+                // NUOVO (SICURO):
                 Map<int[], List<String>> cabinInhabitants =
-                        (Map<int[], List<String>>) localModel.get("cabin_inhabitants");
+                        safeCastToCabinInhabitants(localModel.get("cabin_inhabitants"));
 
                 if (cabinInhabitants != null && !cabinInhabitants.isEmpty()) {
                     for (Map.Entry<int[], List<String>> entry : cabinInhabitants.entrySet()) {
@@ -614,11 +641,16 @@ public class TurnPane extends GameStatePane {
                 }
                 break;
 
+            case 3:
+                addInfoLabel("Processing salvage rewards. Cosmic credits are being added to your account.", false);
+                break;
+
             default:
                 addInfoLabel("Processing salvage operation...", false);
                 break;
         }
     }
+
 
     private void addAbandonedStationActions(int internalState) {
         switch (internalState) {
@@ -689,6 +721,10 @@ public class TurnPane extends GameStatePane {
 
     private void addPiratesActions(int internalState) {
         switch (internalState) {
+            case 0:
+                addInfoLabel("Pirates are approaching! Your ship's fire power is being calculated...", true);
+                break;
+
             case 1:
                 Button acceptButton = createActionButton("Fight Pirates",
                         e -> gameGUI.processCommand("accept"),
@@ -772,9 +808,7 @@ public class TurnPane extends GameStatePane {
                         e -> gameGUI.processCommand("stopEffect"),
                         "Stop collecting resources and continue journey");
 
-                // Aggiungi UI per selezione risorse basata sui parametri corretti
                 addResourceSelectionUIFromModel("Collect resources from the planet:", true);
-
                 actionsContainer.getChildren().add(stopButton);
                 break;
 
@@ -791,12 +825,20 @@ public class TurnPane extends GameStatePane {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
         switch (internalState) {
+            case 0:
+                addInfoLabel("Slavers are attacking! Your ship's fire power is being calculated...", true);
+                break;
+
             case 1:
                 addInfoLabel("Slavers are kidnapping crew! Select crew members to remove:", true);
 
-                // Usa cabin_inhabitants per mostrare le cabine con equipaggio
+                // VECCHIO (SOSTITUIRE):
+                // Map<int[], List<String>> cabinInhabitants =
+                //         (Map<int[], List<String>>) localModel.get("cabin_inhabitants");
+
+                // NUOVO (SICURO):
                 Map<int[], List<String>> cabinInhabitants =
-                        (Map<int[], List<String>>) localModel.get("cabin_inhabitants");
+                        safeCastToCabinInhabitants(localModel.get("cabin_inhabitants"));
 
                 if (cabinInhabitants != null && !cabinInhabitants.isEmpty()) {
                     for (Map.Entry<int[], List<String>> entry : cabinInhabitants.entrySet()) {
@@ -819,7 +861,6 @@ public class TurnPane extends GameStatePane {
                         "Continue without claiming the reward");
 
                 addInfoLabel("You defeated the slavers! Do you want to claim your reward?", false);
-
                 actionsContainer.getChildren().addAll(acceptRewardButton, declineRewardButton);
                 break;
 
@@ -829,6 +870,7 @@ public class TurnPane extends GameStatePane {
         }
     }
 
+
     /**
      * Gestione della carta Smugglers con parametri corretti
      */
@@ -836,6 +878,10 @@ public class TurnPane extends GameStatePane {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
         switch (internalState) {
+            case 0:
+                addInfoLabel("Smugglers want to negotiate! Your ship's fire power is being calculated...", true);
+                break;
+
             case 1:
                 Button acceptButton = createActionButton("Trade with Smugglers",
                         e -> gameGUI.processCommand("accept"),
@@ -850,10 +896,13 @@ public class TurnPane extends GameStatePane {
                 break;
 
             case 2:
-                // Usa rarest_holder per mostrare i hold con risorse rare
                 addInfoLabel("Select rare resources to trade:", true);
 
-                List<int[]> rarestHolders = (List<int[]>) localModel.get("rarest_holder");
+                // VECCHIO (SOSTITUIRE):
+                // List<int[]> rarestHolders = (List<int[]>) localModel.get("rarest_holder");
+
+                // NUOVO (SICURO):
+                List<int[]> rarestHolders = safeCastToIntArrayList(localModel.get("rarest_holder"));
                 String rarestType = (String) localModel.get("rarest");
 
                 if (rarestHolders != null && !rarestHolders.isEmpty() && rarestType != null) {
@@ -861,15 +910,18 @@ public class TurnPane extends GameStatePane {
                         createRareResourceCard(coord[0], coord[1], rarestType);
                     }
                 } else {
-                    addGenericRareResourceInterface();
+                    System.err.println("No rare resources available for trade. You should not be here!");
                 }
                 break;
 
             case 3:
-                // Usa battery_holder per mostrare i componenti con batterie
                 addInfoLabel("Select batteries to trade:", true);
 
-                List<int[]> batteryHolders = (List<int[]>) localModel.get("battery_holder");
+                // VECCHIO (SOSTITUIRE):
+                // List<int[]> batteryHolders = (List<int[]>) localModel.get("battery_holder");
+
+                // NUOVO (SICURO):
+                List<int[]> batteryHolders = safeCastToIntArrayList(localModel.get("battery_holder"));
 
                 if (batteryHolders != null && !batteryHolders.isEmpty()) {
                     for (int[] coord : batteryHolders) {
@@ -885,7 +937,6 @@ public class TurnPane extends GameStatePane {
                         e -> gameGUI.processCommand("stopEffect"),
                         "Complete the trade and continue journey");
 
-                // Usa card_resources per mostrare le risorse disponibili dal commercio
                 addResourceSelectionUIFromModel("Choose resources to receive from smugglers:", true);
                 actionsContainer.getChildren().add(stopButton);
                 break;
@@ -900,12 +951,24 @@ public class TurnPane extends GameStatePane {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
         switch (internalState) {
+            case 0:
+                addInfoLabel("Entering war zone! Finding the most vulnerable player...", true);
+                break;
+
+            case 1:
+                addInfoLabel("War zone penalties are being applied. Please wait...", true);
+                break;
+
             case 2:
                 addInfoLabel("You're in a war zone! Remove crew members:", true);
 
-                // Usa cabin_inhabitants per equipaggio
+                // VECCHIO (SOSTITUIRE):
+                // Map<int[], List<String>> cabinInhabitants =
+                //         (Map<int[], List<String>>) localModel.get("cabin_inhabitants");
+
+                // NUOVO (SICURO):
                 Map<int[], List<String>> cabinInhabitants =
-                        (Map<int[], List<String>>) localModel.get("cabin_inhabitants");
+                        safeCastToCabinInhabitants(localModel.get("cabin_inhabitants"));
 
                 if (cabinInhabitants != null && !cabinInhabitants.isEmpty()) {
                     for (Map.Entry<int[], List<String>> entry : cabinInhabitants.entrySet()) {
@@ -920,8 +983,6 @@ public class TurnPane extends GameStatePane {
 
             case 3:
                 addInfoLabel("Resources are being depleted! Remove resources:", true);
-
-                // Add resource removal UI
                 addResourceRemovalUI();
                 break;
 
@@ -931,7 +992,6 @@ public class TurnPane extends GameStatePane {
                         "Roll to determine your defense strength");
 
                 addInfoLabel("Roll dice to determine your defense in the war zone.", false);
-
                 actionsContainer.getChildren().add(rollButton);
                 break;
 
@@ -945,7 +1005,6 @@ public class TurnPane extends GameStatePane {
                         "Apply the effects of the war zone");
 
                 addInfoLabel("Apply the effects of the war zone to your ship.", false);
-
                 actionsContainer.getChildren().add(applyButton);
                 break;
 
@@ -954,6 +1013,7 @@ public class TurnPane extends GameStatePane {
                 break;
         }
     }
+
 
     /**
      * Aggiorna la selezione scudi basata sui parametri corretti
@@ -1025,8 +1085,11 @@ public class TurnPane extends GameStatePane {
 
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
-        // Usa double_cannons se disponibile
-        List<int[]> doubleCannons = (List<int[]>) localModel.get("double_cannons");
+        // VECCHIO (SOSTITUIRE):
+        // List<int[]> doubleCannons = (List<int[]>) localModel.get("double_cannons");
+
+        // NUOVO (SICURO):
+        List<int[]> doubleCannons = safeCastToIntArrayList(localModel.get("double_cannons"));
 
         if (doubleCannons != null && !doubleCannons.isEmpty()) {
             for (int[] coord : doubleCannons) {
@@ -1038,7 +1101,6 @@ public class TurnPane extends GameStatePane {
                     "Continue without using a cannon");
             actionsContainer.getChildren().add(declineCannonButton);
         } else {
-            // Interfaccia generica se non ci sono coordinate specifiche
             addGenericDoubleCannonInterface();
         }
     }
@@ -1051,30 +1113,33 @@ public class TurnPane extends GameStatePane {
 
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
-        // Ottieni le informazioni sui hold con risorse
+        // VECCHIO (SOSTITUIRE):
+        // Map<int[], Map<String, Integer>> holdResources =
+        //         (Map<int[], Map<String, Integer>>) localModel.get("hold_resources");
+        // Map<String, Integer> cardResources =
+        //         (Map<String, Integer>) localModel.get("card_resources");
+
+        // NUOVO (SICURO):
         Map<int[], Map<String, Integer>> holdResources =
-                (Map<int[], Map<String, Integer>>) localModel.get("hold_resources");
-
-        // Ottieni le risorse della carta corrente
+                safeCastToHoldResources(localModel.get("hold_resources"));
         Map<String, Integer> cardResources =
-                (Map<String, Integer>) localModel.get("card_resources");
+                safeCastToResourceMap(localModel.get("card_resources"));
 
-        // Crea interfaccia per ogni hold con risorse (se stiamo rimuovendo)
+        // Create interface for each hold with resources (if removing)
         if (!allowAddingResources && holdResources != null) {
             for (Map.Entry<int[], Map<String, Integer>> entry : holdResources.entrySet()) {
                 int[] coord = entry.getKey();
                 Map<String, Integer> resources = entry.getValue();
-
                 createHoldResourceCard(coord[0], coord[1], resources, false);
             }
         }
 
-        // Crea interfaccia per aggiungere risorse (se applicabile)
+        // Create interface for adding resources (if applicable)
         if (allowAddingResources && cardResources != null && !cardResources.isEmpty()) {
             createCardResourceInterface(cardResources);
         }
 
-        // Se non ci sono parametri specifici, mostra l'interfaccia generica
+        // If no specific parameters, show generic interface
         if ((holdResources == null || holdResources.isEmpty()) &&
                 (cardResources == null || cardResources.isEmpty())) {
             addGenericResourceInterface(allowAddingResources);
@@ -1108,12 +1173,17 @@ public class TurnPane extends GameStatePane {
         planetsBox.setPadding(new Insets(20));
         planetsBox.setStyle("-fx-background-color: #1a2746;");
 
-        // Ottieni i dati dei pianeti dal modello corretto
+        // Get planet data from correct model
         Map<String, Object> localModel = gameGUI.getLocalModel();
-        Map<String, String> planetsList = (Map<String, String>) localModel.get("planets_list");
+
+        // VECCHIO (SOSTITUIRE):
+        // Map<String, String> planetsList = (Map<String, String>) localModel.get("planets_list");
+
+        // NUOVO (SICURO):
+        Map<String, String> planetsList = safeCastToStringMap(localModel.get("planets_list"));
 
         if (planetsList == null || planetsList.isEmpty()) {
-            // Mostra messaggio di errore
+            // Show error message
             Label errorLabel = new Label("Planet data is not available.\nPlease try again.");
             errorLabel.setStyle("-fx-text-fill: #FF9800; -fx-font-size: 16px; -fx-font-weight: bold;");
             errorLabel.setAlignment(Pos.CENTER);
@@ -1130,21 +1200,21 @@ public class TurnPane extends GameStatePane {
                 String planetIndex = entry.getKey();
                 String occupationStatus = entry.getValue();
 
-                // Crea i componenti UI per il pianeta
+                // Create UI components for the planet
                 RadioButton planetButton = new RadioButton();
                 planetButton.setUserData(Integer.parseInt(planetIndex));
                 planetButton.setToggleGroup(planetsGroup);
 
-                // Container per le informazioni del pianeta
+                // Container for planet information
                 HBox planetInfoBox = new HBox(10);
 
-                // Cerchio colorato per rappresentare il pianeta
+                // Colored circle to represent the planet
                 Circle planetCircle = new Circle(20);
                 planetCircle.setFill(getPlanetColor(planetIndex));
                 planetCircle.setStroke(Color.WHITE);
                 planetCircle.setStrokeWidth(1);
 
-                // Determina se il pianeta è libero
+                // Determine if the planet is free
                 boolean isFree = "free".equalsIgnoreCase(occupationStatus);
 
                 if (!isFree) {
@@ -1153,7 +1223,7 @@ public class TurnPane extends GameStatePane {
                     planetInfoBox.setOpacity(0.5);
                 }
 
-                // Label con informazioni del pianeta
+                // Label with planet information
                 String statusText = isFree ? "Available" : "Occupied by " + occupationStatus;
                 Label planetLabel = new Label("Planet " + planetIndex + " - Status: " + statusText);
                 planetLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
@@ -1165,7 +1235,7 @@ public class TurnPane extends GameStatePane {
                 planetInfoBox.getChildren().addAll(planetButton, planetCircle, planetLabel);
                 planetInfoBox.setAlignment(Pos.CENTER_LEFT);
 
-                // Effetti hover solo per pianeti disponibili
+                // Hover effects only for available planets
                 if (isFree) {
                     planetInfoBox.setOnMouseEntered(e ->
                             planetInfoBox.setStyle("-fx-background-color: rgba(255, 255, 255, 0.1); -fx-background-radius: 5;"));
@@ -1178,7 +1248,7 @@ public class TurnPane extends GameStatePane {
                 planetsBox.getChildren().add(planetInfoBox);
             }
 
-            // Abilita/disabilita il pulsante di selezione
+            // Enable/disable selection button
             Node selectButton = dialog.getDialogPane().lookupButton(selectButtonType);
             selectButton.setDisable(true);
 
@@ -2169,4 +2239,129 @@ public class TurnPane extends GameStatePane {
             cardAnimation.stop();
         }
     }
+
+    // Metodo helper per controllare i tipi in modo sicuro
+    private Map<int[], List<String>> safeCastToCabinInhabitants(Object obj) {
+        if (obj instanceof Map) {
+            try {
+                Map<?, ?> map = (Map<?, ?>) obj;
+                // Verifica che le chiavi siano array di int e i valori siano liste di stringhe
+                for (Map.Entry<?, ?> entry : map.entrySet()) {
+                    if (!(entry.getKey() instanceof int[])) {
+                        System.err.println("Warning: cabin_inhabitants key is not int[], found: " +
+                                (entry.getKey() != null ? entry.getKey().getClass() : "null"));
+                        return new HashMap<>();
+                    }
+                    if (!(entry.getValue() instanceof List)) {
+                        System.err.println("Warning: cabin_inhabitants value is not List, found: " +
+                                (entry.getValue() != null ? entry.getValue().getClass() : "null"));
+                        return new HashMap<>();
+                    }
+                }
+                return (Map<int[], List<String>>) obj;
+            } catch (Exception e) {
+                System.err.println("Error casting to cabin_inhabitants: " + e.getMessage());
+                return new HashMap<>();
+            }
+        }
+        return new HashMap<>();
+    }
+
+    private List<int[]> safeCastToIntArrayList(Object obj) {
+        if (obj instanceof List) {
+            try {
+                List<?> list = (List<?>) obj;
+                // Verifica che tutti gli elementi siano array di int
+                for (Object item : list) {
+                    if (!(item instanceof int[])) {
+                        System.err.println("Warning: List item is not int[], found: " +
+                                (item != null ? item.getClass() : "null"));
+                        return new ArrayList<>();
+                    }
+                }
+                return (List<int[]>) obj;
+            } catch (Exception e) {
+                System.err.println("Error casting to List<int[]>: " + e.getMessage());
+                return new ArrayList<>();
+            }
+        }
+        return new ArrayList<>();
+    }
+
+    private Map<String, String> safeCastToStringMap(Object obj) {
+        if (obj instanceof Map) {
+            try {
+                Map<?, ?> map = (Map<?, ?>) obj;
+                // Verifica che chiavi e valori siano stringhe
+                for (Map.Entry<?, ?> entry : map.entrySet()) {
+                    if (!(entry.getKey() instanceof String) || !(entry.getValue() instanceof String)) {
+                        System.err.println("Warning: Map contains non-String keys/values");
+                        return new HashMap<>();
+                    }
+                }
+                return (Map<String, String>) obj;
+            } catch (Exception e) {
+                System.err.println("Error casting to Map<String, String>: " + e.getMessage());
+                return new HashMap<>();
+            }
+        }
+        return new HashMap<>();
+    }
+
+    private Map<int[], Map<String, Integer>> safeCastToHoldResources(Object obj) {
+        if (obj instanceof Map) {
+            try {
+                Map<?, ?> map = (Map<?, ?>) obj;
+                Map<int[], Map<String, Integer>> result = new HashMap<>();
+
+                for (Map.Entry<?, ?> entry : map.entrySet()) {
+                    if (entry.getKey() instanceof int[] && entry.getValue() instanceof Map) {
+                        Map<String, Integer> resourceMap = safeCastToResourceMap(entry.getValue());
+                        if (!resourceMap.isEmpty()) {
+                            result.put((int[]) entry.getKey(), resourceMap);
+                        }
+                    } else {
+                        System.err.println("Warning: hold_resources key/value type mismatch - key: " +
+                                (entry.getKey() != null ? entry.getKey().getClass() : "null") +
+                                ", value: " + (entry.getValue() != null ? entry.getValue().getClass() : "null"));
+                    }
+                }
+                return result;
+            } catch (Exception e) {
+                System.err.println("Error casting to hold_resources: " + e.getMessage());
+                return new HashMap<>();
+            }
+        }
+        System.err.println("Warning: Expected Map for hold_resources, found: " +
+                (obj != null ? obj.getClass() : "null"));
+        return new HashMap<>();
+    }
+
+    private Map<String, Integer> safeCastToResourceMap(Object obj) {
+        if (obj instanceof Map) {
+            try {
+                Map<?, ?> map = (Map<?, ?>) obj;
+                Map<String, Integer> result = new HashMap<>();
+
+                for (Map.Entry<?, ?> entry : map.entrySet()) {
+                    if (entry.getKey() instanceof String && entry.getValue() instanceof Number) {
+                        result.put((String) entry.getKey(), ((Number) entry.getValue()).intValue());
+                    } else {
+                        System.err.println("Warning: Non-String/Integer key/value in resource map - key: " +
+                                (entry.getKey() != null ? entry.getKey().getClass() : "null") +
+                                ", value: " + (entry.getValue() != null ? entry.getValue().getClass() : "null"));
+                    }
+                }
+                return result;
+            } catch (Exception e) {
+                System.err.println("Error casting to resource map: " + e.getMessage());
+                return new HashMap<>();
+            }
+        }
+        System.err.println("Warning: Expected Map for resource map, found: " +
+                (obj != null ? obj.getClass() : "null"));
+        return new HashMap<>();
+    }
+
+
 }
