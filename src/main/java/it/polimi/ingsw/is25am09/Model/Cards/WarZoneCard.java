@@ -7,16 +7,14 @@ import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Rocket;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
-import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
-import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
-import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
-import it.polimi.ingsw.is25am09.Model.ShipComponents.Side;
+import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.stream.Collectors;
 
 /* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
 OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
@@ -443,6 +441,44 @@ public class WarZoneCard extends Card {
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
         }
+        else
+        {
+            ShipBoard board = player.getShipBoard();
+            List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
+
+            // Get the list of cabins with crew members
+            List<ShipComponent> cabinsWithCrew = new ArrayList<>();
+            for (int[] coord : cabinCoords) {
+                ShipComponent cabin = board.getComponent(coord[0], coord[1]);
+                if (!cabin.getInhabitants().isEmpty()) {
+                    cabinsWithCrew.add(cabin);
+                }
+            }
+
+            // If there are no cabins with crew members, break the loop
+            if (cabinsWithCrew.isEmpty()) {
+                this.rebuildListOfPlayers();
+                super.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+                this.game.getState().checkTurn();
+                return;
+            }
+
+            // Print the list of cabins with crew members
+            System.out.println("Lista delle cabine con equipaggio:");
+            super.game.sendConfirmMessage(player.getName(), "List of cabins with crew members:");
+            for (int i = 0; i < cabinsWithCrew.size(); i++) {
+                int[] cCoord = null;
+                try {
+                    cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
+                } catch (Exception e) {
+                    throw new Exception("Error in getting the coordinates of the component. Component not found");
+                }
+                System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+                super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+            }
+            super.sendCrewUpdate(player);
+        }
     }
 
     @Override
@@ -498,6 +534,65 @@ public class WarZoneCard extends Card {
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
+        }
+        else
+        {
+            ShipBoard board = player.getShipBoard();
+            List<int[]> holdCoords = board.getAllCoordinates(ShipComponentType.HOLD);
+            // Get the list of holds with resources
+            List<ShipComponent> holdsWithResources = new ArrayList<>();
+            for (int[] coord : holdCoords) {
+                ShipComponent hold = board.getComponent(coord[0], coord[1]);
+
+                // Check if the hold has resources
+                boolean hasResource = hold.getResourceMap().values().stream().anyMatch(v -> v > 0);
+
+                // Add the hold to the list if it has resources
+                if (hasResource) {
+                    holdsWithResources.add(hold);
+                }
+            }
+
+            // If there are no holds with resources, break the loop
+            if (holdsWithResources.isEmpty()) {
+                System.out.println("Non ci sono componenti con risorse disponibili.");
+                super.game.sendConfirmMessage(player.getName(), "No components with resources available.");
+
+                this.penaltyLine++;
+
+                GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                        "PENALTY_COMPLETED",
+                        "Penalty completed by " + player.getName() + ". New current penalty: "  + this.penaltyLine,
+                        true,
+                        null,
+                        message -> {
+                            message.addModelUpdate("penalty_line", this.penaltyLine);
+                        }
+                );
+
+                super.game.sendModelUpdate(update);
+                this.rebuildListOfPlayers();
+                super.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+                this.game.getState().checkTurn();
+                return;
+            }
+
+            System.out.println("Lista delle componenti HOLD con risorse:");
+            super.game.sendConfirmMessage(player.getName(), "List of HOLD components with resources:");
+            for (int i = 0; i < holdsWithResources.size(); i++) {
+                ShipComponent hold = holdsWithResources.get(i);
+                int[] cCoord = null;
+                try {
+                    cCoord = board.getComponentCoordinates(hold);
+                } catch (Exception e) {
+                    throw new Exception("Error in getting the coordinates of the component. Component not found");
+                }
+                System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
+                super.game.sendConfirmMessage(player.getName(), "[" + i + "] Position (" + cCoord[0] + ", " + cCoord[1] + ") - Resources: " + hold.getResourceMap());
+            }
+            super.sendResourcesUpdate(player);
+
         }
     }
 
@@ -576,6 +671,7 @@ public class WarZoneCard extends Card {
                     System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
                     super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
                 }
+                super.sendCrewUpdate(player);
                 super.getGame().setInternalState(2);
                 break;
 
@@ -601,6 +697,25 @@ public class WarZoneCard extends Card {
                 if (holdsWithResources.isEmpty()) {
                     System.out.println("Non ci sono componenti con risorse disponibili.");
                     super.game.sendConfirmMessage(player.getName(), "No components with resources available.");
+
+                    this.penaltyLine++;
+
+                    update = super.game.createUpdateWithBuilder(
+                            "PENALTY_COMPLETED",
+                            "Penalty completed by " + player.getName() + ". New current penalty: "  + this.penaltyLine,
+                            true,
+                            null,
+                            message -> {
+                                message.addModelUpdate("penalty_line", this.penaltyLine);
+                            }
+                    );
+
+                    super.game.sendModelUpdate(update);
+                    this.rebuildListOfPlayers();
+                    super.getGame().setInternalState(-1);
+                    this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+                    this.game.getState().checkTurn();
+
                     break;
                 }
 
@@ -618,6 +733,7 @@ public class WarZoneCard extends Card {
                     System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
                     super.game.sendConfirmMessage(player.getName(), "[" + i + "] Position (" + cCoord[0] + ", " + cCoord[1] + ") - Resources: " + hold.getResourceMap());
                 }
+                super.sendResourcesUpdate(player);
                 super.getGame().setInternalState(3);
                 break;
 

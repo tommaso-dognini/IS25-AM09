@@ -138,6 +138,8 @@ public class GameCLI implements UI{
         localModel.put("your_booked_components", new ArrayList<>());
         localModel.put("your_handled_component", new HashMap<>());
         localModel.put("all_players", new ArrayList<>());
+        localModel.put("cabin_inhabitants", new HashMap<>());
+        localModel.put("hold_resources", new HashMap<>());
     }
 
     @Override

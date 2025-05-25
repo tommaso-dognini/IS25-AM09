@@ -1,4 +1,5 @@
 package it.polimi.ingsw.is25am09.Model.Cards;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Model.Cards.CardsObject.*;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
@@ -7,6 +8,7 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
 OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
@@ -1027,5 +1029,79 @@ public abstract class Card {
         Map<String, Object> allParams = getCommonParameters();
         allParams.putAll(getCardSpecificParameters());
         return allParams;
+    }
+
+    public Map<int[], Map<String, Integer>> ResourceMap(Player player)
+    {
+        Map<int[], Map<String, Integer>> holdResourcesCount = new HashMap<>();
+        ShipBoard board = player.getShipBoard();
+        List<int[]> coordinates = board.getAllCoordinates(ShipComponentType.HOLD);
+
+        for (int[] coord : coordinates) {
+            ShipComponent hold = board.getComponent(coord[0], coord[1]);
+
+            // Check if the hold has resources
+            boolean hasResource = hold.getResourceMap().values().stream().anyMatch(v -> v > 0);
+
+            // Add the hold to the list if it has resources
+            if (hasResource) {
+
+                // Convert enum keys to string using toString()
+                Map<String, Integer> resourceMapAsString = hold.getResourceMap().entrySet().stream()
+                        .collect(Collectors.toMap(
+                                entry -> entry.getKey().toString(),  // enum -> string
+                                entry -> entry.getValue()            // mantieni il valore Integer
+                        ));
+
+                holdResourcesCount.put(coord, resourceMapAsString);
+            }
+        }
+
+        return holdResourcesCount;
+    }
+
+    public Map<int[], List<String>> CrewMap(Player player) {
+        ShipBoard board = player.getShipBoard();
+        List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
+
+        // Get the list of cabins with crew members
+        Map<int[], List<String>> cabinInhabitantsCount = new HashMap<>();
+        for (int[] coord : cabinCoords) {
+            ShipComponent cabin = board.getComponent(coord[0], coord[1]);
+            if (!cabin.getInhabitants().isEmpty()) {
+                cabinInhabitantsCount.put(coord, cabin.getInhabitants().stream()
+                        .map(c -> c.toString())
+                        .collect(Collectors.toList()));
+            }
+        }
+        return cabinInhabitantsCount;
+    }
+
+    public void sendResourcesUpdate(Player player) {
+        GameUpdateMessage update = this.game.createUpdateWithBuilder(
+                "HOLD_WITH_RESOURCES",
+                "List of hold with resources updated",
+                false,
+                player.getName(),
+                message -> {
+                    message.addModelUpdate("hold_resources", this.ResourceMap(player));
+                }
+        );
+
+        this.game.sendModelUpdate(update);
+    }
+
+    public void sendCrewUpdate(Player player) {
+        GameUpdateMessage update = this.game.createUpdateWithBuilder(
+                "CABIN_WITH_CREW",
+                "List of cabin with crew members updated",
+                false,
+                player.getName(),
+                message -> {
+                    message.addModelUpdate("cabin_inhabitants", this.CrewMap(player));
+                }
+        );
+
+        this.game.sendModelUpdate(update);
     }
 }
