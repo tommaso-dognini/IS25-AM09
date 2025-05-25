@@ -24,7 +24,7 @@
 
 ## Introduzione
 
-Galaxy Trucker è un'implementazione Java completa del gioco da tavolo omonimo, sviluppata presso il Politecnico di Milano come parte del corso di Ingegneria del Software. Il progetto implementa tutte le meccaniche core del gioco, supportando partite multiplayer attraverso due tecnologie di rete: **Socket TCP** e **RMI (Remote Method Invocation)**.
+Galaxy Trucker è un'implementazione Java completa del gioco da tavolo omonimo, sviluppata presso il Politecnico di Milano come parte del corso di Ingegneria del Software. Il progetto implementa tutte le meccaniche core del gioco, supportando partite multiplayer attraverso due tecnologie di rete: **Socket** e **RMI**.
 
 ### Caratteristiche Principali
 - **Architettura MVC completa**: Separazione netta tra Model, View e Controller
@@ -32,8 +32,7 @@ Galaxy Trucker è un'implementazione Java completa del gioco da tavolo omonimo, 
 - **State Machine Game Engine**: Gestione delle fasi di gioco tramite automa a stati finiti
 - **Command Pattern**: Sistema robusto di gestione comandi con factory
 - **Observer Pattern**: Aggiornamenti real-time ai client
-- **Heartbeat System**: Monitoraggio automatico delle connessioni (specialmente RMI)
-- **Game Persistence**: Sistema di salvataggio e recovery delle partite
+- **Heartbeat System**: Monitoraggio automatico delle connessioni e persistenza alle disconnessioni
 
 ---
 
@@ -55,9 +54,9 @@ Il sistema è organizzato secondo il pattern MVC con le seguenti componenti prin
 ├─────────────────────────────────────────────────────────────┤
 │  COMMUNICATION LAYER                                        │
 │  ┌─────────────────────┐    ┌─────────────────────┐         │
-│  │    SOCKET TCP       │    │       RMI           │         │
-│  │  + JSON Messages    │    │  + Java Serializ.  │         │
-│  │  + VirtualView      │    │  + Heartbeat        │         │
+│  │    SOCKET TCP       │    │         RMI         │         │
+│  │                     │    │                     │         │
+│  │                     │    │                     │         |
 │  └─────────────────────┘    └─────────────────────┘         │
 ├─────────────────────────────────────────────────────────────┤
 │  SERVER LAYER                                               │
@@ -273,9 +272,10 @@ if (update.isBroadcastToAll()) {
 
 ### 7. **Virtual Proxy Pattern**
 **Implementazione:**
-- `VirtualView`: Astrazione della comunicazione di rete
+- `VirtualView`: Astrazione del client a livello di comunicazione di rete
 - `VirtualViewSocket` e `VirtualViewRmi`: Implementazioni specifiche
-- `VirtualServer`: Interfaccia server-side
+- `VirtualServer`: Astrazione del server a livello di comunicazione di rete
+- `VirtualServerSocket` e `VirtualServerRmi`: Implementazioni specifiche
 
 **Vantaggi:**
 - Trasparenza della tecnologia di rete utilizzata
@@ -337,7 +337,7 @@ src/main/java/it/polimi/ingsw/is25am09/
 
 ## Modalità di Connessione
 
-### Socket TCP Implementation
+### Socket Implementation
 
 **Server Architecture:**
 ```java
@@ -359,12 +359,12 @@ public void runServer() throws IOException {
 
 **Caratteristiche Socket:**
 - **Connessione persistente** con gestione automatica delle disconnessioni
-- **Serializzazione JSON** utilizzando Gson per compatibilità cross-platform
+- **Serializzazione JSON** utilizzando JSON per compatibilità cross-platform
 - **Thread dedicato** per ogni client connesso per gestione asincrona
 - **Connection pooling** con ID univoci per tracking delle sessioni
 - **Error handling robusto** con cleanup automatico delle risorse
 
-### RMI (Remote Method Invocation) Implementation
+### RMI Implementation
 
 **Server Setup:**
 ```java
@@ -608,19 +608,7 @@ mvn clean javafx:run
 **Opzione 1: Server Socket**
 ```bash
 java -cp target/IS25AM09-1.0-SNAPSHOT.jar \
-     it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server.SocketServer
-```
-
-**Opzione 2: Server RMI**
-```bash
-java -cp target/IS25AM09-1.0-SNAPSHOT.jar \
-     it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.RmiServer
-```
-
-**Opzione 3: Server Misto (raccomandato)**
-```bash
-java -cp target/IS25AM09-1.0-SNAPSHOT.jar \
-     it.polimi.ingsw.is25am09.Starter
+     it.polimi.ingsw.is25am09.CommunicationLayer.Server.UnifiedGameServer
 ```
 
 ### Avvio del Client
@@ -628,13 +616,7 @@ java -cp target/IS25AM09-1.0-SNAPSHOT.jar \
 **Client GUI (JavaFX)**
 ```bash
 java -cp target/IS25AM09-1.0-SNAPSHOT.jar \
-     it.polimi.ingsw.is25am09.Client.GUIClient
-```
-
-**Client CLI**
-```bash
-java -cp target/IS25AM09-1.0-SNAPSHOT.jar \
-     it.polimi.ingsw.is25am09.Client.CLIClient
+     it.polimi.ingsw.is25am09.Client.AppLauncher
 ```
 
 ### Configurazione di Rete
@@ -642,71 +624,12 @@ java -cp target/IS25AM09-1.0-SNAPSHOT.jar \
 **Socket Configuration:**
 - **Porta default**: 12345 (configurabile)
 - **Protocollo**: TCP con keep-alive
-- **Serializzazione**: JSON via Gson
+- **Serializzazione**: JSON
 
 **RMI Configuration:**
 - **Porta registry**: 1099 (standard RMI)
 - **Server name**: "GalaxyTruckerRMI"
 - **Heartbeat**: 20s interval, 45s timeout
-
----
-
-## Testing e Qualità del Codice
-
-### Test Coverage
-```bash
-# Esecuzione test unitari
-mvn test
-
-# Test di integrazione
-mvn verify
-
-# Coverage report (se configurato)
-mvn jacoco:report
-```
-
-### Tipologie di Test Implementate
-- **Unit Test**: Logica di business individuale
-- **Integration Test**: Comunicazione tra layer
-- **Network Test**: Connessioni Socket e RMI 
-- **Game Logic Test**: Automa a stati e regole di gioco
-- **Concurrency Test**: Thread safety e sincronizzazione
-
----
-
-## Performance e Scalabilità
-
-### Ottimizzazioni Implementate
-
-**Memory Management:**
-- **Connection pooling** per riutilizzo risorse
-- **Weak references** per observer disconnessi
-- **Automatic cleanup** di game instance terminate
-
-**Concurrency Optimizations:**
-- **ConcurrentHashMap** per collezioni thread-safe
-- **Synchronized blocks** minimali per ridurre contention
-- **Lock-free** observer notifications quando possibile
-
-**Network Optimizations:**
-- **JSON compression** per messaggi grandi
-- **Batched updates** per ridurre overhead di rete
-- **Connection heartbeat** ottimizzato (RMI)
-
-### Monitoring e Logging
-
-```java
-// Logging dettagliato per debugging
-System.out.println("Player " + playerName + " added to game " + gameId);
-System.out.println("Total connections for game " + gameId + ": " + connections.size());
-System.out.println("💓 RMI Heartbeat received from: " + clientId);
-```
-
-### Limiti di Scalabilità
-- **Giocatori per partita**: 2-4 (limitazione del gioco da tavolo)
-- **Partite simultanee**: Limitato solo da memoria/CPU server
-- **Connessioni concorrenti**: Testato fino a 100+ client
-- **Dimensione messaggi**: Ottimizzato per < 1KB per messaggio standard
 
 ---
 
