@@ -46,3 +46,34 @@ GLI ASTERISCHI.
 - localModel.put("double_cannons", new ArrayList<>());            *lista di cannoni doppi* (List<int[]>)
 - localModel.put("card_resources", new HashMap<>());              *risorse della carta* (Map<String, Integer>) -> <colore risorsa, quantità>
 - localModel.put("planets_list", new HashMap<>());                *lista dei pianeti* (Map<String, String>) -> <indice pianeta, nome player che lo occupa (free se libero)>
+
+/*
+PARAMETRI EFFETTIVAMENTE UTILIZZATI DALLA GUI:
+
+Per ActivatePane:
+- double_engines: List<int[]> - coordinate dei motori doppi da attivare
+- double_cannons: List<int[]> - coordinate dei cannoni doppi da attivare
+- battery_holder: List<int[]> - coordinate degli energy holder con batterie
+
+Per TurnPane:
+- planets_list: Map<String, String> - mappa pianeti (indice -> stato occupazione)
+- cabin_inhabitants: Map<int[], List<String>> - mappa cabine con abitanti
+- hold_resources: Map<int[], Map<String, Integer>> - mappa hold con risorse
+- rarest_holder: List<int[]> - coordinate hold con risorse rare
+- card_resources: Map<String, Integer> - risorse disponibili dalla carta corrente
+- battery_holder: List<int[]> - per rimozione batterie (stato -5 e Smugglers)
+
+PARAMETRI NON PIÙ NECESSARI PER LA GUI:
+- planetsMap: SOSTITUITO da planets_list
+- resources: SOSTITUITO da card_resources
+- reward: SOSTITUITO da card_resources per le ricompense
+
+PARAMETRI COMUNI:
+- flightboard_positions: posizioni sulla flight board
+- hourglass_position: posizione clessidra
+- your_ship_board: shipboard del giocatore
+- other_ship_boards: shipboard degli altri giocatori
+- assembling_board: assembling board
+- players: lista giocatori attivi
+- all_players: lista tutti i giocatori
+  */
