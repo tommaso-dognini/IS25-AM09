@@ -1464,6 +1464,8 @@ public class TurnPane extends GameStatePane {
         return button;
     }
 
+
+    /*
     private void showPlanetSelectionDialog() {
         Dialog<Integer> dialog = new Dialog<>();
         dialog.setTitle("Choose Planet");
@@ -1634,6 +1636,395 @@ public class TurnPane extends GameStatePane {
         dialog.setResultConverter(dialogButton -> {
             if (dialogButton == selectButtonType && planetsGroup.getSelectedToggle() != null) {
                 return (Integer) planetsGroup.getSelectedToggle().getUserData();
+            }
+            return null;
+        });
+
+        // Process the result
+        Optional<Integer> result = dialog.showAndWait();
+        result.ifPresent(planetIndex -> {
+            gameGUI.processCommand("choosePlanet", planetIndex);
+        });
+    }
+    */
+
+    /*
+    test
+
+    private void showPlanetSelectionDialog() {
+        Dialog<Integer> dialog = new Dialog<>();
+        dialog.setTitle("Choose Planet");
+        dialog.setHeaderText("Select a planet to visit");
+
+        // Apply space theme styling
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setStyle(
+                "-fx-background-color: #1a2746; " +
+                        "-fx-background-radius: 15; " +
+                        "-fx-border-color: #29B6F6; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 15;"
+        );
+        dialogPane.getStyleClass().add("custom-dialog");
+
+        // Button types
+        ButtonType selectButtonType = new ButtonType("Select Planet", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(selectButtonType, ButtonType.CANCEL);
+
+        // Create a container for the planets
+        VBox planetsBox = new VBox(15);
+        planetsBox.setPadding(new Insets(20));
+        planetsBox.setStyle("-fx-background-color: #1a2746;");
+
+        ToggleGroup planetsGroup = new ToggleGroup();
+
+        // Get available planets from the model
+        // For Planets card, we should have planets 0-5 available
+        int numberOfPlanets = 6; // Default value for planets card
+
+        // Check if we have planets data in local model
+        Map<String, Object> localModel = gameGUI.getLocalModel();
+        Map<String, Object> planetsMap = (Map<String, Object>) localModel.get("planetsMap");
+
+        if (planetsMap == null) {
+            // Create default planets if not available in model
+            for (int i = 0; i < numberOfPlanets; i++) {
+                final int planetIndex = i;
+
+                RadioButton planetButton = new RadioButton();
+                planetButton.setUserData(planetIndex);
+                planetButton.setToggleGroup(planetsGroup);
+
+                // Create a container for the planet info
+                HBox planetInfoBox = new HBox(10);
+
+                // Create a colorful circle representing the planet
+                Circle planetCircle = new Circle(20);
+                planetCircle.setFill(getPlanetColor(String.valueOf(planetIndex)));
+                planetCircle.setStroke(Color.WHITE);
+                planetCircle.setStrokeWidth(1);
+
+                // Planet label with default information
+                Label planetLabel = new Label("Planet " + planetIndex);
+                planetLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+
+                planetInfoBox.getChildren().addAll(planetButton, planetCircle, planetLabel);
+                planetInfoBox.setAlignment(Pos.CENTER_LEFT);
+
+                // Style for hover
+                planetInfoBox.setOnMouseEntered(e -> {
+                    planetInfoBox.setStyle("-fx-background-color: rgba(255, 255, 255, 0.1); -fx-background-radius: 5;");
+                });
+
+                planetInfoBox.setOnMouseExited(e -> {
+                    planetInfoBox.setStyle("");
+                });
+
+                // Make the whole box select the radio button
+                planetInfoBox.setOnMouseClicked(e -> {
+                    planetButton.setSelected(true);
+                });
+
+                planetsBox.getChildren().add(planetInfoBox);
+            }
+        } else {
+            // Use planets from the model
+            for (Map.Entry<String, Object> entry : planetsMap.entrySet()) {
+                String planetIndex = entry.getKey();
+                Map<String, Object> planetData = (Map<String, Object>) entry.getValue();
+
+                // Create a radio button for each planet
+                RadioButton planetButton = new RadioButton();
+                planetButton.setUserData(Integer.parseInt(planetIndex));
+                planetButton.setToggleGroup(planetsGroup);
+
+                // Create a container for the planet info
+                HBox planetInfoBox = new HBox(10);
+
+                // Create a colorful circle representing the planet
+                Circle planetCircle = new Circle(20);
+                planetCircle.setFill(getPlanetColor(planetIndex));
+                planetCircle.setStroke(Color.WHITE);
+                planetCircle.setStrokeWidth(1);
+
+                // Build resource description if available
+                StringBuilder resourceDesc = new StringBuilder();
+                Map<String, Integer> resources = (Map<String, Integer>) planetData.get("resources");
+                if (resources != null) {
+                    for (Map.Entry<String, Integer> resource : resources.entrySet()) {
+                        resourceDesc.append(resource.getKey()).append(": ").append(resource.getValue()).append(", ");
+                    }
+                    // Remove trailing comma and space
+                    if (resourceDesc.length() > 0) {
+                        resourceDesc.setLength(resourceDesc.length() - 2);
+                    }
+                }
+
+                // Planet label with resources
+                Label planetLabel = new Label("Planet " + planetIndex +
+                        (resourceDesc.length() > 0 ? " - Resources: " + resourceDesc.toString() : ""));
+                planetLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+
+                planetInfoBox.getChildren().addAll(planetButton, planetCircle, planetLabel);
+                planetInfoBox.setAlignment(Pos.CENTER_LEFT);
+
+                // Style for hover
+                planetInfoBox.setOnMouseEntered(e -> {
+                    planetInfoBox.setStyle("-fx-background-color: rgba(255, 255, 255, 0.1); -fx-background-radius: 5;");
+                });
+
+                planetInfoBox.setOnMouseExited(e -> {
+                    planetInfoBox.setStyle("");
+                });
+
+                // Make the whole box select the radio button
+                planetInfoBox.setOnMouseClicked(e -> {
+                    planetButton.setSelected(true);
+                });
+
+                planetsBox.getChildren().add(planetInfoBox);
+            }
+        }
+
+
+        // Wrap in a scroll pane if there are many planets
+        ScrollPane scrollPane = new ScrollPane(planetsBox);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle(
+                "-fx-background: transparent; " +
+                        "-fx-background-color: transparent; " +
+                        "-fx-padding: 0;"
+        );
+        scrollPane.setPrefHeight(300);
+
+        dialog.getDialogPane().setContent(scrollPane);
+
+        // Enable/Disable select button depending on selection
+        Node selectButton = dialog.getDialogPane().lookupButton(selectButtonType);
+        selectButton.setDisable(true);
+
+        planetsGroup.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
+            selectButton.setDisable(newValue == null);
+        });
+
+        // Style buttons
+        dialogPane.lookupButton(selectButtonType).setStyle(
+                "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                        "-fx-background-radius: 5; " +
+                        "-fx-border-color: #81C784; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 5; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold;"
+        );
+
+        dialogPane.lookupButton(ButtonType.CANCEL).setStyle(
+                "-fx-background-color: linear-gradient(#455A64, #263238); " +
+                        "-fx-background-radius: 5; " +
+                        "-fx-border-color: #78909C; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 5; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold;"
+        );
+
+        // Convert the result
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == selectButtonType && planetsGroup.getSelectedToggle() != null) {
+                return (Integer) planetsGroup.getSelectedToggle().getUserData();
+            }
+            return null;
+        });
+
+        // Process the result
+        Optional<Integer> result = dialog.showAndWait();
+        result.ifPresent(planetIndex -> {
+            gameGUI.processCommand("choosePlanet", planetIndex);
+        });
+    }
+
+    */
+
+    private void showPlanetSelectionDialog() {
+        Dialog<Integer> dialog = new Dialog<>();
+        dialog.setTitle("Choose Planet");
+        dialog.setHeaderText("Select a planet to visit");
+
+        // Apply space theme styling
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setStyle(
+                "-fx-background-color: #1a2746; " +
+                        "-fx-background-radius: 15; " +
+                        "-fx-border-color: #29B6F6; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 15;"
+        );
+        dialogPane.getStyleClass().add("custom-dialog");
+
+        // Button types
+        ButtonType selectButtonType = new ButtonType("Select Planet", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(selectButtonType, ButtonType.CANCEL);
+
+        // Create a container for the planets
+        VBox planetsBox = new VBox(15);
+        planetsBox.setPadding(new Insets(20));
+        planetsBox.setStyle("-fx-background-color: #1a2746;");
+
+        // Get available planets from the model
+        Map<String, Object> localModel = gameGUI.getLocalModel();
+        Map<String, Object> planetsMap = (Map<String, Object>) localModel.get("planetsMap");
+
+        // Check if planets data is available
+        if (planetsMap == null || planetsMap.isEmpty()) {
+            // Display error message when planets aren't loaded correctly
+            Label errorLabel = new Label("Planet data could not be loaded correctly.\n"
+                    + "Please try again or continue your journey.");
+            errorLabel.setStyle("-fx-text-fill: #FF9800; -fx-font-size: 16px; -fx-font-weight: bold;");
+            errorLabel.setAlignment(Pos.CENTER);
+            errorLabel.setWrapText(true);
+
+            // Add a space-themed warning icon
+            StackPane iconPane = new StackPane();
+            Circle warningCircle = new Circle(30);
+            warningCircle.setFill(Color.rgb(255, 152, 0, 0.3));
+            warningCircle.setStroke(Color.rgb(255, 152, 0, 0.8));
+            warningCircle.setStrokeWidth(2);
+
+            Text warningIcon = new Text("!");
+            warningIcon.setFill(Color.WHITE);
+            warningIcon.setFont(Font.font("System", FontWeight.BOLD, 30));
+
+            iconPane.getChildren().addAll(warningCircle, warningIcon);
+
+            // Add components to the dialog
+            planetsBox.setAlignment(Pos.CENTER);
+            planetsBox.setSpacing(20);
+            planetsBox.getChildren().addAll(iconPane, errorLabel);
+
+            // Disable the select button
+            dialog.getDialogPane().lookupButton(selectButtonType).setDisable(true);
+        } else {
+            // Original planet selection code
+            ToggleGroup planetsGroup = new ToggleGroup();
+
+            for (Map.Entry<String, Object> entry : planetsMap.entrySet()) {
+                String planetIndex = entry.getKey();
+                Map<String, Object> planetData = (Map<String, Object>) entry.getValue();
+
+                // Create planet UI components
+                RadioButton planetButton = new RadioButton();
+                planetButton.setUserData(Integer.parseInt(planetIndex));
+                planetButton.setToggleGroup(planetsGroup);
+
+                // Create a container for the planet info
+                HBox planetInfoBox = new HBox(10);
+
+                // Create a colorful circle representing the planet
+                Circle planetCircle = new Circle(20);
+                planetCircle.setFill(getPlanetColor(planetIndex));
+                planetCircle.setStroke(Color.WHITE);
+                planetCircle.setStrokeWidth(1);
+
+                // Build resource description if available
+                StringBuilder resourceDesc = new StringBuilder();
+                Map<String, Integer> resources = (Map<String, Integer>) planetData.get("resources");
+                if (resources != null) {
+                    for (Map.Entry<String, Integer> resource : resources.entrySet()) {
+                        resourceDesc.append(resource.getKey()).append(": ").append(resource.getValue()).append(", ");
+                    }
+                    // Remove trailing comma and space
+                    if (resourceDesc.length() > 0) {
+                        resourceDesc.setLength(resourceDesc.length() - 2);
+                    }
+                }
+
+                // Planet label with resources
+                Label planetLabel = new Label("Planet " + planetIndex +
+                        (resourceDesc.length() > 0 ? " - Resources: " + resourceDesc.toString() : ""));
+                planetLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+
+                planetInfoBox.getChildren().addAll(planetButton, planetCircle, planetLabel);
+                planetInfoBox.setAlignment(Pos.CENTER_LEFT);
+
+                // Style for hover
+                planetInfoBox.setOnMouseEntered(e -> {
+                    planetInfoBox.setStyle("-fx-background-color: rgba(255, 255, 255, 0.1); -fx-background-radius: 5;");
+                });
+
+                planetInfoBox.setOnMouseExited(e -> {
+                    planetInfoBox.setStyle("");
+                });
+
+                // Make the whole box select the radio button
+                planetInfoBox.setOnMouseClicked(e -> {
+                    planetButton.setSelected(true);
+                });
+
+                planetsBox.getChildren().add(planetInfoBox);
+            }
+
+            // Enable/disable select button depending on selection
+            Node selectButton = dialog.getDialogPane().lookupButton(selectButtonType);
+            selectButton.setDisable(true);
+
+            planetsGroup.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
+                selectButton.setDisable(newValue == null);
+            });
+        }
+
+        // Wrap in a scroll pane
+        ScrollPane scrollPane = new ScrollPane(planetsBox);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle(
+                "-fx-background: transparent; " +
+                        "-fx-background-color: transparent; " +
+                        "-fx-padding: 0;"
+        );
+        scrollPane.setPrefHeight(300);
+
+        dialog.getDialogPane().setContent(scrollPane);
+
+        // Style buttons
+        dialogPane.lookupButton(selectButtonType).setStyle(
+                "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                        "-fx-background-radius: 5; " +
+                        "-fx-border-color: #81C784; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 5; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold;"
+        );
+
+        dialogPane.lookupButton(ButtonType.CANCEL).setStyle(
+                "-fx-background-color: linear-gradient(#455A64, #263238); " +
+                        "-fx-background-radius: 5; " +
+                        "-fx-border-color: #78909C; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 5; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold;"
+        );
+
+        // Convert the result
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == selectButtonType &&
+                    dialog.getDialogPane().lookupButton(selectButtonType).isDisable() == false) {
+                ToggleGroup group = null;
+                for (Node node : planetsBox.getChildren()) {
+                    if (node instanceof HBox) {
+                        for (Node child : ((HBox) node).getChildren()) {
+                            if (child instanceof RadioButton) {
+                                RadioButton rb = (RadioButton) child;
+                                if (rb.isSelected()) {
+                                    return (Integer) rb.getUserData();
+                                }
+                                group = rb.getToggleGroup();
+                            }
+                        }
+                    }
+                }
+                return group != null && group.getSelectedToggle() != null ?
+                        (Integer) group.getSelectedToggle().getUserData() : null;
             }
             return null;
         });

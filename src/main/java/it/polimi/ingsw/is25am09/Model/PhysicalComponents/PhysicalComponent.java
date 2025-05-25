@@ -1,6 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.PhysicalComponents;
 
-public abstract class PhysicalComponent {
+public abstract class PhysicalComponent implements java.io.Serializable {
     private final String name;
     private final String description;
 
