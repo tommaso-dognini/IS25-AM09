@@ -1,5 +1,23 @@
 package it.polimi.ingsw.is25am09.Model.Game;
 
+/**
+ * The {@code Game} class represents the main controller for the game logic and state management.
+ * <p>
+ * This class is responsible for:
+ * <ul>
+ *   <li>Managing the overall game state and transitions between different phases.</li>
+ *   <li>Coordinating player actions and enforcing game rules.</li>
+ *   <li>Handling the deck, boards, players, and all core game components.</li>
+ *   <li>Providing methods for state transitions, player management, and game progression.</li>
+ * </ul>
+ * <p>
+ * The class interacts with various model components and delegates specific responsibilities to state classes.
+ *
+ * @see it.polimi.ingsw.is25am09.Model.Player.Player
+ * @see it.polimi.ingsw.is25am09.Model.Cards.Deck
+ * @see it.polimi.ingsw.is25am09.Model.Boards.ShipBoard
+ * @see it.polimi.ingsw.is25am09.Model.Game.State
+ */
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import it.polimi.ingsw.is25am09.Model.Boards.AssemblingBoard;
 import it.polimi.ingsw.is25am09.Model.Boards.BoardsLoader;
@@ -76,6 +94,13 @@ public class Game implements GameInterface {
     // Constructors
     //--------------------------------------------------------
 
+    /**
+     * Constructs a new Game instance with the specified game ID and game manager.
+     * Initializes all game resources, boards, decks, and states.
+     *
+     * @param gameId the unique identifier for this game
+     * @param gameManager the manager responsible for this game instance
+     */
     public Game(String gameId, GameManager gameManager) {
         this.allPlayers = new ArrayList<>();
         this.disconnectedPlayers = new ArrayList<>();
@@ -111,15 +136,28 @@ public class Game implements GameInterface {
         this.observerManager = new ObserverManager(this, this.gameId);
     }
 
+    /**
+     * Returns the GameManager associated with this game.
+     * @return the GameManager instance
+     */
     public GameManager getGameManager() {
         return this.gameManager;
     }
 
+    /**
+     * Returns the unique game ID.
+     * @return the game ID string
+     */
     public String getGameId(){
         return this.gameId;
     }
 
-    // Initializes the game loading FlightBoard, ShipComponents and Cards and resources
+    /**
+     * Initializes the game by loading boards, cards, decks, resources, and states.
+     * Sets up the initial state and all state transitions.
+     *
+     * @throws Exception if any resource or component fails to load
+     */
     private void initGame() throws Exception {
         // load json path
         String path = "src/data.json";
@@ -373,7 +411,11 @@ public class Game implements GameInterface {
         System.out.println("Player " + player.getName() + " has reconnected to game " + gameId);
     }
 
-    // NEW: Send complete game state to reconnected player
+    /**
+     * Sends the complete game state to a reconnected player, including their ship board and other players' boards.
+     *
+     * @param player the player to execute the state to
+     */
     private void sendGameStateToPlayer(Player player) {
         Map<String, Object> shipBoardData = shipBoardToMap(player.getShipBoard());
         Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
@@ -402,18 +444,29 @@ public class Game implements GameInterface {
         }
     }
 
-    // NEW: Get disconnected players
+    /**
+     * Returns a list of currently disconnected players.
+     *
+     * @return a list of disconnected Player objects
+     */
     @Override
     public List<Player> getDisconnectedPlayers() {
         return new ArrayList<>(disconnectedPlayers);
     }
 
-    // NEW: Check if a player is disconnected
+    /**
+     * Checks if a player with the given name is currently disconnected.
+     *
+     * @param playerName the name of the player
+     * @return true if the player is disconnected, false otherwise
+     */
     public boolean isPlayerDisconnected(String playerName) {
         return disconnectedPlayers.stream().anyMatch(p -> p.getName().equals(playerName));
     }
 
-    // Nuovo metodo da aggiungere
+    /**
+     * Starts the timer for the last player in the game, handling automatic shutdown if no one reconnects.
+     */
     private void startLastPlayerTimer() {
         // Ferma eventuali timer precedenti
         stopLastPlayerTimer();
@@ -529,6 +582,11 @@ public class Game implements GameInterface {
     }
 
     //WAITING
+    /**
+     * Adds a player to the game or reconnects a disconnected player if the name matches.
+     * Sends appropriate updates to all clients.
+     * @param name the name of the player to add or reconnect
+     */
     public void addPlayer(String name) {
         try{
             Player disconnectedPlayer = findDisconnectedPlayer(name);
@@ -556,7 +614,7 @@ public class Game implements GameInterface {
                     GameUpdateMessage errorUpdate = createUpdateWithBuilder(
                             "REGISTRATION_ERROR",
                             "Player name already exists. Please choose a different name.",
-                            false,  // Non broadcast, solo al giocatore che sta provando ad aggiungersi
+                            false,  // Non broadcast, solo al giocatore che sta cercando di aggiungersi
                             name,   // Target player (il nome che sta cercando di registrarsi)
                             message -> {}
                     );
@@ -594,7 +652,9 @@ public class Game implements GameInterface {
 
     }
 
-    // after checking goes to ASSEMBLING
+    /**
+     * Starts the game, initializes player boards, and sends updates to all players.
+     */
     public void startGame() {
         try{
             this.currentState.startGame();
@@ -636,6 +696,12 @@ public class Game implements GameInterface {
 
     //ASSEMBLING
 
+    /**
+     * Allows a player to check the contents of a pile deck by index.
+     * Sends a confirmation message with card details or an error message if invalid.
+     * @param player the player requesting the check
+     * @param index the pile deck index (1-4)
+     */
     public void checkCardPile(Player player, int index) {
         try {
             this.currentState.checkCardPile(player, index);
@@ -672,6 +738,11 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Books the currently handled component for the specified player.
+     * Updates the player's booked components and sends a model update.
+     * @param player the player booking the component
+     */
     public void setBookedComponent(Player player) {
         try{
             this.currentState.setBookedComponent(player);
@@ -693,6 +764,11 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Picks a random component from the assembling board for the specified player.
+     * Updates the player's handled component and sends a model update.
+     * @param player the player picking the component
+     */
     public void pickComponent(Player player) {
         try{
             this.currentState.pickComponent(player);
@@ -715,6 +791,12 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Picks a component from the assembling board at the specified coordinates for the player.
+     * @param player the player picking the component
+     * @param gridX the x-coordinate on the assembling board
+     * @param gridY the y-coordinate on the assembling board
+     */
     public void pickComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.pickComponent(player, gridX, gridY);
@@ -737,6 +819,12 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Picks a component from the player's ship board at the specified coordinates.
+     * @param player the player picking the component
+     * @param x the x-coordinate on the ship board
+     * @param y the y-coordinate on the ship board
+     */
     public void pickComponentFromShipBoard(Player player, int x, int y) {
         try{
             this.currentState.pickComponentFromShipBoard(player, x, y);
@@ -772,6 +860,11 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Picks a component from the player's booked components pile at the specified index.
+     * @param player the player picking the component
+     * @param index the index in the booked components pile (1 or 2)
+     */
     public void pickComponentFromBookedComponents(Player player, int index)  {
         try {
             this.currentState.pickComponentFromBookedComponents(player, index);
@@ -793,6 +886,12 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Places the currently handled component on the player's ship board at the specified coordinates.
+     * @param player the player placing the component
+     * @param x the x-coordinate on the ship board
+     * @param y the y-coordinate on the ship board
+     */
     public void placeComponent(Player player, int x, int y) {
         try{
             this.currentState.placeComponent(player, x, y);
@@ -814,6 +913,10 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Throws the currently handled component back to the assembling board for the specified player.
+     * @param player the player throwing the component
+     */
     public void throwComponent(Player player) {
         try{
             this.currentState.throwComponent(player);
@@ -836,6 +939,12 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Throws the currently handled component to a specific position on the assembling board.
+     * @param player the player throwing the component
+     * @param gridX the x-coordinate on the assembling board
+     * @param gridY the y-coordinate on the assembling board
+     */
     public void throwComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.throwComponent(player, gridX, gridY);
@@ -858,6 +967,14 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Rotates a component on the ship board multiple times in the specified direction.
+     * @param player the player rotating the component
+     * @param x the x-coordinate on the ship board
+     * @param y the y-coordinate on the ship board
+     * @param nTimes the number of rotations
+     * @param clockwise true for clockwise, false for counter-clockwise
+     */
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, nTimes, clockwise);
@@ -878,6 +995,13 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Rotates a component on the ship board once in the specified direction.
+     * @param player the player rotating the component
+     * @param x the x-coordinate on the ship board
+     * @param y the y-coordinate on the ship board
+     * @param clockwise true for clockwise, false for counter-clockwise
+     */
     public void rotateComponent(Player player, int x, int y, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, clockwise);
@@ -898,6 +1022,11 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Rotates the currently handled component once in the specified direction.
+     * @param player the player rotating the component
+     * @param clockwise true for clockwise, false for counter-clockwise
+     */
     public void rotateComponent(Player player, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, clockwise);
@@ -918,6 +1047,12 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Rotates the currently handled component multiple times in the specified direction.
+     * @param player the player rotating the component
+     * @param nTimes the number of rotations
+     * @param clockwise true for clockwise, false for counter-clockwise
+     */
     public void rotateComponent(Player player, int nTimes, boolean clockwise) {
         try {
             this.currentState.rotateComponent(player, nTimes, clockwise);
@@ -938,6 +1073,10 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Moves the hourglass forward for the specified player, if allowed by the game state.
+     * @param player the player moving the hourglass
+     */
     public void moveHourglass(Player player) {
         try {
             this.currentState.moveHourglass(player);
@@ -971,6 +1110,11 @@ public class Game implements GameInterface {
         }
     }
 
+    /**
+     * Finishes the assembling phase for a player and places their rocket on the flight board.
+     * @param player the player finishing assembling
+     * @param position the position on the flight board
+     */
     public void finishAssembling(Player  player, int position) {
         try {
             this.currentState.finishAssembling(player, position);
@@ -1002,6 +1146,9 @@ public class Game implements GameInterface {
 
     }
 
+    /**
+     * Finishes the assembling phase for all players and transitions to the next phase.
+     */
     public void finishAssembling() {
         try {
             this.currentState.finishAssembling();
@@ -1039,6 +1186,12 @@ public class Game implements GameInterface {
 
     //SHIP_CHECKING
     //removes and add to the slush pile
+    /**
+     * Removes a component from the player's ship board at the specified coordinates during ship checking.
+     * @param player the player removing the component
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     */
     public void removeComponent(Player player, int x, int y) {
         try {
             this.currentState.removeComponent(player, x, y);
@@ -1048,6 +1201,10 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
+    /**
+     * Ends the ship checking phase for the specified player.
+     * @param player the player ending the checking phase
+     */
     public void endChecking(Player player) {
         try {
             this.currentState.endChecking();
@@ -1059,6 +1216,9 @@ public class Game implements GameInterface {
          
 
     }
+    /**
+     * Starts the ship checking phase for all players.
+     */
     public void startChecking() {
         try {
             this.currentState.startChecking();
@@ -1075,6 +1235,13 @@ public class Game implements GameInterface {
     // goes to INHABITANTS_PLACING
 
     // INHABITANTS_PLACING
+    /**
+     * Places an inhabitant of the specified type on the player's ship board at the given coordinates.
+     * @param player the player placing the inhabitant
+     * @param inhabitantType the type of inhabitant
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     */
     public void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) {
         try {
             this.currentState.placeInhabitant(player, inhabitantType, x, y);
@@ -1084,6 +1251,10 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
+    /**
+     * Finishes the inhabitants placing phase for the specified player.
+     * @param player the player finishing the phase
+     */
     public void finishPlacingInhabitants(Player player) {
         try {
             this.currentState.finishPlacingInhabitants(player);
@@ -1105,6 +1276,10 @@ public class Game implements GameInterface {
 
     //DRAWING
     //Inside it does applyEffect()
+    /**
+     * Draws the first card from the deck for the specified player and updates the game state accordingly.
+     * @param player the player drawing the card
+     */
     public void getFirstCard(Player player) {
         try {
             this.currentState.getFirstCard(player);
@@ -1122,6 +1297,12 @@ public class Game implements GameInterface {
     // then goes to ACTIVATE or TURN based on the card
 
     //ACTIVATE
+    /**
+     * Accepts engine power for a component at the specified coordinates for the player.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param player the player accepting engine power
+     */
     public void acceptEnginePower(int x, int y, Player player) {
         try{
             this.currentState.acceptEnginePower(x, y, player);
@@ -1132,6 +1313,12 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Declines engine power for a component at the specified coordinates for the player.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param player the player declining engine power
+     */
     public void declineEnginePower(int x, int y, Player player) {
         try{
             this.currentState.declineEnginePower(x, y, player);
@@ -1142,6 +1329,12 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Declines fire power for a component at the specified coordinates for the player.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param player the player declining fire power
+     */
     public void declineFirePower(int x, int y, Player player) {
         try{
             this.currentState.declineFirePower(x, y, player);
@@ -1152,6 +1345,12 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Accepts fire power for a component at the specified coordinates for the player.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param player the player accepting fire power
+     */
     public void acceptFirePower(int x, int y, Player player) {
         try{
             this.currentState.acceptFirePower(x, y, player);
@@ -1162,9 +1361,10 @@ public class Game implements GameInterface {
         }
          
     }
-    // goes to TURN after the needed number of activations (for all players)
-
-    //TURN
+    /**
+     * Accepts payment and reward for the specified player.
+     * @param player the player accepting payment and reward
+     */
     public void acceptPaymentAndReward(Player player) {
         try{
             this.currentState.acceptPaymentAndReward(player);
@@ -1174,6 +1374,12 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Removes an astronaut from the ship board at the specified coordinates for the player.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param player the player removing the astronaut
+     */
     public void removeAstro(int x, int y, Player player) {
         try{
             this.currentState.removeAstro(x, y, player);
@@ -1183,6 +1389,10 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Declines an action for the specified player.
+     * @param player the player declining the action
+     */
     public void decline(Player player) {
         try{
             this.currentState.decline(player);
@@ -1192,6 +1402,10 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Accepts an action for the specified player.
+     * @param player the player accepting the action
+     */
     public void accept(Player player) {
         try{
             this.currentState.accept(player);
@@ -1201,6 +1415,10 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Stops an effect for the specified player and updates their ship board.
+     * @param player the player stopping the effect
+     */
     public void stopEffect(Player player) {
         try{
             this.currentState.stopEffect(player);
@@ -1212,6 +1430,14 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Removes resources from a component at the specified coordinates for the player.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param resourceType the type of resource to remove
+     * @param quantity the quantity to remove
+     * @param player the player removing the resources
+     */
     public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) {
         try {
             this.currentState.removeResources(x, y, resourceType, quantity, player);
@@ -1221,6 +1447,14 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
+    /**
+     * Adds resources to a component at the specified coordinates for the player.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param resourceType the type of resource to add
+     * @param quantity the quantity to add
+     * @param player the player adding the resources
+     */
     public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) {
         try {
             this.currentState.addResources(x, y, resourceType, quantity, player);
@@ -1230,6 +1464,11 @@ public class Game implements GameInterface {
             System.out.println(e);
         }
     }
+    /**
+     * Allows the player to choose a planet by index.
+     * @param player the player choosing the planet
+     * @param planetIndex the index of the chosen planet
+     */
     public void choosePlanet(Player player, int planetIndex) {
         try {
             this.currentState.choosePlanet(player, planetIndex);
@@ -1239,6 +1478,12 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Removes a battery from a component at the specified coordinates for the player.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param player the player removing the battery
+     */
     public void removeBatteryFromComponent(int x, int y, Player player) {
         try {
             this.currentState.removeBatteryFromComponent(x, y, player);
@@ -1249,6 +1494,13 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Removes rare resources from a component at the specified coordinates for the player.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param quantity the quantity to remove
+     * @param player the player removing the rare resources
+     */
     public void removeRare(int x, int y, int quantity, Player player) {
         try {
             this.currentState.removeRare(x, y, quantity, player);
@@ -1258,6 +1510,11 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Rolls a shot dice for the specified player.
+     * @param player the player rolling the dice
+     * @param dice the dice to roll
+     */
     public void rollShotDice(Player player, Dice dice) {
         try {
             this.currentState.rollShotDice(player, dice);
@@ -1267,6 +1524,10 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Declines to use a shield for the specified player.
+     * @param player the player declining the shield
+     */
     public void declineShield(Player player) {
         try {
             this.currentState.declineShield(player);
@@ -1276,6 +1537,12 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Activates a shield for a component at the specified coordinates for the player.
+     * @param player the player activating the shield
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     */
     public void activateShield(Player player, int x, int y) {
         try {
             this.currentState.activateShield(player, x, y);
@@ -1285,6 +1552,11 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Rolls a meteor dice for the specified player.
+     * @param player the player rolling the dice
+     * @param dice the dice to roll
+     */
     public void rollMeteorDice(Player player, Dice dice) {
         try {
             this.currentState.rollMeteorDice(player, dice);
@@ -1294,6 +1566,12 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Activates a double cannon for a component at the specified coordinates for the player.
+     * @param player the player activating the double cannon
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     */
     public void activateDoubleCannon(Player player, int x, int y) {
         try {
             this.currentState.activateDoubleCannon(player, x, y);
@@ -1303,6 +1581,10 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Declines to use a double cannon for the specified player.
+     * @param player the player declining the double cannon
+     */
     public void declineDoubleCannon(Player player) {
         try {
             this.currentState.declineDoubleCannon(player);
@@ -1312,6 +1594,10 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Accepts a reward for the specified player.
+     * @param player the player accepting the reward
+     */
     public void acceptReward(Player player) {
         try {
             this.currentState.acceptReward(player);
@@ -1321,6 +1607,10 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Declines a reward for the specified player.
+     * @param player the player declining the reward
+     */
     public void declineReward(Player player) {
         try {
             this.currentState.declineReward(player);
@@ -1330,6 +1620,12 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Removes an inhabitant from a component at the specified coordinates for the player.
+     * @param player the player removing the inhabitant
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     */
     public void removeAnInhabitant(Player player, int x, int y) {
         try {
             this.currentState.removeAnInhabitant(player, x, y);
@@ -1339,6 +1635,10 @@ public class Game implements GameInterface {
         }
          
     }
+    /**
+     * Applies an effect for the specified player.
+     * @param player the player applying the effect
+     */
     public void applyEffect(Player player) {
         try {
             this.currentState.applyEffect(player);
@@ -1350,6 +1650,12 @@ public class Game implements GameInterface {
     }
 
     // callable also from ACTIVATE //method of current card
+    /**
+     * Removes a battery from a component at the specified coordinates for the player.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param player the player removing the battery
+     */
     public void removeBattery(int x, int y, Player player) {
         try {
             this.currentState.removeBattery(x, y, player);
@@ -1369,6 +1675,10 @@ public class Game implements GameInterface {
     // if last player, Stop effect and go to USE_BOOKED_COMPONENT
     // if cards are finished move to REWARD
 
+    /**
+     * Checks the current game state and determines which player's turn is next.
+     * Handles automatic transitions and updates as needed.
+     */
     public void checkTurn() {
         try {
             this.currentState.checkTurn();
@@ -1379,6 +1689,11 @@ public class Game implements GameInterface {
     }
 
     //REWARD
+    /**
+     * Allows a player to vote for the player with the best ship during the reward phase.
+     * @param player the player voting
+     * @param playerWithBestShip the player considered to have the best ship
+     */
     public void chooseBestShip(Player player, Player playerWithBestShip) {
         try {
             this.currentState.chooseBestShip(player, playerWithBestShip);
@@ -1390,684 +1705,8 @@ public class Game implements GameInterface {
          
     }
 
-    //END
-
-
-
-    // ----------------------------------------------------
-    // Game methods
-    // ----------------------------------------------------
-    public int getHourGlassPosition(){
-        return this.flightBoard.getHourGlassPosition();
-    }
-
-    public int getNumHourGlassPositions(){
-        return this.flightBoard.getNumHourGlassPositions();
-    }
-
-    public void setPlayerRankingBeforeDrawing(List<Player> list){
-        this.playerRankingBeforeDrawing = list;
-    }
-
-    public List<Player> getPlayerRankingBeforeDrawing(){
-        return this.playerRankingBeforeDrawing;
-    }
-
-    public void setState(State state) {
-        this.currentState = state;
-        if(this.currentCard!=null) {
-            this.currentCard.resetFireOrEngine();
-        }
-        this.internalState = 0;
-        this.observerManager.updateAllStates();
-    }
-    public State getState() {
-        return this.currentState;
-    }
-    public Map<String, State> getStatesMap() {
-        return this.statesMap;
-    }
-
-    public void gameLeaveGame(Player player) throws Exception{
-        this.players.remove(player);
-        this.playerRankingBeforeDrawing.remove(player);
-        this.flightBoard.removeRocket(player.getRocket());
-        List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
-        GameUpdateMessage update = createUpdateWithBuilder(
-                "PLAYER_ABANDONED",
-                player.getName() + " abandoned the game",
-                true,
-                null,
-                message -> {
-                    message.addModelUpdate("players", playersName);
-                    message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
-                    message.addModelUpdate("all_players", this.allPlayers.stream().map(Player::getName).collect(Collectors.toList()));
-                }
-        );
-
-        sendModelUpdate(update);
-
-        // non controllo = 1 poiché significa che c'è almeno un altro player
-        if (this.players.isEmpty())
-        {
-            this.sendConfirmBroadcast("No players left, game is over");
-            this.setState(this.getStatesMap().get("REWARD"));
-            this.observerManager.updateAllStates();
-        }
-    }
-
-    public void continueGame(Player player) {
-        try{
-            this.currentState.continueGame(player);
-        } catch (Exception e) {
-            sendErrorMessage(player.getName(), e.getMessage());
-            System.out.println(e);
-        }
-    }
-
-    public void gameQuitGame(Player player) {
-        try {
-            int rocketPosition = this.flightBoard.getRocketPosition(player.getRocket());
-            int rocketLap = player.getRocket().getLap();
-            this.disconnectedPlayersPositions.put(player.getName(), rocketPosition);
-            this.disconnectedPlayersLaps.put(player.getName(), rocketLap);
-
-            // NEW: Remove rocket from flight board
-            this.flightBoard.removeRocket(player.getRocket());
-
-        } catch (Exception e) {
-            System.err.println("Could not save position for disconnected player: " + e.getMessage());
-        }
-
-        this.players.remove(player);
-        this.disconnectedPlayers.add(player);
-        this.playerRankingBeforeDrawing.remove(player);
-        this.allPlayers.remove(player);
-
-        if(this.currentPlayer != null && this.currentPlayer.equals(player)) {
-            this.currentPlayer = null;
-            checkTurn();
-        }
-
-        this.observerManager.removePlayerConnection(player.getName());
-
-        List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
-        List<String> allPlayersName = allPlayers.stream().map(Player::getName).collect(Collectors.toList());
-
-        GameUpdateMessage update = createUpdateWithBuilder(
-                "PLAYER_DISCONNECTED",
-                player.getName() + " has disconnected from the game",
-                true,
-                null,
-                message -> {
-                    message.addModelUpdate("players", playersName);
-                    message.addModelUpdate("all_players", allPlayersName);
-                    message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
-                }
-        );
-        sendModelUpdate(update);
-
-        if (this.allPlayers.isEmpty())
-        {
-            this.getGameManager().removeGame(this.getGameId());
-            System.out.println("Game " + this.getGameId() + " removed from game manager");
-            return;
-        }
-
-        if(this.players.size() == 0 && this.disconnectedPlayers.size() > 0) {
-            this.sendConfirmBroadcast("All players disconnected, waiting for reconnections...");
-        } else if(this.players.size() + this.disconnectedPlayers.size() == 0) {
-            this.getGameManager().removeGame(this.getGameId());
-            System.out.println("Game " + this.getGameId() + " removed from game manager");
-            return;
-        }
-
-        checkLastPlayerTimer();
-        System.out.println("Player " + player.getName() + " disconnected from game " + gameId);
-    }
-
-    public void gameAddPlayer(Player player) {
-        this.players.add(player);
-        this.allPlayers.add(player);
-    }
-
-    public void gamePlaceInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) {
-        ShipComponent selected;
-        try {
-            selected = player.getShipBoard().getComponent(x, y);
-            try {
-                selected.addAnAstroDude(inhabitantType);
-                if (inhabitantType == InhabitantsType.NORMAL) {
-                    selected.addAnAstroDude(inhabitantType);
-                }
-            } catch (Exception e) {
-                sendErrorMessage(player.getName(), e.getMessage());
-                System.out.println(e);
-            }
-        } catch (Exception e) {
-            sendErrorMessage(player.getName(), e.getMessage());
-            System.out.println(e);
-        }
-    }
-
-    public Player getCurrentPlayer() {
-        return this.currentPlayer;
-    }
-
-    public AssemblingBoard getAssemblingBoard() {
-        return this.assemblingBoard;
-    }
-
-    public FlightBoard getFlightBoard() {
-        return this.flightBoard;
-    }
-
-    public List<Player> getPlayers() {
-        return this.players;
-    }
-
-    public int getNumberOfPlayers() {
-        return this.players.size();
-    }
-
-    public void setCurrentPlayer(Player player) {
-        this.currentPlayer = player;
-        if (this.currentCard != null) {
-            this.currentCard.resetFireOrEngine();
-        }
-        this.observerManager.updateAllStates();
-    }
-
-    public Deck getDeck() {
-        return this.deck;
-    }
-
-    public void setDeck(Deck deck) {
-        this.deck = deck;
-    }
-
-    public Card getCurrentCard() {
-        return this.currentCard;
-    }
-
-    public int getInternalState() {
-        return this.internalState;
-    }
-
-    public void setInternalState(int i) {
-        this.internalState = i;
-         this.observerManager.updateAllStates();
-    }
-
-    public void addResources(ResourceType resourceType, int quantity) {
-        this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) - quantity);
-    }
-
-    public void removeResources(ResourceType resourceType, int quantity) throws Exception {
-        if(this.availableResourceMap.get(resourceType)>=quantity){
-            this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) + quantity);
-        } else {
-            throw new Exception("Resource not available");
-        }
-    }
-
-    public List<Player> getAllPlayers(){
-        return this.allPlayers;
-    }
-
-    public Map<ResourceType, Integer> getAvailableResources() {
-        return this.availableResourceMap;
-    }
-
-    public int getGameLevel() {
-        return this.gameLevel;
-    }
-
-    public void setCurrentCard(Card card) {
-        this.currentCard = card;
-        this.observerManager.updateAllStates();
-    }
-
-    public PileDeck getPileDeck(int i) throws Exception {
-        if(i<1 || i>4) throw new Exception("Invalid visible pile deck index (2, 3 or 4)");
-        return this.pileDecks[i-1];
-    }
-
-    public List<Card> getPileCards(){
-        List<Card> cards = new ArrayList<>();
-        for(PileDeck pileDeck : this.pileDecks){
-            cards.addAll(pileDeck.getCards());
-        }
-        return cards;
-    }
-
-    public void startHourGlassTimer(HourGlass timer) {
-        Thread timerThread = new Thread(() -> {
-            try {
-                Thread.sleep(HOURGLASS_TIME * 1000); // 60 seconds
-                timer.setExpired(true);
-                try {
-                    this.moveHourglass(null);
-                } catch (Exception e) {
-                    System.out.println(e);
-                    this.finishAssembling();
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                sendConfirmBroadcast("Stopped timer");
-                System.out.println("Stopped timer");
-            }
-        });
-        timerThread.setDaemon(true); // Set as daemon thread
-        timerThread.start();
-    }
-
-    public void startWaitingTimer() {
-        if (this.players.size() < 2) {
-            sendErrorBroadcast("Not enough players to start the game.");
-            return;
-        }
-        Thread waitingThread = new Thread(() -> {
-            try {
-                for(int i=0; i < LOBBY_TIME; i++){
-                    Thread.sleep(1000); // 1 second
-                    System.out.println("Waiting for players to join... " + (LOBBY_TIME - i) + " seconds left to start the game.");
-                    sendConfirmBroadcast("Waiting for players to join..." +  (LOBBY_TIME - i) + " seconds left to start the game.");
-                }
-                try {
-                    startGame();
-                } catch (Exception e) {
-                    sendErrorBroadcast("Error starting game: " +  e.getMessage());
-                    System.out.println("Error starting game: " + e.getMessage());
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                sendConfirmBroadcast(e.getMessage());
-                System.out.println("Stopped timer");
-            }
-        });
-        waitingThread.setDaemon(true); // Set as daemon thread
-        waitingThread.start();
-    }
-
-    public Player getPlayerByName(String playerName) {
-        // Cerca il giocatore nella lista dei giocatori
-        for (Player player : allPlayers) { // invece di players
-            if (player.getName().equals(playerName)) {
-                return player;
-            }
-        }
-        return null; // o lanciare un'eccezione
-    }
-
-    public ObserverManager getObserverManager() {
-        return this.observerManager;
-    }
-
-    public GameUpdateMessage createUpdateWithBuilder(String messageType, String description,
-                                                     boolean broadcastToAll, String targetPlayer,
-                                                     java.util.function.Consumer<GameUpdateMessage> builder) {
-        GameUpdateMessage update;
-        if (broadcastToAll) {
-            update = new GameUpdateMessage(messageType, description);
-        } else {
-            update = new GameUpdateMessage(messageType, description, targetPlayer);
-        }
-
-        // Permetti al builder di popolare l'update
-        builder.accept(update);
-
-        return update;
-    }
-
-    // Metodo helper per inviare l'aggiornamento
-    public void sendModelUpdate(GameUpdateMessage update) {
-        this.observerManager.sendGameUpdate(update);
-    }
-
-    private Map<String, Object> shipBoardToMap(ShipBoard shipBoard) {
-        Map<String, Object> data = new HashMap<>();
-
-        data.put("width", shipBoard.getWidth());
-        data.put("height", shipBoard.getHeight());
-        data.put("x_offset", shipBoard.getXCellsOfSet());
-        data.put("y_offset", shipBoard.getYCellsOfSet());
-        data.put("total_battery", shipBoard.getTotalBattery());
-        data.put("assembling_terminated", shipBoard.getAssemblingTerminated());
-        data.put("no_construction_errors", shipBoard.getNoConstructionErrors());
-
-        // Converti la griglia in una struttura serializzabile con dettagli dei componenti
-        List<List<Map<String, Object>>> gridData = new ArrayList<>();
-        List<List<String>> cellType = new ArrayList<>();
-
-        for (int i = 0; i < shipBoard.getHeight(); i++) {
-            List<Map<String, Object>> rowComponents = new ArrayList<>();
-            List<String> rowCellTypes = new ArrayList<>();
-
-            for (int j = 0; j < shipBoard.getWidth(); j++) {
-                int realX = j + shipBoard.getXCellsOfSet();
-                int realY = i + shipBoard.getYCellsOfSet();
-
-                if (!shipBoard.isValidCoordinates(realX, realY)) {
-                    // Cella non utilizzabile
-                    rowComponents.add(null);
-                    rowCellTypes.add("UNUSABLE");
-                } else {
-                    ShipComponent component = shipBoard.getComponent(realX, realY);
-                    if (component != null) {
-                        // Cella con componente - aggiungi dettagli
-                        Map<String, Object> componentData = getComponentDetails(component);
-                        rowComponents.add(componentData);
-                        rowCellTypes.add("OCCUPIED");
-                    } else {
-                        // Cella vuota utilizzabile
-                        rowComponents.add(null);
-                        rowCellTypes.add("EMPTY");
-                    }
-                }
-            }
-            gridData.add(rowComponents);
-            cellType.add(rowCellTypes);
-        }
-
-        data.put("grid", gridData);
-        data.put("cell_types", cellType);
-
-        return data;
-    }
-
-    // Nuovo metodo per ottenere i dettagli del componente
-    private Map<String, Object> getComponentDetails(ShipComponent component) {
-        Map<String, Object> details = new HashMap<>();
-
-        details.put("type", component.getType().toString());
-        details.put("flipped", component.isFlipped());
-        details.put("welded", component.isWelded());
-        details.put("rotated", component.getRotated());
-
-        Map<String, Integer> connectors = new HashMap<>();
-        connectors.put("NORTH", component.getConnectors(Side.NORTH));
-        connectors.put("SOUTH", component.getConnectors(Side.SOUTH));
-        connectors.put("EAST", component.getConnectors(Side.EAST));
-        connectors.put("WEST", component.getConnectors(Side.WEST));
-        details.put("connectors", connectors);
-        details.put("imageUrl", component.getImageUrl());
-
-        // Aggiungi dettagli specifici per tipo
-        switch (component.getType()) {
-            case CABIN:
-                List<InhabitantsType> inhabitants = component.getInhabitants();
-                details.put("inhabitants", inhabitants);
-                details.put("inhabitants_count", inhabitants.size());
-                if (component.getColor()!=null) { //centralcabincomponent
-                    details.put("color", ((CentralCabinComponent) component).getColor().toString());
-                }
-                break;
-
-            case CANNON:
-                details.put("pointing", component.getPointing().toString());
-                details.put("is_double", component.isDouble());
-                break;
-
-            case ENERGY_HOLDER:
-                details.put("current_batteries", component.getNumOfBatteries());
-                details.put("max_batteries", component.getSize());
-                break;
-
-            case ENGINE:
-                details.put("pointing", component.getPointing().toString());
-                details.put("is_double", component.isDouble());
-                break;
-
-            case HOLD:
-                Map<ResourceType, Integer> resources = component.getResourceMap();
-                details.put("size", component.getSize());
-                details.put("resources", resources);
-                details.put("is_special", component.isSpecial());
-                break;
-
-            case SHIELD:
-                if (component.getPointingArray() != null) {
-                    List<String> protectedSides = new ArrayList<>();
-                    for (Side side : component.getPointingArray()) {
-                        if (side != null) {
-                            protectedSides.add(side.toString());
-                        }
-                    }
-                    details.put("protected_sides", protectedSides);
-                }
-                break;
-
-            case VITAL_SUPPORT:
-                details.put("color", component.getVitalColor().toString());
-                break;
-        }
-
-        return details;
-    }
-
-    private Map<String, Object> assemblingBoardToMap(AssemblingBoard board) {
-        Map<String, Object> data = new HashMap<>();
-
-        // Converti la flipped grid in una struttura dettagliata
-        List<Map<String, Object>> flippedComponents = new ArrayList<>();
-        ShipComponent[][] grid = board.getFlippedGrid();
-
-        for (int i = 0; i < grid.length; i++) {
-            for (int j = 0; j < grid[i].length; j++) {
-                if (grid[i][j] != null) {
-                    Map<String, Object> componentData = getComponentDetails(grid[i][j]);
-                    componentData.put("x", i);
-                    componentData.put("y", j);
-                    flippedComponents.add(componentData);
-                }
-            }
-        }
-
-        data.put("flipped_components", flippedComponents);
-        data.put("unflipped_count", board.getUnflippedComponents().size());
-        data.put("grid_size", board.getFlippedGridSize());
-
-        return data;
-    }
-
-    // Metodi per mandare i messaggi più frequenti
-
-    public void sendErrorMessage(String name, String error) {
-        GameUpdateMessage update = createUpdateWithBuilder(
-                "ERROR",
-                error,
-                false,  // non broadcast, solo al giocatore specifico
-                name,
-                message -> {} // Consumer vuoto - nessun aggiornamento del model
-        );
-
-        sendModelUpdate(update);
-    }
-
-    public void sendErrorBroadcast(String error) {
-        GameUpdateMessage update = createUpdateWithBuilder(
-                "ERROR",
-                error,
-                true,  // broadcast a tutti
-                null,
-                message -> {} // Consumer vuoto - nessun aggiornamento del model
-        );
-
-        sendModelUpdate(update);
-    }
-
-    public void sendConfirmMessage(String name, String confirm) {
-        GameUpdateMessage update = createUpdateWithBuilder(
-                "CONFIRM",
-                confirm,
-                false,  // non broadcast, solo al giocatore specifico
-                name,
-                message -> {} // Consumer vuoto - nessun aggiornamento del model
-        );
-
-        sendModelUpdate(update);
-    }
-
-    public void sendConfirmBroadcast(String confirm) {
-        GameUpdateMessage update = createUpdateWithBuilder(
-                "CONFIRM",
-                confirm,
-                true,  // broadcast a tutti
-                null,
-                message -> {} // Consumer vuoto - nessun aggiornamento del model
-        );
-
-        sendModelUpdate(update);
-    }
-
-    public void updateShipBoard(Player player) {
-        Map<String, Object> shipBoardData = shipBoardToMap(player.getShipBoard());
-
-        GameUpdateMessage update = createUpdateWithBuilder(
-                "SHIP_BOARD_UPDATE",
-                "Ship board di " + player.getName() + " aggiornata",
-                false,  // non broadcast, solo al giocatore specifico
-                player.getName(),
-                message -> {
-                    message.addModelUpdate("your_ship_board", shipBoardData);
-                }
-        );
-
-        sendModelUpdate(update);
-    }
-
-    public void updateAssemblingBoard() {
-        Map<String, Object> assemblingBoardData = assemblingBoardToMap(this.assemblingBoard);
-
-        GameUpdateMessage update = createUpdateWithBuilder(
-                "ASSEMBLING_BOARD_UPDATE",
-                "Assembling board aggiornata",
-                true, // broadcast a tutti
-                null,
-                message -> {
-                    message.addModelUpdate("assembling_board", assemblingBoardData);
-                }
-        );
-
-        sendModelUpdate(update);
-    }
-
-    public void updateCardParameters(Card card) {
-        // Ottieni tutti i parametri dalla carta (nessun instanceof!)
-        Map<String, Object> updates = card.getAllParameters();
-
-        // Invia l'aggiornamento
-        GameUpdateMessage update = createUpdateWithBuilder(
-                "CARD_DRAWN",
-                "Carta pescata: " + card.getName(),
-                true,
-                null,
-                message -> {
-                    for (Map.Entry<String, Object> entry : updates.entrySet()) {
-                        message.addModelUpdate(entry.getKey(), entry.getValue());
-                    }
-                }
-        );
-
-        sendModelUpdate(update);
-    }
-
-    // In ShipBoard o dove gestisci il modello
-    public List<Map<String, Object>> serializeBookedComponents(List<ShipComponent> bookedComponents) {
-        List<Map<String, Object>> serializedComponents = new ArrayList<>();
-
-        for (ShipComponent component : bookedComponents) {
-            Map<String, Object> componentMap = serializeComponent(component);
-            serializedComponents.add(componentMap);
-        }
-
-        return serializedComponents;
-    }
-
-    // Se hai un component corrente che l'utente sta manipolando
-    public Map<String, Object> serializeHandledComponent(ShipComponent component) {
-        if (component == null) {
-            return new HashMap<>();
-        }
-        return serializeComponent(component);
-    }
-
-    private Map<String, Object> serializeComponent(ShipComponent component) {
-        Map<String, Object> componentMap = new HashMap<>();
-
-        // Proprietà base
-        componentMap.put("type", component.getType().toString());
-        componentMap.put("flipped", component.isFlipped());
-        componentMap.put("welded", component.isWelded());
-        componentMap.put("imageUrl", component.getImageUrl());
-        componentMap.put("rotated", component.getRotated());
-
-        // Connettori
-        Map<String, Integer> connectors = new HashMap<>();
-        for (Side side : Side.values()) {
-            connectors.put(side.toString(), component.getConnectors(side));
-        }
-        componentMap.put("connectors", connectors);
-
-        // Proprietà specifiche per tipo
-        switch (component.getType()) {
-            case CABIN:
-                CabinComponent cabin = (CabinComponent) component;
-                componentMap.put("inhabitants", cabin.getInhabitants().stream()
-                        .map(Enum::toString)
-                        .collect(Collectors.toList()));
-                componentMap.put("inhabitants_count", cabin.getInhabitants().size());
-                componentMap.put("color", cabin.getColor());
-                break;
-
-            case CANNON:
-                CannonComponent cannon = (CannonComponent) component;
-                componentMap.put("pointing", cannon.getPointing().toString());
-                componentMap.put("is_double", cannon.isDouble());
-                break;
-
-            case ENERGY_HOLDER:
-                EnergyHolderComponent energyHolder = (EnergyHolderComponent) component;
-                componentMap.put("current_batteries", energyHolder.getNumOfBatteries());
-                componentMap.put("max_batteries", energyHolder.getSize());
-                break;
-
-            case ENGINE:
-                EngineComponent engine = (EngineComponent) component;
-                componentMap.put("pointing", engine.getPointing().toString());
-                componentMap.put("is_double", engine.isDouble());
-                break;
-
-            case HOLD:
-                HoldComponent hold = (HoldComponent) component;
-                componentMap.put("resources", hold.getResourceMap().entrySet().stream()
-                        .collect(Collectors.toMap(
-                                e -> e.getKey().toString(),
-                                Map.Entry::getValue
-                        )));
-                componentMap.put("size", hold.getSize());
-                componentMap.put("is_special", hold.isSpecial());
-                break;
-
-            case SHIELD:
-                ShieldComponent shield = (ShieldComponent) component;
-                componentMap.put("protected_sides", Arrays.stream(shield.getPointingArray())
-                        .map(Enum::toString)
-                        .collect(Collectors.toList()));
-                break;
-
-            case VITAL_SUPPORT:
-                VitalSupportComponent vital = (VitalSupportComponent) component;
-                componentMap.put("color", vital.getVitalColor().toString());
-                break;
-        }
-
-        return componentMap;
-    }
-
     /**
-     * Metodo per shutdown completo del gioco
+     * Shuts down the game, cleans up resources, and notifies all players.
      */
     public void shutdownGame() {
         System.out.println("Shutting down Game: " + gameId);

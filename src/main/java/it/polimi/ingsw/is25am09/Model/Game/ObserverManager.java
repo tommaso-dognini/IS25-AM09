@@ -10,21 +10,32 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
+/**
+ * The {@code ObserverManager} class manages the observer pattern for a single game instance.
+ * <p>
+ * Responsibilities:
+ * <ul>
+ *   <li>Maintains and manages socket connections (VirtualView) for all players in a game.</li>
+ *   <li>Serializes and sends state and game updates to all or specific players.</li>
+ *   <li>Tracks the current state, player, card, and internal state for the game.</li>
+ *   <li>Handles cleanup and shutdown notifications for the game.</li>
+ * </ul>
+ *
+ * @see it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView
+ * @see it.polimi.ingsw.is25am09.Model.Game.Game
+ */
 public class ObserverManager {
-    // ✅ RIMUOVI SINGLETON - Ogni game avrà la propria istanza
-    // ❌ RIMOSSO: private static ObserverManager instance;
-
     // Serializzatore per convertire gli stati in messaggi
     private final Serializer serializer;
 
-    // Lista delle connessioni socket attive PER QUESTO SPECIFICO GAME
+    // Lista delle connessioni socket attive per questo specifico game
     private final List<VirtualView> connections;
 
     private final Map<String, VirtualView> playerConnections;
 
     private final Game game;
 
-    // ✅ Aggiungi identificatore del game per debug
+    // Identificatore del game per debug
     private final String gameId;
 
     // Stato corrente
@@ -34,28 +45,32 @@ public class ObserverManager {
     private int internalState;
     private String currentCardImage;
 
-    // ✅ Costruttore pubblico - non più singleton
+    /**
+     * Creates a new ObserverManager for the specified game and gameId.
+     *
+     * @param game   the game instance this manager observes
+     * @param gameId the unique identifier for the game
+     */
     public ObserverManager(Game game, String gameId) {
         this.serializer = new Serializer();
         this.connections = new ArrayList<>();
         this.playerConnections = new HashMap<>();
-
         this.game = game;
         this.gameId = gameId;
-
-        // Stato iniziale
         this.currentState = "WAITING";
         this.currentPlayer = "";
         this.currentCard = "";
         this.currentCardImage = "";
         this.internalState = 0;
-
         System.out.println("ObserverManager created for game: " + gameId);
     }
 
-    // ✅ RIMUOVI METODO SINGLETON
-    // ❌ RIMOSSO: public static synchronized ObserverManager getInstance(Game game)
-
+    /**
+     * Adds a new connection for a player to this game and sends the initial state update.
+     *
+     * @param connection the VirtualView representing the player's connection
+     * @param playerName the name of the player
+     */
     public void addConnection(VirtualView connection, String playerName) {
         synchronized (connections) {
             if (!connections.contains(connection)) {
@@ -78,10 +93,20 @@ public class ObserverManager {
         }
     }
 
+    /**
+     * Returns a copy of the list of all active connections for this game.
+     *
+     * @return a list of VirtualView connections
+     */
     public List<VirtualView> getConnections() {
         return new ArrayList<>(connections);
     }
 
+    /**
+     * Removes a connection from this game.
+     *
+     * @param connection the VirtualView to remove
+     */
     public void removeConnection(VirtualView connection) {
         synchronized (connections) {
             connections.remove(connection);
@@ -89,6 +114,9 @@ public class ObserverManager {
         }
     }
 
+    /**
+     * Updates and broadcasts the current state to all connections in this game.
+     */
     public void updateAllStates() {
         if(this.game.getCurrentPlayer()!=null) {
             this.currentPlayer = this.game.getCurrentPlayer().getName();
@@ -131,6 +159,11 @@ public class ObserverManager {
         }
     }
 
+    /**
+     * Creates a StateUpdateMessage representing the current state of the game.
+     *
+     * @return the StateUpdateMessage for the current state
+     */
     private StateUpdateMessage createStateUpdateMessage() {
         return new StateUpdateMessage(
                 currentState,
@@ -141,6 +174,12 @@ public class ObserverManager {
         );
     }
 
+    /**
+     * Converts a State object to its string representation (e.g., "WAITING", "ASSEMBLING").
+     *
+     * @param state the State to convert
+     * @return the string representation of the state
+     */
     public String stateToString(State state) {
         if (state == null) return "UNKNOWN";
 
@@ -156,6 +195,11 @@ public class ObserverManager {
         return className.toUpperCase();
     }
 
+    /**
+     * Sends a GameUpdateMessage to all or a specific player in this game.
+     *
+     * @param update the GameUpdateMessage to send
+     */
     public void sendGameUpdate(GameUpdateMessage update) {
         if(!playerConnections.isEmpty()) {
             try {
@@ -196,22 +240,47 @@ public class ObserverManager {
         }
     }
 
+    /**
+     * Returns the current state name as a string.
+     *
+     * @return the current state name
+     */
     public String getCurrentState() {
         return currentState;
     }
 
+    /**
+     * Returns the name of the current player.
+     *
+     * @return the current player's name
+     */
     public String getCurrentPlayer() {
         return currentPlayer;
     }
 
+    /**
+     * Returns the name of the current card.
+     *
+     * @return the current card's name
+     */
     public String getCurrentCard() {
         return currentCard;
     }
 
+    /**
+     * Returns the current internal state value.
+     *
+     * @return the internal state integer
+     */
     public int getInternalState() {
         return internalState;
     }
 
+    /**
+     * Removes a player's connection from this game by player name.
+     *
+     * @param playerName the name of the player to remove
+     */
     public void removePlayerConnection(String playerName) {
         VirtualView connection = playerConnections.get(playerName);
         if (connection != null) {
@@ -222,7 +291,7 @@ public class ObserverManager {
     }
 
     /**
-     * Notifica tutti i player che il gioco si sta chiudendo
+     * Notifies all players that the game is shutting down.
      */
     public void notifyGameShutdown() {
         String shutdownMessage = "Game is shutting down. Thank you for playing!";

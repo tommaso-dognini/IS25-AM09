@@ -6,7 +6,18 @@ import it.polimi.ingsw.is25am09.Model.Boards.*;
 import java.io.*;
 import java.util.*;
 
+/**
+ * Utility class for loading ship components from JSON configuration files.
+ * Parses component definitions and creates corresponding ShipComponent instances
+ * using the ShipComponentFactory.
+ */
 public class ShipComponentLoader {
+    /**
+     * Loads ship components from a JSON file.
+     * @param filePath path to the JSON file containing component definitions
+     * @return list of created ship components
+     * @throws IOException if file reading or parsing fails
+     */
     public static List<ShipComponent> loadShipComponents(String filePath) throws IOException {
         List<ShipComponent> shipComponents = new ArrayList<>();
 
@@ -20,7 +31,7 @@ public class ShipComponentLoader {
         }
 
         if (shipComponentNode == null) {
-            throw new IllegalArgumentException("Il file JSON non contiene la sezione 'components'");
+            throw new IllegalArgumentException("JSON file does not contain the 'components' section");
         }
 
         // SINGLE ENGINE

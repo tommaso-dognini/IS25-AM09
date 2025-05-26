@@ -573,7 +573,7 @@ public class GUILobbyInterface {
     private void listGames() {
         try {
             GameMessage message = new GameMessage("listGames", null);
-            server.send(message);
+            server.execute(message);
             gamesListArea.setText("🔍 Scanning space for active missions...");
         } catch (Exception e) {
             gamesListArea.setText("❌ Error scanning for missions: " + e.getMessage());
@@ -591,7 +591,7 @@ public class GUILobbyInterface {
 
         try {
             GameMessage message = new GameMessage("createGame", gameName);
-            server.send(message);
+            server.execute(message);
             gameNameField.clear();
         } catch (Exception e) {
             Platform.runLater(() -> {
@@ -611,7 +611,7 @@ public class GUILobbyInterface {
 
         try {
             GameMessage message = new GameMessage("joinGame", gameName);
-            server.send(message);
+            server.execute(message);
             joinGameField.clear();
         } catch (Exception e) {
             Platform.runLater(() -> {

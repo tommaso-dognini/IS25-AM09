@@ -1,14 +1,12 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
-import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.View.*;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
-import it.polimi.ingsw.is25am09.Model.Game.Game;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -105,7 +103,7 @@ public class GameGUI extends Application implements UI{
                 if (messageSender != null) {
                     GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
                     try {
-                        messageSender.send(quitMessage);
+                        messageSender.execute(quitMessage);
                     } catch (Exception ex) {
                         System.err.println("Error sending quit message: " + ex.getMessage());
                     }
@@ -438,7 +436,7 @@ private void showLobbyInterface() {
 
             // Invia il messaggio
             if (messageSender != null) {
-                messageSender.send(addPlayerMessage);
+                messageSender.execute(addPlayerMessage);
             } else {
                 throw new IllegalStateException("MessageHandler or ServerHandler is null");
             }
@@ -539,7 +537,7 @@ private void showLobbyInterface() {
     }
 
     /**
-     * Process a command from the UI and send it to the server
+     * Process a command from the UI and execute it to the server
      */
     public void processCommand(String action, Object... params) {
         GameMessage message = commandProcessor.createMessage(action, playerName, params);
@@ -609,7 +607,7 @@ private void showLobbyInterface() {
 
         // Send the current message
         try {
-            this.messageSender.send(message);
+            this.messageSender.execute(message);
         } catch (Exception e) {
             DialogHelper.showErrorDialog(
                     "Communication Error",

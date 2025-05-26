@@ -5,16 +5,19 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 
 /**
- * Represents the state where players take their turns in the game.
- * This implementation of the State interface delegates most of its actions to the current card,
- * allowing players to interact with card effects.
+ * The {@code TurnState} class represents the state where players take their turns in the game.
+ * This state delegates most actions to the current card, allowing players to interact with card effects.
+ * All actions not valid in this phase throw an exception.
+ *
+ * @see State
+ * @see Game
+ * @see it.polimi.ingsw.is25am09.Model.Player.Player
  */
 public class TurnState implements State {
     private final Game game;
 
-
     /**
-     * Constructor for the TurnState.
+     * Constructs a new TurnState for the specified game.
      *
      * @param game The game associated with this state
      */
@@ -22,159 +25,342 @@ public class TurnState implements State {
         this.game = game;
     }
 
-    // IN EVERY STATE
+    /**
+     * Allows a player to quit the game.
+     *
+     * @param player The player quitting the game
+     * @throws Exception If the action is not allowed
+     */
     @Override
-    public void quitGame(Player player) throws Exception{
+    public void quitGame(Player player) throws Exception {
         this.game.gameQuitGame(player);
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
-    public void leaveGame(Player player) throws Exception{
+    public void leaveGame(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void continueGame(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
-    // WAITING
+    /**
+     * Not valid in this state.
+     * @param name the name of the player to add
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void addPlayer(String name) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void startGame() throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void setBookedComponent(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void placeComponent(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void pickComponent(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void throwComponent(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param gridX the x-coordinate in the grid
+     * @param gridY the y-coordinate in the grid
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void throwComponent(Player player, int gridX, int gridY) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param gridX the x-coordinate in the grid
+     * @param gridY the y-coordinate in the grid
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void pickComponent(Player player, int gridX, int gridY) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void pickComponentFromShipBoard(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param index the index in the booked components
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void pickComponentFromBookedComponents(Player player, int index) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param nTimes the number of rotations
+     * @param clockwise true for clockwise, false for counter-clockwise
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param clockwise true for clockwise, false for counter-clockwise
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param clockwise true for clockwise, false for counter-clockwise
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void rotateComponent(Player player, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param nTimes the number of rotations
+     * @param clockwise true for clockwise, false for counter-clockwise
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param index the pile index
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void checkCardPile(Player player, int index) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void moveHourglass(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param position the position to set
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void finishAssembling(Player player, int position) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void finishAssembling() throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void startChecking() throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void removeComponent(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void endChecking() throws Exception {
         throw new Exception("Invalid action!");
     }
 
-
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @param inhabitantType the type of inhabitant
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void finishPlacingInhabitants(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void getFirstCard(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void acceptEnginePower(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void declineEnginePower(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void declineFirePower(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Not valid in this state.
+     * @param x the x-coordinate
+     * @param y the y-coordinate
+     * @param player the player
+     * @throws Exception always thrown as this action is invalid in this state
+     */
     @Override
     public void acceptFirePower(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");

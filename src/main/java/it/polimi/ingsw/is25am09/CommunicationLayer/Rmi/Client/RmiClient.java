@@ -63,10 +63,10 @@
 //        ui.run();
 //    }
 //
-//    public void send(GameMessage message) {
+//    public void execute(GameMessage message) {
 //        // Send to server via RMI
 //        try {
-//            server.send(message);
+//            server.execute(message);
 //        } catch (RemoteException e) {
 //            throw new RuntimeException(e);
 //        }

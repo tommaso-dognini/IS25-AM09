@@ -280,7 +280,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     }
 
     @Override
-    public void send(GameMessage message) {
+    public void execute(GameMessage message) {
         // Update last seen time for the sender
         String playerName = message.getPlayerName();
         if (playerName != null && !playerName.isEmpty()) {

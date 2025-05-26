@@ -2,10 +2,22 @@ package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
 import java.util.*;
 
+/**
+ * Represents a shield component that provides protection from two adjacent sides.
+ * The shield can be rotated and activated to defend against attacks.
+ * Always protects two adjacent sides simultaneously.
+ */
 public final class ShieldComponent extends ShipComponent{
     private Side[] pointing = new Side[2];
     private boolean active;
 
+    /**
+     * Constructs a new ShieldComponent with the specified parameters.
+     * The shield protects the specified side and the adjacent counter-clockwise side.
+     * @param connectorsMap map of connectors for each side of the component
+     * @param path path to the component's image
+     * @param pointing the primary side this shield should protect
+     */
     public ShieldComponent(Map<Side, Integer> connectorsMap, String path,
                            Side pointing){
         super(connectorsMap, path);
@@ -18,13 +30,18 @@ public final class ShieldComponent extends ShipComponent{
         this.active = false;
     }
 
-    //+getPointingArray() : Side[2]
+    /**
+     * Gets the array of sides this shield is currently protecting.
+     * @return array containing the two protected sides
+     */
     @Override
     public Side[] getPointingArray(){
         return pointing;
     }
 
-    //+leftRotate() : void
+    /**
+     * Rotates the shield counter-clockwise and updates both protected sides.
+     */
     @Override
     public void leftRotate(){
         super.leftRotate();
@@ -42,7 +59,9 @@ public final class ShieldComponent extends ShipComponent{
         }
     }
 
-    //+rightRotate() : void
+    /**
+     * Rotates the shield clockwise and updates both protected sides.
+     */
     @Override
     public void rightRotate(){
         super.rightRotate();
@@ -60,8 +79,11 @@ public final class ShieldComponent extends ShipComponent{
         }
     }
 
-    //+setPointingArray(sides : Side) : void
-    //imposta il lato passato e quello piu vicino in senso antiorario
+    /**
+     * Sets the pointing array for the shield.
+     * Sets the specified side and the next counter-clockwise side as protected.
+     * @param pointing the primary side to protect
+     */
     @Override
     public void setPointingArray(Side pointing ){
         this.pointing[0] = pointing;
@@ -71,13 +93,20 @@ public final class ShieldComponent extends ShipComponent{
         else if(pointing == Side.EAST) this.pointing[1] = Side.NORTH;
     }
 
-    //+isSideProtected(side : Side) : bool
+    /**
+     * Checks if a specific side is protected by this shield.
+     * @param side the side to check
+     * @return true if the side is protected, false otherwise
+     */
     @Override
     public boolean isSideProtected(Side side){
         return pointing[0] == side || pointing[1] == side;
     }
 
-    //+activate(): void
+    /**
+     * Activates the shield component.
+     * @throws Exception if activation fails
+     */
     @Override
     public void activate() throws Exception {
         try {
@@ -88,7 +117,9 @@ public final class ShieldComponent extends ShipComponent{
         this.active = true;
     }
 
-    //+refuse(): void
+    /**
+     * Deactivates the shield component.
+     */
     @Override
     public void refuse(){
         this.active = false;

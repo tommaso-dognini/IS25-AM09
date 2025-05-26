@@ -228,7 +228,7 @@ public class CLILobbyInterface {
     private void listGames() {
         try {
             GameMessage message = new GameMessage("listGames", null);
-            server.send(message);
+            server.execute(message);
             waitingForResponse = true;
             printLoading("Scanning galactic networks for active missions");
         } catch (Exception e) {
@@ -259,7 +259,7 @@ public class CLILobbyInterface {
 
         try {
             GameMessage message = new GameMessage("createGame", gameName);
-            server.send(message);
+            server.execute(message);
             waitingForResponse = true;
             printLoading("Launching mission '" + gameName + "'");
         } catch (Exception e) {
@@ -290,7 +290,7 @@ public class CLILobbyInterface {
 
         try {
             GameMessage message = new GameMessage("joinGame", gameName);
-            server.send(message);
+            server.execute(message);
             waitingForResponse = true;
             printLoading("Boarding mission '" + gameName + "'");
         } catch (Exception e) {

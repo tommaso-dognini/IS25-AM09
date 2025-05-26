@@ -49,7 +49,7 @@ public class GameManager {
     public void addToLobby(String connectionId, VirtualView connection) {
         if (!running) return;
         lobbyConnections.put(connectionId, connection);
-        System.out.println("Connection " + connectionId + " added to lobby");
+        System.out.println("[LOBBY] Connection " + connectionId + " successfully added to lobby");
     }
 
     /**
@@ -59,7 +59,7 @@ public class GameManager {
     public void removeFromLobby(String connectionId) {
         VirtualView removed = lobbyConnections.remove(connectionId);
         if (removed != null) {
-            System.out.println("Connection " + connectionId + " removed from lobby");
+            System.out.println("[LOBBY] Connection " + connectionId + " successfully removed from lobby");
         }
     }
 
@@ -82,7 +82,7 @@ public class GameManager {
                 GameInfo info = new GameInfo(gameId, playerCount, state, joinable);
                 gamesList.add(info);
             } catch (Exception e) {
-                System.err.println("Error getting info for game " + gameId + ": " + e.getMessage());
+                System.err.println("[ERROR] Failed to retrieve info for game " + gameId + ": " + e.getMessage());
             }
         }
 
@@ -101,7 +101,7 @@ public class GameManager {
 
         GameController newGame = new GameController(gameId, this);
         activeGames.put(gameId, newGame);
-        System.out.println("Created new game: " + gameId);
+        System.out.println("[GAME] Successfully created new game: " + gameId);
         return true;
     }
 
@@ -131,7 +131,7 @@ public class GameManager {
         GameController controller = activeGames.remove(gameId);
         if (controller != null) {
             controller.shutdown();
-            System.out.println("Removed game: " + gameId);
+            System.out.println("[GAME] Successfully removed and shut down game: " + gameId);
         }
     }
 
@@ -145,7 +145,7 @@ public class GameManager {
     public void routeLobbyMessage(String connectionId, GameMessage message) {
         VirtualView connection = lobbyConnections.get(connectionId);
         if (connection == null) {
-            System.err.println("Connection not found in lobby: " + connectionId);
+            System.err.println("[ERROR] Connection not found in lobby: " + connectionId);
             return;
         }
 
@@ -161,18 +161,23 @@ public class GameManager {
                     handleJoinGame(connectionId, connection, message.getGameId());
                     break;
                 default:
-                    System.err.println("Unknown lobby action: " + message.getAction());
+                    System.err.println("[ERROR] Unknown lobby action: " + message.getAction());
             }
         } catch (Exception e) {
-            System.err.println("Error handling lobby message: " + e.getMessage());
+            System.err.println("[ERROR] Failed to handle lobby message: " + e.getMessage());
             try {
                 connection.reportError("Lobby error: " + e.getMessage());
             } catch (Exception ex) {
-                System.err.println("Failed to send error message: " + ex.getMessage());
+                System.err.println("[ERROR] Failed to execute error message to client: " + ex.getMessage());
             }
         }
     }
 
+    /**
+     * Handles the request to list all available games.
+     * @param connection the client connection requesting the game list
+     * @throws RemoteException if there's an error in remote communication
+     */
     private void handleListGames(VirtualView connection) throws RemoteException {
         List<GameInfo> games = getGamesList();
 
@@ -192,6 +197,12 @@ public class GameManager {
         connection.reportError("GAMES_LIST:" + gamesList.toString());
     }
 
+    /**
+     * Handles the request to create a new game.
+     * @param connection the client connection requesting game creation
+     * @param gameId the unique identifier for the new game
+     * @throws RemoteException if there's an error in remote communication
+     */
     private void handleCreateGame(VirtualView connection, String gameId) throws RemoteException {
         if (gameId == null || gameId.trim().isEmpty()) {
             connection.reportError("Game name cannot be empty");
@@ -205,6 +216,13 @@ public class GameManager {
         }
     }
 
+    /**
+     * Handles the request to join an existing game.
+     * @param connectionId the unique identifier of the requesting connection
+     * @param connection the client connection requesting to join
+     * @param gameId the identifier of the game to join
+     * @throws RemoteException if there's an error in remote communication
+     */
     private void handleJoinGame(String connectionId, VirtualView connection, String gameId) throws RemoteException {
         if (!gameExists(gameId)) {
             connection.reportError("Game does not exist: " + gameId);
@@ -239,12 +257,12 @@ public class GameManager {
      * Notifies all connected clients before closing connections.
      */
     public void shutdown() {
-        System.out.println("Shutting down GameManager...");
+        System.out.println("[SHUTDOWN] Initiating GameManager shutdown...");
         running = false;
 
-        // Shutdown all active games
+        // Shutdown all active games and notify connected players
         for (Map.Entry<String, GameController> entry : activeGames.entrySet()) {
-            System.out.println("Shutting down game: " + entry.getKey());
+            System.out.println("[SHUTDOWN] Shutting down game: " + entry.getKey());
             try {
                 for (GameController game: activeGames.values()) {
                     List<VirtualView> connections = game.getGame().getObserverManager().getConnections();
@@ -254,21 +272,21 @@ public class GameManager {
                 }
                 entry.getValue().shutdown();
             } catch (Exception e) {
-                System.err.println("Error shutting down game " + entry.getKey() + ": " + e.getMessage());
+                System.err.println("[ERROR] Failed to shutdown game " + entry.getKey() + ": " + e.getMessage());
             }
         }
         activeGames.clear();
 
-        // Clear lobby connections
+        // Notify and clear lobby connections
         for (Map.Entry<String, VirtualView> entry : lobbyConnections.entrySet()) {
             try {
                 entry.getValue().reportError("Server shutting down");
             } catch (Exception e) {
-                System.err.println("Error notifying lobby connection " + entry.getKey() + ": " + e.getMessage());
+                System.err.println("[ERROR] Failed to notify lobby connection " + entry.getKey() + ": " + e.getMessage());
             }
         }
         lobbyConnections.clear();
 
-        System.out.println("GameManager shutdown complete");
+        System.out.println("[SHUTDOWN] GameManager shutdown completed successfully");
     }
 }
