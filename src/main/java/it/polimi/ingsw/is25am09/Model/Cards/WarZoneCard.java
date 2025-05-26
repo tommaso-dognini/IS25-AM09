@@ -357,31 +357,56 @@ public class WarZoneCard extends Card {
         }
         // for each lines
         super.getGame().setInternalState(0);
-        WarZoneLine criterion = warZoneLines[penaltyLine];
-        PenaltyLine penaltyType = penaltyLines[penaltyLine];
-        int penaltyValue = penaltyValues[penaltyLine];
+        try {
+            WarZoneLine criterion = warZoneLines[penaltyLine];
+            PenaltyLine penaltyType = penaltyLines[penaltyLine];
+            int penaltyValue = penaltyValues[penaltyLine];
 
-        // find the player with the minimum value of the criterion
-        Player targetPlayer = switch (criterion) {
-            case LESSCREWMAN -> findPlayerWithMinCrew();
-            case LESSENGINEPOWER -> findPlayerWithMinEnginePower();
-            case LESSFIREPOWER -> findPlayerWithMinFirepower();
-            default -> throw new Exception("Criterion not recognized");
-        };
+            // Find the player with the minimum value of the criterion
+            Player targetPlayer = null;
 
-        if  (targetPlayer == null) {
-            throw new Exception("No player found with the minimum value of the criterion");
-        }
-        // Apply the penalty to the target player
-        else {
-            try {
+            switch (criterion) {
+                case LESSCREWMAN:
+                    targetPlayer = findPlayerWithMinCrew();
+                    break;
+                case LESSENGINEPOWER:
+                    targetPlayer = findPlayerWithMinEnginePower();
+                    break;
+                case LESSFIREPOWER:
+                    targetPlayer = findPlayerWithMinFirepower();
+                    break;
+                default:
+                    throw new Exception("Criterion not recognized");
+            }
+
+            if (targetPlayer == null) {
+                throw new Exception("No player found with the minimum value of the criterion");
+            } else {
                 this.game.setCurrentPlayer(targetPlayer);
                 super.getGame().setInternalState(1);
+
+                // Check if player can pay the penalty
+                if (penaltyType == PenaltyLine.CREWLOSS && targetPlayer.getShipBoard().getNumTotalInhabitants() < penaltyValue) {
+                    // Not enough crew to pay penalty
+                    System.out.println("Not enough crew to pay penalty, applying partial penalty");
+                    applyPenalty(targetPlayer, targetPlayer.getShipBoard().getNumTotalInhabitants(), penaltyType);
+                    return;
+                }
+
+                // Apply the penalty to the target player
                 applyPenalty(targetPlayer, penaltyValue, penaltyType);
-            } catch (Exception e) {
-                throw new Exception("Error in applying the penalty");
             }
+        } catch (Exception e) {
+            System.err.println("Error in penalty application: " + e.getMessage());
+            // Handle the error gracefully by advancing to next state
+            this.penaltyLine++;
+            super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
+            // Re-throw with more context
+            throw new Exception("Error in applying the penalty: " + e.getMessage());
         }
+
     }
 
     @Override

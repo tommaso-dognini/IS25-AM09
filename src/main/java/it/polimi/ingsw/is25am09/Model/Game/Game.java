@@ -37,10 +37,11 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMe
 import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Server.GameManager;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class Game implements GameInterface {
+public class Game implements GameInterface, Serializable {
     // ----------------------------------------------------
     // Constants
     private static final int HOURGLASS_TIME = 6;
