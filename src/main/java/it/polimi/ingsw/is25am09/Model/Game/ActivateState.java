@@ -10,7 +10,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
  * This implementation of the State interface handles the activation of engine powers and fire powers,
  * while rejecting other actions that aren't valid in this state.
  */
-public class ActivateState implements State {
+public class ActivateState implements State{
     private final Game game;
 
 
