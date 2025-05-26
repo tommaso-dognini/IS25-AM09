@@ -8,8 +8,10 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import java.util.*;
 
 /**
- * Represents a Slavers card that extends AdvancedEnemiesCard.
- * This card manages gameplay actions involving the removal of inhabitants and rewards.
+ * Represents a Slavers card in the game.
+ * <p>
+ * Handles the logic for removing crew members, reward management, and player interactions during a slavers event.
+ * Manages state transitions, removal of inhabitants, and effect application for each slavers action.
  */
 public class SlaversCard extends AdvancedEnemiesCard {
     private final int crewNumberToRemove;
@@ -23,6 +25,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
      * @param usableOnce if the card can be used only once
      * @param game the current game instance
      * @param level the level of the card
+     * @param path the image path for the card
      * @param numCosmicCredits number of cosmic credits associated with the card
      * @param firePower the fire power of the card
      * @param crewNumberToRemove the number of crew members to remove as part of the card's effect
@@ -34,11 +37,19 @@ public class SlaversCard extends AdvancedEnemiesCard {
         this.remainingToRemove = crewNumberToRemove;
     }
 
+    /**
+     * Returns the type of this card.
+     * @return the card type string
+     */
     @Override
     public String getCardType() {
         return "SLAVERS";
     }
 
+    /**
+     * Returns a string with details specific to this card type.
+     * @return details string
+     */
     @Override
     public String getTypeSpecificDetails() {
         StringBuilder details = new StringBuilder();
@@ -49,6 +60,10 @@ public class SlaversCard extends AdvancedEnemiesCard {
         return details.toString();
     }
 
+    /**
+     * Returns a map of card-specific parameters for serialization or UI.
+     * @return a map with cosmic credits, fire power, and crew number to remove
+     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
@@ -60,7 +75,6 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
     /**
      * Returns the number of crew members to remove.
-     *
      * @return the crew number to remove
      */
     @Override
@@ -70,7 +84,6 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
     /**
      * Returns the remaining number of crew members to remove.
-     *
      * @return the remaining crew members to remove
      */
     public int getRemainingToRemove() {
@@ -79,7 +92,6 @@ public class SlaversCard extends AdvancedEnemiesCard {
 
     /**
      * Sets the remaining number of crew members to remove.
-     *
      * @param remainingToRemove the new remaining crew removal count
      */
     @Override
@@ -88,9 +100,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     }
 
     /**
-     * Removes an inhabitant from a player's cabin at the specified coordinates.
-     * Validates the game state before attempting removal.
-     *
+     * Removes an inhabitant from a player's cabin at the specified coordinates. Validates the game state before attempting removal.
      * @param player the current player
      * @param x the x coordinate on the ship board
      * @param y the y coordinate on the ship board
@@ -133,9 +143,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     }
 
     /**
-     * Sets the proper number of inhabitants to remove based on the player's ship board.
-     * It calculates the total available inhabitants and adjusts the removal count accordingly.
-     *
+     * Sets the proper number of inhabitants to remove based on the player's ship board. Calculates the total available inhabitants and adjusts the removal count accordingly.
      * @param player the current player
      * @throws Exception if the player is not authorized to perform this action
      */
@@ -171,10 +179,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     }
 
     /**
-     * Processes the attack result for the Slavers card.
-     * Compares the total fire power with the required fire power, determines victory or defeat,
-     * and updates the game state accordingly.
-     *
+     * Processes the attack result for the Slavers card. Compares the total fire power with the required fire power, determines victory or defeat, and updates the game state accordingly.
      * @param player the current player
      * @throws Exception if the action is invalid
      */
@@ -209,9 +214,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     }
 
     /**
-     * Accepts the reward for the player if the card has been defeated.
-     * Updates the player's cosmic credits and adjusts the rocket's position.
-     *
+     * Accepts the reward for the player if the card has been defeated. Updates the player's cosmic credits and adjusts the rocket's position.
      * @param player the player accepting the reward
      * @throws Exception if the reward cannot be accepted due to invalid action or card state
      */
@@ -238,9 +241,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     }
 
     /**
-     * Declines the reward for the player if the card has been defeated.
-     * Updates the game state to reflect the declined reward.
-     *
+     * Declines the reward for the player if the card has been defeated. Updates the game state to reflect the declined reward.
      * @param player the player declining the reward
      * @throws Exception if the reward cannot be declined because the card is not defeated or other invalid action
      */
@@ -264,9 +265,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
     }
 
     /**
-     * Applies the effect of the Slavers card.
-     * Delegates the processing to the attackResult method for the current player.
-     *
+     * Applies the effect of the Slavers card. Delegates the processing to the attackResult method for the current player.
      * @throws Exception if an error occurs during the effect application
      */
     @Override

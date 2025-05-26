@@ -8,7 +8,18 @@ import java.lang.reflect.Modifier;
 import java.lang.reflect.Type;
 import java.util.*;
 
+/**
+ * Serializer for Deck objects that serializes all fields, including private ones, using reflection.
+ * Handles complex types, lists, maps, enums, and nested objects for full serialization of the deck and its cards.
+ */
 public class DeckFullSerializer implements JsonSerializer<Deck> {
+    /**
+     * Serializes a Deck object to a JsonElement, including all fields and nested objects.
+     * @param deck the Deck object to serialize
+     * @param typeOfSrc the actual type (ignored)
+     * @param context the serialization context
+     * @return the serialized JsonElement
+     */
     @Override
     public JsonElement serialize(Deck deck, Type typeOfSrc, JsonSerializationContext context) {
         JsonObject deckJson = new JsonObject();
@@ -19,6 +30,11 @@ public class DeckFullSerializer implements JsonSerializer<Deck> {
         return deckJson;
     }
 
+    /**
+     * Serializes all fields of an object, including private and inherited fields, into a JsonObject.
+     * @param obj the object to serialize
+     * @param jsonObject the JsonObject to populate
+     */
     private void serializeAllFields(Object obj, JsonObject jsonObject) {
         Class<?> currentClass = obj.getClass();
 
@@ -72,6 +88,11 @@ public class DeckFullSerializer implements JsonSerializer<Deck> {
         }
     }
 
+    /**
+     * Serializes a list into a JsonArray, handling complex and primitive types.
+     * @param list the list to serialize
+     * @return the serialized JsonArray
+     */
     private JsonArray serializeList(List<?> list) {
         JsonArray jsonArray = new JsonArray();
         for (Object item : list) {
@@ -96,6 +117,11 @@ public class DeckFullSerializer implements JsonSerializer<Deck> {
         return jsonArray;
     }
 
+    /**
+     * Serializes a map into a JsonObject, handling complex and primitive types.
+     * @param map the map to serialize
+     * @return the serialized JsonObject
+     */
     private JsonObject serializeMap(Map<?, ?> map) {
         JsonObject jsonObject = new JsonObject();
         for (Map.Entry<?, ?> entry : map.entrySet()) {

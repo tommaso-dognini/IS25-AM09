@@ -14,7 +14,8 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 
 /**
  * Represents the flight board in the game.
- * The flight board tracks the positions of player rockets, hour glass, and game rewards.
+ * <p>
+ * Tracks the positions of player rockets, hourglass, and game rewards. Provides methods for managing rocket positions, hourglass movement, and reward distribution.
  */
 public class FlightBoard implements Serializable {
     private final int positionPerLap;
@@ -37,6 +38,7 @@ public class FlightBoard implements Serializable {
      * @param numHourGlassPositions Number of hour glass positions
      * @param startingPositions List of starting positions for the rockets
      * @param game Reference to the game
+     * @param path Image path for the flight board
      */
     public FlightBoard(int positionPerLap, int numHourGlassPositions, List<Integer> startingPositions, Game game, String path) {
         this.positionPerLap = positionPerLap;
@@ -189,6 +191,11 @@ public class FlightBoard implements Serializable {
         return rocketsPositions;
     }
 
+    /**
+     * Returns a map with player names and their rocket positions on the flight board.
+     *
+     * @return Map of player names and their rocket positions
+     */
     public Map<String, Integer> getRocketsPositionsView() {
         Map<String, Integer> rocketsPositions = new HashMap<>();
         for (int i = 1; i <= this.positionPerLap; i++) {

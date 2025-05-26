@@ -23,6 +23,12 @@ import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Represents a game session, managing all game logic, state transitions, player actions, and communication with the UI.
+ * <p>
+ * Handles player management, game phases, card and board management, resource tracking, and event notifications.
+ * Provides methods for all game actions, including player moves, state changes, and error handling.
+ */
 public class Game implements GameInterface, Serializable {
     // ----------------------------------------------------
     // Constants
@@ -77,6 +83,12 @@ public class Game implements GameInterface, Serializable {
     // Constructors
     //--------------------------------------------------------
 
+    /**
+     * Creates a new game instance, initializing player lists, resource maps, and game state.
+     *
+     * @param gameId     the unique identifier for the game
+     * @param gameManager the manager responsible for handling game operations
+     */
     public Game(String gameId, GameManager gameManager) {
         this.allPlayers = new ArrayList<>();
         this.disconnectedPlayers = new ArrayList<>();
@@ -112,15 +124,29 @@ public class Game implements GameInterface, Serializable {
         this.observerManager = new ObserverManager(this, this.gameId);
     }
 
+    /**
+     * Gets the GameManager associated with this game.
+     *
+     * @return the GameManager instance
+     */
     public GameManager getGameManager() {
         return this.gameManager;
     }
 
+    /**
+     * Gets the unique identifier for the game.
+     *
+     * @return the game ID
+     */
     public String getGameId(){
         return this.gameId;
     }
 
-    // Initializes the game loading FlightBoard, ShipComponents and Cards and resources
+    /**
+     * Initializes the game by loading the flight board, ship components, cards, and resources from the specified JSON file.
+     *
+     * @throws Exception if an error occurs during game initialization
+     */
     private void initGame() throws Exception {
         // load json path
         String path = "src/data.json";
@@ -267,8 +293,12 @@ public class Game implements GameInterface, Serializable {
     // FSM
     //--------------------------------------------------------
 
+    /**
+     * Allows a player to quit the game, triggering the quitGame method of the current state.
+     *
+     * @param player the player who wants to quit
+     */
     // IN EVERY STATE
-    // leaves the game without being in the final ranking
     public void quitGame(Player player)  {
         try{
             this.currentState.quitGame(player);
@@ -278,6 +308,11 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Allows a player to leave the game, triggering the leaveGame method of the current state.
+     *
+     * @param player the player who wants to leave
+     */
     public void leaveGame(Player player)  {
         try{
             this.currentState.leaveGame(player);
@@ -288,6 +323,12 @@ public class Game implements GameInterface, Serializable {
     }
 
     // NEW: Find a disconnected player by name
+    /**
+     * Finds a disconnected player by their name.
+     *
+     * @param name the name of the player to find
+     * @return the Player object if found, null otherwise
+     */
     private Player findDisconnectedPlayer(String name) {
         return disconnectedPlayers.stream()
                 .filter(player -> player.getName().equals(name))
@@ -296,6 +337,11 @@ public class Game implements GameInterface, Serializable {
     }
 
     // NEW: Handle player reconnection
+    /**
+     * Handles the reconnection of a player, restoring their previous game state and updating all players about the reconnection.
+     *
+     * @param player the player who is reconnecting
+     */
     public void reconnectPlayer(Player player) {
         // Remove from disconnected and add back to active and all players
         disconnectedPlayers.remove(player);
@@ -375,6 +421,11 @@ public class Game implements GameInterface, Serializable {
     }
 
     // NEW: Send complete game state to reconnected player
+    /**
+     * Sends the complete game state to a reconnected player, including their ship board, booked components, and handled component.
+     *
+     * @param player the reconnected player
+     */
     private void sendGameStateToPlayer(Player player) {
         Map<String, Object> shipBoardData = shipBoardToMap(player.getShipBoard());
         Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
@@ -404,17 +455,31 @@ public class Game implements GameInterface, Serializable {
     }
 
     // NEW: Get disconnected players
+    /**
+     * Gets a list of currently disconnected players.
+     *
+     * @return a list of disconnected players
+     */
     @Override
     public List<Player> getDisconnectedPlayers() {
         return new ArrayList<>(disconnectedPlayers);
     }
 
     // NEW: Check if a player is disconnected
+    /**
+     * Checks if a player is currently disconnected.
+     *
+     * @param playerName the name of the player to check
+     * @return true if the player is disconnected, false otherwise
+     */
     public boolean isPlayerDisconnected(String playerName) {
         return disconnectedPlayers.stream().anyMatch(p -> p.getName().equals(playerName));
     }
 
     // Nuovo metodo da aggiungere
+    /**
+     * Starts the last player timer, which counts down and triggers game ending or final ranking if the last player is not reconnected in time.
+     */
     private void startLastPlayerTimer() {
         // Ferma eventuali timer precedenti
         stopLastPlayerTimer();
@@ -483,6 +548,9 @@ public class Game implements GameInterface, Serializable {
     }
 
     // Metodo per fermare il timer
+    /**
+     * Stops the last player timer if it is active.
+     */
     private void stopLastPlayerTimer() {
         lastPlayerTimerActive = false;
 
@@ -497,6 +565,9 @@ public class Game implements GameInterface, Serializable {
     }
 
     // Metodo per controllare se è necessario avviare/fermare il timer
+    /**
+     * Checks if the last player timer should be started or stopped based on the current game state and player connections.
+     */
     private void checkLastPlayerTimer() {
         // Il timer si avvia SOLO quando:
         // 1. Solo 1 player può vincere (allPlayers.size() == 1)
@@ -530,6 +601,11 @@ public class Game implements GameInterface, Serializable {
     }
 
     //WAITING
+    /**
+     * Adds a new player to the game, handling reconnection if the player was previously disconnected.
+     *
+     * @param name the name of the player to add
+     */
     public void addPlayer(String name) {
         try{
             Player disconnectedPlayer = findDisconnectedPlayer(name);
@@ -595,6 +671,9 @@ public class Game implements GameInterface, Serializable {
 
     }
 
+    /**
+     * Starts the game, transitioning the state from WAITING to ASSEMBLING and initializing player ship boards.
+     */
     // after checking goes to ASSEMBLING
     public void startGame() {
         try{
@@ -630,13 +709,19 @@ public class Game implements GameInterface, Serializable {
             sendErrorBroadcast(e.getMessage());
             System.out.println(e);
         }
-
+         
 
     }
 
 
     //ASSEMBLING
 
+    /**
+     * Checks the specified card pile for a player, triggering the checkCardPile method of the current state.
+     *
+     * @param player the player who is checking the card pile
+     * @param index  the index of the card pile to check
+     */
     public void checkCardPile(Player player, int index) {
         try {
             this.currentState.checkCardPile(player, index);
@@ -673,6 +758,11 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Sets the booked component for a player, triggering the setBookedComponent method of the current state.
+     *
+     * @param player the player who is setting the booked component
+     */
     public void setBookedComponent(Player player) {
         try{
             this.currentState.setBookedComponent(player);
@@ -694,6 +784,11 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Picks a component for a player, triggering the pickComponent method of the current state.
+     *
+     * @param player the player who is picking the component
+     */
     public void pickComponent(Player player) {
         try{
             this.currentState.pickComponent(player);
@@ -716,6 +811,13 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Picks a component for a player from the specified grid coordinates, triggering the pickComponent method of the current state.
+     *
+     * @param player the player who is picking the component
+     * @param gridX  the x-coordinate of the component in the grid
+     * @param gridY  the y-coordinate of the component in the grid
+     */
     public void pickComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.pickComponent(player, gridX, gridY);
@@ -738,6 +840,13 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Picks a component from the player's ship board, triggering the pickComponentFromShipBoard method of the current state.
+     *
+     * @param player the player who is picking the component
+     * @param x      the x-coordinate of the component on the ship board
+     * @param y      the y-coordinate of the component on the ship board
+     */
     public void pickComponentFromShipBoard(Player player, int x, int y) {
         try{
             this.currentState.pickComponentFromShipBoard(player, x, y);
@@ -773,6 +882,12 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Picks a component from the player's booked components, triggering the pickComponentFromBookedComponents method of the current state.
+     *
+     * @param player the player who is picking the component
+     * @param index  the index of the component in the booked components
+     */
     public void pickComponentFromBookedComponents(Player player, int index)  {
         try {
             this.currentState.pickComponentFromBookedComponents(player, index);
@@ -794,6 +909,13 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Places a component on the player's ship board at the specified coordinates, triggering the placeComponent method of the current state.
+     *
+     * @param player the player who is placing the component
+     * @param x      the x-coordinate on the ship board where the component will be placed
+     * @param y      the y-coordinate on the ship board where the component will be placed
+     */
     public void placeComponent(Player player, int x, int y) {
         try{
             this.currentState.placeComponent(player, x, y);
@@ -815,6 +937,11 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Throws away the currently handled component for a player, triggering the throwComponent method of the current state.
+     *
+     * @param player the player who is throwing the component
+     */
     public void throwComponent(Player player) {
         try{
             this.currentState.throwComponent(player);
@@ -837,6 +964,13 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Throws away a component from the specified grid coordinates for a player, triggering the throwComponent method of the current state.
+     *
+     * @param player the player who is throwing the component
+     * @param gridX  the x-coordinate of the component in the grid
+     * @param gridY  the y-coordinate of the component in the grid
+     */
     public void throwComponent(Player player, int gridX, int gridY) {
         try{
             this.currentState.throwComponent(player, gridX, gridY);
@@ -859,6 +993,15 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Rotates a component on the ship board at the specified coordinates for a player, triggering the rotateComponent method of the current state.
+     *
+     * @param player   the player who is rotating the component
+     * @param x        the x-coordinate of the component on the ship board
+     * @param y        the y-coordinate of the component on the ship board
+     * @param nTimes   the number of times to rotate the component
+     * @param clockwise true if the rotation is clockwise, false otherwise
+     */
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, nTimes, clockwise);
@@ -879,6 +1022,14 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Rotates a component on the ship board at the specified coordinates for a player, triggering the rotateComponent method of the current state.
+     *
+     * @param player   the player who is rotating the component
+     * @param x        the x-coordinate of the component on the ship board
+     * @param y        the y-coordinate of the component on the ship board
+     * @param clockwise true if the rotation is clockwise, false otherwise
+     */
     public void rotateComponent(Player player, int x, int y, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, clockwise);
@@ -899,6 +1050,12 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Rotates the currently handled component for a player, triggering the rotateComponent method of the current state.
+     *
+     * @param player   the player who is rotating the component
+     * @param clockwise true if the rotation is clockwise, false otherwise
+     */
     public void rotateComponent(Player player, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, clockwise);
@@ -919,6 +1076,13 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Rotates the currently handled component for a player a specified number of times, triggering the rotateComponent method of the current state.
+     *
+     * @param player   the player who is rotating the component
+     * @param nTimes   the number of times to rotate the component
+     * @param clockwise true if the rotation is clockwise, false otherwise
+     */
     public void rotateComponent(Player player, int nTimes, boolean clockwise) {
         try {
             this.currentState.rotateComponent(player, nTimes, clockwise);
@@ -939,6 +1103,11 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Moves the hourglass for a player, triggering the moveHourglass method of the current state.
+     *
+     * @param player the player who is moving the hourglass
+     */
     public void moveHourglass(Player player) {
         try {
             this.currentState.moveHourglass(player);
@@ -972,6 +1141,12 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Finishes the assembling phase for a player, updating the game state and notifying all players.
+     *
+     * @param player   the player who is finishing the assembling phase
+     * @param position the position to which the player is moving their rocket
+     */
     public void finishAssembling(Player  player, int position) {
         try {
             this.currentState.finishAssembling(player, position);
@@ -999,10 +1174,13 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
 
     }
 
+    /**
+     * Finishes the assembling phase for all players, updating the game state and notifying all players.
+     */
     public void finishAssembling() {
         try {
             this.currentState.finishAssembling();
@@ -1028,7 +1206,7 @@ public class Game implements GameInterface, Serializable {
             sendErrorBroadcast(e.getMessage());
             System.out.println(e);
         }
-
+         
 
     }
 
@@ -1040,6 +1218,13 @@ public class Game implements GameInterface, Serializable {
 
     //SHIP_CHECKING
     //removes and add to the slush pile
+    /**
+     * Removes a component from the ship board for a player, triggering the removeComponent method of the current state.
+     *
+     * @param player the player from whose ship board the component will be removed
+     * @param x      the x-coordinate of the component on the ship board
+     * @param y      the y-coordinate of the component on the ship board
+     */
     public void removeComponent(Player player, int x, int y) {
         try {
             this.currentState.removeComponent(player, x, y);
@@ -1049,6 +1234,11 @@ public class Game implements GameInterface, Serializable {
             System.out.println(e);
         }
     }
+    /**
+     * Ends the checking phase for a player, triggering the endChecking method of the current state.
+     *
+     * @param player the player who is ending the checking phase
+     */
     public void endChecking(Player player) {
         try {
             this.currentState.endChecking();
@@ -1057,16 +1247,19 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
 
     }
+    /**
+     * Starts the checking phase, transitioning the game state to allow ship checking.
+     */
     public void startChecking() {
         try {
             this.currentState.startChecking();
         } catch (Exception e) {
             System.out.println(e);
         }
-
+         
 
     }
     // if every player has finished checking, does:
@@ -1076,6 +1269,14 @@ public class Game implements GameInterface, Serializable {
     // goes to INHABITANTS_PLACING
 
     // INHABITANTS_PLACING
+    /**
+     * Places an inhabitant on the ship board for a player, triggering the placeInhabitant method of the current state.
+     *
+     * @param player        the player who is placing the inhabitant
+     * @param inhabitantType the type of the inhabitant to place
+     * @param x             the x-coordinate on the ship board where the inhabitant will be placed
+     * @param y             the y-coordinate on the ship board where the inhabitant will be placed
+     */
     public void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) {
         try {
             this.currentState.placeInhabitant(player, inhabitantType, x, y);
@@ -1085,6 +1286,11 @@ public class Game implements GameInterface, Serializable {
             System.out.println(e);
         }
     }
+    /**
+     * Finishes the placing of inhabitants for a player, transitioning to the next game phase if all players have finished.
+     *
+     * @param player the player who is finishing the placing of inhabitants
+     */
     public void finishPlacingInhabitants(Player player) {
         try {
             this.currentState.finishPlacingInhabitants(player);
@@ -1097,15 +1303,20 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
 
     }
     // if every player has finished placing, does:
     // go to DRAWING
-
+    
 
     //DRAWING
     //Inside it does applyEffect()
+    /**
+     * Allows a player to draw the first card of the round, transitioning the game state and updating the player with the drawn card details.
+     *
+     * @param player the player who is drawing the card
+     */
     public void getFirstCard(Player player) {
         try {
             this.currentState.getFirstCard(player);
@@ -1117,12 +1328,18 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
 
-    // then goes to ACTIVATE or TURN based on the card
+        // then goes to ACTIVATE or TURN based on the card
 
     //ACTIVATE
+    /**
+     * Accepts engine power for a component at the specified coordinates for the given player.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player accepting engine power
+     */
     public void acceptEnginePower(int x, int y, Player player) {
         try{
             this.currentState.acceptEnginePower(x, y, player);
@@ -1131,8 +1348,14 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Declines engine power for a component at the specified coordinates for the given player.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player declining engine power
+     */
     public void declineEnginePower(int x, int y, Player player) {
         try{
             this.currentState.declineEnginePower(x, y, player);
@@ -1141,8 +1364,14 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Declines fire power for a component at the specified coordinates for the given player.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player declining fire power
+     */
     public void declineFirePower(int x, int y, Player player) {
         try{
             this.currentState.declineFirePower(x, y, player);
@@ -1151,8 +1380,14 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Accepts fire power for a component at the specified coordinates for the given player.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player accepting fire power
+     */
     public void acceptFirePower(int x, int y, Player player) {
         try{
             this.currentState.acceptFirePower(x, y, player);
@@ -1161,11 +1396,15 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
     // goes to TURN after the needed number of activations (for all players)
 
     //TURN
+    /**
+     * Accepts payment and rewards for the given player at the end of the turn.
+     * @param player the player receiving payment and rewards
+     */
     public void acceptPaymentAndReward(Player player) {
         try{
             this.currentState.acceptPaymentAndReward(player);
@@ -1173,8 +1412,14 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Removes an asteroid at the specified coordinates for the given player.
+     * @param x the x coordinate of the asteroid
+     * @param y the y coordinate of the asteroid
+     * @param player the player removing the asteroid
+     */
     public void removeAstro(int x, int y, Player player) {
         try{
             this.currentState.removeAstro(x, y, player);
@@ -1182,8 +1427,12 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Declines the current turn for the given player.
+     * @param player the player declining the turn
+     */
     public void decline(Player player) {
         try{
             this.currentState.decline(player);
@@ -1191,8 +1440,12 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Accepts the current turn for the given player.
+     * @param player the player accepting the turn
+     */
     public void accept(Player player) {
         try{
             this.currentState.accept(player);
@@ -1200,8 +1453,12 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Stops the effect for the given player and updates their shipboard state.
+     * @param player the player stopping the effect
+     */
     public void stopEffect(Player player) {
         try{
             this.currentState.stopEffect(player);
@@ -1211,8 +1468,16 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Removes resources of a specific type and quantity from the specified coordinates for the given player.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param resourceType the type of resource to remove
+     * @param quantity the quantity of resources to remove
+     * @param player the player removing the resources
+     */
     public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) {
         try {
             this.currentState.removeResources(x, y, resourceType, quantity, player);
@@ -1222,6 +1487,14 @@ public class Game implements GameInterface, Serializable {
             System.out.println(e);
         }
     }
+    /**
+     * Adds resources of a specific type and quantity to the specified coordinates for the given player.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param resourceType the type of resource to add
+     * @param quantity the quantity of resources to add
+     * @param player the player receiving the resources
+     */
     public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) {
         try {
             this.currentState.addResources(x, y, resourceType, quantity, player);
@@ -1231,6 +1504,11 @@ public class Game implements GameInterface, Serializable {
             System.out.println(e);
         }
     }
+    /**
+     * Chooses a planet for the given player based on the planet index.
+     * @param player the player choosing the planet
+     * @param planetIndex the index of the planet to choose
+     */
     public void choosePlanet(Player player, int planetIndex) {
         try {
             this.currentState.choosePlanet(player, planetIndex);
@@ -1238,8 +1516,14 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Removes a battery from a component at the specified coordinates for the given player.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player removing the battery
+     */
     public void removeBatteryFromComponent(int x, int y, Player player) {
         try {
             this.currentState.removeBatteryFromComponent(x, y, player);
@@ -1248,8 +1532,15 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Removes a specific quantity of rare resources from the specified coordinates for the given player.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param quantity the quantity of rare resources to remove
+     * @param player the player removing the rare resources
+     */
     public void removeRare(int x, int y, int quantity, Player player) {
         try {
             this.currentState.removeRare(x, y, quantity, player);
@@ -1257,8 +1548,13 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Rolls the shot dice for the given player.
+     * @param player the player rolling the shot dice
+     * @param dice the dice to roll
+     */
     public void rollShotDice(Player player, Dice dice) {
         try {
             this.currentState.rollShotDice(player, dice);
@@ -1266,8 +1562,12 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Declines the shield activation for the given player.
+     * @param player the player declining the shield activation
+     */
     public void declineShield(Player player) {
         try {
             this.currentState.declineShield(player);
@@ -1275,8 +1575,14 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Activates the shield for the given player at the specified coordinates.
+     * @param player the player activating the shield
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
     public void activateShield(Player player, int x, int y) {
         try {
             this.currentState.activateShield(player, x, y);
@@ -1284,8 +1590,13 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Rolls the meteor dice for the given player.
+     * @param player the player rolling the meteor dice
+     * @param dice the dice to roll
+     */
     public void rollMeteorDice(Player player, Dice dice) {
         try {
             this.currentState.rollMeteorDice(player, dice);
@@ -1293,8 +1604,14 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Activates the double cannon for the given player at the specified coordinates.
+     * @param player the player activating the double cannon
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
     public void activateDoubleCannon(Player player, int x, int y) {
         try {
             this.currentState.activateDoubleCannon(player, x, y);
@@ -1302,8 +1619,12 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Declines the double cannon activation for the given player.
+     * @param player the player declining the double cannon activation
+     */
     public void declineDoubleCannon(Player player) {
         try {
             this.currentState.declineDoubleCannon(player);
@@ -1311,8 +1632,12 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Accepts the reward for the given player.
+     * @param player the player accepting the reward
+     */
     public void acceptReward(Player player) {
         try {
             this.currentState.acceptReward(player);
@@ -1320,8 +1645,12 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Declines the reward for the given player.
+     * @param player the player declining the reward
+     */
     public void declineReward(Player player) {
         try {
             this.currentState.declineReward(player);
@@ -1329,8 +1658,14 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Removes an inhabitant from the specified coordinates for the given player.
+     * @param player the player removing the inhabitant
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
     public void removeAnInhabitant(Player player, int x, int y) {
         try {
             this.currentState.removeAnInhabitant(player, x, y);
@@ -1338,8 +1673,12 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
+    /**
+     * Applies the effect of the current card for the given player.
+     * @param player the player applying the effect
+     */
     public void applyEffect(Player player) {
         try {
             this.currentState.applyEffect(player);
@@ -1347,10 +1686,16 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
 
     // callable also from ACTIVATE //method of current card
+    /**
+     * Removes a battery from a component at the specified coordinates for the given player.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player removing the battery
+     */
     public void removeBattery(int x, int y, Player player) {
         try {
             this.currentState.removeBattery(x, y, player);
@@ -1358,7 +1703,7 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
 
     // automatic function inside every method
@@ -1370,6 +1715,9 @@ public class Game implements GameInterface, Serializable {
     // if last player, Stop effect and go to USE_BOOKED_COMPONENT
     // if cards are finished move to REWARD
 
+    /**
+     * Checks and manages the turn transition for the current game state.
+     */
     public void checkTurn() {
         try {
             this.currentState.checkTurn();
@@ -1380,6 +1728,11 @@ public class Game implements GameInterface, Serializable {
     }
 
     //REWARD
+    /**
+     * Chooses the best ship among players based on votes.
+     * @param player the player casting the vote
+     * @param playerWithBestShip the player with the best ship
+     */
     public void chooseBestShip(Player player, Player playerWithBestShip) {
         try {
             this.currentState.chooseBestShip(player, playerWithBestShip);
@@ -1388,7 +1741,7 @@ public class Game implements GameInterface, Serializable {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
         }
-
+         
     }
 
     //END
@@ -1398,22 +1751,42 @@ public class Game implements GameInterface, Serializable {
     // ----------------------------------------------------
     // Game methods
     // ----------------------------------------------------
+    /**
+     * Gets the current position of the hourglass in the game.
+     * @return the hourglass position
+     */
     public int getHourGlassPosition(){
         return this.flightBoard.getHourGlassPosition();
     }
 
+    /**
+     * Gets the total number of positions the hourglass can occupy.
+     * @return the number of hourglass positions
+     */
     public int getNumHourGlassPositions(){
         return this.flightBoard.getNumHourGlassPositions();
     }
 
+    /**
+     * Sets the player ranking before drawing cards.
+     * @param list the list of players in ranking order
+     */
     public void setPlayerRankingBeforeDrawing(List<Player> list){
         this.playerRankingBeforeDrawing = list;
     }
 
+    /**
+     * Gets the player ranking before drawing cards.
+     * @return the list of players in ranking order
+     */
     public List<Player> getPlayerRankingBeforeDrawing(){
         return this.playerRankingBeforeDrawing;
     }
 
+    /**
+     * Sets the current state of the game.
+     * @param state the new state to set
+     */
     public void setState(State state) {
         this.currentState = state;
         if(this.currentCard!=null) {
@@ -1422,13 +1795,26 @@ public class Game implements GameInterface, Serializable {
         this.internalState = 0;
         this.observerManager.updateAllStates();
     }
+    /**
+     * Gets the current state of the game.
+     * @return the current state
+     */
     public State getState() {
         return this.currentState;
     }
+    /**
+     * Gets the map of all states in the game.
+     * @return the states map
+     */
     public Map<String, State> getStatesMap() {
         return this.statesMap;
     }
 
+    /**
+     * Handles a player leaving the game, updating all necessary states and notifying other players.
+     * @param player the player leaving the game
+     * @throws Exception if an error occurs during the process
+     */
     public void gameLeaveGame(Player player) throws Exception{
         this.players.remove(player);
         this.playerRankingBeforeDrawing.remove(player);
@@ -1457,6 +1843,10 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Continues the game for the given player, allowing them to make their move or action.
+     * @param player the player continuing the game
+     */
     public void continueGame(Player player) {
         try{
             this.currentState.continueGame(player);
@@ -1466,6 +1856,10 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Handles a player quitting the game, saving their position and updating all necessary states.
+     * @param player the player quitting the game
+     */
     public void gameQuitGame(Player player) {
         try {
             int rocketPosition = this.flightBoard.getRocketPosition(player.getRocket());
@@ -1527,11 +1921,22 @@ public class Game implements GameInterface, Serializable {
         System.out.println("Player " + player.getName() + " disconnected from game " + gameId);
     }
 
+    /**
+     * Adds a player to the game, updating all necessary states and notifying other players.
+     * @param player the player to add
+     */
     public void gameAddPlayer(Player player) {
         this.players.add(player);
         this.allPlayers.add(player);
     }
 
+    /**
+     * Places an inhabitant of a specific type at the specified coordinates for the given player.
+     * @param player the player placing the inhabitant
+     * @param inhabitantType the type of inhabitant to place
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
     public void gamePlaceInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) {
         ShipComponent selected;
         try {
@@ -1551,26 +1956,50 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Gets the current player in the game.
+     * @return the current player
+     */
     public Player getCurrentPlayer() {
         return this.currentPlayer;
     }
 
+    /**
+     * Gets the assembling board of the game.
+     * @return the assembling board
+     */
     public AssemblingBoard getAssemblingBoard() {
         return this.assemblingBoard;
     }
 
+    /**
+     * Gets the flight board of the game.
+     * @return the flight board
+     */
     public FlightBoard getFlightBoard() {
         return this.flightBoard;
     }
 
+    /**
+     * Gets the list of players in the game.
+     * @return the list of players
+     */
     public List<Player> getPlayers() {
         return this.players;
     }
 
+    /**
+     * Gets the number of players in the game.
+     * @return the number of players
+     */
     public int getNumberOfPlayers() {
         return this.players.size();
     }
 
+    /**
+     * Sets the current player for the game.
+     * @param player the player to set as current
+     */
     public void setCurrentPlayer(Player player) {
         this.currentPlayer = player;
         if (this.currentCard != null) {
@@ -1579,31 +2008,62 @@ public class Game implements GameInterface, Serializable {
         this.observerManager.updateAllStates();
     }
 
+    /**
+     * Gets the deck used in the game.
+     * @return the deck
+     */
     public Deck getDeck() {
         return this.deck;
     }
 
+    /**
+     * Sets the deck to be used in the game.
+     * @param deck the deck to set
+     */
     public void setDeck(Deck deck) {
         this.deck = deck;
     }
 
+    /**
+     * Gets the current card being used in the game.
+     * @return the current card
+     */
     public Card getCurrentCard() {
         return this.currentCard;
     }
 
+    /**
+     * Gets the internal state of the game.
+     * @return the internal state
+     */
     public int getInternalState() {
         return this.internalState;
     }
 
+    /**
+     * Sets the internal state of the game.
+     * @param i the new internal state
+     */
     public void setInternalState(int i) {
         this.internalState = i;
-        this.observerManager.updateAllStates();
+         this.observerManager.updateAllStates();
     }
 
+    /**
+     * Adds a quantity of resources of a specific type to the available resources in the game.
+     * @param resourceType the type of resource to add
+     * @param quantity the quantity of resource to add
+     */
     public void addResources(ResourceType resourceType, int quantity) {
         this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) - quantity);
     }
 
+    /**
+     * Removes a quantity of resources of a specific type from the available resources in the game.
+     * @param resourceType the type of resource to remove
+     * @param quantity the quantity of resource to remove
+     * @throws Exception if the resource quantity is not available
+     */
     public void removeResources(ResourceType resourceType, int quantity) throws Exception {
         if(this.availableResourceMap.get(resourceType)>=quantity){
             this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) + quantity);
@@ -1612,28 +2072,54 @@ public class Game implements GameInterface, Serializable {
         }
     }
 
+    /**
+     * Gets the list of all players, including those not currently in the game.
+     * @return the list of all players
+     */
     public List<Player> getAllPlayers(){
         return this.allPlayers;
     }
 
+    /**
+     * Gets the map of available resources and their quantities.
+     * @return the available resources map
+     */
     public Map<ResourceType, Integer> getAvailableResources() {
         return this.availableResourceMap;
     }
 
+    /**
+     * Gets the current game level.
+     * @return the game level
+     */
     public int getGameLevel() {
         return this.gameLevel;
     }
 
+    /**
+     * Sets the current card for the game and updates the game state.
+     * @param card the card to set as current
+     */
     public void setCurrentCard(Card card) {
         this.currentCard = card;
         this.observerManager.updateAllStates();
     }
 
+    /**
+     * Gets a specific pile deck by index.
+     * @param i the index of the pile deck (2, 3, or 4)
+     * @return the pile deck
+     * @throws Exception if the index is invalid
+     */
     public PileDeck getPileDeck(int i) throws Exception {
         if(i<1 || i>4) throw new Exception("Invalid visible pile deck index (2, 3 or 4)");
         return this.pileDecks[i-1];
     }
 
+    /**
+     * Gets all cards from the visible pile decks.
+     * @return the list of cards in the visible piles
+     */
     public List<Card> getPileCards(){
         List<Card> cards = new ArrayList<>();
         for(PileDeck pileDeck : this.pileDecks){
@@ -1642,6 +2128,10 @@ public class Game implements GameInterface, Serializable {
         return cards;
     }
 
+    /**
+     * Starts the hourglass timer, triggering the moveHourglass method when time is up.
+     * @param timer the hourglass timer to start
+     */
     public void startHourGlassTimer(HourGlass timer) {
         Thread timerThread = new Thread(() -> {
             try {
@@ -1663,6 +2153,9 @@ public class Game implements GameInterface, Serializable {
         timerThread.start();
     }
 
+    /**
+     * Starts the waiting timer in the lobby, counting down until the game starts or players are insufficient.
+     */
     public void startWaitingTimer() {
         if (this.players.size() < 2) {
             sendErrorBroadcast("Not enough players to start the game.");
@@ -1691,6 +2184,11 @@ public class Game implements GameInterface, Serializable {
         waitingThread.start();
     }
 
+    /**
+     * Finds a player by their name in the list of all players.
+     * @param playerName the name of the player to find
+     * @return the player object if found, null otherwise
+     */
     public Player getPlayerByName(String playerName) {
         // Cerca il giocatore nella lista dei giocatori
         for (Player player : allPlayers) { // invece di players
@@ -1701,10 +2199,23 @@ public class Game implements GameInterface, Serializable {
         return null; // o lanciare un'eccezione
     }
 
+    /**
+     * Gets the observer manager for handling player connections and disconnections.
+     * @return the observer manager
+     */
     public ObserverManager getObserverManager() {
         return this.observerManager;
     }
 
+    /**
+     * Creates a game update message with the specified parameters, allowing for custom model updates.
+     * @param messageType the type of message
+     * @param description the description of the message
+     * @param broadcastToAll whether the message should be broadcast to all players
+     * @param targetPlayer the specific player to target (if any)
+     * @param builder a consumer to build the model updates for the message
+     * @return the created game update message
+     */
     public GameUpdateMessage createUpdateWithBuilder(String messageType, String description,
                                                      boolean broadcastToAll, String targetPlayer,
                                                      java.util.function.Consumer<GameUpdateMessage> builder) {
@@ -1722,10 +2233,19 @@ public class Game implements GameInterface, Serializable {
     }
 
     // Metodo helper per inviare l'aggiornamento
+    /**
+     * Sends a model update message to the observer manager.
+     * @param update the game update message to send
+     */
     public void sendModelUpdate(GameUpdateMessage update) {
         this.observerManager.sendGameUpdate(update);
     }
 
+    /**
+     * Converts the shipboard state to a serializable map structure for updates.
+     * @param shipBoard the shipboard to convert
+     * @return the map representing the shipboard state
+     */
     private Map<String, Object> shipBoardToMap(ShipBoard shipBoard) {
         Map<String, Object> data = new HashMap<>();
 
@@ -1778,6 +2298,11 @@ public class Game implements GameInterface, Serializable {
     }
 
     // Nuovo metodo per ottenere i dettagli del componente
+    /**
+     * Gets the details of a ship component as a map structure.
+     * @param component the component to get details from
+     * @return the map representing the component details
+     */
     private Map<String, Object> getComponentDetails(ShipComponent component) {
         Map<String, Object> details = new HashMap<>();
 
@@ -1847,6 +2372,11 @@ public class Game implements GameInterface, Serializable {
         return details;
     }
 
+    /**
+     * Converts the assembling board state to a serializable map structure for updates.
+     * @param board the assembling board to convert
+     * @return the map representing the assembling board state
+     */
     private Map<String, Object> assemblingBoardToMap(AssemblingBoard board) {
         Map<String, Object> data = new HashMap<>();
 
@@ -1874,6 +2404,11 @@ public class Game implements GameInterface, Serializable {
 
     // Metodi per mandare i messaggi più frequenti
 
+    /**
+     * Sends an error message to a specific player.
+     * @param name the name of the player
+     * @param error the error message to send
+     */
     public void sendErrorMessage(String name, String error) {
         GameUpdateMessage update = createUpdateWithBuilder(
                 "ERROR",
@@ -1886,6 +2421,10 @@ public class Game implements GameInterface, Serializable {
         sendModelUpdate(update);
     }
 
+    /**
+     * Broadcasts an error message to all players.
+     * @param error the error message to broadcast
+     */
     public void sendErrorBroadcast(String error) {
         GameUpdateMessage update = createUpdateWithBuilder(
                 "ERROR",
@@ -1898,6 +2437,11 @@ public class Game implements GameInterface, Serializable {
         sendModelUpdate(update);
     }
 
+    /**
+     * Sends a confirmation message to a specific player.
+     * @param name the name of the player
+     * @param confirm the confirmation message to send
+     */
     public void sendConfirmMessage(String name, String confirm) {
         GameUpdateMessage update = createUpdateWithBuilder(
                 "CONFIRM",
@@ -1910,6 +2454,10 @@ public class Game implements GameInterface, Serializable {
         sendModelUpdate(update);
     }
 
+    /**
+     * Broadcasts a confirmation message to all players.
+     * @param confirm the confirmation message to broadcast
+     */
     public void sendConfirmBroadcast(String confirm) {
         GameUpdateMessage update = createUpdateWithBuilder(
                 "CONFIRM",
@@ -1922,6 +2470,10 @@ public class Game implements GameInterface, Serializable {
         sendModelUpdate(update);
     }
 
+    /**
+     * Updates the shipboard state for a specific player, sending the updated data to the client.
+     * @param player the player whose shipboard is updated
+     */
     public void updateShipBoard(Player player) {
         Map<String, Object> shipBoardData = shipBoardToMap(player.getShipBoard());
 
@@ -1938,6 +2490,9 @@ public class Game implements GameInterface, Serializable {
         sendModelUpdate(update);
     }
 
+    /**
+     * Updates the assembling board state for all players, sending the updated data to the clients.
+     */
     public void updateAssemblingBoard() {
         Map<String, Object> assemblingBoardData = assemblingBoardToMap(this.assemblingBoard);
 
@@ -1954,6 +2509,10 @@ public class Game implements GameInterface, Serializable {
         sendModelUpdate(update);
     }
 
+    /**
+     * Updates the parameters of the current card and notifies all players.
+     * @param card the card whose parameters are updated
+     */
     public void updateCardParameters(Card card) {
         // Ottieni tutti i parametri dalla carta (nessun instanceof!)
         Map<String, Object> updates = card.getAllParameters();
@@ -1974,7 +2533,11 @@ public class Game implements GameInterface, Serializable {
         sendModelUpdate(update);
     }
 
-    // In ShipBoard o dove gestisci il modello
+    /**
+     * Serializes a list of booked components to a format suitable for network transmission.
+     * @param bookedComponents the list of booked components to serialize
+     * @return the serialized list of booked components
+     */
     public List<Map<String, Object>> serializeBookedComponents(List<ShipComponent> bookedComponents) {
         List<Map<String, Object>> serializedComponents = new ArrayList<>();
 
@@ -1986,7 +2549,11 @@ public class Game implements GameInterface, Serializable {
         return serializedComponents;
     }
 
-    // Se hai un component corrente che l'utente sta manipolando
+    /**
+     * Serializes the component that is currently being handled by the user.
+     * @param component the component to serialize
+     * @return the serialized component data
+     */
     public Map<String, Object> serializeHandledComponent(ShipComponent component) {
         if (component == null) {
             return new HashMap<>();
@@ -1994,6 +2561,11 @@ public class Game implements GameInterface, Serializable {
         return serializeComponent(component);
     }
 
+    /**
+     * Serializes a ship component to a map structure for network transmission.
+     * @param component the component to serialize
+     * @return the serialized component data
+     */
     private Map<String, Object> serializeComponent(ShipComponent component) {
         Map<String, Object> componentMap = new HashMap<>();
 
@@ -2068,7 +2640,7 @@ public class Game implements GameInterface, Serializable {
     }
 
     /**
-     * Metodo per shutdown completo del gioco
+     * Cleans up the game state and resources when the game is shutting down.
      */
     public void shutdownGame() {
         System.out.println("Shutting down Game: " + gameId);
@@ -2088,5 +2660,4 @@ public class Game implements GameInterface, Serializable {
 
         System.out.println("Game shutdown complete: " + gameId);
     }
-
 }
