@@ -49,6 +49,8 @@ public class LeaveState implements State {
         this.game.gameLeaveGame(player);
         this.counter++;
         if (counter==numPlayers){
+            counter = 0;
+            numPlayers = 0;
             this.game.setState(this.game.getStatesMap().get("DRAWING"));
         }
     }
@@ -61,6 +63,8 @@ public class LeaveState implements State {
 
         this.counter++;
         if (counter==numPlayers){
+            counter = 0;
+            numPlayers = 0;
             this.game.setState(this.game.getStatesMap().get("DRAWING"));
         }
     }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.Boards;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +16,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
  * Represents the flight board in the game.
  * The flight board tracks the positions of player rockets, hour glass, and game rewards.
  */
-public class FlightBoard {
+public class FlightBoard implements Serializable {
     private final int positionPerLap;
     @JsonManagedReference("rocket-flightboard")
     private final Map<Integer,Rocket> positions;

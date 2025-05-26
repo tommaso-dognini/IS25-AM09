@@ -499,6 +499,7 @@ public abstract class Card {
         {
             throw new Exception("Invalid action");
         }
+
         ShipBoard shipBoard = player.getShipBoard();
         double totalFirePower = 0;
 

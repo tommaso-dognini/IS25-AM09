@@ -231,23 +231,23 @@ public class MeteorShowerCard extends Card {
         }
 
         shotIndex++;
-        if(shotIndex == getMeteorsList().size()){
-            shotIndex = 0;
-            super.getGame().setInternalState(-1);
-            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-            this.game.getState().checkTurn();
-        }
         GameUpdateMessage update = super.game.createUpdateWithBuilder(
                 "SHOT_COMPLETED",
-                "Shot completed, now you can go on",
+                "Meteor impact completed, now you can go on",
                 false,
                 player.getName(),
                 message -> {
                     message.addModelUpdate("shot_index", this.shotIndex);
                 }
         );
-
         super.game.sendModelUpdate(update);
+
+        if(shotIndex == getMeteorsList().size()){
+            shotIndex = 0;
+            super.getGame().setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
+        }
     }
 
     @Override

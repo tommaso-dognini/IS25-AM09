@@ -498,12 +498,6 @@ public class PiratesCard extends AdvancedEnemiesCard {
         }
 
         shotIndex++;
-        if(shotIndex == getShotsList().size()){
-            shotIndex = 0;
-            this.game.setInternalState(-1);
-            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-            this.game.getState().checkTurn();
-        }
         GameUpdateMessage update = super.game.createUpdateWithBuilder(
                 "SHOT_COMPLETED",
                 "Shot completed, now you can go on",
@@ -513,8 +507,14 @@ public class PiratesCard extends AdvancedEnemiesCard {
                     message.addModelUpdate("shot_index", this.shotIndex);
                 }
         );
-
         super.game.sendModelUpdate(update);
+
+        if(shotIndex == getShotsList().size()){
+            shotIndex = 0;
+            this.game.setInternalState(-1);
+            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+            this.game.getState().checkTurn();
+        }
     }
 
     /**
@@ -532,6 +532,11 @@ public class PiratesCard extends AdvancedEnemiesCard {
         if (player != this.game.getCurrentPlayer()) {
             throw new Exception("The selected player cannot perform the requested action");
         }
+
+        if (this.gamePlayersCopy == null) {
+            this.gamePlayersCopy = new ArrayList<>(this.game.getPlayers());
+        }
+
         if(!gamePlayersCopy.contains(player)){
             throw new Exception("The selected player cannot perform the requested action");
         }
