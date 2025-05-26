@@ -56,6 +56,8 @@ public class Deck {
         }
     }
 
+
+
     /**
      * Draws the first card from the deck and updates the game state accordingly.
      * <p>
@@ -75,6 +77,22 @@ public class Deck {
 
         // Poll the first card from the deck and set it as the current card
         this.game.setCurrentCard(cards.poll());
+
+        // If you need to find a specific card for testing
+        Optional<Card> piratesCard = cards.stream()
+                .filter(card -> "Pirates".equals(card.getName()))
+                .findFirst();
+
+        if (piratesCard.isPresent()) {
+            // Remove it from the deck first
+            cards.remove(piratesCard.get());
+            // Then set it as current card
+            this.game.setCurrentCard(piratesCard.get());
+        } else {
+            // Handle the case where the card isn't found
+            System.out.println("Pirates card not found in the deck");
+        }
+
 
         if (this.game.getPlayers().size() < 2)
         {
@@ -109,6 +127,7 @@ public class Deck {
 
         this.game.setPlayerRankingBeforeDrawing(orderedPlayers);
     }
+
 
     /**
      * Removes and returns the first card found with the specified level from the deck.

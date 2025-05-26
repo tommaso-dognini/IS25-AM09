@@ -1107,19 +1107,15 @@ private void showLobbyInterface() {
     private boolean validatePiratesAction(String action, int state) {
         switch (state) {
             case 1:
-                return action.equalsIgnoreCase("accept") ||
-                        action.equalsIgnoreCase("decline");
-            case 2:
-            case 3:
                 return action.equalsIgnoreCase("rollShotDice");
+            case 2:
+                return action.equalsIgnoreCase("applyEffect");
+            case 3:
+                return action.equalsIgnoreCase("activateShield") ||
+                        action.equalsIgnoreCase("declineReward");
             case 4:
                 return action.equalsIgnoreCase("acceptReward") ||
                         action.equalsIgnoreCase("declineReward");
-            case 5:
-                return action.equalsIgnoreCase("activateShield") ||
-                        action.equalsIgnoreCase("declineShield");
-            case 6:
-                return action.equalsIgnoreCase("applyEffect");
             default:
                 return false;
         }

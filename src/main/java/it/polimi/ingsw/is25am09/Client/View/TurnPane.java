@@ -719,6 +719,7 @@ public class TurnPane extends GameStatePane {
         }
     }
 
+    /*
     private void addPiratesActions(int internalState) {
         switch (internalState) {
             case 0:
@@ -776,6 +777,70 @@ public class TurnPane extends GameStatePane {
                 addInfoLabel("Pirates are attacking! Apply the effects to your ship.", false);
 
                 actionsContainer.getChildren().add(applyButton);
+                break;
+
+            default:
+                addInfoLabel("Engaging with pirates...", false);
+                break;
+        }
+    }
+
+     */
+
+    private void addPiratesActions(int internalState) {
+        Map<String, Object> localModel = gameGUI.getLocalModel();
+
+        switch (internalState) {
+            case 0:
+                addInfoLabel("Pirates are approaching! Your ship's fire power is being calculated...", true);
+                break;
+
+            case 1:
+                // State 1: Rolling shot dice
+                Button rollDiceButton = createActionButton("Roll Shot Dice",
+                        e -> gameGUI.processCommand("rollShotDice"),
+                        "Roll dice to determine your attack strength");
+
+                addInfoLabel("Roll dice to determine your attack strength against the pirates.", true);
+                actionsContainer.getChildren().add(rollDiceButton);
+                break;
+
+            case 2:
+                // State 2: Applying effect after dice roll
+                Button applyEffectButton = createActionButton("Apply Effect",
+                        e -> gameGUI.processCommand("applyEffect"),
+                        "Apply the effects of the pirate attack based on dice results");
+
+                addInfoLabel("Pirates attack result determined. Apply the effects on your ship.", true);
+                actionsContainer.getChildren().add(applyEffectButton);
+                break;
+
+            case 3:
+                // State 3: Shield activation decision
+                Button activateShieldButton = createActionButton("Activate Shield",
+                        e -> gameGUI.processCommand("activateShield"),
+                        "Use a shield to protect your ship from the pirate attack");
+
+                Button declineShieldButton = createActionButton("Decline Shield",
+                        e -> gameGUI.processCommand("declineReward"),
+                        "Continue without using shield protection");
+
+                addInfoLabel("Do you want to activate a shield to protect against the pirates?", true);
+                actionsContainer.getChildren().addAll(activateShieldButton, declineShieldButton);
+                break;
+
+            case 4:
+                // State 4: Reward decision
+                Button acceptRewardButton = createActionButton("Accept Reward",
+                        e -> gameGUI.processCommand("acceptReward"),
+                        "Claim your reward for defeating the pirates");
+
+                Button declineRewardButton = createActionButton("Decline Reward",
+                        e -> gameGUI.processCommand("declineReward"),
+                        "Continue without claiming the reward");
+
+                addInfoLabel("You defeated the pirates! Do you want to claim your reward?", true);
+                actionsContainer.getChildren().addAll(acceptRewardButton, declineRewardButton);
                 break;
 
             default:
