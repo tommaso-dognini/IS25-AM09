@@ -78,21 +78,13 @@ public class Deck {
         // Poll the first card from the deck and set it as the current card
         this.game.setCurrentCard(cards.poll());
 
-        // If you need to find a specific card for testing
-        Optional<Card> piratesCard = cards.stream()
-                .filter(card -> "Pirates".equals(card.getName()))
-                .findFirst();
+        /* testing purpose
 
-        if (piratesCard.isPresent()) {
-            // Remove it from the deck first
-            cards.remove(piratesCard.get());
-            // Then set it as current card
-            this.game.setCurrentCard(piratesCard.get());
-        } else {
-            // Handle the case where the card isn't found
-            System.out.println("Pirates card not found in the deck");
+        while(!this.game.getCurrentCard().getName().equals("Pirates")){
+            System.out.println("Card drawn: " + this.game.getCurrentCard().getName());
+            this.game.setCurrentCard(cards.poll());
         }
-
+        */
 
         if (this.game.getPlayers().size() < 2)
         {
