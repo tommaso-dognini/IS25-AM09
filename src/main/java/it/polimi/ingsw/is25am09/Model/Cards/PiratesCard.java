@@ -13,16 +13,10 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMe
 import java.util.*;
 
 /**
- * Class PiratesCard.
- *
- * <p>This card represents the Pirates enemy card and manages the following states:
- * <br>state = 0 - Pirates attack players (computation of firepowers)
- * <br>state = 1 - Roll dices (meteorList.size() times)
- * <br>state = 2 - Apply effect (meteorList.size() times)
- * <br>state = 3 - Activation of the shield
- * <br>state = 4 - Accept or decline the reward
- * <br>state = -1 - Effect terminated
- * </p>
+ * Represents the Pirates enemy card in the game.
+ * <p>
+ * Manages the pirates attack sequence, dice rolling, shield and reward logic, and player interactions during a pirates event.
+ * Handles state transitions, defeat logic, and effect application for each shot on the player's ship.
  */
 public class PiratesCard extends AdvancedEnemiesCard {
     private final List<Shot> shotsList;
@@ -41,6 +35,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
      * @param usableOnce whether the card is usable only once
      * @param game the current game instance
      * @param level the level of the card
+     * @param path the image path
      * @param numCosmicCredits number of cosmic credits associated with the card
      * @param firePower the fire power of the card
      * @param shotsList list of shots associated with the card
@@ -57,6 +52,10 @@ public class PiratesCard extends AdvancedEnemiesCard {
         this.defeatedForGame = new ArrayList<>();
     }
 
+    /**
+     * Returns a map of card-specific parameters for serialization or UI.
+     * @return a map with cosmic credits, fire power, and shots data
+     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
@@ -77,11 +76,19 @@ public class PiratesCard extends AdvancedEnemiesCard {
         return params;
     }
 
+    /**
+     * Returns the type of this card.
+     * @return the card type string
+     */
     @Override
     public String getCardType() {
         return "PIRATES";
     }
 
+    /**
+     * Returns a string with details specific to this card type.
+     * @return details string
+     */
     @Override
     public String getTypeSpecificDetails() {
         StringBuilder details = new StringBuilder();
@@ -94,8 +101,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Gets the list of defeated players.
-     *
-     * @return list of defeated players.
+     * @return list of defeated players
      */
     @Override
     public List<Player> getDefeatedPlayers() {
@@ -104,8 +110,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Gets the list of defeated players for the game.
-     *
-     * @return list of defeated players for the game.
+     * @return list of defeated players for the game
      */
     @Override
     public List<Player> getDefeatedPlayersForGame() {
@@ -113,9 +118,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
     }
 
     /**
-     * Adds a defeated player.
-     *
-     * @param player the player to be added as defeated.
+     * Adds a defeated player to the defeated lists.
+     * @param player the player to be added as defeated
      */
     @Override
     public void addDefeatedPlayer(Player player) {
@@ -125,8 +129,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Retrieves the list of shots.
-     *
-     * @return list of shots.
+     * @return list of shots
      */
     @Override
     public List<Shot> getShotsList() {
@@ -134,9 +137,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
     }
 
     /**
-     * Adds a shot direction.
-     *
-     * @param value the direction value to add.
+     * Adds a shot direction value to the list.
+     * @param value the direction value
      */
     @Override
     public void setShotsDirections(int value){
@@ -145,9 +147,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Retrieves the shot direction at a specified index.
-     *
-     * @param index the index of the shot direction.
-     * @return the shot direction value.
+     * @param index the index of the shot direction
+     * @return the shot direction value
      */
     @Override
     public int getShotsDirections(int index){
@@ -155,9 +156,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
     }
 
     /**
-     * Adds a valid shot flag.
-     *
-     * @param value the boolean flag indicating if the shot is valid.
+     * Adds a valid shot flag to the list.
+     * @param value the boolean flag indicating if the shot is valid
      */
     @Override
     public void setValidShots(boolean value){
@@ -166,9 +166,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Retrieves the valid shot flag at a specified index.
-     *
-     * @param index the index of the shot validity list.
-     * @return true if the shot is valid, false otherwise.
+     * @param index the index of the shot validity list
+     * @return true if the shot is valid, false otherwise
      */
     @Override
     public boolean getValidShots(int index){
@@ -177,8 +176,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Gets the number of dices rolled.
-     *
-     * @return the number of dices rolled.
+     * @return the number of dices rolled
      */
     public int getNumDicesRolled(){
         return numDicesRolled;
@@ -186,8 +184,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Gets the current shot index.
-     *
-     * @return the shot index.
+     * @return the shot index
      */
     public int getShotIndex(){
         return shotIndex;
@@ -195,9 +192,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Removes a component from the current player's ship board based on the shot.
-     *
-     * @param player the current player.
-     * @throws Exception if the action is invalid.
+     * @param player the current player
+     * @throws Exception if the action is invalid
      */
     @Override
     public void removeComponent(Player player) throws Exception {
@@ -234,10 +230,9 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Executes a light shot on the player's ship to attempt to activate a shield.
-     *
-     * @param player the current player.
-     * @return the activated shield component if present; null otherwise.
-     * @throws Exception if the shot is heavy or the player is invalid.
+     * @param player the current player
+     * @return the activated shield component if present; null otherwise
+     * @throws Exception if the shot is heavy or the player is invalid
      */
     @Override
     public ShipComponent lightShot(Player player) throws Exception {
@@ -279,11 +274,10 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Activates the shield for the player if the component is valid.
-     *
-     * @param player the current player.
-     * @param x the x coordinate of the shield.
-     * @param y the y coordinate of the shield.
-     * @throws Exception if the action or the selected component is invalid.
+     * @param player the current player
+     * @param x the x coordinate of the shield
+     * @param y the y coordinate of the shield
+     * @throws Exception if the action or the selected component is invalid
      */
     @Override
     public void activateShield(Player player, int x, int y) throws Exception{
@@ -349,9 +343,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Declines the activation of the shield for the current player.
-     *
-     * @param player the current player.
-     * @throws Exception if the action is invalid.
+     * @param player the current player
+     * @throws Exception if the action is invalid
      */
     @Override
     public void declineShield(Player player) throws Exception {
@@ -379,10 +372,9 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Rolls the shot dice for the current player.
-     *
-     * @param player the current player.
-     * @param dice the dice object used to roll.
-     * @throws Exception if the action is invalid or all dice have been rolled.
+     * @param player the current player
+     * @param dice the dice object used to roll
+     * @throws Exception if the action is invalid or all dice have been rolled
      */
     @Override
     public void rollShotDice(Player player, Dice dice) throws Exception{
@@ -449,9 +441,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Applies the effect of the Pirates card.
-     *
-     * @param player the current player.
-     * @throws Exception if the action is invalid.
+     * @param player the current player
+     * @throws Exception if the action is invalid
      */
     @Override
     public void applyEffect(Player player) throws Exception{
@@ -519,9 +510,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Processes the attack result for the current player.
-     *
-     * @param player the current player.
-     * @throws Exception if the action is invalid.
+     * @param player the current player
+     * @throws Exception if the action is invalid
      */
     @Override
     public void attackResult(Player player) throws Exception{
@@ -574,9 +564,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Accepts the reward for defeating the advanced enemy card.
-     *
-     * @param player the current player.
-     * @throws Exception if the action is invalid or the player is defeated.
+     * @param player the current player
+     * @throws Exception if the action is invalid or the player is defeated
      */
     @Override
     public void acceptReward(Player player) throws Exception {
@@ -607,9 +596,8 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Declines the reward for the current player.
-     *
-     * @param player the current player.
-     * @throws Exception if the action is invalid or the player is defeated.
+     * @param player the current player
+     * @throws Exception if the action is invalid or the player is defeated
      */
     @Override
     public void declineReward(Player player) throws Exception {
@@ -635,8 +623,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
     /**
      * Applies the effect of the card by processing the attack result.
-     *
-     * @throws Exception if the processing fails.
+     * @throws Exception if the processing fails
      */
     @Override
     public void applyEffectCard() throws Exception{
