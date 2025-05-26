@@ -8,14 +8,43 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Represents the state where players place inhabitants on their ships.
- * This implementation of the State interface handles placement of different types of
- * inhabitants (normal and aliens) on cabin components, with various placement rules.
+ * The {@code InhabitantsPlacingState} class represents the state of the game in which players place inhabitants on their ships.
+ * <p>
+ * This state is responsible for:
+ * <ul>
+ *   <li>Allowing players to place normal and alien inhabitants on cabin components according to game rules.</li>
+ *   <li>Enforcing placement rules for aliens and normal inhabitants.</li>
+ *   <li>Tracking which players have finished placing inhabitants and transitioning to the next state when all are done.</li>
+ *   <li>Rejecting all actions not valid during this phase by throwing exceptions.</li>
+ * </ul>
+ * <p>
+ * The class implements the {@link State} interface and delegates game logic to the {@link Game} instance provided at construction.
+ *
+ * @see State
+ * @see Game
+ * @see it.polimi.ingsw.is25am09.Model.Player.Player
  */
 public class InhabitantsPlacingState implements State {
     private final Game game;
     private List<Player> finishedPlayers;
 
+    /**
+     * Returns the list of players who have finished placing inhabitants.
+     *
+     * @return the list of finished players
+     */
+    private List<Player> getFinishedPlayers() {
+        return finishedPlayers;
+    }
+
+    /**
+     * Sets the list of players who have finished placing inhabitants.
+     *
+     * @param finishedPlayers the list to set
+     */
+    private void setFinishedPlayers(List<Player> finishedPlayers) {
+        this.finishedPlayers = finishedPlayers;
+    }
 
     /**
      * Constructor for the InhabitantsPlacingState.

@@ -35,11 +35,25 @@ public class ActivateState implements State{
         this.game.gameQuitGame(player);
     }
 
+    /**
+     * Leaves the game for a specific player.
+     * Not valid in this state.
+     *
+     * @param player The player trying to leave
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void leaveGame(Player player) throws Exception{
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Continues the game for a specific player.
+     * Not valid in this state.
+     *
+     * @param player The player trying to continue the game
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void continueGame(Player player) throws Exception {
         throw new Exception("Invalid action!");

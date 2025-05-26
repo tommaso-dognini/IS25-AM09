@@ -17,7 +17,7 @@ public interface VirtualServerRmi extends Remote, VirtualServer{
 
     // Create and execute command via controller
     @Override
-    void send(GameMessage message) throws RemoteException;
+    void execute(GameMessage message) throws RemoteException;
 
     void heartbeat(String clientId) throws RemoteException;
 

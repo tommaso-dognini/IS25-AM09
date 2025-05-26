@@ -10,255 +10,447 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The {@code GameInterface} interface defines the contract for the main game logic and state transitions.
+ * <p>
+ * It provides methods for player actions, game state management, and utility functions for the game engine.
+ * All implementing classes must provide concrete logic for each method, including error handling and state validation.
+ */
 public interface GameInterface  {
+    /**
+     * Quits the game for the specified player (not included in the final ranking).
+     * @param player the player quitting the game
+     */
+    void quitGame(Player player);
 
-    // IN THE BEGINNING: in waiting, assembling, ship_checking and inhabitants_placing it is possible to quit the game.
-    void quitGame(Player player) ; // leaves the game without being in the final ranking
-    void leaveGame(Player player) ; // leaves the game and is considered in the final ranking
+    /**
+     * Leaves the game for the specified player (included in the final ranking).
+     * @param player the player leaving the game
+     */
+    void leaveGame(Player player);
 
-    //WAITING
+    /**
+     * Adds a new player to the game.
+     * @param name the name of the player to add
+     */
     void addPlayer(String name);
-    void startGame(); // after checking goes to ASSEMBLING
-
-    //ASSEMBLING
-    // gridX and gridY are the coordinates of the grid of components
-    // x, y are the coordinates of the grid of ShipBoard grid
 
     /**
-     * <p>Put player's handled tile in the Booked Pile in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     *               <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
+     * Starts the game, transitioning to the assembling phase.
      */
-    void setBookedComponent(Player player) ;// max 2
-    /**
-     * <p>Pick a random unflipped component and put it into player's hand in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     *               <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void pickComponent(Player player) ; //Pick a random unflipped component from the grid
-    /**
-     * <p>Pick a component from the flipped Grid and put it into player's hand in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param gridX The x coordinate on the grid
-     * @param gridY The y coordinate on the grid
-     *              <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void pickComponent(Player player, int gridX, int gridY) ; //Pick a specific component from the grid
-    /**
-     * <p>Pick a component from player's ShipBoard and put it into his hand in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param x The x coordinate on the ShipBoard
-     * @param y The y coordinate on the ShipBoard
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void pickComponentFromShipBoard(Player player, int x, int y) ;
-    /**
-     * <p>Pick a component from player's Booked Pile and put it into his hand in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param index The index of the component in the Booked Pile
-     *              <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void pickComponentFromBookedComponents(Player player, int index) ;
-    /**
-     * <p>Place player's handled tile on his ShipBoard in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param x The x coordinate on the ShipBoard
-     * @param y The y coordinate on the ShipBoard
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void placeComponent(Player player, int x, int y) ; //Place the handledComponent on the ShipBoard
-    /**
-     * <p>Put player's handled tile on the flipped grid in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     *              <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void throwComponent(Player player) ; //Put back the handledComponent on the grid
-    /**
-     * <p>Put player's handled tile on the flipped grid in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param gridX The x coordinate on the grid
-     * @param gridY The y coordinate on the grid
-     *              <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void throwComponent(Player player, int gridX, int gridY) ; //Put back the handledComponent on the grid
-    /**
-     * <p>Rotate n times the selected component on player's ShipBoard in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param x The x coordinate on the ShipBoard
-     * @param y The y coordinate on the ShipBoard
-     * @param nTimes The number of times to rotate the component
-     * @param clockwise true->clockwise, false->counterclockwise
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) ; //Will call: component.rotate()
-    /**
-     * <p>Rotate the selected component on player's ShipBoard in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param x The x coordinate on the ShipBoard
-     * @param y The y coordinate on the ShipBoard
-     * @param clockwise true->clockwise, false->counterclockwise
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void rotateComponent(Player player, int x, int y, boolean clockwise) ; //Will call: component.rotate()
-    /**
-     * <p>Rotate player's handled tile in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param clockwise true->clockwise, false->counterclockwise
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void rotateComponent(Player player, boolean clockwise) ; //Will call: component.rotate()
-    /**
-     * <p>Rotate n times player's handled tile in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param nTimes The number of times to rotate the component
-     * @param clockwise true->clockwise, false->counterclockwise
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void rotateComponent(Player player, int nTimes, boolean clockwise) ; //Will call: component.rotate()
-    /**
-     * <p>Check one of the piles in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param index The index of the card pile to check (2, 3 or 4 are visible)
-     *              <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void checkCardPile(Player player, int index) ; // check one of the piles in advance
-    /**
-     * <p>Move the hourglass in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void moveHourglass(Player player) ; // check rules
-    /**
-     * <p>Ends player's assembling phase in the <b>assembling</b> phase</p>
-     * @param player The player calling the method
-     * @param position Player's starting position
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void finishAssembling(Player  player, int position) ; // sets terminated
-    /**
-     * <p>Ends the assembling phase in the <b>assembling</b> phase</p>
-     *          <br>
-     * <p>Update the view with the error occurred if something goes wrong</p>
-     */
-    void finishAssembling() ; //terminate the state
+    void startGame();
 
-    // will call for every player
-    /*
-    void checkShipStructure(Player player);
-    void showSuggestions(Player player);
+    /**
+     * Puts the player's handled tile in the booked pile during assembling.
+     * @param player the player calling the method
      */
+    void setBookedComponent(Player player);
 
-    //SHIP_CHECKING
-    //void startChecking(Player player) ;
-    void removeComponent(Player player, int x, int y) ; //removes and add to the slush pile
-    void endChecking(Player player) ;
+    /**
+     * Picks a random unflipped component for the player during assembling.
+     * @param player the player calling the method
+     */
+    void pickComponent(Player player);
 
-    // if every player has finished checking, does:
-    /*
-    void setBatteries(Player player);
-    */
-    // goes to INHABITANTS_PLACING
+    /**
+     * Picks a specific component from the grid for the player during assembling.
+     * @param player the player
+     * @param gridX the x coordinate on the grid
+     * @param gridY the y coordinate on the grid
+     */
+    void pickComponent(Player player, int gridX, int gridY);
 
-    // INHABITANTS_PLACING
-    void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) ;
-    void finishPlacingInhabitants(Player player) ;
-    // if every player has finished placing, does:
-    // go to DRAWING
+    /**
+     * Picks a component from the player's ship board.
+     * @param player the player
+     * @param x the x coordinate on the ship board
+     * @param y the y coordinate on the ship board
+     */
+    void pickComponentFromShipBoard(Player player, int x, int y);
 
+    /**
+     * Picks a component from the player's booked pile.
+     * @param player the player
+     * @param index the index in the booked pile
+     */
+    void pickComponentFromBookedComponents(Player player, int index);
 
-    //DRAWING
-    void getFirstCard(Player player) ; //Inside it does applyEffect()
-    // then goes to ACTIVATE or TURN based on the card
+    /**
+     * Places the handled component on the ship board.
+     * @param player the player
+     * @param x the x coordinate on the ship board
+     * @param y the y coordinate on the ship board
+     */
+    void placeComponent(Player player, int x, int y);
 
-    //ACTIVATE
-    void acceptEnginePower(int x, int y, Player player) ;
-    void declineEnginePower(int x, int y, Player player) ;
-    void declineFirePower(int x, int y, Player player) ;
-    void acceptFirePower(int x, int y, Player player) ;
-    // goes to TURN after the needed number of activations (for all players)
+    /**
+     * Throws the handled component back to the grid.
+     * @param player the player
+     */
+    void throwComponent(Player player);
 
-    //TURN
-    void acceptPaymentAndReward(Player player) ;
-    void removeAstro(int x, int y, Player player) ;
-    void decline(Player player) ;
-    void accept(Player player) ;
-    void stopEffect(Player player) ;
-    void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) ;
-    void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) ;
-    void choosePlanet(Player player, int planetIndex) ;
-    void removeBatteryFromComponent(int x, int y, Player player) ;
-    void removeRare(int x, int y, int quantity, Player player) ;
-    void rollShotDice(Player player, Dice dice) ;
-    void declineShield(Player player) ;
-    void activateShield(Player player, int x, int y) ;
-    void rollMeteorDice(Player player, Dice dice) ;
-    void activateDoubleCannon(Player player, int x, int y) ;
-    void declineDoubleCannon(Player player) ;
-    void acceptReward(Player player) ;
-    void declineReward(Player player) ;
-    void removeAnInhabitant(Player player, int x, int y) ;
-    void applyEffect(Player player) ;
+    /**
+     * Throws the handled component back to a specific position in the grid.
+     * @param player the player
+     * @param gridX the x coordinate on the grid
+     * @param gridY the y coordinate on the grid
+     */
+    void throwComponent(Player player, int gridX, int gridY);
 
-    // callable also from ACTIVATE //method of current card
-    void removeBattery(int x, int y, Player player) ;
+    /**
+     * Rotates a component on the ship board multiple times.
+     * @param player the player
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param nTimes the number of rotations
+     * @param clockwise true for clockwise, false for counter-clockwise
+     */
+    void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise);
 
-    // automatic function inside every method
-    // checks the InternalState of the card, and if it is -1 goes to CHECK_TURN
+    /**
+     * Rotates a component on the ship board once.
+     * @param player the player
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param clockwise true for clockwise, false for counter-clockwise
+     */
+    void rotateComponent(Player player, int x, int y, boolean clockwise);
 
-    //CHECK_TURN it is not a state: it is a checker method in the game
-    // automatic
-    // check humans: if zero player leaves the game
-    // check if dubbed , if yes player leaves the game
-    // change current player
-    // if last player, Stop effect and go to USE_BOOKED_COMPONENT
-    // if cards are finished move to REWARD
-    void checkTurn() ;
+    /**
+     * Rotates the handled component once.
+     * @param player the player
+     * @param clockwise true for clockwise, false for counter-clockwise
+     */
+    void rotateComponent(Player player, boolean clockwise);
 
-    //REWARD
-    // every player has to declare the best.
-    // calculate which has more votes
-    // set it as best
-    // automatically do the other reward actions
-    // set total reword for each player
-    void chooseBestShip(Player player, Player playerWithBestShip) ;
+    /**
+     * Rotates the handled component multiple times.
+     * @param player the player
+     * @param nTimes the number of rotations
+     * @param clockwise true for clockwise, false for counter-clockwise
+     */
+    void rotateComponent(Player player, int nTimes, boolean clockwise);
 
-    //END
+    /**
+     * Checks a pile of cards in advance.
+     * @param player the player
+     * @param index the pile index
+     */
+    void checkCardPile(Player player, int index);
 
-    //UTILITY METHODS
+    /**
+     * Moves the hourglass for the player.
+     * @param player the player
+     */
+    void moveHourglass(Player player);
+
+    /**
+     * Finishes assembling for a player and sets their position.
+     * @param player the player
+     * @param position the position to set
+     */
+    void finishAssembling(Player player, int position);
+
+    /**
+     * Finishes assembling for all players.
+     */
+    void finishAssembling();
+
+    /**
+     * Removes a component from the ship board and adds it to the slush pile.
+     * @param player the player
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
+    void removeComponent(Player player, int x, int y);
+
+    /**
+     * Ends the ship checking phase for a player.
+     * @param player the player
+     */
+    void endChecking(Player player);
+
+    /**
+     * Places an inhabitant on the ship board.
+     * @param player the player
+     * @param inhabitantType the type of inhabitant
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
+    void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y);
+
+    /**
+     * Finishes the inhabitants placing phase for a player.
+     * @param player the player
+     */
+    void finishPlacingInhabitants(Player player);
+
+    /**
+     * Draws the first card for the player.
+     * @param player the player
+     */
+    void getFirstCard(Player player);
+
+    /**
+     * Accepts engine power for a component.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player
+     */
+    void acceptEnginePower(int x, int y, Player player);
+
+    /**
+     * Declines engine power for a component.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player
+     */
+    void declineEnginePower(int x, int y, Player player);
+
+    /**
+     * Declines fire power for a component.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player
+     */
+    void declineFirePower(int x, int y, Player player);
+
+    /**
+     * Accepts fire power for a component.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player
+     */
+    void acceptFirePower(int x, int y, Player player);
+
+    /**
+     * Accepts payment and reward for the player.
+     * @param player the player
+     */
+    void acceptPaymentAndReward(Player player);
+
+    /**
+     * Removes an astronaut from the ship board.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player
+     */
+    void removeAstro(int x, int y, Player player);
+
+    /**
+     * Declines an action for the player.
+     * @param player the player
+     */
+    void decline(Player player);
+
+    /**
+     * Accepts an action for the player.
+     * @param player the player
+     */
+    void accept(Player player);
+
+    /**
+     * Stops an effect for the player.
+     * @param player the player
+     */
+    void stopEffect(Player player);
+
+    /**
+     * Removes resources from a component.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param resourceType the type of resource
+     * @param quantity the quantity to remove
+     * @param player the player
+     */
+    void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player);
+
+    /**
+     * Adds resources to a component.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param resourceType the type of resource
+     * @param quantity the quantity to add
+     * @param player the player
+     */
+    void addResources(int x, int y, ResourceType resourceType, int quantity, Player player);
+
+    /**
+     * Allows the player to choose a planet by index.
+     * @param player the player
+     * @param planetIndex the index of the chosen planet
+     */
+    void choosePlanet(Player player, int planetIndex);
+
+    /**
+     * Removes a battery from a component.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player
+     */
+    void removeBatteryFromComponent(int x, int y, Player player);
+
+    /**
+     * Removes rare resources from a component.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param quantity the quantity to remove
+     * @param player the player
+     */
+    void removeRare(int x, int y, int quantity, Player player);
+
+    /**
+     * Rolls a shot dice for the player.
+     * @param player the player
+     * @param dice the dice to roll
+     */
+    void rollShotDice(Player player, Dice dice);
+
+    /**
+     * Declines to use a shield for the player.
+     * @param player the player
+     */
+    void declineShield(Player player);
+
+    /**
+     * Activates a shield for a component.
+     * @param player the player
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
+    void activateShield(Player player, int x, int y);
+
+    /**
+     * Rolls a meteor dice for the player.
+     * @param player the player
+     * @param dice the dice to roll
+     */
+    void rollMeteorDice(Player player, Dice dice);
+
+    /**
+     * Activates a double cannon for a component.
+     * @param player the player
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
+    void activateDoubleCannon(Player player, int x, int y);
+
+    /**
+     * Declines to use a double cannon for the player.
+     * @param player the player
+     */
+    void declineDoubleCannon(Player player);
+
+    /**
+     * Accepts a reward for the player.
+     * @param player the player
+     */
+    void acceptReward(Player player);
+
+    /**
+     * Declines a reward for the player.
+     * @param player the player
+     */
+    void declineReward(Player player);
+
+    /**
+     * Removes an inhabitant from a component.
+     * @param player the player
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
+    void removeAnInhabitant(Player player, int x, int y);
+
+    /**
+     * Applies an effect for the player.
+     * @param player the player
+     */
+    void applyEffect(Player player);
+
+    /**
+     * Removes a battery from a component.
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param player the player
+     */
+    void removeBattery(int x, int y, Player player);
+
+    /**
+     * Checks the current turn and handles automatic transitions.
+     */
+    void checkTurn();
+
+    /**
+     * Allows a player to vote for the best ship in the game.
+     * @param player the player
+     * @param playerWithBestShip the player being voted for as having the best ship
+     */
+    void chooseBestShip(Player player, Player playerWithBestShip);
+
+    /**
+     * Returns the number of players in the game.
+     * @return the number of players
+     */
     int getNumberOfPlayers();
+
+    /**
+     * Returns the number of hourglass positions.
+     * @return the number of hourglass positions
+     */
     int getNumHourGlassPositions();
+
+    /**
+     * Returns the current hourglass position.
+     * @return the hourglass position
+     */
     int getHourGlassPosition();
+
+    /**
+     * Starts the waiting timer for the game.
+     */
     void startWaitingTimer();
 
-    Player getPlayerByName(String name) ;
+    /**
+     * Returns the player with the specified name.
+     * @param name the name of the player
+     * @return the player with the given name
+     */
+    Player getPlayerByName(String name);
 
-    // solo per controller e gestione multipartita, non esposti al client
-
+    /**
+     * Returns the observer manager for the game.
+     * @return the observer manager
+     */
     ObserverManager getObserverManager();
 
-    State getState() ;
+    /**
+     * Returns the current state of the game.
+     * @return the current state
+     */
+    State getState();
 
+    /**
+     * Returns the list of active players.
+     * @return the list of players
+     */
     List<Player> getPlayers();
 
+    /**
+     * Returns the list of disconnected players.
+     * @return the list of disconnected players
+     */
     List<Player> getDisconnectedPlayers();
 
+    /**
+     * Handles a player quitting the game (internal logic).
+     * @param disconnectedPlayer the player quitting
+     */
     void gameQuitGame(Player disconnectedPlayer);
 
+    /**
+     * Continues the game for the specified player (internal logic).
+     * @param player the player
+     */
     void continueGame(Player player);
 }
 

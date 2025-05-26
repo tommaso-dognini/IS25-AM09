@@ -21,7 +21,7 @@ public class SocketServerHandler implements VirtualServerSocket {
     }
 
     @Override
-    public void send(GameMessage message) {
+    public void execute(GameMessage message) {
         String jsonMessage = null;
         try {
             jsonMessage = serializer.serializeMessage(message);

@@ -2,35 +2,49 @@ package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
 import java.util.*;
 
-// CHIAMO removeBattery SOLO SE internalState == -5
-
+/**
+ * Abstract base class for all ship components.
+ * Provides common functionality for connectors, rotation, flipping, and welding.
+ * Extended by specific component types like cabins, cannons, engines, etc.
+ */
 public sealed class ShipComponent permits CabinComponent, CannonComponent, EnergyHolderComponent, EngineComponent, HoldComponent, ShieldComponent, VitalSupportComponent {
-    protected Map<Side, Integer> connectorsMap;   //Gli interi vanno da 0 (liscio) a 3 (universale)
+    /** Map of connector types for each side (values range from 0 (smooth) to 3 (universal)) */
+    protected Map<Side, Integer> connectorsMap;
     protected boolean flipped;
     protected boolean welded = false;
     protected String imagePath;
     protected int rotated=0;
 
-    //Constructor methods
-
+    /**
+     * Constructs a new ShipComponent with the specified connectors and image path.
+     * @param connectorsMap map of connector types for each side of the component
+     * @param path path to the component's image resource
+     */
     public ShipComponent(Map<Side, Integer> connectorsMap, String path) {
         this.connectorsMap = connectorsMap;
         this.flipped = false;
         this.imagePath = path;
     }
 
-    //+isWelded() : bool
+    /**
+     * Checks if this component is welded to the ship.
+     * @return true if welded, false otherwise
+     */
     public boolean isWelded() {
         return welded;
     }
 
-    //+weld() : void
+    /**
+     * Welds this component to the ship, making it permanent.
+     */
     public void weld() {
         welded = true;
     }
 
-    //+leftRotate() : void
-
+    /**
+     * Rotates the component counter-clockwise by 90 degrees.
+     * Updates connector positions accordingly.
+     */
     public void leftRotate(){
         int mem = connectorsMap.get(Side.NORTH);
         connectorsMap.put(Side.NORTH, connectorsMap.get(Side.EAST));
@@ -40,8 +54,10 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
         rotated = (rotated - 1) % 4;
     }
 
-    //+rightRotate() : void
-
+    /**
+     * Rotates the component clockwise by 90 degrees.
+     * Updates connector positions accordingly.
+     */
     public void rightRotate(){
         int mem = connectorsMap.get(Side.NORTH);
         connectorsMap.put(Side.NORTH, connectorsMap.get(Side.WEST));
@@ -51,12 +67,18 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
         rotated = (rotated + 1) % 4;
     }
 
+    /**
+     * Gets the image URL for this component.
+     * @return the path to the component's image
+     */
     public String getImageUrl() {
         return this.imagePath;
     }
 
-    //+getType() : ShipComponentType
-
+    /**
+     * Gets the type of this ship component.
+     * @return the component type enum value
+     */
     public ShipComponentType getType() {
         return switch (this) {
             case CabinComponent cabinComponent -> ShipComponentType.CABIN;
@@ -70,8 +92,11 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
         };
     }
 
-    //+getConnectors(side: Side) : int
-
+    /**
+     * Gets the connector type for the specified side.
+     * @param side the side to check
+     * @return the connector type (0-3), or 0 if no connector exists
+     */
     public int getConnectors(Side side){
         if(connectorsMap.get(side) == null){
             return 0;
@@ -80,23 +105,38 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
         }
     }
 
-    //    +isFlipped() : bool
-
+    /**
+     * Checks if this component is flipped.
+     * @return true if flipped, false otherwise
+     */
     public boolean isFlipped(){
         return flipped;
     }
 
-    //    +flip() : void
-
+    /**
+     * Flips this component.
+     */
     public void flip(){
         flipped = true;
     }
 
+    /**
+     * Gets the number of 90-degree rotations applied to this component.
+     * @return rotation count (0-3)
+     */
     public int getRotated(){
         return rotated;
     }
 
-    //subclasses methods
+    /**
+     * Gets the image path for this component.
+     * @return the path to the component's image
+     */
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    // Subclass-specific methods with default implementations
     public List<InhabitantsType> getInhabitants(){return null;}
     public void removeAnAstroDude() throws Exception {}
     public void addAnAstroDude(InhabitantsType inhabitant) throws Exception{}
@@ -130,12 +170,9 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
 
     public Side[] getPointingArray(){return null;}
     public void setPointingArray(Side pointing){}
-    public boolean isSideProtected(Side side){return false;};
+    public boolean isSideProtected(Side side){return false;}
 
     public AlienType getVitalColor(){return null;}
     public void fillBattery(){
-    }
-    public String getImagePath() {
-        return imagePath;
     }
 }

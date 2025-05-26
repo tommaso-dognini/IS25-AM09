@@ -13,7 +13,6 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateM
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 import javafx.application.Platform;
 
-import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -131,7 +130,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
             try {
                 rmiServer.heartbeat(currentClientId);
             } catch (RemoteException e) {
-                System.err.println("Failed to send RMI heartbeat: " + e.getMessage());
+                System.err.println("Failed to execute RMI heartbeat: " + e.getMessage());
                 isConnected.set(false);
                 handleConnectionLoss();
             }
@@ -289,12 +288,12 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
     private class ServerWrapper implements VirtualServer {
         @Override
-        public void send(GameMessage message) throws RemoteException {
+        public void execute(GameMessage message) throws RemoteException {
             if (!isConnected.get() || rmiServer == null) {
                 throw new RemoteException("Not connected to RMI server");
             }
 
-            System.out.println("RMI ServerWrapper.send(): " + message.getAction() +
+            System.out.println("RMI ServerWrapper.execute(): " + message.getAction() +
                     " (playerName: " + message.getPlayerName() +
                     ", gameId: " + message.getGameId() + ")");
 
@@ -314,7 +313,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
                 }
             }
 
-            rmiServer.send(message);
+            rmiServer.execute(message);
         }
     }
 }
