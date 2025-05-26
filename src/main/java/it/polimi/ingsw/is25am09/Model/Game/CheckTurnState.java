@@ -370,11 +370,15 @@ public class CheckTurnState implements State {
                 }
                 else
                 {
-                    this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
-                    this.game.getPlayerRankingBeforeDrawing().removeFirst();
-                    this.game.setState(this.game.getStatesMap().get("TURN"));
-                     
-                    this.game.getCurrentCard().applyEffectCard();
+                    if (this.game.getPlayerRankingBeforeDrawing().isEmpty()) {
+                        this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                        this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    } else {
+                        this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
+                        this.game.getPlayerRankingBeforeDrawing().removeFirst();
+                        this.game.setState(this.game.getStatesMap().get("TURN"));
+                        this.game.getCurrentCard().applyEffectCard();
+                    }
                 }
                 break;
 

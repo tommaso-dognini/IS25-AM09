@@ -1692,7 +1692,7 @@ public class Game implements GameInterface {
 
     public Player getPlayerByName(String playerName) {
         // Cerca il giocatore nella lista dei giocatori
-        for (Player player : players) {
+        for (Player player : allPlayers) { // invece di players
             if (player.getName().equals(playerName)) {
                 return player;
             }

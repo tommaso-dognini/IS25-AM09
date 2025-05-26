@@ -881,7 +881,7 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         );
 
         removeBatteryButton.setOnAction(e -> {
-            gameGUI.processCommand("removeBattery", x, y);
+            gameGUI.processCommand("removeBatteryFromComponent", x, y);
             updateComponentsList(); // Aggiorna la lista dopo l'azione
         });
 
