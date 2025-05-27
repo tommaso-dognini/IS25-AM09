@@ -13,4 +13,6 @@ TODO:
 - StarDustCard (Matti)
 - WarzoneCard (Matti)
 
+OGNI CARTA FINITA FARE LA MERGE NEL MAIN!!!
+
 TESTED:

@@ -47,7 +47,7 @@ public class Deck {
      * Shuffles the deck.
      * <p>
      * The deck is recursively shuffled until the first card's level matches the game's level.
-     * </p>
+     * </p>G
      */
     public void shuffle() {
         Collections.shuffle(cards);
