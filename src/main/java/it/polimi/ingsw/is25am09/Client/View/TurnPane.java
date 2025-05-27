@@ -128,8 +128,10 @@ public class TurnPane extends GameStatePane {
         // Wrap in scroll pane
         actionsScrollPane = new ScrollPane(actionsContainer);
         actionsScrollPane.setFitToWidth(true);
+        actionsScrollPane.setFitToHeight(true); // AGGIUNTO: si adatta all'altezza del contenuto
         actionsScrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
-        actionsScrollPane.setPrefHeight(200);
+        actionsScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); // AGGIUNTO: nessun scroll verticale interno
+        actionsScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); // AGGIUNTO: nessun scroll orizzontale interno
 
         // Create actions section
         VBox actionsSection = new VBox(10, actionTitleBox, actionsScrollPane);
@@ -1786,7 +1788,7 @@ public class TurnPane extends GameStatePane {
         holdCard.setStyle(
                 "-fx-background-color: rgba(20, 30, 60, 0.8); " +
                         "-fx-background-radius: 12; " +
-                        "-fx-border-color: #4CAF50; " + // Verde per indicare che si può sia aggiungere che rimuovere
+                        "-fx-border-color: #4CAF50; " +
                         "-fx-border-width: 2; " +
                         "-fx-border-radius: 12;"
         );
@@ -1832,7 +1834,7 @@ public class TurnPane extends GameStatePane {
             }
         }
 
-        // Controlli azione con layout migliorato - SEMPRE ENTRAMBI ADD E REMOVE
+        // Controlli azione con layout migliorato
         GridPane controlsGrid = new GridPane();
         controlsGrid.setHgap(15);
         controlsGrid.setVgap(15);
@@ -1848,8 +1850,71 @@ public class TurnPane extends GameStatePane {
         quantityField.setPromptText("Qty");
         quantityField.setPrefWidth(60);
 
-        // SEMPRE ENTRAMBI I PULSANTI - ADD e REMOVE
-        Button addButton = createActionButton("➕ ADD", e -> {
+        // Pulsanti con hover effects corretti
+        Button addButton = new Button("➕ ADD");
+        addButton.setPrefWidth(100);
+        addButton.setPrefHeight(35);
+
+        // STILE INIZIALE ADD - Verde
+        addButton.setStyle(
+                "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                        "-fx-background-radius: 8; -fx-border-color: #81C784; " +
+                        "-fx-border-width: 1; -fx-border-radius: 8; " +
+                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+        );
+
+        // HOVER EFFECTS ADD
+        addButton.setOnMouseEntered(e -> {
+            addButton.setStyle(
+                    "-fx-background-color: linear-gradient(#66BB6A, #388E3C); " +
+                            "-fx-background-radius: 8; -fx-border-color: #A5D6A7; " +
+                            "-fx-border-width: 1; -fx-border-radius: 8; " +
+                            "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+            );
+        });
+
+        addButton.setOnMouseExited(e -> {
+            addButton.setStyle(
+                    "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                            "-fx-background-radius: 8; -fx-border-color: #81C784; " +
+                            "-fx-border-width: 1; -fx-border-radius: 8; " +
+                            "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+            );
+        });
+
+        Button removeButton = new Button("➖ REMOVE");
+        removeButton.setPrefWidth(100);
+        removeButton.setPrefHeight(35);
+
+        // STILE INIZIALE REMOVE - Rosso
+        removeButton.setStyle(
+                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                        "-fx-background-radius: 8; -fx-border-color: #E57373; " +
+                        "-fx-border-width: 1; -fx-border-radius: 8; " +
+                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+        );
+
+        // HOVER EFFECTS REMOVE - Rosso più chiaro (NON VERDE!)
+        removeButton.setOnMouseEntered(e -> {
+            removeButton.setStyle(
+                    "-fx-background-color: linear-gradient(#EF5350, #D32F2F); " +
+                            "-fx-background-radius: 8; -fx-border-color: #FFAB91; " +
+                            "-fx-border-width: 1; -fx-border-radius: 8; " +
+                            "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+            );
+        });
+
+        removeButton.setOnMouseExited(e -> {
+            removeButton.setStyle(
+                    "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                            "-fx-background-radius: 8; -fx-border-color: #E57373; " +
+                            "-fx-border-width: 1; -fx-border-radius: 8; " +
+                            "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+            );
+        });
+
+        // Actions
+        addButton.setOnAction(e -> {
             try {
                 String resourceType = resourceTypeCombo.getValue();
                 int quantity = Integer.parseInt(quantityField.getText());
@@ -1860,17 +1925,15 @@ public class TurnPane extends GameStatePane {
                 }
 
                 gameGUI.processCommand("addResources", x, y, resourceType, quantity);
-
-                // Reset campi ma mantieni interfaccia attiva per altre azioni
                 quantityField.clear();
                 resourceTypeCombo.setValue(null);
 
             } catch (NumberFormatException ex) {
                 gameGUI.showError("Please enter a valid quantity");
             }
-        }, "Add resources to this hold (you can repeat this action)");
+        });
 
-        Button removeButton = createActionButton("➖ REMOVE", e -> {
+        removeButton.setOnAction(e -> {
             try {
                 String resourceType = resourceTypeCombo.getValue();
                 int quantity = Integer.parseInt(quantityField.getText());
@@ -1881,30 +1944,13 @@ public class TurnPane extends GameStatePane {
                 }
 
                 gameGUI.processCommand("removeResources", x, y, resourceType, quantity);
-
-                // Reset campi ma mantieni interfaccia attiva per altre azioni
                 quantityField.clear();
                 resourceTypeCombo.setValue(null);
 
             } catch (NumberFormatException ex) {
                 gameGUI.showError("Please enter a valid quantity");
             }
-        }, "Remove resources from this hold (you can repeat this action)");
-
-        // Stile pulsanti
-        addButton.setStyle(
-                "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
-                        "-fx-background-radius: 8; -fx-border-color: #81C784; " +
-                        "-fx-border-width: 1; -fx-border-radius: 8; " +
-                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
-        );
-
-        removeButton.setStyle(
-                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
-                        "-fx-background-radius: 8; -fx-border-color: #E57373; " +
-                        "-fx-border-width: 1; -fx-border-radius: 8; " +
-                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
-        );
+        });
 
         // Layout griglia
         controlsGrid.add(new Label("Resource:"), 0, 0);
@@ -1922,10 +1968,10 @@ public class TurnPane extends GameStatePane {
 
         holdCard.getChildren().addAll(headerBox, availableLabel, resourcesFlow, controlsGrid, instructionLabel);
 
-        // Effetto per indicare che è sempre attivo
         DropShadow shadow = new DropShadow(10, Color.GREEN);
         holdCard.setEffect(shadow);
 
+        // RIMUOVERE eventuali ScrollPane - tutto direttamente nel container principale
         actionsContainer.getChildren().add(holdCard);
     }
 
@@ -2212,8 +2258,71 @@ public class TurnPane extends GameStatePane {
         quantityField.setPromptText("Amount");
         quantityField.setPrefWidth(80);
 
-        // Buttons
-        Button addResourceButton = createActionButton("➕ ADD RESOURCE", e -> {
+        // Buttons con hover effects corretti
+        Button addResourceButton = new Button("➕ ADD RESOURCE");
+        addResourceButton.setPrefWidth(160);
+        addResourceButton.setPrefHeight(40);
+
+        // STILE INIZIALE ADD - Verde
+        addResourceButton.setStyle(
+                "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                        "-fx-background-radius: 8; -fx-border-color: #81C784; " +
+                        "-fx-border-width: 1; -fx-border-radius: 8; " +
+                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+        );
+
+        // HOVER EFFECTS ADD - Verde più chiaro
+        addResourceButton.setOnMouseEntered(e -> {
+            addResourceButton.setStyle(
+                    "-fx-background-color: linear-gradient(#66BB6A, #388E3C); " +
+                            "-fx-background-radius: 8; -fx-border-color: #A5D6A7; " +
+                            "-fx-border-width: 1; -fx-border-radius: 8; " +
+                            "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+            );
+        });
+
+        addResourceButton.setOnMouseExited(e -> {
+            addResourceButton.setStyle(
+                    "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                            "-fx-background-radius: 8; -fx-border-color: #81C784; " +
+                            "-fx-border-width: 1; -fx-border-radius: 8; " +
+                            "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+            );
+        });
+
+        Button removeResourceButton = new Button("➖ REMOVE RESOURCE");
+        removeResourceButton.setPrefWidth(160);
+        removeResourceButton.setPrefHeight(40);
+
+        // STILE INIZIALE REMOVE - Rosso
+        removeResourceButton.setStyle(
+                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                        "-fx-background-radius: 8; -fx-border-color: #E57373; " +
+                        "-fx-border-width: 1; -fx-border-radius: 8; " +
+                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+        );
+
+        // HOVER EFFECTS REMOVE - Rosso più chiaro (NON VERDE!)
+        removeResourceButton.setOnMouseEntered(e -> {
+            removeResourceButton.setStyle(
+                    "-fx-background-color: linear-gradient(#EF5350, #D32F2F); " +
+                            "-fx-background-radius: 8; -fx-border-color: #FFAB91; " +
+                            "-fx-border-width: 1; -fx-border-radius: 8; " +
+                            "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+            );
+        });
+
+        removeResourceButton.setOnMouseExited(e -> {
+            removeResourceButton.setStyle(
+                    "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                            "-fx-background-radius: 8; -fx-border-color: #E57373; " +
+                            "-fx-border-width: 1; -fx-border-radius: 8; " +
+                            "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+            );
+        });
+
+        // Actions
+        addResourceButton.setOnAction(e -> {
             try {
                 int x = Integer.parseInt(xField.getText());
                 int y = Integer.parseInt(yField.getText());
@@ -2226,16 +2335,14 @@ public class TurnPane extends GameStatePane {
                 }
 
                 gameGUI.processCommand("addResources", x, y, resourceType, quantity);
-
-                // Reset fields
                 quantityField.clear();
 
             } catch (NumberFormatException ex) {
                 gameGUI.showError("Please enter valid coordinates and quantity");
             }
-        }, "Add resources to the specified hold");
+        });
 
-        Button removeResourceButton = createActionButton("➖ REMOVE RESOURCE", e -> {
+        removeResourceButton.setOnAction(e -> {
             try {
                 int x = Integer.parseInt(xField.getText());
                 int y = Integer.parseInt(yField.getText());
@@ -2248,29 +2355,12 @@ public class TurnPane extends GameStatePane {
                 }
 
                 gameGUI.processCommand("removeResources", x, y, resourceType, quantity);
-
-                // Reset fields
                 quantityField.clear();
 
             } catch (NumberFormatException ex) {
                 gameGUI.showError("Please enter valid coordinates and quantity");
             }
-        }, "Remove resources from the specified hold");
-
-        // Style buttons
-        addResourceButton.setStyle(
-                "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
-                        "-fx-background-radius: 8; -fx-border-color: #81C784; " +
-                        "-fx-border-width: 1; -fx-border-radius: 8; " +
-                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
-        );
-
-        removeResourceButton.setStyle(
-                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
-                        "-fx-background-radius: 8; -fx-border-color: #E57373; " +
-                        "-fx-border-width: 1; -fx-border-radius: 8; " +
-                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
-        );
+        });
 
         // Layout grid
         controlsGrid.add(xLabel, 0, 0);
