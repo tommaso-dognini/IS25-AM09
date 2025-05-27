@@ -1,7 +1,9 @@
 package it.polimi.ingsw.is25am09.Client.View;
 
+import it.polimi.ingsw.is25am09.Client.DialogHelper;
 import it.polimi.ingsw.is25am09.Client.GameGUI;
 import javafx.animation.*;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -35,6 +37,7 @@ public class RewardPane extends GameStatePane {
     private final BorderPane mainContainer;
     private final List<Node> animatedElements = new ArrayList<>();
     private ParallelTransition animation;
+    private boolean hasVoted = false;
 
     // Trophies and medals for visual interest
     private final List<Node> trophyElements = new ArrayList<>();
@@ -548,26 +551,135 @@ public class RewardPane extends GameStatePane {
 
         // Update instruction text based on game state
         updateInstructionText();
+        chooseBestShipButton.setDisable(hasVoted);
+        chooseBestShipButton.setOpacity(hasVoted ? 0.6 : 1.0);
 
-        // Disable button if it's not the player's turn
-        boolean isCurrentPlayer = gameGUI.isCurrentPlayer();
-        chooseBestShipButton.setDisable(!isCurrentPlayer);
+        if (hasVoted) {
+            chooseBestShipButton.setText("Vote Already Cast");
+        } else {
+            chooseBestShipButton.setText("Award Best Ship Credits");
+        }
+    }
 
-        // Make button more or less visible based on current player status
-        chooseBestShipButton.setOpacity(isCurrentPlayer ? 1.0 : 0.6);
+    private boolean hasPlayerAlreadyVoted() {
+        // ✅ Questo dovrebbe essere tracciato nel model o dedotto dai messaggi ricevuti
+        // Per ora usiamo una variabile locale, ma idealmente dovrebbe venire dal server
+        Map<String, Object> localModel = gameGUI.getLocalModel();
+        Object votedPlayers = localModel.get("players_who_voted");
+
+        if (votedPlayers instanceof List) {
+            List<?> voted = (List<?>) votedPlayers;
+            return voted.contains(gameGUI.getPlayerName());
+        }
+
+        return false; // Se non abbiamo l'informazione, assumiamo che non abbia votato
     }
 
     private void updateInstructionText() {
-        boolean isCurrentPlayer = gameGUI.isCurrentPlayer();
-
-        if (isCurrentPlayer) {
-            instructionText.setText("The race is over! You can now choose the player with the best designed spacecraft to award additional cosmic credits.");
-            instructionText.setFill(Color.WHITE);
-        } else {
-            instructionText.setText("Waiting for " + gameGUI.getCurrentPlayer() + " to choose which spacecraft deserves the award for best design.");
+        if (hasVoted) {
+            instructionText.setText("You have cast your vote! Waiting for other players to vote for the best spacecraft design.");
             instructionText.setFill(Color.LIGHTGRAY);
+        } else {
+            instructionText.setText("The race is over! Choose the player with the best designed spacecraft to award additional cosmic credits.");
+            instructionText.setFill(Color.WHITE);
         }
     }
+
+    @Override
+    public void handleModelUpdate(String key, Object value) {
+        if ("players".equals(key) || "all_players".equals(key) ||
+                "flightboard_positions".equals(key) ||
+                "reward_for_winners".equals(key) ||
+                "reward_for_best_ship".equals(key) ||
+                "players_who_voted".equals(key) ||  // ✅ Nuovo: traccia chi ha votato
+                "voting_results".equals(key)) {     // ✅ Nuovo: risultati del voto
+            updateState();
+        }
+
+        // ✅ Gestisci messaggi di shutdown del gioco
+        if ("game_ending".equals(key) && Boolean.TRUE.equals(value)) {
+            handleGameEnding();
+        }
+    }
+
+    private void handleGameEnding() {
+        Platform.runLater(() -> {
+            // Disabilita tutte le interazioni
+            chooseBestShipButton.setDisable(true);
+            playersListView.setDisable(true);
+
+            // Mostra messaggio di fine gioco
+            instructionText.setText("🎉 Game completed! Final results have been calculated. The game will close automatically.");
+            instructionText.setFill(Color.GOLD);
+
+            // Crea effetto finale più elaborato
+            createFinalCelebrationEffect();
+        });
+    }
+
+    private void createFinalCelebrationEffect() {
+        // ✅ Effetto di celebrazione finale più elaborato
+        Pane celebrationPane = new Pane();
+        celebrationPane.setPrefSize(mainContainer.getWidth(), mainContainer.getHeight());
+        celebrationPane.setMouseTransparent(true);
+        mainContainer.getChildren().add(celebrationPane);
+
+        // Crea fuochi d'artificio
+        Random random = new Random();
+        for (int i = 0; i < 200; i++) {
+            Circle firework = new Circle(
+                    random.nextDouble() * mainContainer.getWidth(),
+                    random.nextDouble() * mainContainer.getHeight(),
+                    random.nextDouble() * 5 + 2
+            );
+
+            firework.setFill(Color.rgb(
+                    random.nextInt(255),
+                    random.nextInt(255),
+                    random.nextInt(255),
+                    0.8
+            ));
+
+            celebrationPane.getChildren().add(firework);
+
+            // Animazione esplosiva
+            ScaleTransition scale = new ScaleTransition(Duration.seconds(2), firework);
+            scale.setFromX(0.1);
+            scale.setFromY(0.1);
+            scale.setToX(random.nextDouble() * 3 + 1);
+            scale.setToY(random.nextDouble() * 3 + 1);
+
+            FadeTransition fade = new FadeTransition(Duration.seconds(3), firework);
+            fade.setFromValue(0.8);
+            fade.setToValue(0);
+
+            ParallelTransition fireworkAnim = new ParallelTransition(scale, fade);
+            fireworkAnim.setDelay(Duration.seconds(random.nextDouble() * 5));
+            fireworkAnim.play();
+        }
+
+        // Testo di congratulazioni
+        Text congratsText = new Text("🎉 GAME COMPLETE 🎉");
+        congratsText.setFont(Font.font("System", FontWeight.BOLD, 48));
+        congratsText.setFill(Color.GOLD);
+        congratsText.setStroke(Color.ORANGE);
+        congratsText.setStrokeWidth(2);
+        congratsText.setEffect(new DropShadow(10, Color.rgb(255, 150, 0)));
+
+        congratsText.setX(mainContainer.getWidth() / 2 - 200);
+        congratsText.setY(mainContainer.getHeight() / 2);
+
+        celebrationPane.getChildren().add(congratsText);
+
+        // Animazione del testo
+        ScaleTransition textScale = new ScaleTransition(Duration.seconds(2), congratsText);
+        textScale.setFromX(0);
+        textScale.setFromY(0);
+        textScale.setToX(1);
+        textScale.setToY(1);
+        textScale.play();
+    }
+
 
     private void updateWinners() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
@@ -730,7 +842,7 @@ public class RewardPane extends GameStatePane {
 
     private void updatePlayer() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
-        Object playersObj = localModel.get("players");
+        Object playersObj = localModel.get("all_players");
 
         playersListView.getItems().clear();
 
@@ -753,14 +865,32 @@ public class RewardPane extends GameStatePane {
             return;
         }
 
-        // Animated celebration effect
+        // ✅ Controllo semplice e diretto
+        if (hasVoted) {
+            gameGUI.showError("You have already cast your vote!");
+            return;
+        }
+
+        // ✅ Imposta immediatamente che hai votato
+        hasVoted = true;
+
+        // Aggiorna subito l'UI
+        chooseBestShipButton.setDisable(true);
+        chooseBestShipButton.setText("Voting...");
+        updateInstructionText();
+
+        // Animazione celebrativa
         createCelebrationEffect();
 
-        // Process command after a short delay for effect
+        // Processo il comando dopo l'effetto
         javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(Duration.seconds(0.5));
-        pause.setOnFinished(e -> gameGUI.processCommand("chooseBestShip", selectedPlayer));
+        pause.setOnFinished(e -> {
+            gameGUI.processCommand("chooseBestShip", selectedPlayer);
+            chooseBestShipButton.setText("Vote Cast!");
+        });
         pause.play();
     }
+
 
     private void createCelebrationEffect() {
         // Find the selected item's cell
@@ -816,14 +946,6 @@ public class RewardPane extends GameStatePane {
         PauseTransition cleanup = new PauseTransition(Duration.seconds(5));
         cleanup.setOnFinished(e -> mainContainer.getChildren().remove(celebrationPane));
         cleanup.play();
-    }
-
-    @Override
-    public void handleModelUpdate(String key, Object value) {
-        if ("players".equals(key) || "flightboard_positions".equals(key) ||
-                "reward_for_winners".equals(key) || "reward_for_best_ship".equals(key)) {
-            updateState();
-        }
     }
 
     /**

@@ -7,53 +7,64 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The OpenSpaceCard class represents a card that allows the player to advance their rocket.
+ * Represents an Open Space card in the game.
  * <p>
- * Valid states:
- * state = 0  -> Use the card.
- * state = -1 -> Effect finished.
+ * This card allows the player to advance their rocket based on engine power. If the player has no engine power, they leave the game.
+ * Handles state transitions and effect application for the open space event.
  * </p>
  */
 public class OpenSpaceCard extends Card {
-
     /**
      * Constructs an OpenSpaceCard.
      *
-     * @param name         the name of the card.
-     * @param dayToUse     the day when the card can be used.
-     * @param usableOnce   true if the card can only be used once.
-     * @param game         the current game instance.
-     * @param level        the level of the card.
+     * @param name         the name of the card
+     * @param dayToUse     the day when the card can be used
+     * @param usableOnce   true if the card can only be used once
+     * @param game         the current game instance
+     * @param level        the level of the card
+     * @param path         the image path for the card
      */
     public OpenSpaceCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         super(name, dayToUse, usableOnce, game, level, path);
     }
 
+    /**
+     * Returns a map of card-specific parameters for serialization or UI.
+     *
+     * @return an empty map (no specific parameters for this card)
+     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         // Solo dayToUse, già aggiunto nei parametri comuni
         return new HashMap<>();
     }
 
+    /**
+     * Returns the type of this card.
+     *
+     * @return the card type string
+     */
     @Override
     public String getCardType() {
         return "OPEN_SPACE";
     }
 
+    /**
+     * Returns a string with details specific to this card type.
+     *
+     * @return details string
+     */
     @Override
     public String getTypeSpecificDetails() {
         return "Type: " + getCardType() + "\n";
     }
 
     /**
-     * Applies the effect of the card to the given player.
-     * <p>
-     * If the total engine power is 0, the player leaves the game.
-     * Otherwise, the rocket is moved forward by the total engine power.
-     * </p>
+     * Applies the effect of the card to the given player. If the player has no engine power, they leave the game. Otherwise, advances the rocket.
+     * Handles state transitions after the effect.
      *
-     * @param player the current player.
-     * @throws Exception if the action is invalid or the rocket position is not found.
+     * @param player the current player
+     * @throws Exception if the action is invalid or the rocket position is not found
      */
     @Override
     public void accept(Player player) throws Exception {
@@ -72,9 +83,12 @@ public class OpenSpaceCard extends Card {
         if (totalEnginePower == 0)
         {
             super.game.gameLeaveGame(player);
-            super.getGame().setInternalState(-1);
-            this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
-            this.game.getState().checkTurn();
+            if(super.game.getState().equals(super.game.getStatesMap().get("REWARD")))
+            {
+                super.getGame().setInternalState(-1);
+                this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
+                this.game.getState().checkTurn();
+            }
         }
         else {
             try {
@@ -100,7 +114,7 @@ public class OpenSpaceCard extends Card {
     /**
      * Executes the effect of the card by applying the accept effect to the current player.
      *
-     * @throws Exception if an error occurs during the effect application.
+     * @throws Exception if an error occurs during the effect application
      */
     @Override
     public void applyEffectCard() throws Exception {

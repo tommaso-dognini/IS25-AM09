@@ -47,7 +47,7 @@ public class Deck {
      * Shuffles the deck.
      * <p>
      * The deck is recursively shuffled until the first card's level matches the game's level.
-     * </p>
+     * </p>G
      */
     public void shuffle() {
         Collections.shuffle(cards);
@@ -55,6 +55,8 @@ public class Deck {
             this.shuffle();
         }
     }
+
+
 
     /**
      * Draws the first card from the deck and updates the game state accordingly.
@@ -75,6 +77,14 @@ public class Deck {
 
         // Poll the first card from the deck and set it as the current card
         this.game.setCurrentCard(cards.poll());
+
+        // testing purpose
+
+        while(!this.game.getCurrentCard().getName().equals("AbandonedStation")){
+            System.out.println("Card drawn: " + this.game.getCurrentCard().getName());
+            this.game.setCurrentCard(cards.poll());
+        }
+
 
         if (this.game.getPlayers().size() < 2)
         {
@@ -109,6 +119,7 @@ public class Deck {
 
         this.game.setPlayerRankingBeforeDrawing(orderedPlayers);
     }
+
 
     /**
      * Removes and returns the first card found with the specified level from the deck.

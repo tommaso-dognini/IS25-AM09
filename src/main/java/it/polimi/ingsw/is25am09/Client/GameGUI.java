@@ -1,14 +1,12 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
-import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.View.*;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
-import it.polimi.ingsw.is25am09.Model.Game.Game;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -105,7 +103,7 @@ public class GameGUI extends Application implements UI{
                 if (messageSender != null) {
                     GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
                     try {
-                        messageSender.send(quitMessage);
+                        messageSender.execute(quitMessage);
                     } catch (Exception ex) {
                         System.err.println("Error sending quit message: " + ex.getMessage());
                     }
@@ -195,7 +193,6 @@ public class GameGUI extends Application implements UI{
         localModel.put("price_in_crew", 0);
         localModel.put("num_cosmic_credits", 0);
         localModel.put("crew_number_needed", 0);
-        localModel.put("resources", new HashMap<>());
         localModel.put("firePower", 0);
         localModel.put("meteorList", new HashMap<>());
         localModel.put("planetsMap", new HashMap<>());
@@ -216,6 +213,14 @@ public class GameGUI extends Application implements UI{
         localModel.put("your_booked_components", new ArrayList<>());
         localModel.put("your_handled_component", new HashMap<>());
         localModel.put("all_players", new ArrayList<>());
+        localModel.put("cabin_inhabitants", new HashMap<>());
+        localModel.put("hold_resources", new HashMap<>());
+        localModel.put("rarest_holder", new ArrayList<>());
+        localModel.put("battery_holder", new ArrayList<>());
+        localModel.put("double_engines", new ArrayList<>());
+        localModel.put("double_cannons", new ArrayList<>());
+        localModel.put("card_resources", new HashMap<>());
+        localModel.put("planets_list", new HashMap<>());
     }
 
     /**
@@ -431,7 +436,7 @@ private void showLobbyInterface() {
 
             // Invia il messaggio
             if (messageSender != null) {
-                messageSender.send(addPlayerMessage);
+                messageSender.execute(addPlayerMessage);
             } else {
                 throw new IllegalStateException("MessageHandler or ServerHandler is null");
             }
@@ -532,7 +537,7 @@ private void showLobbyInterface() {
     }
 
     /**
-     * Process a command from the UI and send it to the server
+     * Process a command from the UI and execute it to the server
      */
     public void processCommand(String action, Object... params) {
         GameMessage message = commandProcessor.createMessage(action, playerName, params);
@@ -561,6 +566,7 @@ private void showLobbyInterface() {
         // Check if current player for states that require it
         if (!Objects.equals(currentState, "WAITING") &&
                 !Objects.equals(currentState, "ASSEMBLING") &&
+                !Objects.equals(currentState, "LEAVE") &&
                 !Objects.equals(currentState, "SHIPCHECKING") &&
                 !Objects.equals(currentState, "INHABITANTSPLACING")) {
 
@@ -601,7 +607,7 @@ private void showLobbyInterface() {
 
         // Send the current message
         try {
-            this.messageSender.send(message);
+            this.messageSender.execute(message);
         } catch (Exception e) {
             DialogHelper.showErrorDialog(
                     "Communication Error",
@@ -682,10 +688,6 @@ private void showLobbyInterface() {
             Platform.runLater(() -> {
                 gamePane.showState(newState);
                 statusPanel.updateStatus();
-
-                // When the state changes, scroll to the top to ensure
-                // the user sees the new content
-                scrollPane.setVvalue(0);
             });
         } catch (IllegalArgumentException e) {
             DialogHelper.showErrorDialog(
@@ -993,6 +995,22 @@ private void showLobbyInterface() {
                     gamePane.updatePlayers();
                     statusPanel.updateStatus();
                     break;
+                case "double_engines":
+                case "double_cannons":
+                case "battery_holder":
+                case "cabin_inhabitants":
+                case "hold_resources":
+                case "rarest_holder":
+                case "card_resources":
+                case "planets_list":
+                    // Notifica al pane corrente che i parametri sono cambiati
+                    if (gamePane != null) {
+                        GameStatePane currentPane = gamePane.getCurrentPane();
+                        if (currentPane != null) {
+                            currentPane.handleParameterUpdate(key, value);
+                        }
+                    }
+                    break;
                 default:
                     // Generic update for any other keys
                     gamePane.updateState(key, value);
@@ -1021,142 +1039,155 @@ private void showLobbyInterface() {
         // Validazioni specifiche per carta e stato interno
         switch (currentCard) {
             case "AbandonedShip":
-                switch (internalState) {
-                    case 0:
-                        return action.equalsIgnoreCase("acceptPaymentAndReward") || action.equalsIgnoreCase("decline");
-                    case 2:
-                        return action.equalsIgnoreCase("removeAstro");
-                    case 3:
-                        return action.equalsIgnoreCase("addCosmicCredits");
-                    default:
-                        return false;
-                }
-
+                return validateAbandonedShipAction(action, internalState);
             case "AbandonedStation":
-                switch (internalState) {
-                    case 0:
-                        return action.equalsIgnoreCase("accept") || action.equalsIgnoreCase("decline");
-                    case 1:
-                        return action.equalsIgnoreCase("removeResources") || action.equalsIgnoreCase("addResources") ||
-                                action.equalsIgnoreCase("stopEffect");
-                    default:
-                        return false;
-                }
-
-            case "Epidemy":
-            case "StarDust":
-                // Applica automaticamente l'effetto, nessuna azione richiesta
-                return false;
-
+                return validateAbandonedStationAction(action, internalState);
             case "MeteorShower":
-                switch (internalState) {
-                    case 0:
-                        return action.equalsIgnoreCase("rollMeteorDice");
-                    case 1:
-                        return action.equalsIgnoreCase("applyEffect");
-                    case 2:
-                        return action.equalsIgnoreCase("activateShield") || action.equalsIgnoreCase("declineShield");
-                    case 3:
-                        return action.equalsIgnoreCase("activateDoubleCannon") || action.equalsIgnoreCase("declineDoubleCannon");
-                    default:
-                        return false;
-                }
-
-            case "OpenSpace":
-                // Gestita nello stato ACTIVATE
-                return false;
-
+                return validateMeteorShowerAction(action, internalState);
             case "Pirates":
-                switch (internalState) {
-                    case 0:
-                        return action.equalsIgnoreCase("attackResult");
-                    case 1:
-                        // Dopo attacco riuscito
-                        return action.equalsIgnoreCase("accept") || action.equalsIgnoreCase("decline");
-                    case 2:
-                        // Primo giocatore sconfitto
-                        return action.equalsIgnoreCase("rollShotDice");
-                    case 3:
-                        // Altri giocatori sconfitti
-                        return action.equalsIgnoreCase("rollShotDice");
-                    case 4:
-                        return action.equalsIgnoreCase("acceptReward") || action.equalsIgnoreCase("declineReward");
-                    case 5:
-                        return action.equalsIgnoreCase("activateShield") || action.equalsIgnoreCase("declineShield");
-                    case 6:
-                        return action.equalsIgnoreCase("applyEffect");
-                    default:
-                        return false;
-                }
-
+                return validatePiratesAction(action, internalState);
             case "Planets":
-                switch (internalState) {
-                    case 0:
-                        return action.equalsIgnoreCase("choosePlanet") || action.equalsIgnoreCase("decline");
-                    case 1:
-                        // Non usato per planets
-                        return false;
-                    case 2:
-                        return action.equalsIgnoreCase("addResources") || action.equalsIgnoreCase("removeResources") ||
-                                action.equalsIgnoreCase("stopEffect");
-                    default:
-                        return false;
-                }
-
+                return validatePlanetsAction(action, internalState);
             case "Slavers":
-                switch (internalState) {
-                    case 0:
-                        return action.equalsIgnoreCase("attackResult");
-                    case 1:
-                        return action.equalsIgnoreCase("removeAnInhabitant");
-                    case 4:
-                        return action.equalsIgnoreCase("acceptReward") || action.equalsIgnoreCase("declineReward");
-                    default:
-                        return false;
-                }
-
+                return validateSlaversAction(action, internalState);
             case "Smugglers":
-                switch (internalState) {
-                    case 0:
-                        return action.equalsIgnoreCase("attackResult");
-                    case 1:
-                        return action.equalsIgnoreCase("accept") || action.equalsIgnoreCase("decline");
-                    case 2:
-                        return action.equalsIgnoreCase("removeRare");
-                    case 3:
-                        return action.equalsIgnoreCase("removeBatteryFromComponent");
-                    case 4:
-                        return action.equalsIgnoreCase("addResources") || action.equalsIgnoreCase("removeResources") ||
-                                action.equalsIgnoreCase("stopEffect");
-                    default:
-                        return false;
-                }
-
+                return validateSmugglersAction(action, internalState);
             case "WarZone":
-                switch (internalState) {
-                    case 0:
-                        return false; // Stato automatico
-                    case 1:
-                        return false; // Stato automatico
-                    case 2:
-                        return action.equalsIgnoreCase("removeAstro");
-                    case 3:
-                        return action.equalsIgnoreCase("removeResources");
-                    case 4:
-                        return action.equalsIgnoreCase("rollShotDice");
-                    case 5:
-                        return action.equalsIgnoreCase("activateShield") || action.equalsIgnoreCase("declineShield");
-                    case 6:
-                        return action.equalsIgnoreCase("applyEffect");
-                    default:
-                        return false;
-                }
-
+                return validateWarZoneAction(action, internalState);
+            case "Epidemy":
+            case "OpenSpace":
+            case "StarDust":
+                return false; // Effetti automatici
             default:
-                // Comportamento di default
                 return false;
         }
     }
+
+    /**
+     * Metodi di validazione specifici per ogni carta
+     */
+    private boolean validateAbandonedShipAction(String action, int state) {
+        switch (state) {
+            case 0:
+                return action.equalsIgnoreCase("acceptPaymentAndReward") ||
+                        action.equalsIgnoreCase("decline");
+            case 2:
+                return action.equalsIgnoreCase("removeAstro");
+            default:
+                return false;
+        }
+    }
+
+    private boolean validateAbandonedStationAction(String action, int state) {
+        switch (state) {
+            case 0:
+                return action.equalsIgnoreCase("accept") ||
+                        action.equalsIgnoreCase("decline");
+            case 1:
+                return action.equalsIgnoreCase("removeResources") ||
+                        action.equalsIgnoreCase("addResources") ||
+                        action.equalsIgnoreCase("stopEffect");
+            default:
+                return false;
+        }
+    }
+
+    private boolean validateMeteorShowerAction(String action, int state) {
+        switch (state) {
+            case 0:
+                return action.equalsIgnoreCase("rollMeteorDice");
+            case 1:
+                return action.equalsIgnoreCase("applyEffect");
+            case 2:
+                return action.equalsIgnoreCase("activateShield") ||
+                        action.equalsIgnoreCase("declineShield");
+            case 3:
+                return action.equalsIgnoreCase("activateDoubleCannon") ||
+                        action.equalsIgnoreCase("declineDoubleCannon");
+            default:
+                return false;
+        }
+    }
+
+    private boolean validatePiratesAction(String action, int state) {
+        switch (state) {
+            case 1:
+                return action.equalsIgnoreCase("rollShotDice");
+            case 2:
+                return action.equalsIgnoreCase("applyEffect");
+            case 3:
+                return action.equalsIgnoreCase("activateShield") ||
+                        action.equalsIgnoreCase("declineReward");
+            case 4:
+                return action.equalsIgnoreCase("acceptReward") ||
+                        action.equalsIgnoreCase("declineReward");
+            default:
+                return false;
+        }
+    }
+
+    private boolean validatePlanetsAction(String action, int state) {
+        switch (state) {
+            case 0:
+                return action.equalsIgnoreCase("choosePlanet") ||
+                        action.equalsIgnoreCase("decline");
+            case 2:
+                return action.equalsIgnoreCase("addResources") ||
+                        action.equalsIgnoreCase("removeResources") ||
+                        action.equalsIgnoreCase("stopEffect");
+            default:
+                return false;
+        }
+    }
+
+    private boolean validateSlaversAction(String action, int state) {
+        switch (state) {
+            case 1:
+                return action.equalsIgnoreCase("removeAnInhabitant");
+            case 4:
+                return action.equalsIgnoreCase("acceptReward") ||
+                        action.equalsIgnoreCase("declineReward");
+            default:
+                return false;
+        }
+    }
+
+    private boolean validateSmugglersAction(String action, int state) {
+        switch (state) {
+            case 1:
+                return action.equalsIgnoreCase("accept") ||
+                        action.equalsIgnoreCase("decline");
+            case 2:
+                return action.equalsIgnoreCase("removeRare");
+            case 3:
+                return action.equalsIgnoreCase("removeBatteryFromComponent");
+            case 4:
+                return action.equalsIgnoreCase("addResources") ||
+                        action.equalsIgnoreCase("removeResources") ||
+                        action.equalsIgnoreCase("stopEffect");
+            default:
+                return false;
+        }
+    }
+
+    private boolean validateWarZoneAction(String action, int state) {
+        switch (state) {
+            case 2:
+                return action.equalsIgnoreCase("removeAstro");
+            case 3:
+                return action.equalsIgnoreCase("removeResources");
+            case 4:
+                return action.equalsIgnoreCase("rollShotDice");
+            case 5:
+                return action.equalsIgnoreCase("activateShield") ||
+                        action.equalsIgnoreCase("declineShield");
+            case 6:
+                return action.equalsIgnoreCase("applyEffect");
+            default:
+                return false;
+        }
+    }
+
 
     private boolean validateActivateStateAction(String action) {
         // Per tutti i tipi di carte
@@ -1248,7 +1279,7 @@ private void showLobbyInterface() {
         List<String> leaveActions = new ArrayList<>();
         leaveActions.add("leaveGame");
         leaveActions.add("continueGame");
-        validActions.put("DRAWING", leaveActions);
+        validActions.put("LEAVE", leaveActions);
 
         // DRAWING state actions
         List<String> drawingActions = new ArrayList<>();

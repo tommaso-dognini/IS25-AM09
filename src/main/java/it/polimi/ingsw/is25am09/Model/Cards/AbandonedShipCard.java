@@ -13,8 +13,14 @@ import java.util.ArrayList;
 import java.util.Map;
 
 /**
- * Represents a card for an abandoned ship event.
- * Handles the payment, reward, and removal of crew from the ship.
+ * The {@code AbandonedShipCard} class models a card for the abandoned ship event in the game.
+ * <p>
+ * Handles payment in crew, reward in cosmic credits, and removal of crew members from the ship.
+ * Provides logic for accepting/declining the card, updating the game state, and interacting with the player's ship.
+ *
+ * @see Card
+ * @see Game
+ * @see Player
  */
 public class AbandonedShipCard extends Card {
     private int priceInCrew;
@@ -29,6 +35,7 @@ public class AbandonedShipCard extends Card {
      * @param usableOnce        true if the card can be used only once
      * @param game              the game instance
      * @param level             the level of the card
+     * @param path              the image path for the card
      * @param priceInCrew       the crew price required to use the card
      * @param numCosmicCredits  the number of cosmic credits awarded
      */
@@ -40,6 +47,10 @@ public class AbandonedShipCard extends Card {
         this.removedCount = 0;
     }
 
+    /**
+     * Returns a map of card-specific parameters for serialization or UI.
+     * @return a map with crew price and cosmic credits
+     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
@@ -48,11 +59,19 @@ public class AbandonedShipCard extends Card {
         return params;
     }
 
+    /**
+     * Returns the type of this card.
+     * @return the card type string
+     */
     @Override
     public String getCardType() {
         return "ABANDONED_SHIP";
     }
 
+    /**
+     * Returns a string with details specific to this card type.
+     * @return details string
+     */
     @Override
     public String getTypeSpecificDetails() {
         StringBuilder details = new StringBuilder();
@@ -64,7 +83,6 @@ public class AbandonedShipCard extends Card {
 
     /**
      * Returns the crew price required for this card.
-     *
      * @return the crew price
      */
     @Override
@@ -74,7 +92,6 @@ public class AbandonedShipCard extends Card {
 
     /**
      * Decreases the crew price by one if possible.
-     *
      * @throws Exception if the required number of crew members has already been removed
      */
     @Override
@@ -88,7 +105,6 @@ public class AbandonedShipCard extends Card {
 
     /**
      * Returns the number of cosmic credits awarded by this card.
-     *
      * @return the number of cosmic credits
      */
     @Override
@@ -98,7 +114,6 @@ public class AbandonedShipCard extends Card {
 
     /**
      * Handles the acceptance of payment and rewards the player.
-     *
      * @param player the player performing the action
      * @throws Exception if any business rule is violated or the action is invalid
      */
@@ -158,12 +173,12 @@ public class AbandonedShipCard extends Card {
             System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
             super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in position (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
         }
+        super.sendCrewUpdate(player);
         super.getGame().setInternalState(2);
     }
 
     /**
      * Adds cosmic credits to the player and moves the rocket.
-     *
      * @param player the player performing the action
      * @throws Exception if any business rule is violated or the action is invalid
      */
@@ -196,7 +211,6 @@ public class AbandonedShipCard extends Card {
 
     /**
      * Removes a crew member (astro) from the specified cabin.
-     *
      * @param x      the x coordinate of the component
      * @param y      the y coordinate of the component
      * @param player the player performing the removal
@@ -236,11 +250,13 @@ public class AbandonedShipCard extends Card {
             super.getGame().setInternalState(3);
             this.addCosmicCredits(super.getGame().getCurrentPlayer());
         }
+        else  {
+            super.sendCrewUpdate(player);
+        }
     }
 
     /**
      * Handles the decline action for the card.
-     *
      * @param player the player performing the decline
      * @throws Exception if the action is invalid or if the selected player is not the current player
      */

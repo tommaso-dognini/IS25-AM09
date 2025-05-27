@@ -347,8 +347,6 @@ public class StatusPanel extends BorderPane {
         // Set text with short labels to avoid expansion
         String state = gameGUI.getCurrentState();
         stateLabel.setText("State: " + state);
-
-        System.out.println("Current state: " + state);
         // Check if we're in a state where we should show player, card, and turn info
         boolean showExtendedInfo = !state.equals("WAITING") &&
                 !state.equals("ASSEMBLING") &&

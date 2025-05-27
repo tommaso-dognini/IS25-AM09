@@ -1,4 +1,4 @@
-package it.polimi.ingsw.is25am09.View;
+package it.polimi.ingsw.is25am09.Client.View;
 
 /**
  * ANSI color codes enum for terminal text formatting.

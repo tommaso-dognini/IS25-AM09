@@ -14,9 +14,25 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 
 /**
- * Represents the state where players are assembling their ships.
- * This implementation of the State interface handles component placement, rotation,
- * and manipulation actions while rejecting other actions not valid in this state.
+ * The {@code AssemblingState} class represents the state of the game in which players are assembling their ships.
+ * <p>
+ * This state allows players to perform actions related to ship assembly, such as picking, placing, rotating, booking, and discarding ship components.
+ * Actions not related to assembling (e.g., resource management, effect application, or ship checking) are not permitted and will throw exceptions if attempted.
+ * <p>
+ * The class implements the {@link State} interface and delegates game logic to the {@link Game} instance provided at construction.
+ *
+ * <ul>
+ *   <li>Allows players to manipulate ship components on their ship board and the assembling board.</li>
+ *   <li>Handles booking, picking, placing, rotating, and discarding components.</li>
+ *   <li>Transitions to the next game state when all players have finished assembling.</li>
+ *   <li>Rejects actions not valid during the assembling phase by throwing exceptions.</li>
+ * </ul>
+ *
+ * @see State
+ * @see Game
+ * @see it.polimi.ingsw.is25am09.Model.Boards.AssemblingBoard
+ * @see it.polimi.ingsw.is25am09.Model.Boards.ShipBoard
+ * @see it.polimi.ingsw.is25am09.Model.Player.Player
  */
 public class AssemblingState implements State {
     private final Game game;
@@ -41,21 +57,48 @@ public class AssemblingState implements State {
         this.game.gameQuitGame(player);
     }
 
+    /**
+     * Leaves the game for a specific player.
+     * Not valid in this state.
+     *
+     * @param player The player trying to leave
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void leaveGame(Player player) throws Exception{
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Continues the game for a specific player.
+     * Not valid in this state.
+     *
+     * @param player The player trying to continue the game
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void continueGame(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Adds a player to the game.
+     * Not valid in this state.
+     *
+     * @param name The name of the player to add
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void addPlayer(String name) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Starts the game.
+     * Not valid in this state.
+     *
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void startGame() throws Exception {
         throw new Exception("Invalid action!");
@@ -501,116 +544,303 @@ public class AssemblingState implements State {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Accepts payment and reward for a player.
+     * Not valid in this state.
+     *
+     * @param player The player accepting payment and reward
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void acceptPaymentAndReward(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes an astronaut from the board at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param player The player removing the astronaut
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeAstro(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Declines an action.
+     * Not valid in this state.
+     *
+     * @param player The player declining the action
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void decline(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Accepts an action.
+     * Not valid in this state.
+     *
+     * @param player The player accepting the action
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void accept(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Stops an effect for a player.
+     * Not valid in this state.
+     *
+     * @param player The player stopping the effect
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void stopEffect(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes resources from a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param resourceType The type of resource to remove
+     * @param quantity The quantity of resources to remove
+     * @param player The player removing the resources
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Adds resources to a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param resourceType The type of resource to add
+     * @param quantity The quantity of resources to add
+     * @param player The player adding the resources
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Chooses a planet for a player.
+     * Not valid in this state.
+     *
+     * @param player The player choosing the planet
+     * @param planetIndex The index of the chosen planet
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void choosePlanet(Player player, int planetIndex) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes a battery from a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param player The player removing the battery
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeBatteryFromComponent(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes rare resources from a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param quantity The quantity of rare resources to remove
+     * @param player The player removing the rare resources
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeRare(int x, int y, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Rolls a shot dice for a player.
+     * Not valid in this state.
+     *
+     * @param player The player rolling the dice
+     * @param dice The dice to roll
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void rollShotDice(Player player, Dice dice) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Declines to use a shield.
+     * Not valid in this state.
+     *
+     * @param player The player declining the shield
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void declineShield(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Activates a shield for a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param player The player activating the shield
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void activateShield(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Rolls a meteor dice for a player.
+     * Not valid in this state.
+     *
+     * @param player The player rolling the dice
+     * @param dice The dice to roll
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void rollMeteorDice(Player player, Dice dice) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Activates a double cannon for a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param player The player activating the double cannon
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void activateDoubleCannon(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Declines to use a double cannon.
+     * Not valid in this state.
+     *
+     * @param player The player declining the double cannon
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void declineDoubleCannon(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Accepts a reward for a player.
+     * Not valid in this state.
+     *
+     * @param player The player accepting the reward
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void acceptReward(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Declines a reward for a player.
+     * Not valid in this state.
+     *
+     * @param player The player declining the reward
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void declineReward(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes an inhabitant from a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param player The player removing the inhabitant
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeAnInhabitant(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes a battery from a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param player The player removing the battery
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeBattery(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Checks if it's the player's turn.
+     * Not valid in this state.
+     *
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void checkTurn() throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Chooses the player with the best ship.
+     * Not valid in this state.
+     *
+     * @param player The player making the choice
+     * @param playerWithBestShip The player considered to have the best ship
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void chooseBestShip(Player player, Player playerWithBestShip) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Applies an effect for a player.
+     * Not valid in this state.
+     *
+     * @param player The player applying the effect
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void applyEffect(Player player) throws Exception {
         throw new Exception("Invalid action!");

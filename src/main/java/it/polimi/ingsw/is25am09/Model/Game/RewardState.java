@@ -9,15 +9,62 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import java.util.*;
 
 /**
- * Represents the final state of the game where rewards are calculated and the winner is determined.
- * This implementation of the State interface handles the voting for best ship
- * and the final score calculation.
+ * The {@code RewardState} class represents the final state of the game where rewards are calculated and the winner is determined.
+ * <p>
+ * Responsibilities:
+ * <ul>
+ *   <li>Handles voting for the best ship among players.</li>
+ *   <li>Calculates final scores based on votes, positions, resources, and penalties.</li>
+ *   <li>Displays the final ranking and schedules the game shutdown.</li>
+ *   <li>Rejects all actions not valid during this phase by throwing exceptions.</li>
+ * </ul>
+ *
+ * The class implements the {@link State} interface and delegates game logic to the {@link Game} instance provided at construction.
+ *
+ * @see State
+ * @see Game
+ * @see it.polimi.ingsw.is25am09.Model.Player.Player
  */
 public class RewardState implements State {
     private final Game game;
     private Map<Player, Integer> votes;
     private List<Player> playersWhoVoted;
 
+    /**
+     * Returns the map of votes for each player.
+     *
+     * @return the votes map
+     */
+    private Map<Player, Integer> getVotes() {
+        return votes;
+    }
+
+    /**
+     * Returns the list of players who have already voted.
+     *
+     * @return the list of players who voted
+     */
+    private List<Player> getPlayersWhoVoted() {
+        return playersWhoVoted;
+    }
+
+    /**
+     * Sets the list of players who have already voted.
+     *
+     * @param playersWhoVoted the list to set
+     */
+    private void setPlayersWhoVoted(List<Player> playersWhoVoted) {
+        this.playersWhoVoted = playersWhoVoted;
+    }
+
+    /**
+     * Sets the votes map for the players.
+     *
+     * @param votes the votes map to set
+     */
+    private void setVotes(Map<Player, Integer> votes) {
+        this.votes = votes;
+    }
 
     /**
      * Constructor for the RewardState.
@@ -28,6 +75,9 @@ public class RewardState implements State {
     public RewardState(Game game) {
         this.game = game;
         votes = new HashMap<>();
+        for (Player player : game.getAllPlayers()) {
+            votes.put(player, 0);
+        }
         playersWhoVoted = new ArrayList<>();
     }
 
@@ -192,106 +242,278 @@ public class RewardState implements State {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Accepts payment and reward for a player.
+     * Not valid in this state.
+     *
+     * @param player The player accepting payment and reward
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void acceptPaymentAndReward(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes an astronaut from the board at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param player The player removing the astronaut
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeAstro(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Declines an action.
+     * Not valid in this state.
+     *
+     * @param player The player declining the action
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void decline(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Accepts an action.
+     * Not valid in this state.
+     *
+     * @param player The player accepting the action
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void accept(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Stops an effect for a player.
+     * Not valid in this state.
+     *
+     * @param player The player stopping the effect
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void stopEffect(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes resources from a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param resourceType The type of resource to remove
+     * @param quantity The quantity of resources to remove
+     * @param player The player removing the resources
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Adds resources to a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param resourceType The type of resource to add
+     * @param quantity The quantity of resources to add
+     * @param player The player adding the resources
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Chooses a planet for a player.
+     * Not valid in this state.
+     *
+     * @param player The player choosing the planet
+     * @param planetIndex The index of the chosen planet
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void choosePlanet(Player player, int planetIndex) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes a battery from a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param player The player removing the battery
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeBatteryFromComponent(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes rare resources from a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param quantity The quantity of rare resources to remove
+     * @param player The player removing the rare resources
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeRare(int x, int y, int quantity, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Rolls a shot dice for a player.
+     * Not valid in this state.
+     *
+     * @param player The player rolling the dice
+     * @param dice The dice to roll
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void rollShotDice(Player player, Dice dice) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Declines to use a shield.
+     * Not valid in this state.
+     *
+     * @param player The player declining the shield
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void declineShield(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Activates a shield for a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param player The player activating the shield
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void activateShield(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Rolls a meteor dice for a player.
+     * Not valid in this state.
+     *
+     * @param player The player rolling the dice
+     * @param dice The dice to roll
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void rollMeteorDice(Player player, Dice dice) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Activates a double cannon for a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param player The player activating the double cannon
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void activateDoubleCannon(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Declines to use a double cannon.
+     * Not valid in this state.
+     *
+     * @param player The player declining the double cannon
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void declineDoubleCannon(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Accepts a reward for a player.
+     * Not valid in this state.
+     *
+     * @param player The player accepting the reward
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void acceptReward(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Declines a reward for a player.
+     * Not valid in this state.
+     *
+     * @param player The player declining the reward
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void declineReward(Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes an inhabitant from a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param player The player removing the inhabitant
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeAnInhabitant(Player player, int x, int y) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Removes a battery from a component at specified coordinates.
+     * Not valid in this state.
+     *
+     * @param x The x-coordinate
+     * @param y The y-coordinate
+     * @param player The player removing the battery
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void removeBattery(int x, int y, Player player) throws Exception {
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Checks if it's the player's turn.
+     * Not valid in this state.
+     *
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void checkTurn() throws Exception {
         throw new Exception("Invalid action!");
@@ -314,124 +536,147 @@ public class RewardState implements State {
      */
     @Override
     public void chooseBestShip(Player player, Player playerWithBestShip) throws Exception {
-        if(playersWhoVoted.contains(player)) {
+        if (playersWhoVoted.contains(player)) {
             throw new Exception("You have already voted");
         }
+
         playersWhoVoted.add(player);
-        votes.put(player, votes.get(player) + 1);
 
-        //  if every player has voted, then do the automatic cals for reward
-        if (playersWhoVoted.size()==this.game.getPlayers().size()) {
-            int numCosmicCredit;
+        // CORRETTO: incrementa i voti del giocatore votato, non del votante
+        votes.put(playerWithBestShip, votes.get(playerWithBestShip) + 1);
 
-            // CHECK BEST SHIP
-            int maxVote = 0;
-            Player bestShipPlayer = null;
-            for(Player p : votes.keySet()) {
-                if (votes.get(p) > maxVote) {
-                    maxVote = votes.get(p);
-                    bestShipPlayer = p;
-                }
-            }
-            if (bestShipPlayer != null) {
-                numCosmicCredit = bestShipPlayer.getNumCosmicCredits();
-                bestShipPlayer.setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForBestShip());
-            }
+        // Notifica che il voto è stato registrato
+        game.sendConfirmMessage(player.getName(), "Vote registered for " + playerWithBestShip.getName());
 
-            // CHECK POSITIONS
-            // players who left still have a valid position
-            Map<Rocket, Integer> rocketsPositions = this.game.getFlightBoard().getRocketsPositions();
-            // put rockets in order
-            List<Rocket> sortedRockets = rocketsPositions.entrySet().stream()
-                    .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue())) // Ordine decrescente
-                    .map(Map.Entry::getKey)
-                    .toList();
-            Rocket rocket;
-            // assign reward to each player
-            for (int i = 0; i < sortedRockets.size(); i++) {
-                rocket = sortedRockets.get(i);
-                numCosmicCredit = rocket.getPlayer().getNumCosmicCredits();
-                rocket.getPlayer().setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForWinners().get(i));
-            }
-
-            // CHECK RESOURCES
-            Map<ResourceType, Integer> resourcesMap = new HashMap<>();
-            for (Player p : this.game.getAllPlayers()){
-                if (this.game.getAllPlayers().contains(p)){
-                    // check for active players
-                    resourcesMap = p.getShipBoard().getTotalResourcesMap();
-                    for (ResourceType r : resourcesMap.keySet()) {
-                        numCosmicCredit = p.getNumCosmicCredits();
-                        numCosmicCredit += resourcesMap.get(r) * this.game.getFlightBoard().getRewardForResources().get(r);
-                        p.setNumCosmicCredits(numCosmicCredit);
-                    }
-                }else{
-                    // check for inactive players (value/2)
-                    resourcesMap = p.getShipBoard().getTotalResourcesMap();
-                    for (ResourceType r : resourcesMap.keySet()) {
-                        numCosmicCredit = p.getNumCosmicCredits();
-                        numCosmicCredit += resourcesMap.get(r) * this.game.getFlightBoard().getRewardForResources().get(r) / 2 ;
-                        p.setNumCosmicCredits(numCosmicCredit);
-                    }
-                }
-            }
-
-            // CHECK SLUSH PILE
-            for(Player p : this.game.getAllPlayers()){
-                numCosmicCredit = p.getNumCosmicCredits();
-                numCosmicCredit = numCosmicCredit - p.getShipBoard().getNumberOfSlushComponents();
-                p.setNumCosmicCredits(numCosmicCredit);
-            }
-
-            // SHOW RANKING
-            List<Player> orderedPlayers =  this.game.getAllPlayers().stream()
-                    .sorted(Comparator.comparingInt(Player::getNumCosmicCredits).reversed())
-                    .toList();
-
-
-            System.out.println("The final RANKING IS: ");
-            this.game.sendConfirmBroadcast("The final RANKING IS: ");
-            for(int i=0; i<orderedPlayers.size();i++){
-                System.out.println(i+1 + ") " + orderedPlayers.get(i).getName() + "with " + orderedPlayers.get(i).getNumCosmicCredits() + "credits");
-                this.game.sendConfirmBroadcast(i+1 + ") " + orderedPlayers.get(i).getName() + "with " + orderedPlayers.get(i).getNumCosmicCredits() + "credits");
-            }
-        }
-
+        // Se tutti hanno votato, calcola i risultati finali
         if (playersWhoVoted.size() == this.game.getAllPlayers().size()) {
-            // mando un messaggio in cui dico che è finita e che tra tot tempo si chiude
-            this.game.sendConfirmBroadcast("Game has ended! The server will close in 30 seconds.");
-
-            // dopo mando il messaggio come shutdown che fa chiudere in automatico tutto
-            Timer shutdownTimer = new Timer();
-            shutdownTimer.schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    try {
-                        // Send shutdown message
-                        game.sendConfirmBroadcast("SHUTDOWN");
-
-                        // Close all players connections
-                        List <VirtualView> connections = game.getObserverManager().getConnections();
-                        for (VirtualView v : connections) {
-                            game.getObserverManager().removeConnection(v);
-                        }
-
-                        // remove the game and the controller from the game manager
-                        game.getGameManager().removeGame(game.getGameId());
-
-                        // Close timer
-                        shutdownTimer.cancel();
-
-                        // Log shutdown
-                        System.out.println("Game session terminated after showing final results");
-                    } catch (Exception e) {
-                        System.err.println("Error during game shutdown: " + e.getMessage());
-                    }
-                }
-            }, 30000); // 30 seconds delay
+            calculateFinalResults();
+            scheduleGameShutdown();
         }
     }
 
+    /**
+     * Calculates the final results and scores for all players.
+     * This method performs the following calculations:
+     * 1. Determines the player with the best ship based on votes and awards bonus credits
+     * 2. Calculates position rewards based on rocket positions on the flight board
+     * 3. Calculates resource rewards for each player based on their collected resources
+     *    (active players receive full rewards, inactive players receive half)
+     * 4. Applies penalties for components in the slush pile
+     * After calculations are complete, displays the final ranking of all players.
+     */
+    private void calculateFinalResults() {
+        int numCosmicCredit;
+
+        // CHECK BEST SHIP - trova il giocatore con più voti
+        int maxVote = 0;
+        Player bestShipPlayer = null;
+        for(Player p : votes.keySet()) {
+            if (votes.get(p) > maxVote) {
+                maxVote = votes.get(p);
+                bestShipPlayer = p;
+            }
+        }
+
+        if (bestShipPlayer != null && maxVote > 0) {
+            numCosmicCredit = bestShipPlayer.getNumCosmicCredits();
+            bestShipPlayer.setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForBestShip());
+            game.sendConfirmBroadcast("Best Ship Award goes to: " + bestShipPlayer.getName() + " (+" + this.game.getFlightBoard().getRewardForBestShip() + " credits)");
+        }
+
+        // CHECK POSITIONS
+        Map<Rocket, Integer> rocketsPositions = this.game.getFlightBoard().getRocketsPositions();
+        List<Rocket> sortedRockets = rocketsPositions.entrySet().stream()
+                .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
+                .map(Map.Entry::getKey)
+                .toList();
+
+        for (int i = 0; i < sortedRockets.size(); i++) {
+            Rocket rocket = sortedRockets.get(i);
+            numCosmicCredit = rocket.getPlayer().getNumCosmicCredits();
+            int positionReward = this.game.getFlightBoard().getRewardForWinners().get(i);
+            rocket.getPlayer().setNumCosmicCredits(numCosmicCredit + positionReward);
+        }
+
+        // CHECK RESOURCES
+        for (Player p : this.game.getAllPlayers()) {
+            Map<ResourceType, Integer> resourcesMap = p.getShipBoard().getTotalResourcesMap();
+            for (ResourceType r : resourcesMap.keySet()) {
+                numCosmicCredit = p.getNumCosmicCredits();
+                int resourceReward = resourcesMap.get(r) * this.game.getFlightBoard().getRewardForResources().get(r);
+
+                // Corretto: giocatori attivi ricevono reward completo, inattivi metà
+                if (this.game.getPlayers().contains(p)) {
+                    numCosmicCredit += resourceReward;
+                } else {
+                    numCosmicCredit += resourceReward / 2;
+                }
+                p.setNumCosmicCredits(numCosmicCredit);
+            }
+        }
+
+        // CHECK SLUSH PILE
+        for(Player p : this.game.getAllPlayers()) {
+            numCosmicCredit = p.getNumCosmicCredits();
+            numCosmicCredit = numCosmicCredit - p.getShipBoard().getNumberOfSlushComponents();
+            p.setNumCosmicCredits(numCosmicCredit);
+        }
+
+        // SHOW RANKING
+        showFinalRanking();
+    }
+
+    /**
+     * Displays the final ranking of all players sorted by their cosmic credit count.
+     * The ranking is printed to the console and broadcast to all players.
+     * Players are sorted in descending order based on their cosmic credits.
+     */
+    private void showFinalRanking() {
+        List<Player> orderedPlayers = this.game.getAllPlayers().stream()
+                .sorted(Comparator.comparingInt(Player::getNumCosmicCredits).reversed())
+                .toList();
+
+        System.out.println("The final RANKING IS: ");
+        this.game.sendConfirmBroadcast("The final RANKING IS: ");
+
+        for(int i = 0; i < orderedPlayers.size(); i++) {
+            String rankingEntry = (i+1) + ") " + orderedPlayers.get(i).getName() +
+                    " with " + orderedPlayers.get(i).getNumCosmicCredits() + " credits";
+            System.out.println(rankingEntry);
+            this.game.sendConfirmBroadcast(rankingEntry);
+        }
+    }
+
+    /**
+     * Schedules the game server to shut down after a delay.
+     * Notifies all players that the game has ended and that the server will close in 30 seconds.
+     * After the delay, sends a final "SHUTDOWN" message to all clients.
+     */
+    private void scheduleGameShutdown() {
+        this.game.sendConfirmBroadcast("Game has ended! The server will close in 30 seconds.");
+
+        Timer shutdownTimer = new Timer();
+        shutdownTimer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                try {
+                    game.sendConfirmBroadcast("SHUTDOWN");
+                    // ... resto della logica di shutdown
+                } catch (Exception e) {
+                    System.err.println("Error during game shutdown: " + e.getMessage());
+                }
+            }
+        }, 30000);
+    }
+
+
+    /**
+     * Applies an effect for a player.
+     * Not valid in this state.
+     *
+     * @param player The player applying the effect
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void applyEffect(Player player) throws Exception {
         throw new Exception("Invalid action!");

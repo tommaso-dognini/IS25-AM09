@@ -33,6 +33,9 @@ public class LeavePane extends GameStatePane {
     private final Button leaveButton;
     private final Button continueButton;
 
+    // Aggiungi una variabile per tracciare se il giocatore ha già fatto una scelta
+    private boolean hasPlayerMadeChoice = false;
+
     public LeavePane(GameGUI gameGUI) {
         super(gameGUI);
 
@@ -378,52 +381,68 @@ public class LeavePane extends GameStatePane {
 
         // Hover effects
         button.setOnMouseEntered(e -> {
-            String hoverBaseColorHex = String.format("#%02X%02X%02X",
-                    Math.min(255, (int)(baseColor.getRed() * 255) + 30),
-                    Math.min(255, (int)(baseColor.getGreen() * 255) + 30),
-                    Math.min(255, (int)(baseColor.getBlue() * 255) + 30));
+            // Solo se il pulsante non è disabilitato
+            if (!button.isDisabled()) {
+                String hoverBaseColorHex = String.format("#%02X%02X%02X",
+                        Math.min(255, (int)(baseColor.getRed() * 255) + 30),
+                        Math.min(255, (int)(baseColor.getGreen() * 255) + 30),
+                        Math.min(255, (int)(baseColor.getBlue() * 255) + 30));
 
-            button.setStyle(
-                    "-fx-background-color: linear-gradient(" + hoverBaseColorHex + ", " + baseColorHex + "); " +
-                            "-fx-background-radius: 20; " +
-                            "-fx-border-color: " + lightColorHex + "; " +
-                            "-fx-border-width: 2; " +
-                            "-fx-border-radius: 20; " +
-                            "-fx-text-fill: white; " +
-                            "-fx-font-weight: bold; " +
-                            "-fx-font-size: 16px;"
-            );
+                button.setStyle(
+                        "-fx-background-color: linear-gradient(" + hoverBaseColorHex + ", " + baseColorHex + "); " +
+                                "-fx-background-radius: 20; " +
+                                "-fx-border-color: " + lightColorHex + "; " +
+                                "-fx-border-width: 2; " +
+                                "-fx-border-radius: 20; " +
+                                "-fx-text-fill: white; " +
+                                "-fx-font-weight: bold; " +
+                                "-fx-font-size: 16px;"
+                );
 
-            shadow.setRadius(12);
-            button.setEffect(shadow);
+                shadow.setRadius(12);
+                button.setEffect(shadow);
 
-            // Add glow effect
-            Glow glow = new Glow(0.4);
-            shadow.setInput(glow);
-            button.setEffect(shadow);
+                // Add glow effect
+                Glow glow = new Glow(0.4);
+                shadow.setInput(glow);
+                button.setEffect(shadow);
+            }
         });
 
         button.setOnMouseExited(e -> {
-            button.setStyle(
-                    "-fx-background-color: linear-gradient(" + baseColorHex + ", " + darkColorHex + "); " +
-                            "-fx-background-radius: 20; " +
-                            "-fx-border-color: " + lightColorHex + "; " +
-                            "-fx-border-width: 2; " +
-                            "-fx-border-radius: 20; " +
-                            "-fx-text-fill: white; " +
-                            "-fx-font-weight: bold; " +
-                            "-fx-font-size: 16px;"
-            );
+            if (!button.isDisabled()) {
+                button.setStyle(
+                        "-fx-background-color: linear-gradient(" + baseColorHex + ", " + darkColorHex + "); " +
+                                "-fx-background-radius: 20; " +
+                                "-fx-border-color: " + lightColorHex + "; " +
+                                "-fx-border-width: 2; " +
+                                "-fx-border-radius: 20; " +
+                                "-fx-text-fill: white; " +
+                                "-fx-font-weight: bold; " +
+                                "-fx-font-size: 16px;"
+                );
 
-            shadow.setRadius(8);
-            shadow.setInput(null);
-            button.setEffect(shadow);
+                shadow.setRadius(8);
+                shadow.setInput(null);
+                button.setEffect(shadow);
+            }
         });
 
         return button;
     }
 
     private void onContinueGame() {
+        // Controlla se il giocatore ha già fatto una scelta
+        if (hasPlayerMadeChoice) {
+            return;
+        }
+
+        // Segna che il giocatore ha fatto una scelta
+        hasPlayerMadeChoice = true;
+
+        // Disabilita entrambi i pulsanti
+        disableButtons();
+
         // Visual feedback
         ScaleTransition scaleTransition = new ScaleTransition(Duration.millis(200), continueButton);
         scaleTransition.setFromX(1.0);
@@ -439,6 +458,17 @@ public class LeavePane extends GameStatePane {
     }
 
     private void onLeaveGame() {
+        // Controlla se il giocatore ha già fatto una scelta
+        if (hasPlayerMadeChoice) {
+            return;
+        }
+
+        // Segna che il giocatore ha fatto una scelta
+        hasPlayerMadeChoice = true;
+
+        // Disabilita entrambi i pulsanti
+        disableButtons();
+
         // Visual feedback
         ScaleTransition scaleTransition = new ScaleTransition(Duration.millis(200), leaveButton);
         scaleTransition.setFromX(1.0);
@@ -460,22 +490,64 @@ public class LeavePane extends GameStatePane {
         fadeOut.play();
     }
 
+    /**
+     * Disabilita entrambi i pulsanti e applica uno stile visivo per indicare che sono disabilitati
+     */
+    private void disableButtons() {
+        continueButton.setDisable(true);
+        leaveButton.setDisable(true);
+        continueButton.setOpacity(0.5);
+        leaveButton.setOpacity(0.5);
+
+        // Applica uno stile grigio per i pulsanti disabilitati
+        String disabledStyle =
+                "-fx-background-color: linear-gradient(#808080, #606060); " +
+                        "-fx-background-radius: 20; " +
+                        "-fx-border-color: #A0A0A0; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 20; " +
+                        "-fx-text-fill: #CCCCCC; " +
+                        "-fx-font-weight: bold; " +
+                        "-fx-font-size: 16px;";
+
+        continueButton.setStyle(disabledStyle);
+        leaveButton.setStyle(disabledStyle);
+    }
+
     @Override
     public void updateState() {
-        // In LeaveState, tutti i giocatori possono votare simultaneamente
-        // Non c'è bisogno di controlli sul current player
-
-        // I bottoni sono sempre abilitati per tutti i giocatori
-        continueButton.setDisable(false);
-        leaveButton.setDisable(false);
-        continueButton.setOpacity(1.0);
-        leaveButton.setOpacity(1.0);
+        // I bottoni sono abilitati solo se il giocatore non ha ancora fatto una scelta
+        if (!hasPlayerMadeChoice) {
+            continueButton.setDisable(false);
+            leaveButton.setDisable(false);
+            continueButton.setOpacity(1.0);
+            leaveButton.setOpacity(1.0);
+        } else {
+            // Se ha già fatto una scelta, mantieni i pulsanti disabilitati
+            disableButtons();
+        }
     }
 
     @Override
     public void handleModelUpdate(String key, Object value) {
         // Handle any specific model updates if needed
         // For LeavePane, there might not be many model updates to handle
+
+        // Se il modello viene aggiornato e indica che dovremmo resettare lo stato
+        // (ad esempio, se si torna a questo pannello in una nuova sessione)
+        if ("resetChoice".equals(key)) {
+            hasPlayerMadeChoice = false;
+            updateState();
+        }
+    }
+
+    /**
+     * Metodo per resettare lo stato della scelta del giocatore
+     * Utile se si vuole permettere al giocatore di cambiare idea o in caso di reset
+     */
+    public void resetPlayerChoice() {
+        hasPlayerMadeChoice = false;
+        updateState();
     }
 
     /**

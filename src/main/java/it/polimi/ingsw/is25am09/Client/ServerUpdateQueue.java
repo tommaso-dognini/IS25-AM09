@@ -67,7 +67,7 @@ public class ServerUpdateQueue {
                 return 500;
             } else if (isInSpecialState(gameGUI)) {
                 // Stati speciali che richiedono più tempo
-                return 1500;
+                return 2000;
             } else {
                 // Altri messaggi - ritardo breve
                 return 50;

@@ -10,11 +10,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Represents an Abandoned Station card in the game.
+ * The {@code AbandonedStationCard} class models a card for the abandoned station event in the game.
  * <p>
- * This card allows a player to either accept or decline a reward,
- * modify resources, and move the rocket accordingly.
- * </p>
+ * Handles crew requirements, resource management, and player actions for accepting or declining the card.
+ * Provides logic for resource transfer, effect application, and state transitions.
+ *
+ * @see Card
+ * @see Game
+ * @see Player
  */
 public class AbandonedStationCard extends Card {
     private final int crewNumberNeeded;
@@ -28,6 +31,7 @@ public class AbandonedStationCard extends Card {
      * @param usableOnce       whether the card can be used only once
      * @param game             the game instance
      * @param level            the level of the card
+     * @param path             the image path for the card
      * @param crewNumberNeeded the number of crew members required to accept the card
      * @param resources        the map of resources available on the card
      */
@@ -38,6 +42,10 @@ public class AbandonedStationCard extends Card {
         this.resources = resources;
     }
 
+    /**
+     * Returns a map of card-specific parameters for serialization or UI.
+     * @return a map with crew number needed and resources
+     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
@@ -55,11 +63,19 @@ public class AbandonedStationCard extends Card {
         return params;
     }
 
+    /**
+     * Returns the type of this card.
+     * @return the card type string
+     */
     @Override
     public String getCardType() {
         return "ABANDONED_STATION";
     }
 
+    /**
+     * Returns a string with details specific to this card type.
+     * @return details string
+     */
     @Override
     public String getTypeSpecificDetails() {
         StringBuilder details = new StringBuilder();
@@ -78,7 +94,6 @@ public class AbandonedStationCard extends Card {
 
     /**
      * Retrieves the number of crew members needed to accept the card.
-     *
      * @return the required crew number
      */
     @Override
@@ -88,7 +103,6 @@ public class AbandonedStationCard extends Card {
 
     /**
      * Retrieves the quantity of a specified resource.
-     *
      * @param resourceType the type of resource
      * @return the quantity of the resource
      */
@@ -98,9 +112,7 @@ public class AbandonedStationCard extends Card {
     }
 
     /**
-     * Processes the acceptance of the card by the current player. It verifies the game's state,
-     * checks available resources, and sets the internal state accordingly.
-     *
+     * Processes the acceptance of the card by the current player. Verifies state, checks resources, and sets internal state.
      * @param player the player accepting the card
      * @throws Exception if the action is invalid or the player is not the current player
      */
@@ -122,8 +134,7 @@ public class AbandonedStationCard extends Card {
     }
 
     /**
-     * Stops the effect of the card. Moves the player's rocket and resets the internal game state.
-     *
+     * Stops the effect of the card, moves the player's rocket, and resets the internal game state.
      * @param player the player stopping the effect of the card
      * @throws Exception if the action is invalid or if rocket position retrieval fails
      */
@@ -163,7 +174,6 @@ public class AbandonedStationCard extends Card {
 
     /**
      * Processes the decline of the card by the current player.
-     *
      * @param player the player declining the card
      * @throws Exception if the action is invalid or the player is not the current player
      */
@@ -186,9 +196,8 @@ public class AbandonedStationCard extends Card {
 
     /**
      * Checks if the current player has enough crew members to accept the card.
-     *
      * @param player the player to be checked
-     * @return true if the player meets the required crew number, false otherwise (and declines the card)
+     * @return true if the player meets the required crew number, false otherwise
      * @throws Exception if the player is not the current player
      */
     @Override
@@ -208,8 +217,15 @@ public class AbandonedStationCard extends Card {
     }
 
     /**
+     * Returns the map of resources for this card.
+     * @return the resource map
+     */
+    public Map<ResourceType, Integer> getResourceMap() {
+        return resources;
+    }
+
+    /**
      * Removes resources from a specified hold component and updates the card's resource map.
-     *
      * @param x             the x coordinate of the component
      * @param y             the y coordinate of the component
      * @param resourceType  the type of resource to be removed
@@ -255,11 +271,12 @@ public class AbandonedStationCard extends Card {
         } else {
             resources.put(resourceType, resources.get(resourceType) + quantity);
         }
+        super.game.updateShipBoard(player);
+        super.sendResourcesUpdate(player);
     }
 
     /**
      * Adds resources to a specified hold component by removing them from the card.
-     *
      * @param x             the x coordinate of the component
      * @param y             the y coordinate of the component
      * @param resourceType  the type of resource to be added
@@ -307,11 +324,12 @@ public class AbandonedStationCard extends Card {
         } catch (Exception e) {
             throw new Exception(e);
         }
+        super.game.updateShipBoard(player);
+        super.sendResourcesUpdate(player);
     }
 
     /**
      * Applies the effect of the card by verifying the player's request.
-     *
      * @throws Exception if the verification fails
      */
     @Override

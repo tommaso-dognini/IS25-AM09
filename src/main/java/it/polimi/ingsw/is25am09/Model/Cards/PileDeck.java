@@ -27,6 +27,7 @@ public class PileDeck extends Deck {
         this.visible = visible;
     }
 
+
     /**
      * This method is not valid for a pile deck and always throws an exception.
      *

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.Cards;
 
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Rocket;
@@ -10,16 +11,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Represents a StarDust card that applies penalties to players based on exposed connectors
- * on their ship boards. The card calculates penalties and moves the corresponding rockets
- * backward accordingly.
- *
- * <p>The card maintains an internal mapping of each player to their calculated penalty. It
- * orders players based on rocket lap and position, applies the penalty (if any) and then
- * updates the game state.</p>
+ * Represents a StarDust card in the game.
+ * <p>
+ * Handles the logic for applying penalties to players based on exposed connectors on their ship boards.
+ * Manages state transitions, penalty calculation, and effect application for each StarDust event.
  */
 public class StarDustCard extends Card {
-
     /**
      * Map that holds the penalty for each player.
      */
@@ -33,31 +30,43 @@ public class StarDustCard extends Card {
      * @param usableOnce whether the card can be used only once
      * @param game the current game instance
      * @param level the level of the card
+     * @param path the image path for the card
      */
     public StarDustCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         super(name, dayToUse, usableOnce, game, level, path);
         this.penaltyMap = new HashMap<>();
     }
 
+    /**
+     * Returns a map of card-specific parameters for serialization or UI.
+     * @return an empty map (no specific parameters for this card)
+     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         // Solo dayToUse, già aggiunto nei parametri comuni
         return new HashMap<>();
     }
 
+    /**
+     * Returns the type of this card.
+     * @return the card type string
+     */
     @Override
     public String getCardType() {
         return "STAR_DUST";
     }
 
+    /**
+     * Returns a string with details specific to this card type.
+     * @return details string
+     */
     @Override
     public String getTypeSpecificDetails() {
         return "Type: " + getCardType() + "\n";
     }
 
     /**
-     * Calculates and assigns penalty values for each player based on the number of exposed
-     * connectors on their ship board, then applies the card effect.
+     * Calculates and assigns penalty values for each player based on the number of exposed connectors on their ship board, then applies the card effect.
      */
     @Override
     public void findPlayer() {
@@ -80,9 +89,7 @@ public class StarDustCard extends Card {
     }
 
     /**
-     * Applies the effect of the StarDustCard by ordering players based on their rocket positions,
-     * moving the rockets back by a penalty amount if applicable, and updating the game state.
-     *
+     * Applies the effect of the StarDustCard by ordering players based on their rocket positions, moving the rockets back by a penalty amount if applicable, and updating the game state.
      * @throws Exception if an error occurs during processing the rocket movements or state changes
      */
     @Override
@@ -145,6 +152,17 @@ public class StarDustCard extends Card {
                 super.game.sendConfirmBroadcast(p.getName() + " has no exposed connectors and does not lose flight days.");
             }
         }
+        GameUpdateMessage update = super.game.createUpdateWithBuilder(
+                "NEW_FLIGHTBOARD_POSITIONS",
+                "FlightBoard positions updated",
+                true,
+                null,
+                message -> {
+                    message.addModelUpdate("flightboard_positions", super.game.getFlightBoard().getRocketsPositionsView());
+                }
+        );
+
+        super.game.sendModelUpdate(update);
         // Update game internal and current state after applying effect
         super.getGame().setInternalState(-1);
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));

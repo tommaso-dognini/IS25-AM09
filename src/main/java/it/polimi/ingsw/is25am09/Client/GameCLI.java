@@ -1,13 +1,12 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
-import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
-import it.polimi.ingsw.is25am09.View.Color;
+import it.polimi.ingsw.is25am09.Client.View.Color;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
@@ -138,6 +137,14 @@ public class GameCLI implements UI{
         localModel.put("your_booked_components", new ArrayList<>());
         localModel.put("your_handled_component", new HashMap<>());
         localModel.put("all_players", new ArrayList<>());
+        localModel.put("cabin_inhabitants", new HashMap<>());
+        localModel.put("hold_resources", new HashMap<>());
+        localModel.put("rarest_holder", new ArrayList<>());
+        localModel.put("battery_holder", new ArrayList<>());
+        localModel.put("double_engines", new ArrayList<>());
+        localModel.put("double_cannons", new ArrayList<>());
+        localModel.put("card_resources", new HashMap<>());
+        localModel.put("planets_list", new HashMap<>());
     }
 
     @Override
@@ -169,7 +176,7 @@ public class GameCLI implements UI{
             String playerName = commandProcessor.getPlayerName();
             if (playerName != null && !playerName.isEmpty()) {
                 GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
-                server.send(quitMessage);
+                server.execute(quitMessage);
                 printSuccess(ICON_GALAXY + " Goodbye, space traveler! Quit message sent.");
             }
         } catch (Exception e) {
@@ -582,7 +589,7 @@ public class GameCLI implements UI{
                 String playerName = commandProcessor.getPlayerName();
                 GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(playerName);
                 try {
-                    server.send(addPlayerMessage);
+                    server.execute(addPlayerMessage);
                     printSuccess(ICON_RECONNECT + " Reconnected player to existing game: " + gameId);
                 } catch (Exception e) {
                     printError("Error adding player to game: " + e.getMessage());
@@ -731,7 +738,7 @@ public class GameCLI implements UI{
         if (message == null) return;
 
         try {
-            server.send(message);
+            server.execute(message);
             printInfo("[DEBUG] Message sent: " + message.getAction());
         } catch (RemoteException e) {
             printError("Server connection error when sending message: " + e.getMessage());
@@ -743,14 +750,14 @@ public class GameCLI implements UI{
      */
     public void sendBatch(List<GameMessage> messages) {
         if (messages == null || messages.isEmpty()) {
-            printWarning("No messages to send in batch");
+            printWarning("No messages to execute in batch");
             return;
         }
 
         printInfo("📦 Sending batch with " + messages.size() + " commands:");
         for (GameMessage message : messages) {
             try {
-                server.send(message);
+                server.execute(message);
                 printSuccess("  ✓ " + message.getAction());
             } catch (RemoteException e) {
                 printError("  ✗ Error sending: " + message.getAction() + " - " + e.getMessage());
@@ -806,7 +813,7 @@ public class GameCLI implements UI{
             }
         }
 
-        // If non-rotation command, send any batched rotation commands first
+        // If non-rotation command, execute any batched rotation commands first
         if (!currentBatch.isEmpty()) {
             sendBatch(currentBatch);
         }
@@ -1588,7 +1595,7 @@ public class GameCLI implements UI{
                 "🔍 debug - Show detailed game state and batch information") + Color.CYAN + " │" + Color.RESET);
 
         System.out.println(Color.CYAN + "│ " + Color.RESET + String.format("%-76s",
-                "📦 sendbatch - Force send current command batch") + Color.CYAN + " │" + Color.RESET);
+                "📦 sendbatch - Force execute current command batch") + Color.CYAN + " │" + Color.RESET);
 
         System.out.println(Color.CYAN + "│ " + Color.RESET + String.format("%-76s",
                 "📊 showmodel - Display current local model state") + Color.CYAN + " │" + Color.RESET);

@@ -3,7 +3,7 @@ package it.polimi.ingsw.is25am09.Client;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.RmiConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
-import it.polimi.ingsw.is25am09.View.Color;
+import it.polimi.ingsw.is25am09.Client.View.Color;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.stage.Stage;

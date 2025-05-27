@@ -10,7 +10,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
  * This implementation of the State interface handles the activation of engine powers and fire powers,
  * while rejecting other actions that aren't valid in this state.
  */
-public class ActivateState implements State {
+public class ActivateState implements State{
     private final Game game;
 
 
@@ -35,11 +35,25 @@ public class ActivateState implements State {
         this.game.gameQuitGame(player);
     }
 
+    /**
+     * Leaves the game for a specific player.
+     * Not valid in this state.
+     *
+     * @param player The player trying to leave
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void leaveGame(Player player) throws Exception{
         throw new Exception("Invalid action!");
     }
 
+    /**
+     * Continues the game for a specific player.
+     * Not valid in this state.
+     *
+     * @param player The player trying to continue the game
+     * @throws Exception Always throws exception as this action is invalid in this state
+     */
     @Override
     public void continueGame(Player player) throws Exception {
         throw new Exception("Invalid action!");

@@ -38,6 +38,35 @@ public abstract class GameStatePane extends BorderPane {
     }
 
     /**
+     * Metodo per aggiornare l'interfaccia quando cambiano i parametri delle carte
+     */
+    public void updateCardParameters() {
+        // Default implementation - può essere overridden dalle classi figlie
+    }
+
+    public void handleParameterUpdate(String parameterName, Object value) {
+        // Default implementation per parametri comuni
+        switch (parameterName) {
+            case "double_engines":
+            case "double_cannons":
+            case "battery_holder":
+                updateCardParameters();
+                break;
+            case "cabin_inhabitants":
+            case "hold_resources":
+            case "rarest_holder":
+            case "card_resources":
+            case "planets_list":
+                updateCardParameters();
+                break;
+            default:
+                // Altri parametri specifici
+                break;
+        }
+    }
+
+
+    /**
      * Handle a specific model update
      */
     public void handleModelUpdate(String key, Object value) {

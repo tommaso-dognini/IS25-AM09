@@ -140,7 +140,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
                 output.write("heartbeat\n");
                 output.flush();
             } catch (IOException e) {
-                System.err.println("Failed to send heartbeat: " + e.getMessage());
+                System.err.println("Failed to execute heartbeat: " + e.getMessage());
                 isConnected.set(false);
                 // La connessione è persa, il listener thread se ne accorgerà
             }

@@ -8,7 +8,7 @@ public interface SocketConnection {
     
     /**
      * Sends a message through the socket connection.
-     * @param message the message to send
+     * @param message the message to execute
      * @throws Exception if the message cannot be sent
      */
     void sendMessage(String message) throws Exception;
