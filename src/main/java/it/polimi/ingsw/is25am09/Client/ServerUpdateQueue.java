@@ -67,16 +67,16 @@ public class ServerUpdateQueue {
                 return 500;
             } else if (isInSpecialState(gameGUI)) {
                 // Stati speciali che richiedono più tempo
-                return 2000;
-            } else {
+                return 500;
+            } else if (isSpecialCard()) {
+                return 3000;
+            }else {
                 // Altri messaggi - ritardo breve
                 return 50;
             }
         }
 
-        /**
-         * Verifica se il gioco è in uno stato speciale che richiede delay maggiore
-         */
+
         private boolean isInSpecialState(GameGUI gameGUI) {
             String currentState = gameGUI.getCurrentState();
             return "ACTIVATE".equals(currentState) ||
@@ -91,6 +91,17 @@ public class ServerUpdateQueue {
         public boolean isCountdownMessage() {
             return jsonMessage.contains("seconds left to start") ||
                     jsonMessage.contains("Waiting for players");
+        }
+
+        /**
+         * Verifica se questo messaggio è un messaggio di tipo countdown
+         * @return true se è una carta speciale, false altrimenti
+         */
+        public boolean isSpecialCard() {
+            return jsonMessage.toLowerCase().contains("epidemy") ||
+                    jsonMessage.toLowerCase().contains("stardust") ||
+                    jsonMessage.toLowerCase().contains("no double cannon") ||
+                    jsonMessage.toLowerCase().contains("no double engine");
         }
 
         /**
