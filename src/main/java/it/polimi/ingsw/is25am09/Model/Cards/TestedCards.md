@@ -3,14 +3,14 @@ TODO:
 - AbandonedShipCard (Tommi)
 - AbandonedStationCard (Tommi)
 - AdvanceEnimiesCard (Tommi)
-- EpidemyCard
-- MeteorShowerCard
-- OpenSpaceCard
-- PiratesCard
-- PlanetsCard
-- SlaversCard
-- SmuglersCard
-- StarDustCard
-- WarzoneCard
+- EpidemyCard (Ric)
+- MeteorShowerCard (Ric)
+- OpenSpaceCard (Ric)
+- PiratesCard (Filo)
+- PlanetsCard (Filo)
+- SlaversCard (Filo)
+- SmugglersCard (Matti)
+- StarDustCard (Matti)
+- WarzoneCard (Matti)
 
 TESTED:
