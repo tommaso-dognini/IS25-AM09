@@ -252,8 +252,8 @@ class ShipBoardPopUp extends PopUpView {
         root.setCenter(container);
 
         // Dimensione del popup
-        popupStage.setWidth(820);
-        popupStage.setHeight(600);
+        popupStage.setWidth(1100);
+        popupStage.setHeight(650);
     }
 
     @Override

@@ -222,6 +222,9 @@ public class GameGUI extends Application implements UI{
         localModel.put("double_cannons", new ArrayList<>());
         localModel.put("card_resources", new HashMap<>());
         localModel.put("planets_list", new HashMap<>());
+        localModel.put("resource_map", new HashMap<>());
+        localModel.put("battery_map", new HashMap<>());
+        localModel.put("crew_map", new HashMap<>());
     }
 
     /**

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Model.Game;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.Model.Boards.AssemblingBoard;
 import it.polimi.ingsw.is25am09.Model.Boards.BoardsLoader;
 import it.polimi.ingsw.is25am09.Model.Boards.FlightBoard;
@@ -2030,6 +2031,16 @@ public class Game implements GameInterface, Serializable {
     public void setInternalState(int i) {
         this.internalState = i;
          this.observerManager.updateAllStates();
+         GameUpdateMessage updateMessage = createUpdateWithBuilder(
+                 "POSITIONS_UPDATED",
+                 "Positions updated",
+                 true,
+                    null,
+                 message -> {
+                     message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
+                 }
+         );
+        sendModelUpdate(updateMessage);
     }
 
     /**
@@ -2239,6 +2250,9 @@ public class Game implements GameInterface, Serializable {
         data.put("total_battery", shipBoard.getTotalBattery());
         data.put("assembling_terminated", shipBoard.getAssemblingTerminated());
         data.put("no_construction_errors", shipBoard.getNoConstructionErrors());
+        data.put("resource_map", this.ResourceMap(shipBoard));
+        data.put("battery_map", BatteryMap(shipBoard));
+        data.put("crew_map", CrewMap(shipBoard));
 
         // Converti la griglia in una struttura serializzabile con dettagli dei componenti
         List<List<Map<String, Object>>> gridData = new ArrayList<>();
@@ -2667,6 +2681,18 @@ public class Game implements GameInterface, Serializable {
                 createDefaultShipboard(player);
 
                 this.flightBoard.initRocketPositions(player.getRocket());
+
+                GameUpdateMessage update = createUpdateWithBuilder(
+                        "UPDATE_POSITIONS",
+                        "Positions updated",
+                        true,
+                        null,
+                        message -> {
+                            message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
+                        }
+                );
+                sendModelUpdate(update);
+
                 if(flightBoard.getRockets().size() == this.getPlayers().size()) {
                     this.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
                     this.setState(this.getStatesMap().get("DRAWING"));
@@ -2735,7 +2761,7 @@ public class Game implements GameInterface, Serializable {
         map89.put(Side.EAST, 0);
         map89.put(Side.WEST, 1);
         map89.put(Side.SOUTH, 0);
-        c89 = new EnergyHolderComponent(map89,"/images/tiles/GT-new_tiles_16_for web5.jpg",2,0);
+        c89 = new EnergyHolderComponent(map89,"/images/tiles/GT-new_tiles_16_for web5.jpg",2,2);
         try {
             c89.fillBattery();
             shipBoard.placeComponent(c89, 8, 9);
@@ -2888,6 +2914,28 @@ public class Game implements GameInterface, Serializable {
         List<InhabitantsType> list87 = new ArrayList<>();
         list87.add(InhabitantsType.NORMAL);
         list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
         c87 = new CabinComponent(map87,"/images/tiles/GT-new_tiles_16_for web49.jpg", list87);
         try {
             shipBoard.placeComponent(c87, 8, 7);
@@ -2912,7 +2960,7 @@ public class Game implements GameInterface, Serializable {
         map66.put(Side.SOUTH, 1);
         map66.put(Side.NORTH, 2);
         map66.put(Side.EAST, 2);
-        c66 = new EnergyHolderComponent(map66,"/images/tiles/GT-new_tiles_16_for web16.jpg", 3,0);
+        c66 = new EnergyHolderComponent(map66,"/images/tiles/GT-new_tiles_16_for web16.jpg", 3,3);
         try {
             c66.fillBattery();
             c66.leftRotate();
@@ -2927,7 +2975,7 @@ public class Game implements GameInterface, Serializable {
         map76.put(Side.NORTH, 0);
         map76.put(Side.WEST, 1);
         map76.put(Side.EAST, 0);
-        c76 = new EnergyHolderComponent(map76,"/images/tiles/GT-new_tiles_16_for web17.jpg", 3,0);
+        c76 = new EnergyHolderComponent(map76,"/images/tiles/GT-new_tiles_16_for web17.jpg", 3,3);
         try {
             c76.fillBattery();
             c76.leftRotate();
@@ -2974,4 +3022,69 @@ public class Game implements GameInterface, Serializable {
             throw new RuntimeException(e);
         } // ok
     }
+
+    private Map<String, Map<String, Integer>> ResourceMap(ShipBoard board)
+    {
+        Map<String, Map<String, Integer>> holdResourcesCount = new HashMap<>();
+        List<int[]> coordinates = board.getAllCoordinates(ShipComponentType.HOLD);
+
+        for (int[] coord : coordinates) {
+            ShipComponent hold = board.getComponent(coord[0], coord[1]);
+
+            // Check if the hold has resources
+            boolean hasResource = hold.getResourceMap().values().stream().anyMatch(v -> v > 0);
+
+            // Add the hold to the list if it has resources
+            if (hasResource) {
+                // Usa stringa come chiave invece di int[]
+                String coordKey = coord[0] + "," + coord[1];
+
+                // Convert enum keys to string using toString()
+                Map<String, Integer> resourceMapAsString = hold.getResourceMap().entrySet().stream()
+                        .collect(Collectors.toMap(
+                                entry -> entry.getKey().toString(),  // enum -> string
+                                entry -> entry.getValue()            // mantieni il valore Integer
+                        ));
+
+                holdResourcesCount.put(coordKey, resourceMapAsString);
+            }
+        }
+
+        return holdResourcesCount;
+    }
+
+    private Map<String, List<String>> CrewMap(ShipBoard board) {
+        List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
+
+        // Get the list of cabins with crew members
+        Map<String, List<String>> cabinInhabitantsCount = new HashMap<>();
+        for (int[] coord : cabinCoords) {
+            ShipComponent cabin = board.getComponent(coord[0], coord[1]);
+            if (!cabin.getInhabitants().isEmpty()) {
+                // Usa stringa come chiave invece di int[]
+                String coordKey = coord[0] + "," + coord[1];
+                cabinInhabitantsCount.put(coordKey, cabin.getInhabitants().stream()
+                        .map(c -> c.toString())
+                        .collect(Collectors.toList()));
+            }
+        }
+        return cabinInhabitantsCount;
+    }
+
+    private Map<String, Integer> BatteryMap(ShipBoard board) {
+        List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.ENERGY_HOLDER);
+
+        // Get the list of cabins with crew members
+        Map<String, Integer> batteryCount = new HashMap<>();
+        for (int[] coord : cabinCoords) {
+            ShipComponent cabin = board.getComponent(coord[0], coord[1]);
+            if (cabin.getNumOfBatteries() > 0) {
+                // Usa stringa come chiave invece di int[]
+                String coordKey = coord[0] + "," + coord[1];
+                batteryCount.put(coordKey, cabin.getNumOfBatteries());
+            }
+        }
+        return batteryCount;
+    }
+
 }

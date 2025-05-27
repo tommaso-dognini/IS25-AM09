@@ -9,6 +9,8 @@ import javafx.scene.effect.Glow;
 import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
@@ -52,6 +54,12 @@ public class ShipBoardView extends BorderPane {
     private int selectedX = -1;
     private int selectedY = -1;
 
+    // UI components for displaying maps
+    private VBox mapsPanel;
+    private Label batteryMapLabel;
+    private Label resourceMapLabel;
+    private Label crewMapLabel;
+
     public ShipBoardView(GameGUI gameGUI, String playerName) {
         this.gameGUI = gameGUI;
         this.player = playerName;
@@ -61,15 +69,18 @@ public class ShipBoardView extends BorderPane {
         this.canvas = new Canvas(800, 600);
 
         // Set size constraints to prevent infinite growth
+// Set size constraints to prevent infinite growth
         setMinWidth(400);
-        setPrefWidth(600);
-        setMaxWidth(800);
+        setPrefWidth(800);
+        setMaxWidth(1000);
 
         setMinHeight(300);
-        setPrefHeight(400);
-        setMaxHeight(600);
+        setPrefHeight(500);
+        setMaxHeight(800);
 
-        setCenter(canvas);
+// Create main layout
+        setupLayout();
+
 
         // Apply space-themed styling
         setStyle(
@@ -99,6 +110,77 @@ public class ShipBoardView extends BorderPane {
         if (isCurrentPlayer) {
             canvas.addEventHandler(MouseEvent.MOUSE_CLICKED, this::handleCanvasClick);
         }
+    }
+
+    private void setupLayout() {
+        // Create title
+        String titleText = (player == null || isCurrentPlayer) ? "YOUR SPACECRAFT" : player.toUpperCase() + "'S SPACECRAFT";
+        Text title = new Text(titleText);
+        title.setFont(Font.font("System", FontWeight.BOLD, 16));
+        title.setFill(isCurrentPlayer ? Color.rgb(209, 196, 233) : Color.rgb(255, 215, 0));
+        title.setEffect(new DropShadow(5, isCurrentPlayer ? Color.PURPLE : Color.ORANGE));
+
+        BorderPane titlePane = new BorderPane(title);
+        titlePane.setStyle("-fx-padding: 5 0 10 0;");
+        setTop(titlePane);
+
+        // Create main content area with canvas and maps panel
+        HBox mainContent = new HBox(10);
+
+        // Canvas container
+        VBox canvasContainer = new VBox(canvas);
+        canvasContainer.setStyle("-fx-padding: 5;");
+
+        // Maps panel
+        createMapsPanel();
+
+        mainContent.getChildren().addAll(canvasContainer, mapsPanel);
+        setCenter(mainContent);
+    }
+
+    private void createMapsPanel() {
+        mapsPanel = new VBox(15);
+        mapsPanel.setStyle(
+                "-fx-background-color: rgba(30, 40, 70, 0.8);" +
+                        "-fx-background-radius: 10;" +
+                        "-fx-border-color: #7B1FA2;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 10;" +
+                        "-fx-padding: 15;" +
+                        "-fx-min-width: 250;" +
+                        "-fx-max-width: 300;"
+        );
+
+        // Title for maps section
+        Text mapsTitle = new Text("SHIP STATUS");
+        mapsTitle.setFont(Font.font("System", FontWeight.BOLD, 14));
+        mapsTitle.setFill(Color.WHITE);
+        mapsTitle.setEffect(new DropShadow(3, Color.PURPLE));
+
+        // Create labels for each map
+        batteryMapLabel = createMapLabel("⚡ ENERGY SYSTEMS", "No energy systems detected");
+        resourceMapLabel = createMapLabel("📦 CARGO HOLDS", "No cargo detected");
+        crewMapLabel = createMapLabel("👥 CREW QUARTERS", "No crew detected");
+
+        mapsPanel.getChildren().addAll(mapsTitle, batteryMapLabel, resourceMapLabel, crewMapLabel);
+    }
+
+    private Label createMapLabel(String title, String emptyMessage) {
+        Label label = new Label();
+        label.setWrapText(true);
+        label.setFont(Font.font("System", FontWeight.NORMAL, 11));
+        label.setTextFill(Color.WHITE);
+        label.setStyle(
+                "-fx-background-color: rgba(40, 50, 80, 0.6);" +
+                        "-fx-background-radius: 8;" +
+                        "-fx-padding: 8;" +
+                        "-fx-border-color: rgba(123, 31, 162, 0.5);" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 8;"
+        );
+
+        label.setText(title + "\n" + emptyMessage);
+        return label;
     }
 
     public void updateView() {
@@ -146,6 +228,7 @@ public class ShipBoardView extends BorderPane {
         }
 
         drawShipBoard();
+        updateMapsDisplay();
     }
 
     /**
@@ -989,6 +1072,202 @@ public class ShipBoardView extends BorderPane {
         if (isDynamicallyCurrentPlayer()) {
             invalidCells.clear();
             drawShipBoard();
+        }
+    }
+
+    private void updateMapsDisplay() {
+        if (shipBoardData == null) {
+            batteryMapLabel.setText("⚡ ENERGY SYSTEMS\nNo energy systems detected");
+            resourceMapLabel.setText("📦 CARGO HOLDS\nNo cargo detected");
+            crewMapLabel.setText("👥 CREW QUARTERS\nNo crew detected");
+            return;
+        }
+
+        updateBatteryMapDisplay();
+        updateResourceMapDisplay();
+        updateCrewMapDisplay();
+    }
+
+    private void updateBatteryMapDisplay() {
+        StringBuilder batteryText = new StringBuilder("⚡ ENERGY SYSTEMS\n");
+
+        Object batteryMapObj = shipBoardData.get("battery_map");
+        if (batteryMapObj == null || !(batteryMapObj instanceof Map)) {
+            batteryText.append("No energy systems detected");
+        } else {
+            Map<?, Integer> batteryMap = (Map<?, Integer>) batteryMapObj;
+
+            if (batteryMap.isEmpty()) {
+                batteryText.append("No active energy systems");
+            } else {
+                int totalBatteries = 0;
+                int systemCount = 0;
+
+                for (Map.Entry<?, Integer> entry : batteryMap.entrySet()) {
+                    Object coordObj = entry.getKey();
+                    Integer batteries = entry.getValue();
+
+                    if (batteries != null && batteries > 0) {
+                        String coordStr = formatCoordinates(coordObj);
+                        batteryText.append(String.format("• %s: %d batteries\n", coordStr, batteries));
+                        totalBatteries += batteries;
+                        systemCount++;
+                    }
+                }
+
+                if (systemCount > 0) {
+                    batteryText.append(String.format("\nTotal: %d batteries in %d systems", totalBatteries, systemCount));
+                } else {
+                    batteryText.append("No charged energy systems");
+                }
+            }
+        }
+
+        batteryMapLabel.setText(batteryText.toString());
+    }
+
+    private void updateResourceMapDisplay() {
+        StringBuilder resourceText = new StringBuilder("📦 CARGO HOLDS\n");
+
+        Object resourceMapObj = shipBoardData.get("resource_map");
+        if (resourceMapObj == null || !(resourceMapObj instanceof Map)) {
+            resourceText.append("No cargo detected");
+        } else {
+            Map<?, ?> resourceMap = (Map<?, ?>) resourceMapObj;
+
+            if (resourceMap.isEmpty()) {
+                resourceText.append("All cargo holds empty");
+            } else {
+                int totalResources = 0;
+                int holdCount = 0;
+
+                for (Map.Entry<?, ?> entry : resourceMap.entrySet()) {
+                    Object coordObj = entry.getKey();
+                    Object resourcesObj = entry.getValue();
+
+                    if (resourcesObj instanceof Map) {
+                        Map<String, Integer> resources = (Map<String, Integer>) resourcesObj;
+                        String coordStr = formatCoordinates(coordObj);
+
+                        StringBuilder holdResources = new StringBuilder();
+                        int holdTotal = 0;
+
+                        for (Map.Entry<String, Integer> resEntry : resources.entrySet()) {
+                            if (resEntry.getValue() > 0) {
+                                if (holdResources.length() > 0) holdResources.append(", ");
+                                holdResources.append(String.format("%s %s:%d",
+                                        getResourceEmoji(resEntry.getKey()),
+                                        resEntry.getKey(),
+                                        resEntry.getValue()));
+                                holdTotal += resEntry.getValue();
+                            }
+                        }
+
+                        if (holdTotal > 0) {
+                            resourceText.append(String.format("• %s: %s\n", coordStr, holdResources.toString()));
+                            totalResources += holdTotal;
+                            holdCount++;
+                        }
+                    }
+                }
+
+                if (holdCount > 0) {
+                    resourceText.append(String.format("\nTotal: %d resources in %d holds", totalResources, holdCount));
+                } else {
+                    resourceText.append("All cargo holds empty");
+                }
+            }
+        }
+
+        resourceMapLabel.setText(resourceText.toString());
+    }
+
+    private void updateCrewMapDisplay() {
+        StringBuilder crewText = new StringBuilder("👥 CREW QUARTERS\n");
+
+        Object crewMapObj = shipBoardData.get("crew_map");
+        if (crewMapObj == null || !(crewMapObj instanceof Map)) {
+            crewText.append("No crew detected");
+        } else {
+            Map<?, ?> crewMap = (Map<?, ?>) crewMapObj;
+
+            if (crewMap.isEmpty()) {
+                crewText.append("All quarters empty");
+            } else {
+                int totalCrew = 0;
+                int quarterCount = 0;
+
+                for (Map.Entry<?, ?> entry : crewMap.entrySet()) {
+                    Object coordObj = entry.getKey();
+                    Object crewObj = entry.getValue();
+
+                    if (crewObj instanceof List) {
+                        List<String> crew = (List<String>) crewObj;
+                        String coordStr = formatCoordinates(coordObj);
+
+                        if (!crew.isEmpty()) {
+                            StringBuilder crewList = new StringBuilder();
+                            Map<String, Integer> crewCount = new HashMap<>();
+
+                            for (String crewMember : crew) {
+                                crewCount.put(crewMember, crewCount.getOrDefault(crewMember, 0) + 1);
+                            }
+
+                            for (Map.Entry<String, Integer> crewEntry : crewCount.entrySet()) {
+                                if (crewList.length() > 0) crewList.append(", ");
+                                crewList.append(String.format("%s %s:%d",
+                                        getCrewEmoji(crewEntry.getKey()),
+                                        crewEntry.getKey(),
+                                        crewEntry.getValue()));
+                            }
+
+                            crewText.append(String.format("• %s: %s\n", coordStr, crewList.toString()));
+                            totalCrew += crew.size();
+                            quarterCount++;
+                        }
+                    }
+                }
+
+                if (quarterCount > 0) {
+                    crewText.append(String.format("\nTotal: %d crew in %d quarters", totalCrew, quarterCount));
+                } else {
+                    crewText.append("All quarters empty");
+                }
+            }
+        }
+
+        crewMapLabel.setText(crewText.toString());
+    }
+
+    private String formatCoordinates(Object coordObj) {
+        if (coordObj instanceof String) {
+            String coordStr = (String) coordObj;
+            if (coordStr.contains(",")) {
+                String[] parts = coordStr.split(",");
+                if (parts.length >= 2) {
+                    return String.format("(%s,%s)", parts[0].trim(), parts[1].trim());
+                }
+            }
+        }
+        return coordObj.toString();
+    }
+
+    private String getResourceEmoji(String resourceType) {
+        switch (resourceType.toUpperCase()) {
+            case "RED": return "🔴";
+            case "BLUE": return "🔵";
+            case "GREEN": return "🟢";
+            case "YELLOW": return "🟡";
+            default: return "⚪";
+        }
+    }
+
+    private String getCrewEmoji(String crewType) {
+        switch (crewType.toUpperCase()) {
+            case "NORMAL": return "👤";
+            case "PURPLE_ALIEN": return "👽";
+            case "BROWN_ALIEN": return "👾";
+            default: return "👤";
         }
     }
 

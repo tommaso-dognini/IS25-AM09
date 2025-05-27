@@ -1649,9 +1649,9 @@ public abstract class Card {
      * @param player the player
      * @return a map of coordinates to resource maps
      */
-    public Map<int[], Map<String, Integer>> ResourceMap(Player player)
+    public Map<String, Map<String, Integer>> ResourceMap(Player player)
     {
-        Map<int[], Map<String, Integer>> holdResourcesCount = new HashMap<>();
+        Map<String, Map<String, Integer>> holdResourcesCount = new HashMap<>();
         ShipBoard board = player.getShipBoard();
         List<int[]> coordinates = board.getAllCoordinates(ShipComponentType.HOLD);
 
@@ -1663,6 +1663,8 @@ public abstract class Card {
 
             // Add the hold to the list if it has resources
             if (hasResource) {
+                // Usa stringa come chiave invece di int[]
+                String coordKey = coord[0] + "," + coord[1];
 
                 // Convert enum keys to string using toString()
                 Map<String, Integer> resourceMapAsString = hold.getResourceMap().entrySet().stream()
@@ -1671,7 +1673,7 @@ public abstract class Card {
                                 entry -> entry.getValue()            // mantieni il valore Integer
                         ));
 
-                holdResourcesCount.put(coord, resourceMapAsString);
+                holdResourcesCount.put(coordKey, resourceMapAsString);
             }
         }
 
@@ -1683,16 +1685,18 @@ public abstract class Card {
      * @param player the player
      * @return a map of coordinates to crew lists
      */
-    public Map<int[], List<String>> CrewMap(Player player) {
+    public Map<String, List<String>> CrewMap(Player player) {
         ShipBoard board = player.getShipBoard();
         List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
 
         // Get the list of cabins with crew members
-        Map<int[], List<String>> cabinInhabitantsCount = new HashMap<>();
+        Map<String, List<String>> cabinInhabitantsCount = new HashMap<>();
         for (int[] coord : cabinCoords) {
             ShipComponent cabin = board.getComponent(coord[0], coord[1]);
             if (!cabin.getInhabitants().isEmpty()) {
-                cabinInhabitantsCount.put(coord, cabin.getInhabitants().stream()
+                // Usa stringa come chiave invece di int[]
+                String coordKey = coord[0] + "," + coord[1];
+                cabinInhabitantsCount.put(coordKey, cabin.getInhabitants().stream()
                         .map(c -> c.toString())
                         .collect(Collectors.toList()));
             }
@@ -1767,13 +1771,18 @@ public abstract class Card {
      * @param coordinates the list of coordinates
      */
     public void sendCoordinatesUpdate(Player player, String variable, List<int[]> coordinates) {
+        // Converti le coordinate in stringhe per la serializzazione
+        List<String> coordinatesAsStrings = coordinates.stream()
+                .map(coord -> coord[0] + "," + coord[1])
+                .collect(Collectors.toList());
+
         GameUpdateMessage update = this.game.createUpdateWithBuilder(
                 "LIST_OF_COMPONENTS",
                 "List of all available components",
                 false,
                 player.getName(),
                 message -> {
-                    message.addModelUpdate(variable, coordinates);
+                    message.addModelUpdate(variable, coordinatesAsStrings);
                 }
         );
 
