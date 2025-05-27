@@ -123,6 +123,7 @@ public class StarDustCard extends Card {
 
         // Apply the penalty to the players
         for (Player p : orderedPlayers) {
+            super.game.sendConfirmBroadcast(p.getName() + " is being processed for StarDust effect.");
             // Get the penalty for the player
             int penalty = penaltyMap.getOrDefault(p, 0);
             if (penalty > 0) {
