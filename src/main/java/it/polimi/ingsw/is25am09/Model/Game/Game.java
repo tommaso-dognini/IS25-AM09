@@ -2662,15 +2662,13 @@ public class Game implements GameInterface, Serializable {
 
         public void skipAssembling(Player player) {
             try {
-                // Get a random shipboard layout (0-3) that hasn't been used yet
-                int layoutIndex = getUniqueRandomLayout();
 
                 // Create default shipboard with the selected layout
-                createDefaultShipboard(player, layoutIndex);
+                createDefaultShipboard(player);
 
                 this.flightBoard.initRocketPositions(player.getRocket());
                 if(flightBoard.getRockets().size() == this.getPlayers().size()) {
-                    this.setState(this.getStatesMap().get("LEAVE"));
+                    this.setState(this.getStatesMap().get("CHECK_TURN"));
                 }
             } catch (Exception e) {
                 sendErrorMessage(player.getName(), e.getMessage());
@@ -2678,54 +2676,8 @@ public class Game implements GameInterface, Serializable {
             }
         }
 
-        /**
-         * Gets a unique random layout index between 0-3 that hasn't been used before.
-         * If all layouts have been used, resets the used layouts set.
-         *
-         * @return a unique random layout index
-         */
-        private int getUniqueRandomLayout() {
-            // If all layouts have been used, reset the set
-            if (usedLayouts.size() >= 4) {
-                usedLayouts.clear();
-            }
-
-            // Generate random numbers until we find one that hasn't been used
-            int layoutIndex;
-            do {
-                layoutIndex = random.nextInt(4); // 0-3
-            } while (usedLayouts.contains(layoutIndex));
-
-            // Mark this layout as used
-            usedLayouts.add(layoutIndex);
-
-            return layoutIndex;
-        }
-
-
-    /**
-     * Creates a default shipboard for the player using the specified layout index.
-     *
-     * @param player the player to create a shipboard for
-     * @param layoutIndex the index of the layout to use (0-3)
-     */
-    private void createDefaultShipboard(Player player, int layoutIndex) {
-        // Implement different default shipboard configurations based on layoutIndex
-        switch (layoutIndex) {
-            case 0:
-                createShipboard0(player);
-                break;
-            case 1:
-                createShipboard1(player);
-                break;
-            case 2:
-                createShipboard2(player);
-                break;
-            case 3:
-                createShipboard3(player);
-                break;
-        }
-
+    private void createDefaultShipboard(Player player) {
+        createShipboard0(player);
         // Update player's shipboard and notify clients
         updateShipBoard(player);
     }
@@ -2784,6 +2736,7 @@ public class Game implements GameInterface, Serializable {
         map89.put(Side.SOUTH, 0);
         c89 = new EnergyHolderComponent(map89,"/images/tiles/GT-new_tiles_16_for web5.jpg",2,0);
         try {
+            c89.fillBattery();
             shipBoard.placeComponent(c89, 8, 9);
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -2813,46 +2766,46 @@ public class Game implements GameInterface, Serializable {
             shipBoard.placeComponent(c68, 6, 8);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
 
         map78 = new HashMap<>();
-        map78.put(Side.NORTH, 3);
+        map78.put(Side.NORTH, 0);
         map78.put(Side.SOUTH, 0);
         map78.put(Side.EAST, 0);
-        map78.put(Side.WEST, 0);
+        map78.put(Side.WEST, 3);
         c78 = new VitalSupportComponent(map78,"/images/tiles/GT-new_tiles_16_for web139.jpg", AlienType.BROWN);
         try {
-            c78.leftRotate();
+            c78.rightRotate();
             shipBoard.placeComponent(c78, 7, 8);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
 
         map88 = new HashMap<>();
-        map88.put(Side.NORTH, 3);
-        map88.put(Side.SOUTH, 3);
-        map88.put(Side.EAST, 1);
-        map88.put(Side.WEST, 0);
+        map88.put(Side.NORTH, 1);
+        map88.put(Side.SOUTH, 0);
+        map88.put(Side.EAST, 3);
+        map88.put(Side.WEST, 3);
         c88 = new ShipComponent(map88,"/images/tiles/GT-new_tiles_16_for web54.jpg");
         try {
             c88.rightRotate();
             shipBoard.placeComponent(c88, 8, 8);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
 
         map98 = new HashMap<>();
-        map98.put(Side.NORTH, 3);
-        map98.put(Side.SOUTH, 2);
-        map98.put(Side.EAST, 0);
-        map98.put(Side.WEST, 1);
+        map98.put(Side.NORTH, 0);
+        map98.put(Side.SOUTH, 1);
+        map98.put(Side.EAST, 2);
+        map98.put(Side.WEST, 3);
         c98 = new SpecialHoldComponent(map98,"/images/tiles/GT-new_tiles_16_for web62.jpg", 1,null);
         try {
             c98.rightRotate();
             shipBoard.placeComponent(c98, 9, 8);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
 
         map99 = new HashMap<>();
         map99.put(Side.EAST, 1);
@@ -2861,11 +2814,10 @@ public class Game implements GameInterface, Serializable {
         map99.put(Side.WEST, 0);
         c99 = new DoubleEngineComponent(map99, "/images/tiles/GT-new_tiles_16_for web95.jpg");
         try {
-            shipBoard.placeComponent(c99, 4, 7);
-
+            shipBoard.placeComponent(c99, 9, 9);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
 
         map47 = new HashMap<>();
         map47.put(Side.EAST, 0);
@@ -2878,43 +2830,55 @@ public class Game implements GameInterface, Serializable {
             shipBoard.placeComponent(c47, 4, 7);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
+
         map57 = new HashMap<>();
-        map57.put(Side.WEST, 3);
-        map57.put(Side.EAST, 1);
-        map57.put(Side.SOUTH, 3);
-        map57.put(Side.NORTH, 0);
-        c57 = new ShipComponent(map57, "/images/tiles/GT-new_tiles_16_for web103.jpg");
+        map57.put(Side.WEST, 1);
+        map57.put(Side.EAST, 3);
+        map57.put(Side.SOUTH, 0);
+        map57.put(Side.NORTH, 3);
+        c57 = new ShipComponent(map57, "/images/tiles/GT-new_tiles_16_for web53.jpg");
         try {
+            c57.rightRotate();
+            c57.rightRotate();
             shipBoard.placeComponent(c57, 5, 7);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
+
         map67 = new HashMap<>();
-        map67.put(Side.WEST, 1);
-        map67.put(Side.EAST, 2);
+        map67.put(Side.WEST, 2);
+        map67.put(Side.EAST, 0);
         map67.put(Side.NORTH, 2);
-        map67.put(Side.SOUTH, 0);
-        c67 = new HoldComponent(map67,null, 2,null);
+        map67.put(Side.SOUTH, 1);
+        c67 = new HoldComponent(map67,"/images/tiles/GT-new_tiles_16_for web32.jpg", 2,null);
         try {
+            c67.rightRotate();
             shipBoard.placeComponent(c67, 6, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        try {
+            shipBoard.removeComponent(7, 7);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
         map77 = new HashMap<>();
         map77.put(Side.WEST, 3);
-        map77.put(Side.EAST, 3);
         map77.put(Side.NORTH, 3);
         map77.put(Side.SOUTH, 3);
+        map77.put(Side.EAST, 3);
         List<InhabitantsType> list77 = new ArrayList<>();
         list77.add(InhabitantsType.NORMAL);
         list77.add(InhabitantsType.NORMAL);
-        c77 = new CentralCabinComponent(map77,null,list77,null);
+        c77 = new CabinComponent(map77,"/images/tiles/GT-new_tiles_16_for web52.jpg", list77);
         try {
             shipBoard.placeComponent(c77, 7, 7);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
+
         map87 = new HashMap<>();
         map87.put(Side.WEST, 3);
         map87.put(Side.NORTH, 1);
@@ -2923,57 +2887,66 @@ public class Game implements GameInterface, Serializable {
         List<InhabitantsType> list87 = new ArrayList<>();
         list87.add(InhabitantsType.NORMAL);
         list87.add(InhabitantsType.NORMAL);
-        c87 = new CabinComponent(map87,null, list87);
+        c87 = new CabinComponent(map87,"/images/tiles/GT-new_tiles_16_for web49.jpg", list87);
         try {
             shipBoard.placeComponent(c87, 8, 7);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
 
         map56 = new HashMap<>();
         map56.put(Side.EAST, 3);
         map56.put(Side.NORTH, 0);
         map56.put(Side.SOUTH, 0);
         map56.put(Side.WEST, 0);
-        c56 = new DoubleCannonComponent(map56, null);
+        c56 = new DoubleCannonComponent(map56, "/images/tiles/GT-new_tiles_16_for web129.jpg");
         try {
             shipBoard.placeComponent(c56, 5, 6);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
+
         map66 = new HashMap<>();
-        map66.put(Side.WEST, 2);
-        map66.put(Side.SOUTH, 2);
-        map66.put(Side.NORTH, 1);
-        map66.put(Side.EAST, 0);
-        c66 = new EnergyHolderComponent(map66,null, 3,0);
+        map66.put(Side.WEST, 0);
+        map66.put(Side.SOUTH, 1);
+        map66.put(Side.NORTH, 2);
+        map66.put(Side.EAST, 2);
+        c66 = new EnergyHolderComponent(map66,"/images/tiles/GT-new_tiles_16_for web16.jpg", 3,0);
         try {
+            c66.fillBattery();
+            c66.leftRotate();
+            c66.leftRotate();
             shipBoard.placeComponent(c66, 6, 6);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
+
         map76 = new HashMap<>();
-        map76.put(Side.SOUTH, 1);
+        map76.put(Side.SOUTH, 0);
         map76.put(Side.NORTH, 0);
-        map76.put(Side.WEST, 0);
+        map76.put(Side.WEST, 1);
         map76.put(Side.EAST, 0);
-        c76 = new EnergyHolderComponent(map76,null, 3,0);
+        c76 = new EnergyHolderComponent(map76,"/images/tiles/GT-new_tiles_16_for web17.jpg", 3,0);
         try {
+            c76.fillBattery();
+            c76.leftRotate();
             shipBoard.placeComponent(c76, 7, 6);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
+
         map86 = new HashMap<>();
-        map86.put(Side.SOUTH, 1);
-        map86.put(Side.NORTH, 2);
-        map86.put(Side.WEST, 0);
-        map86.put(Side.EAST, 0);
-        c86 = new SpecialHoldComponent(map86,null,2,null);
+        map86.put(Side.SOUTH, 0);
+        map86.put(Side.NORTH, 0);
+        map86.put(Side.WEST, 1);
+        map86.put(Side.EAST, 2);
+        c86 = new SpecialHoldComponent(map86,"/images/tiles/GT-new_tiles_16_for web69.jpg",2,null);
         try {
+            c86.leftRotate();
             shipBoard.placeComponent(c86, 8, 6);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        } // ok
 
 
         map65 = new HashMap<>();
@@ -2981,34 +2954,23 @@ public class Game implements GameInterface, Serializable {
         map65.put(Side.NORTH, 0);
         map65.put(Side.WEST, 0);
         map65.put(Side.EAST, 0);
-        c65 = new CannonComponent(map65, null);
+        c65 = new CannonComponent(map65, "/images/tiles/GT-new_tiles_16_for web102.jpg");
         try {
             shipBoard.placeComponent(c65, 6, 5);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+
         map85 = new HashMap<>();
         map85.put(Side.SOUTH, 2);
         map85.put(Side.NORTH, 0);
         map85.put(Side.WEST, 0);
         map85.put(Side.EAST, 0);
-        c85 = new CannonComponent(map85, null);
+        c85 = new CannonComponent(map85, "/images/tiles/GT-new_tiles_16_for web103.jpg");
         try {
             shipBoard.placeComponent(c85, 8, 5);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
-    }
-
-    private void createShipboard1(Player player) {
-
-    }
-
-    private void createShipboard2(Player player) {
-
-    }
-
-    private void createShipboard3(Player player) {
-
+        } // ok
     }
 }

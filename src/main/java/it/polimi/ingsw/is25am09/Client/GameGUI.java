@@ -977,7 +977,7 @@ private void showLobbyInterface() {
                 case "assembling_board":
                     gamePane.updateAssemblingBoard();
                     break;
-                case "your_ship_board", "other_ship_boards":
+                case "your_ship_board":
                     gamePane.updateShipBoard();
                     // Update ship buttons when your ship board changes
                     statusPanel.updateShipButtons();

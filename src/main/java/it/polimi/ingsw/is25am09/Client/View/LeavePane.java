@@ -491,6 +491,40 @@ public class LeavePane extends GameStatePane {
     }
 
     /**
+     * Ripristina lo stile originale dei pulsanti
+     */
+    private void resetButtonStyles() {
+        // Ripristina lo stile del pulsante Continue
+        continueButton.setStyle(
+                "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                        "-fx-background-radius: 20; " +
+                        "-fx-border-color: #81C784; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 20; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold; " +
+                        "-fx-font-size: 16px;"
+        );
+
+        // Ripristina lo stile del pulsante Leave
+        leaveButton.setStyle(
+                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                        "-fx-background-radius: 20; " +
+                        "-fx-border-color: #E57373; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 20; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold; " +
+                        "-fx-font-size: 16px;"
+        );
+
+        // Ripristina l'effetto ombra
+        DropShadow shadow = new DropShadow(8, Color.rgb(0, 0, 0, 0.7));
+        continueButton.setEffect(shadow);
+        leaveButton.setEffect(shadow);
+    }
+
+    /**
      * Disabilita entrambi i pulsanti e applica uno stile visivo per indicare che sono disabilitati
      */
     private void disableButtons() {
@@ -516,16 +550,18 @@ public class LeavePane extends GameStatePane {
 
     @Override
     public void updateState() {
-        // I bottoni sono abilitati solo se il giocatore non ha ancora fatto una scelta
-        if (!hasPlayerMadeChoice) {
-            continueButton.setDisable(false);
-            leaveButton.setDisable(false);
-            continueButton.setOpacity(1.0);
-            leaveButton.setOpacity(1.0);
-        } else {
-            // Se ha già fatto una scelta, mantieni i pulsanti disabilitati
-            disableButtons();
-        }
+        // Resetta lo stato quando si ritorna al pane
+        // Questo permette al giocatore di fare una nuova scelta ogni volta che si entra nel LeaveState
+        hasPlayerMadeChoice = false;
+
+        // Abilita sempre i pulsanti quando si aggiorna lo stato
+        continueButton.setDisable(false);
+        leaveButton.setDisable(false);
+        continueButton.setOpacity(1.0);
+        leaveButton.setOpacity(1.0);
+
+        // Ripristina lo stile originale dei pulsanti
+        resetButtonStyles();
     }
 
     @Override
