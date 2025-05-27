@@ -982,11 +982,6 @@ private void showLobbyInterface() {
                     // Update ship buttons when your ship board changes
                     statusPanel.updateShipButtons();
                     break;
-                case "other_ship_boards":
-                    gamePane.updateShipBoard();
-                    // Update ship buttons when other ship boards change
-                    statusPanel.updateShipButtons();
-                    break;
                 case "your_booked_components":
                     gamePane.updateBookedComponents();
                     break;
