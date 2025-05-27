@@ -704,7 +704,7 @@ public class ActivateState implements State{
      */
     @Override
     public void removeBattery(int x, int y, Player player) throws Exception {
-        throw new Exception("Invalid action!");
+        this.game.getCurrentCard().removeBattery(x, y, player);
     }
 
     /**

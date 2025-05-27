@@ -195,7 +195,7 @@ public class MeteorShowerCard extends Card {
 
         GameUpdateMessage update = super.game.createUpdateWithBuilder(
                 "SHOT_DIRECTION",
-                "New shot direction. Dice rolled: " + numDicesRolled,
+                "New shot direction: " + getShotsDirections(numDicesRolled) + ". Dice rolled: " + (numDicesRolled + 1),
                 false,
                 player.getName(),
                 message -> {
@@ -445,7 +445,7 @@ public class MeteorShowerCard extends Card {
         try {
             // the double cannon is activated, nothing happens
             System.out.println("Il colpo è stato bloccato dal cannone doppio!");
-            super.game.sendConfirmMessage(player.getName(), "The shot has been blocked by the double cannon!");
+            super.game.sendConfirmMessage(player.getName(), "The meteorite has been blocked by the double cannon!");
 
             shotIndex++;
             if(shotIndex == getMeteorsList().size()){

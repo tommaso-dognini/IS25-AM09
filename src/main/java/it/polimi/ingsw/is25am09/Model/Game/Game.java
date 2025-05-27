@@ -1773,9 +1773,6 @@ public class Game implements GameInterface, Serializable {
      */
     public void setState(State state) {
         this.currentState = state;
-        if(this.currentCard!=null) {
-            this.currentCard.resetFireOrEngine();
-        }
         this.internalState = 0;
         this.observerManager.updateAllStates();
     }

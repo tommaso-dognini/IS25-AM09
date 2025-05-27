@@ -564,10 +564,14 @@ public class TurnPane extends GameStatePane {
      * Modifica del metodo addBatteryRemovalButtons() - riga circa 516
      */
     private void addBatteryRemovalButtons() {
-        Map<String, Object> localModel = gameGUI.getLocalModel();
+        Map<String, Object> shipBoardData = getYourShipBoardData();
 
-        // NUOVO: Usa battery_map invece di battery_holder
-        Map<String, Integer> batteryMap = safeCastToStringIntegerMap(localModel.get("battery_map"));
+        if (shipBoardData == null) {
+            addInfoLabel("⚠️ Ship data not available. Please wait for synchronization.", true);
+            return;
+        }
+
+        Map<String, Integer> batteryMap = safeCastToStringIntegerMap(shipBoardData.get("battery_map"));
 
         if (batteryMap == null || batteryMap.isEmpty()) {
             addInfoLabel("⚠️ No energy holders with batteries available.", true);
@@ -587,7 +591,7 @@ public class TurnPane extends GameStatePane {
         instructionLabel.setWrapText(true);
         actionsContainer.getChildren().add(instructionLabel);
 
-        // NUOVO: Itera sulla battery_map usando coordinate come stringa
+        // Itera sulla battery_map usando coordinate come stringa
         for (Map.Entry<String, Integer> entry : batteryMap.entrySet()) {
             String coordString = entry.getKey(); // "x,y"
             int batteryCount = entry.getValue();
@@ -645,10 +649,15 @@ public class TurnPane extends GameStatePane {
             case 2:
                 addInfoLabel("Select crew to assign to the salvage operation:", true);
 
-                Map<String, Object> localModel = gameGUI.getLocalModel();
+                Map<String, Object> shipBoardData = getYourShipBoardData();
 
-                // NUOVO: Usa crew_map invece di cabin_inhabitants
-                Map<String, List<String>> crewMap = safeCastToStringListMap(localModel.get("crew_map"));
+                if (shipBoardData == null) {
+                    addInfoLabel("⚠️ Ship data not available. Please wait for synchronization.", true);
+                    addGenericCrewInterface();
+                    return;
+                }
+
+                Map<String, List<String>> crewMap = safeCastToStringListMap(shipBoardData.get("crew_map"));
 
                 if (crewMap != null && !crewMap.isEmpty()) {
                     for (Map.Entry<String, List<String>> entry : crewMap.entrySet()) {
@@ -918,8 +927,6 @@ public class TurnPane extends GameStatePane {
      * Gestione della carta Slavers con parametri corretti
      */
     private void addSlaversActions(int internalState) {
-        Map<String, Object> localModel = gameGUI.getLocalModel();
-
         switch (internalState) {
             case 0:
                 addInfoLabel("Slavers are attacking! Your ship's fire power is being calculated...", true);
@@ -928,8 +935,15 @@ public class TurnPane extends GameStatePane {
             case 1:
                 addInfoLabel("Slavers are kidnapping crew! Select crew members to remove:", true);
 
-                // NUOVO: Usa crew_map invece di cabin_inhabitants
-                Map<String, List<String>> crewMap = safeCastToStringListMap(localModel.get("crew_map"));
+                Map<String, Object> shipBoardData = getYourShipBoardData();
+
+                if (shipBoardData == null) {
+                    addInfoLabel("⚠️ Ship data not available. Please wait for synchronization.", true);
+                    addGenericCrewInterface();
+                    return;
+                }
+
+                Map<String, List<String>> crewMap = safeCastToStringListMap(shipBoardData.get("crew_map"));
 
                 if (crewMap != null && !crewMap.isEmpty()) {
                     for (Map.Entry<String, List<String>> entry : crewMap.entrySet()) {
@@ -965,6 +979,7 @@ public class TurnPane extends GameStatePane {
                 break;
         }
     }
+
 
     /**
      * Gestione della carta Smugglers con parametri corretti
@@ -1008,7 +1023,15 @@ public class TurnPane extends GameStatePane {
             case 3:
                 addInfoLabel("Select batteries to trade:", true);
 
-                Map<String, Integer> batteryMap = safeCastToStringIntegerMap(localModel.get("battery_map"));
+                Map<String, Object> shipBoardData = getYourShipBoardData();
+
+                if (shipBoardData == null) {
+                    addInfoLabel("⚠️ Ship data not available. Please wait for synchronization.", true);
+                    addGenericBatteryInterface();
+                    return;
+                }
+
+                Map<String, Integer> batteryMap = safeCastToStringIntegerMap(shipBoardData.get("battery_map"));
 
                 if (batteryMap != null && !batteryMap.isEmpty()) {
                     for (Map.Entry<String, Integer> entry : batteryMap.entrySet()) {
@@ -1045,10 +1068,7 @@ public class TurnPane extends GameStatePane {
     }
 
 
-
     private void addWarZoneActions(int internalState) {
-        Map<String, Object> localModel = gameGUI.getLocalModel();
-
         switch (internalState) {
             case 0:
                 addInfoLabel("Entering war zone! Finding the most vulnerable player...", true);
@@ -1061,8 +1081,15 @@ public class TurnPane extends GameStatePane {
             case 2:
                 addInfoLabel("You're in a war zone! Remove crew members:", true);
 
-                // NUOVO: Usa crew_map invece di cabin_inhabitants
-                Map<String, List<String>> crewMap = safeCastToStringListMap(localModel.get("crew_map"));
+                Map<String, Object> shipBoardData = getYourShipBoardData();
+
+                if (shipBoardData == null) {
+                    addInfoLabel("⚠️ Ship data not available. Please wait for synchronization.", true);
+                    addGenericCrewInterface();
+                    return;
+                }
+
+                Map<String, List<String>> crewMap = safeCastToStringListMap(shipBoardData.get("crew_map"));
 
                 if (crewMap != null && !crewMap.isEmpty()) {
                     for (Map.Entry<String, List<String>> entry : crewMap.entrySet()) {
@@ -1112,6 +1139,7 @@ public class TurnPane extends GameStatePane {
                 break;
         }
     }
+
 
 
     /**
@@ -1227,8 +1255,14 @@ public class TurnPane extends GameStatePane {
         actionsContainer.getChildren().add(mainInstructionLabel);
 
         Map<String, Object> localModel = gameGUI.getLocalModel();
+        Map<String, Object> shipBoardData = getYourShipBoardData();
 
-        Map<String, Map<String, Integer>> resourceMap = safeCastToStringResourceMap(localModel.get("resource_map"));
+        // Gestisci il caso in cui i dati della ship non sono disponibili
+        Map<String, Map<String, Integer>> resourceMap = null;
+        if (shipBoardData != null) {
+            resourceMap = safeCastToStringResourceMap(shipBoardData.get("resource_map"));
+        }
+
         Map<String, Integer> cardResources = safeCastToResourceMap(localModel.get("card_resources"));
 
         // PRIMA: Mostra sempre le risorse della carta se disponibili (molto visibile e SUBITO)
@@ -1256,6 +1290,18 @@ public class TurnPane extends GameStatePane {
 
                 createHoldResourceCard(x, y, resources);
             }
+        } else if (shipBoardData != null) {
+            // Se shipBoardData è disponibile ma resourceMap è vuoto
+            Label noResourcesLabel = new Label("📦 No resources found in your ship's holds");
+            noResourcesLabel.setStyle("-fx-text-fill: #FF9800; -fx-font-size: 14px; -fx-font-style: italic;");
+            noResourcesLabel.setPadding(new Insets(10, 0, 5, 0));
+            actionsContainer.getChildren().add(noResourcesLabel);
+        } else {
+            // Se shipBoardData non è disponibile
+            Label syncLabel = new Label("⚠️ Ship data synchronization in progress...");
+            syncLabel.setStyle("-fx-text-fill: #FFC107; -fx-font-size: 14px; -fx-font-weight: bold;");
+            syncLabel.setPadding(new Insets(10, 0, 5, 0));
+            actionsContainer.getChildren().add(syncLabel);
         }
 
         // SEMPRE: Mostra anche interfaccia generica per permettere azioni su qualsiasi hold
@@ -1272,6 +1318,7 @@ public class TurnPane extends GameStatePane {
 
         addGenericResourceInterface(allowAddingResources);
     }
+
 
 
     /**
@@ -2922,4 +2969,27 @@ public class TurnPane extends GameStatePane {
         return new HashMap<>();
     }
 
+    private Map<String, Object> getYourShipBoardData() {
+        Map<String, Object> localModel = gameGUI.getLocalModel();
+
+        // Usa la stessa logica della ShipBoardView per recuperare i dati
+        Map<String, Object> shipBoardData = (Map<String, Object>) localModel.get("your_ship_board");
+
+        // Verifica se shipBoardData esiste e contiene i campi necessari
+        if (shipBoardData == null ||
+                !shipBoardData.containsKey("battery_map") ||
+                !shipBoardData.containsKey("resource_map") ||
+                !shipBoardData.containsKey("crew_map")) {
+
+            System.err.println("Warning: your_ship_board data is incomplete or missing");
+            System.err.println("Available keys in localModel: " + localModel.keySet());
+            if (shipBoardData != null) {
+                System.err.println("Available keys in shipBoardData: " + shipBoardData.keySet());
+            }
+
+            return null;
+        }
+
+        return shipBoardData;
+    }
 }

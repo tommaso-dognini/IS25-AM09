@@ -61,6 +61,8 @@ public class GameGUI extends Application implements UI{
 
     private ConnectionFactory connectionFactoryToUse;
 
+    private String tempPlayerName;
+
     public void testSetInternalState(int i) {
         this.internalState = i;
     }
@@ -77,6 +79,7 @@ public class GameGUI extends Application implements UI{
         this.serializer = new Serializer();
         this.inLobby = true;
         this.gameId = null;
+
 
         // Initialize local model (same as in GameCLI)
         this.localModel = new ConcurrentHashMap<>();
@@ -219,9 +222,6 @@ public class GameGUI extends Application implements UI{
         localModel.put("double_cannons", new ArrayList<>());
         localModel.put("card_resources", new HashMap<>());
         localModel.put("planets_list", new HashMap<>());
-        localModel.put("resource_map", new HashMap<>());
-        localModel.put("battery_map", new HashMap<>());
-        localModel.put("crew_map", new HashMap<>());
     }
 
     /**
@@ -380,101 +380,72 @@ private void showLobbyInterface() {
      * Mostra il dialog di login e attende la conferma della registrazione
      */
     public void showLoginDialogAndWaitForConfirmation() {
-        // Force the primary stage to be visible first
-        primaryStage.show();
-        primaryStage.toFront();
-        
-        // Instead of using PauseTransition and showing dialog in its callback,
-        // which triggers the "showAndWait is not allowed during animation" error,
-        // use Platform.runLater directly with a slight delay
-        
-        // First, ensure any pending animations are done
-        if (lobbyInterface != null) {
-            lobbyInterface.cleanup(); // Make sure animations are stopped
-        }
-        
-        // Schedule the dialog to show on the next UI cycle
         Platform.runLater(() -> {
-        try {
-            // Add a small sleep to ensure any animation cycle is completed
-            Thread.sleep(50);
-        } catch (InterruptedException ignored) {}
-        
-        // Now show the login dialog safely
-        LoginDialog loginDialog = new LoginDialog();
-        Optional<String> result = loginDialog.showAndWait();
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException ignored) {}
 
-        // Make sure the primary stage stays visible
-        primaryStage.show();
-        primaryStage.toFront();
+            LoginDialog loginDialog = new LoginDialog();
+            Optional<String> result = loginDialog.showAndWait();
 
-        if (!result.isPresent()) {
-            // User cancelled
-            Platform.exit();
-            return;
-        }
+            primaryStage.show();
+            primaryStage.toFront();
 
-        String tempPlayerName = result.get().trim();
-        if (tempPlayerName.isEmpty()) {
-            DialogHelper.showErrorDialog("Login Error", "Player name cannot be empty");
-            // Riprova
-            showLoginDialogAndWaitForConfirmation();
-            return;
-        }
-
-        // Salva il nome
-        commandProcessor.setPlayerName(tempPlayerName);
-
-        // Invia il messaggio
-        GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName);
-        try {
-
-            // Imposta flag di registrazione in corso
-            synchronized (registrationLock) {
-                registrationPending = true;
-                registrationSuccess = false;
+            if (!result.isPresent()) {
+                Platform.exit();
+                return;
             }
 
-            // Invia il messaggio
-            if (messageSender != null) {
-                messageSender.execute(addPlayerMessage);
-            } else {
-                throw new IllegalStateException("MessageHandler or ServerHandler is null");
+            tempPlayerName = result.get().trim();
+            if (tempPlayerName.isEmpty()) {
+                DialogHelper.showErrorDialog("Login Error", "Player name cannot be empty");
+                showLoginDialogAndWaitForConfirmation();
+                return;
             }
 
-            // Mostro un dialog di attesa con stile spaziale
-            showStyledWaitingDialog();
-        } catch (Exception er) {
-            DialogHelper.showErrorDialog("Connection Error", "Error during login: " + er.getMessage());
-            // Riprova
-            DialogHelper.closeCurrentDialogs();
-            showLoginDialogAndWaitForConfirmation();
-        }
-    });
+            // ✅ NON impostare nel commandProcessor ancora!
+            // commandProcessor.setPlayerName(tempPlayerName); // RIMUOVI QUESTA RIGA!
+
+            // ✅ Crea messaggio direttamente con tempPlayerName
+            GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName);
+            try {
+                synchronized (registrationLock) {
+                    registrationPending = true;
+                    registrationSuccess = false;
+                }
+
+                if (messageSender != null) {
+                    messageSender.execute(addPlayerMessage);
+                } else {
+                    throw new IllegalStateException("MessageHandler or ServerHandler is null");
+                }
+
+                showStyledWaitingDialog();
+            } catch (Exception er) {
+                DialogHelper.showErrorDialog("Connection Error", "Error during login: " + er.getMessage());
+                DialogHelper.closeCurrentDialogs();
+                showLoginDialogAndWaitForConfirmation();
+            }
+        });
     }
 
+
     private void showStyledWaitingDialog() {
-        // Usa il DialogHelper per mostrare un dialog di attesa animato
         Consumer<Boolean> closeDialog = DialogHelper.showWaitingDialog(
                 "Registering Astronaut",
                 "Establishing connection with the space station...\nPlease stand by while your login is processed.",
                 () -> {
-                    // Callback per la cancellazione
                     synchronized (registrationLock) {
                         registrationSuccess = false;
                         registrationPending = false;
                         registrationLock.notify();
                     }
-
-                    // Riprova il login
                     Platform.runLater(this::showLoginDialogAndWaitForConfirmation);
                 }
         );
 
-        // Creo un thread che controlla periodicamente lo stato di registrazione
         new Thread(() -> {
             boolean confirmed = false;
-            // Attende fino a 30 secondi (con controlli ogni 500ms)
             for (int i = 0; i < 60 && !confirmed; i++) {
                 synchronized (registrationLock) {
                     confirmed = registrationSuccess;
@@ -491,41 +462,38 @@ private void showLobbyInterface() {
                 }
             }
 
-            // Chiudi il dialog e gestisci il risultato
             Platform.runLater(() -> {
                 synchronized (registrationLock) {
-                    // Chiudi il dialog di attesa
                     closeDialog.accept(registrationSuccess);
 
                     if (registrationSuccess) {
-                        // ✅ Registrazione confermata
-                        playerName = commandProcessor.getPlayerName();
-                        running = true;
+                        // ✅ SOLO ORA imposta i nomi definitivi
+                        playerName = tempPlayerName;
+                        commandProcessor.setPlayerName(tempPlayerName); // ✅ ORA è sicuro
 
-                        // ✅ IMPORTANTE: Esci dalla modalità lobby
+                        running = true;
                         inLobby = false;
 
-                        // ✅ Chiudi la lobby interface
                         if (lobbyInterface != null) {
-                            lobbyInterface = null; // Non più necessaria
+                            lobbyInterface = null;
                         }
 
                         primaryStage.setTitle("Galaxy Trucker - " + playerName);
 
-                        // ✅ Verifica che la finestra sia ancora aperta
                         if (!primaryStage.isShowing()) {
-                            primaryStage.show(); // Prova a riaprirla
+                            primaryStage.show();
                         }
 
                         primaryStage.requestFocus();
 
-                        // ✅ IMPORTANTE: Forza l'aggiornamento dello stato del gioco
                         Platform.runLater(() -> {
                             onGameStateChanged("WAITING");
                             statusPanel.updateStatus();
                         });
                     } else {
-                        // Timeout o errore
+                        // ✅ Reset tempPlayerName se fallisce
+                        tempPlayerName = null;
+
                         DialogHelper.showErrorDialog(
                                 "Registration Failed",
                                 "Could not register with the server. Please try again."
@@ -663,7 +631,8 @@ private void showLobbyInterface() {
     }
 
     public String getPlayerName() {
-        return playerName;
+        // Durante la registrazione, ritorna tempPlayerName se playerName non è ancora confermato
+        return playerName != null ? playerName : tempPlayerName;
     }
 
     /**
@@ -779,9 +748,9 @@ private void showLobbyInterface() {
             Map<String, Object> modelUpdates = update.getModelUpdates();
             if (modelUpdates.containsKey("players")) {
                 List<String> players = (List<String>) modelUpdates.get("players");
-                String attemptedPlayerName = commandProcessor.getPlayerName();
 
-                if (players != null && players.contains(attemptedPlayerName)) {
+                // ✅ USA tempPlayerName per la validazione
+                if (players != null && tempPlayerName != null && players.contains(tempPlayerName)) {
                     synchronized (registrationLock) {
                         registrationSuccess = true;
                         registrationPending = false;
@@ -789,7 +758,7 @@ private void showLobbyInterface() {
                     }
                 }
             }
-        } else if ("PLAYER_RECONNECTED".equals(update.getMessageType()) &&
+        }else if ("PLAYER_RECONNECTED".equals(update.getMessageType()) &&
                 update.getDescription().contains(commandProcessor.getPlayerName())) {
 
             // Assicurati che inLobby sia false
@@ -822,15 +791,16 @@ private void showLobbyInterface() {
                 primaryStage.close();
                 return;
             }
-            
+
             final String errorMessage = update.getDescription();
             Platform.runLater(() -> {
-                // Show error dialog first
+                // ✅ Reset tempPlayerName quando c'è errore
+                tempPlayerName = null;
+
                 DialogHelper.showErrorDialog(
                         "Registration Error",
                         errorMessage
                 );
-                // Then show login dialog after error is dismissed
                 showLoginDialogAndWaitForConfirmation();
             });
         }
@@ -923,6 +893,8 @@ private void showLobbyInterface() {
         }
         else if ("ASSEMBLING_BOARD_UPDATE".equals(update.getMessageType()) ||
                 "SHIP_BOARD_INIT".equals(update.getMessageType()) ||
+                "POSITIONS_UPDATED".equals(update.getMessageType()) ||
+                "OTHER_PLAYER_UPDATED_SHIPBOARD".equals(update.getMessageType()) ||
                 "SHIP_BOARD_UPDATE".equals(update.getMessageType())) {
             Map<String, Object> modelUpdates = update.getModelUpdates();
             for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
@@ -1233,8 +1205,10 @@ private void showLobbyInterface() {
     }
 
     public boolean isCurrentPlayer() {
-        return playerName != null && playerName.equals(currentPlayer);
+        String nameToCheck = playerName != null ? playerName : tempPlayerName;
+        return nameToCheck != null && nameToCheck.equals(currentPlayer);
     }
+
 
     /**
      * Initialize valid actions for each game state

@@ -503,7 +503,7 @@ public class CLILobbyInterface {
 
                 formatted.append(Color.CYAN + "┌─ " + ICON_MISSION + " MISSION DETECTED " + "─".repeat(59) + "┐" + Color.RESET + "\n");
                 formatted.append(Color.CYAN + "│ " + Color.RESET + String.format("%-76s",
-                        ICON_ROCKET + " Mission: " + Color.YELLOW + gameName.toUpperCase() + Color.RESET) + Color.CYAN + " │" + Color.RESET + "\n");
+                        ICON_ROCKET + " Mission: " + Color.YELLOW + gameName + Color.RESET) + Color.CYAN + " │" + Color.RESET + "\n");
                 formatted.append(Color.CYAN + "│ " + Color.RESET + String.format("%-76s",
                         ICON_STATUS + " Status: " + statusIcon + " " + status.toUpperCase()) + Color.CYAN + " │" + Color.RESET + "\n");
                 formatted.append(Color.CYAN + "│ " + Color.RESET + String.format("%-76s",

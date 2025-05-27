@@ -733,7 +733,7 @@ public class GUILobbyInterface {
                 // Create a structured card-like format
                 formatted.append("┌─────────────────────────────────────────────────\n");
                 formatted.append(String.format("│ 🚀 MISSION: %-20s %s %s\n",
-                        gameName.toUpperCase(), statusIcon, status.toUpperCase()));
+                        gameName, statusIcon, status.toUpperCase()));
                 formatted.append(String.format("│ 👥 CREW: %-8s  %s %s\n",
                         playersInfo, joinableIcon, joinableText));
                 formatted.append("└─────────────────────────────────────────────────\n");

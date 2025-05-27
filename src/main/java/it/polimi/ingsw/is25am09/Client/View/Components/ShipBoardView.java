@@ -31,7 +31,6 @@ public class ShipBoardView extends BorderPane {
     private final int cellSize = 65; // Slightly larger cells for better visibility
     private int gridWidth = 0;
     private final String player;
-    private final boolean isCurrentPlayer;
     private int gridHeight = 0;
     private Map<String, Object> shipBoardData;
     private List<List<Map<String, Object>>> grid;
@@ -65,8 +64,6 @@ public class ShipBoardView extends BorderPane {
     public ShipBoardView(GameGUI gameGUI, String playerName) {
         this.gameGUI = gameGUI;
         this.player = playerName;
-        this.isCurrentPlayer = playerName != null && playerName.equals(gameGUI.getPlayerName());
-
         // Use a set size for the canvas with more space
         this.canvas = new Canvas(800, 600);
 
@@ -97,6 +94,8 @@ public class ShipBoardView extends BorderPane {
         // Add drop shadow effect
         setEffect(new DropShadow(10, Color.PURPLE));
 
+        Boolean isCurrentPlayer = isDynamicallyCurrentPlayer();
+
         // Add stylish title
         String titleText = (playerName == null || isCurrentPlayer) ? "YOUR SPACECRAFT" : playerName.toUpperCase() + "'S SPACECRAFT";
         Text title = new Text(titleText);
@@ -115,6 +114,7 @@ public class ShipBoardView extends BorderPane {
     }
 
     private void setupLayout() {
+        Boolean isCurrentPlayer = isDynamicallyCurrentPlayer();
         // Create title
         String titleText = (player == null || isCurrentPlayer) ? "YOUR SPACECRAFT" : player.toUpperCase() + "'S SPACECRAFT";
         Text title = new Text(titleText);
@@ -192,10 +192,10 @@ public class ShipBoardView extends BorderPane {
     public void updateView() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
-        // SOLUZIONE SEMPLICE: Se player è null, usa sempre your_ship_board
-        if (player == null) {
-            shipBoardData = (Map<String, Object>) localModel.get("your_ship_board");
-        } else if (isCurrentPlayer) {
+        // ✅ USA SEMPRE controllo dinamico
+        boolean isThisCurrentPlayer = isDynamicallyCurrentPlayer();
+
+        if (player == null || isThisCurrentPlayer) {
             // Use your_ship_board for current player
             shipBoardData = (Map<String, Object>) localModel.get("your_ship_board");
         } else {
@@ -242,8 +242,21 @@ public class ShipBoardView extends BorderPane {
      */
     private boolean isDynamicallyCurrentPlayer() {
         String currentGamePlayerName = gameGUI.getPlayerName();
-        // Se player è null O se corrisponde al nome del giocatore corrente
-        return (player == null) || (currentGamePlayerName != null && player.equals(currentGamePlayerName));
+
+        // Se il giocatore corrente del gioco è null, non possiamo determinare
+        if (currentGamePlayerName == null) {
+            return false;
+        }
+
+        // Se player è null, questa è sempre la vista del giocatore corrente
+        if (player == null) {
+            return true;
+        }
+
+        // Controlla se player corrisponde al nome attuale del giocatore
+        boolean nameMatches = player.equals(currentGamePlayerName);
+
+        return nameMatches;
     }
 
     private void initializeEmptyShipBoard() {
@@ -272,6 +285,8 @@ public class ShipBoardView extends BorderPane {
         GraphicsContext gc = canvas.getGraphicsContext2D();
         createSpaceBackground(gc);
 
+        Boolean isCurrentPlayer = isDynamicallyCurrentPlayer();
+
         // Draw waiting message
         Color messageColor = isCurrentPlayer ? Color.rgb(209, 196, 233) : Color.rgb(255, 215, 0);
         gc.setFill(messageColor);
@@ -299,6 +314,7 @@ public class ShipBoardView extends BorderPane {
     private void createSpaceBackground(GraphicsContext gc) {
         // Clear the canvas
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+        Boolean isCurrentPlayer = isDynamicallyCurrentPlayer();
 
         // Create a space background with different colors for other players
         Stop[] stops;
@@ -337,6 +353,8 @@ public class ShipBoardView extends BorderPane {
 
     private void drawShipBoard() {
         GraphicsContext gc = canvas.getGraphicsContext2D();
+
+        boolean isCurrentPlayer = isDynamicallyCurrentPlayer();
 
         // Create space background
         createSpaceBackground(gc);
@@ -458,6 +476,9 @@ public class ShipBoardView extends BorderPane {
 
     // Updated version of the drawInvalidCellHighlights method with more debugging
     private void drawInvalidCellHighlights(GraphicsContext gc) {
+        if (!isDynamicallyCurrentPlayer()) {
+            return;
+        }
         if (invalidCells.isEmpty()) {
             return;
         }
@@ -592,13 +613,12 @@ public class ShipBoardView extends BorderPane {
             selectedX = cellX;
             selectedY = cellY;
 
-            // Show context menu for cell actions
-            showCellMenu(event.getX(), event.getY());
             drawShipBoard();
         }
     }
 
     private void drawCell(GraphicsContext gc, int x, int y, String cellType, Map<String, Object> componentData, double xOffset, double yOffset) {
+        Boolean isCurrentPlayer = isDynamicallyCurrentPlayer();
         // Set base color based on cell type and player
         Color baseEmptyColor = isCurrentPlayer ? emptyColor : Color.rgb(100, 60, 40, 0.7);
         Color baseOccupiedColor = isCurrentPlayer ? occupiedColor : Color.rgb(120, 80, 60, 0.7);
@@ -705,6 +725,8 @@ public class ShipBoardView extends BorderPane {
 
             // Restore graphics context state
             gc.restore();
+
+            Boolean isCurrentPlayer = isDynamicallyCurrentPlayer();
 
             // Add a subtle glow effect with different colors for different players
             Color strokeColor = isCurrentPlayer ? Color.rgb(150, 120, 220, 0.7) : Color.rgb(220, 150, 120, 0.7);
@@ -957,112 +979,6 @@ public class ShipBoardView extends BorderPane {
                 y >= 0 && y < cellTypes.size() &&
                 x >= 0 && x < cellTypes.get(y).size() &&
                 !"UNUSABLE".equals(cellTypes.get(y).get(x));
-    }
-
-    private void showCellMenu(double x, double y) {
-        // Only show context menu for current player
-        if (!isDynamicallyCurrentPlayer()) {
-            return;
-        }
-
-        // Close any existing context menu first
-        if (activeContextMenu != null) {
-            activeContextMenu.hide();
-        }
-
-        String currentState = gameGUI.getCurrentState();
-        if ("ASSEMBLING".equals(currentState)) {
-            return;
-        }
-
-        ContextMenu contextMenu = new ContextMenu();
-
-        // Add menu items based on current state and cell content
-        Map<String, Object> localModel = gameGUI.getLocalModel();
-        // Get real x,y with offsets - con controllo per evitare NullPointerException
-        int xOffset = 0;
-        int yOffset = 0;
-
-        if (shipBoardData != null &&
-                shipBoardData.containsKey("x_offset") &&
-                shipBoardData.containsKey("y_offset")) {
-            xOffset = ((Number) shipBoardData.get("x_offset")).intValue();
-            yOffset = ((Number) shipBoardData.get("y_offset")).intValue();
-        }
-
-        int realX = selectedX + xOffset;
-        int realY = selectedY + yOffset;
-
-        // Controllo di sicurezza prima di accedere a cellTypes
-        if (cellTypes == null || selectedY >= cellTypes.size() ||
-                selectedX >= cellTypes.get(selectedY).size()) {
-            return;
-        }
-
-        // Style for menu items
-        String menuItemStyle = "-fx-text-fill: white; -fx-font-weight: bold; -fx-background-color: rgba(20, 30, 60, 0.9);";
-
-        if ("OCCUPIED".equals(cellTypes.get(selectedY).get(selectedX))) {
-            // Cell has a component
-            switch (currentState) {
-                case "ASSEMBLING":
-                    break;
-
-                case "SHIPCHECKING":
-                    MenuItem removeItem = new MenuItem("Remove Component");
-                    removeItem.setOnAction(e ->
-                            gameGUI.processCommand("removeComponent", realX, realY));
-                    removeItem.setStyle(menuItemStyle);
-
-                    contextMenu.getItems().add(removeItem);
-                    break;
-
-                case "INHABITANTSPLACING":
-                    Map<String, Object> component = grid.get(selectedY).get(selectedX);
-                    if ("CABIN".equals(component.get("type"))) {
-                        MenuItem humanItem = new MenuItem("Place Human");
-                        humanItem.setOnAction(e ->
-                                gameGUI.processCommand("placeInhabitant", "NORMAL", realX, realY));
-                        humanItem.setStyle(menuItemStyle);
-
-                        contextMenu.getItems().add(humanItem);
-
-                        Menu alienMenu = new Menu("Place Alien");
-                        alienMenu.setStyle(menuItemStyle);
-
-                        MenuItem purpleAlien = new MenuItem("Purple Alien");
-                        purpleAlien.setOnAction(e ->
-                                gameGUI.processCommand("placeInhabitant", "PURPLE_ALIEN", realX, realY));
-                        purpleAlien.setStyle(menuItemStyle);
-
-                        MenuItem brownAlien = new MenuItem("Brown Alien");
-                        brownAlien.setOnAction(e ->
-                                gameGUI.processCommand("placeInhabitant", "BROWN_ALIEN", realX, realY));
-                        brownAlien.setStyle(menuItemStyle);
-
-                        alienMenu.getItems().addAll(purpleAlien, brownAlien);
-                        contextMenu.getItems().add(alienMenu);
-                    }
-                    break;
-            }
-        }
-
-        // Show the menu if it has items and style it
-        if (!contextMenu.getItems().isEmpty()) {
-            contextMenu.setStyle("-fx-background-color: rgba(20, 30, 60, 0.9); -fx-background-radius: 8; -fx-border-color: #7B1FA2; -fx-border-width: 1; -fx-border-radius: 8;");
-
-            // Store the active context menu reference
-            activeContextMenu = contextMenu;
-
-            // Add a handler when the menu is hidden to clear the reference
-            contextMenu.setOnHidden(e -> {
-                if (activeContextMenu == contextMenu) {
-                    activeContextMenu = null;
-                }
-            });
-
-            contextMenu.show(canvas, x, y);
-        }
     }
 
     public void markInvalidCells(List<Point> points) {

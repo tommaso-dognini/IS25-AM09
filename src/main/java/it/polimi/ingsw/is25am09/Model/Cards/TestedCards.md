@@ -3,9 +3,6 @@ TODO:
 - AbandonedShipCard (Tommi)
 - AbandonedStationCard (Tommi)
 - AdvanceEnimiesCard (Tommi)
-- EpidemyCard (Ric)
-- MeteorShowerCard (Ric)
-- OpenSpaceCard (Ric)
 - PiratesCard (Filo)
 - PlanetsCard (Filo)
 - SlaversCard (Filo)
@@ -13,6 +10,7 @@ TODO:
 - StarDustCard (Matti)
 - WarzoneCard (Matti)
 
-OGNI CARTA FINITA FARE LA MERGE NEL MAIN!!!
-
 TESTED:
+- OpenSpaceCard (Ric)
+- EpidemyCard (Ric)
+- MeteorShowerCard (Ric)

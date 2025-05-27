@@ -62,16 +62,15 @@ public class ServerUpdateQueue {
             if (isCountdownMessage()) {
                 // Messaggio di countdown - aspettiamo 1 secondo per ogni messaggio
                 return 1000;
-            } else if (isStateChangeMessage()) {
-                // Messaggio che cambia stato - aspettiamo un po' più a lungo
-                return 500;
-            } else if (isInSpecialState(gameGUI)) {
-                // Stati speciali che richiedono più tempo
-                return 500;
-            } else if (isSpecialCard()) {
+            }  else if (isSpecialCard()) {
                 return 3000;
+            } else if (isMeteorCard()) {
+                return 1500;
+            } else if (isStateChangeMessage()) {
+                return 0;
+            } else if (isInSpecialState(gameGUI)) {
+            return 500;
             }else {
-                // Altri messaggi - ritardo breve
                 return 50;
             }
         }
@@ -98,8 +97,8 @@ public class ServerUpdateQueue {
          * @return true se è una carta speciale, false altrimenti
          */
         public boolean isSpecialCard() {
-            return jsonMessage.toLowerCase().contains("epidemy") ||
-                    jsonMessage.toLowerCase().contains("stardust") ||
+            return jsonMessage.toLowerCase().contains("applying epidemy") ||
+                    jsonMessage.toLowerCase().contains("stardust effect") ||
                     jsonMessage.toLowerCase().contains("no double cannon") ||
                     jsonMessage.toLowerCase().contains("no double engine");
         }
@@ -111,7 +110,15 @@ public class ServerUpdateQueue {
         public boolean isStateChangeMessage() {
             return jsonMessage.contains("\"action\":\"stateUpdate\"") ||
                     jsonMessage.contains("SHIP_BOARD_INIT") ||
-                    jsonMessage.contains("ASSEMBLING_BOARD_UPDATE");
+                    jsonMessage.contains("ASSEMBLING_BOARD_UPDATE") ||
+                    jsonMessage.contains("POSITIONS_UPDATED") ||
+                    jsonMessage.contains("SHIP_BOARD_UPDATE") ||
+                    jsonMessage.contains("OTHER_PLAYER_UPDATED_SHIPBOARD");
+
+        }
+
+        public boolean isMeteorCard() {
+            return jsonMessage.toLowerCase().contains("meteorite");
         }
     }
 

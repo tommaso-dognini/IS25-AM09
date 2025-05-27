@@ -377,8 +377,17 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
                 updateComponentsList();
                 break;
 
-            case "battery_map": // CAMBIATO da battery_holder a battery_map
-                // Se siamo nello stato di rimozione batteria, aggiorna l'interfaccia
+            case "your_ship_board":
+                // NUOVO: Gestisce l'aggiornamento completo della shipboard
+                updateShipBoard();
+                if (gameGUI.getInternalState() == -5) {
+                    updateComponentsList(); // Aggiorna la lista batterie se siamo nello stato di rimozione
+                }
+                break;
+
+            case "battery_map":
+                // CAMBIATO: Questo caso ora è gestito tramite your_ship_board
+                // Se arriva un aggiornamento diretto di battery_map, aggiorna comunque se necessario
                 if (gameGUI.getInternalState() == -5) {
                     updateComponentsList();
                 }
@@ -785,10 +794,19 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
      * Crea l'interfaccia per la rimozione batterie basata sui parametri corretti
      */
     private void createBatteryRemovalUI() {
-        Map<String, Object> localModel = gameGUI.getLocalModel();
+        Map<String, Object> shipBoardData = getYourShipBoardData();
 
-        // NUOVO: Usa battery_map invece di battery_holder
-        Map<String, Integer> batteryMap = safeCastToStringIntegerMap(localModel.get("battery_map"));
+        if (shipBoardData == null) {
+            Label errorLabel = new Label("⚠️ Ship data not available. Please wait for synchronization.");
+            errorLabel.setFont(Font.font("System", FontWeight.NORMAL, 14));
+            errorLabel.setTextFill(Color.ORANGE);
+            errorLabel.setStyle("-fx-font-weight: bold;");
+            componentsListBox.getChildren().add(errorLabel);
+            return;
+        }
+
+        // Ora usa battery_map dalla shipboard invece che dal localModel direttamente
+        Map<String, Integer> batteryMap = safeCastToStringIntegerMap(shipBoardData.get("battery_map"));
 
         if (batteryMap == null || batteryMap.isEmpty()) {
             Label noBatteryLabel = new Label("No energy holders with batteries found.");
@@ -803,7 +821,7 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         batteryTitle.setFont(Font.font("System", FontWeight.BOLD, 16));
         batteryTitle.setTextFill(Color.rgb(255, 193, 7)); // Amber color for batteries
 
-        // NUOVO: Crea una lista di componenti per ogni battery holder dalla mappa
+        // Crea una lista di componenti per ogni battery holder dalla mappa
         for (Map.Entry<String, Integer> entry : batteryMap.entrySet()) {
             String coordString = entry.getKey(); // "x,y"
             int batteryCount = entry.getValue();
@@ -913,7 +931,7 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         );
 
         removeBatteryButton.setOnAction(e -> {
-            gameGUI.processCommand("removeBatteryFromComponent", x, y);
+            gameGUI.processCommand("removeBattery", x, y);
             updateComponentsList(); // Aggiorna la lista dopo l'azione
         });
 
@@ -995,6 +1013,29 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         if (animation != null) {
             animation.stop();
         }
+    }
+
+    private Map<String, Object> getYourShipBoardData() {
+        Map<String, Object> localModel = gameGUI.getLocalModel();
+
+        // Usa la stessa logica della ShipBoardView per recuperare i dati
+        Map<String, Object> shipBoardData = (Map<String, Object>) localModel.get("your_ship_board");
+
+        // Verifica se shipBoardData esiste e contiene i campi necessari
+        if (shipBoardData == null) {
+            System.err.println("Warning: your_ship_board data is missing");
+            System.err.println("Available keys in localModel: " + localModel.keySet());
+            return null;
+        }
+
+        // Per l'ActivatePane, verifichiamo principalmente battery_map
+        if (!shipBoardData.containsKey("battery_map")) {
+            System.err.println("Warning: battery_map not found in your_ship_board");
+            System.err.println("Available keys in shipBoardData: " + shipBoardData.keySet());
+            return null;
+        }
+
+        return shipBoardData;
     }
 
     /**

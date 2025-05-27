@@ -573,8 +573,7 @@ public class CheckTurnState implements State {
                 if(this.game.getPlayerRankingBeforeDrawing().isEmpty())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-
-                     
+                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
                 }
                 else {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());

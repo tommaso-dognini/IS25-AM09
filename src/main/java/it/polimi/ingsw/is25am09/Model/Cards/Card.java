@@ -377,7 +377,7 @@ public abstract class Card {
      */
     public void resetFireOrEngine() {
         this.fireOrCannonPower = 0;
-        this.fireOrCannonList = null;
+        this.fireOrCannonList.clear();
     }
 
     /**
@@ -394,6 +394,9 @@ public abstract class Card {
      */
     private List<int[]> fireOrCannonListCoordinates(){
         List<int[]> coordinates = new ArrayList<>();
+        if (fireOrCannonList == null) {
+            return new ArrayList<>();
+        }
         for (ShipComponent component : fireOrCannonList) {
             try {
                 coordinates.add(this.game.getCurrentPlayer().getShipBoard().getComponentCoordinates(component));
@@ -445,7 +448,9 @@ public abstract class Card {
         }
 
         fireOrCannonList.remove(selected);
-        this.sendCoordinatesUpdate(player, "double_cannons", fireOrCannonListCoordinates());
+        if (!fireOrCannonList.isEmpty()) {
+            this.sendCoordinatesUpdate(player, "double_cannons", fireOrCannonListCoordinates());
+        }
         this.increaseFireOrEngine(totalFirePower);
         this.postBatteryRemovalAction = () -> {
             try {
@@ -524,7 +529,9 @@ public abstract class Card {
         }
 
         fireOrCannonList.remove(selected);
-        this.sendCoordinatesUpdate(player, "double_cannons", fireOrCannonListCoordinates());
+        if (!fireOrCannonList.isEmpty()) {
+            this.sendCoordinatesUpdate(player, "double_cannons", fireOrCannonListCoordinates());
+        }
         this.increaseFireOrEngine(totalFirePower);
         this.game.sendConfirmMessage(player.getName(), "Cannon not activated. Actual cannon power: " + this.fireOrCannonPower);
         if (this.fireOrCannonList.isEmpty())
@@ -585,7 +592,9 @@ public abstract class Card {
         }
 
         fireOrCannonList.remove(selected);
-        this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
+        if (!fireOrCannonList.isEmpty()) {
+            this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
+        }
         System.out.println("Motore attivato!");
         this.game.sendConfirmMessage(player.getName(), "Engine activated! Actual engine power: " + this.fireOrCannonPower);
         this.increaseFireOrEngine(1);
@@ -657,7 +666,9 @@ public abstract class Card {
         }
 
         fireOrCannonList.remove(selected);
-        this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
+        if (!fireOrCannonList.isEmpty()) {
+            this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
+        }
         this.game.sendConfirmMessage(player.getName(), "Engine not activated. Actual engine power: " + this.fireOrCannonPower);
         if (this.fireOrCannonList.isEmpty())
         {
@@ -742,7 +753,10 @@ public abstract class Card {
         this.setFireOrCannonList(doublecannon);
         this.increaseFireOrEngine(totalFirePower);
 
-        this.sendCoordinatesUpdate(player, "double_cannons", fireOrCannonListCoordinates());
+        if (!fireOrCannonList.isEmpty()) {
+            this.sendCoordinatesUpdate(player, "double_cannons", fireOrCannonListCoordinates());
+        }
+
 
         // If there are no double cannons, set the internal state to -1
         if (this.fireOrCannonList.isEmpty()) {
@@ -815,7 +829,9 @@ public abstract class Card {
         this.setFireOrCannonList(doubleengine);
         this.increaseFireOrEngine(totalEnginePower);
 
-        this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
+        if (!fireOrCannonList.isEmpty()) {
+            this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
+        }
 
         // If there are no double engines, set the internal state to -1
         if (this.fireOrCannonList.isEmpty())
