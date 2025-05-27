@@ -850,6 +850,7 @@ public class Game implements GameInterface, Serializable {
     public void pickComponentFromShipBoard(Player player, int x, int y) {
         try{
             this.currentState.pickComponentFromShipBoard(player, x, y);
+            updateShipBoard(player);
             GameUpdateMessage update = createUpdateWithBuilder(
                     "PICKED_COMPONENT",
                     "Component picked successfully",
@@ -857,7 +858,6 @@ public class Game implements GameInterface, Serializable {
                     player.getName(),
                     message -> {
                         message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
-                        message.addModelUpdate("your_ship_board", shipBoardToMap(player.getShipBoard()));
                     }
             );
 
@@ -919,6 +919,7 @@ public class Game implements GameInterface, Serializable {
     public void placeComponent(Player player, int x, int y) {
         try{
             this.currentState.placeComponent(player, x, y);
+            updateShipBoard(player);
             GameUpdateMessage update = createUpdateWithBuilder(
                     "PLACED_COMPONENT",
                     "Component placed successfully",
@@ -926,7 +927,6 @@ public class Game implements GameInterface, Serializable {
                     player.getName(),
                     message -> {
                         message.addModelUpdate("your_handled_component", serializeHandledComponent(player.getHandledComponent()));
-                        message.addModelUpdate("your_ship_board", shipBoardToMap(player.getShipBoard()));
                     }
             );
 
@@ -1023,17 +1023,7 @@ public class Game implements GameInterface, Serializable {
     public void rotateComponent(Player player, int x, int y, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, clockwise);
-            GameUpdateMessage update = createUpdateWithBuilder(
-                    "ROTATED_COMPONENT",
-                    "Component rotated successfully",
-                    false,
-                    player.getName(),
-                    message -> {
-                        message.addModelUpdate("your_ship_board", shipBoardToMap(player.getShipBoard()));
-                    }
-            );
-
-            sendModelUpdate(update);
+            updateShipBoard(player);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -1143,6 +1133,7 @@ public class Game implements GameInterface, Serializable {
             updateAssemblingBoard();
             for (Player p: players)
             {
+                updateShipBoard(p);
                 GameUpdateMessage update = createUpdateWithBuilder(
                         "ASSEMBLING_FASE_TERMINATED",
                         "Assembling fase terminated successfully by " +  player.getName(),
@@ -1150,7 +1141,6 @@ public class Game implements GameInterface, Serializable {
                         p.getName(),
                         message -> {
                             message.addModelUpdate("your_handled_component", serializeHandledComponent(p.getHandledComponent()));
-                            message.addModelUpdate("your_ship_board", shipBoardToMap(p.getShipBoard()));
                             message.addModelUpdate("your_booked_components", serializeBookedComponents(p.getShipBoard().getBookedComponents()));
                             message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
                         }
@@ -1177,6 +1167,7 @@ public class Game implements GameInterface, Serializable {
             updateAssemblingBoard();
             for (Player p: players)
             {
+                updateShipBoard(p);
                 GameUpdateMessage update = createUpdateWithBuilder(
                         "ASSEMBLING_FASE_TERMINATED",
                         "Assembling fase terminated successfully",
@@ -1184,7 +1175,6 @@ public class Game implements GameInterface, Serializable {
                         p.getName(),
                         message -> {
                             message.addModelUpdate("your_handled_component", serializeHandledComponent(p.getHandledComponent()));
-                            message.addModelUpdate("your_ship_board", shipBoardToMap(p.getShipBoard()));
                             message.addModelUpdate("your_booked_components", serializeBookedComponents(p.getShipBoard().getBookedComponents()));
                             message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
                         }
@@ -2466,6 +2456,8 @@ public class Game implements GameInterface, Serializable {
      */
     public void updateShipBoard(Player player) {
         Map<String, Object> shipBoardData = shipBoardToMap(player.getShipBoard());
+        Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
+        otherShipBoards.put(player.getName(), shipBoardData);
 
         GameUpdateMessage update = createUpdateWithBuilder(
                 "SHIP_BOARD_UPDATE",
@@ -2478,7 +2470,21 @@ public class Game implements GameInterface, Serializable {
         );
 
         sendModelUpdate(update);
-    }
+
+        players.stream()
+                .filter(p->p!=player)
+                .forEach(p-> {
+                    sendModelUpdate(createUpdateWithBuilder(
+                            "OTHER_PLAYER_UPDATED_SHIPBOARD",
+                            player.getName() + " updated their ship board",
+                            false,
+                            p.getName(),
+                            message -> {
+                                message.addModelUpdate("other_ship_boards", otherShipBoards);
+                            }
+                    ));
+         });
+}
 
     /**
      * Updates the assembling board state for all players, sending the updated data to the clients.
