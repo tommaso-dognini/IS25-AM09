@@ -38,14 +38,14 @@ public class HandledComponentView extends BorderPane {
         // Create canvas for drawing the component with more space
         this.canvas = new Canvas(330, 330);
 
-// Set size constraints to prevent infinite growth
+        // Set size constraints to prevent infinite growth
         setMinWidth(300);
         setPrefWidth(350);
         setMaxWidth(400);
 
-        setMinHeight(430);    // Aumentato da 400
-        setPrefHeight(530);   // Aumentato da 500
-        setMaxHeight(630);    // Aumentato da 600
+        setMinHeight(430);
+        setPrefHeight(530);
+        setMaxHeight(630);
 
         // Apply space-themed styling
         setStyle(
@@ -83,41 +83,44 @@ public class HandledComponentView extends BorderPane {
         Button placeButton = createSpaceButton("Place", "#0F9D58");
         placeButton.setOnAction(e -> onPlace());
 
-        Button bookButton = createSpaceButton("Book Component", "#F4B400"); // Colore ambra/giallo
+        Button bookButton = createSpaceButton("Book", "#F4B400");
         bookButton.setOnAction(e -> onBookComponent());
 
-// Create a label mentioning rotation direction
+        Button pickButton = createSpaceButton("Pick", "#4B6D41");
+        pickButton.setOnAction(e -> onPickComponent());
+
+        // Create a label mentioning rotation direction
         Text rotationLabel = new Text("* All rotations are clockwise");
         rotationLabel.setFill(Color.LIGHTGREEN);
         rotationLabel.setFont(Font.font("System", 12));
 
-// Update the layout - split buttons into two rows for better spacing
+        // Update the layout - split buttons into two rows for better spacing
         VBox controlsBox = new VBox(15);
         controlsBox.setAlignment(Pos.CENTER);
         controlsBox.setPadding(new Insets(15, 10, 10, 10));
 
-// First row of buttons
+        // First row of buttons
         HBox topButtonsRow = new HBox(15, rotateButton, rotateNTimesButton);
         topButtonsRow.setAlignment(Pos.CENTER);
 
-// Second row of buttons
+        // Second row of buttons
         HBox bottomButtonsRow = new HBox(15, placeButton, throwButton);
         bottomButtonsRow.setAlignment(Pos.CENTER);
 
-        // Third row just for the Book Component button
-        HBox bookButtonRow = new HBox(bookButton);
-        bookButtonRow.setAlignment(Pos.CENTER);
-        bookButtonRow.setPadding(new Insets(5, 0, 5, 0)); // Aggiungi un po' di spazio sopra e sotto
+        // Third row for Book and Pick Component buttons
+        HBox bookPickButtonRow = new HBox(15, bookButton, pickButton);
+        bookPickButtonRow.setAlignment(Pos.CENTER);
+        bookPickButtonRow.setPadding(new Insets(5, 0, 5, 0));
 
-// Add everything to the controls box
-        controlsBox.getChildren().addAll(topButtonsRow, bottomButtonsRow, bookButtonRow, rotationLabel);
+        // Add everything to the controls box
+        controlsBox.getChildren().addAll(topButtonsRow, bottomButtonsRow, bookPickButtonRow, rotationLabel);
 
-// Create main container
+        // Create main container
         VBox mainContainer = new VBox(10, canvas, controlsBox);
         mainContainer.setAlignment(Pos.CENTER);
-        mainContainer.setMinHeight(380);        // Aumentato da 350
-        mainContainer.setPrefHeight(470);       // Aumentato da 430
-        mainContainer.setMaxHeight(550);        // Aumentato da 500
+        mainContainer.setMinHeight(380);
+        mainContainer.setPrefHeight(470);
+        mainContainer.setMaxHeight(550);
 
         setCenter(mainContainer);
     }
@@ -808,5 +811,9 @@ public class HandledComponentView extends BorderPane {
 
     private void onBookComponent() {
         gameGUI.processCommand("setBookedComponent");
+    }
+
+    private void onPickComponent() {
+        gameGUI.processCommand("pickComponent");
     }
 }
