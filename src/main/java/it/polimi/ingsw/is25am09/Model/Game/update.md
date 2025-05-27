@@ -11,6 +11,7 @@ ASSEMBLINGBOARD:
 SHIPBOARD:  
     shipBoard -> your_ship_board (funzione a parte)
     bookedComponent -> your_booked_components [Map]
+    otherShipBoards -> other_ship_boards [mappa con <playername, mappa di shipboard>]
 
 CARD
     dayToUse -> day_to_use [int]

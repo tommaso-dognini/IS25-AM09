@@ -654,6 +654,11 @@ public class GameCLI implements UI{
                 continue;
             }
 
+            if (input.equalsIgnoreCase("showplayers")) {
+                showOtherShipBoards();
+                continue;
+            }
+
             if (input.equalsIgnoreCase("showpositions")) {
                 printInfo(ICON_SHIP + " Flight positions: " + localModel.get("flightboard_positions"));
                 continue;
@@ -1746,6 +1751,7 @@ public class GameCLI implements UI{
         switch (key) {
             case "flightboard_positions": return ICON_SHIP;
             case "your_ship_board": return ICON_SHIP;
+            case "other_ship_boards": return ICON_SHIP;
             case "assembling_board": return "🔧";
             case "resources": return ICON_CARGO;
             case "your_cosmic_credits":
@@ -1786,16 +1792,37 @@ public class GameCLI implements UI{
             return;
         }
 
-        displayShipBoardTable((Map<String, Object>) shipBoardData);
+        displayShipBoardTable(playerName, (Map<String, Object>) shipBoardData);
+    }
+
+    /**
+     * 🚢 Display ship board with modern styling
+     */
+    private void showOtherShipBoards() {
+        Object shipBoardData = localModel.get("other_ship_boards");
+        if (shipBoardData == null) {
+            printWarning("Shipboard data not available");
+            return;
+        }
+
+        if (!(shipBoardData instanceof Map)) {
+            printError("Invalid shipboard data format");
+            return;
+        }
+
+        Map<String, Map<String, Object>> otherShipBoards = (Map<String, Map<String, Object>>) shipBoardData;
+        otherShipBoards.forEach((name, data) -> {
+            displayShipBoardTable(name, data);
+        });
     }
 
     /**
      * 🛸 Enhanced ship board table display with perfect grid alignment
      */
-    private void displayShipBoardTable(Map<String, Object> shipData) {
+    private void displayShipBoardTable(String name, Map<String, Object> shipData) {
         System.out.println();
         System.out.println(Color.BLUE + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
-        System.out.println(Color.BLUE + "║ " + ICON_SHIP + " YOUR SPACESHIP CONSTRUCTION                                            ║" + Color.RESET);
+        System.out.println(Color.BLUE + "║ " + ICON_SHIP + name + "'S SPACESHIP CONSTRUCTION                                            ║" + Color.RESET);
         System.out.println(Color.BLUE + "╚══════════════════════════════════════════════════════════════════════════════════╝" + Color.RESET);
 
         int width = ((Number) shipData.get("width")).intValue();
@@ -2724,7 +2751,13 @@ public class GameCLI implements UI{
      */
     private void updateLocalModel(String key, Object value) {
         // Update the value
-        localModel.put(key, value);
+
+        if( key.equals("other_ship_boards") ){
+            Map<String, Map<String, Object>> castedValue = (Map<String, Map<String, Object>>) value;
+            Map<String, Map<String, Object>> otherShipBoards = (Map<String, Map<String, Object>>) localModel.get("other_ship_boards");
+            otherShipBoards.putAll(castedValue);
+        }
+        else localModel.put(key, value);
 
         // Handle specific updates with enhanced feedback
         switch (key) {
@@ -2751,6 +2784,8 @@ public class GameCLI implements UI{
                 printInfo("🛸 Your ship has been updated");
                 showShipBoard();
                 break;
+            case "other_ship_boards":
+                break; // You don't need to notify about other ship boards
             case "day_to_use":
                 printInfo("📅 Day to use: " + value);
                 break;
@@ -2823,6 +2858,9 @@ public class GameCLI implements UI{
                 printInfo("💰 Your cosmic credits: " + value);
                 break;
             case "players":
+                List<String> players = (List<String>) value;
+                Map<String, Map<String, Object>> otherS = (Map<String, Map<String, Object>>)localModel.get("other_ship_boards");
+                otherS.keySet().removeIf(player -> !players.contains(player));
                 printInfo("👥 Players in game: " + value);
                 break;
             default:
