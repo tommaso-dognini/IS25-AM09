@@ -352,20 +352,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
             case "double_engines":
                 // Aggiorna specificamente i doppi motori
                 engineCoordinates.clear();
-
-                // VECCHIO (SOSTITUIRE):
-                // if (value instanceof List) {
-                //     List<int[]> doubleEngines = (List<int[]>) value;
-                //     if (!doubleEngines.isEmpty()) {
-                //         List<Pair<Integer, Integer>> engineList = new ArrayList<>();
-                //         for (int[] coord : doubleEngines) {
-                //             engineList.add(new Pair<>(coord[0], coord[1]));
-                //         }
-                //         engineCoordinates.put("double", engineList);
-                //     }
-                // }
-
-                // NUOVO (SICURO):
                 List<int[]> doubleEngines = safeCastToIntArrayList(value);
                 if (!doubleEngines.isEmpty()) {
                     List<Pair<Integer, Integer>> engineList = new ArrayList<>();
@@ -374,27 +360,12 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
                     }
                     engineCoordinates.put("double", engineList);
                 }
-
                 updateComponentsList();
                 break;
 
             case "double_cannons":
                 // Aggiorna specificamente i doppi cannoni
                 cannonCoordinates.clear();
-
-                // VECCHIO (SOSTITUIRE):
-                // if (value instanceof List) {
-                //     List<int[]> doubleCannons = (List<int[]>) value;
-                //     if (!doubleCannons.isEmpty()) {
-                //         List<Pair<Integer, Integer>> cannonList = new ArrayList<>();
-                //         for (int[] coord : doubleCannons) {
-                //             cannonList.add(new Pair<>(coord[0], coord[1]));
-                //         }
-                //         cannonCoordinates.put("double", cannonList);
-                //     }
-                // }
-
-                // NUOVO (SICURO):
                 List<int[]> doubleCannons = safeCastToIntArrayList(value);
                 if (!doubleCannons.isEmpty()) {
                     List<Pair<Integer, Integer>> cannonList = new ArrayList<>();
@@ -403,11 +374,10 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
                     }
                     cannonCoordinates.put("double", cannonList);
                 }
-
                 updateComponentsList();
                 break;
 
-            case "battery_holder":
+            case "battery_map": // CAMBIATO da battery_holder a battery_map
                 // Se siamo nello stato di rimozione batteria, aggiorna l'interfaccia
                 if (gameGUI.getInternalState() == -5) {
                     updateComponentsList();
@@ -639,28 +609,30 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         }
     }
 
+    /**
+     * Migliora createComponentCard per rendere le coordinate più visibili
+     */
     private HBox createComponentCard(String componentType, String componentSubtype, int x, int y, boolean isEngine) {
         HBox card = new HBox(15);
         card.setAlignment(Pos.CENTER_LEFT);
-        card.setPadding(new Insets(10));
-        card.setMinHeight(80);
+        card.setPadding(new Insets(15)); // Aumentato padding
+        card.setMinHeight(100); // Aumentato altezza minima
 
         // Set card style based on component type
-        String cardColor = isEngine ? "#1A237E" : "#B71C1C"; // Blue for engines, Red for cannons
+        String cardColor = isEngine ? "#1A237E" : "#B71C1C";
         card.setStyle(
-                "-fx-background-color: rgba(20, 30, 60, 0.8); " +
-                        "-fx-background-radius: 10; " +
+                "-fx-background-color: rgba(20, 30, 60, 0.9); " +
+                        "-fx-background-radius: 12; " +
                         "-fx-border-color: " + cardColor + "; " +
-                        "-fx-border-width: 2; " +
-                        "-fx-border-radius: 10;"
+                        "-fx-border-width: 3; " + // Bordo più spesso
+                        "-fx-border-radius: 12;"
         );
 
-        // Create icon/representation of the component
-        Rectangle componentIcon = new Rectangle(40, 40);
-        componentIcon.setArcWidth(5);
-        componentIcon.setArcHeight(5);
+        // Icona componente più grande e visibile
+        Rectangle componentIcon = new Rectangle(50, 50); // Aumentato da 40x40
+        componentIcon.setArcWidth(8);
+        componentIcon.setArcHeight(8);
 
-        // Set color based on component type
         LinearGradient gradient;
         if (isEngine) {
             Stop[] stops = new Stop[] {
@@ -676,44 +648,74 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
             gradient = new LinearGradient(0, 0, 1, 1, true, null, stops);
         }
         componentIcon.setFill(gradient);
+        componentIcon.setEffect(new Glow(0.7)); // Aumentato glow
 
-        // Add glow effect to icon
-        componentIcon.setEffect(new Glow(0.5));
+        // Box informazioni migliorato
+        VBox infoBox = new VBox(8); // Aumentato spacing
 
-        // Create label with component info
-        VBox infoBox = new VBox(5);
         Label typeLabel = new Label(componentSubtype.toUpperCase() + " " + componentType.toUpperCase());
-        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
+        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 16)); // Aumentato font
         typeLabel.setTextFill(Color.WHITE);
+        typeLabel.setEffect(new DropShadow(3, isEngine ? Color.BLUE : Color.RED));
 
-        Label coordLabel = new Label("Coordinates: (" + x + ", " + y + ")");
-        coordLabel.setFont(Font.font("System", FontWeight.NORMAL, 12));
-        coordLabel.setTextFill(Color.LIGHTGRAY);
+        // COORDINATE MOLTO PIÙ VISIBILI
+        Label coordLabel = new Label("📍 COORDINATES: (" + x + ", " + y + ")");
+        coordLabel.setFont(Font.font("System", FontWeight.BOLD, 16)); // Font più grande e bold
+        coordLabel.setTextFill(Color.CYAN); // Colore ciano per visibilità
+        coordLabel.setEffect(new DropShadow(5, Color.CYAN));
 
-        infoBox.getChildren().addAll(typeLabel, coordLabel);
+        // Box per le coordinate con sfondo
+        HBox coordBox = new HBox(coordLabel);
+        coordBox.setPadding(new Insets(5, 10, 5, 10));
+        coordBox.setStyle(
+                "-fx-background-color: rgba(0, 255, 255, 0.2); " +
+                        "-fx-background-radius: 8; " +
+                        "-fx-border-color: cyan; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 8;"
+        );
 
-        // Create buttons container
-        HBox buttonsBox = new HBox(10);
+        infoBox.getChildren().addAll(typeLabel, coordBox);
+
+        // Pulsanti migliorati
+        HBox buttonsBox = new HBox(12); // Aumentato spacing
         buttonsBox.setAlignment(Pos.CENTER_RIGHT);
 
-        // Accept button
-        Button acceptButton = new Button("ACCEPT");
+        Button acceptButton = new Button("✅ ACCEPT");
+        acceptButton.setPrefWidth(120); // Larghezza fissa
+        acceptButton.setPrefHeight(40); // Altezza fissa
         acceptButton.setStyle(
                 "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
-                        "-fx-background-radius: 5; " +
+                        "-fx-background-radius: 8; " +
                         "-fx-border-color: #81C784; " +
-                        "-fx-border-width: 1; " +
-                        "-fx-border-radius: 5; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 8; " +
                         "-fx-text-fill: white; " +
-                        "-fx-font-weight: bold;"
+                        "-fx-font-weight: bold; " +
+                        "-fx-font-size: 14px;"
         );
+
+        Button declineButton = new Button("❌ DECLINE");
+        declineButton.setPrefWidth(120); // Larghezza fissa
+        declineButton.setPrefHeight(40); // Altezza fissa
+        declineButton.setStyle(
+                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                        "-fx-background-radius: 8; " +
+                        "-fx-border-color: #E57373; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 8; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold; " +
+                        "-fx-font-size: 14px;"
+        );
+
+        // Azioni pulsanti (mantenute uguali)
         acceptButton.setOnAction(e -> {
             if (isEngine) {
                 gameGUI.processCommand("acceptEnginePower", x, y);
             } else {
                 gameGUI.processCommand("acceptFirePower", x, y);
             }
-            // Remove this component from the list
             if (isEngine) {
                 removeComponentFromList(engineCoordinates, x, y);
             } else {
@@ -722,24 +724,12 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
             updateComponentsList();
         });
 
-        // Decline button
-        Button declineButton = new Button("DECLINE");
-        declineButton.setStyle(
-                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
-                        "-fx-background-radius: 5; " +
-                        "-fx-border-color: #E57373; " +
-                        "-fx-border-width: 1; " +
-                        "-fx-border-radius: 5; " +
-                        "-fx-text-fill: white; " +
-                        "-fx-font-weight: bold;"
-        );
         declineButton.setOnAction(e -> {
             if (isEngine) {
                 gameGUI.processCommand("declineEnginePower", x, y);
             } else {
                 gameGUI.processCommand("declineFirePower", x, y);
             }
-            // Remove this component from the list
             if (isEngine) {
                 removeComponentFromList(engineCoordinates, x, y);
             } else {
@@ -750,26 +740,29 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
 
         buttonsBox.getChildren().addAll(acceptButton, declineButton);
 
-        // Add spacer to push buttons to the right
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        // Assemble the card
         card.getChildren().addAll(componentIcon, infoBox, spacer, buttonsBox);
 
-        // Add drop shadow effect
-        DropShadow shadow = new DropShadow(10, Color.BLACK);
+        DropShadow shadow = new DropShadow(15, Color.BLACK); // Ombra più pronunciata
         card.setEffect(shadow);
 
-        // Add hover effect
+        // Effetti hover migliorati
         card.setOnMouseEntered(e -> {
-            shadow.setRadius(15);
+            shadow.setRadius(20);
+            shadow.setColor(isEngine ? Color.BLUE : Color.RED);
             card.setEffect(shadow);
+            card.setScaleX(1.02);
+            card.setScaleY(1.02);
         });
 
         card.setOnMouseExited(e -> {
-            shadow.setRadius(10);
+            shadow.setRadius(15);
+            shadow.setColor(Color.BLACK);
             card.setEffect(shadow);
+            card.setScaleX(1.0);
+            card.setScaleY(1.0);
         });
 
         return card;
@@ -794,15 +787,10 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
     private void createBatteryRemovalUI() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
-        // Ottieni le coordinate dei battery holders dal model
+        // NUOVO: Usa battery_map invece di battery_holder
+        Map<String, Integer> batteryMap = safeCastToStringIntegerMap(localModel.get("battery_map"));
 
-        // VECCHIO (SOSTITUIRE):
-        // List<int[]> batteryHolders = (List<int[]>) localModel.get("battery_holder");
-
-        // NUOVO (SICURO):
-        List<int[]> batteryHolders = safeCastToIntArrayList(localModel.get("battery_holder"));
-
-        if (batteryHolders == null || batteryHolders.isEmpty()) {
+        if (batteryMap == null || batteryMap.isEmpty()) {
             Label noBatteryLabel = new Label("No energy holders with batteries found.");
             noBatteryLabel.setFont(Font.font("System", FontWeight.NORMAL, 14));
             noBatteryLabel.setTextFill(Color.LIGHTGRAY);
@@ -815,9 +803,17 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         batteryTitle.setFont(Font.font("System", FontWeight.BOLD, 16));
         batteryTitle.setTextFill(Color.rgb(255, 193, 7)); // Amber color for batteries
 
-        // Crea una lista di componenti per ogni battery holder
-        for (int[] coord : batteryHolders) {
-            HBox batteryCard = createBatteryHolderCard(coord[0], coord[1]);
+        // NUOVO: Crea una lista di componenti per ogni battery holder dalla mappa
+        for (Map.Entry<String, Integer> entry : batteryMap.entrySet()) {
+            String coordString = entry.getKey(); // "x,y"
+            int batteryCount = entry.getValue();
+
+            // Parsa le coordinate dalla stringa
+            String[] coords = coordString.split(",");
+            int x = Integer.parseInt(coords[0]);
+            int y = Integer.parseInt(coords[1]);
+
+            HBox batteryCard = createBatteryHolderCard(x, y, batteryCount);
             componentsListBox.getChildren().add(batteryCard);
         }
 
@@ -827,25 +823,31 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
     /**
      * Crea una card per un battery holder specifico
      */
-    private HBox createBatteryHolderCard(int x, int y) {
+    /**
+     * Migliora createBatteryHolderCard per coordinate molto visibili
+     */
+    private HBox createBatteryHolderCard(int x, int y, int batteryCount) {
         HBox card = new HBox(15);
         card.setAlignment(Pos.CENTER_LEFT);
-        card.setPadding(new Insets(10));
-        card.setMinHeight(80);
+        card.setPadding(new Insets(15));
+        card.setMinHeight(100);
 
-        // Stile della card
+        // Stile migliorato
         card.setStyle(
-                "-fx-background-color: rgba(20, 30, 60, 0.8); " +
-                        "-fx-background-radius: 10; " +
+                "-fx-background-color: rgba(60, 40, 20, 0.9); " +
+                        "-fx-background-radius: 12; " +
                         "-fx-border-color: #FFC107; " +
-                        "-fx-border-width: 2; " +
-                        "-fx-border-radius: 10;"
+                        "-fx-border-width: 3; " +
+                        "-fx-border-radius: 12;"
         );
 
-        // Icona della batteria
-        Rectangle batteryIcon = new Rectangle(40, 40);
-        batteryIcon.setArcWidth(5);
-        batteryIcon.setArcHeight(5);
+        // Icona batteria più prominente
+        VBox iconBox = new VBox(8);
+        iconBox.setAlignment(Pos.CENTER);
+
+        Rectangle batteryIcon = new Rectangle(55, 55);
+        batteryIcon.setArcWidth(8);
+        batteryIcon.setArcHeight(8);
 
         Stop[] stops = new Stop[] {
                 new Stop(0, Color.rgb(255, 193, 7)),
@@ -853,31 +855,61 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         };
         LinearGradient gradient = new LinearGradient(0, 0, 1, 1, true, null, stops);
         batteryIcon.setFill(gradient);
-        batteryIcon.setEffect(new Glow(0.5));
+        batteryIcon.setStroke(Color.WHITE);
+        batteryIcon.setStrokeWidth(2);
+        batteryIcon.setEffect(new Glow(0.8));
 
-        // Informazioni del componente
-        VBox infoBox = new VBox(5);
-        Label typeLabel = new Label("ENERGY HOLDER");
-        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
+        // NUOVO: Mostra il numero di batterie
+        Label batteryCountLabel = new Label(String.valueOf(batteryCount));
+        batteryCountLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 18px;");
+        batteryCountLabel.setEffect(new DropShadow(3, Color.WHITE));
+
+        iconBox.getChildren().addAll(batteryIcon, batteryCountLabel);
+
+        // Informazioni del componente migliorate
+        VBox infoBox = new VBox(10);
+
+        Label typeLabel = new Label("🔋 ENERGY HOLDER");
+        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 18));
         typeLabel.setTextFill(Color.WHITE);
+        typeLabel.setEffect(new DropShadow(5, Color.ORANGE));
 
-        Label coordLabel = new Label("Coordinates: (" + x + ", " + y + ")");
-        coordLabel.setFont(Font.font("System", FontWeight.NORMAL, 12));
-        coordLabel.setTextFill(Color.LIGHTGRAY);
+        // Coordinate MOLTO visibili
+        Label coordLabel = new Label("📍 COORDINATES: (" + x + ", " + y + ")");
+        coordLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
+        coordLabel.setTextFill(Color.CYAN);
+        coordLabel.setEffect(new DropShadow(5, Color.CYAN));
 
-        infoBox.getChildren().addAll(typeLabel, coordLabel);
+        // Box per le coordinate con sfondo molto visibile
+        HBox coordBox = new HBox(coordLabel);
+        coordBox.setPadding(new Insets(10, 15, 10, 15));
+        coordBox.setStyle(
+                "-fx-background-color: rgba(0, 255, 255, 0.3); " +
+                        "-fx-background-radius: 10; " +
+                        "-fx-border-color: cyan; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 10;"
+        );
 
-        // Pulsante per rimuovere batteria
-        Button removeBatteryButton = new Button("REMOVE BATTERY");
+        // NUOVO: Informazioni sul numero di batterie
+        Label batteryInfoLabel = new Label("Available batteries: " + batteryCount);
+        batteryInfoLabel.setStyle("-fx-text-fill: yellow; -fx-font-size: 13px; -fx-font-weight: bold;");
+
+        infoBox.getChildren().addAll(typeLabel, coordBox, batteryInfoLabel);
+
+        // Pulsante per rimuovere batteria - più grande e visibile
+        Button removeBatteryButton = new Button("🔋➖ REMOVE BATTERY");
+        removeBatteryButton.setPrefWidth(180);
+        removeBatteryButton.setPrefHeight(50);
         removeBatteryButton.setStyle(
                 "-fx-background-color: linear-gradient(#FF9800, #E65100); " +
-                        "-fx-background-radius: 5; " +
+                        "-fx-background-radius: 12; " +
                         "-fx-border-color: #FFB74D; " +
-                        "-fx-border-width: 1; " +
-                        "-fx-border-radius: 5; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 12; " +
                         "-fx-text-fill: white; " +
-                        "-fx-font-weight: bold;" +
-                        "-fx-font-size: 14px;"
+                        "-fx-font-weight: bold; " +
+                        "-fx-font-size: 16px;"
         );
 
         removeBatteryButton.setOnAction(e -> {
@@ -885,19 +917,68 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
             updateComponentsList(); // Aggiorna la lista dopo l'azione
         });
 
+        // Hover effects migliorati per il pulsante
+        removeBatteryButton.setOnMouseEntered(e -> {
+            removeBatteryButton.setStyle(
+                    "-fx-background-color: linear-gradient(#FFB74D, #FF9800); " +
+                            "-fx-background-radius: 12; " +
+                            "-fx-border-color: #FFD54F; " +
+                            "-fx-border-width: 2; " +
+                            "-fx-border-radius: 12; " +
+                            "-fx-text-fill: white; " +
+                            "-fx-font-weight: bold; " +
+                            "-fx-font-size: 16px;"
+            );
+            removeBatteryButton.setScaleX(1.05);
+            removeBatteryButton.setScaleY(1.05);
+        });
+
+        removeBatteryButton.setOnMouseExited(e -> {
+            removeBatteryButton.setStyle(
+                    "-fx-background-color: linear-gradient(#FF9800, #E65100); " +
+                            "-fx-background-radius: 12; " +
+                            "-fx-border-color: #FFB74D; " +
+                            "-fx-border-width: 2; " +
+                            "-fx-border-radius: 12; " +
+                            "-fx-text-fill: white; " +
+                            "-fx-font-weight: bold; " +
+                            "-fx-font-size: 16px;"
+            );
+            removeBatteryButton.setScaleX(1.0);
+            removeBatteryButton.setScaleY(1.0);
+        });
+
         // Spacer per spingere il pulsante a destra
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         // Assembla la card
-        card.getChildren().addAll(batteryIcon, infoBox, spacer, removeBatteryButton);
+        card.getChildren().addAll(iconBox, infoBox, spacer, removeBatteryButton);
 
-        // Effetto ombra
-        DropShadow shadow = new DropShadow(10, Color.BLACK);
+        // Effetto ombra migliorato
+        DropShadow shadow = new DropShadow(15, Color.ORANGE);
         card.setEffect(shadow);
+
+        // Hover effects per tutta la card
+        card.setOnMouseEntered(e -> {
+            shadow.setRadius(20);
+            shadow.setColor(Color.GOLD);
+            card.setEffect(shadow);
+            card.setScaleX(1.02);
+            card.setScaleY(1.02);
+        });
+
+        card.setOnMouseExited(e -> {
+            shadow.setRadius(15);
+            shadow.setColor(Color.ORANGE);
+            card.setEffect(shadow);
+            card.setScaleX(1.0);
+            card.setScaleY(1.0);
+        });
 
         return card;
     }
+
 
 
     @Override
@@ -1064,6 +1145,18 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
             System.err.println("ActivatePane: Error casting to List<int[]>: " + e.getMessage());
             return new ArrayList<>();
         }
+    }
+
+    private Map<String, Integer> safeCastToStringIntegerMap(Object obj) {
+        if (obj instanceof Map) {
+            try {
+                return (Map<String, Integer>) obj;
+            } catch (ClassCastException e) {
+                System.err.println("Error casting to Map<String, Integer>: " + e.getMessage());
+                return new HashMap<>();
+            }
+        }
+        return new HashMap<>();
     }
 
 }

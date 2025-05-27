@@ -564,38 +564,61 @@ public class TurnPane extends GameStatePane {
     private void addBatteryRemovalButtons() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
-        // VECCHIO (SOSTITUIRE):
-        // List<int[]> batteryHolders = (List<int[]>) localModel.get("battery_holder");
+        // NUOVO: Usa battery_map invece di battery_holder
+        Map<String, Integer> batteryMap = safeCastToStringIntegerMap(localModel.get("battery_map"));
 
-        // NUOVO (SICURO):
-        List<int[]> batteryHolders = safeCastToIntArrayList(localModel.get("battery_holder"));
-
-        if (batteryHolders == null || batteryHolders.isEmpty()) {
-            addInfoLabel("No energy holders with batteries available.", true);
+        if (batteryMap == null || batteryMap.isEmpty()) {
+            addInfoLabel("⚠️ No energy holders with batteries available.", true);
             return;
         }
 
-        addInfoLabel("Select an energy holder to remove a battery from:", true);
+        // Titolo più prominente
+        Label batteryTitle = new Label("🔋 SELECT ENERGY HOLDER TO REMOVE BATTERY:");
+        batteryTitle.setStyle("-fx-text-fill: #FFC107; -fx-font-weight: bold; -fx-font-size: 18px;");
+        batteryTitle.setPadding(new Insets(15));
+        batteryTitle.setEffect(new DropShadow(5, Color.ORANGE));
+        actionsContainer.getChildren().add(batteryTitle);
 
-        for (int[] coord : batteryHolders) {
+        Label instructionLabel = new Label("💡 Choose an energy holder below to remove a battery from it:");
+        instructionLabel.setStyle("-fx-text-fill: lightyellow; -fx-font-size: 14px; -fx-font-style: italic;");
+        instructionLabel.setPadding(new Insets(0, 15, 15, 15));
+        instructionLabel.setWrapText(true);
+        actionsContainer.getChildren().add(instructionLabel);
+
+        // NUOVO: Itera sulla battery_map usando coordinate come stringa
+        for (Map.Entry<String, Integer> entry : batteryMap.entrySet()) {
+            String coordString = entry.getKey(); // "x,y"
+            int batteryCount = entry.getValue();
+
+            // Parsa le coordinate dalla stringa
+            String[] coords = coordString.split(",");
+            int x = Integer.parseInt(coords[0]);
+            int y = Integer.parseInt(coords[1]);
+
             Button batteryButton = createActionButton(
-                    "Remove Battery from (" + coord[0] + ", " + coord[1] + ")",
-                    e -> gameGUI.processCommand("removeBattery", coord[0], coord[1]),
-                    "Remove a battery from energy holder at coordinates " + coord[0] + ", " + coord[1]
+                    "🔋 REMOVE BATTERY from (" + x + ", " + y + ") - " + batteryCount + " batteries",
+                    e -> gameGUI.processCommand("removeBattery", x, y),
+                    "Remove a battery from energy holder at coordinates " + x + ", " + y + " (has " + batteryCount + " batteries)"
             );
 
+            batteryButton.setPrefWidth(400);
+            batteryButton.setPrefHeight(50);
             batteryButton.setStyle(
                     "-fx-background-color: linear-gradient(#FF9800, #E65100); " +
-                            "-fx-background-radius: 15; " +
+                            "-fx-background-radius: 12; " +
                             "-fx-border-color: #FFB74D; " +
-                            "-fx-border-width: 1; " +
-                            "-fx-border-radius: 15; " +
+                            "-fx-border-width: 2; " +
+                            "-fx-border-radius: 12; " +
                             "-fx-text-fill: white; " +
                             "-fx-font-weight: bold; " +
-                            "-fx-font-size: 14px;"
+                            "-fx-font-size: 16px;"
             );
 
-            actionsContainer.getChildren().add(batteryButton);
+            HBox buttonContainer = new HBox(batteryButton);
+            buttonContainer.setAlignment(Pos.CENTER);
+            buttonContainer.setPadding(new Insets(5));
+
+            actionsContainer.getChildren().add(buttonContainer);
         }
     }
 
@@ -622,19 +645,19 @@ public class TurnPane extends GameStatePane {
 
                 Map<String, Object> localModel = gameGUI.getLocalModel();
 
-                // VECCHIO (SOSTITUIRE):
-                // Map<int[], List<String>> cabinInhabitants =
-                //         (Map<int[], List<String>>) localModel.get("cabin_inhabitants");
+                // NUOVO: Usa crew_map invece di cabin_inhabitants
+                Map<String, List<String>> crewMap = safeCastToStringListMap(localModel.get("crew_map"));
 
-                // NUOVO (SICURO):
-                Map<int[], List<String>> cabinInhabitants =
-                        safeCastToCabinInhabitants(localModel.get("cabin_inhabitants"));
-
-                if (cabinInhabitants != null && !cabinInhabitants.isEmpty()) {
-                    for (Map.Entry<int[], List<String>> entry : cabinInhabitants.entrySet()) {
-                        int[] coord = entry.getKey();
+                if (crewMap != null && !crewMap.isEmpty()) {
+                    for (Map.Entry<String, List<String>> entry : crewMap.entrySet()) {
+                        String coordString = entry.getKey(); // "x,y"
                         List<String> inhabitants = entry.getValue();
-                        createCrewRemovalCard(coord[0], coord[1], inhabitants);
+
+                        String[] coords = coordString.split(",");
+                        int x = Integer.parseInt(coords[0]);
+                        int y = Integer.parseInt(coords[1]);
+
+                        createCrewRemovalCard(x, y, inhabitants);
                     }
                 } else {
                     addGenericCrewInterface();
@@ -669,13 +692,15 @@ public class TurnPane extends GameStatePane {
                 break;
 
             case 1:
+                // SOLO il pulsante stopEffect, non il finish resource management
                 Button stopButton = createActionButton("Finish Collection",
                         e -> gameGUI.processCommand("stopEffect"),
                         "Stop collecting resources and continue journey");
 
-                // Add resource selection UI
+                // Add resource selection UI - le risorse della carta appaiono SUBITO
                 addResourceSelectionUIFromModel("Add resources to your ship:", true);
 
+                // Il pulsante stop va alla fine, dopo le risorse
                 actionsContainer.getChildren().add(stopButton);
                 break;
 
@@ -684,6 +709,7 @@ public class TurnPane extends GameStatePane {
                 break;
         }
     }
+
 
     private void addMeteorShowerActions(int internalState) {
         switch (internalState) {
@@ -869,11 +895,15 @@ public class TurnPane extends GameStatePane {
                 break;
 
             case 2:
+                // SOLO il pulsante stopEffect, non il finish resource management
                 Button stopButton = createActionButton("Finish Collection",
                         e -> gameGUI.processCommand("stopEffect"),
                         "Stop collecting resources and continue journey");
 
+                // Le risorse della carta appaiono SUBITO
                 addResourceSelectionUIFromModel("Collect resources from the planet:", true);
+
+                // Il pulsante stop va alla fine
                 actionsContainer.getChildren().add(stopButton);
                 break;
 
@@ -882,7 +912,6 @@ public class TurnPane extends GameStatePane {
                 break;
         }
     }
-
     /**
      * Gestione della carta Slavers con parametri corretti
      */
@@ -897,19 +926,19 @@ public class TurnPane extends GameStatePane {
             case 1:
                 addInfoLabel("Slavers are kidnapping crew! Select crew members to remove:", true);
 
-                // VECCHIO (SOSTITUIRE):
-                // Map<int[], List<String>> cabinInhabitants =
-                //         (Map<int[], List<String>>) localModel.get("cabin_inhabitants");
+                // NUOVO: Usa crew_map invece di cabin_inhabitants
+                Map<String, List<String>> crewMap = safeCastToStringListMap(localModel.get("crew_map"));
 
-                // NUOVO (SICURO):
-                Map<int[], List<String>> cabinInhabitants =
-                        safeCastToCabinInhabitants(localModel.get("cabin_inhabitants"));
-
-                if (cabinInhabitants != null && !cabinInhabitants.isEmpty()) {
-                    for (Map.Entry<int[], List<String>> entry : cabinInhabitants.entrySet()) {
-                        int[] coord = entry.getKey();
+                if (crewMap != null && !crewMap.isEmpty()) {
+                    for (Map.Entry<String, List<String>> entry : crewMap.entrySet()) {
+                        String coordString = entry.getKey(); // "x,y"
                         List<String> inhabitants = entry.getValue();
-                        createCrewRemovalCard(coord[0], coord[1], inhabitants);
+
+                        String[] coords = coordString.split(",");
+                        int x = Integer.parseInt(coords[0]);
+                        int y = Integer.parseInt(coords[1]);
+
+                        createCrewRemovalCard(x, y, inhabitants);
                     }
                 } else {
                     addGenericCrewInterface();
@@ -934,7 +963,6 @@ public class TurnPane extends GameStatePane {
                 break;
         }
     }
-
 
     /**
      * Gestione della carta Smugglers con parametri corretti
@@ -963,10 +991,6 @@ public class TurnPane extends GameStatePane {
             case 2:
                 addInfoLabel("Select rare resources to trade:", true);
 
-                // VECCHIO (SOSTITUIRE):
-                // List<int[]> rarestHolders = (List<int[]>) localModel.get("rarest_holder");
-
-                // NUOVO (SICURO):
                 List<int[]> rarestHolders = safeCastToIntArrayList(localModel.get("rarest_holder"));
                 String rarestType = (String) localModel.get("rarest");
 
@@ -982,15 +1006,17 @@ public class TurnPane extends GameStatePane {
             case 3:
                 addInfoLabel("Select batteries to trade:", true);
 
-                // VECCHIO (SOSTITUIRE):
-                // List<int[]> batteryHolders = (List<int[]>) localModel.get("battery_holder");
+                Map<String, Integer> batteryMap = safeCastToStringIntegerMap(localModel.get("battery_map"));
 
-                // NUOVO (SICURO):
-                List<int[]> batteryHolders = safeCastToIntArrayList(localModel.get("battery_holder"));
+                if (batteryMap != null && !batteryMap.isEmpty()) {
+                    for (Map.Entry<String, Integer> entry : batteryMap.entrySet()) {
+                        String coordString = entry.getKey(); // "x,y"
 
-                if (batteryHolders != null && !batteryHolders.isEmpty()) {
-                    for (int[] coord : batteryHolders) {
-                        createBatteryRemovalCard(coord[0], coord[1]);
+                        String[] coords = coordString.split(",");
+                        int x = Integer.parseInt(coords[0]);
+                        int y = Integer.parseInt(coords[1]);
+
+                        createBatteryRemovalCard(x, y);
                     }
                 } else {
                     addGenericBatteryInterface();
@@ -998,11 +1024,15 @@ public class TurnPane extends GameStatePane {
                 break;
 
             case 4:
+                // SOLO il pulsante stopEffect, non il finish resource management
                 Button stopButton = createActionButton("Finish Trading",
                         e -> gameGUI.processCommand("stopEffect"),
                         "Complete the trade and continue journey");
 
+                // Le risorse della carta appaiono SUBITO
                 addResourceSelectionUIFromModel("Choose resources to receive from smugglers:", true);
+
+                // Il pulsante stop va alla fine
                 actionsContainer.getChildren().add(stopButton);
                 break;
 
@@ -1011,6 +1041,8 @@ public class TurnPane extends GameStatePane {
                 break;
         }
     }
+
+
 
     private void addWarZoneActions(int internalState) {
         Map<String, Object> localModel = gameGUI.getLocalModel();
@@ -1027,19 +1059,19 @@ public class TurnPane extends GameStatePane {
             case 2:
                 addInfoLabel("You're in a war zone! Remove crew members:", true);
 
-                // VECCHIO (SOSTITUIRE):
-                // Map<int[], List<String>> cabinInhabitants =
-                //         (Map<int[], List<String>>) localModel.get("cabin_inhabitants");
+                // NUOVO: Usa crew_map invece di cabin_inhabitants
+                Map<String, List<String>> crewMap = safeCastToStringListMap(localModel.get("crew_map"));
 
-                // NUOVO (SICURO):
-                Map<int[], List<String>> cabinInhabitants =
-                        safeCastToCabinInhabitants(localModel.get("cabin_inhabitants"));
-
-                if (cabinInhabitants != null && !cabinInhabitants.isEmpty()) {
-                    for (Map.Entry<int[], List<String>> entry : cabinInhabitants.entrySet()) {
-                        int[] coord = entry.getKey();
+                if (crewMap != null && !crewMap.isEmpty()) {
+                    for (Map.Entry<String, List<String>> entry : crewMap.entrySet()) {
+                        String coordString = entry.getKey(); // "x,y"
                         List<String> inhabitants = entry.getValue();
-                        createCrewRemovalCard(coord[0], coord[1], inhabitants);
+
+                        String[] coords = coordString.split(",");
+                        int x = Integer.parseInt(coords[0]);
+                        int y = Integer.parseInt(coords[1]);
+
+                        createCrewRemovalCard(x, y, inhabitants);
                     }
                 } else {
                     addGenericCrewInterface();
@@ -1174,42 +1206,71 @@ public class TurnPane extends GameStatePane {
      * Aggiunta interfaccia di selezione risorse basata sui parametri del model
      */
     private void addResourceSelectionUIFromModel(String message, boolean allowAddingResources) {
-        addInfoLabel(message, true);
+        // Prima aggiungi il messaggio di istruzioni più visibile
+        Label mainInstructionLabel = new Label("🎯 " + message);
+        mainInstructionLabel.setWrapText(true);
+        mainInstructionLabel.setFont(Font.font("System", FontWeight.BOLD, 18));
+        mainInstructionLabel.setTextFill(Color.LIGHTGREEN);
+        mainInstructionLabel.setPadding(new Insets(15));
+        mainInstructionLabel.setMaxWidth(Double.MAX_VALUE);
+        mainInstructionLabel.setAlignment(Pos.CENTER);
+        mainInstructionLabel.setStyle(
+                "-fx-background-color: rgba(0, 100, 0, 0.3); " +
+                        "-fx-background-radius: 10; " +
+                        "-fx-border-color: lightgreen; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 10;"
+        );
+        mainInstructionLabel.setEffect(new DropShadow(5, Color.GREEN));
+        actionsContainer.getChildren().add(mainInstructionLabel);
 
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
-        // VECCHIO (SOSTITUIRE):
-        // Map<int[], Map<String, Integer>> holdResources =
-        //         (Map<int[], Map<String, Integer>>) localModel.get("hold_resources");
-        // Map<String, Integer> cardResources =
-        //         (Map<String, Integer>) localModel.get("card_resources");
+        Map<String, Map<String, Integer>> resourceMap = safeCastToStringResourceMap(localModel.get("resource_map"));
+        Map<String, Integer> cardResources = safeCastToResourceMap(localModel.get("card_resources"));
 
-        // NUOVO (SICURO):
-        Map<int[], Map<String, Integer>> holdResources =
-                safeCastToHoldResources(localModel.get("hold_resources"));
-        Map<String, Integer> cardResources =
-                safeCastToResourceMap(localModel.get("card_resources"));
-
-        // Create interface for each hold with resources (if removing)
-        if (!allowAddingResources && holdResources != null) {
-            for (Map.Entry<int[], Map<String, Integer>> entry : holdResources.entrySet()) {
-                int[] coord = entry.getKey();
-                Map<String, Integer> resources = entry.getValue();
-                createHoldResourceCard(coord[0], coord[1], resources, false);
-            }
-        }
-
-        // Create interface for adding resources (if applicable)
-        if (allowAddingResources && cardResources != null && !cardResources.isEmpty()) {
+        // PRIMA: Mostra sempre le risorse della carta se disponibili (molto visibile e SUBITO)
+        if (cardResources != null && !cardResources.isEmpty()) {
             createCardResourceInterface(cardResources);
         }
 
-        // If no specific parameters, show generic interface
-        if ((holdResources == null || holdResources.isEmpty()) &&
-                (cardResources == null || cardResources.isEmpty())) {
-            addGenericResourceInterface(allowAddingResources);
+        // SECONDO: Crea interfaccia per ogni hold con risorse
+        boolean hasSpecificHolds = false;
+        if (resourceMap != null && !resourceMap.isEmpty()) {
+            hasSpecificHolds = true;
+
+            Label holdsTitle = new Label("📦 YOUR SHIP'S HOLDS:");
+            holdsTitle.setStyle("-fx-text-fill: #29B6F6; -fx-font-weight: bold; -fx-font-size: 16px;");
+            holdsTitle.setPadding(new Insets(10, 0, 5, 0));
+            actionsContainer.getChildren().add(holdsTitle);
+
+            for (Map.Entry<String, Map<String, Integer>> entry : resourceMap.entrySet()) {
+                String coordString = entry.getKey(); // "x,y"
+                Map<String, Integer> resources = entry.getValue();
+
+                String[] coords = coordString.split(",");
+                int x = Integer.parseInt(coords[0]);
+                int y = Integer.parseInt(coords[1]);
+
+                createHoldResourceCard(x, y, resources);
+            }
         }
+
+        // SEMPRE: Mostra anche interfaccia generica per permettere azioni su qualsiasi hold
+        Label genericTitle = new Label("🔧 MANUAL RESOURCE MANAGEMENT:");
+        genericTitle.setStyle("-fx-text-fill: #FF9800; -fx-font-weight: bold; -fx-font-size: 16px;");
+        genericTitle.setPadding(new Insets(15, 0, 5, 0));
+        actionsContainer.getChildren().add(genericTitle);
+
+        Label genericInstruction = new Label("💡 Use this section to add/remove resources from any hold on your ship:");
+        genericInstruction.setStyle("-fx-text-fill: lightyellow; -fx-font-size: 14px; -fx-font-style: italic;");
+        genericInstruction.setPadding(new Insets(0, 15, 10, 15));
+        genericInstruction.setWrapText(true);
+        actionsContainer.getChildren().add(genericInstruction);
+
+        addGenericResourceInterface(allowAddingResources);
     }
+
 
     /**
      * Dialog di selezione pianeta corretto usando planets_list
@@ -1370,54 +1431,84 @@ public class TurnPane extends GameStatePane {
 
     // Helper methods for creating specialized card interfaces
 
-    /**
-     * Crea una card per le risorse rare
-     */
     private void createRareResourceCard(int x, int y, String rarestType) {
         HBox card = new HBox(15);
         card.setAlignment(Pos.CENTER_LEFT);
-        card.setPadding(new Insets(10));
-        card.setMinHeight(80);
+        card.setPadding(new Insets(15));
+        card.setMinHeight(100);
 
         card.setStyle(
-                "-fx-background-color: rgba(20, 30, 60, 0.8); " +
-                        "-fx-background-radius: 10; " +
+                "-fx-background-color: rgba(60, 20, 60, 0.9); " + // Colore diverso per rare
+                        "-fx-background-radius: 12; " +
                         "-fx-border-color: #FF9800; " +
-                        "-fx-border-width: 2; " +
-                        "-fx-border-radius: 10;"
+                        "-fx-border-width: 3; " +
+                        "-fx-border-radius: 12;"
         );
 
-        // Icona per risorsa rara
-        Rectangle resourceIcon = new Rectangle(40, 40);
-        resourceIcon.setArcWidth(5);
-        resourceIcon.setArcHeight(5);
+        // Icona risorsa rara più prominente
+        VBox iconBox = new VBox(5);
+        iconBox.setAlignment(Pos.CENTER);
+
+        Rectangle resourceIcon = new Rectangle(50, 50);
+        resourceIcon.setArcWidth(8);
+        resourceIcon.setArcHeight(8);
         resourceIcon.setFill(getResourceColor(rarestType));
-        resourceIcon.setEffect(new Glow(0.7));
+        resourceIcon.setEffect(new Glow(1.0)); // Massimo glow per rare
 
-        // Informazioni
-        VBox infoBox = new VBox(5);
-        Label typeLabel = new Label("RARE RESOURCE: " + rarestType);
-        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
+        // Etichetta "RARE" animata
+        Label rareLabel = new Label("💎 RARE");
+        rareLabel.setStyle("-fx-text-fill: #FF9800; -fx-font-weight: bold; -fx-font-size: 12px;");
+
+        // Animazione per "RARE"
+        FadeTransition rareAnimation = new FadeTransition(Duration.seconds(1), rareLabel);
+        rareAnimation.setFromValue(0.5);
+        rareAnimation.setToValue(1.0);
+        rareAnimation.setCycleCount(FadeTransition.INDEFINITE);
+        rareAnimation.setAutoReverse(true);
+        rareAnimation.play();
+
+        iconBox.getChildren().addAll(resourceIcon, rareLabel);
+
+        // Informazioni miglioriate
+        VBox infoBox = new VBox(8);
+
+        Label typeLabel = new Label("💎 RARE RESOURCE: " + rarestType);
+        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
         typeLabel.setTextFill(Color.WHITE);
+        typeLabel.setEffect(new DropShadow(3, Color.ORANGE));
 
-        Label coordLabel = new Label("Hold at: (" + x + ", " + y + ")");
-        coordLabel.setFont(Font.font("System", FontWeight.NORMAL, 12));
-        coordLabel.setTextFill(Color.LIGHTGRAY);
+        // Coordinate più visibili
+        Label coordLabel = new Label("📍 LOCATION: (" + x + ", " + y + ")");
+        coordLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
+        coordLabel.setTextFill(Color.CYAN);
+        coordLabel.setEffect(new DropShadow(3, Color.CYAN));
 
-        infoBox.getChildren().addAll(typeLabel, coordLabel);
+        HBox coordBox = new HBox(coordLabel);
+        coordBox.setPadding(new Insets(5, 10, 5, 10));
+        coordBox.setStyle(
+                "-fx-background-color: rgba(0, 255, 255, 0.2); " +
+                        "-fx-background-radius: 6; " +
+                        "-fx-border-color: cyan; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 6;"
+        );
 
-        // Controlli per quantità
-        HBox controlsBox = new HBox(10);
+        infoBox.getChildren().addAll(typeLabel, coordBox);
+
+        // Controlli per trading
+        VBox controlsBox = new VBox(10);
         controlsBox.setAlignment(Pos.CENTER_RIGHT);
 
         TextField quantityField = new TextField();
-        quantityField.setPromptText("Qty");
-        quantityField.setPrefWidth(60);
+        quantityField.setPromptText("Quantity");
+        quantityField.setPrefWidth(80);
+        quantityField.setStyle("-fx-font-size: 14px;");
 
-        Button tradeButton = createActionButton("Trade", e -> {
+        Button tradeButton = createActionButton("💰 TRADE", e -> {
             try {
                 int quantity = Integer.parseInt(quantityField.getText());
                 gameGUI.processCommand("removeRare", x, y, quantity);
+                quantityField.clear(); // Reset campo per nuove azioni
             } catch (NumberFormatException ex) {
                 gameGUI.showError("Please enter a valid quantity");
             }
@@ -1428,10 +1519,25 @@ public class TurnPane extends GameStatePane {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        card.getChildren().addAll(resourceIcon, infoBox, spacer, controlsBox);
+        card.getChildren().addAll(iconBox, infoBox, spacer, controlsBox);
 
-        DropShadow shadow = new DropShadow(10, Color.BLACK);
+        DropShadow shadow = new DropShadow(15, Color.ORANGE);
         card.setEffect(shadow);
+
+        // Hover effects
+        card.setOnMouseEntered(e -> {
+            shadow.setRadius(20);
+            card.setEffect(shadow);
+            card.setScaleX(1.02);
+            card.setScaleY(1.02);
+        });
+
+        card.setOnMouseExited(e -> {
+            shadow.setRadius(15);
+            card.setEffect(shadow);
+            card.setScaleX(1.0);
+            card.setScaleY(1.0);
+        });
 
         actionsContainer.getChildren().add(card);
     }
@@ -1442,21 +1548,24 @@ public class TurnPane extends GameStatePane {
     private void createBatteryRemovalCard(int x, int y) {
         HBox card = new HBox(15);
         card.setAlignment(Pos.CENTER_LEFT);
-        card.setPadding(new Insets(10));
-        card.setMinHeight(80);
+        card.setPadding(new Insets(15));
+        card.setMinHeight(100);
 
         card.setStyle(
-                "-fx-background-color: rgba(20, 30, 60, 0.8); " +
-                        "-fx-background-radius: 10; " +
+                "-fx-background-color: rgba(60, 40, 20, 0.9); " +
+                        "-fx-background-radius: 12; " +
                         "-fx-border-color: #FFC107; " +
-                        "-fx-border-width: 2; " +
-                        "-fx-border-radius: 10;"
+                        "-fx-border-width: 3; " +
+                        "-fx-border-radius: 12;"
         );
 
-        // Icona batteria
-        Rectangle batteryIcon = new Rectangle(40, 40);
-        batteryIcon.setArcWidth(5);
-        batteryIcon.setArcHeight(5);
+        // Icona batteria più prominente
+        VBox iconBox = new VBox(5);
+        iconBox.setAlignment(Pos.CENTER);
+
+        Rectangle batteryIcon = new Rectangle(50, 50);
+        batteryIcon.setArcWidth(8);
+        batteryIcon.setArcHeight(8);
 
         Stop[] stops = new Stop[] {
                 new Stop(0, Color.rgb(255, 193, 7)),
@@ -1464,30 +1573,77 @@ public class TurnPane extends GameStatePane {
         };
         LinearGradient gradient = new LinearGradient(0, 0, 1, 1, true, null, stops);
         batteryIcon.setFill(gradient);
-        batteryIcon.setEffect(new Glow(0.5));
+        batteryIcon.setStroke(Color.WHITE);
+        batteryIcon.setStrokeWidth(2);
+        batteryIcon.setEffect(new Glow(0.8));
 
-        VBox infoBox = new VBox(5);
-        Label typeLabel = new Label("ENERGY HOLDER");
-        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
+        Label batteryLabel = new Label("🔋");
+        batteryLabel.setStyle("-fx-font-size: 16px;");
+
+        iconBox.getChildren().addAll(batteryIcon, batteryLabel);
+
+        // Informazioni miglioriate
+        VBox infoBox = new VBox(8);
+
+        Label typeLabel = new Label("🔋 ENERGY HOLDER");
+        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
         typeLabel.setTextFill(Color.WHITE);
+        typeLabel.setEffect(new DropShadow(3, Color.ORANGE));
 
-        Label coordLabel = new Label("Position: (" + x + ", " + y + ")");
-        coordLabel.setFont(Font.font("System", FontWeight.NORMAL, 12));
-        coordLabel.setTextFill(Color.LIGHTGRAY);
+        // Coordinate molto visibili
+        Label coordLabel = new Label("📍 POSITION: (" + x + ", " + y + ")");
+        coordLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
+        coordLabel.setTextFill(Color.CYAN);
+        coordLabel.setEffect(new DropShadow(5, Color.CYAN));
 
-        infoBox.getChildren().addAll(typeLabel, coordLabel);
+        HBox coordBox = new HBox(coordLabel);
+        coordBox.setPadding(new Insets(6, 10, 6, 10));
+        coordBox.setStyle(
+                "-fx-background-color: rgba(0, 255, 255, 0.2); " +
+                        "-fx-background-radius: 8; " +
+                        "-fx-border-color: cyan; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 8;"
+        );
 
-        Button removeBatteryButton = createActionButton("Remove Battery", e -> {
+        infoBox.getChildren().addAll(typeLabel, coordBox);
+
+        Button removeBatteryButton = createActionButton("🔋➖ REMOVE BATTERY", e -> {
             gameGUI.processCommand("removeBatteryFromComponent", x, y);
+            // Il pulsante potrebbe essere usato più volte se necessario
         }, "Remove a battery from this energy holder for trade");
+
+        removeBatteryButton.setPrefWidth(160);
+        removeBatteryButton.setPrefHeight(45);
+        removeBatteryButton.setStyle(
+                "-fx-background-color: linear-gradient(#FF9800, #E65100); " +
+                        "-fx-background-radius: 10; -fx-border-color: #FFB74D; " +
+                        "-fx-border-width: 2; -fx-border-radius: 10; " +
+                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+        );
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        card.getChildren().addAll(batteryIcon, infoBox, spacer, removeBatteryButton);
+        card.getChildren().addAll(iconBox, infoBox, spacer, removeBatteryButton);
 
-        DropShadow shadow = new DropShadow(10, Color.BLACK);
+        DropShadow shadow = new DropShadow(15, Color.ORANGE);
         card.setEffect(shadow);
+
+        // Hover effects
+        card.setOnMouseEntered(e -> {
+            shadow.setRadius(20);
+            card.setEffect(shadow);
+            card.setScaleX(1.02);
+            card.setScaleY(1.02);
+        });
+
+        card.setOnMouseExited(e -> {
+            shadow.setRadius(15);
+            card.setEffect(shadow);
+            card.setScaleX(1.0);
+            card.setScaleY(1.0);
+        });
 
         actionsContainer.getChildren().add(card);
     }
@@ -1498,167 +1654,373 @@ public class TurnPane extends GameStatePane {
     private void createCrewRemovalCard(int x, int y, List<String> inhabitants) {
         HBox card = new HBox(15);
         card.setAlignment(Pos.CENTER_LEFT);
-        card.setPadding(new Insets(10));
-        card.setMinHeight(80);
+        card.setPadding(new Insets(15));
+        card.setMinHeight(120);
 
         card.setStyle(
-                "-fx-background-color: rgba(20, 30, 60, 0.8); " +
-                        "-fx-background-radius: 10; " +
+                "-fx-background-color: rgba(60, 20, 20, 0.9); " +
+                        "-fx-background-radius: 12; " +
                         "-fx-border-color: #E91E63; " +
-                        "-fx-border-width: 2; " +
-                        "-fx-border-radius: 10;"
+                        "-fx-border-width: 3; " +
+                        "-fx-border-radius: 12;"
         );
 
-        // Icona cabina
-        Rectangle cabinIcon = new Rectangle(40, 40);
-        cabinIcon.setArcWidth(5);
-        cabinIcon.setArcHeight(5);
-        cabinIcon.setFill(Color.rgb(233, 30, 99, 0.7));
-        cabinIcon.setEffect(new Glow(0.5));
+        // Icona cabina migliorata
+        VBox iconBox = new VBox(5);
+        iconBox.setAlignment(Pos.CENTER);
 
-        VBox infoBox = new VBox(5);
-        Label typeLabel = new Label("CABIN WITH CREW");
-        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
+        Rectangle cabinIcon = new Rectangle(55, 55);
+        cabinIcon.setArcWidth(8);
+        cabinIcon.setArcHeight(8);
+        cabinIcon.setFill(Color.rgb(233, 30, 99, 0.8));
+        cabinIcon.setStroke(Color.WHITE);
+        cabinIcon.setStrokeWidth(2);
+        cabinIcon.setEffect(new Glow(0.7));
+
+        // Numero abitanti visibile
+        Label crewCountLabel = new Label(String.valueOf(inhabitants.size()));
+        crewCountLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 18px;");
+        crewCountLabel.setEffect(new DropShadow(3, Color.WHITE));
+
+        iconBox.getChildren().addAll(cabinIcon, crewCountLabel);
+
+        // Informazioni miglioriate
+        VBox infoBox = new VBox(10);
+
+        Label typeLabel = new Label("👥 CABIN WITH CREW");
+        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
         typeLabel.setTextFill(Color.WHITE);
+        typeLabel.setEffect(new DropShadow(3, Color.PINK));
 
-        Label coordLabel = new Label("Position: (" + x + ", " + y + ")");
-        coordLabel.setFont(Font.font("System", FontWeight.NORMAL, 12));
-        coordLabel.setTextFill(Color.LIGHTGRAY);
+        // Coordinate molto visibili
+        Label coordLabel = new Label("📍 CABIN LOCATION: (" + x + ", " + y + ")");
+        coordLabel.setFont(Font.font("System", FontWeight.BOLD, 15));
+        coordLabel.setTextFill(Color.CYAN);
+        coordLabel.setEffect(new DropShadow(5, Color.CYAN));
 
-        StringBuilder crewText = new StringBuilder("Crew: ");
-        for (String inhabitant : inhabitants) {
-            crewText.append(inhabitant).append(", ");
-        }
-        if (crewText.length() > 6) {
-            crewText.setLength(crewText.length() - 2);
+        HBox coordBox = new HBox(coordLabel);
+        coordBox.setPadding(new Insets(8, 12, 8, 12));
+        coordBox.setStyle(
+                "-fx-background-color: rgba(0, 255, 255, 0.25); " +
+                        "-fx-background-radius: 8; " +
+                        "-fx-border-color: cyan; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 8;"
+        );
+
+        // Lista equipaggio visibile
+        StringBuilder crewText = new StringBuilder("Crew Members: ");
+        for (int i = 0; i < inhabitants.size(); i++) {
+            crewText.append(inhabitants.get(i));
+            if (i < inhabitants.size() - 1) {
+                crewText.append(", ");
+            }
         }
 
         Label crewLabel = new Label(crewText.toString());
-        crewLabel.setFont(Font.font("System", FontWeight.NORMAL, 10));
+        crewLabel.setFont(Font.font("System", FontWeight.NORMAL, 12));
         crewLabel.setTextFill(Color.LIGHTBLUE);
+        crewLabel.setWrapText(true);
+        crewLabel.setMaxWidth(250);
 
-        infoBox.getChildren().addAll(typeLabel, coordLabel, crewLabel);
+        infoBox.getChildren().addAll(typeLabel, coordBox, crewLabel);
 
-        Button removeCrewButton = createActionButton("Remove Inhabitant", e -> {
+        // Pulsante azione migliorato - supporta azioni multiple
+        VBox actionBox = new VBox(10);
+        actionBox.setAlignment(Pos.CENTER_RIGHT);
+
+        Label actionInstruction = new Label("⚠️ Remove crew member:");
+        actionInstruction.setStyle("-fx-text-fill: yellow; -fx-font-size: 12px; -fx-font-weight: bold;");
+
+        Button removeCrewButton = createActionButton("👤➖ REMOVE INHABITANT", e -> {
             gameGUI.processCommand("removeAnInhabitant", x, y);
-        }, "Remove an inhabitant from this cabin");
+            // Non disabilitare il pulsante - potrebbero esserci altre rimozioni necessarie
+        }, "Remove an inhabitant from this cabin (you may need to remove multiple)");
+
+        removeCrewButton.setPrefWidth(180);
+        removeCrewButton.setPrefHeight(45);
+        removeCrewButton.setStyle(
+                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                        "-fx-background-radius: 10; -fx-border-color: #E57373; " +
+                        "-fx-border-width: 2; -fx-border-radius: 10; " +
+                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+        );
+
+        actionBox.getChildren().addAll(actionInstruction, removeCrewButton);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        card.getChildren().addAll(cabinIcon, infoBox, spacer, removeCrewButton);
+        card.getChildren().addAll(iconBox, infoBox, spacer, actionBox);
 
-        DropShadow shadow = new DropShadow(10, Color.BLACK);
+        DropShadow shadow = new DropShadow(15, Color.rgb(233, 30, 99));
         card.setEffect(shadow);
+
+        // Hover effects
+        card.setOnMouseEntered(e -> {
+            shadow.setRadius(20);
+            shadow.setColor(Color.RED);
+            card.setEffect(shadow);
+            card.setScaleX(1.02);
+            card.setScaleY(1.02);
+        });
+
+        card.setOnMouseExited(e -> {
+            shadow.setRadius(15);
+            shadow.setColor(Color.rgb(233, 30, 99));
+            card.setEffect(shadow);
+            card.setScaleX(1.0);
+            card.setScaleY(1.0);
+        });
 
         actionsContainer.getChildren().add(card);
     }
 
+
     /**
      * Crea una card per gestire le risorse di un hold specifico
      */
-    private void createHoldResourceCard(int x, int y, Map<String, Integer> resources, boolean isAdding) {
-        VBox holdCard = new VBox(10);
-        holdCard.setPadding(new Insets(15));
+    private void createHoldResourceCard(int x, int y, Map<String, Integer> resources) {
+        VBox holdCard = new VBox(15);
+        holdCard.setPadding(new Insets(20));
         holdCard.setStyle(
-                "-fx-background-color: rgba(20, 30, 60, 0.6); " +
-                        "-fx-background-radius: 10; " +
-                        "-fx-border-color: " + (isAdding ? "#4CAF50" : "#F44336") + "; " +
-                        "-fx-border-width: 1; " +
-                        "-fx-border-radius: 10;"
+                "-fx-background-color: rgba(20, 30, 60, 0.8); " +
+                        "-fx-background-radius: 12; " +
+                        "-fx-border-color: #4CAF50; " + // Verde per indicare che si può sia aggiungere che rimuovere
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 12;"
         );
 
-        Label holdLabel = new Label("Hold at (" + x + ", " + y + ")");
-        holdLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;");
+        // Header migliorato
+        HBox headerBox = new HBox(10);
+        headerBox.setAlignment(Pos.CENTER_LEFT);
 
-        // Mostra le risorse disponibili
-        StringBuilder resourceText = new StringBuilder("Available: ");
+        Label holdLabel = new Label("📦 HOLD at (" + x + ", " + y + ")");
+        holdLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px;");
+        holdLabel.setEffect(new DropShadow(3, Color.WHITE));
+
+        headerBox.getChildren().add(holdLabel);
+
+        // Risorse disponibili con layout migliorato
+        FlowPane resourcesFlow = new FlowPane(10, 5);
+        resourcesFlow.setAlignment(Pos.CENTER_LEFT);
+
+        Label availableLabel = new Label("Current Resources:");
+        availableLabel.setStyle("-fx-text-fill: lightgray; -fx-font-size: 14px; -fx-font-weight: bold;");
+
         for (Map.Entry<String, Integer> resource : resources.entrySet()) {
             if (resource.getValue() > 0) {
-                resourceText.append(resource.getKey()).append(": ").append(resource.getValue()).append(", ");
+                HBox resourceItem = new HBox(5);
+                resourceItem.setAlignment(Pos.CENTER);
+                resourceItem.setPadding(new Insets(3, 8, 3, 8));
+                resourceItem.setStyle(
+                        "-fx-background-color: rgba(0, 0, 0, 0.5); " +
+                                "-fx-background-radius: 15; " +
+                                "-fx-border-color: " + getResourceColorString(resource.getKey()) + "; " +
+                                "-fx-border-width: 1; " +
+                                "-fx-border-radius: 15;"
+                );
+
+                Circle resourceDot = new Circle(5);
+                resourceDot.setFill(getResourceColor(resource.getKey()));
+
+                Label resourceText = new Label(resource.getKey() + ": " + resource.getValue());
+                resourceText.setStyle("-fx-text-fill: white; -fx-font-size: 12px;");
+
+                resourceItem.getChildren().addAll(resourceDot, resourceText);
+                resourcesFlow.getChildren().add(resourceItem);
             }
         }
-        if (resourceText.length() > 12) {
-            resourceText.setLength(resourceText.length() - 2); // Rimuovi ", " finale
-        }
 
-        Label resourceLabel = new Label(resourceText.toString());
-        resourceLabel.setStyle("-fx-text-fill: lightgray; -fx-font-size: 12px;");
-
-        // Controlli per tipo di risorsa e quantità
-        HBox controlsBox = new HBox(10);
-        controlsBox.setAlignment(Pos.CENTER);
+        // Controlli azione con layout migliorato - SEMPRE ENTRAMBI ADD E REMOVE
+        GridPane controlsGrid = new GridPane();
+        controlsGrid.setHgap(15);
+        controlsGrid.setVgap(15);
+        controlsGrid.setAlignment(Pos.CENTER);
+        controlsGrid.setPadding(new Insets(15, 0, 0, 0));
 
         ComboBox<String> resourceTypeCombo = new ComboBox<>();
         resourceTypeCombo.getItems().addAll("RED", "BLUE", "GREEN", "YELLOW");
         resourceTypeCombo.setPromptText("Resource Type");
+        resourceTypeCombo.setPrefWidth(120);
 
         TextField quantityField = new TextField();
         quantityField.setPromptText("Qty");
         quantityField.setPrefWidth(60);
 
-        Button actionButton = createActionButton(
-                isAdding ? "Add" : "Remove",
-                e -> {
-                    try {
-                        String resourceType = resourceTypeCombo.getValue();
-                        int quantity = Integer.parseInt(quantityField.getText());
+        // SEMPRE ENTRAMBI I PULSANTI - ADD e REMOVE
+        Button addButton = createActionButton("➕ ADD", e -> {
+            try {
+                String resourceType = resourceTypeCombo.getValue();
+                int quantity = Integer.parseInt(quantityField.getText());
 
-                        if (resourceType == null || resourceType.isEmpty()) {
-                            gameGUI.showError("Please select a resource type");
-                            return;
-                        }
+                if (resourceType == null || resourceType.isEmpty()) {
+                    gameGUI.showError("Please select a resource type");
+                    return;
+                }
 
-                        if (isAdding) {
-                            gameGUI.processCommand("addResources", x, y, resourceType, quantity);
-                        } else {
-                            gameGUI.processCommand("removeResources", x, y, resourceType, quantity);
-                        }
-                    } catch (NumberFormatException ex) {
-                        gameGUI.showError("Please enter a valid quantity");
-                    }
-                },
-                (isAdding ? "Add" : "Remove") + " resources " + (isAdding ? "to" : "from") + " this hold"
+                gameGUI.processCommand("addResources", x, y, resourceType, quantity);
+
+                // Reset campi ma mantieni interfaccia attiva per altre azioni
+                quantityField.clear();
+                resourceTypeCombo.setValue(null);
+
+            } catch (NumberFormatException ex) {
+                gameGUI.showError("Please enter a valid quantity");
+            }
+        }, "Add resources to this hold (you can repeat this action)");
+
+        Button removeButton = createActionButton("➖ REMOVE", e -> {
+            try {
+                String resourceType = resourceTypeCombo.getValue();
+                int quantity = Integer.parseInt(quantityField.getText());
+
+                if (resourceType == null || resourceType.isEmpty()) {
+                    gameGUI.showError("Please select a resource type");
+                    return;
+                }
+
+                gameGUI.processCommand("removeResources", x, y, resourceType, quantity);
+
+                // Reset campi ma mantieni interfaccia attiva per altre azioni
+                quantityField.clear();
+                resourceTypeCombo.setValue(null);
+
+            } catch (NumberFormatException ex) {
+                gameGUI.showError("Please enter a valid quantity");
+            }
+        }, "Remove resources from this hold (you can repeat this action)");
+
+        // Stile pulsanti
+        addButton.setStyle(
+                "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                        "-fx-background-radius: 8; -fx-border-color: #81C784; " +
+                        "-fx-border-width: 1; -fx-border-radius: 8; " +
+                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
         );
 
-        controlsBox.getChildren().addAll(resourceTypeCombo, quantityField, actionButton);
-        holdCard.getChildren().addAll(holdLabel, resourceLabel, controlsBox);
+        removeButton.setStyle(
+                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                        "-fx-background-radius: 8; -fx-border-color: #E57373; " +
+                        "-fx-border-width: 1; -fx-border-radius: 8; " +
+                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+        );
+
+        // Layout griglia
+        controlsGrid.add(new Label("Resource:"), 0, 0);
+        controlsGrid.add(resourceTypeCombo, 1, 0);
+        controlsGrid.add(new Label("Quantity:"), 2, 0);
+        controlsGrid.add(quantityField, 3, 0);
+        controlsGrid.add(addButton, 0, 1, 2, 1);
+        controlsGrid.add(removeButton, 2, 1, 2, 1);
+
+        // Istruzioni chiare
+        Label instructionLabel = new Label("💡 Select resource type and quantity, then choose ADD or REMOVE. You can repeat these actions multiple times.");
+        instructionLabel.setStyle("-fx-text-fill: lightyellow; -fx-font-size: 12px; -fx-font-style: italic;");
+        instructionLabel.setWrapText(true);
+        instructionLabel.setTextAlignment(TextAlignment.CENTER);
+
+        holdCard.getChildren().addAll(headerBox, availableLabel, resourcesFlow, controlsGrid, instructionLabel);
+
+        // Effetto per indicare che è sempre attivo
+        DropShadow shadow = new DropShadow(10, Color.GREEN);
+        holdCard.setEffect(shadow);
 
         actionsContainer.getChildren().add(holdCard);
     }
 
     /**
-     * Crea interfaccia per le risorse della carta
+     * Migliora la visualizzazione delle risorse della carta - più prominente e chiara
      */
     private void createCardResourceInterface(Map<String, Integer> cardResources) {
-        VBox cardResourceBox = new VBox(10);
-        cardResourceBox.setPadding(new Insets(15));
+        VBox cardResourceBox = new VBox(15);
+        cardResourceBox.setPadding(new Insets(20));
         cardResourceBox.setStyle(
-                "-fx-background-color: rgba(60, 30, 20, 0.6); " +
-                        "-fx-background-radius: 10; " +
+                "-fx-background-color: rgba(60, 30, 20, 0.9); " +
+                        "-fx-background-radius: 15; " +
                         "-fx-border-color: #FFD700; " +
-                        "-fx-border-width: 1; " +
-                        "-fx-border-radius: 10;"
+                        "-fx-border-width: 3; " +
+                        "-fx-border-radius: 15;"
         );
 
-        Label cardLabel = new Label("Available from Current Mission:");
-        cardLabel.setStyle("-fx-text-fill: gold; -fx-font-weight: bold; -fx-font-size: 14px;");
+        // Titolo più prominente
+        Label cardLabel = new Label("🎴 MISSION RESOURCES AVAILABLE:");
+        cardLabel.setStyle("-fx-text-fill: #FFD700; -fx-font-weight: bold; -fx-font-size: 18px;");
+        cardLabel.setEffect(new DropShadow(5, Color.GOLD));
 
-        StringBuilder cardResourceText = new StringBuilder();
+        // Crea una griglia per le risorse
+        GridPane resourceGrid = new GridPane();
+        resourceGrid.setHgap(15);
+        resourceGrid.setVgap(10);
+        resourceGrid.setAlignment(Pos.CENTER);
+
+        int col = 0;
         for (Map.Entry<String, Integer> resource : cardResources.entrySet()) {
             if (resource.getValue() > 0) {
-                cardResourceText.append(resource.getKey()).append(": ").append(resource.getValue()).append(", ");
+                VBox resourceBox = new VBox(5);
+                resourceBox.setAlignment(Pos.CENTER);
+                resourceBox.setPadding(new Insets(10));
+                resourceBox.setStyle(
+                        "-fx-background-color: rgba(0, 0, 0, 0.5); " +
+                                "-fx-background-radius: 10; " +
+                                "-fx-border-color: " + getResourceColorString(resource.getKey()) + "; " +
+                                "-fx-border-width: 2; " +
+                                "-fx-border-radius: 10;"
+                );
+
+                // Icona risorsa (cerchio colorato)
+                Circle resourceIcon = new Circle(15);
+                resourceIcon.setFill(getResourceColor(resource.getKey()));
+                resourceIcon.setStroke(Color.WHITE);
+                resourceIcon.setStrokeWidth(2);
+                resourceIcon.setEffect(new Glow(0.3));
+
+                // Nome risorsa
+                Label resourceName = new Label(resource.getKey());
+                resourceName.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;");
+
+                // Quantità risorsa - molto visibile
+                Label resourceQuantity = new Label(String.valueOf(resource.getValue()));
+                resourceQuantity.setStyle("-fx-text-fill: " + getResourceColorString(resource.getKey()) +
+                        "; -fx-font-weight: bold; -fx-font-size: 20px;");
+                resourceQuantity.setEffect(new DropShadow(3, getResourceColor(resource.getKey())));
+
+                resourceBox.getChildren().addAll(resourceIcon, resourceName, resourceQuantity);
+                resourceGrid.add(resourceBox, col, 0);
+                col++;
             }
         }
-        if (cardResourceText.length() > 0) {
-            cardResourceText.setLength(cardResourceText.length() - 2);
+
+        // Messaggio di istruzioni
+        Label instructionLabel = new Label("💡 Use these resources to enhance your ship during this mission");
+        instructionLabel.setStyle("-fx-text-fill: lightyellow; -fx-font-size: 14px; -fx-font-style: italic;");
+        instructionLabel.setWrapText(true);
+        instructionLabel.setTextAlignment(TextAlignment.CENTER);
+
+        cardResourceBox.getChildren().addAll(cardLabel, resourceGrid, instructionLabel);
+
+        // Effetto animato per attirare l'attenzione
+        FadeTransition fadeTransition = new FadeTransition(Duration.seconds(2), cardResourceBox);
+        fadeTransition.setFromValue(0.7);
+        fadeTransition.setToValue(1.0);
+        fadeTransition.setCycleCount(FadeTransition.INDEFINITE);
+        fadeTransition.setAutoReverse(true);
+        fadeTransition.play();
+
+        actionsContainer.getChildren().add(0, cardResourceBox); // Aggiungi in cima per visibilità
+    }
+
+    /**
+     * Helper per ottenere il colore della risorsa come stringa CSS
+     */
+    private String getResourceColorString(String resourceType) {
+        switch (resourceType.toUpperCase()) {
+            case "RED": return "#F44336";
+            case "BLUE": return "#2196F3";
+            case "GREEN": return "#4CAF50";
+            case "YELLOW": return "#FFEB3B";
+            default: return "#9E9E9E";
         }
-
-        Label cardResourceLabel = new Label(cardResourceText.toString());
-        cardResourceLabel.setStyle("-fx-text-fill: lightyellow; -fx-font-size: 12px;");
-
-        cardResourceBox.getChildren().addAll(cardLabel, cardResourceLabel);
-        actionsContainer.getChildren().add(cardResourceBox);
     }
 
     /**
@@ -1793,36 +2155,65 @@ public class TurnPane extends GameStatePane {
      * Aggiunge interfaccia generica per risorse quando non ci sono parametri specifici
      */
     private void addGenericResourceInterface(boolean allowAddingResources) {
-        // Implementazione dell'interfaccia generica già esistente
-        ComboBox<String> resourceTypeComboBox = new ComboBox<>();
-        resourceTypeComboBox.getItems().addAll("RED", "BLUE", "GREEN", "YELLOW");
-        resourceTypeComboBox.setPromptText("Resource Type");
-        resourceTypeComboBox.setPrefWidth(150);
+        VBox genericResourceBox = new VBox(15);
+        genericResourceBox.setPadding(new Insets(20));
+        genericResourceBox.setStyle(
+                "-fx-background-color: rgba(40, 30, 60, 0.8); " +
+                        "-fx-background-radius: 12; " +
+                        "-fx-border-color: #FF9800; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 12;"
+        );
 
-        GridPane resourceGrid = new GridPane();
-        resourceGrid.setHgap(10);
-        resourceGrid.setVgap(10);
-        resourceGrid.setAlignment(Pos.CENTER);
+        Label titleLabel = new Label("⚙️ MANUAL HOLD MANAGEMENT");
+        titleLabel.setStyle("-fx-text-fill: #FF9800; -fx-font-weight: bold; -fx-font-size: 16px;");
+        titleLabel.setAlignment(Pos.CENTER);
+        titleLabel.setMaxWidth(Double.MAX_VALUE);
 
+        // Grid per i controlli
+        GridPane controlsGrid = new GridPane();
+        controlsGrid.setHgap(15);
+        controlsGrid.setVgap(15);
+        controlsGrid.setAlignment(Pos.CENTER);
+        controlsGrid.setPadding(new Insets(15));
+
+        // Labels
         Label xLabel = new Label("Hold X:");
         xLabel.setTextFill(Color.WHITE);
-        TextField xField = new TextField();
-        xField.setPromptText("X");
-        xField.setPrefWidth(80);
+        xLabel.setStyle("-fx-font-weight: bold;");
 
         Label yLabel = new Label("Hold Y:");
         yLabel.setTextFill(Color.WHITE);
-        TextField yField = new TextField();
-        yField.setPromptText("Y");
-        yField.setPrefWidth(80);
+        yLabel.setStyle("-fx-font-weight: bold;");
+
+        Label resourceLabel = new Label("Resource:");
+        resourceLabel.setTextFill(Color.WHITE);
+        resourceLabel.setStyle("-fx-font-weight: bold;");
 
         Label quantityLabel = new Label("Quantity:");
         quantityLabel.setTextFill(Color.WHITE);
+        quantityLabel.setStyle("-fx-font-weight: bold;");
+
+        // Input fields
+        TextField xField = new TextField();
+        xField.setPromptText("X coord");
+        xField.setPrefWidth(80);
+
+        TextField yField = new TextField();
+        yField.setPromptText("Y coord");
+        yField.setPrefWidth(80);
+
+        ComboBox<String> resourceTypeComboBox = new ComboBox<>();
+        resourceTypeComboBox.getItems().addAll("RED", "BLUE", "GREEN", "YELLOW");
+        resourceTypeComboBox.setPromptText("Resource Type");
+        resourceTypeComboBox.setPrefWidth(120);
+
         TextField quantityField = new TextField();
-        quantityField.setPromptText("Qty");
+        quantityField.setPromptText("Amount");
         quantityField.setPrefWidth(80);
 
-        Button addResourceButton = createActionButton("Add Resource", e -> {
+        // Buttons
+        Button addResourceButton = createActionButton("➕ ADD RESOURCE", e -> {
             try {
                 int x = Integer.parseInt(xField.getText());
                 int y = Integer.parseInt(yField.getText());
@@ -1835,12 +2226,16 @@ public class TurnPane extends GameStatePane {
                 }
 
                 gameGUI.processCommand("addResources", x, y, resourceType, quantity);
+
+                // Reset fields
+                quantityField.clear();
+
             } catch (NumberFormatException ex) {
-                gameGUI.showError("Please enter valid values");
+                gameGUI.showError("Please enter valid coordinates and quantity");
             }
         }, "Add resources to the specified hold");
 
-        Button removeResourceButton = createActionButton("Remove Resource", e -> {
+        Button removeResourceButton = createActionButton("➖ REMOVE RESOURCE", e -> {
             try {
                 int x = Integer.parseInt(xField.getText());
                 int y = Integer.parseInt(yField.getText());
@@ -1853,34 +2248,61 @@ public class TurnPane extends GameStatePane {
                 }
 
                 gameGUI.processCommand("removeResources", x, y, resourceType, quantity);
+
+                // Reset fields
+                quantityField.clear();
+
             } catch (NumberFormatException ex) {
-                gameGUI.showError("Please enter valid values");
+                gameGUI.showError("Please enter valid coordinates and quantity");
             }
         }, "Remove resources from the specified hold");
 
-        resourceGrid.add(xLabel, 0, 0);
-        resourceGrid.add(xField, 1, 0);
-        resourceGrid.add(yLabel, 2, 0);
-        resourceGrid.add(yField, 3, 0);
-        resourceGrid.add(resourceTypeComboBox, 0, 1, 2, 1);
-        resourceGrid.add(quantityLabel, 2, 1);
-        resourceGrid.add(quantityField, 3, 1);
-
-        if (allowAddingResources) {
-            resourceGrid.add(addResourceButton, 0, 2, 2, 1);
-        }
-        resourceGrid.add(removeResourceButton, allowAddingResources ? 2 : 0, 2, 2, 1);
-
-        resourceGrid.setStyle(
-                "-fx-background-color: rgba(20, 30, 60, 0.6); " +
-                        "-fx-background-radius: 10; " +
-                        "-fx-padding: 15px; " +
-                        "-fx-border-color: #4CAF50; " +
-                        "-fx-border-width: 1; " +
-                        "-fx-border-radius: 10;"
+        // Style buttons
+        addResourceButton.setStyle(
+                "-fx-background-color: linear-gradient(#4CAF50, #2E7D32); " +
+                        "-fx-background-radius: 8; -fx-border-color: #81C784; " +
+                        "-fx-border-width: 1; -fx-border-radius: 8; " +
+                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
         );
 
-        actionsContainer.getChildren().add(resourceGrid);
+        removeResourceButton.setStyle(
+                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                        "-fx-background-radius: 8; -fx-border-color: #E57373; " +
+                        "-fx-border-width: 1; -fx-border-radius: 8; " +
+                        "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+        );
+
+        // Layout grid
+        controlsGrid.add(xLabel, 0, 0);
+        controlsGrid.add(xField, 1, 0);
+        controlsGrid.add(yLabel, 2, 0);
+        controlsGrid.add(yField, 3, 0);
+
+        controlsGrid.add(resourceLabel, 0, 1);
+        controlsGrid.add(resourceTypeComboBox, 1, 1);
+        controlsGrid.add(quantityLabel, 2, 1);
+        controlsGrid.add(quantityField, 3, 1);
+
+        if (allowAddingResources) {
+            controlsGrid.add(addResourceButton, 0, 2, 2, 1);
+            controlsGrid.add(removeResourceButton, 2, 2, 2, 1);
+        } else {
+            controlsGrid.add(removeResourceButton, 1, 2, 2, 1);
+        }
+
+        // Instructions
+        Label instructionLabel = new Label("💡 Enter the coordinates of any hold on your ship to add or remove resources. You can repeat these actions multiple times.");
+        instructionLabel.setStyle("-fx-text-fill: lightyellow; -fx-font-size: 12px; -fx-font-style: italic;");
+        instructionLabel.setWrapText(true);
+        instructionLabel.setTextAlignment(TextAlignment.CENTER);
+        instructionLabel.setPadding(new Insets(10, 0, 0, 0));
+
+        genericResourceBox.getChildren().addAll(titleLabel, controlsGrid, instructionLabel);
+
+        DropShadow shadow = new DropShadow(10, Color.ORANGE);
+        genericResourceBox.setEffect(shadow);
+
+        actionsContainer.getChildren().add(genericResourceBox);
     }
 
     /**
@@ -2305,32 +2727,7 @@ public class TurnPane extends GameStatePane {
         }
     }
 
-    // Metodo helper per controllare i tipi in modo sicuro
-    private Map<int[], List<String>> safeCastToCabinInhabitants(Object obj) {
-        if (obj instanceof Map) {
-            try {
-                Map<?, ?> map = (Map<?, ?>) obj;
-                // Verifica che le chiavi siano array di int e i valori siano liste di stringhe
-                for (Map.Entry<?, ?> entry : map.entrySet()) {
-                    if (!(entry.getKey() instanceof int[])) {
-                        System.err.println("Warning: cabin_inhabitants key is not int[], found: " +
-                                (entry.getKey() != null ? entry.getKey().getClass() : "null"));
-                        return new HashMap<>();
-                    }
-                    if (!(entry.getValue() instanceof List)) {
-                        System.err.println("Warning: cabin_inhabitants value is not List, found: " +
-                                (entry.getValue() != null ? entry.getValue().getClass() : "null"));
-                        return new HashMap<>();
-                    }
-                }
-                return (Map<int[], List<String>>) obj;
-            } catch (Exception e) {
-                System.err.println("Error casting to cabin_inhabitants: " + e.getMessage());
-                return new HashMap<>();
-            }
-        }
-        return new HashMap<>();
-    }
+
 
     private List<int[]> safeCastToIntArrayList(Object obj) {
         if (obj instanceof List) {
@@ -2373,35 +2770,6 @@ public class TurnPane extends GameStatePane {
         return new HashMap<>();
     }
 
-    private Map<int[], Map<String, Integer>> safeCastToHoldResources(Object obj) {
-        if (obj instanceof Map) {
-            try {
-                Map<?, ?> map = (Map<?, ?>) obj;
-                Map<int[], Map<String, Integer>> result = new HashMap<>();
-
-                for (Map.Entry<?, ?> entry : map.entrySet()) {
-                    if (entry.getKey() instanceof int[] && entry.getValue() instanceof Map) {
-                        Map<String, Integer> resourceMap = safeCastToResourceMap(entry.getValue());
-                        if (!resourceMap.isEmpty()) {
-                            result.put((int[]) entry.getKey(), resourceMap);
-                        }
-                    } else {
-                        System.err.println("Warning: hold_resources key/value type mismatch - key: " +
-                                (entry.getKey() != null ? entry.getKey().getClass() : "null") +
-                                ", value: " + (entry.getValue() != null ? entry.getValue().getClass() : "null"));
-                    }
-                }
-                return result;
-            } catch (Exception e) {
-                System.err.println("Error casting to hold_resources: " + e.getMessage());
-                return new HashMap<>();
-            }
-        }
-        System.err.println("Warning: Expected Map for hold_resources, found: " +
-                (obj != null ? obj.getClass() : "null"));
-        return new HashMap<>();
-    }
-
     private Map<String, Integer> safeCastToResourceMap(Object obj) {
         if (obj instanceof Map) {
             try {
@@ -2428,5 +2796,40 @@ public class TurnPane extends GameStatePane {
         return new HashMap<>();
     }
 
+    private Map<String, Integer> safeCastToStringIntegerMap(Object obj) {
+        if (obj instanceof Map) {
+            try {
+                return (Map<String, Integer>) obj;
+            } catch (ClassCastException e) {
+                System.err.println("Error casting to Map<String, Integer>: " + e.getMessage());
+                return new HashMap<>();
+            }
+        }
+        return new HashMap<>();
+    }
+
+    private Map<String, List<String>> safeCastToStringListMap(Object obj) {
+        if (obj instanceof Map) {
+            try {
+                return (Map<String, List<String>>) obj;
+            } catch (ClassCastException e) {
+                System.err.println("Error casting to Map<String, List<String>>: " + e.getMessage());
+                return new HashMap<>();
+            }
+        }
+        return new HashMap<>();
+    }
+
+    private Map<String, Map<String, Integer>> safeCastToStringResourceMap(Object obj) {
+        if (obj instanceof Map) {
+            try {
+                return (Map<String, Map<String, Integer>>) obj;
+            } catch (ClassCastException e) {
+                System.err.println("Error casting to Map<String, Map<String, Integer>>: " + e.getMessage());
+                return new HashMap<>();
+            }
+        }
+        return new HashMap<>();
+    }
 
 }

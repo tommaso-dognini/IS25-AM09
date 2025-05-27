@@ -207,6 +207,7 @@ public class AbandonedStationCard extends Card {
         }
         // Check if the player has enough crew members to accept the card
         if (player.getShipBoard().getNumTotalInhabitants() >= crewNumberNeeded) {
+            sendResourcesUpdate(player);
             return true;
         } else {
             System.out.println("You don't have enough crew members to accept the card");

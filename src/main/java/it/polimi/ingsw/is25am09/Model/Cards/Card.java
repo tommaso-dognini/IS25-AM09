@@ -1442,7 +1442,6 @@ public abstract class Card {
                 this.game.sendConfirmMessage(this.game.getCurrentPlayer().getName(), " Battery holder: " + coord[0] + ", " + coord[1]);
             }
         }
-        this.sendCoordinatesUpdate(this.game.getCurrentPlayer(), "battery_holder", coordinates);
         this.precState = game.getInternalState();
         this.game.setInternalState(-5);
         this.game.sendConfirmMessage(this.game.getCurrentPlayer().getName(), " Select a component to remove a battery from");
@@ -1645,66 +1644,6 @@ public abstract class Card {
     }
 
     /**
-     * Returns a map of all holds with their resources for the given player.
-     * @param player the player
-     * @return a map of coordinates to resource maps
-     */
-    public Map<String, Map<String, Integer>> ResourceMap(Player player)
-    {
-        Map<String, Map<String, Integer>> holdResourcesCount = new HashMap<>();
-        ShipBoard board = player.getShipBoard();
-        List<int[]> coordinates = board.getAllCoordinates(ShipComponentType.HOLD);
-
-        for (int[] coord : coordinates) {
-            ShipComponent hold = board.getComponent(coord[0], coord[1]);
-
-            // Check if the hold has resources
-            boolean hasResource = hold.getResourceMap().values().stream().anyMatch(v -> v > 0);
-
-            // Add the hold to the list if it has resources
-            if (hasResource) {
-                // Usa stringa come chiave invece di int[]
-                String coordKey = coord[0] + "," + coord[1];
-
-                // Convert enum keys to string using toString()
-                Map<String, Integer> resourceMapAsString = hold.getResourceMap().entrySet().stream()
-                        .collect(Collectors.toMap(
-                                entry -> entry.getKey().toString(),  // enum -> string
-                                entry -> entry.getValue()            // mantieni il valore Integer
-                        ));
-
-                holdResourcesCount.put(coordKey, resourceMapAsString);
-            }
-        }
-
-        return holdResourcesCount;
-    }
-
-    /**
-     * Returns a map of all cabins with their crew for the given player.
-     * @param player the player
-     * @return a map of coordinates to crew lists
-     */
-    public Map<String, List<String>> CrewMap(Player player) {
-        ShipBoard board = player.getShipBoard();
-        List<int[]> cabinCoords = board.getAllCoordinates(ShipComponentType.CABIN);
-
-        // Get the list of cabins with crew members
-        Map<String, List<String>> cabinInhabitantsCount = new HashMap<>();
-        for (int[] coord : cabinCoords) {
-            ShipComponent cabin = board.getComponent(coord[0], coord[1]);
-            if (!cabin.getInhabitants().isEmpty()) {
-                // Usa stringa come chiave invece di int[]
-                String coordKey = coord[0] + "," + coord[1];
-                cabinInhabitantsCount.put(coordKey, cabin.getInhabitants().stream()
-                        .map(c -> c.toString())
-                        .collect(Collectors.toList()));
-            }
-        }
-        return cabinInhabitantsCount;
-    }
-
-    /**
      * Returns the resource map for the current card.
      * @return a map of resource type to quantity
      */
@@ -1738,12 +1677,12 @@ public abstract class Card {
                 false,
                 player.getName(),
                 message -> {
-                    message.addModelUpdate("hold_resources", this.ResourceMap(player));
                     message.addModelUpdate("card_resources", this.CurrentCardResouceMap());
                 }
         );
 
         this.game.sendModelUpdate(update);
+        this.game.updateShipBoard(player);
     }
 
     /**
@@ -1751,17 +1690,7 @@ public abstract class Card {
      * @param player the player
      */
     public void sendCrewUpdate(Player player) {
-        GameUpdateMessage update = this.game.createUpdateWithBuilder(
-                "CABIN_WITH_CREW",
-                "List of cabin with crew members updated",
-                false,
-                player.getName(),
-                message -> {
-                    message.addModelUpdate("cabin_inhabitants", this.CrewMap(player));
-                }
-        );
-
-        this.game.sendModelUpdate(update);
+        this.game.updateShipBoard(player);
     }
 
     /**

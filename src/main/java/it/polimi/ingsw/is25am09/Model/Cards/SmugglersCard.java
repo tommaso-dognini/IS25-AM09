@@ -367,7 +367,6 @@ public class SmugglersCard extends Card {
                 }
                 super.game.sendConfirmMessage(player.getName(), "Component: " + coord[0] + ", " + coord[1]);
                 System.out.println("Componente: " + coord[0] + ", " + coord[1]);
-                super.sendCoordinatesUpdate(player, "battery_holder", availableHolder);
                 super.getGame().setInternalState(3);
             }
         }
