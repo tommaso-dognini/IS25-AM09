@@ -2253,6 +2253,7 @@ public class Game implements GameInterface, Serializable {
         data.put("resource_map", this.ResourceMap(shipBoard));
         data.put("battery_map", BatteryMap(shipBoard));
         data.put("crew_map", CrewMap(shipBoard));
+        data.put("num_cosmic_credits", shipBoard.getPlayer().getNumCosmicCredits());
 
         // Converti la griglia in una struttura serializzabile con dettagli dei componenti
         List<List<Map<String, Object>>> gridData = new ArrayList<>();

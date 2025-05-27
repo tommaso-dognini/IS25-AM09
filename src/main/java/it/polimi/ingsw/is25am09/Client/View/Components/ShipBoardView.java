@@ -60,6 +60,8 @@ public class ShipBoardView extends BorderPane {
     private Label resourceMapLabel;
     private Label crewMapLabel;
 
+    private Label cosmicCreditsLabel;
+
     public ShipBoardView(GameGUI gameGUI, String playerName) {
         this.gameGUI = gameGUI;
         this.player = playerName;
@@ -157,12 +159,16 @@ public class ShipBoardView extends BorderPane {
         mapsTitle.setFill(Color.WHITE);
         mapsTitle.setEffect(new DropShadow(3, Color.PURPLE));
 
-        // Create labels for each map
+        // Create label for cosmic credits (adding this new one)
+        cosmicCreditsLabel = createMapLabel("💰 COSMIC CREDITS", "Credits unknown");
+
+        // Create labels for each map (existing ones)
         batteryMapLabel = createMapLabel("⚡ ENERGY SYSTEMS", "No energy systems detected");
         resourceMapLabel = createMapLabel("📦 CARGO HOLDS", "No cargo detected");
         crewMapLabel = createMapLabel("👥 CREW QUARTERS", "No crew detected");
 
-        mapsPanel.getChildren().addAll(mapsTitle, batteryMapLabel, resourceMapLabel, crewMapLabel);
+        // Add all components to the panel (note: cosmic credits first for prominence)
+        mapsPanel.getChildren().addAll(mapsTitle, cosmicCreditsLabel, batteryMapLabel, resourceMapLabel, crewMapLabel);
     }
 
     private Label createMapLabel(String title, String emptyMessage) {
@@ -1077,15 +1083,51 @@ public class ShipBoardView extends BorderPane {
 
     private void updateMapsDisplay() {
         if (shipBoardData == null) {
+            cosmicCreditsLabel.setText("💰 COSMIC CREDITS\nCredits unknown");
             batteryMapLabel.setText("⚡ ENERGY SYSTEMS\nNo energy systems detected");
             resourceMapLabel.setText("📦 CARGO HOLDS\nNo cargo detected");
             crewMapLabel.setText("👥 CREW QUARTERS\nNo crew detected");
             return;
         }
 
+        updateCosmicCreditsDisplay();
         updateBatteryMapDisplay();
         updateResourceMapDisplay();
         updateCrewMapDisplay();
+    }
+
+    private void updateCosmicCreditsDisplay() {
+        StringBuilder creditsText = new StringBuilder("💰 COSMIC CREDITS\n");
+
+        Object creditsObj = shipBoardData.get("num_cosmic_credits");
+        if (creditsObj == null) {
+            creditsText.append("Credits unknown");
+        } else {
+            String creditsStr = creditsObj.toString();
+            try {
+                // Try to parse as number for better formatting
+                int credits = Integer.parseInt(creditsStr);
+                creditsText.append(String.format("%,d credits", credits));
+
+                // Add a status message based on credit amount
+                if (credits >= 30) {
+                    creditsText.append("\n✨ Wealthy commander!");
+                } else if (credits >= 20) {
+                    creditsText.append("\n⭐ Well-funded mission");
+                } else if (credits >= 10) {
+                    creditsText.append("\n💫 Modest resources");
+                } else if (credits > 3) {
+                    creditsText.append("\n🌟 Limited budget");
+                } else {
+                    creditsText.append("\n💸 Broke commander!");
+                }
+            } catch (NumberFormatException e) {
+                // If it's not a valid number, just display as string
+                creditsText.append(creditsStr).append(" credits");
+            }
+        }
+
+        cosmicCreditsLabel.setText(creditsText.toString());
     }
 
     private void updateBatteryMapDisplay() {

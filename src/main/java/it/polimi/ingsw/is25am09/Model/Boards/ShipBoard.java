@@ -116,6 +116,11 @@ public class ShipBoard {
         }
     }
 
+
+    public Player getPlayer() {
+        return owner;
+    }
+
     /**
      * Adds a component to the slush pile.
      *
