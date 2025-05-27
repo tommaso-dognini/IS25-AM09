@@ -1092,7 +1092,7 @@ private void showLobbyInterface() {
                 return action.equalsIgnoreCase("applyEffect");
             case 3:
                 return action.equalsIgnoreCase("activateShield") ||
-                        action.equalsIgnoreCase("declineReward");
+                        action.equalsIgnoreCase("declineShield");
             case 4:
                 return action.equalsIgnoreCase("acceptReward") ||
                         action.equalsIgnoreCase("declineReward");

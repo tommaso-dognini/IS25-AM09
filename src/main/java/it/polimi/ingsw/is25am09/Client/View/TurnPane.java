@@ -854,16 +854,7 @@ public class TurnPane extends GameStatePane {
 
             case 3:
                 // State 3: Shield activation decision
-                Button activateShieldButton = createActionButton("Activate Shield",
-                        e -> gameGUI.processCommand("activateShield"),
-                        "Use a shield to protect your ship from the pirate attack");
-
-                Button declineShieldButton = createActionButton("Decline Shield",
-                        e -> gameGUI.processCommand("declineReward"),
-                        "Continue without using shield protection");
-
-                addInfoLabel("Do you want to activate a shield to protect against the pirates?", true);
-                actionsContainer.getChildren().addAll(activateShieldButton, declineShieldButton);
+                addShieldSelectionUI();
                 break;
 
             case 4:
