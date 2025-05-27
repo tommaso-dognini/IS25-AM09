@@ -2,24 +2,33 @@ package it.polimi.ingsw.is25am09.Client.View;
 
 import it.polimi.ingsw.is25am09.Client.GameGUI;
 import it.polimi.ingsw.is25am09.Client.View.Components.*;
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.RotateTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.effect.Glow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.util.Duration;
+import javafx.util.Pair;
 
 import java.io.InputStream;
 import java.util.*;
@@ -229,11 +238,11 @@ class AssemblingBoardPopUp extends PopUpView {
 class ShipBoardPopUp extends PopUpView {
     private final ShipBoardView shipBoardView;
 
-    public ShipBoardPopUp(GameGUI gameGUI, String playerName) {
-        super(gameGUI, playerName==null ? "YOUR SPACECRAFT" : playerName + "'S SPACECRAFT");
+    public ShipBoardPopUp(GameGUI gameGUI) {
+        super(gameGUI, "YOUR SPACECRAFT");
 
         // Creazione della view
-        shipBoardView = new ShipBoardView(gameGUI, playerName);
+        shipBoardView = new ShipBoardView(gameGUI, gameGUI.getPlayerName());
 
         // Contenitore con padding
         StackPane container = new StackPane(shipBoardView);
@@ -536,17 +545,14 @@ class GameViewManager {
 
         // Inizializzazione delle view popup
         viewPopups.put("assemblingBoard", new AssemblingBoardPopUp(gameGUI));
-        viewPopups.put("shipBoard", new ShipBoardPopUp(gameGUI, null));
-        Map<String, Map<String, Object>> otherships = (Map<String, Map<String, Object>>)gameGUI.getLocalModel().get("other_ship_board");
-        otherships.forEach((player, shipData) -> {
-            viewPopups.put("shipBoard_" + player, new ShipBoardPopUp(gameGUI, player));
-        });
+        viewPopups.put("shipBoard", new ShipBoardPopUp(gameGUI));
         viewPopups.put("bookedComponents", new BookedComponentsPopUp(gameGUI));
         viewPopups.put("handledComponent", new HandledComponentPopUp(gameGUI));
         viewPopups.put("statusInfo", new StatusInfoPopUp(gameGUI, "Game Status"));
     }
 
     public void showView(String viewName) {
+
         if (viewPopups.containsKey(viewName)) {
             PopUpView view = viewPopups.get(viewName);
             view.updateView();

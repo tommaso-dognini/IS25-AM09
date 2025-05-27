@@ -29,6 +29,7 @@ public class ShipBoardView extends BorderPane {
     private final int cellSize = 65; // Slightly larger cells for better visibility
     private int gridWidth = 0;
     private final String player;
+    private final boolean isCurrentPlayer;
     private int gridHeight = 0;
     private Map<String, Object> shipBoardData;
     private List<List<Map<String, Object>>> grid;
@@ -36,7 +37,6 @@ public class ShipBoardView extends BorderPane {
     private final Color invalidCellColor = Color.rgb(255, 0, 0, 0.7);
     private Set<Point> invalidCells = new HashSet<>();
     private ContextMenu activeContextMenu = null;
-
 
     // Cache for loaded images
     private final Map<String, Image> imageCache = new HashMap<>();
@@ -55,6 +55,7 @@ public class ShipBoardView extends BorderPane {
     public ShipBoardView(GameGUI gameGUI, String playerName) {
         this.gameGUI = gameGUI;
         this.player = playerName;
+        this.isCurrentPlayer = playerName != null && playerName.equals(gameGUI.getPlayerName());
 
         // Use a set size for the canvas with more space
         this.canvas = new Canvas(800, 600);
@@ -84,22 +85,39 @@ public class ShipBoardView extends BorderPane {
         setEffect(new DropShadow(10, Color.PURPLE));
 
         // Add stylish title
-        Text titleText = new Text("YOUR SPACECRAFT");
-        titleText.setFont(Font.font("System", FontWeight.BOLD, 16));
-        titleText.setFill(Color.rgb(209, 196, 233)); // Light purple
-        titleText.setEffect(new DropShadow(5, Color.PURPLE));
+        String titleText = (playerName == null || isCurrentPlayer) ? "YOUR SPACECRAFT" : playerName.toUpperCase() + "'S SPACECRAFT";
+        Text title = new Text(titleText);
+        title.setFont(Font.font("System", FontWeight.BOLD, 16));
+        title.setFill(isCurrentPlayer ? Color.rgb(209, 196, 233) : Color.rgb(255, 215, 0)); // Gold for others
+        title.setEffect(new DropShadow(5, isCurrentPlayer ? Color.PURPLE : Color.ORANGE));
 
-        BorderPane titlePane = new BorderPane(titleText);
+        BorderPane titlePane = new BorderPane(title);
         titlePane.setStyle("-fx-padding: 5 0 10 0;");
         setTop(titlePane);
 
-        // Add mouse click handler
-        canvas.addEventHandler(MouseEvent.MOUSE_CLICKED, this::handleCanvasClick);
+        // Add mouse click handler only for current player
+        if (isCurrentPlayer) {
+            canvas.addEventHandler(MouseEvent.MOUSE_CLICKED, this::handleCanvasClick);
+        }
     }
 
     public void updateView() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
-        shipBoardData = (Map<String, Object>) localModel.get("your_ship_board");
+
+        // SOLUZIONE SEMPLICE: Se player è null, usa sempre your_ship_board
+        if (player == null) {
+            shipBoardData = (Map<String, Object>) localModel.get("your_ship_board");
+        } else if (isCurrentPlayer) {
+            // Use your_ship_board for current player
+            shipBoardData = (Map<String, Object>) localModel.get("your_ship_board");
+        } else {
+            // Use other_ship_boards for other players
+            Object otherShipBoardsObj = localModel.get("other_ship_boards");
+            if (otherShipBoardsObj instanceof Map) {
+                Map<String, Map<String, Object>> otherShipBoards = (Map<String, Map<String, Object>>) otherShipBoardsObj;
+                shipBoardData = otherShipBoards.get(player);
+            }
+        }
 
         // Verifica se shipBoardData esiste e se contiene tutti i campi necessari
         if (shipBoardData == null ||
@@ -157,11 +175,12 @@ public class ShipBoardView extends BorderPane {
         createSpaceBackground(gc);
 
         // Draw waiting message
-        gc.setFill(Color.rgb(209, 196, 233)); // Light purple
+        Color messageColor = isCurrentPlayer ? Color.rgb(209, 196, 233) : Color.rgb(255, 215, 0);
+        gc.setFill(messageColor);
         gc.setFont(Font.font("System", FontWeight.BOLD, 24));
         gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
 
-        String message = "Awaiting Ship Data...";
+        String message = (player == null || isCurrentPlayer) ? "Awaiting Ship Data..." : "Awaiting " + player + "'s Ship Data...";
         gc.fillText(message, canvas.getWidth() / 2, canvas.getHeight() / 2);
 
         // Add a slight glow effect
@@ -183,12 +202,21 @@ public class ShipBoardView extends BorderPane {
         // Clear the canvas
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-        // Create a space background
-        Stop[] stops = new Stop[] {
-                new Stop(0, Color.rgb(10, 10, 40, 0.8)),
-                new Stop(0.5, Color.rgb(40, 20, 80, 0.7)),
-                new Stop(1, Color.rgb(5, 5, 20, 0.8))
-        };
+        // Create a space background with different colors for other players
+        Stop[] stops;
+        if (isCurrentPlayer) {
+            stops = new Stop[] {
+                    new Stop(0, Color.rgb(10, 10, 40, 0.8)),
+                    new Stop(0.5, Color.rgb(40, 20, 80, 0.7)),
+                    new Stop(1, Color.rgb(5, 5, 20, 0.8))
+            };
+        } else {
+            stops = new Stop[] {
+                    new Stop(0, Color.rgb(40, 20, 10, 0.8)),
+                    new Stop(0.5, Color.rgb(80, 40, 20, 0.7)),
+                    new Stop(1, Color.rgb(20, 10, 5, 0.8))
+            };
+        }
 
         LinearGradient gradient = new LinearGradient(0, 0, 1, 1, true,
                 javafx.scene.paint.CycleMethod.NO_CYCLE, stops);
@@ -198,7 +226,7 @@ public class ShipBoardView extends BorderPane {
 
         // Draw some "stars"
         gc.setFill(Color.WHITE);
-        java.util.Random random = new java.util.Random(456); // Fixed seed for consistent stars
+        java.util.Random random = new java.util.Random(456 + (player != null ? player.hashCode() : 0)); // Different stars for different players
 
         for (int i = 0; i < 100; i++) {
             double x = random.nextDouble() * canvas.getWidth();
@@ -209,8 +237,6 @@ public class ShipBoardView extends BorderPane {
         }
     }
 
-// Modifica il metodo drawShipBoard() per aggiungere la visualizzazione delle coordinate con offset
-
     private void drawShipBoard() {
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
@@ -218,7 +244,8 @@ public class ShipBoardView extends BorderPane {
         createSpaceBackground(gc);
 
         if (grid == null || cellTypes == null || gridWidth == 0 || gridHeight == 0) {
-            gc.setFill(Color.rgb(209, 196, 233)); // Light purple
+            Color messageColor = isCurrentPlayer ? Color.rgb(209, 196, 233) : Color.rgb(255, 215, 0);
+            gc.setFill(messageColor);
             gc.setFont(Font.font("System", FontWeight.BOLD, 16));
             gc.fillText("Ship board not initialized", 10, 20);
             return;
@@ -238,11 +265,11 @@ public class ShipBoardView extends BorderPane {
         // Additional space for coordinate labels
         int labelSpace = cellSize;
 
-// Calcola lo spazio totale necessario includendo le etichette
+        // Calcola lo spazio totale necessario includendo le etichette
         double totalWidth = gridWidth * cellSize + labelSpace;
         double totalHeight = gridHeight * cellSize + labelSpace;
 
-// Calcola l'offset per centrare l'intera griglia (incluse le etichette)
+        // Calcola l'offset per centrare l'intera griglia (incluse le etichette)
         double xOffset = (canvas.getWidth() - totalWidth) / 2 + labelSpace;
         double yOffset = (canvas.getHeight() - totalHeight) / 2 + labelSpace;
 
@@ -257,7 +284,8 @@ public class ShipBoardView extends BorderPane {
         }
 
         // Draw grid lines with glow effect
-        gc.setStroke(gridLineColor);
+        Color gridColor = isCurrentPlayer ? gridLineColor : Color.rgb(162, 100, 31, 0.7); // Orange for others
+        gc.setStroke(gridColor);
         gc.setLineWidth(1.5);
         gc.setEffect(new Glow(0.3));
 
@@ -305,8 +333,8 @@ public class ShipBoardView extends BorderPane {
 
         gc.setEffect(null);
 
-        // Draw selection highlight
-        if (selectedX >= 0 && selectedY >= 0 && selectedX < gridWidth && selectedY < gridHeight) {
+        // Draw selection highlight only for current player
+        if (isCurrentPlayer && selectedX >= 0 && selectedY >= 0 && selectedX < gridWidth && selectedY < gridHeight) {
             gc.setFill(highlightColor);
             gc.fillRect(
                     xOffset + selectedX * cellSize,
@@ -324,8 +352,10 @@ public class ShipBoardView extends BorderPane {
             );
         }
 
-        drawInvalidCellHighlights(gc);
-
+        // Only draw invalid cell highlights for current player
+        if (isCurrentPlayer) {
+            drawInvalidCellHighlights(gc);
+        }
     }
 
     // Updated version of the drawInvalidCellHighlights method with more debugging
@@ -351,11 +381,11 @@ public class ShipBoardView extends BorderPane {
         // Additional space for coordinate labels
         int labelSpace = cellSize;
 
-// Calcola lo spazio totale necessario includendo le etichette
+        // Calcola lo spazio totale necessario includendo le etichette
         double totalWidth = gridWidth * cellSize + labelSpace;
         double totalHeight = gridHeight * cellSize + labelSpace;
 
-// Calcola l'offset per centrare l'intera griglia (incluse le etichette)
+        // Calcola l'offset per centrare l'intera griglia (incluse le etichette)
         double xOffset = (canvas.getWidth() - totalWidth) / 2 + labelSpace;
         double yOffset = (canvas.getHeight() - totalHeight) / 2 + labelSpace;
 
@@ -440,14 +470,19 @@ public class ShipBoardView extends BorderPane {
 
     // Modifica anche il metodo handleCanvasClick per tener conto del nuovo offset per le coordinate
     private void handleCanvasClick(MouseEvent event) {
+        // Only handle clicks for current player
+        if (!isCurrentPlayer) {
+            return;
+        }
+
         // Additional space for coordinate labels
         int labelSpace = cellSize;
 
-// Calcola lo spazio totale necessario includendo le etichette
+        // Calcola lo spazio totale necessario includendo le etichette
         double totalWidth = gridWidth * cellSize + labelSpace;
         double totalHeight = gridHeight * cellSize + labelSpace;
 
-// Calcola l'offset per centrare l'intera griglia (incluse le etichette)
+        // Calcola l'offset per centrare l'intera griglia (incluse le etichette)
         double xOffset = (canvas.getWidth() - totalWidth) / 2 + labelSpace;
         double yOffset = (canvas.getHeight() - totalHeight) / 2 + labelSpace;
 
@@ -466,16 +501,20 @@ public class ShipBoardView extends BorderPane {
     }
 
     private void drawCell(GraphicsContext gc, int x, int y, String cellType, Map<String, Object> componentData, double xOffset, double yOffset) {
-        // Set base color based on cell type
+        // Set base color based on cell type and player
+        Color baseEmptyColor = isCurrentPlayer ? emptyColor : Color.rgb(100, 60, 40, 0.7);
+        Color baseOccupiedColor = isCurrentPlayer ? occupiedColor : Color.rgb(120, 80, 60, 0.7);
+        Color baseUnusableColor = isCurrentPlayer ? unusableColor : Color.rgb(30, 20, 20, 0.7);
+
         switch (cellType) {
             case "EMPTY":
-                gc.setFill(emptyColor);
+                gc.setFill(baseEmptyColor);
                 break;
             case "OCCUPIED":
-                gc.setFill(occupiedColor);
+                gc.setFill(baseOccupiedColor);
                 break;
             case "UNUSABLE":
-                gc.setFill(unusableColor);
+                gc.setFill(baseUnusableColor);
                 break;
             default:
                 gc.setFill(Color.rgb(60, 60, 60, 0.7));
@@ -569,8 +608,9 @@ public class ShipBoardView extends BorderPane {
             // Restore graphics context state
             gc.restore();
 
-            // Add a subtle glow effect
-            gc.setStroke(Color.rgb(150, 120, 220, 0.7));
+            // Add a subtle glow effect with different colors for different players
+            Color strokeColor = isCurrentPlayer ? Color.rgb(150, 120, 220, 0.7) : Color.rgb(220, 150, 120, 0.7);
+            gc.setStroke(strokeColor);
             gc.setLineWidth(1.0);
             gc.strokeRect(imageX, imageY, imageSize, imageSize);
 
@@ -822,6 +862,11 @@ public class ShipBoardView extends BorderPane {
     }
 
     private void showCellMenu(double x, double y) {
+        // Only show context menu for current player
+        if (!isCurrentPlayer) {
+            return;
+        }
+
         // Close any existing context menu first
         if (activeContextMenu != null) {
             activeContextMenu.hide();
@@ -923,16 +968,21 @@ public class ShipBoardView extends BorderPane {
     }
 
     public void markInvalidCells(List<Point> points) {
-        invalidCells.clear();
-        invalidCells.addAll(points);
-        drawShipBoard();
+        if (isCurrentPlayer) {
+            invalidCells.clear();
+            invalidCells.addAll(points);
+            drawShipBoard();
+        }
     }
 
     // Add a method to clear invalid cell highlights
     public void clearInvalidCells() {
-        invalidCells.clear();
-        drawShipBoard();
+        if (isCurrentPlayer) {
+            invalidCells.clear();
+            drawShipBoard();
+        }
     }
+
 
     public static class Point {
         public final int x;

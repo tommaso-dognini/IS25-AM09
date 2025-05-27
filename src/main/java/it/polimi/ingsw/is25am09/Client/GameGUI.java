@@ -17,6 +17,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -978,6 +979,13 @@ private void showLobbyInterface() {
                     break;
                 case "your_ship_board", "other_ship_boards":
                     gamePane.updateShipBoard();
+                    // Update ship buttons when your ship board changes
+                    statusPanel.updateShipButtons();
+                    break;
+                case "other_ship_boards":
+                    gamePane.updateShipBoard();
+                    // Update ship buttons when other ship boards change
+                    statusPanel.updateShipButtons();
                     break;
                 case "your_booked_components":
                     gamePane.updateBookedComponents();
@@ -1339,5 +1347,9 @@ private void showLobbyInterface() {
 
     public static void main(String[] args) {
         AppLauncher.main(args);
+    }
+
+    public Window getPrimaryStage() {
+        return primaryStage;
     }
 }

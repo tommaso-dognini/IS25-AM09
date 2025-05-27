@@ -44,7 +44,7 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
         titleLabel.setEffect(new DropShadow(10, Color.BLUE));
 
         // Create ship board view
-        shipBoardView = new ShipBoardView(gameGUI);
+        shipBoardView = new ShipBoardView(gameGUI, gameGUI.getPlayerName());
 
         // Apply margins to the ship board to add spacing
         // Ridotto il margine superiore per fare spazio all'header
