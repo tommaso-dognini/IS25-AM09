@@ -752,16 +752,21 @@ public class Game implements GameInterface {
 
             sendModelUpdate(update);
 
+            Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
+            otherShipBoards.put(player.getName(), shipBoardToMap(player.getShipBoard()));
             players.stream()
                     .filter(p->p!=player)
                     .forEach(p-> {
-                        Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
-                        players.stream()
-                                .filter(p -> p!=player)
-                                .forEach(p -> otherShipBoards.put(p.getName(), shipBoardToMap(p.getShipBoard())));
-
-                    });
-
+                                sendModelUpdate(createUpdateWithBuilder(
+                                        "OTHER_PLAYER_PICKED_COMPONENT",
+                                        player.getName() + " picked a component from their ship board",
+                                        false,
+                                        p.getName(),
+                                        message -> {
+                                            message.addModelUpdate("other_ship_boards", otherShipBoards);
+                                        }
+                                ));
+                            });
 
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
@@ -805,6 +810,22 @@ public class Game implements GameInterface {
             );
 
             sendModelUpdate(update);
+
+            Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
+            otherShipBoards.put(player.getName(), shipBoardToMap(player.getShipBoard()));
+            players.stream()
+                    .filter(p->p!=player)
+                    .forEach(p-> {
+                        sendModelUpdate(createUpdateWithBuilder(
+                                "OTHER_PLAYER_PLACED_COMPONENT",
+                                player.getName() + " placed a component from their ship board",
+                                false,
+                                p.getName(),
+                                message -> {
+                                    message.addModelUpdate("other_ship_boards", otherShipBoards);
+                                }
+                        ));
+                    });
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -869,6 +890,22 @@ public class Game implements GameInterface {
             );
 
             sendModelUpdate(update);
+
+            Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
+            otherShipBoards.put(player.getName(), shipBoardToMap(player.getShipBoard()));
+            players.stream()
+                    .filter(p->p!=player)
+                    .forEach(p-> {
+                        sendModelUpdate(createUpdateWithBuilder(
+                                "OTHER_PLAYER_ROTATED_COMPONENT",
+                                player.getName() + " rotated a component from their ship board",
+                                false,
+                                p.getName(),
+                                message -> {
+                                    message.addModelUpdate("other_ship_boards", otherShipBoards);
+                                }
+                        ));
+                    });
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -889,6 +926,22 @@ public class Game implements GameInterface {
             );
 
             sendModelUpdate(update);
+
+            Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
+            otherShipBoards.put(player.getName(), shipBoardToMap(player.getShipBoard()));
+            players.stream()
+                    .filter(p->p!=player)
+                    .forEach(p-> {
+                        sendModelUpdate(createUpdateWithBuilder(
+                                "OTHER_PLAYER_ROTATED_COMPONENT",
+                                player.getName() + " rotated a component from their ship board",
+                                false,
+                                p.getName(),
+                                message -> {
+                                    message.addModelUpdate("other_ship_boards", otherShipBoards);
+                                }
+                        ));
+                    });
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -1917,6 +1970,8 @@ public class Game implements GameInterface {
 
     public void updateShipBoard(Player player) {
         Map<String, Object> shipBoardData = shipBoardToMap(player.getShipBoard());
+        Map<String, Map<String, Object>> otherShipBoards = new HashMap<>();
+        otherShipBoards.put(player.getName(), shipBoardData);
 
         GameUpdateMessage update = createUpdateWithBuilder(
                 "SHIP_BOARD_UPDATE",
@@ -1929,6 +1984,20 @@ public class Game implements GameInterface {
         );
 
         sendModelUpdate(update);
+
+        players.stream()
+                .filter(p->p!=player)
+                .forEach(p-> {
+                    sendModelUpdate(createUpdateWithBuilder(
+                            "OTHER_PLAYER_UPDATED_SHIPBOARD",
+                            player.getName() + " updated their ship board",
+                            false,
+                            p.getName(),
+                            message -> {
+                                message.addModelUpdate("other_ship_boards", otherShipBoards);
+                            }
+                    ));
+                });
     }
 
     public void updateAssemblingBoard() {

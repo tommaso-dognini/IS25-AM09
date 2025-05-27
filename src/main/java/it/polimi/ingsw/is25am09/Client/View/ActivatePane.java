@@ -14,8 +14,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Glow;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
@@ -35,7 +33,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ActivatePane extends GameStatePane implements HasShipBoard {
-    private final ShipBoardView shipBoardView;
+    private final List<ShipBoardView> shipBoardView;
     private final Text titleText;
     private final Text instructionText;
     private final VBox componentsListBox;
@@ -53,6 +51,7 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
     public ActivatePane(GameGUI gameGUI) {
         super(gameGUI);
 
+        Map<String, Map<String, Object>> otherShips = (Map<String, Map<String, Object>>)gameGUI.getLocalModel().get("other_ship_boards");
         // Create main container with space background
         mainContainer = new BorderPane();
         mainContainer.setBackground(createSpaceBackground());
@@ -67,9 +66,12 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         mainContainer.setTop(titleBar);
 
         // Create ship board view
-        shipBoardView = new ShipBoardView(gameGUI);
-        shipBoardView.setMaxWidth(500);
-        shipBoardView.setMaxHeight(400);
+        shipBoardView = new ArrayList<>();
+        shipBoardView.add(new ShipBoardView(gameGUI, (String) gameGUI.getLocalModel().get("player_name")));
+        shipBoardView.getFirst().setMaxWidth(500);
+        shipBoardView.getFirst().setMaxHeight(400);
+
+
 
         // Create instruction text
         instructionText = new Text("Activate your ship's systems. Accept or decline engine and cannon power.");

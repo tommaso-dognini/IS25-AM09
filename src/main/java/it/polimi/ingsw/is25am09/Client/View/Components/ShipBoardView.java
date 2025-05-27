@@ -6,7 +6,6 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Glow;
-import javafx.scene.effect.Light;
 import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
@@ -29,6 +28,7 @@ public class ShipBoardView extends BorderPane {
     private final Canvas canvas;
     private final int cellSize = 65; // Slightly larger cells for better visibility
     private int gridWidth = 0;
+    private final String player;
     private int gridHeight = 0;
     private Map<String, Object> shipBoardData;
     private List<List<Map<String, Object>>> grid;
@@ -52,8 +52,9 @@ public class ShipBoardView extends BorderPane {
     private int selectedX = -1;
     private int selectedY = -1;
 
-    public ShipBoardView(GameGUI gameGUI) {
+    public ShipBoardView(GameGUI gameGUI, String playerName) {
         this.gameGUI = gameGUI;
+        this.player = playerName;
 
         // Use a set size for the canvas with more space
         this.canvas = new Canvas(800, 600);

@@ -961,7 +961,12 @@ private void showLobbyInterface() {
     // Update local model
     private void updateLocalModel(String key, Object value) {
         // Update the value
-        localModel.put(key, value);
+        if( key.equals("other_ship_boards") ){
+            Map<String, Map<String, Object>> castedValue = (Map<String, Map<String, Object>>) value;
+            Map<String, Map<String, Object>> otherShipBoards = (Map<String, Map<String, Object>>) localModel.get("other_ship_boards");
+            otherShipBoards.putAll(castedValue);
+        }
+        else localModel.put(key, value);
 
         // Process specific updates based on key
         Platform.runLater(() -> {
@@ -969,7 +974,7 @@ private void showLobbyInterface() {
                 case "assembling_board":
                     gamePane.updateAssemblingBoard();
                     break;
-                case "your_ship_board":
+                case "your_ship_board", "other_ship_boards":
                     gamePane.updateShipBoard();
                     break;
                 case "your_booked_components":
