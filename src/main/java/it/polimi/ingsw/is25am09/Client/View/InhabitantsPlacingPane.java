@@ -19,12 +19,21 @@ import javafx.scene.layout.BackgroundFill;
 import javafx.scene.layout.CornerRadii;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
+import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.GridPane;
+import javafx.geometry.HPos;
 
 public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoard {
     private final ShipBoardView shipBoardView;
     private final Button finishButton;
     private final Label resourcesLabel;
     private final ScrollPane scrollPane;
+    private final TextField xCoordField;
+    private final TextField yCoordField;
+    private final ComboBox<String> inhabitantTypeCombo;
+    private final Button placeInhabitantButton;
+
 
     public InhabitantsPlacingPane(GameGUI gameGUI) {
         super(gameGUI);
@@ -110,6 +119,142 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
         // Add margin to button
         VBox.setMargin(finishButton, new Insets(20, 0, 30, 0));
 
+        // Create manual placement controls
+        Label manualPlacementTitle = new Label("Manual Placement");
+        manualPlacementTitle.setFont(Font.font("System", FontWeight.BOLD, 16));
+        manualPlacementTitle.setTextFill(Color.CYAN);
+        manualPlacementTitle.setEffect(new DropShadow(5, Color.BLUE));
+
+// Create input grid
+        GridPane inputGrid = new GridPane();
+        inputGrid.setHgap(10);
+        inputGrid.setVgap(10);
+        inputGrid.setAlignment(Pos.CENTER);
+        inputGrid.setPadding(new Insets(15));
+        inputGrid.setStyle("-fx-background-color: rgba(20, 30, 60, 0.7); -fx-background-radius: 10; -fx-border-color: #29B6F6; -fx-border-width: 1; -fx-border-radius: 10;");
+
+// X coordinate input
+        Label xLabel = new Label("X:");
+        xLabel.setTextFill(Color.WHITE);
+        xLabel.setFont(Font.font("System", FontWeight.BOLD, 12));
+        xCoordField = new TextField();
+        xCoordField.setPromptText("X coordinate");
+        xCoordField.setPrefWidth(80);
+        xCoordField.setStyle("-fx-background-color: #2E3440; -fx-text-fill: white; -fx-border-color: #5E81AC; -fx-border-radius: 5;");
+
+// Y coordinate input
+        Label yLabel = new Label("Y:");
+        yLabel.setTextFill(Color.WHITE);
+        yLabel.setFont(Font.font("System", FontWeight.BOLD, 12));
+        yCoordField = new TextField();
+        yCoordField.setPromptText("Y coordinate");
+        yCoordField.setPrefWidth(80);
+        yCoordField.setStyle("-fx-background-color: #2E3440; -fx-text-fill: white; -fx-border-color: #5E81AC; -fx-border-radius: 5;");
+
+// Inhabitant type combo
+        Label typeLabel = new Label("Type:");
+        typeLabel.setTextFill(Color.WHITE);
+        typeLabel.setFont(Font.font("System", FontWeight.BOLD, 12));
+        inhabitantTypeCombo = new ComboBox<>();
+        inhabitantTypeCombo.getItems().addAll("NORMAL", "PURPLE_ALIEN", "BROWN_ALIEN");
+        inhabitantTypeCombo.setValue("NORMAL");
+        inhabitantTypeCombo.setPrefWidth(120);
+
+// SOSTITUISCI il setStyle della ComboBox con questo:
+        inhabitantTypeCombo.setStyle(
+                "-fx-background-color: #2E3440; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-border-color: #5E81AC; " +
+                        "-fx-border-radius: 5; " +
+                        "-fx-control-inner-background: #2E3440; " +
+                        "-fx-background-radius: 5;"
+        );
+
+        inhabitantTypeCombo.setCellFactory(listView -> new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("-fx-background-color: #2E3440;");
+                } else {
+                    setText(item);
+                    setStyle("-fx-background-color: #2E3440; -fx-text-fill: white;");
+                }
+            }
+        });
+
+        inhabitantTypeCombo.setButtonCell(new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                    setStyle("-fx-text-fill: white; -fx-background-color: #2E3440;");
+                }
+            }
+        });
+
+// Place button
+        placeInhabitantButton = new Button("Place Inhabitant");
+        placeInhabitantButton.setOnAction(e -> onPlaceInhabitant());
+        placeInhabitantButton.setStyle(
+                "-fx-background-color: linear-gradient(#FF9800, #E65100); " +
+                        "-fx-background-radius: 10; " +
+                        "-fx-border-color: #FFB74D; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 10; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold;"
+        );
+
+// Add hover effects
+        DropShadow placeShadow = new DropShadow(3, Color.ORANGE);
+        placeInhabitantButton.setEffect(placeShadow);
+
+        placeInhabitantButton.setOnMouseEntered(e -> {
+            placeInhabitantButton.setStyle(
+                    "-fx-background-color: linear-gradient(#FFB74D, #FF9800); " +
+                            "-fx-background-radius: 10; " +
+                            "-fx-border-color: #FFCC02; " +
+                            "-fx-border-width: 1; " +
+                            "-fx-border-radius: 10; " +
+                            "-fx-text-fill: white; " +
+                            "-fx-font-weight: bold;"
+            );
+            placeShadow.setRadius(6);
+        });
+
+        placeInhabitantButton.setOnMouseExited(e -> {
+            placeInhabitantButton.setStyle(
+                    "-fx-background-color: linear-gradient(#FF9800, #E65100); " +
+                            "-fx-background-radius: 10; " +
+                            "-fx-border-color: #FFB74D; " +
+                            "-fx-border-width: 1; " +
+                            "-fx-border-radius: 10; " +
+                            "-fx-text-fill: white; " +
+                            "-fx-font-weight: bold;"
+            );
+            placeShadow.setRadius(3);
+        });
+
+// Add components to grid
+        inputGrid.add(xLabel, 0, 0);
+        inputGrid.add(xCoordField, 1, 0);
+        inputGrid.add(yLabel, 2, 0);
+        inputGrid.add(yCoordField, 3, 0);
+        inputGrid.add(typeLabel, 0, 1);
+        inputGrid.add(inhabitantTypeCombo, 1, 1, 2, 1);
+        inputGrid.add(placeInhabitantButton, 3, 1);
+
+// Create container for manual placement
+        VBox manualPlacementBox = new VBox(10);
+        manualPlacementBox.setAlignment(Pos.CENTER);
+        manualPlacementBox.getChildren().addAll(manualPlacementTitle, inputGrid);
+        VBox.setMargin(manualPlacementBox, new Insets(60, 0, 20, 0));
+
         // Create main container with proper styling and padding
         VBox mainContainer = new VBox(15);
         mainContainer.setPadding(new Insets(30));
@@ -119,6 +264,7 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
                 legendLabel,
                 resourcesLabel,
                 shipBoardView,
+                manualPlacementBox,  // AGGIUNGI QUESTA RIGA
                 finishButton
         );
 
@@ -185,6 +331,33 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
     public void handleModelUpdate(String key, Object value) {
         if ("your_ship_board".equals(key)) {
             updateShipBoard();
+        }
+    }
+
+    private void onPlaceInhabitant() {
+        try {
+            // Parse coordinates
+            int x = Integer.parseInt(xCoordField.getText().trim());
+            int y = Integer.parseInt(yCoordField.getText().trim());
+
+            // Get inhabitant type
+            String typeString = inhabitantTypeCombo.getValue();
+
+            // Send command
+            gameGUI.processCommand("placeInhabitant", typeString, x, y);
+
+            // Clear fields
+            xCoordField.clear();
+            yCoordField.clear();
+            inhabitantTypeCombo.setValue("NORMAL");
+
+        } catch (NumberFormatException e) {
+            // Show error for invalid coordinates
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Invalid Input");
+            alert.setHeaderText("Invalid Coordinates");
+            alert.setContentText("Please enter valid integer coordinates for X and Y.");
+            alert.showAndWait();
         }
     }
 }

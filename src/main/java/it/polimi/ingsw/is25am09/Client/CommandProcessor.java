@@ -88,6 +88,8 @@ public class CommandProcessor {
         syntax.put("applyeffect", "applyEffect");
         syntax.put("removebattery", "removeBattery <x> <y>");
         syntax.put("choosebestShip", "chooseBestShip <playerWithBestShip>");
+
+        syntax.put("skipAssembling", "skipAssembling");
         return syntax;
     }
 
@@ -470,6 +472,9 @@ public class CommandProcessor {
                         return null;
                     }
                     break;
+                case "skipassembling":
+                    message = serializer.createSkipAssemblingMessage(playerName);
+                    break;
                 default:
                     System.out.println("Unknown command: " + command);
                     return null;
@@ -818,7 +823,8 @@ public class CommandProcessor {
                         return serializer.createChooseBestShipMessage(playerName, playerWithBestShip);
                     }
                     break;
-
+                case "skipassembling":
+                    return serializer.createSkipAssemblingMessage(playerName);
                 default:
                     System.out.println("Unknown action: " + action);
                     return null;

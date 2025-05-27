@@ -247,6 +247,10 @@ public class Serializer implements ServerSerializerInterface, ClientSerializerIn
         return createActionMessage("declineEnginePower", player, params);
     }
 
+    public GameMessage createSkipAssemblingMessage(String player) {
+        return createActionMessage("skipAssembling", player, new HashMap<>());
+    }
+
     public GameMessage createDeclineFirePowerMessage(String player, int x, int y) {
         Map<String, Object> params = new HashMap<>();
         params.put("x", x);
