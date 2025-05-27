@@ -78,13 +78,13 @@ public class Deck {
         // Poll the first card from the deck and set it as the current card
         this.game.setCurrentCard(cards.poll());
 
-        /* testing purpose
+        // testing purpose
 
-        while(!this.game.getCurrentCard().getName().equals("Pirates")){
+        while(!this.game.getCurrentCard().getName().equals("AbandonedStation")){
             System.out.println("Card drawn: " + this.game.getCurrentCard().getName());
             this.game.setCurrentCard(cards.poll());
         }
-        */
+
 
         if (this.game.getPlayers().size() < 2)
         {

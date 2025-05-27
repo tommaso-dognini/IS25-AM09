@@ -6,7 +6,7 @@ import it.polimi.ingsw.is25am09.Model.Boards.ShipBoard;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
-import it.polimi.ingsw.is25am09.View.Color;
+import it.polimi.ingsw.is25am09.Client.View.Color;
 
 import java.util.ArrayList;
 import java.util.HashMap;
