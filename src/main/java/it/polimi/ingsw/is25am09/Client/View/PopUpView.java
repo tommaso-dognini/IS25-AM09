@@ -242,7 +242,7 @@ class ShipBoardPopUp extends PopUpView {
         super(gameGUI, "YOUR SPACECRAFT");
 
         // Creazione della view
-        shipBoardView = new ShipBoardView(gameGUI);
+        shipBoardView = new ShipBoardView(gameGUI, gameGUI.getPlayerName());
 
         // Contenitore con padding
         StackPane container = new StackPane(shipBoardView);
@@ -552,6 +552,7 @@ class GameViewManager {
     }
 
     public void showView(String viewName) {
+
         if (viewPopups.containsKey(viewName)) {
             PopUpView view = viewPopups.get(viewName);
             view.updateView();

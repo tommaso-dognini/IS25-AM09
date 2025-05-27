@@ -39,7 +39,7 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
         titleLabel.setEffect(new DropShadow(10, Color.BLUE));
 
         // Create ship board view
-        shipBoardView = new ShipBoardView(gameGUI);
+        shipBoardView = new ShipBoardView(gameGUI, gameGUI.getPlayerName());
 
         // Apply margins to the ship board to add spacing
         VBox.setMargin(shipBoardView, new Insets(60, 0, 40, 0)); // Top, Right, Bottom, Left

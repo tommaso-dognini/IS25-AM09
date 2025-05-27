@@ -1005,17 +1005,7 @@ public class Game implements GameInterface, Serializable {
     public void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) {
         try{
             this.currentState.rotateComponent(player, x, y, nTimes, clockwise);
-            GameUpdateMessage update = createUpdateWithBuilder(
-                    "ROTATED_COMPONENT",
-                    "Component rotated successfully",
-                    false,
-                    player.getName(),
-                    message -> {
-                        message.addModelUpdate("your_ship_board", shipBoardToMap(player.getShipBoard()));
-                    }
-            );
-
-            sendModelUpdate(update);
+            this.updateShipBoard(player);
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);

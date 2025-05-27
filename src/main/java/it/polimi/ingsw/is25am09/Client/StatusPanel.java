@@ -1,11 +1,13 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Client.View.AssemblingPane;
+import it.polimi.ingsw.is25am09.Client.View.Components.ShipBoardView;
 import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.SequentialTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -20,6 +22,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.util.Map;
@@ -33,7 +37,7 @@ public class StatusPanel extends BorderPane {
     private final Label positionsLabel;
     private final Text notificationText;
     private SequentialTransition notificationAnimation;
-    private final Button viewShipButton;
+    private FlowPane shipButtonsContainer;
 
     // Style constants
     private static final Color TEXT_COLOR = Color.LIGHTBLUE;
@@ -50,17 +54,16 @@ public class StatusPanel extends BorderPane {
         setPadding(new Insets(5));
 
         // Set a preferred (but not maximum) height to maintain vertical size
-        setPrefHeight(260);
-        setMinHeight(260);
-        setMaxHeight(260);
+        setPrefHeight(280); // Slightly increased to accommodate ship buttons
+        setMinHeight(280);
+        setMaxHeight(280);
 
         // Create the main content container that will adapt to width
         VBox mainContent = new VBox(10);
         mainContent.setPadding(new Insets(5));
         mainContent.setAlignment(Pos.TOP_CENTER);
-        mainContent.setPrefHeight(200);
-        mainContent.setMaxHeight(200);
-        // Let the VBox fill the width of its parent, but with a maximum height
+        mainContent.setPrefHeight(220); // Adjusted for ship buttons
+        mainContent.setMaxHeight(220);
         VBox.setVgrow(mainContent, Priority.NEVER);
 
         // Create header that adapts to width
@@ -74,7 +77,6 @@ public class StatusPanel extends BorderPane {
 
         // Game state info grid that adapts to width
         GridPane infoGrid = new GridPane();
-        // Use percentage-based column constraints
         ColumnConstraints col1 = new ColumnConstraints();
         col1.setPercentWidth(50);
         ColumnConstraints col2 = new ColumnConstraints();
@@ -106,71 +108,23 @@ public class StatusPanel extends BorderPane {
         infoGrid.add(cardLabel, 0, 1);
         infoGrid.add(turnLabel, 1, 1);
 
-        viewShipButton = new Button("View Your Ship");
-        viewShipButton.setStyle(
-                "-fx-background-color: linear-gradient(#1A237E, #0D47A1); " +
-                        "-fx-background-radius: 15; " +
-                        "-fx-border-color: #5C6BC0; " +
-                        "-fx-border-width: 1; " +
-                        "-fx-border-radius: 15; " +
-                        "-fx-text-fill: white; " +
-                        "-fx-font-weight: bold;"
-        );
-        viewShipButton.setMaxWidth(Double.MAX_VALUE); // Allow button to stretch
-        DropShadow buttonShadow = new DropShadow(5, Color.rgb(0, 0, 100));
-        viewShipButton.setEffect(buttonShadow);
+        // Create ship buttons container
+        shipButtonsContainer = new FlowPane();
+        shipButtonsContainer.setHgap(5);
+        shipButtonsContainer.setVgap(5);
+        shipButtonsContainer.setAlignment(Pos.CENTER);
+        shipButtonsContainer.setPrefWrapLength(400); // Wrap after reasonable width
+        shipButtonsContainer.setVisible(false);
+        shipButtonsContainer.setManaged(false);
 
-// Add hover effects
-        viewShipButton.setOnMouseEntered(e -> {
-            viewShipButton.setStyle(
-                    "-fx-background-color: linear-gradient(#303F9F, #1565C0); " +
-                            "-fx-background-radius: 15; " +
-                            "-fx-border-color: #7986CB; " +
-                            "-fx-border-width: 1; " +
-                            "-fx-border-radius: 15; " +
-                            "-fx-text-fill: white; " +
-                            "-fx-font-weight: bold;"
-            );
-            buttonShadow.setRadius(8);
-            viewShipButton.setEffect(buttonShadow);
-        });
-
-        viewShipButton.setOnMouseExited(e -> {
-            viewShipButton.setStyle(
-                    "-fx-background-color: linear-gradient(#1A237E, #0D47A1); " +
-                            "-fx-background-radius: 15; " +
-                            "-fx-border-color: #5C6BC0; " +
-                            "-fx-border-width: 1; " +
-                            "-fx-border-radius: 15; " +
-                            "-fx-text-fill: white; " +
-                            "-fx-font-weight: bold;"
-            );
-            buttonShadow.setRadius(5);
-            viewShipButton.setEffect(buttonShadow);
-        });
-
-// Set the button action - simple approach that works with AssemblingPane
-        viewShipButton.setOnAction(e -> {
-            // Recupera l'AssemblingPane dal MainGamePane e usa il suo metodo
-            AssemblingPane assemblingPane = (AssemblingPane) gameGUI.getGamePane().getStatePanes().get("ASSEMBLING");
-            if (assemblingPane != null) {
-                assemblingPane.openShipBoard();
-            }
-        });
-
-// Initially hide the button
-        viewShipButton.setVisible(false);
-        viewShipButton.setManaged(false);
-
-// Add the button to the infoGrid
-        infoGrid.add(viewShipButton, 0, 2, 2, 1); // Span across both columns
+        // Add the ship buttons container to the infoGrid
+        infoGrid.add(shipButtonsContainer, 0, 2, 2, 1); // Span across both columns
 
         // Create a stack pane for the info section that adapts to width
         StackPane infoPane = new StackPane();
         infoPane.getChildren().addAll(infoBg, infoGrid);
-        infoPane.setPrefHeight(80);
-        infoPane.setMaxHeight(80);
-        // Make rectangle adapt to pane size
+        infoPane.setPrefHeight(100); // Increased to accommodate ship buttons
+        infoPane.setMaxHeight(100);
         infoBg.widthProperty().bind(infoPane.widthProperty().subtract(20));
         infoBg.heightProperty().bind(infoPane.heightProperty().subtract(10));
 
@@ -223,15 +177,13 @@ public class StatusPanel extends BorderPane {
         // Stack pane for positions that adapts to width
         StackPane positionsPane = new StackPane();
         positionsPane.getChildren().addAll(positionsBg, positionsContainer);
-        positionsPane.setPrefHeight(100);
-        positionsPane.setMaxHeight(100);
-        // Make rectangle adapt to pane size
+        positionsPane.setPrefHeight(80); // Reduced to make room for ship buttons
+        positionsPane.setMaxHeight(80);
         positionsBg.widthProperty().bind(positionsPane.widthProperty().subtract(20));
         positionsBg.heightProperty().bind(positionsPane.heightProperty().subtract(10));
 
         // Add components to main content
         mainContent.getChildren().addAll(headerPane, infoPane, positionsPane);
-
 
         // Create notification area that adapts to width
         StackPane notificationPane = new StackPane();
@@ -258,14 +210,13 @@ public class StatusPanel extends BorderPane {
         BorderPane.setMargin(notificationPane, new Insets(10, 0, 0, 0));
 
         notificationPane.getChildren().addAll(notificationBg, notificationText);
-        // Make rectangle adapt to pane size
         notificationBg.widthProperty().bind(notificationPane.widthProperty().subtract(20));
         notificationBg.heightProperty().bind(notificationPane.heightProperty().subtract(10));
 
         // Set up notification animations
         setupNotificationAnimations();
 
-        mainContent.setSpacing(15);  // Increased from 10
+        mainContent.setSpacing(15);
 
         // Add components to main layout
         setCenter(mainContent);
@@ -273,10 +224,10 @@ public class StatusPanel extends BorderPane {
 
         updateStatus();
         updatePositions();
+        updateShipButtons();
     }
 
     private Background createSpaceBackground() {
-        // Create a deep space gradient background
         Stop[] stops = new Stop[] {
                 new Stop(0, Color.rgb(20, 25, 45, 0.9)),
                 new Stop(1, Color.rgb(5, 10, 30, 0.9))
@@ -302,9 +253,8 @@ public class StatusPanel extends BorderPane {
         label.setTextFill(TEXT_COLOR);
         label.setFont(Font.font(BASE_FONT, 12));
         label.setWrapText(true);
-        label.setMaxWidth(Double.MAX_VALUE); // Allow label to stretch
+        label.setMaxWidth(Double.MAX_VALUE);
 
-        // Create a gentle glow effect
         DropShadow shadow = new DropShadow();
         shadow.setColor(Color.rgb(0, 150, 255, 0.5));
         shadow.setRadius(5);
@@ -313,13 +263,141 @@ public class StatusPanel extends BorderPane {
         return label;
     }
 
+    private Button createShipButton(String playerName, boolean isCurrentPlayer) {
+        String buttonText = isCurrentPlayer ? "Your Ship" : playerName + "'s Ship";
+        Button button = new Button(buttonText);
+
+        String baseStyle = "-fx-background-radius: 12; " +
+                "-fx-border-width: 1; " +
+                "-fx-border-radius: 12; " +
+                "-fx-text-fill: white; " +
+                "-fx-font-weight: bold; " +
+                "-fx-font-size: 10px; " +
+                "-fx-padding: 3 8 3 8;";
+
+        if (isCurrentPlayer) {
+            button.setStyle("-fx-background-color: linear-gradient(#1A237E, #0D47A1); " +
+                    "-fx-border-color: #5C6BC0; " + baseStyle);
+        } else {
+            button.setStyle("-fx-background-color: linear-gradient(#424242, #212121); " +
+                    "-fx-border-color: #9E9E9E; " + baseStyle);
+        }
+
+        DropShadow buttonShadow = new DropShadow(3, Color.rgb(0, 0, 100));
+        button.setEffect(buttonShadow);
+
+        // Hover effects
+        button.setOnMouseEntered(e -> {
+            if (isCurrentPlayer) {
+                button.setStyle("-fx-background-color: linear-gradient(#303F9F, #1565C0); " +
+                        "-fx-border-color: #7986CB; " + baseStyle);
+            } else {
+                button.setStyle("-fx-background-color: linear-gradient(#616161, #424242); " +
+                        "-fx-border-color: #BDBDBD; " + baseStyle);
+            }
+            buttonShadow.setRadius(5);
+        });
+
+        button.setOnMouseExited(e -> {
+            if (isCurrentPlayer) {
+                button.setStyle("-fx-background-color: linear-gradient(#1A237E, #0D47A1); " +
+                        "-fx-border-color: #5C6BC0; " + baseStyle);
+            } else {
+                button.setStyle("-fx-background-color: linear-gradient(#424242, #212121); " +
+                        "-fx-border-color: #9E9E9E; " + baseStyle);
+            }
+            buttonShadow.setRadius(3);
+        });
+
+        // Button action
+        button.setOnAction(e -> {
+            if (isCurrentPlayer) {
+                // Use existing AssemblingPane method for current player
+                AssemblingPane assemblingPane = (AssemblingPane) gameGUI.getGamePane().getStatePanes().get("ASSEMBLING");
+                if (assemblingPane != null) {
+                    assemblingPane.openShipBoard();
+                }
+            } else {
+                // Open other player's ship board in a new window
+                openOtherPlayerShipBoard(playerName);
+            }
+        });
+
+        return button;
+    }
+
+    private void openOtherPlayerShipBoard(String playerName) {
+        // Create a new stage for the other player's ship board
+        Stage shipStage = new Stage();
+        shipStage.setTitle(playerName + "'s Spacecraft");
+        shipStage.initModality(Modality.NONE);
+        shipStage.initOwner(gameGUI.getPrimaryStage());
+
+        // Create a ShipBoardView for the other player
+        ShipBoardView shipBoardView = new ShipBoardView(gameGUI, playerName);
+
+        // Create scene
+        ScrollPane scrollPane = new ScrollPane(shipBoardView);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setFitToHeight(true);
+        scrollPane.setPannable(true);
+        scrollPane.setStyle("-fx-background-color: transparent;");
+
+        Scene scene = new Scene(scrollPane, 900, 700);
+        scene.getStylesheets().add(getClass().getResource("/styles/main.css").toExternalForm());
+
+        shipStage.setScene(scene);
+        shipStage.show();
+
+        // Update the view with other player's data
+        shipBoardView.updateView();
+    }
+
+    public void updateShipButtons() {
+        shipButtonsContainer.getChildren().clear();
+
+        Map<String, Object> localModel = gameGUI.getLocalModel();
+
+        // Always add current player's button first if ship board exists
+        Object yourShipBoard = localModel.get("your_ship_board");
+        if (yourShipBoard != null) {
+            String currentPlayerName = gameGUI.getPlayerName();
+            if (currentPlayerName != null) {
+                Button yourShipButton = createShipButton(currentPlayerName, true);
+                shipButtonsContainer.getChildren().add(yourShipButton);
+            }
+        }
+
+        // Add other players' buttons
+        Object otherShipBoardsObj = localModel.get("other_ship_boards");
+        if (otherShipBoardsObj instanceof Map) {
+            Map<String, Map<String, Object>> otherShipBoards = (Map<String, Map<String, Object>>) otherShipBoardsObj;
+
+            for (String playerName : otherShipBoards.keySet()) {
+                Map<String, Object> shipBoardData = otherShipBoards.get(playerName);
+                if (shipBoardData != null && !shipBoardData.isEmpty()) {
+                    Button otherShipButton = createShipButton(playerName, false);
+                    shipButtonsContainer.getChildren().add(otherShipButton);
+                }
+            }
+        }
+
+        // Show/hide the buttons container based on current state and content
+        String currentState = gameGUI.getCurrentState();
+        boolean showExtendedInfo = !currentState.equals("WAITING") &&
+                !currentState.equals("INHABITANTPLACING") &&
+                !currentState.equals("SHIPCHECKING");
+
+        boolean hasButtons = !shipButtonsContainer.getChildren().isEmpty();
+        shipButtonsContainer.setVisible(showExtendedInfo && hasButtons);
+        shipButtonsContainer.setManaged(showExtendedInfo && hasButtons);
+    }
+
     private void setupNotificationAnimations() {
-        // Create a fade in transition
         FadeTransition fadeIn = new FadeTransition(Duration.millis(500), notificationText);
         fadeIn.setFromValue(0.0);
         fadeIn.setToValue(1.0);
 
-        // Create a scale transition for emphasis
         ScaleTransition scale = new ScaleTransition(Duration.millis(200), notificationText);
         scale.setFromX(0.8);
         scale.setFromY(0.8);
@@ -328,33 +406,25 @@ public class StatusPanel extends BorderPane {
         scale.setCycleCount(2);
         scale.setAutoReverse(true);
 
-        // Create a pause to display the message
         FadeTransition hold = new FadeTransition(Duration.seconds(3), notificationText);
         hold.setFromValue(1.0);
         hold.setToValue(1.0);
 
-        // Create a fade out transition
         FadeTransition fadeOut = new FadeTransition(Duration.seconds(1.5), notificationText);
         fadeOut.setFromValue(1.0);
         fadeOut.setToValue(0.0);
 
-        // Combine all animations in sequence
-        notificationAnimation = new SequentialTransition(
-                fadeIn, scale, hold, fadeOut);
+        notificationAnimation = new SequentialTransition(fadeIn, scale, hold, fadeOut);
     }
 
     public void updateStatus() {
-        // Set text with short labels to avoid expansion
         String state = gameGUI.getCurrentState();
         stateLabel.setText("State: " + state);
-        // Check if we're in a state where we should show player, card, and turn info
+
         boolean showExtendedInfo = !state.equals("WAITING") &&
                 !state.equals("ASSEMBLING") &&
                 !state.equals("INHABITANTPLACING") &&
                 !state.equals("SHIPCHECKING");
-
-        viewShipButton.setVisible(showExtendedInfo);
-        viewShipButton.setManaged(showExtendedInfo);
 
         if (showExtendedInfo) {
             playerLabel.setText("Player: " + gameGUI.getCurrentPlayer());
@@ -367,7 +437,6 @@ public class StatusPanel extends BorderPane {
                 turnLabel.setTextFill(Color.LIMEGREEN);
                 turnLabel.setFont(Font.font(BASE_FONT, FontWeight.BOLD, 14));
 
-                // Add glow effect for emphasis
                 Glow glow = new Glow(0.8);
                 DropShadow shadow = new DropShadow(10, Color.GREEN);
                 shadow.setInput(glow);
@@ -376,13 +445,15 @@ public class StatusPanel extends BorderPane {
                 turnLabel.setTextFill(TEXT_COLOR);
                 turnLabel.setFont(Font.font(BASE_FONT, 12));
 
-                // Remove special effects
                 DropShadow shadow = new DropShadow();
                 shadow.setColor(Color.rgb(0, 150, 255, 0.5));
                 shadow.setRadius(5);
                 turnLabel.setEffect(shadow);
             }
         }
+
+        // Update ship buttons visibility
+        updateShipButtons();
     }
 
     public void updatePositions() {
@@ -398,8 +469,6 @@ public class StatusPanel extends BorderPane {
             }
 
             StringBuilder builder = new StringBuilder();
-
-            // Use a horizontal layout to save vertical space
             boolean first = true;
             for (Map.Entry<String, Integer> entry : positions.entrySet()) {
                 if (!first) {
@@ -418,16 +487,12 @@ public class StatusPanel extends BorderPane {
         }
     }
 
-    public void showNotification(String message, Color green) {
-        // Stop any ongoing animation
+    public void showNotification(String message, Color color) {
         if (notificationAnimation.getStatus() == javafx.animation.Animation.Status.RUNNING) {
             notificationAnimation.stop();
         }
 
-        // Set text
         notificationText.setText(message);
-
-        // Play animation sequence
         notificationAnimation.playFromStart();
     }
 }

@@ -67,7 +67,7 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         mainContainer.setTop(titleBar);
 
         // Create ship board view
-        shipBoardView = new ShipBoardView(gameGUI);
+        shipBoardView = new ShipBoardView(gameGUI, gameGUI.getPlayerName());
         shipBoardView.setMaxWidth(500);
         shipBoardView.setMaxHeight(400);
 

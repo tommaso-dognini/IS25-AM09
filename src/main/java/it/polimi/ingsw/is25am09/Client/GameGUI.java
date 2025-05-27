@@ -17,6 +17,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -963,7 +964,12 @@ private void showLobbyInterface() {
     // Update local model
     private void updateLocalModel(String key, Object value) {
         // Update the value
-        localModel.put(key, value);
+        if( key.equals("other_ship_boards") ){
+            Map<String, Map<String, Object>> castedValue = (Map<String, Map<String, Object>>) value;
+            Map<String, Map<String, Object>> otherShipBoards = (Map<String, Map<String, Object>>) localModel.get("other_ship_boards");
+            otherShipBoards.putAll(castedValue);
+        }
+        else localModel.put(key, value);
 
         // Process specific updates based on key
         Platform.runLater(() -> {
@@ -973,6 +979,13 @@ private void showLobbyInterface() {
                     break;
                 case "your_ship_board":
                     gamePane.updateShipBoard();
+                    // Update ship buttons when your ship board changes
+                    statusPanel.updateShipButtons();
+                    break;
+                case "other_ship_boards":
+                    gamePane.updateShipBoard();
+                    // Update ship buttons when other ship boards change
+                    statusPanel.updateShipButtons();
                     break;
                 case "your_booked_components":
                     gamePane.updateBookedComponents();
@@ -1334,5 +1347,9 @@ private void showLobbyInterface() {
 
     public static void main(String[] args) {
         AppLauncher.main(args);
+    }
+
+    public Window getPrimaryStage() {
+        return primaryStage;
     }
 }
