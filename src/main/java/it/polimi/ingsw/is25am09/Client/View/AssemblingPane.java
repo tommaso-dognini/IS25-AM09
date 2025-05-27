@@ -92,6 +92,10 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         Button openBookedComponentsButton = createViewButton("Open Booked Components", e -> openBookedComponents());
         Button openHandledComponentButton = createViewButton("Open Handled Component", e -> openHandledComponent());
         Button openAllViewsButton = createViewButton("Open All Views", e -> openAllViews());
+        Button skipAssemblingButton = createViewButton("Skip Assembling Phase", e -> {
+            gameGUI.processCommand("skipAssembling");
+            viewManager.showView("shipBoard");
+        });
 
         // Add descriptive text for each view
         Text assemblingBoardText = createDescriptionText("View and pick components from the common depot");
@@ -99,6 +103,7 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         Text bookedComponentsText = createDescriptionText("Access your reserved components for later use");
         Text handledComponentText = createDescriptionText("Interact with the component in your hand");
         Text openAllText = createDescriptionText("Open all views in separate windows for a better overview");
+        Text skipAssemblingText = createDescriptionText("Skip the assembling phase and proceed to the next step");
 
         viewButtons.getChildren().addAll(
                 openAssemblingBoardButton, assemblingBoardText,
@@ -106,7 +111,9 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
                 openBookedComponentsButton, bookedComponentsText,
                 openHandledComponentButton, handledComponentText,
                 new Separator(),
-                openAllViewsButton, openAllText
+                openAllViewsButton, openAllText,
+                new Separator(),
+                skipAssemblingButton, skipAssemblingText
         );
 
         // Main buttons container

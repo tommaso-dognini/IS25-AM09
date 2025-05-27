@@ -148,6 +148,15 @@ public class ShipBoardView extends BorderPane {
         drawShipBoard();
     }
 
+    /**
+     * Determina dinamicamente se questa ShipBoardView rappresenta il giocatore corrente
+     */
+    private boolean isDynamicallyCurrentPlayer() {
+        String currentGamePlayerName = gameGUI.getPlayerName();
+        // Se player è null O se corrisponde al nome del giocatore corrente
+        return (player == null) || (currentGamePlayerName != null && player.equals(currentGamePlayerName));
+    }
+
     private void initializeEmptyShipBoard() {
         // Crea una struttura temporanea per la shipBoard
         gridWidth = 5;
@@ -471,7 +480,7 @@ public class ShipBoardView extends BorderPane {
     // Modifica anche il metodo handleCanvasClick per tener conto del nuovo offset per le coordinate
     private void handleCanvasClick(MouseEvent event) {
         // Only handle clicks for current player
-        if (!isCurrentPlayer) {
+        if (!isDynamicallyCurrentPlayer()) {
             return;
         }
 
@@ -863,7 +872,7 @@ public class ShipBoardView extends BorderPane {
 
     private void showCellMenu(double x, double y) {
         // Only show context menu for current player
-        if (!isCurrentPlayer) {
+        if (!isDynamicallyCurrentPlayer()) {
             return;
         }
 
@@ -968,7 +977,7 @@ public class ShipBoardView extends BorderPane {
     }
 
     public void markInvalidCells(List<Point> points) {
-        if (isCurrentPlayer) {
+        if (isDynamicallyCurrentPlayer()) {
             invalidCells.clear();
             invalidCells.addAll(points);
             drawShipBoard();
@@ -977,7 +986,7 @@ public class ShipBoardView extends BorderPane {
 
     // Add a method to clear invalid cell highlights
     public void clearInvalidCells() {
-        if (isCurrentPlayer) {
+        if (isDynamicallyCurrentPlayer()) {
             invalidCells.clear();
             drawShipBoard();
         }

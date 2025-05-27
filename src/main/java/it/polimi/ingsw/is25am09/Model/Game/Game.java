@@ -77,6 +77,9 @@ public class Game implements GameInterface, Serializable {
     private Thread lastPlayerTimer;
     private volatile boolean lastPlayerTimerActive = false;
 
+    private Set<Integer> usedLayouts = new HashSet<>();
+    private final Random random = new Random();
+
 
 
     //--------------------------------------------------------
@@ -2655,5 +2658,357 @@ public class Game implements GameInterface, Serializable {
         }
 
         System.out.println("Game shutdown complete: " + gameId);
+    }
+
+        public void skipAssembling(Player player) {
+            try {
+                // Get a random shipboard layout (0-3) that hasn't been used yet
+                int layoutIndex = getUniqueRandomLayout();
+
+                // Create default shipboard with the selected layout
+                createDefaultShipboard(player, layoutIndex);
+
+                this.flightBoard.initRocketPositions(player.getRocket());
+                if(flightBoard.getRockets().size() == this.getPlayers().size()) {
+                    this.setState(this.getStatesMap().get("LEAVE"));
+                }
+            } catch (Exception e) {
+                sendErrorMessage(player.getName(), e.getMessage());
+                System.out.println(e);
+            }
+        }
+
+        /**
+         * Gets a unique random layout index between 0-3 that hasn't been used before.
+         * If all layouts have been used, resets the used layouts set.
+         *
+         * @return a unique random layout index
+         */
+        private int getUniqueRandomLayout() {
+            // If all layouts have been used, reset the set
+            if (usedLayouts.size() >= 4) {
+                usedLayouts.clear();
+            }
+
+            // Generate random numbers until we find one that hasn't been used
+            int layoutIndex;
+            do {
+                layoutIndex = random.nextInt(4); // 0-3
+            } while (usedLayouts.contains(layoutIndex));
+
+            // Mark this layout as used
+            usedLayouts.add(layoutIndex);
+
+            return layoutIndex;
+        }
+
+
+    /**
+     * Creates a default shipboard for the player using the specified layout index.
+     *
+     * @param player the player to create a shipboard for
+     * @param layoutIndex the index of the layout to use (0-3)
+     */
+    private void createDefaultShipboard(Player player, int layoutIndex) {
+        // Implement different default shipboard configurations based on layoutIndex
+        switch (layoutIndex) {
+            case 0:
+                createShipboard0(player);
+                break;
+            case 1:
+                createShipboard1(player);
+                break;
+            case 2:
+                createShipboard2(player);
+                break;
+            case 3:
+                createShipboard3(player);
+                break;
+        }
+
+        // Update player's shipboard and notify clients
+        updateShipBoard(player);
+    }
+
+    private void createShipboard0(Player player) {
+
+        ShipBoard shipBoard = player.getShipBoard();
+
+        Map<Side,Integer> map49;
+        Map<Side,Integer> map59;
+        Map<Side,Integer> map69;
+        Map<Side,Integer> map89;
+        Map<Side,Integer> map99;
+        Map<Side,Integer> map109;
+        Map<Side,Integer> map48;
+        Map<Side,Integer> map58;
+        Map<Side,Integer> map68;
+        Map<Side,Integer> map78;
+        Map<Side,Integer> map88;
+        Map<Side,Integer> map98;
+        Map<Side,Integer> map47;
+        Map<Side,Integer> map57;
+        Map<Side,Integer> map67;
+        Map<Side,Integer> map77;
+        Map<Side,Integer> map87;
+        Map<Side,Integer> map56;
+        Map<Side,Integer> map66;
+        Map<Side,Integer> map76;
+        Map<Side,Integer> map86;
+        Map<Side,Integer> map65;
+        Map<Side,Integer> map85;
+
+        ShipComponent c89;
+        ShipComponent c99;
+        ShipComponent c58;
+        ShipComponent c68;
+        ShipComponent c78;
+        ShipComponent c88;
+        ShipComponent c98;
+        ShipComponent c47;
+        ShipComponent c57;
+        ShipComponent c67;
+        ShipComponent c77;
+        ShipComponent c87;
+        ShipComponent c56;
+        ShipComponent c66;
+        ShipComponent c76;
+        ShipComponent c86;
+        ShipComponent c65;
+        ShipComponent c85;
+
+        map89 = new HashMap<>();
+        map89.put(Side.NORTH, 3);
+        map89.put(Side.EAST, 0);
+        map89.put(Side.WEST, 1);
+        map89.put(Side.SOUTH, 0);
+        c89 = new EnergyHolderComponent(map89,"/images/tiles/GT-new_tiles_16_for web5.jpg",2,0);
+        try {
+            shipBoard.placeComponent(c89, 8, 9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // OK
+
+        map58 = new HashMap<>();
+        map58.put(Side.NORTH, 0);
+        map58.put(Side.WEST, 3);
+        map58.put(Side.SOUTH, 1);
+        map58.put(Side.EAST, 0);
+        c58 = new ShieldComponent(map58,"/images/tiles/GT-new_tiles_16_for web155.jpg", Side.SOUTH);
+        try {
+            c58.leftRotate();
+            c58.leftRotate();
+            shipBoard.placeComponent(c58, 5, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map68 = new HashMap<>();
+        map68.put(Side.WEST, 2);
+        map68.put(Side.EAST, 0);
+        map68.put(Side.NORTH, 0);
+        map68.put(Side.SOUTH, 0);
+        c68 = new SpecialHoldComponent(map68,"/images/tiles/GT-new_tiles_16_for web70.jpg",2,null);
+        try {
+            shipBoard.placeComponent(c68, 6, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        map78 = new HashMap<>();
+        map78.put(Side.NORTH, 3);
+        map78.put(Side.SOUTH, 0);
+        map78.put(Side.EAST, 0);
+        map78.put(Side.WEST, 0);
+        c78 = new VitalSupportComponent(map78,"/images/tiles/GT-new_tiles_16_for web139.jpg", AlienType.BROWN);
+        try {
+            c78.leftRotate();
+            shipBoard.placeComponent(c78, 7, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        map88 = new HashMap<>();
+        map88.put(Side.NORTH, 3);
+        map88.put(Side.SOUTH, 3);
+        map88.put(Side.EAST, 1);
+        map88.put(Side.WEST, 0);
+        c88 = new ShipComponent(map88,"/images/tiles/GT-new_tiles_16_for web54.jpg");
+        try {
+            c88.rightRotate();
+            shipBoard.placeComponent(c88, 8, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        map98 = new HashMap<>();
+        map98.put(Side.NORTH, 3);
+        map98.put(Side.SOUTH, 2);
+        map98.put(Side.EAST, 0);
+        map98.put(Side.WEST, 1);
+        c98 = new SpecialHoldComponent(map98,"/images/tiles/GT-new_tiles_16_for web62.jpg", 1,null);
+        try {
+            c98.rightRotate();
+            shipBoard.placeComponent(c98, 9, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        map99 = new HashMap<>();
+        map99.put(Side.EAST, 1);
+        map99.put(Side.NORTH, 3);
+        map99.put(Side.SOUTH, 0);
+        map99.put(Side.WEST, 0);
+        c99 = new DoubleEngineComponent(map99, "/images/tiles/GT-new_tiles_16_for web95.jpg");
+        try {
+            shipBoard.placeComponent(c99, 4, 7);
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        map47 = new HashMap<>();
+        map47.put(Side.EAST, 0);
+        map47.put(Side.NORTH, 0);
+        map47.put(Side.SOUTH, 2);
+        map47.put(Side.WEST, 0);
+        c47 = new CannonComponent(map47, "/images/tiles/GT-new_tiles_16_for web103.jpg");
+        try {
+            c47.leftRotate();
+            shipBoard.placeComponent(c47, 4, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        map57 = new HashMap<>();
+        map57.put(Side.WEST, 3);
+        map57.put(Side.EAST, 1);
+        map57.put(Side.SOUTH, 3);
+        map57.put(Side.NORTH, 0);
+        c57 = new ShipComponent(map57, "/images/tiles/GT-new_tiles_16_for web103.jpg");
+        try {
+            shipBoard.placeComponent(c57, 5, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        map67 = new HashMap<>();
+        map67.put(Side.WEST, 1);
+        map67.put(Side.EAST, 2);
+        map67.put(Side.NORTH, 2);
+        map67.put(Side.SOUTH, 0);
+        c67 = new HoldComponent(map67,null, 2,null);
+        try {
+            shipBoard.placeComponent(c67, 6, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        map77 = new HashMap<>();
+        map77.put(Side.WEST, 3);
+        map77.put(Side.EAST, 3);
+        map77.put(Side.NORTH, 3);
+        map77.put(Side.SOUTH, 3);
+        List<InhabitantsType> list77 = new ArrayList<>();
+        list77.add(InhabitantsType.NORMAL);
+        list77.add(InhabitantsType.NORMAL);
+        c77 = new CentralCabinComponent(map77,null,list77,null);
+        try {
+            shipBoard.placeComponent(c77, 7, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        map87 = new HashMap<>();
+        map87.put(Side.WEST, 3);
+        map87.put(Side.NORTH, 1);
+        map87.put(Side.SOUTH, 2);
+        map87.put(Side.EAST, 0);
+        List<InhabitantsType> list87 = new ArrayList<>();
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        c87 = new CabinComponent(map87,null, list87);
+        try {
+            shipBoard.placeComponent(c87, 8, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        map56 = new HashMap<>();
+        map56.put(Side.EAST, 3);
+        map56.put(Side.NORTH, 0);
+        map56.put(Side.SOUTH, 0);
+        map56.put(Side.WEST, 0);
+        c56 = new DoubleCannonComponent(map56, null);
+        try {
+            shipBoard.placeComponent(c56, 5, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        map66 = new HashMap<>();
+        map66.put(Side.WEST, 2);
+        map66.put(Side.SOUTH, 2);
+        map66.put(Side.NORTH, 1);
+        map66.put(Side.EAST, 0);
+        c66 = new EnergyHolderComponent(map66,null, 3,0);
+        try {
+            shipBoard.placeComponent(c66, 6, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        map76 = new HashMap<>();
+        map76.put(Side.SOUTH, 1);
+        map76.put(Side.NORTH, 0);
+        map76.put(Side.WEST, 0);
+        map76.put(Side.EAST, 0);
+        c76 = new EnergyHolderComponent(map76,null, 3,0);
+        try {
+            shipBoard.placeComponent(c76, 7, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        map86 = new HashMap<>();
+        map86.put(Side.SOUTH, 1);
+        map86.put(Side.NORTH, 2);
+        map86.put(Side.WEST, 0);
+        map86.put(Side.EAST, 0);
+        c86 = new SpecialHoldComponent(map86,null,2,null);
+        try {
+            shipBoard.placeComponent(c86, 8, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+
+        map65 = new HashMap<>();
+        map65.put(Side.SOUTH, 1);
+        map65.put(Side.NORTH, 0);
+        map65.put(Side.WEST, 0);
+        map65.put(Side.EAST, 0);
+        c65 = new CannonComponent(map65, null);
+        try {
+            shipBoard.placeComponent(c65, 6, 5);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        map85 = new HashMap<>();
+        map85.put(Side.SOUTH, 2);
+        map85.put(Side.NORTH, 0);
+        map85.put(Side.WEST, 0);
+        map85.put(Side.EAST, 0);
+        c85 = new CannonComponent(map85, null);
+        try {
+            shipBoard.placeComponent(c85, 8, 5);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void createShipboard1(Player player) {
+
+    }
+
+    private void createShipboard2(Player player) {
+
+    }
+
+    private void createShipboard3(Player player) {
+
     }
 }

@@ -452,5 +452,7 @@ public interface GameInterface  {
      * @param player the player
      */
     void continueGame(Player player);
+
+    void skipAssembling(Player player);
 }
 

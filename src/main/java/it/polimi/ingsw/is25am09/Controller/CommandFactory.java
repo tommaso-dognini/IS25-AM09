@@ -300,6 +300,8 @@ public class CommandFactory {
                 return new LeaveGameCommand(game, player, id);
             case "continueGame":
                 return new ContinueGameCommand(game, player, id);
+            case "skipAssembling":
+                return new SkipAssemblingCommand(game, player, id);
             default:
                 System.out.println("Azione non riconosciuta: " + action);
                 return null;

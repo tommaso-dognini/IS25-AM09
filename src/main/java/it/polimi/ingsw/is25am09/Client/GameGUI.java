@@ -1265,6 +1265,7 @@ private void showLobbyInterface() {
         assemblingActions.add("checkCardPile");
         assemblingActions.add("moveHourGlass");
         assemblingActions.add("finishAssembling");
+        assemblingActions.add("skipAssembling");
         validActions.put("ASSEMBLING", assemblingActions);
 
         // SHIP_CHECKING state actions

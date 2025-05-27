@@ -18,6 +18,11 @@ import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.Priority;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
+import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.GridPane;
+import javafx.geometry.HPos;
+
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +35,11 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
     private final VBox errorContainer;
     private final ScrollPane scrollPane;
     private boolean hasDisconnectedComponents = false;
+
+    private final TextField xCoordField;
+    private final TextField yCoordField;
+    private final Button removeComponentButton;
+
 
     public ShipCheckingPane(GameGUI gameGUI) {
         super(gameGUI);
@@ -87,7 +97,95 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
         // Add label to container
         errorContainer.getChildren().add(errorMessageLabel);
 
-        // Create main container with proper styling and padding
+        // Create manual removal controls
+        Label manualRemovalTitle = new Label("Manual Component Removal");
+        manualRemovalTitle.setFont(Font.font("System", FontWeight.BOLD, 16));
+        manualRemovalTitle.setTextFill(Color.ORANGE);
+        manualRemovalTitle.setEffect(new DropShadow(5, Color.RED));
+
+// Create input grid
+        GridPane inputGrid = new GridPane();
+        inputGrid.setHgap(10);
+        inputGrid.setVgap(10);
+        inputGrid.setAlignment(Pos.CENTER);
+        inputGrid.setPadding(new Insets(15));
+        inputGrid.setStyle("-fx-background-color: rgba(60, 20, 20, 0.7); -fx-background-radius: 10; -fx-border-color: #FF6666; -fx-border-width: 1; -fx-border-radius: 10;");
+
+// X coordinate input
+        Label xLabel = new Label("X:");
+        xLabel.setTextFill(Color.WHITE);
+        xLabel.setFont(Font.font("System", FontWeight.BOLD, 12));
+        xCoordField = new TextField();
+        xCoordField.setPromptText("X coordinate");
+        xCoordField.setPrefWidth(80);
+        xCoordField.setStyle("-fx-background-color: #3E2723; -fx-text-fill: white; -fx-border-color: #FF6666; -fx-border-radius: 5;");
+
+// Y coordinate input
+        Label yLabel = new Label("Y:");
+        yLabel.setTextFill(Color.WHITE);
+        yLabel.setFont(Font.font("System", FontWeight.BOLD, 12));
+        yCoordField = new TextField();
+        yCoordField.setPromptText("Y coordinate");
+        yCoordField.setPrefWidth(80);
+        yCoordField.setStyle("-fx-background-color: #3E2723; -fx-text-fill: white; -fx-border-color: #FF6666; -fx-border-radius: 5;");
+
+// Remove button
+        removeComponentButton = new Button("Remove Component");
+        removeComponentButton.setOnAction(e -> onRemoveComponent());
+        removeComponentButton.setStyle(
+                "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                        "-fx-background-radius: 10; " +
+                        "-fx-border-color: #E57373; " +
+                        "-fx-border-width: 1; " +
+                        "-fx-border-radius: 10; " +
+                        "-fx-text-fill: white; " +
+                        "-fx-font-weight: bold;"
+        );
+
+// Add hover effects
+        DropShadow removeShadow = new DropShadow(3, Color.RED);
+        removeComponentButton.setEffect(removeShadow);
+
+        removeComponentButton.setOnMouseEntered(e -> {
+            removeComponentButton.setStyle(
+                    "-fx-background-color: linear-gradient(#E57373, #F44336); " +
+                            "-fx-background-radius: 10; " +
+                            "-fx-border-color: #FFCDD2; " +
+                            "-fx-border-width: 1; " +
+                            "-fx-border-radius: 10; " +
+                            "-fx-text-fill: white; " +
+                            "-fx-font-weight: bold;"
+            );
+            removeShadow.setRadius(6);
+        });
+
+        removeComponentButton.setOnMouseExited(e -> {
+            removeComponentButton.setStyle(
+                    "-fx-background-color: linear-gradient(#F44336, #B71C1C); " +
+                            "-fx-background-radius: 10; " +
+                            "-fx-border-color: #E57373; " +
+                            "-fx-border-width: 1; " +
+                            "-fx-border-radius: 10; " +
+                            "-fx-text-fill: white; " +
+                            "-fx-font-weight: bold;"
+            );
+            removeShadow.setRadius(3);
+        });
+
+// Add components to grid
+        inputGrid.add(xLabel, 0, 0);
+        inputGrid.add(xCoordField, 1, 0);
+        inputGrid.add(yLabel, 2, 0);
+        inputGrid.add(yCoordField, 3, 0);
+        inputGrid.add(removeComponentButton, 4, 0);
+
+// Create container for manual removal
+        VBox manualRemovalBox = new VBox(10);
+        manualRemovalBox.setAlignment(Pos.CENTER);
+        manualRemovalBox.getChildren().addAll(manualRemovalTitle, inputGrid);
+        VBox.setMargin(manualRemovalBox, new Insets(40, 0, 20, 0));
+
+// Create main container with proper styling and padding
         VBox mainContainer = new VBox(15);
         mainContainer.setPadding(new Insets(30));
         mainContainer.setAlignment(Pos.TOP_CENTER);
@@ -95,6 +193,7 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
                 titleLabel,
                 instructionsLabel,
                 shipBoardView,
+                manualRemovalBox,  // AGGIUNGI QUESTA RIGA
                 errorContainer
         );
 
@@ -204,4 +303,30 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
         // Scroll back to top when clearing errors
         scrollPane.setVvalue(0.0);
     }
+    private void onRemoveComponent() {
+        try {
+            // Parse coordinates
+            int x = Integer.parseInt(xCoordField.getText().trim());
+            int y = Integer.parseInt(yCoordField.getText().trim());
+
+            // Send command
+            gameGUI.processCommand("removeComponent", x, y);
+
+            // Clear fields
+            xCoordField.clear();
+            yCoordField.clear();
+
+            // Clear any error highlights since we're removing a component
+            clearInvalidCells();
+
+        } catch (NumberFormatException e) {
+            // Show error for invalid coordinates
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Invalid Input");
+            alert.setHeaderText("Invalid Coordinates");
+            alert.setContentText("Please enter valid integer coordinates for X and Y.");
+            alert.showAndWait();
+        }
+    }
+
 }
