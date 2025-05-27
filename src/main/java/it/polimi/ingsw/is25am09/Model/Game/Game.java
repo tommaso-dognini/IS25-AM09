@@ -2668,7 +2668,8 @@ public class Game implements GameInterface, Serializable {
 
                 this.flightBoard.initRocketPositions(player.getRocket());
                 if(flightBoard.getRockets().size() == this.getPlayers().size()) {
-                    this.setState(this.getStatesMap().get("CHECK_TURN"));
+                    this.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
+                    this.setState(this.getStatesMap().get("DRAWING"));
                 }
             } catch (Exception e) {
                 sendErrorMessage(player.getName(), e.getMessage());
