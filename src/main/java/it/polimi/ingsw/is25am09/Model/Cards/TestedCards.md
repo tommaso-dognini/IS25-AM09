@@ -14,5 +14,6 @@ TESTED:
 - OpenSpaceCard (Ric)
 - EpidemyCard (Ric)
 - MeteorShowerCard (Ric)
-- Pirates (Filo)
-- 
+- PiratesCard (Filo)
+- SlaversCard (Filo)
+- PlanetsCard (Filo) (parziale: manca l'update che mostri sin da subito tutti gli holder di risorse e che se finiscono le risorse da caricare passi in automatico al rpossimo giocatore, infine, al termine della partita segnala rocket not found)
