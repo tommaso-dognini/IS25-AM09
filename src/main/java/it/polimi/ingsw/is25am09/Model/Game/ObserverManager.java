@@ -1,7 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.Game;
 
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.VirtualViewRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
@@ -18,12 +17,11 @@ import java.util.LinkedList;
  * <p>
  * Responsibilities:
  * <ul>
- *   <li>Maintains and manages socket connections (VirtualView) for all players in a game.</li>
+ *   <li>Maintains and manages connections (VirtualView) for all players in a game.</li>
  *   <li>Serializes and sends state and game updates to all or specific players.</li>
  *   <li>Tracks the current state, player, card, and internal state for the game.</li>
  *   <li>Handles cleanup and shutdown notifications for the game.</li>
  *   <li>Manages pending connections awaiting name verification.</li>
- *   <li>Handles RMI name confirmation/rejection through VirtualViewRmi callbacks.</li>
  * </ul>
  *
  * @see it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView
@@ -33,13 +31,13 @@ public class ObserverManager {
     // Serializzatore per convertire gli stati in messaggi
     private final Serializer serializer;
 
-    // Lista delle connessioni socket attive per questo specifico game
+    // Lista delle connessioni attive per questo specifico game
     private final List<VirtualView> connections;
 
     // Mappa delle connessioni confermate (nome verificato)
     private final Map<String, VirtualView> playerConnections;
 
-    // NUOVA: Mappa delle connessioni in attesa di verifica del nome
+    // Mappa delle connessioni in attesa di verifica del nome
     private final Map<String, Queue<VirtualView>> pendingConnections;
 
     private final Game game;
@@ -64,7 +62,7 @@ public class ObserverManager {
         this.serializer = new Serializer();
         this.connections = new ArrayList<>();
         this.playerConnections = new HashMap<>();
-        this.pendingConnections = new HashMap<>(); // NUOVA
+        this.pendingConnections = new HashMap<>();
         this.game = game;
         this.gameId = gameId;
         this.currentState = "WAITING";
@@ -76,7 +74,7 @@ public class ObserverManager {
     }
 
     /**
-     * NUOVO: Aggiunge una connessione in attesa di verifica del nome.
+     * Aggiunge una connessione in attesa di verifica del nome.
      * La connessione viene messa in coda e aspetta che il Game confermi o rifiuti il nome.
      *
      * @param playerName the requested player name
@@ -91,9 +89,9 @@ public class ObserverManager {
     }
 
     /**
-     * NUOVO: Conferma il nome del giocatore e sposta la prima connessione in attesa
+     * Conferma il nome del giocatore e sposta la prima connessione in attesa
      * alla mappa delle connessioni attive.
-     * UPDATED: Now handles RMI connections by calling their onPlayerNameAccepted method.
+     * ⭐ SEMPLIFICATO: Rimossi i riferimenti RMI non necessari
      *
      * @param playerName the confirmed player name
      * @return true if a pending connection was found and confirmed, false otherwise
@@ -114,15 +112,7 @@ public class ObserverManager {
                 pendingConnections.remove(playerName);
             }
 
-            // NEW: If this is an RMI connection, call the confirmation callback
-            if (connection instanceof VirtualViewRmi) {
-                try {
-                    ((VirtualViewRmi) connection).onPlayerNameAccepted(playerName);
-                } catch (Exception e) {
-                    System.err.println("Error calling RMI name acceptance callback: " + e.getMessage());
-                }
-            }
-
+            // ⭐ SEMPLIFICATO: Tutte le connessioni (Socket e RMI) sono gestite ugualmente
             // Aggiungi alla mappa delle connessioni attive
             synchronized (connections) {
                 if (!connections.contains(connection)) {
@@ -147,9 +137,9 @@ public class ObserverManager {
     }
 
     /**
-     * NUOVO: Rifiuta il nome del giocatore e invia un messaggio di errore a tutte
+     * Rifiuta il nome del giocatore e invia un messaggio di errore a tutte
      * le connessioni in attesa per quel nome.
-     * UPDATED: Now handles RMI connections by calling their onPlayerNameRejected method.
+     * ⭐ SEMPLIFICATO: Rimossi i riferimenti RMI specifici
      *
      * @param playerName the rejected player name
      * @param errorMessage the error message to send
@@ -169,13 +159,8 @@ public class ObserverManager {
             while (!queue.isEmpty()) {
                 VirtualView connection = queue.poll();
                 try {
-                    // NEW: If this is an RMI connection, call the rejection callback
-                    if (connection instanceof VirtualViewRmi) {
-                        ((VirtualViewRmi) connection).onPlayerNameRejected(playerName, errorMessage);
-                    } else {
-                        // For Socket connections, send error as before
-                        connection.reportError(errorMessage);
-                    }
+                    // ⭐ SEMPLIFICATO: Tutte le connessioni gestiscono reportError() ugualmente
+                    connection.reportError(errorMessage);
                     System.out.println("Sent rejection message to pending connection for name '" + playerName + "'");
                 } catch (Exception e) {
                     System.err.println("Error sending rejection message to pending connection: " + e.getMessage());
@@ -233,7 +218,7 @@ public class ObserverManager {
     }
 
     /**
-     * NUOVO: Rimuove una connessione dalle connessioni in attesa.
+     * Rimuove una connessione dalle connessioni in attesa.
      * Utile quando un client si disconnette prima che il nome venga verificato.
      *
      * @param connection the VirtualView to remove from pending
@@ -455,7 +440,7 @@ public class ObserverManager {
             }
         }
 
-        // NUOVO: Notifica anche le connessioni in attesa
+        // Notifica anche le connessioni in attesa
         synchronized (pendingConnections) {
             for (Queue<VirtualView> queue : pendingConnections.values()) {
                 for (VirtualView connection : queue) {
@@ -480,7 +465,7 @@ public class ObserverManager {
         }
         playerConnections.clear();
 
-        // NUOVO: Cleanup delle connessioni in attesa
+        // Cleanup delle connessioni in attesa
         synchronized (pendingConnections) {
             pendingConnections.clear();
         }

@@ -93,8 +93,8 @@ public class CommandProcessor {
         return syntax;
     }
 
-    public GameMessage createAddPlayerMessage(String playerName) {
-        return serializer.createAddPlayerMessage(playerName);
+    public GameMessage createAddPlayerMessage(String playerName, String gameId) {
+        return serializer.createAddPlayerMessage(playerName, gameId);
     }
 
     public GameMessage createQuitGameMessage(String playerName) {
@@ -125,10 +125,11 @@ public class CommandProcessor {
 
             switch (command) {
                 case "addplayer":
-                    if (tokens.length >= 2) {
-                        message = serializer.createAddPlayerMessage(tokens[1]);
+                    if (tokens.length == 2) {
+                        message = serializer.createAddPlayerMessage(playerName, tokens[1]);
                     } else {
-                        message = serializer.createAddPlayerMessage(playerName);
+                        printUsage(command);
+                        return null;
                     }
                     break;
                 case "startgame":
@@ -521,11 +522,10 @@ public class CommandProcessor {
 
             switch (normalizedAction) {
                 case "addplayer":
-                    if (params.length > 0 && params[0] instanceof String) {
-                        return serializer.createAddPlayerMessage((String) params[0]);
-                    } else {
-                        return serializer.createAddPlayerMessage(playerName);
+                    if (params.length >= 1) {
+                        return serializer.createAddPlayerMessage(playerName, (String) params[0]);
                     }
+                    break;
 
                 case "startgame":
                     return serializer.createStartGameMessage(playerName);

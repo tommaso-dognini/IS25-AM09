@@ -38,14 +38,16 @@ public class GUILobbyInterface {
     private Button listButton, createButton, joinButton;
     private Stage stage;
     private CompletableFuture<String> resultFuture;
+    private GameGUI gameGUI;
 
     // Animation elements
     private final List<Node> animatedElements = new ArrayList<>();
     private ParallelTransition animation;
 
-    public GUILobbyInterface(VirtualServer server) {
+    public GUILobbyInterface(VirtualServer server, GameGUI gameGUI) {
         this.server = server;
         this.selectedGameId = null;
+        this.gameGUI = gameGUI;
         this.resultFuture = new CompletableFuture<>();
     }
 
@@ -113,6 +115,10 @@ public class GUILobbyInterface {
 
         LinearGradient gradient = new LinearGradient(0, 0, 1, 1, true, null, stops);
         return new Background(new BackgroundFill(gradient, CornerRadii.EMPTY, Insets.EMPTY));
+    }
+
+    public String getSelectedGameId() {
+        return selectedGameId;
     }
 
     private void createStarsAndElements(Pane container) {
@@ -611,6 +617,11 @@ public class GUILobbyInterface {
 
         try {
             GameMessage message = new GameMessage("joinGame", gameName);
+
+            this.selectedGameId = gameName; // Store the selected game ID
+            this.gameGUI.setGameId(gameName
+            );
+
             server.execute(message);
             joinGameField.clear();
         } catch (Exception e) {

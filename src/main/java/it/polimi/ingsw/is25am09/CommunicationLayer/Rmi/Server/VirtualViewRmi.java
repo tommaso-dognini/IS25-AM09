@@ -21,23 +21,4 @@ public interface VirtualViewRmi extends Remote, VirtualView {
 
     @Override
     void ping() throws RemoteException;
-
-    /**
-     * Called when a player's name is accepted by the game.
-     * This triggers the removal from lobby and movement to the game.
-     *
-     * @param playerName the accepted player name
-     * @throws RemoteException if remote call fails
-     */
-    void onPlayerNameAccepted(String playerName) throws RemoteException;
-
-    /**
-     * Called when a player's name is rejected by the game.
-     * The client remains in lobby and can try again with a different name.
-     *
-     * @param playerName the rejected player name
-     * @param reason the reason for rejection
-     * @throws RemoteException if remote call fails
-     */
-    void onPlayerNameRejected(String playerName, String reason) throws RemoteException;
 }

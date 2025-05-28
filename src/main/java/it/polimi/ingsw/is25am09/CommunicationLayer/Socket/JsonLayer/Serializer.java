@@ -66,12 +66,11 @@ public class Serializer implements ServerSerializerInterface, ClientSerializerIn
         return java.util.UUID.randomUUID().toString();
     }
 
-    public GameMessage createAddPlayerMessage(String playerName) {
-        GameMessage message = new GameMessage();
-        message.setAction("addPlayer");
-        message.setPlayerName(playerName);
-        message.setMessageId(generateMessageId());
-        return message;
+    public GameMessage createAddPlayerMessage(String playerName, String gameId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("gameId", gameId);
+        System.out.println("Creating addPlayer message for player: " + playerName + " in game: " + gameId);
+        return createActionMessage("addPlayer", playerName, params);
     }
 
     public GameMessage createStartGameMessage(String playerName) {

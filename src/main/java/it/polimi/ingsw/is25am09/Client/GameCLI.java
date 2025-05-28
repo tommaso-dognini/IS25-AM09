@@ -563,7 +563,7 @@ public class GameCLI implements UI{
                 commandProcessor.setPlayerName(tempPlayerName);
 
                 // Invia il messaggio di aggiunta del giocatore
-                GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName);
+                GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName, this.gameId);
                 try {
                     // Imposta lo stato di attesa PRIMA di inviare il messaggio
                     synchronized (registrationLock) {
@@ -590,7 +590,7 @@ public class GameCLI implements UI{
             // Nome già impostato, solo per gameId mode
             if (gameId != null) {
                 String playerName = commandProcessor.getPlayerName();
-                GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(playerName);
+                GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(playerName, this.gameId);
                 try {
                     server.execute(addPlayerMessage);
                     printSuccess(ICON_RECONNECT + " Reconnected player to existing game: " + gameId);

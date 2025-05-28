@@ -94,7 +94,6 @@ public class GameGUI extends Application implements UI{
 
     public void setGameId(String gameId) {
         this.gameId = gameId;
-        this.inLobby = false;
     }
 
     public void start(Stage primaryStage) {
@@ -299,10 +298,9 @@ public class GameGUI extends Application implements UI{
             return;
         }
 
-        lobbyInterface = new GUILobbyInterface(messageSender);
+        lobbyInterface = new GUILobbyInterface(messageSender, this);
 
-        lobbyInterface.showLobby(primaryStage).thenAccept(selectedGameId -> {
-            this.gameId = selectedGameId;
+        lobbyInterface.showLobby(primaryStage).thenAccept(selectedGameId -> {;
             this.inLobby = false;
 
             // Stop any animations before proceeding to avoid conflicts
@@ -407,7 +405,8 @@ public class GameGUI extends Application implements UI{
             // commandProcessor.setPlayerName(tempPlayerName); // RIMUOVI QUESTA RIGA!
 
             // ✅ Crea messaggio direttamente con tempPlayerName
-            GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName);
+            System.out.println(this.gameId + " - " + tempPlayerName);
+            GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName, this.gameId);
             try {
                 synchronized (registrationLock) {
                     registrationPending = true;

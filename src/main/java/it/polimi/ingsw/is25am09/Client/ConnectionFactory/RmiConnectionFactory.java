@@ -2,7 +2,6 @@ package it.polimi.ingsw.is25am09.Client.ConnectionFactory;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
 import it.polimi.ingsw.is25am09.Client.GameGUI;
-import it.polimi.ingsw.is25am09.Client.ServerUpdateListener;
 import it.polimi.ingsw.is25am09.Client.ServerUpdateQueue;
 import it.polimi.ingsw.is25am09.Client.UI;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.VirtualServerRmi;
@@ -23,9 +22,14 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * RMI Connection Factory - now much simpler, delegates all logic to RmiServer/RmiClientHandler
+ */
 public class RmiConnectionFactory implements ConnectionFactory {
     private static final int RMI_PORT = 1099;
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
+
+    // Heartbeat configuration
     private static final long HEARTBEAT_INTERVAL_MS = 15000; // Send heartbeat every 15 seconds
 
     private final String host;
@@ -34,8 +38,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
     // Connection components
     private VirtualServerRmi rmiServer;
-    private ServerUpdateQueue guiUpdateQueue; // For GUI
-    private ServerUpdateListener cliUpdateListener; // For CLI
+    private ServerUpdateQueue updateQueue; // Only for GUI
     private VirtualViewRmi clientCallback;
     private String currentClientId;
 
@@ -43,8 +46,9 @@ public class RmiConnectionFactory implements ConnectionFactory {
     private ScheduledExecutorService heartbeatSender;
     private final AtomicBoolean isConnected = new AtomicBoolean(false);
 
-    private boolean lobbyMode = true;
-    private String gameId;
+    // ⭐ RIMOSSI: Non servono più, logica delegata al server
+    // private boolean lobbyMode = true;
+    // private String gameId;
 
     public RmiConnectionFactory(String host, int port) {
         this.host = host;
@@ -57,23 +61,18 @@ public class RmiConnectionFactory implements ConnectionFactory {
         ui.createConnectionWith(this);
     }
 
-    /**
-     * Create connection for GUI using ServerUpdateQueue (same pattern as Socket)
-     */
     public void createGUIConnection(GameGUI gameGUI) {
-        // Initialize the update queue for GUI
-        guiUpdateQueue = new ServerUpdateQueue(gameGUI);
+        updateQueue = new ServerUpdateQueue(gameGUI);
 
         new Thread(() -> {
             try {
                 Registry registry = LocateRegistry.getRegistry(host, RMI_PORT);
                 rmiServer = (VirtualServerRmi) registry.lookup(SERVER_NAME);
 
-                // Create simple callback that uses the queue (like Socket)
-                clientCallback = new GuiCallback(guiUpdateQueue);
+                clientCallback = new GuiCallback(updateQueue);
 
-                // Simple client ID generation
-                currentClientId = "client_" + System.currentTimeMillis();
+                // ⭐ SEMPLIFICATO: usa timestamp per ID unico
+                currentClientId = "gui_" + System.currentTimeMillis();
                 rmiServer.registerClient(currentClientId, clientCallback);
 
                 isConnected.set(true);
@@ -82,7 +81,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
                 System.out.println("RMI GUI connection established to " + host);
                 System.out.println("Client registered with ID: " + currentClientId);
 
-                // Initialize the GUI with this connection factory
                 Platform.runLater(() -> gameGUI.initialize(this));
 
             } catch (Exception e) {
@@ -94,23 +92,16 @@ public class RmiConnectionFactory implements ConnectionFactory {
         }).start();
     }
 
-    /**
-     * Create connection for CLI using ServerUpdateListener (same pattern as Socket)
-     */
     public void createCLIConnection(GameCLI gameCLI) {
         new Thread(() -> {
             try {
                 Registry registry = LocateRegistry.getRegistry(host, RMI_PORT);
                 rmiServer = (VirtualServerRmi) registry.lookup(SERVER_NAME);
 
-                // Create the CLI update listener (works like ServerUpdateQueue)
-                cliUpdateListener = new ServerUpdateListener(gameCLI);
+                clientCallback = new CliCallback(gameCLI);
 
-                // Create simple callback that uses the listener (like Socket)
-                clientCallback = new CliCallback(cliUpdateListener);
-
-                // Simple client ID generation
-                currentClientId = "client_" + System.currentTimeMillis();
+                // ⭐ SEMPLIFICATO: usa timestamp per ID unico
+                currentClientId = "cli_" + System.currentTimeMillis();
                 rmiServer.registerClient(currentClientId, clientCallback);
 
                 isConnected.set(true);
@@ -119,7 +110,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
                 System.out.println("RMI CLI connection established to " + host);
                 System.out.println("CLI client registered with ID: " + currentClientId);
 
-                // Set the server and initialize CLI
                 gameCLI.setServer(new ServerWrapper());
                 gameCLI.initialize(this);
 
@@ -159,24 +149,20 @@ public class RmiConnectionFactory implements ConnectionFactory {
         isConnected.set(false);
         System.out.println("RMI connection lost, attempting cleanup");
 
-        if (guiUpdateQueue != null) {
-            guiUpdateQueue.enqueueError("Lost connection to RMI server");
-        }
-        if (cliUpdateListener != null) {
-            cliUpdateListener.enqueueError("Lost connection to RMI server");
+        if (updateQueue != null) {
+            updateQueue.enqueueError("Lost connection to RMI server");
         }
     }
 
     @Override
     public ServerUpdateQueue getUpdateQueue() {
-        return guiUpdateQueue; // Will be null for CLI
+        return updateQueue; // null for CLI
     }
 
     @Override
     public void closeConnection() {
         isConnected.set(false);
 
-        // Stop heartbeat sender
         if (heartbeatSender != null && !heartbeatSender.isShutdown()) {
             heartbeatSender.shutdown();
             try {
@@ -189,7 +175,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
             }
         }
 
-        // Unregister from RMI server
         if (rmiServer != null && currentClientId != null) {
             try {
                 rmiServer.unregisterClient(currentClientId);
@@ -198,16 +183,10 @@ public class RmiConnectionFactory implements ConnectionFactory {
             }
         }
 
-        // Shutdown queues/listeners
-        if (guiUpdateQueue != null) {
-            guiUpdateQueue.shutdown();
+        if (updateQueue != null) {
+            updateQueue.shutdown();
         }
 
-        if (cliUpdateListener != null) {
-            cliUpdateListener.shutdown();
-        }
-
-        // Cleanup RMI callback
         if (clientCallback != null) {
             try {
                 UnicastRemoteObject.unexportObject(clientCallback, true);
@@ -222,19 +201,11 @@ public class RmiConnectionFactory implements ConnectionFactory {
         return new ServerWrapper();
     }
 
-    public void setLobbyMode(boolean lobbyMode) {
-        this.lobbyMode = lobbyMode;
-    }
+    // ⭐ METODI RIMOSSI - Non servono più
+    // public void setLobbyMode(boolean lobbyMode) { ... }
+    // public void setGameId(String gameId) { ... }
 
-    public void setGameId(String gameId) {
-        this.gameId = gameId;
-        this.lobbyMode = false;
-    }
-
-    /**
-     * Simple GUI callback that just forwards messages to the queue (like Socket)
-     * Now implements the new VirtualViewRmi interface with name confirmation methods
-     */
+    // ⭐ CALLBACKS SEMPLIFICATE - Solo forwarding dei messaggi
     private class GuiCallback extends UnicastRemoteObject implements VirtualViewRmi {
         private static final long serialVersionUID = 1L;
         private final ServerUpdateQueue queue;
@@ -279,89 +250,45 @@ public class RmiConnectionFactory implements ConnectionFactory {
         public void ping() throws RemoteException {
             // Just return normally - this is the ping response
         }
-
-        @Override
-        public void onPlayerNameAccepted(String playerName) throws RemoteException {
-            // Player name was accepted - just log it
-            // The server handles all the lobby/game transition logic
-            System.out.println("✅ Player name accepted: " + playerName);
-        }
-
-        @Override
-        public void onPlayerNameRejected(String playerName, String reason) throws RemoteException {
-            // Player name was rejected - show error but client stays in lobby for retry
-            queue.enqueueError("❌ Name '" + playerName + "' rejected: " + reason + "\nYou can try again with a different name.");
-            System.out.println("❌ Player name rejected: " + playerName + " - " + reason);
-        }
     }
 
-    /**
-     * Simple CLI callback that just forwards messages to the listener (like Socket)
-     * Now implements the new VirtualViewRmi interface with name confirmation methods
-     */
     private class CliCallback extends UnicastRemoteObject implements VirtualViewRmi {
         private static final long serialVersionUID = 1L;
-        private final ServerUpdateListener listener;
+        private final GameCLI cli;
 
-        public CliCallback(ServerUpdateListener listener) throws RemoteException {
+        public CliCallback(GameCLI cli) throws RemoteException {
             super();
-            this.listener = listener;
+            this.cli = cli;
         }
 
         @Override
         public void showStateUpdate(StateUpdateMessage stateUpdate) throws RemoteException {
             if (!isConnected.get()) return;
 
-            try {
-                String json = serializer.serializeStateUpdateMessage(stateUpdate);
-                listener.enqueueGameUpdate(json);
-            } catch (Exception e) {
-                System.err.println("Error processing state update: " + e.getMessage());
-            }
+            cli.handleStateUpdate(stateUpdate);
         }
 
         @Override
         public void showGameUpdate(GameUpdateMessage update) throws RemoteException {
             if (!isConnected.get()) return;
 
-            try {
-                String json = serializer.serializeGameUpdateMessage(update);
-                listener.enqueueGameUpdate(json);
-            } catch (Exception e) {
-                System.err.println("Error processing game update: " + e.getMessage());
-            }
+            cli.handleGameUpdate(update);
         }
 
         @Override
         public void reportError(String details) throws RemoteException {
             if (!isConnected.get()) return;
 
-            listener.enqueueError(details);
+            cli.reportError(details);
         }
 
         @Override
         public void ping() throws RemoteException {
             // Just return normally - this is the ping response
         }
-
-        @Override
-        public void onPlayerNameAccepted(String playerName) throws RemoteException {
-            // Player name was accepted - just log it
-            // The server handles all the lobby/game transition logic
-            System.out.println("✅ Player name accepted: " + playerName);
-        }
-
-        @Override
-        public void onPlayerNameRejected(String playerName, String reason) throws RemoteException {
-            // Player name was rejected - show error but client stays in lobby for retry
-            listener.enqueueError("❌ Name '" + playerName + "' rejected: " + reason + "\nYou can try again with a different name.");
-            System.out.println("❌ Player name rejected: " + playerName + " - " + reason);
-        }
     }
 
-    /**
-     * Simple server wrapper that just forwards messages (like Socket)
-     */
+    // ⭐ SERVER WRAPPER - MANTIENE PROTOCOLLO RMI STANDARD
     private class ServerWrapper implements VirtualServer {
         @Override
         public void execute(GameMessage message) throws RemoteException {
@@ -373,6 +300,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
                     " (playerName: " + message.getPlayerName() +
                     ", gameId: " + message.getGameId() + ")");
 
+            // ⭐ PROTOCOLLO RMI STANDARD - senza modifiche
             rmiServer.execute(message);
         }
     }
