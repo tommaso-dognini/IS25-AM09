@@ -14,3 +14,5 @@ TESTED:
 - OpenSpaceCard (Ric)
 - EpidemyCard (Ric)
 - MeteorShowerCard (Ric)
+- Pirates (Filo)
+- 
