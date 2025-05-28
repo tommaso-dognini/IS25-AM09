@@ -2696,7 +2696,7 @@ public class Game implements GameInterface, Serializable {
 
                 if(flightBoard.getRockets().size() == this.getPlayers().size()) {
                     this.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
-                    this.setState(this.getStatesMap().get("REWARD"));
+                    this.setState(this.getStatesMap().get("DRAWING"));
                 }
             } catch (Exception e) {
                 sendErrorMessage(player.getName(), e.getMessage());

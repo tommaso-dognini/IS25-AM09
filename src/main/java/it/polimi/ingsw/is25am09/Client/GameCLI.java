@@ -106,9 +106,6 @@ public class GameCLI implements UI{
     private void initializeLocalModel() {
         localModel.put("flightboard_positions", new HashMap<>());
         localModel.put("hourglass_position", 0);
-        localModel.put("reward_for_winners", new ArrayList<>());
-        localModel.put("reward_for_best_ship", 0);
-        localModel.put("reward_for_resources", new HashMap<>());
         localModel.put("assembling_board", new HashMap<>());
         localModel.put("your_ship_board", new HashMap<>());
         localModel.put("other_ship_boards", new HashMap<>());
@@ -147,6 +144,15 @@ public class GameCLI implements UI{
         localModel.put("battery_map", new HashMap<>());
         localModel.put("crew_map", new HashMap<>());
 
+        localModel.put("players_who_voted", new ArrayList<>());
+        localModel.put("current_votes", new HashMap<>());
+        localModel.put("final_ranking", new ArrayList<>());
+        localModel.put("best_ship_votes", new HashMap<>());
+        localModel.put("best_ship_winner", "");
+        localModel.put("score_breakdown", new HashMap<>());
+        localModel.put("reward_for_winners", new ArrayList<>());
+        localModel.put("reward_for_best_ship", 0);
+        localModel.put("reward_for_resources", new HashMap<>());
     }
 
     @Override

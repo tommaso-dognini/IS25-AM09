@@ -7,6 +7,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * The {@code RewardState} class represents the final state of the game where rewards are calculated and the winner is determined.
@@ -548,8 +549,23 @@ public class RewardState implements State {
         // CORRETTO: incrementa i voti del giocatore votato, non del votante
         votes.put(playerWithBestShip, votes.get(playerWithBestShip) + 1);
 
-        // Notifica che il voto è stato registrato
-        game.sendConfirmMessage(player.getName(), "Vote registered for " + playerWithBestShip.getName());
+        game.sendModelUpdate(game.createUpdateWithBuilder(
+                "VOTE_CAST",
+                player.getName() + " voted for " + playerWithBestShip.getName(),
+                true,
+                null,
+                message -> {
+                    message.addModelUpdate("players_who_voted", playersWhoVoted.stream().map(Player::getName).collect(Collectors.toList()));
+
+                    // Risultati parziali del voto (opzionale)
+                    Map<String, Integer> currentVotes = new HashMap<>();
+                    for (Map.Entry<Player, Integer> entry : votes.entrySet()) {
+                        currentVotes.put(entry.getKey().getName(), entry.getValue());
+                    }
+                    message.addModelUpdate("current_votes", currentVotes);
+                }
+        ));
+
 
         // Se tutti hanno votato, calcola i risultati finali
         if (playersWhoVoted.size() == this.game.getAllPlayers().size()) {
@@ -625,8 +641,111 @@ public class RewardState implements State {
             p.setNumCosmicCredits(numCosmicCredit);
         }
 
+        sendFinalResultsUpdate();
+
         // SHOW RANKING
         showFinalRanking();
+
+
+    }
+
+    private void sendFinalResultsUpdate() {
+        // 1. Classifica finale ordinata
+        List<Map<String, Object>> finalRanking = new ArrayList<>();
+        List<Player> orderedPlayers = this.game.getAllPlayers().stream()
+                .sorted(Comparator.comparingInt(Player::getNumCosmicCredits).reversed())
+                .collect(Collectors.toList());
+
+        for (int i = 0; i < orderedPlayers.size(); i++) {
+            Player p = orderedPlayers.get(i);
+            Map<String, Object> playerData = new HashMap<>();
+            playerData.put("rank", i + 1);
+            playerData.put("name", p.getName());
+            playerData.put("credits", p.getNumCosmicCredits());
+            playerData.put("active", this.game.getPlayers().contains(p));
+            finalRanking.add(playerData);
+        }
+
+        // 2. Risultati del voto per best ship
+        Map<String, Integer> bestShipVotes = new HashMap<>();
+        String bestShipWinner = null;
+        int maxVotes = 0;
+
+        for (Map.Entry<Player, Integer> entry : votes.entrySet()) {
+            String playerName = entry.getKey().getName();
+            int voteCount = entry.getValue();
+            bestShipVotes.put(playerName, voteCount);
+
+            if (voteCount > maxVotes) {
+                maxVotes = voteCount;
+                bestShipWinner = playerName;
+            }
+        }
+
+        // 3. Dettaglio dei punteggi (opzionale ma molto utile)
+        Map<String, Object> scoreBreakdown = new HashMap<>();
+        Map<Rocket, Integer> rocketsPositions = this.game.getFlightBoard().getRocketsPositions();
+        List<Player> sortedByPosition = rocketsPositions.entrySet().stream()
+                .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
+                .map(entry -> entry.getKey().getPlayer())
+                .collect(Collectors.toList());
+
+        for (Player p : this.game.getAllPlayers()) {
+            Map<String, Object> breakdown = new HashMap<>();
+
+            // Position reward
+            int positionIndex = sortedByPosition.indexOf(p);
+            int positionReward = positionIndex >= 0 && positionIndex < this.game.getFlightBoard().getRewardForWinners().size()
+                    ? this.game.getFlightBoard().getRewardForWinners().get(positionIndex) : 0;
+            breakdown.put("position_reward", positionReward);
+            breakdown.put("position_rank", positionIndex + 1);
+
+            // Resource rewards
+            Map<ResourceType, Integer> resourcesMap = p.getShipBoard().getTotalResourcesMap();
+            int totalResourceReward = 0;
+            for (ResourceType r : resourcesMap.keySet()) {
+                int resourceReward = resourcesMap.get(r) * this.game.getFlightBoard().getRewardForResources().get(r);
+                if (!this.game.getPlayers().contains(p)) {
+                    resourceReward /= 2; // Giocatori inattivi ricevono metà
+                }
+                totalResourceReward += resourceReward;
+            }
+            breakdown.put("resource_reward", totalResourceReward);
+
+            // Best ship bonus
+            int bestShipBonus = p.getName().equals(bestShipWinner) && maxVotes > 0
+                    ? this.game.getFlightBoard().getRewardForBestShip() : 0;
+            breakdown.put("best_ship_bonus", bestShipBonus);
+
+            // Penalties
+            int penalties = p.getShipBoard().getNumberOfSlushComponents();
+            breakdown.put("penalties", penalties);
+
+            // Final calculation
+            breakdown.put("final_credits", p.getNumCosmicCredits());
+
+            scoreBreakdown.put(p.getName(), breakdown);
+        }
+
+        // Invia tutto insieme
+        String finalBestShipWinner = bestShipWinner;
+        game.sendModelUpdate(game.createUpdateWithBuilder(
+                "FINAL_RESULTS",
+                "Final game results calculated",
+                true,
+                null,
+                message -> {
+                    message.addModelUpdate("final_ranking", finalRanking);
+                    message.addModelUpdate("best_ship_votes", bestShipVotes);
+                    message.addModelUpdate("best_ship_winner", finalBestShipWinner);
+                    message.addModelUpdate("score_breakdown", scoreBreakdown);
+
+                    // Aggiungi anche i dati delle reward per la GUI
+                    message.addModelUpdate("reward_for_winners", this.game.getFlightBoard().getRewardForWinners());
+                    message.addModelUpdate("reward_for_best_ship", this.game.getFlightBoard().getRewardForBestShip());
+                    message.addModelUpdate("reward_for_resources", this.game.getFlightBoard().getRewardForResources());
+                }
+        ));
     }
 
     /**
