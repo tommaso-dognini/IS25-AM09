@@ -112,6 +112,7 @@ public class ServerUpdateQueue {
                     jsonMessage.contains("SHIP_BOARD_INIT") ||
                     jsonMessage.contains("ASSEMBLING_BOARD_UPDATE") ||
                     jsonMessage.contains("POSITIONS_UPDATED") ||
+                    jsonMessage.contains("UPDATE_POSITIONS") ||
                     jsonMessage.contains("SHIP_BOARD_UPDATE") ||
                     jsonMessage.contains("OTHER_PLAYER_UPDATED_SHIPBOARD");
 

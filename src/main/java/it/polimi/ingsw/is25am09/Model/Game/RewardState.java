@@ -75,9 +75,6 @@ public class RewardState implements State {
     public RewardState(Game game) {
         this.game = game;
         votes = new HashMap<>();
-        for (Player player : game.getAllPlayers()) {
-            votes.put(player, 0);
-        }
         playersWhoVoted = new ArrayList<>();
     }
 
@@ -538,6 +535,12 @@ public class RewardState implements State {
     public void chooseBestShip(Player player, Player playerWithBestShip) throws Exception {
         if (playersWhoVoted.contains(player)) {
             throw new Exception("You have already voted");
+        }
+
+        if(playersWhoVoted.isEmpty()) {
+            for (Player p : game.getAllPlayers()) {
+                getVotes().put(p, 0);
+            }
         }
 
         playersWhoVoted.add(player);

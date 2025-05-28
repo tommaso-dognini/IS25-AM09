@@ -861,34 +861,44 @@ public class RewardPane extends GameStatePane {
         String selectedPlayer = playersListView.getSelectionModel().getSelectedItem();
 
         if (selectedPlayer == null || selectedPlayer.isEmpty()) {
-            gameGUI.showError("Please select a player's spacecraft to award the best design prize");
+            // Use Platform.runLater to show error outside of animation cycle
+            Platform.runLater(() -> gameGUI.showError("Please select a player's spacecraft to award the best design prize"));
             return;
         }
 
-        // ✅ Controllo semplice e diretto
+        // Check if already voted
         if (hasVoted) {
-            gameGUI.showError("You have already cast your vote!");
+            Platform.runLater(() -> gameGUI.showError("You have already cast your vote!"));
             return;
         }
 
-        // ✅ Imposta immediatamente che hai votato
+        // Set voted flag immediately
         hasVoted = true;
 
-        // Aggiorna subito l'UI
+        // Update UI
         chooseBestShipButton.setDisable(true);
         chooseBestShipButton.setText("Voting...");
         updateInstructionText();
 
-        // Animazione celebrativa
+        // Create celebration effect
         createCelebrationEffect();
 
-        // Processo il comando dopo l'effetto
-        javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(Duration.seconds(0.5));
-        pause.setOnFinished(e -> {
-            gameGUI.processCommand("chooseBestShip", selectedPlayer);
-            chooseBestShipButton.setText("Vote Cast!");
-        });
-        pause.play();
+        // Process command after a delay, but don't use animation handlers directly
+        // Instead, schedule it separately with Platform.runLater
+        new Thread(() -> {
+            try {
+                // Wait a bit for visual effect
+                Thread.sleep(800);
+
+                // Use Platform.runLater to run UI updates and game commands on JavaFX thread
+                Platform.runLater(() -> {
+                    gameGUI.processCommand("chooseBestShip", selectedPlayer);
+                    chooseBestShipButton.setText("Vote Cast!");
+                });
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }).start();
     }
 
 

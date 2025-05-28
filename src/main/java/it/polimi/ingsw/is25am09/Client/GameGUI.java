@@ -539,6 +539,7 @@ public class GameGUI extends Application implements UI{
                 !Objects.equals(currentState, "ASSEMBLING") &&
                 !Objects.equals(currentState, "LEAVE") &&
                 !Objects.equals(currentState, "SHIPCHECKING") &&
+                !Objects.equals(currentState, "REWARD") &&
                 !Objects.equals(currentState, "INHABITANTSPLACING")) {
 
             if (!message.getPlayerName().equals(currentPlayer)) {
@@ -895,6 +896,7 @@ public class GameGUI extends Application implements UI{
         }
         else if ("ASSEMBLING_BOARD_UPDATE".equals(update.getMessageType()) ||
                 "SHIP_BOARD_INIT".equals(update.getMessageType()) ||
+                "UPDATE_POSITIONS".equals(update.getMessageType()) ||
                 "POSITIONS_UPDATED".equals(update.getMessageType()) ||
                 "OTHER_PLAYER_UPDATED_SHIPBOARD".equals(update.getMessageType()) ||
                 "SHIP_BOARD_UPDATE".equals(update.getMessageType())) {
