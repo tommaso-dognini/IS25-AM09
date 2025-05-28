@@ -233,6 +233,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
     /**
      * Simple GUI callback that just forwards messages to the queue (like Socket)
+     * Now implements the new VirtualViewRmi interface with name confirmation methods
      */
     private class GuiCallback extends UnicastRemoteObject implements VirtualViewRmi {
         private static final long serialVersionUID = 1L;
@@ -278,10 +279,25 @@ public class RmiConnectionFactory implements ConnectionFactory {
         public void ping() throws RemoteException {
             // Just return normally - this is the ping response
         }
+
+        @Override
+        public void onPlayerNameAccepted(String playerName) throws RemoteException {
+            // Player name was accepted - just log it
+            // The server handles all the lobby/game transition logic
+            System.out.println("✅ Player name accepted: " + playerName);
+        }
+
+        @Override
+        public void onPlayerNameRejected(String playerName, String reason) throws RemoteException {
+            // Player name was rejected - show error but client stays in lobby for retry
+            queue.enqueueError("❌ Name '" + playerName + "' rejected: " + reason + "\nYou can try again with a different name.");
+            System.out.println("❌ Player name rejected: " + playerName + " - " + reason);
+        }
     }
 
     /**
      * Simple CLI callback that just forwards messages to the listener (like Socket)
+     * Now implements the new VirtualViewRmi interface with name confirmation methods
      */
     private class CliCallback extends UnicastRemoteObject implements VirtualViewRmi {
         private static final long serialVersionUID = 1L;
@@ -326,6 +342,20 @@ public class RmiConnectionFactory implements ConnectionFactory {
         @Override
         public void ping() throws RemoteException {
             // Just return normally - this is the ping response
+        }
+
+        @Override
+        public void onPlayerNameAccepted(String playerName) throws RemoteException {
+            // Player name was accepted - just log it
+            // The server handles all the lobby/game transition logic
+            System.out.println("✅ Player name accepted: " + playerName);
+        }
+
+        @Override
+        public void onPlayerNameRejected(String playerName, String reason) throws RemoteException {
+            // Player name was rejected - show error but client stays in lobby for retry
+            listener.enqueueError("❌ Name '" + playerName + "' rejected: " + reason + "\nYou can try again with a different name.");
+            System.out.println("❌ Player name rejected: " + playerName + " - " + reason);
         }
     }
 

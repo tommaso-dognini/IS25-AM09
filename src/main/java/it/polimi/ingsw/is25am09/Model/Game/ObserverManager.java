@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Model.Game;
 
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.VirtualViewRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
@@ -22,6 +23,7 @@ import java.util.LinkedList;
  *   <li>Tracks the current state, player, card, and internal state for the game.</li>
  *   <li>Handles cleanup and shutdown notifications for the game.</li>
  *   <li>Manages pending connections awaiting name verification.</li>
+ *   <li>Handles RMI name confirmation/rejection through VirtualViewRmi callbacks.</li>
  * </ul>
  *
  * @see it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView
@@ -91,6 +93,7 @@ public class ObserverManager {
     /**
      * NUOVO: Conferma il nome del giocatore e sposta la prima connessione in attesa
      * alla mappa delle connessioni attive.
+     * UPDATED: Now handles RMI connections by calling their onPlayerNameAccepted method.
      *
      * @param playerName the confirmed player name
      * @return true if a pending connection was found and confirmed, false otherwise
@@ -109,6 +112,15 @@ public class ObserverManager {
             // Se la coda è vuota, rimuovila dalla mappa
             if (queue.isEmpty()) {
                 pendingConnections.remove(playerName);
+            }
+
+            // NEW: If this is an RMI connection, call the confirmation callback
+            if (connection instanceof VirtualViewRmi) {
+                try {
+                    ((VirtualViewRmi) connection).onPlayerNameAccepted(playerName);
+                } catch (Exception e) {
+                    System.err.println("Error calling RMI name acceptance callback: " + e.getMessage());
+                }
             }
 
             // Aggiungi alla mappa delle connessioni attive
@@ -137,6 +149,7 @@ public class ObserverManager {
     /**
      * NUOVO: Rifiuta il nome del giocatore e invia un messaggio di errore a tutte
      * le connessioni in attesa per quel nome.
+     * UPDATED: Now handles RMI connections by calling their onPlayerNameRejected method.
      *
      * @param playerName the rejected player name
      * @param errorMessage the error message to send
@@ -156,7 +169,13 @@ public class ObserverManager {
             while (!queue.isEmpty()) {
                 VirtualView connection = queue.poll();
                 try {
-                    connection.reportError(errorMessage);
+                    // NEW: If this is an RMI connection, call the rejection callback
+                    if (connection instanceof VirtualViewRmi) {
+                        ((VirtualViewRmi) connection).onPlayerNameRejected(playerName, errorMessage);
+                    } else {
+                        // For Socket connections, send error as before
+                        connection.reportError(errorMessage);
+                    }
                     System.out.println("Sent rejection message to pending connection for name '" + playerName + "'");
                 } catch (Exception e) {
                     System.err.println("Error sending rejection message to pending connection: " + e.getMessage());

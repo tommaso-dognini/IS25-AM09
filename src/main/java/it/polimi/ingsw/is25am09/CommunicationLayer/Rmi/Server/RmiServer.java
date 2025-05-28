@@ -5,6 +5,7 @@ import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Server.GameManager;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.VirtualServerRmi;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.VirtualViewRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
@@ -36,6 +37,10 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     private final Map<String, VirtualViewRmi> lobbyClients;
     private final Map<VirtualViewRmi, String> callbackToGameId;
     private final Map<String, String> clientToGame;
+
+    // NEW: Track pending player names for each client
+    private final Map<String, String> clientToPendingPlayerName;
+
     private final AtomicLong connectionCounter = new AtomicLong(0);
 
     // Heartbeat system
@@ -49,6 +54,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         this.lobbyClients = new HashMap<>();
         this.callbackToGameId = new HashMap<>();
         this.clientToGame = new HashMap<>();
+        this.clientToPendingPlayerName = new HashMap<>();
 
         // Initialize heartbeat system
         this.heartbeatExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -224,7 +230,6 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         System.out.println("Client registered in lobby: " + clientId);
     }
 
-
     @Override
     public void execute(GameMessage message) {
         // Update last seen time for the sender
@@ -271,7 +276,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     }
 
     private void handleGameMessage(String playerName, GameMessage message) {
-        // For addPlayer without gameId, search among active callbacks
+        // For addPlayer, handle specially - don't remove from lobby yet
         if ("addPlayer".equals(message.getAction())) {
             handleAddPlayerMessage(playerName, message);
             return;
@@ -292,6 +297,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         gameController.createAndAddToPileCommand(message);
     }
 
+    // MODIFIED: Don't remove from lobby immediately
     private void handleAddPlayerMessage(String playerName, GameMessage message) {
         // Find the callback of the client that needs to do addPlayer
         VirtualViewRmi clientCallback = null;
@@ -322,26 +328,63 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
             return;
         }
 
-        // Now process normally
         GameController gameController = gameManager.getGame(gameId);
         if (gameController == null) {
             System.err.println("Game not found: " + gameId);
             return;
         }
 
-        // Remove from lobby and register pending connection in game
+        // NEW: Store the pending player name but DON'T remove from lobby yet
+        clientToPendingPlayerName.put(clientId, playerName);
+
+        // Add pending connection and process the command
+        gameController.addPendingConnection(playerName, clientCallback);
+        gameController.createAndAddToPileCommand(message);
+
+        System.out.println("Player " + playerName + " requested to join game " + gameId + " (pending verification - staying in lobby)");
+    }
+
+    // NEW: Method called when player name is accepted
+    public void confirmPlayerName(String clientId, String playerName) {
+        System.out.println("Confirming player name: " + playerName + " for client: " + clientId);
+
+        // Find the gameId
+        VirtualViewRmi clientCallback;
+        synchronized (lobbyClients) {
+            clientCallback = lobbyClients.get(clientId);
+        }
+
+        if (clientCallback == null) {
+            System.err.println("Client not found in lobby for confirmation: " + clientId);
+            return;
+        }
+
+        String gameId = callbackToGameId.get(clientCallback);
+        if (gameId == null) {
+            System.err.println("No game found for client during confirmation: " + clientId);
+            return;
+        }
+
+        // NOW remove from lobby and add to game
         synchronized (lobbyClients) {
             lobbyClients.remove(clientId);
         }
         gameManager.removeFromLobby(clientId);
 
         clientToGame.put(playerName, gameId);
+        clientToPendingPlayerName.remove(clientId);
 
-        // NUOVO: Usa addPendingConnection invece di associateConnectionWithPlayer
-        gameController.addPendingConnection(playerName, clientCallback);
-        gameController.createAndAddToPileCommand(message);
+        System.out.println("Player " + playerName + " confirmed and moved to game " + gameId);
+    }
 
-        System.out.println("Player " + playerName + " requested to join game " + gameId + " (pending verification)");
+    // NEW: Method called when player name is rejected
+    public void rejectPlayerName(String clientId, String playerName, String reason) {
+        System.out.println("Rejecting player name: " + playerName + " for client: " + clientId + " - Reason: " + reason);
+
+        // Remove from pending but keep in lobby so they can try again
+        clientToPendingPlayerName.remove(clientId);
+
+        System.out.println("Player " + playerName + " rejected, client " + clientId + " remains in lobby");
     }
 
     @Override
@@ -355,6 +398,12 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         VirtualViewRmi removedCallback;
         synchronized (lobbyClients) {
             removedCallback = lobbyClients.remove(clientId);
+        }
+
+        // Clean up pending player name
+        String pendingPlayerName = clientToPendingPlayerName.remove(clientId);
+        if (pendingPlayerName != null) {
+            System.out.println("Removed pending player name: " + pendingPlayerName + " for client: " + clientId);
         }
 
         // Find if this client was in a game
@@ -378,7 +427,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
                         game.getGame().gameQuitGame(disconnectedPlayer);
                         System.out.println("RMI Client " + clientId + " disconnected from game " + gameId);
                     } else {
-                        // NUOVO: Player might have been pending verification
+                        // Player might have been pending verification
                         game.getGame().getObserverManager().removePendingConnection(removedCallback);
                         game.getGame().getObserverManager().removePlayerConnection(clientId);
                         System.out.println("RMI Client " + clientId + " removed (pending or not found)");
@@ -399,6 +448,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
 
         System.out.println("Client unregistered: " + clientId);
     }
+
     private String generateConnectionId(String playerName) {
         return "rmi_" + playerName + "_" + connectionCounter.incrementAndGet();
     }
@@ -435,6 +485,91 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
 
         @Override
         public void ping() throws RemoteException {
+        }
+    }
+
+    // Inner classes for GUI and CLI callbacks with new methods
+    public class GuiCallback extends UnicastRemoteObject implements VirtualViewRmi {
+        private static final long serialVersionUID = 1L;
+        private final VirtualViewRmi originalCallback;
+        private final String clientId;
+
+        public GuiCallback(VirtualViewRmi originalCallback, String clientId) throws RemoteException {
+            super();
+            this.originalCallback = originalCallback;
+            this.clientId = clientId;
+        }
+
+        @Override
+        public void showStateUpdate(StateUpdateMessage stateUpdate) throws RemoteException {
+            originalCallback.showStateUpdate(stateUpdate);
+        }
+
+        @Override
+        public void showGameUpdate(GameUpdateMessage update) throws RemoteException {
+            originalCallback.showGameUpdate(update);
+        }
+
+        @Override
+        public void reportError(String details) throws RemoteException {
+            originalCallback.reportError(details);
+        }
+
+        @Override
+        public void ping() throws RemoteException {
+            originalCallback.ping();
+        }
+
+        @Override
+        public void onPlayerNameAccepted(String playerName) throws RemoteException {
+            confirmPlayerName(clientId, playerName);
+        }
+
+        @Override
+        public void onPlayerNameRejected(String playerName, String reason) throws RemoteException {
+            rejectPlayerName(clientId, playerName, reason);
+        }
+    }
+
+    public class CliCallback extends UnicastRemoteObject implements VirtualViewRmi {
+        private static final long serialVersionUID = 1L;
+        private final VirtualViewRmi originalCallback;
+        private final String clientId;
+
+        public CliCallback(VirtualViewRmi originalCallback, String clientId) throws RemoteException {
+            super();
+            this.originalCallback = originalCallback;
+            this.clientId = clientId;
+        }
+
+        @Override
+        public void showStateUpdate(StateUpdateMessage stateUpdate) throws RemoteException {
+            originalCallback.showStateUpdate(stateUpdate);
+        }
+
+        @Override
+        public void showGameUpdate(GameUpdateMessage update) throws RemoteException {
+            originalCallback.showGameUpdate(update);
+        }
+
+        @Override
+        public void reportError(String details) throws RemoteException {
+            originalCallback.reportError(details);
+        }
+
+        @Override
+        public void ping() throws RemoteException {
+            originalCallback.ping();
+        }
+
+        @Override
+        public void onPlayerNameAccepted(String playerName) throws RemoteException {
+            confirmPlayerName(clientId, playerName);
+        }
+
+        @Override
+        public void onPlayerNameRejected(String playerName, String reason) throws RemoteException {
+            rejectPlayerName(clientId, playerName, reason);
         }
     }
 }
