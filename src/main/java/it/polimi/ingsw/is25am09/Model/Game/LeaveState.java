@@ -52,6 +52,13 @@ public class LeaveState implements State {
         }
         this.game.gameQuitGame(player);
         numPlayers--;
+        if (counter==numPlayers){
+            counter = 0;
+            numPlayers = 0;
+            if(this.game.getPlayers().isEmpty()){
+                this.game.setState(this.game.getStatesMap().get("DRAWING"));
+            }
+        }
     }
 
     /**
@@ -70,7 +77,9 @@ public class LeaveState implements State {
         if (counter==numPlayers){
             counter = 0;
             numPlayers = 0;
-            this.game.setState(this.game.getStatesMap().get("DRAWING"));
+            if(this.game.getPlayers().isEmpty()){
+                this.game.setState(this.game.getStatesMap().get("DRAWING"));
+            }
         }
     }
 
@@ -89,7 +98,9 @@ public class LeaveState implements State {
         if (counter==numPlayers){
             counter = 0;
             numPlayers = 0;
-            this.game.setState(this.game.getStatesMap().get("DRAWING"));
+            if(this.game.getPlayers().isEmpty()){
+                this.game.setState(this.game.getStatesMap().get("DRAWING"));
+            }
         }
     }
 

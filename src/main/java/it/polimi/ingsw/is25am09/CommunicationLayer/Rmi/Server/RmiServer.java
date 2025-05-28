@@ -224,60 +224,6 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         System.out.println("Client registered in lobby: " + clientId);
     }
 
-    @Override
-    public void unregisterClient(String clientId) {
-        System.out.println("Unregistering client: " + clientId);
-
-        // Remove from heartbeat tracking
-        clientLastSeen.remove(clientId);
-
-        // Remove from lobby
-        VirtualViewRmi removedCallback;
-        synchronized (lobbyClients) {
-            removedCallback = lobbyClients.remove(clientId);
-        }
-
-        // Find if this client was in a game
-        String gameId = clientToGame.remove(clientId);
-        if (gameId != null) {
-            // Client was in a game
-            GameController game = gameManager.getGame(gameId);
-            if (game != null) {
-                try {
-                    // Find the player in the game that corresponds to this clientId
-                    Player disconnectedPlayer = null;
-                    for (Player player : game.getGame().getPlayers()) {
-                        if (player.getName().equals(clientId)) {
-                            disconnectedPlayer = player;
-                            break;
-                        }
-                    }
-
-                    if (disconnectedPlayer != null) {
-                        // Involuntary disconnection - call gameQuitGame
-                        game.getGame().gameQuitGame(disconnectedPlayer);
-                        System.out.println("RMI Client " + clientId + " disconnected from game " + gameId);
-                    } else {
-                        // Fallback: remove only the connection
-                        game.getGame().getObserverManager().removePlayerConnection(clientId);
-                        System.out.println("RMI Client " + clientId + " connection removed (player not found)");
-                    }
-
-                } catch (Exception e) {
-                    System.err.println("Error handling RMI disconnection for client " + clientId + ": " + e.getMessage());
-                    e.printStackTrace();
-                }
-            }
-        } else {
-            // Was only in lobby
-            gameManager.removeFromLobby(clientId);
-        }
-
-        // Cleanup maps
-        callbackToGameId.entrySet().removeIf(entry -> gameId != null && gameId.equals(entry.getValue()));
-
-        System.out.println("Client unregistered: " + clientId);
-    }
 
     @Override
     public void execute(GameMessage message) {
@@ -383,19 +329,76 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
             return;
         }
 
-        // Remove from lobby and register in game
+        // Remove from lobby and register pending connection in game
         synchronized (lobbyClients) {
             lobbyClients.remove(clientId);
         }
         gameManager.removeFromLobby(clientId);
 
         clientToGame.put(playerName, gameId);
-        gameController.associateConnectionWithPlayer(playerName, clientCallback);
+
+        // NUOVO: Usa addPendingConnection invece di associateConnectionWithPlayer
+        gameController.addPendingConnection(playerName, clientCallback);
         gameController.createAndAddToPileCommand(message);
 
-        System.out.println("Player " + playerName + " added to game " + gameId);
+        System.out.println("Player " + playerName + " requested to join game " + gameId + " (pending verification)");
     }
 
+    @Override
+    public void unregisterClient(String clientId) {
+        System.out.println("Unregistering client: " + clientId);
+
+        // Remove from heartbeat tracking
+        clientLastSeen.remove(clientId);
+
+        // Remove from lobby
+        VirtualViewRmi removedCallback;
+        synchronized (lobbyClients) {
+            removedCallback = lobbyClients.remove(clientId);
+        }
+
+        // Find if this client was in a game
+        String gameId = clientToGame.remove(clientId);
+        if (gameId != null) {
+            // Client was in a game
+            GameController game = gameManager.getGame(gameId);
+            if (game != null) {
+                try {
+                    // Find the player in the game that corresponds to this clientId
+                    Player disconnectedPlayer = null;
+                    for (Player player : game.getGame().getPlayers()) {
+                        if (player.getName().equals(clientId)) {
+                            disconnectedPlayer = player;
+                            break;
+                        }
+                    }
+
+                    if (disconnectedPlayer != null) {
+                        // Player was confirmed - involuntary disconnection
+                        game.getGame().gameQuitGame(disconnectedPlayer);
+                        System.out.println("RMI Client " + clientId + " disconnected from game " + gameId);
+                    } else {
+                        // NUOVO: Player might have been pending verification
+                        game.getGame().getObserverManager().removePendingConnection(removedCallback);
+                        game.getGame().getObserverManager().removePlayerConnection(clientId);
+                        System.out.println("RMI Client " + clientId + " removed (pending or not found)");
+                    }
+
+                } catch (Exception e) {
+                    System.err.println("Error handling RMI disconnection for client " + clientId + ": " + e.getMessage());
+                    e.printStackTrace();
+                }
+            }
+        } else {
+            // Was only in lobby
+            gameManager.removeFromLobby(clientId);
+        }
+
+        // Cleanup maps
+        callbackToGameId.entrySet().removeIf(entry -> gameId != null && gameId.equals(entry.getValue()));
+
+        System.out.println("Client unregistered: " + clientId);
+    }
     private String generateConnectionId(String playerName) {
         return "rmi_" + playerName + "_" + connectionCounter.incrementAndGet();
     }

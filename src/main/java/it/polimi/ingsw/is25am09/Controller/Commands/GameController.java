@@ -108,7 +108,7 @@ public class GameController {
         System.out.println("GameController shutdown complete for game: " + gameId);
     }
 
-    public void associateConnectionWithPlayer(String playerName, VirtualView connection) {
-        game.getObserverManager().addConnection(connection, playerName);
+    public void addPendingConnection(String playerName, VirtualView connection) {
+        game.getObserverManager().addPendingConnection(playerName, connection);
     }
 }

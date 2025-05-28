@@ -294,41 +294,41 @@ public class GameGUI extends Application implements UI{
     }
 
 
-private void showLobbyInterface() {
-    if (primaryStage == null || messageSender == null) {
-        return;
-    }
-
-    lobbyInterface = new GUILobbyInterface(messageSender);
-
-    lobbyInterface.showLobby(primaryStage).thenAccept(selectedGameId -> {
-        this.gameId = selectedGameId;
-        this.inLobby = false;
-
-        // Stop any animations before proceeding to avoid conflicts
-        if (lobbyInterface != null) {
-            lobbyInterface.cleanup(); 
+    private void showLobbyInterface() {
+        if (primaryStage == null || messageSender == null) {
+            return;
         }
 
-        // Use a sequential approach to avoid animation conflicts
-        Platform.runLater(() -> {
-            // Recreate the game scene first
-            recreateGameScene();
-            
-            // Allow the scene to render
+        lobbyInterface = new GUILobbyInterface(messageSender);
+
+        lobbyInterface.showLobby(primaryStage).thenAccept(selectedGameId -> {
+            this.gameId = selectedGameId;
+            this.inLobby = false;
+
+            // Stop any animations before proceeding to avoid conflicts
+            if (lobbyInterface != null) {
+                lobbyInterface.cleanup();
+            }
+
+            // Use a sequential approach to avoid animation conflicts
             Platform.runLater(() -> {
-                // Now it's safe to show login
-                showLoginDialogAndWaitForConfirmation();
+                // Recreate the game scene first
+                recreateGameScene();
+
+                // Allow the scene to render
+                Platform.runLater(() -> {
+                    // Now it's safe to show login
+                    showLoginDialogAndWaitForConfirmation();
+                });
             });
         });
-    });
-}
+    }
 
     private void recreateGameScene() {
 
-            if (!primaryStage.isShowing()) {
-        primaryStage.show();
-    }
+        if (!primaryStage.isShowing()) {
+            primaryStage.show();
+        }
 
         // Ricrea tutti i componenti della UI del gioco
         root = new BorderPane();
@@ -364,8 +364,8 @@ private void showLobbyInterface() {
         primaryStage.setScene(gameScene);
 
         // Assicurati che la finestra sia visibile
-    primaryStage.toFront();
-    primaryStage.requestFocus();
+        primaryStage.toFront();
+        primaryStage.requestFocus();
 
         addScrollPaneStyles();
     }
@@ -444,9 +444,11 @@ private void showLobbyInterface() {
                 }
         );
 
+        // se si vuole aumentare il temo del popup (in caso di errore)
+
         new Thread(() -> {
             boolean confirmed = false;
-            for (int i = 0; i < 60 && !confirmed; i++) {
+            for (int i = 0; i < 6 && !confirmed; i++) {
                 synchronized (registrationLock) {
                     confirmed = registrationSuccess;
                 }
@@ -456,7 +458,7 @@ private void showLobbyInterface() {
                 }
 
                 try {
-                    Thread.sleep(1000);
+                    Thread.sleep(300);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
@@ -1092,7 +1094,7 @@ private void showLobbyInterface() {
                 return action.equalsIgnoreCase("applyEffect");
             case 3:
                 return action.equalsIgnoreCase("activateShield") ||
-                        action.equalsIgnoreCase("declineReward");
+                        action.equalsIgnoreCase("declineShield");
             case 4:
                 return action.equalsIgnoreCase("acceptReward") ||
                         action.equalsIgnoreCase("declineReward");

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Server.GameManager;
@@ -14,6 +15,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.SocketException;
 import java.rmi.RemoteException;
+import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -189,7 +191,7 @@ public class SocketClientHandler implements VirtualViewSocket {
 
         if ("addPlayer".equals(message.getAction())) {
             this.playerName = message.getPlayerName();
-            gameController.associateConnectionWithPlayer(this.playerName, this);
+            gameController.addPendingConnection(this.playerName, this);
         }
 
         gameController.createAndAddToPileCommand(message);
@@ -209,13 +211,13 @@ public class SocketClientHandler implements VirtualViewSocket {
 
         this.playerName = message.getPlayerName();
         gameManager.removeFromLobby(connectionId);
-        gameController.associateConnectionWithPlayer(this.playerName, this);
+        gameController.addPendingConnection(this.playerName, this);
         gameController.createAndAddToPileCommand(message);
 
         inLobby = false;
         pendingGameJoin = false;
 
-        System.out.println("SocketClientHandler " + connectionId + " successfully joined game " + currentGameId + " as " + playerName);
+        System.out.println("SocketClientHandler " + connectionId + " requested to join game " + currentGameId + " as " + playerName + " (pending verification)");
     }
 
     public void setCurrentGame(String gameId) {
@@ -247,20 +249,23 @@ public class SocketClientHandler implements VirtualViewSocket {
             GameController game = gameManager.getGame(currentGameId);
             if (game != null) {
                 try {
-                    Player disconnectedPlayer = null;
-                    for (Player player : game.getGame().getPlayers()) {
-                        if (player.getName().equals(playerName)) {
-                            disconnectedPlayer = player;
-                            break;
-                        }
-                    }
+                    // ✅ VERIFICA: la MIA connessione è attiva nell'ObserverManager?
+                    List<VirtualView> activeConnections = game.getGame().getObserverManager().getConnections();
+                    boolean myConnectionIsActive = activeConnections.contains(this);
 
-                    if (disconnectedPlayer != null) {
-                        game.getGame().gameQuitGame(disconnectedPlayer);
-                        System.out.println("Player " + playerName + " disconnected from game " + currentGameId);
+                    if (myConnectionIsActive) {
+                        // ✅ La mia connessione è attiva = sono davvero nel gioco
+                        Player disconnectedPlayer = game.getGame().getPlayerByName(playerName);
+                        if (disconnectedPlayer != null) {
+                            game.getGame().gameQuitGame(disconnectedPlayer);
+                            System.out.println("Player " + playerName + " disconnected from game " + currentGameId);
+                        } else {
+                            game.getGame().getObserverManager().removePlayerConnection(playerName);
+                            System.out.println("Player " + playerName + " connection removed (player not found in active list)");
+                        }
                     } else {
-                        game.getGame().getObserverManager().removePlayerConnection(playerName);
-                        System.out.println("Player " + playerName + " connection removed (player not found in active list)");
+                        // ✅ La mia connessione NON è attiva = ero solo in pending
+                        System.out.println("Connection " + connectionId + " was not active, ignoring cleanup for " + playerName);
                     }
 
                 } catch (Exception e) {
@@ -268,7 +273,7 @@ public class SocketClientHandler implements VirtualViewSocket {
                     e.printStackTrace();
                 }
             } else {
-                System.err.println("Game " + currentGameId + " not found during cleanup for " + playerName);
+                System.err.println("Game " + currentGameId + " not found during cleanup for " + connectionId);
             }
         }
     }

@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.Queue;
+import java.util.LinkedList;
 
 /**
  * The {@code ObserverManager} class manages the observer pattern for a single game instance.
@@ -19,6 +21,7 @@ import java.util.HashMap;
  *   <li>Serializes and sends state and game updates to all or specific players.</li>
  *   <li>Tracks the current state, player, card, and internal state for the game.</li>
  *   <li>Handles cleanup and shutdown notifications for the game.</li>
+ *   <li>Manages pending connections awaiting name verification.</li>
  * </ul>
  *
  * @see it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView
@@ -31,7 +34,11 @@ public class ObserverManager {
     // Lista delle connessioni socket attive per questo specifico game
     private final List<VirtualView> connections;
 
+    // Mappa delle connessioni confermate (nome verificato)
     private final Map<String, VirtualView> playerConnections;
+
+    // NUOVA: Mappa delle connessioni in attesa di verifica del nome
+    private final Map<String, Queue<VirtualView>> pendingConnections;
 
     private final Game game;
 
@@ -55,6 +62,7 @@ public class ObserverManager {
         this.serializer = new Serializer();
         this.connections = new ArrayList<>();
         this.playerConnections = new HashMap<>();
+        this.pendingConnections = new HashMap<>(); // NUOVA
         this.game = game;
         this.gameId = gameId;
         this.currentState = "WAITING";
@@ -66,11 +74,102 @@ public class ObserverManager {
     }
 
     /**
-     * Adds a new connection for a player to this game and sends the initial state update.
+     * NUOVO: Aggiunge una connessione in attesa di verifica del nome.
+     * La connessione viene messa in coda e aspetta che il Game confermi o rifiuti il nome.
      *
+     * @param playerName the requested player name
      * @param connection the VirtualView representing the player's connection
-     * @param playerName the name of the player
      */
+    public void addPendingConnection(String playerName, VirtualView connection) {
+        synchronized (pendingConnections) {
+            pendingConnections.computeIfAbsent(playerName, k -> new LinkedList<>()).offer(connection);
+            System.out.println("Added pending connection for name '" + playerName + "' in game " + gameId +
+                    ". Queue size: " + pendingConnections.get(playerName).size());
+        }
+    }
+
+    /**
+     * NUOVO: Conferma il nome del giocatore e sposta la prima connessione in attesa
+     * alla mappa delle connessioni attive.
+     *
+     * @param playerName the confirmed player name
+     * @return true if a pending connection was found and confirmed, false otherwise
+     */
+    public boolean confirmPlayerName(String playerName) {
+        synchronized (pendingConnections) {
+            Queue<VirtualView> queue = pendingConnections.get(playerName);
+            if (queue == null || queue.isEmpty()) {
+                System.err.println("No pending connections found for name '" + playerName + "' in game " + gameId);
+                return false;
+            }
+
+            // Prendi la prima connessione dalla coda
+            VirtualView connection = queue.poll();
+
+            // Se la coda è vuota, rimuovila dalla mappa
+            if (queue.isEmpty()) {
+                pendingConnections.remove(playerName);
+            }
+
+            // Aggiungi alla mappa delle connessioni attive
+            synchronized (connections) {
+                if (!connections.contains(connection)) {
+                    connections.add(connection);
+                }
+                playerConnections.put(playerName, connection);
+
+                System.out.println("Confirmed player '" + playerName + "' in game " + gameId);
+                System.out.println("Total connections for game " + gameId + ": " + connections.size());
+
+                // Invia immediatamente lo stato corrente al nuovo client
+                try {
+                    StateUpdateMessage initialState = createStateUpdateMessage();
+                    connection.showStateUpdate(initialState);
+                } catch (Exception e) {
+                    System.err.println("Errore nell'inviare lo stato iniziale: " + e.getMessage());
+                }
+            }
+
+            return true;
+        }
+    }
+
+    /**
+     * NUOVO: Rifiuta il nome del giocatore e invia un messaggio di errore a tutte
+     * le connessioni in attesa per quel nome.
+     *
+     * @param playerName the rejected player name
+     * @param errorMessage the error message to send
+     */
+    public void rejectPlayerName(String playerName, String errorMessage) {
+        synchronized (pendingConnections) {
+            Queue<VirtualView> queue = pendingConnections.remove(playerName);
+            if (queue == null || queue.isEmpty()) {
+                System.out.println("No pending connections to reject for name '" + playerName + "' in game " + gameId);
+                return;
+            }
+
+            System.out.println("Rejecting " + queue.size() + " pending connections for name '" +
+                    playerName + "' in game " + gameId);
+
+            // Invia l'errore a tutte le connessioni in attesa
+            while (!queue.isEmpty()) {
+                VirtualView connection = queue.poll();
+                try {
+                    connection.reportError(errorMessage);
+                    System.out.println("Sent rejection message to pending connection for name '" + playerName + "'");
+                } catch (Exception e) {
+                    System.err.println("Error sending rejection message to pending connection: " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    /**
+     * DEPRECATO: Usa addPendingConnection seguito da confirmPlayerName invece.
+     * Questo metodo rimane per compatibilità con connessioni già verificate (es. riconnessioni).
+     */
+    @Deprecated
     public void addConnection(VirtualView connection, String playerName) {
         synchronized (connections) {
             if (!connections.contains(connection)) {
@@ -79,7 +178,7 @@ public class ObserverManager {
                     playerConnections.put(playerName, connection);
                 }
 
-                System.out.println("Player " + playerName + " added to ObserverManager for game: " + gameId);
+                System.out.println("Player " + playerName + " added to ObserverManager for game: " + gameId + " (DEPRECATED METHOD)");
                 System.out.println("Total connections for game " + gameId + ": " + connections.size());
 
                 // Invia immediatamente lo stato corrente al nuovo client
@@ -111,6 +210,34 @@ public class ObserverManager {
         synchronized (connections) {
             connections.remove(connection);
             System.out.println("Connection removed from game " + gameId + ". Remaining: " + connections.size());
+        }
+    }
+
+    /**
+     * NUOVO: Rimuove una connessione dalle connessioni in attesa.
+     * Utile quando un client si disconnette prima che il nome venga verificato.
+     *
+     * @param connection the VirtualView to remove from pending
+     */
+    public void removePendingConnection(VirtualView connection) {
+        synchronized (pendingConnections) {
+            boolean removed = false;
+            for (Map.Entry<String, Queue<VirtualView>> entry : pendingConnections.entrySet()) {
+                if (entry.getValue().remove(connection)) {
+                    removed = true;
+                    System.out.println("Removed pending connection for name '" + entry.getKey() + "' in game " + gameId);
+
+                    // Se la coda è vuota, rimuovila dalla mappa
+                    if (entry.getValue().isEmpty()) {
+                        pendingConnections.remove(entry.getKey());
+                    }
+                    break;
+                }
+            }
+
+            if (!removed) {
+                System.out.println("No pending connection found to remove in game " + gameId);
+            }
         }
     }
 
@@ -201,7 +328,7 @@ public class ObserverManager {
      * @param update the GameUpdateMessage to send
      */
     public void sendGameUpdate(GameUpdateMessage update) {
-        if(!playerConnections.isEmpty()) {
+        if(!playerConnections.isEmpty() || !pendingConnections.isEmpty()) {
             try {
                 System.out.println("Sending game update for game " + gameId + ": " + update.getMessageType());
 
@@ -308,6 +435,19 @@ public class ObserverManager {
                 }
             }
         }
+
+        // NUOVO: Notifica anche le connessioni in attesa
+        synchronized (pendingConnections) {
+            for (Queue<VirtualView> queue : pendingConnections.values()) {
+                for (VirtualView connection : queue) {
+                    try {
+                        connection.reportError("GAME_SHUTDOWN: " + shutdownMessage);
+                    } catch (Exception e) {
+                        System.err.println("Error notifying pending connection during shutdown: " + e.getMessage());
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -320,6 +460,11 @@ public class ObserverManager {
             connections.clear();
         }
         playerConnections.clear();
+
+        // NUOVO: Cleanup delle connessioni in attesa
+        synchronized (pendingConnections) {
+            pendingConnections.clear();
+        }
 
         // Reset dello stato
         currentState = "SHUTDOWN";

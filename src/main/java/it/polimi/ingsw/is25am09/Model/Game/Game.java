@@ -607,46 +607,52 @@ public class Game implements GameInterface, Serializable {
     //WAITING
     /**
      * Adds a new player to the game, handling reconnection if the player was previously disconnected.
+     * AGGIORNATO: Ora utilizza il sistema di verifica dei nomi tramite ObserverManager.
      *
      * @param name the name of the player to add
      */
     public void addPlayer(String name) {
         try{
+            // Controlla se è una riconnessione
             Player disconnectedPlayer = findDisconnectedPlayer(name);
             if (disconnectedPlayer != null) {
                 reconnectPlayer(disconnectedPlayer);
                 return;
             }
+
+            // Verifica che il gioco sia in stato WAITING
             String state = observerManager.stateToString(this.getState());
             if (!state.equals("WAITING"))
             {
-                GameUpdateMessage errorUpdate = createUpdateWithBuilder(
-                        "REGISTRATION_ERROR",
-                        "The game has already started, you can't join now! Retry later",
-                        false,
-                        name,
-                        message -> {}
-                );
-                sendModelUpdate(errorUpdate);
-
+                // Rifiuta tutte le connessioni in attesa per questo nome
+                observerManager.rejectPlayerName(name,
+                        "The game has already started, you can't join now! Retry later");
                 return;
             }
+
+            // Verifica che il nome non sia già in uso
             for (Player player : players) {
                 if (player.getName().equals(name)) {
-                    // Invia un GameUpdateMessage di errore al client che sta cercando di aggiungersi
-                    GameUpdateMessage errorUpdate = createUpdateWithBuilder(
-                            "REGISTRATION_ERROR",
-                            "Player name already exists. Please choose a different name.",
-                            false,  // Non broadcast, solo al giocatore che sta provando ad aggiungersi
-                            name,   // Target player (il nome che sta cercando di registrarsi)
-                            message -> {}
-                    );
-
-                    sendModelUpdate(errorUpdate);
+                    // NUOVO: Rifiuta tutte le connessioni in attesa per questo nome
+                    observerManager.rejectPlayerName(name,
+                            "Player name already exists. Please choose a different name.");
                     return;
                 }
             }
+
+            // Il nome è valido - procedi con l'aggiunta del giocatore
             this.currentState.addPlayer(name);
+
+            // NUOVO: Conferma il nome e attiva la connessione
+            boolean connectionConfirmed = observerManager.confirmPlayerName(name);
+
+            if (!connectionConfirmed) {
+                System.err.println("WARNING: No pending connection found for confirmed player: " + name);
+                // Il player è stato aggiunto al gioco ma non ha connessione attiva
+                // Questo potrebbe accadere in caso di disconnessione durante la verifica
+            }
+
+            // Invia l'aggiornamento a tutti i giocatori
             List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
             GameUpdateMessage update = createUpdateWithBuilder(
                     "PLAYER_JOIN",
@@ -660,19 +666,12 @@ public class Game implements GameInterface, Serializable {
             );
 
             sendModelUpdate(update);
+
         } catch (Exception e) {
-            GameUpdateMessage errorUpdate = createUpdateWithBuilder(
-                    "REGISTRATION_ERROR",
-                    e.getMessage(),
-                    false,
-                    name,
-                    message -> {}
-            );
-
-            sendModelUpdate(errorUpdate);
-            System.out.println(e);
+            // NUOVO: In caso di errore, rifiuta tutte le connessioni in attesa
+            observerManager.rejectPlayerName(name, e.getMessage());
+            System.out.println("Error in addPlayer for name '" + name + "': " + e.getMessage());
         }
-
     }
 
     /**
@@ -1898,7 +1897,11 @@ public class Game implements GameInterface, Serializable {
             return;
         }
 
-        checkLastPlayerTimer();
+        if (!this.currentState.equals(this.getStatesMap().get("WAITING"))) {
+            checkLastPlayerTimer();
+
+        }
+
         System.out.println("Player " + player.getName() + " disconnected from game " + gameId);
     }
 

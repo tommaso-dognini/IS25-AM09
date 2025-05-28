@@ -2,6 +2,7 @@ package it.polimi.ingsw.is25am09.Client.ConnectionFactory;
 
 import it.polimi.ingsw.is25am09.Client.GameCLI;
 import it.polimi.ingsw.is25am09.Client.GameGUI;
+import it.polimi.ingsw.is25am09.Client.ServerUpdateListener;
 import it.polimi.ingsw.is25am09.Client.ServerUpdateQueue;
 import it.polimi.ingsw.is25am09.Client.UI;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.VirtualServerRmi;
@@ -25,8 +26,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class RmiConnectionFactory implements ConnectionFactory {
     private static final int RMI_PORT = 1099;
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
-
-    // Heartbeat configuration
     private static final long HEARTBEAT_INTERVAL_MS = 15000; // Send heartbeat every 15 seconds
 
     private final String host;
@@ -35,7 +34,8 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
     // Connection components
     private VirtualServerRmi rmiServer;
-    private ServerUpdateQueue updateQueue; // Only for GUI
+    private ServerUpdateQueue guiUpdateQueue; // For GUI
+    private ServerUpdateListener cliUpdateListener; // For CLI
     private VirtualViewRmi clientCallback;
     private String currentClientId;
 
@@ -57,25 +57,32 @@ public class RmiConnectionFactory implements ConnectionFactory {
         ui.createConnectionWith(this);
     }
 
+    /**
+     * Create connection for GUI using ServerUpdateQueue (same pattern as Socket)
+     */
     public void createGUIConnection(GameGUI gameGUI) {
-        updateQueue = new ServerUpdateQueue(gameGUI);
+        // Initialize the update queue for GUI
+        guiUpdateQueue = new ServerUpdateQueue(gameGUI);
 
         new Thread(() -> {
             try {
                 Registry registry = LocateRegistry.getRegistry(host, RMI_PORT);
                 rmiServer = (VirtualServerRmi) registry.lookup(SERVER_NAME);
 
-                clientCallback = new GuiCallback(updateQueue);
+                // Create simple callback that uses the queue (like Socket)
+                clientCallback = new GuiCallback(guiUpdateQueue);
 
-                currentClientId = "lobby_client_" + System.currentTimeMillis();
+                // Simple client ID generation
+                currentClientId = "client_" + System.currentTimeMillis();
                 rmiServer.registerClient(currentClientId, clientCallback);
 
                 isConnected.set(true);
                 startHeartbeatSender();
 
                 System.out.println("RMI GUI connection established to " + host);
-                System.out.println("Client registered in lobby with ID: " + currentClientId);
+                System.out.println("Client registered with ID: " + currentClientId);
 
+                // Initialize the GUI with this connection factory
                 Platform.runLater(() -> gameGUI.initialize(this));
 
             } catch (Exception e) {
@@ -87,23 +94,32 @@ public class RmiConnectionFactory implements ConnectionFactory {
         }).start();
     }
 
+    /**
+     * Create connection for CLI using ServerUpdateListener (same pattern as Socket)
+     */
     public void createCLIConnection(GameCLI gameCLI) {
         new Thread(() -> {
             try {
                 Registry registry = LocateRegistry.getRegistry(host, RMI_PORT);
                 rmiServer = (VirtualServerRmi) registry.lookup(SERVER_NAME);
 
-                clientCallback = new CliCallback(gameCLI);
+                // Create the CLI update listener (works like ServerUpdateQueue)
+                cliUpdateListener = new ServerUpdateListener(gameCLI);
 
-                currentClientId = "lobby_cli_" + System.currentTimeMillis();
+                // Create simple callback that uses the listener (like Socket)
+                clientCallback = new CliCallback(cliUpdateListener);
+
+                // Simple client ID generation
+                currentClientId = "client_" + System.currentTimeMillis();
                 rmiServer.registerClient(currentClientId, clientCallback);
 
                 isConnected.set(true);
                 startHeartbeatSender();
 
                 System.out.println("RMI CLI connection established to " + host);
-                System.out.println("CLI client registered in lobby with ID: " + currentClientId);
+                System.out.println("CLI client registered with ID: " + currentClientId);
 
+                // Set the server and initialize CLI
                 gameCLI.setServer(new ServerWrapper());
                 gameCLI.initialize(this);
 
@@ -143,20 +159,24 @@ public class RmiConnectionFactory implements ConnectionFactory {
         isConnected.set(false);
         System.out.println("RMI connection lost, attempting cleanup");
 
-        if (updateQueue != null) {
-            updateQueue.enqueueError("Lost connection to RMI server");
+        if (guiUpdateQueue != null) {
+            guiUpdateQueue.enqueueError("Lost connection to RMI server");
+        }
+        if (cliUpdateListener != null) {
+            cliUpdateListener.enqueueError("Lost connection to RMI server");
         }
     }
 
     @Override
     public ServerUpdateQueue getUpdateQueue() {
-        return updateQueue; // null for CLI
+        return guiUpdateQueue; // Will be null for CLI
     }
 
     @Override
     public void closeConnection() {
         isConnected.set(false);
 
+        // Stop heartbeat sender
         if (heartbeatSender != null && !heartbeatSender.isShutdown()) {
             heartbeatSender.shutdown();
             try {
@@ -169,6 +189,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
             }
         }
 
+        // Unregister from RMI server
         if (rmiServer != null && currentClientId != null) {
             try {
                 rmiServer.unregisterClient(currentClientId);
@@ -177,10 +198,16 @@ public class RmiConnectionFactory implements ConnectionFactory {
             }
         }
 
-        if (updateQueue != null) {
-            updateQueue.shutdown();
+        // Shutdown queues/listeners
+        if (guiUpdateQueue != null) {
+            guiUpdateQueue.shutdown();
         }
 
+        if (cliUpdateListener != null) {
+            cliUpdateListener.shutdown();
+        }
+
+        // Cleanup RMI callback
         if (clientCallback != null) {
             try {
                 UnicastRemoteObject.unexportObject(clientCallback, true);
@@ -204,6 +231,9 @@ public class RmiConnectionFactory implements ConnectionFactory {
         this.lobbyMode = false;
     }
 
+    /**
+     * Simple GUI callback that just forwards messages to the queue (like Socket)
+     */
     private class GuiCallback extends UnicastRemoteObject implements VirtualViewRmi {
         private static final long serialVersionUID = 1L;
         private final ServerUpdateQueue queue;
@@ -250,34 +280,47 @@ public class RmiConnectionFactory implements ConnectionFactory {
         }
     }
 
+    /**
+     * Simple CLI callback that just forwards messages to the listener (like Socket)
+     */
     private class CliCallback extends UnicastRemoteObject implements VirtualViewRmi {
         private static final long serialVersionUID = 1L;
-        private final GameCLI cli;
+        private final ServerUpdateListener listener;
 
-        public CliCallback(GameCLI cli) throws RemoteException {
+        public CliCallback(ServerUpdateListener listener) throws RemoteException {
             super();
-            this.cli = cli;
+            this.listener = listener;
         }
 
         @Override
         public void showStateUpdate(StateUpdateMessage stateUpdate) throws RemoteException {
             if (!isConnected.get()) return;
 
-            cli.handleStateUpdate(stateUpdate);
+            try {
+                String json = serializer.serializeStateUpdateMessage(stateUpdate);
+                listener.enqueueGameUpdate(json);
+            } catch (Exception e) {
+                System.err.println("Error processing state update: " + e.getMessage());
+            }
         }
 
         @Override
         public void showGameUpdate(GameUpdateMessage update) throws RemoteException {
             if (!isConnected.get()) return;
 
-            cli.handleGameUpdate(update);
+            try {
+                String json = serializer.serializeGameUpdateMessage(update);
+                listener.enqueueGameUpdate(json);
+            } catch (Exception e) {
+                System.err.println("Error processing game update: " + e.getMessage());
+            }
         }
 
         @Override
         public void reportError(String details) throws RemoteException {
             if (!isConnected.get()) return;
 
-            cli.reportError(details);
+            listener.enqueueError(details);
         }
 
         @Override
@@ -286,6 +329,9 @@ public class RmiConnectionFactory implements ConnectionFactory {
         }
     }
 
+    /**
+     * Simple server wrapper that just forwards messages (like Socket)
+     */
     private class ServerWrapper implements VirtualServer {
         @Override
         public void execute(GameMessage message) throws RemoteException {
@@ -296,22 +342,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
             System.out.println("RMI ServerWrapper.execute(): " + message.getAction() +
                     " (playerName: " + message.getPlayerName() +
                     ", gameId: " + message.getGameId() + ")");
-
-            if ("addPlayer".equals(message.getAction()) && clientCallback != null) {
-                String playerName = message.getPlayerName();
-                // Update client ID to player name for better tracking
-                String oldClientId = currentClientId;
-                currentClientId = playerName;
-
-                try {
-                    rmiServer.unregisterClient(oldClientId);
-                    rmiServer.registerClient(currentClientId, clientCallback);
-                    System.out.println("Re-registered RMI client from " + oldClientId + " to " + currentClientId);
-                } catch (RemoteException e) {
-                    System.err.println("Error re-registering client: " + e.getMessage());
-                    currentClientId = oldClientId; // Rollback
-                }
-            }
 
             rmiServer.execute(message);
         }
