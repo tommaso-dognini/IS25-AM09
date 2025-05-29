@@ -10,8 +10,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.RocketColor;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 
 /**
- * Represents a player in the Galaxy Trucker game.
- * Each player has a ship board, rocket, cosmic credits, and can handle ship components.
+ * The type Player.
  */
 public class Player {
     private ShipComponent handledComponent;
@@ -26,12 +25,13 @@ public class Player {
     private final Game game;
 
     /**
-     * Constructs a new player with the specified properties.
-     * @param name the player's name
-     * @param game the game instance this player belongs to
-     * @param color the color of the player's rocket
-     * @param flightBoard the flight board for tracking player position
-     * @throws Exception if there's an error loading the ship board
+     * Instantiates a new Player.
+     *
+     * @param name        the name
+     * @param game        the game
+     * @param color       the color
+     * @param flightBoard the flight board
+     * @throws Exception the exception
      */
     public Player(String name, Game game, RocketColor color, FlightBoard flightBoard) throws Exception {
         this.handledComponent=null;
@@ -48,33 +48,37 @@ public class Player {
     }
 
     /**
-     * Gets the component currently being handled by the player.
-     * @return the handled component, or null if none
+     * Get handled component ship component.
+     *
+     * @return the ship component
      */
     public ShipComponent getHandledComponent(){return this.handledComponent;}
 
     /**
-     * Sets the component currently being handled by the player.
-     * @param handledComponent the component to handle
+     * Set handled component.
+     *
+     * @param handledComponent the handled component
      */
     public void setHandledComponent(ShipComponent handledComponent){this.handledComponent=handledComponent;}
 
     /**
-     * Gets the last component that was handled by the player.
-     * @return the last handled component, or null if none
+     * Get last handled component ship component.
+     *
+     * @return the ship component
      */
     public ShipComponent getLastHandledComponent(){return this.lastHandledComponent;}
 
     /**
-     * Sets the last handled component explicitly.
-     * @param lastHandledComponent the component to set as last handled
+     * Set last handled component.
+     *
+     * @param lastHandledComponent the last handled component
      */
     public void setLastHandledComponent(ShipComponent lastHandledComponent){
         this.lastHandledComponent=lastHandledComponent;
     }
 
     /**
-     * Moves the currently handled component to last handled and clears the current one.
+     * Set last handled component.
      */
     public void setLastHandledComponent(){
         this.lastHandledComponent=handledComponent;
@@ -82,15 +86,17 @@ public class Player {
     }
 
     /**
-     * Gets the player's name.
-     * @return the player name
+     * Gets name.
+     *
+     * @return the name
      */
     public String getName() {
         return name;
     }
 
     /**
-     * Gets the player's ship board.
+     * Gets ship board.
+     *
      * @return the ship board
      */
     public ShipBoard getShipBoard() {
@@ -98,40 +104,45 @@ public class Player {
     }
 
     /**
-     * Gets the player's current cosmic credits.
-     * @return the number of cosmic credits
+     * Gets num cosmic credits.
+     *
+     * @return the num cosmic credits
      */
     public int getNumCosmicCredits() {
         return numCosmicCredits;
     }
 
     /**
-     * Sets the player's cosmic credits.
-     * @param numCosmicCredits the new number of cosmic credits
+     * Sets num cosmic credits.
+     *
+     * @param numCosmicCredits the num cosmic credits
      */
     public void setNumCosmicCredits(int numCosmicCredits) {
         this.numCosmicCredits = numCosmicCredits;
     }
 
     /**
-     * Gets the player's rocket.
-     * @return the rocket instance
+     * Gets rocket.
+     *
+     * @return the rocket
      */
     public Rocket getRocket() {
         return rocket;
     }
 
     /**
-     * Gets the game instance this player belongs to.
-     * @return the game instance
+     * Gets game.
+     *
+     * @return the game
      */
     public Game getGame() {
         return game;
     }
 
     /**
-     * Sets the player's ship board.
-     * @param shipBoard the new ship board
+     * Sets ship board.
+     *
+     * @param shipBoard the ship board
      */
     public void setShipBoard(ShipBoard shipBoard) {
         this.shipBoard = shipBoard;

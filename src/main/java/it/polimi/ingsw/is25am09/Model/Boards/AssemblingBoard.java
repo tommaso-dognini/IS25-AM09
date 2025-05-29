@@ -1,14 +1,12 @@
 package it.polimi.ingsw.is25am09.Model.Boards;
 
-import java.util.*;
-
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 
+import java.util.Collections;
+import java.util.List;
+
 /**
- * Represents the assembling board in the game.
- * This board manages components available for assembly, including
- * flipped components visible on the grid and unflipped components
- * waiting to be revealed.
+ * The type Assembling board.
  */
 public class AssemblingBoard {
     private FlightBoard flightBoard;
@@ -16,12 +14,10 @@ public class AssemblingBoard {
     private List<ShipComponent> unflippedComponents;
 
     /**
-     * Constructor for the AssemblingBoard.
-     * Initializes the board with a flight board reference and a list of unflipped components,
-     * then shuffles the components.
+     * Instantiates a new Assembling board.
      *
-     * @param flightBoard The flight board associated with this assembling board
-     * @param unflippedComponents List of components that are not yet flipped
+     * @param flightBoard         the flight board
+     * @param unflippedComponents the unflipped components
      */
     public AssemblingBoard(FlightBoard flightBoard, List<ShipComponent> unflippedComponents){
         this.flightBoard=flightBoard;
@@ -30,11 +26,7 @@ public class AssemblingBoard {
         shuffle();
     }
 
-    /**
-     * Shuffles the unflipped components and randomly rotates each component.
-     * Each component is rotated 0-2 times to the left.
-     */
-    public void shuffle(){
+    private void shuffle(){
         Collections.shuffle(unflippedComponents);
         unflippedComponents.forEach(x->{
             for(int i=0; i<Math.random()*3; i++){
@@ -44,36 +36,36 @@ public class AssemblingBoard {
     }
 
     /**
-     * Gets the flight board associated with this assembling board.
+     * Get flight board flight board.
      *
-     * @return The flight board
+     * @return the flight board
      */
     public FlightBoard getFlightBoard(){
         return this.flightBoard;
     }
 
     /**
-     * Gets the list of unflipped components.
+     * Get unflipped components list.
      *
-     * @return List of unflipped components
+     * @return the list
      */
     public List<ShipComponent> getUnflippedComponents(){
         return this.unflippedComponents;
     }
 
     /**
-     * Gets the grid of flipped components.
+     * Get flipped grid ship component [ ] [ ].
      *
-     * @return 2D array of flipped components
+     * @return the ship component [ ] [ ]
      */
     public ShipComponent[][] getFlippedGrid(){
         return this.flippedGrid;
     }
 
     /**
-     * Counts the number of components in the flipped grid.
+     * Get flipped grid size int.
      *
-     * @return The number of components in the flipped grid
+     * @return the int
      */
     public int getFlippedGridSize(){
         int somma=0;
@@ -86,10 +78,10 @@ public class AssemblingBoard {
     }
 
     /**
-     * Removes a random component from the unflipped list, flips it, and returns it.
+     * Remove component ship component.
      *
-     * @return The removed and flipped component
-     * @throws Exception If there are no more components to flip
+     * @return the ship component
+     * @throws Exception the exception
      */
     public ShipComponent removeComponent() throws Exception {
         if (unflippedComponents.isEmpty()) {
@@ -102,14 +94,12 @@ public class AssemblingBoard {
     }
 
     /**
-     * Picks a component from the specified coordinates on the flipped grid.
-     * If there is no component at the specified coordinates, calls removeComponent()
-     * to flip a new one.
+     * Pick component ship component.
      *
-     * @param x X-coordinate on the flipped grid
-     * @param y Y-coordinate on the flipped grid
-     * @return The picked component
-     * @throws Exception If coordinates are invalid or no more components are available
+     * @param x the x
+     * @param y the y
+     * @return the ship component
+     * @throws Exception the exception
      */
     public ShipComponent pickComponent(int x, int y) throws Exception {
         if (x<0 || y<0 || x > 12 || y > 11){
@@ -125,12 +115,12 @@ public class AssemblingBoard {
     }
 
     /**
-     * Places a component at the specified coordinates on the flipped grid.
+     * Place component.
      *
-     * @param component The component to place
-     * @param x X-coordinate on the flipped grid
-     * @param y Y-coordinate on the flipped grid
-     * @throws Exception If there is already a component at the specified coordinates
+     * @param component the component
+     * @param x         the x
+     * @param y         the y
+     * @throws Exception the exception
      */
     public void placeComponent(ShipComponent component, int x, int y) throws Exception {
         if (flippedGrid[x][y] != null) {
@@ -141,11 +131,10 @@ public class AssemblingBoard {
     }
 
     /**
-     * Places a component on the first available position in the flipped grid.
-     * Scans the grid left-to-right, top-to-bottom to find an empty space.
+     * Place component.
      *
-     * @param component The component to place
-     * @throws Exception If the grid is full and no position is available
+     * @param component the component
+     * @throws Exception the exception
      */
     public void placeComponent(ShipComponent component) throws Exception {
         Exception ex=null;

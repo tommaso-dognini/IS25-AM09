@@ -1,21 +1,19 @@
 package it.polimi.ingsw.is25am09.Model.Boards;
 
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.HourGlass;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Rocket;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
- * Represents the flight board in the game.
- * <p>
- * Tracks the positions of player rockets, hourglass, and game rewards. Provides methods for managing rocket positions, hourglass movement, and reward distribution.
+ * The type Flight board.
  */
 public class FlightBoard implements Serializable {
     private final int positionPerLap;
@@ -32,13 +30,13 @@ public class FlightBoard implements Serializable {
     private String imagePath;
 
     /**
-     * Constructor for the FlightBoard.
+     * Instantiates a new Flight board.
      *
-     * @param positionPerLap Total number of positions in one lap
-     * @param numHourGlassPositions Number of hour glass positions
-     * @param startingPositions List of starting positions for the rockets
-     * @param game Reference to the game
-     * @param path Image path for the flight board
+     * @param positionPerLap        the position per lap
+     * @param numHourGlassPositions the num hour glass positions
+     * @param startingPositions     the starting positions
+     * @param game                  the game
+     * @param path                  the path
      */
     public FlightBoard(int positionPerLap, int numHourGlassPositions, List<Integer> startingPositions, Game game, String path) {
         this.positionPerLap = positionPerLap;
@@ -65,10 +63,9 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Initializes the flight board with the rockets in the starting positions.
-     * The list of rockets goes from the first (leader) to the last player.
+     * Init rocket positions.
      *
-     * @param rockets List of rockets to place on the board
+     * @param rockets the rockets
      */
     public void initRocketPositions(List<Rocket> rockets) {
         for (int i = 0; i < rockets.size(); i++) {
@@ -77,9 +74,9 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Polymorphic method: Places a single rocket in the first available starting position.
+     * Init rocket positions.
      *
-     * @param rocket The rocket to place on the board
+     * @param rocket the rocket
      */
     public void initRocketPositions(Rocket rocket) {
         for (int i = 0; i < startingPositions.size(); i++) {
@@ -91,11 +88,11 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Puts the rocket into the specified position. Positions range from 1 to 4.
+     * Init rocket positions.
      *
-     * @param rocket The rocket to place on the board
-     * @param position The position where to place the rocket (1-4)
-     * @throws Exception If the position is invalid or already occupied
+     * @param rocket   the rocket
+     * @param position the position
+     * @throws Exception the exception
      */
     public void initRocketPositions(Rocket rocket, int position) throws Exception{
         if(position < 1 || position > 4){
@@ -108,18 +105,18 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Gets the game associated with this flight board.
+     * Gets game.
      *
-     * @return The game reference
+     * @return the game
      */
     public Game getGame() {
         return this.game;
     }
 
     /**
-     * Returns a list of all the rockets on the flight board.
+     * Gets rockets.
      *
-     * @return List of all rockets on the board
+     * @return the rockets
      */
     public List<Rocket> getRockets() {
         List<Rocket> rockets = new ArrayList<>();
@@ -132,10 +129,9 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Returns the positions on the flight board that are free.
-     * Position keys range from 1 to positionPerLap, and each position can be used by only one rocket.
+     * Gets free positions.
      *
-     * @return List of free positions
+     * @return the free positions
      */
     public List<Integer> getFreePositions() {
         List<Integer> freePositions = new ArrayList<>();
@@ -148,12 +144,11 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Places a rocket at a specific position on the flight board.
-     * Used for reconnecting players to restore their previous position.
+     * Place rocket at position.
      *
-     * @param rocket The rocket to place
-     * @param position The specific position where to place the rocket
-     * @throws Exception If the position is invalid or already occupied
+     * @param rocket   the rocket
+     * @param position the position
+     * @throws Exception the exception
      */
     public void placeRocketAtPosition(Rocket rocket, int position) throws Exception {
         if (position < 1 || position > this.positionPerLap) {
@@ -168,18 +163,18 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Gets the positions map of the flight board.
+     * Gets flight board positions.
      *
-     * @return Map of positions and rockets
+     * @return the flight board positions
      */
     public Map<Integer, Rocket> getFlightBoardPositions() {
         return this.positions;
     }
 
     /**
-     * Returns a map with the rockets and their positions on the flight board.
+     * Gets rockets positions.
      *
-     * @return Map of rockets and their positions
+     * @return the rockets positions
      */
     public Map<Rocket, Integer> getRocketsPositions() {
         Map<Rocket, Integer> rocketsPositions = new HashMap<>();
@@ -192,9 +187,9 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Returns a map with player names and their rocket positions on the flight board.
+     * Gets rockets positions view.
      *
-     * @return Map of player names and their rocket positions
+     * @return the rockets positions view
      */
     public Map<String, Integer> getRocketsPositionsView() {
         Map<String, Integer> rocketsPositions = new HashMap<>();
@@ -207,11 +202,11 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Gets the position of a specific rocket on the flight board.
+     * Gets rocket position.
      *
-     * @param rocket The rocket to find
-     * @return The position of the rocket
-     * @throws Exception If the rocket is not found on the board
+     * @param rocket the rocket
+     * @return the rocket position
+     * @throws Exception the exception
      */
     public int getRocketPosition(Rocket rocket) throws Exception {
         int rocketPosition = -1;
@@ -232,9 +227,9 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Removes a rocket from the flight board.
+     * Remove rocket.
      *
-     * @param rocket The rocket to remove
+     * @param rocket the rocket
      */
     public void removeRocket(Rocket rocket) {
         for (int i = 1; i <= this.positionPerLap; i++) {
@@ -245,10 +240,10 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Returns the first rocket on the flight board (the leader).
+     * Gets first rocket.
      *
-     * @return The leading rocket
-     * @throws Exception If no rockets are found on the board
+     * @return the first rocket
+     * @throws Exception the exception
      */
     public Rocket getFirstRocket() throws Exception {
         int candidateLeaderLap = 0;
@@ -269,11 +264,10 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Moves the rocket forward or backward by a number of steps given the free positions.
-     * Positive steps move forward, negative steps move backward.
+     * Move rocket.
      *
-     * @param rocket The rocket to move
-     * @param steps Number of steps to move (positive for forward, negative for backward)
+     * @param rocket the rocket
+     * @param steps  the steps
      */
     public void moveRocket(Rocket rocket, int steps) {
 
@@ -356,11 +350,11 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Checks if the rocket has been lapped (dubbed) by another rocket.
+     * Is dubbed boolean.
      *
-     * @param rocket The rocket to check
-     * @return True if the rocket has been lapped, false otherwise
-     * @throws Exception If the rocket is not found on the board
+     * @param rocket the rocket
+     * @return the boolean
+     * @throws Exception the exception
      */
     public boolean isDubbed(Rocket rocket) throws Exception{
         int rocketPosition = 0;
@@ -381,9 +375,9 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Moves forward (one step) the hourglass on the flight board.
+     * Move hour glass.
      *
-     * @throws Exception If the hourglass is already at the end of the board
+     * @throws Exception the exception
      */
     public void moveHourGlass() throws Exception {
         if (this.hourGlassPosition + 1 < this.numHourGlassPositions) {
@@ -396,65 +390,56 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Gets the current position of the hourglass.
+     * Gets hour glass position.
      *
-     * @return The hourglass position
+     * @return the hour glass position
      */
     public int getHourGlassPosition() {
         return this.hourGlassPosition;
     }
 
     /**
-     * Gets the total number of hourglass positions.
+     * Gets num hour glass positions.
      *
-     * @return Number of hourglass positions
+     * @return the num hour glass positions
      */
     public int getNumHourGlassPositions() {
         return this.numHourGlassPositions;
     }
 
     /**
-     * Gets the hourglass object.
+     * Gets hour glass.
      *
-     * @return The hourglass
+     * @return the hour glass
      */
     public HourGlass getHourGlass() {
         return this.hourGlass;
     }
 
     /**
-     * Gets the list of rewards for winners.
+     * Gets reward for winners.
      *
-     * @return List of rewards for winners
+     * @return the reward for winners
      */
     public List<Integer> getRewardForWinners() {
         return this.rewardForWinners;
     }
 
     /**
-     * Gets the reward points for having the best ship.
+     * Gets reward for best ship.
      *
-     * @return Reward points for best ship
+     * @return the reward for best ship
      */
     public int getRewardForBestShip() {
         return this.rewardForBestShip;
     }
 
     /**
-     * Gets the mapping of resource types to their reward values.
+     * Gets reward for resources.
      *
-     * @return Map of resource types and their rewards
+     * @return the reward for resources
      */
     public Map<ResourceType, Integer> getRewardForResources() {
         return this.rewardForResources;
-    }
-
-    /**
-     * Gets the image path for the flight board.
-     *
-     * @return The image path
-     */
-    public String getImagePath() {
-        return imagePath;
     }
 }

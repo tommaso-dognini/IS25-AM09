@@ -1,7 +1,8 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
-import it.polimi.ingsw.is25am09.Client.View.*;
+import it.polimi.ingsw.is25am09.Client.View.GameStatePane;
+import it.polimi.ingsw.is25am09.Client.View.MainGamePane;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
@@ -158,9 +159,6 @@ public class GameGUI extends Application implements UI{
         addScrollPaneStyles();
     }
 
-    /**
-     * Add CSS styles for the ScrollPane to match the game's theme
-     */
     private void addScrollPaneStyles() {
         scrollPane.setStyle(
                 "-fx-background: transparent;" +
@@ -230,9 +228,6 @@ public class GameGUI extends Application implements UI{
         localModel.put("reward_for_resources", new HashMap<>());
     }
 
-    /**
-     * Inizializza il gioco con la factory di connessione fornita
-     */
     public void initialize(ConnectionFactory connectionFactory) {
 
 
@@ -381,9 +376,6 @@ public class GameGUI extends Application implements UI{
         return this.currentCardImage;
     }
 
-    /**
-     * Mostra il dialog di login e attende la conferma della registrazione
-     */
     public void showLoginDialogAndWaitForConfirmation() {
         Platform.runLater(() -> {
             try {
@@ -513,9 +505,6 @@ public class GameGUI extends Application implements UI{
         }).start();
     }
 
-    /**
-     * Process a command from the UI and execute it to the server
-     */
     public void processCommand(String action, Object... params) {
         GameMessage message = commandProcessor.createMessage(action, playerName, params);
         if (message != null) {
@@ -523,9 +512,6 @@ public class GameGUI extends Application implements UI{
         }
     }
 
-    /**
-     * Process a message, validating it for current game state and player
-     */
     public void processMessage(GameMessage message) {
         if (message == null) return;
 
@@ -644,18 +630,10 @@ public class GameGUI extends Application implements UI{
         return playerName != null ? playerName : tempPlayerName;
     }
 
-    /**
-     * Gets the update queue for this GUI
-     * @return The ServerUpdateQueue instance
-     */
     public ServerUpdateQueue getUpdateQueue() {
         return updateQueue;
     }
 
-    /**
-     * Sets the update queue for this GUI
-     * @param updateQueue The ServerUpdateQueue to set
-     */
     public void setUpdateQueue(ServerUpdateQueue updateQueue) {
         this.updateQueue = updateQueue;
     }
@@ -692,10 +670,6 @@ public class GameGUI extends Application implements UI{
         Platform.runLater(() -> statusPanel.updateStatus());
     }
 
-    /**
-     * Verifica se un messaggio è di attivazione e lo inoltra all'ActivatePane se necessario.
-     * @return true se il messaggio è stato gestito come messaggio di attivazione
-     */
     private boolean checkActivationMessage(GameUpdateMessage update) {
         if (update == null || update.getDescription() == null) {
             return false;
@@ -1048,9 +1022,6 @@ public class GameGUI extends Application implements UI{
         }
     }
 
-    /**
-     * Metodi di validazione specifici per ogni carta
-     */
     private boolean validateAbandonedShipAction(String action, int state) {
         switch (state) {
             case 0:
@@ -1220,9 +1191,6 @@ public class GameGUI extends Application implements UI{
     }
 
 
-    /**
-     * Initialize valid actions for each game state
-     */
     private Map<String, List<String>> initValidActionsPerState() {
         Map<String, List<String>> validActions = new HashMap<>();
 

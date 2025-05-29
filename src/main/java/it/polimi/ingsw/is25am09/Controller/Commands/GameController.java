@@ -1,15 +1,17 @@
 package it.polimi.ingsw.is25am09.Controller.Commands;
 
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.Controller.Command;
 import it.polimi.ingsw.is25am09.Controller.CommandFactory;
 import it.polimi.ingsw.is25am09.Controller.CommandHistory;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
-import it.polimi.ingsw.is25am09.Model.Player.Player;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.Server.GameManager;
 
+/**
+ * The type Game controller.
+ */
 public class GameController {
     private final GameInterface game;
     private String gameId;
@@ -22,6 +24,12 @@ public class GameController {
     // private static GameController instance;
     // public static synchronized GameController getInstance() { ... }
 
+    /**
+     * Instantiates a new Game controller.
+     *
+     * @param gameId      the game id
+     * @param gameManager the game manager
+     */
     public GameController(String gameId, GameManager gameManager) {
         this.gameId = gameId;
         this.gameManager = gameManager;
@@ -31,11 +39,21 @@ public class GameController {
         this.running = true;
     }
 
-    // NUOVO: Metodo per ottenere il game (per GameManager)
+    /**
+     * Gets game.
+     *
+     * @return the game
+     */
+// NUOVO: Metodo per ottenere il game (per GameManager)
     public GameInterface getGame() {
         return this.game;
     }
 
+    /**
+     * Create and add to pile command.
+     *
+     * @param message the message
+     */
     public void createAndAddToPileCommand(GameMessage message) {
         Command command = CommandFactory.createCommand(message, this.game, this);
         synchronized (this.commandHistory) {
@@ -73,6 +91,9 @@ public class GameController {
         }
     }
 
+    /**
+     * Shutdown.
+     */
     public void shutdown() {
         System.out.println("Shutting down GameController for game: " + gameId);
 
@@ -108,6 +129,12 @@ public class GameController {
         System.out.println("GameController shutdown complete for game: " + gameId);
     }
 
+    /**
+     * Add pending connection.
+     *
+     * @param playerName the player name
+     * @param connection the connection
+     */
     public void addPendingConnection(String playerName, VirtualView connection) {
         game.getObserverManager().addPendingConnection(playerName, connection);
     }

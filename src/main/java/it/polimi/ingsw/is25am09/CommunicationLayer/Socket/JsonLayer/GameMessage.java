@@ -3,77 +3,152 @@ package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.polimi.ingsw.is25am09.Model.Player.Player;
 
-import java.io.Serial;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The type Game message.
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GameMessage implements Serializable{
     private static final long serialVersionUID = 1L;
+    /**
+     * The Message id.
+     */
     protected String messageId;                 // ID univoco del messaggio
+    /**
+     * The Action.
+     */
     protected String action;                    // Nome dell'azione
+    /**
+     * The Player name.
+     */
     protected String playerName;                // Giocatore che esegue l'azione
+    /**
+     * The Parameters.
+     */
     protected Map<String, Object> parameters;   // Parametri dell'azione
     private String gameId;
 
     /**
-     * Costruttore di default.
+     * Instantiates a new Game message.
      */
     public GameMessage() {
         this.parameters = new HashMap<>();
     }
 
+    /**
+     * Instantiates a new Game message.
+     *
+     * @param action the action
+     * @param gameId the game id
+     */
     public GameMessage(String action, String gameId) {
         this.action = action;
         this.gameId = gameId;
         this.parameters = new HashMap<>();
     }
 
+    /**
+     * Gets game id.
+     *
+     * @return the game id
+     */
     public String getGameId() {
         return gameId;
     }
 
+    /**
+     * Sets game id.
+     *
+     * @param gameId the game id
+     */
     public void setGameId(String gameId) {
         this.gameId = gameId;
     }
 
-    // Getters and setters
+    /**
+     * Gets message id.
+     *
+     * @return the message id
+     */
+// Getters and setters
     public String getMessageId() {
         return messageId;
     }
 
+    /**
+     * Sets message id.
+     *
+     * @param messageId the message id
+     */
     public void setMessageId(String messageId) {
         this.messageId = messageId;
     }
 
+    /**
+     * Gets action.
+     *
+     * @return the action
+     */
     public String getAction() {
         return action;
     }
 
+    /**
+     * Sets action.
+     *
+     * @param action the action
+     */
     public void setAction(String action) {
         this.action = action;
     }
 
+    /**
+     * Gets player name.
+     *
+     * @return the player name
+     */
     public String getPlayerName() {
         return playerName;
     }
 
+    /**
+     * Sets player name.
+     *
+     * @param playerName the player name
+     */
     public void setPlayerName(String playerName) {
         this.playerName = playerName;
     }
 
+    /**
+     * Gets parameters.
+     *
+     * @return the parameters
+     */
     public Map<String, Object> getParameters() {
         return parameters != null ? parameters : new HashMap<>();
     }
 
+    /**
+     * Sets parameters.
+     *
+     * @param parameters the parameters
+     */
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters != null ? parameters : new HashMap<>();
     }
 
+    /**
+     * Gets int parameter.
+     *
+     * @param key the key
+     * @return the int parameter
+     */
     public int getIntParameter(String key) {
         if (parameters == null || !parameters.containsKey(key)) {
             throw new IllegalArgumentException("Parametro " + key + " non trovato");
@@ -92,6 +167,12 @@ public class GameMessage implements Serializable{
         throw new ClassCastException("Parametro " + key + " non è convertibile in intero");
     }
 
+    /**
+     * Gets boolean parameter.
+     *
+     * @param key the key
+     * @return the boolean parameter
+     */
     public boolean getBooleanParameter(String key) {
         if (parameters == null || !parameters.containsKey(key)) {
             throw new IllegalArgumentException("Parametro " + key + " non trovato");
@@ -106,6 +187,12 @@ public class GameMessage implements Serializable{
         throw new ClassCastException("Parametro " + key + " non è convertibile in booleano");
     }
 
+    /**
+     * Gets string parameter.
+     *
+     * @param key the key
+     * @return the string parameter
+     */
     public String getStringParameter(String key) {
         if (parameters == null || !parameters.containsKey(key)) {
             throw new IllegalArgumentException("Parametro " + key + " non trovato");

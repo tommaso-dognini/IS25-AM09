@@ -1,24 +1,39 @@
 package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
 /**
- * Enumeration representing the different types of ship components.
- * Used to categorize and identify component functionality.
+ * The enum Ship component type.
  */
 public enum ShipComponentType {
-    /** Basic pipe component for connections */
+    /**
+     * Pipe ship component type.
+     */
     PIPE,
-    /** Cannon component for offensive capabilities */
+    /**
+     * Cannon ship component type.
+     */
     CANNON,
-    /** Engine component for ship propulsion */
+    /**
+     * Engine ship component type.
+     */
     ENGINE,
-    /** Cabin component for housing inhabitants */
+    /**
+     * Cabin ship component type.
+     */
     CABIN,
-    /** Energy holder component for storing batteries */
+    /**
+     * Energy holder ship component type.
+     */
     ENERGY_HOLDER,
-    /** Shield component for defensive protection */
+    /**
+     * Shield ship component type.
+     */
     SHIELD,
-    /** Hold component for storing resources */
+    /**
+     * Hold ship component type.
+     */
     HOLD,
-    /** Vital support component for alien life support */
+    /**
+     * Vital support ship component type.
+     */
     VITAL_SUPPORT
 }

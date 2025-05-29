@@ -1,8 +1,8 @@
 package it.polimi.ingsw.is25am09.Client.Test;
 
 import it.polimi.ingsw.is25am09.Client.GameGUI;
-import it.polimi.ingsw.is25am09.Client.View.RewardPane;
 import it.polimi.ingsw.is25am09.Client.StatusPanel;
+import it.polimi.ingsw.is25am09.Client.View.RewardPane;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -17,10 +17,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Test class for RewardPane.
- * Simulates a real game environment with StatusBar and fake data.
- */
 public class RewardPaneTest extends Application {
 
     private TestGameGUI mockGameGUI;
@@ -70,9 +66,6 @@ public class RewardPaneTest extends Application {
         statusPanel.updateStatus();
     }
 
-    /**
-     * Creates a panel with buttons to simulate different game states and messages
-     */
     private VBox createControlPanel() {
         VBox panel = new VBox(10);
         panel.setPadding(new Insets(0));
@@ -133,17 +126,11 @@ public class RewardPaneTest extends Application {
         return button;
     }
 
-    /**
-     * Creates a mock GameGUI with fake game data for testing
-     */
     private TestGameGUI createMockGameGUI() {
         // Create a special test version of GameGUI
         return new TestGameGUI();
     }
 
-    /**
-     * Extension of GameGUI for testing with fake data
-     */
     private class TestGameGUI extends GameGUI {
         private final Map<String, Object> fakeModel = new HashMap<>();
         private String testCurrentPlayer = "TestPlayer";

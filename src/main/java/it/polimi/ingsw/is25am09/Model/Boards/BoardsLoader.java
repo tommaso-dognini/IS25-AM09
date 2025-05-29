@@ -1,28 +1,28 @@
 package it.polimi.ingsw.is25am09.Model.Boards;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Utility class for loading board configurations from JSON files.
- * Provides static methods to load ShipBoard and FlightBoard configurations.
+ * The type Boards loader.
  */
 public class BoardsLoader {
 
     /**
-     * Loads a ShipBoard configuration from a JSON file.
+     * Load ship board ship board.
      *
-     * @param filePath Path to the JSON configuration file
-     * @param player The player who will own the ship board
-     * @return A new ShipBoard instance configured according to the JSON file
-     * @throws IOException If an I/O error occurs while reading the file
-     * @throws IllegalArgumentException If the JSON file is missing required sections or has invalid format
+     * @param filePath the file path
+     * @param player   the player
+     * @return the ship board
+     * @throws IOException the io exception
      */
     public static ShipBoard loadShipBoard(String filePath, Player player) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
@@ -92,13 +92,12 @@ public class BoardsLoader {
     }
 
     /**
-     * Loads a FlightBoard configuration from a JSON file.
+     * Load flight board flight board.
      *
-     * @param filePath Path to the JSON configuration file
-     * @param game The game instance associated with the flight board
-     * @return A new FlightBoard instance configured according to the JSON file
-     * @throws IOException If an I/O error occurs while reading the file
-     * @throws IllegalArgumentException If the JSON file is missing required sections or has invalid format
+     * @param filePath the file path
+     * @param game     the game
+     * @return the flight board
+     * @throws IOException the io exception
      */
     public static FlightBoard loadFlightBoard(String filePath, Game game) throws IOException {
         ObjectMapper mapper = new ObjectMapper();

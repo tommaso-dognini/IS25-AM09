@@ -3,7 +3,6 @@ package it.polimi.ingsw.is25am09.Client.View.Components;
 import it.polimi.ingsw.is25am09.Client.GameGUI;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Glow;
 import javafx.scene.image.Image;

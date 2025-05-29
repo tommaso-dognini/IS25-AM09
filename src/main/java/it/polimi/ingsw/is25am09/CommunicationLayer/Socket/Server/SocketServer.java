@@ -10,19 +10,45 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * The type Socket server.
+ */
 public class SocketServer {
+    /**
+     * The Listen socket.
+     */
     final ServerSocket listenSocket;
+    /**
+     * The Serializer.
+     */
     final Serializer serializer;
+    /**
+     * The Clients.
+     */
     final List<SocketClientHandler> clients = new ArrayList<>();
+    /**
+     * The Game manager.
+     */
     final GameManager gameManager;
     private final AtomicLong connectionCounter = new AtomicLong(0);
 
+    /**
+     * Instantiates a new Socket server.
+     *
+     * @param listenSocket the listen socket
+     * @param gameManager  the game manager
+     */
     public SocketServer(ServerSocket listenSocket, GameManager gameManager) {
         this.listenSocket = listenSocket;
         this.serializer = new Serializer();
         this.gameManager = gameManager;
     }
 
+    /**
+     * Run server.
+     *
+     * @throws IOException the io exception
+     */
     public void runServer() throws IOException {
         Socket clientSocket = null;
         while ((clientSocket = this.listenSocket.accept()) != null) {

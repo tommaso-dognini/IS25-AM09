@@ -1,22 +1,30 @@
 package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
 /**
- * Enumeration representing the different types of resources that can be stored in ship holds.
- * Each resource type has a different value and strategic importance.
+ * The enum Resource type.
  */
 public enum ResourceType {
-    /** Red resources - highest value, can only be stored in special holds */
+    /**
+     * Red resource type.
+     */
     RED,
-    /** Yellow resources - second highest value */
+    /**
+     * Yellow resource type.
+     */
     YELLOW,
-    /** Green resources - medium value */
+    /**
+     * Green resource type.
+     */
     GREEN,
-    /** Blue resources - lowest value */
+    /**
+     * Blue resource type.
+     */
     BLUE;
 
     /**
-     * Gets the point value of this resource type.
-     * @return the point value (4 for red, 3 for yellow, 2 for green, 1 for blue)
+     * Gets value.
+     *
+     * @return the value
      */
     int getValue() {
         switch(this){

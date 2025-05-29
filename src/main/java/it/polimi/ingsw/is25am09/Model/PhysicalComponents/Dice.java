@@ -11,8 +11,8 @@ public class Dice extends PhysicalComponent{
     /**
      * Constructs a new Dice with a specified name, description, and number of faces.
      *
-     * @param name the name of the dice
-     * @param description the description of the dice
+     * @param name          the name of the dice
+     * @param description   the description of the dice
      * @param numberOfFaces the number of faces on the dice
      */
     public Dice(String name, String description, int numberOfFaces) {

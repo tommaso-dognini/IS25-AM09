@@ -2,13 +2,15 @@ package it.polimi.ingsw.is25am09.Client.View;
 
 import it.polimi.ingsw.is25am09.Client.GameGUI;
 import it.polimi.ingsw.is25am09.Client.View.MainGamePane.HasShipBoard;
-import javafx.animation.*;
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.RotateTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
-import javafx.scene.effect.Glow;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
@@ -21,7 +23,6 @@ import javafx.scene.text.Text;
 import javafx.util.Duration;
 import javafx.util.Pair;
 
-import javax.swing.*;
 import java.util.*;
 
 public class AssemblingPane extends GameStatePane implements HasShipBoard {
@@ -375,17 +376,10 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         viewManager.showView("shipBoard");
     }
 
-    /**
-     * Get the view manager for this pane
-     * @return The GameViewManager instance
-     */
     public GameViewManager getViewManager() {
         return viewManager;
     }
 
-    /**
-     * Updates all popup views
-     */
     @Override
     public void updateAllPopupViews() {
         // Use the viewManager to update all views
@@ -895,9 +889,6 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         return dialog;
     }
 
-    /**
-     * Clean up method to stop animations when no longer needed
-     */
     public void cleanup() {
         if (animation != null) {
             animation.stop();
@@ -932,9 +923,6 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         }
     }
 
-    /**
-     * Analizza il messaggio ricevuto dal server per estrarre le informazioni sulle carte
-     */
     private List<Map<String, Object>> parseCardInfoMessage(String message) {
         List<Map<String, Object>> cards = new ArrayList<>();
 
@@ -1001,9 +989,6 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         return cards;
     }
 
-    /**
-     * Mostra le informazioni delle carte in un popup
-     */
     private void showCardInfoPopup(List<Map<String, Object>> cards, String title) {
         CardInfoPopUp popup = new CardInfoPopUp(gameGUI, title);
         popup.clearCards();
@@ -1016,11 +1001,6 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         popup.show();
     }
 
-    /**
-     * Show card information for a specific pile
-     * @param pileNumber The pile number
-     * @param message The message containing card information
-     */
     @Override
     public void showCardInfoForPile(int pileNumber, String message) {
         List<Map<String, Object>> cards = parseCardInfoMessage(message);

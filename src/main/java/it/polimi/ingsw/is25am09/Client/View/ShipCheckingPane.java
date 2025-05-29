@@ -5,24 +5,14 @@ import it.polimi.ingsw.is25am09.Client.View.Components.ShipBoardView;
 import it.polimi.ingsw.is25am09.Client.View.MainGamePane.HasShipBoard;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
-import javafx.scene.paint.Color;
+import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.CornerRadii;
-import javafx.scene.layout.Priority;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
-import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.GridPane;
-import javafx.geometry.HPos;
-
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -244,10 +234,6 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
         shipBoardView.updateView();
     }
 
-    /**
-     * Process and display ship error message with invalid component coordinates
-     * @param errorMessage The error message from the server
-     */
     @Override
     public void processShipErrorMessage(String errorMessage) {
         // Reset state
@@ -293,9 +279,6 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
         }
     }
 
-    /**
-     * Clear all invalid cell highlights
-     */
     public void clearInvalidCells() {
         shipBoardView.clearInvalidCells();
         errorContainer.setVisible(false);

@@ -24,7 +24,6 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
-import javafx.util.Pair;
 
 import java.io.InputStream;
 import java.util.*;
@@ -560,9 +559,6 @@ public class TurnPane extends GameStatePane {
         }
     }
 
-    /**
-     * Modifica del metodo addBatteryRemovalButtons() - riga circa 516
-     */
     private void addBatteryRemovalButtons() {
         Map<String, Object> shipBoardData = getYourShipBoardData();
 
@@ -628,9 +624,6 @@ public class TurnPane extends GameStatePane {
         }
     }
 
-    /**
-     * Modifica del metodo addAbandonedShipActions() - riga circa 550
-     */
     private void addAbandonedShipActions(int internalState) {
         switch (internalState) {
             case 0:
@@ -877,9 +870,6 @@ public class TurnPane extends GameStatePane {
         }
     }
 
-    /**
-     * Aggiorna le azioni per la carta Planets usando i parametri corretti
-     */
     private void addPlanetsActions(int internalState) {
         switch (internalState) {
             case 0:
@@ -914,9 +904,6 @@ public class TurnPane extends GameStatePane {
                 break;
         }
     }
-    /**
-     * Gestione della carta Slavers con parametri corretti
-     */
     private void addSlaversActions(int internalState) {
         switch (internalState) {
             case 0:
@@ -972,9 +959,6 @@ public class TurnPane extends GameStatePane {
     }
 
 
-    /**
-     * Gestione della carta Smugglers con parametri corretti
-     */
     private void addSmugglersActions(int internalState) {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
@@ -1133,9 +1117,6 @@ public class TurnPane extends GameStatePane {
 
 
 
-    /**
-     * Aggiorna la selezione scudi basata sui parametri corretti
-     */
     private void addShieldSelectionUI() {
         addInfoLabel("Do you want to activate a shield against incoming attacks?", true);
 
@@ -1195,9 +1176,6 @@ public class TurnPane extends GameStatePane {
         actionsContainer.getChildren().add(shieldGrid);
     }
 
-    /**
-     * Selezione doppi cannoni basata sui parametri corretti
-     */
     private void addDoubleCannonSelectionUI() {
         addInfoLabel("Do you want to activate a double cannon against incoming meteors?", true);
 
@@ -1223,9 +1201,6 @@ public class TurnPane extends GameStatePane {
         }
     }
 
-    /**
-     * Aggiunta interfaccia di selezione risorse basata sui parametri del model
-     */
     private void addResourceSelectionUIFromModel(String message, boolean allowAddingResources) {
         // Prima aggiungi il messaggio di istruzioni più visibile
         Label mainInstructionLabel = new Label("🎯 " + message);
@@ -1312,9 +1287,6 @@ public class TurnPane extends GameStatePane {
 
 
 
-    /**
-     * Dialog di selezione pianeta corretto usando planets_list
-     */
     private void showPlanetSelectionDialog() {
         Dialog<Integer> dialog = new Dialog<>();
         dialog.setTitle("Choose Planet");
@@ -1582,9 +1554,6 @@ public class TurnPane extends GameStatePane {
         actionsContainer.getChildren().add(card);
     }
 
-    /**
-     * Crea una card per rimuovere batteria
-     */
     private void createBatteryRemovalCard(int x, int y) {
         HBox card = new HBox(15);
         card.setAlignment(Pos.CENTER_LEFT);
@@ -1688,9 +1657,6 @@ public class TurnPane extends GameStatePane {
         actionsContainer.getChildren().add(card);
     }
 
-    /**
-     * Crea una card per rimuovere equipaggio
-     */
     private void createCrewRemovalCard(int x, int y, List<String> inhabitants) {
         HBox card = new HBox(15);
         card.setAlignment(Pos.CENTER_LEFT);
@@ -1817,9 +1783,6 @@ public class TurnPane extends GameStatePane {
     }
 
 
-    /**
-     * Crea una card per gestire le risorse di un hold specifico
-     */
     private void createHoldResourceCard(int x, int y, Map<String, Integer> resources) {
         VBox holdCard = new VBox(15);
         holdCard.setPadding(new Insets(20));
@@ -2013,9 +1976,6 @@ public class TurnPane extends GameStatePane {
         actionsContainer.getChildren().add(holdCard);
     }
 
-    /**
-     * Migliora la visualizzazione delle risorse della carta - più prominente e chiara
-     */
     private void createCardResourceInterface(Map<String, Integer> cardResources) {
         VBox cardResourceBox = new VBox(15);
         cardResourceBox.setPadding(new Insets(20));
@@ -2094,9 +2054,6 @@ public class TurnPane extends GameStatePane {
         actionsContainer.getChildren().add(0, cardResourceBox); // Aggiungi in cima per visibilità
     }
 
-    /**
-     * Helper per ottenere il colore della risorsa come stringa CSS
-     */
     private String getResourceColorString(String resourceType) {
         switch (resourceType.toUpperCase()) {
             case "RED": return "#F44336";
@@ -2107,9 +2064,6 @@ public class TurnPane extends GameStatePane {
         }
     }
 
-    /**
-     * Crea una card per doppio cannone
-     */
     private void createDoubleCannonCard(int x, int y) {
         HBox card = new HBox(15);
         card.setAlignment(Pos.CENTER_LEFT);
@@ -2235,9 +2189,6 @@ public class TurnPane extends GameStatePane {
         actionsContainer.getChildren().add(resourceGrid);
     }
 
-    /**
-     * Aggiunge interfaccia generica per risorse quando non ci sono parametri specifici
-     */
     private void addGenericResourceInterface(boolean allowAddingResources) {
         VBox genericResourceBox = new VBox(15);
         genericResourceBox.setPadding(new Insets(20));
@@ -2433,9 +2384,6 @@ public class TurnPane extends GameStatePane {
         actionsContainer.getChildren().add(genericResourceBox);
     }
 
-    /**
-     * Interfaccia generica per doppi cannoni
-     */
     private void addGenericDoubleCannonInterface() {
         GridPane cannonGrid = new GridPane();
         cannonGrid.setHgap(10);
@@ -2722,9 +2670,6 @@ public class TurnPane extends GameStatePane {
         }
     }
 
-    /**
-     * Metodi di utilità per i colori
-     */
     private Color getResourceColor(String resourceType) {
         switch (resourceType.toUpperCase()) {
             case "RED":
@@ -2742,9 +2687,6 @@ public class TurnPane extends GameStatePane {
 
     // Interface implementation methods
 
-    /**
-     * Metodi per aggiornare l'interfaccia quando cambiano i parametri delle carte
-     */
     @Override
     public void updateCardParameters() {
         // Aggiorna le azioni basandosi sui nuovi parametri
@@ -2797,9 +2739,6 @@ public class TurnPane extends GameStatePane {
         }
     }
 
-    /**
-     * Metodi helper per determinare lo stato corrente
-     */
     private boolean isCrewManagementState() {
         String currentCard = gameGUI.getCurrentCard();
         int internalState = gameGUI.getInternalState();
@@ -2846,9 +2785,6 @@ public class TurnPane extends GameStatePane {
         }
     }
 
-    /**
-     * Clean up method to stop animations when no longer needed
-     */
     public void cleanup() {
         if (cardAnimation != null) {
             cardAnimation.stop();

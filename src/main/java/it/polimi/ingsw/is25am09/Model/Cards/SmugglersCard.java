@@ -14,10 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Represents a Smugglers card in the game.
- * <p>
- * Handles the logic for attacking, resource removal and addition, penalty management, and player interactions during a smugglers event.
- * Manages state transitions, resource and battery removal, and effect application for each smugglers action.
+ * The type Smugglers card.
  */
 public class SmugglersCard extends Card {
     private final int penaltyPoints;
@@ -28,17 +25,17 @@ public class SmugglersCard extends Card {
     private int remainingToRemove;
 
     /**
-     * Constructs a new SmugglersCard.
+     * Instantiates a new Smugglers card.
      *
-     * @param name Name of the card
-     * @param dayToUse Days to use the card
-     * @param usableOnce Whether the card is usable only once
-     * @param game Associated game instance
-     * @param level Level of the card
-     * @param path the image path for the card
-     * @param penaltyPoints Penalty points associated with the card
-     * @param firePower Fire power required to defeat the opponent
-     * @param reward Map of reward resources
+     * @param name          the name
+     * @param dayToUse      the day to use
+     * @param usableOnce    the usable once
+     * @param game          the game
+     * @param level         the level
+     * @param path          the path
+     * @param penaltyPoints the penalty points
+     * @param firePower     the fire power
+     * @param reward        the reward
      */
     public SmugglersCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                          int penaltyPoints, int firePower, Map<ResourceType, Integer> reward) {
@@ -50,10 +47,6 @@ public class SmugglersCard extends Card {
         this.remainingToRemove = penaltyPoints;
     }
 
-    /**
-     * Returns a map of card-specific parameters for serialization or UI.
-     * @return a map with penalty points, fire power, and reward data
-     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
@@ -64,19 +57,11 @@ public class SmugglersCard extends Card {
         return params;
     }
 
-    /**
-     * Returns the type of this card.
-     * @return the card type string
-     */
     @Override
     public String getCardType() {
         return "SMUGGLERS";
     }
 
-    /**
-     * Returns a string with details specific to this card type.
-     * @return details string
-     */
     @Override
     public String getTypeSpecificDetails() {
         StringBuilder details = new StringBuilder();
@@ -87,100 +72,56 @@ public class SmugglersCard extends Card {
         return details.toString();
     }
 
-    /**
-     * Returns the penalty points of the card.
-     * @return penalty points
-     */
     @Override
     public int getPenaltyPoints() {
         return penaltyPoints;
     }
 
-    /**
-     * Returns the fire power of the card.
-     * @return fire power
-     */
     @Override
     public int getFirePower() {
         return firePower;
     }
 
-    /**
-     * Returns the reward map.
-     * @return map of reward resources
-     */
     @Override
     public Map<ResourceType, Integer> getReward() {
         return reward;
     }
 
-    /**
-     * Sets the reward map.
-     * @param reward map of reward resources
-     */
     @Override
     public void setReward(Map<ResourceType, Integer> reward) {
         this.reward = reward;
     }
 
-    /**
-     * Indicates whether the smugglers have been defeated.
-     * @return true if defeated, false otherwise
-     */
     @Override
     public boolean getDefeated() {
         return defeated;
     }
 
-    /**
-     * Marks the smugglers as defeated.
-     */
     @Override
     public void setDefeated() {
         this.defeated = true;
     }
 
-    /**
-     * Returns the remaining number of resources to remove.
-     * @return remaining amount to remove
-     */
     @Override
     public int getRemainingToRemove() {
         return remainingToRemove;
     }
 
-    /**
-     * Sets the remaining number of resources to remove.
-     * @param remainingToRemove the remaining amount to remove
-     */
     @Override
     public void setRemainingToRemove(int remainingToRemove) {
         this.remainingToRemove = remainingToRemove;
     }
 
-    /**
-     * Returns the rarest resource type.
-     * @return the rarest resource type
-     */
     @Override
     public ResourceType getRarest() {
         return rarest;
     }
 
-    /**
-     * Sets the rarest resource type.
-     * @param rarest the rarest resource type
-     */
     @Override
     public void setRarest(ResourceType rarest) {
         this.rarest = rarest;
     }
 
-    /**
-     * Accepts the card effect for the current player. Moves the rocket backward and checks available resources.
-     * @param player the player accepting the effect
-     * @throws Exception if the action is invalid
-     */
     @Override
     public void accept(Player player) throws Exception {
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
@@ -202,11 +143,6 @@ public class SmugglersCard extends Card {
         super.getGame().setInternalState(4);
     }
 
-    /**
-     * Declines the card effect for the current player. Updates the internal state and game turn accordingly.
-     * @param player the player declining the effect
-     * @throws Exception if the action is invalid
-     */
     @Override
     public void decline(Player player) throws Exception {
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
@@ -223,11 +159,6 @@ public class SmugglersCard extends Card {
         this.game.getState().checkTurn();
     }
 
-    /**
-     * Processes the attack result. If fire power is greater, marks as defeated and updates state; if less, calls loseResources; if equal, ends the turn.
-     * @param player the current player attacking
-     * @throws Exception if the action is invalid
-     */
     @Override
     public void attackResult(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
@@ -259,11 +190,6 @@ public class SmugglersCard extends Card {
         }
     }
 
-    /**
-     * Initiates the lose resources process. Determines which resources or batteries to remove based on available holds.
-     * @param player the current player
-     * @throws Exception if the action is invalid or resources cannot be removed
-     */
     @Override
     public void loseResources(Player player) throws Exception {
         if (player != super.getGame().getCurrentPlayer()) {
@@ -326,12 +252,6 @@ public class SmugglersCard extends Card {
         }
     }
 
-    /**
-     * Removes batteries when resources are insufficient.
-     * @param remainingToRemove remaining resources to remove
-     * @param player the current player
-     * @throws Exception if the action is invalid or batteries cannot be removed
-     */
     @Override
     public void removeBattery(int remainingToRemove, Player player) throws Exception {
         if (player != super.getGame().getCurrentPlayer()) {
@@ -372,13 +292,6 @@ public class SmugglersCard extends Card {
         }
     }
 
-    /**
-     * Removes a battery from the specified component.
-     * @param x the x coordinate of the component
-     * @param y the y coordinate of the component
-     * @param player the current player
-     * @throws Exception if the action is invalid or battery removal fails
-     */
     @Override
     public void removeBatteryFromComponent(int x, int y, Player player) throws Exception {
         if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
@@ -416,14 +329,6 @@ public class SmugglersCard extends Card {
         }
     }
 
-    /**
-     * Removes the specified quantity of the rare resource from a hold component.
-     * @param x the x coordinate of the component
-     * @param y the y coordinate of the component
-     * @param quantity the quantity to remove
-     * @param player the current player
-     * @throws Exception if the action is invalid or removal fails
-     */
     @Override
     public void removeRare(int x, int y, int quantity, Player player) throws Exception {
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
@@ -478,23 +383,10 @@ public class SmugglersCard extends Card {
         }
     }
 
-    /**
-     * Returns the reward resource map.
-     * @return the reward resource map
-     */
     public Map<ResourceType, Integer> getResourceMap() {
         return this.reward;
     }
 
-    /**
-     * Removes a specified quantity of resources from a hold component and adds them to the game.
-     * @param x the x coordinate of the component
-     * @param y the y coordinate of the component
-     * @param resourceType the type of resource to remove
-     * @param quantity the quantity to remove
-     * @param player the current player
-     * @throws Exception if the action is invalid or removal fails
-     */
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
@@ -531,15 +423,6 @@ public class SmugglersCard extends Card {
         super.sendResourcesUpdate(player);
     }
 
-    /**
-     * Adds a specified quantity of resources to a hold component.
-     * @param x the x coordinate of the component
-     * @param y the y coordinate of the component
-     * @param resourceType the type of resource to add
-     * @param quantity the quantity to add
-     * @param player the current player
-     * @throws Exception if the action is invalid or addition fails
-     */
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
@@ -580,11 +463,6 @@ public class SmugglersCard extends Card {
         super.sendResourcesUpdate(player);
     }
 
-    /**
-     * Stops the effect of the Smugglers card.
-     * @param player the current player
-     * @throws Exception if the action is invalid
-     */
     @Override
     public void stopEffect(Player player) throws Exception {
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("Smugglers")
@@ -603,9 +481,6 @@ public class SmugglersCard extends Card {
         this.game.getState().checkTurn();
     }
 
-    /**
-     * Applies the effect of the Smugglers card by initiating the attack process.
-     */
     @Override
     public void applyEffectCard() {
         try {

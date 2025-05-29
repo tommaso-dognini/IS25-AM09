@@ -7,65 +7,39 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Represents an Open Space card in the game.
- * <p>
- * This card allows the player to advance their rocket based on engine power. If the player has no engine power, they leave the game.
- * Handles state transitions and effect application for the open space event.
- * </p>
+ * The type Open space card.
  */
 public class OpenSpaceCard extends Card {
     /**
-     * Constructs an OpenSpaceCard.
+     * Instantiates a new Open space card.
      *
-     * @param name         the name of the card
-     * @param dayToUse     the day when the card can be used
-     * @param usableOnce   true if the card can only be used once
-     * @param game         the current game instance
-     * @param level        the level of the card
-     * @param path         the image path for the card
+     * @param name       the name
+     * @param dayToUse   the day to use
+     * @param usableOnce the usable once
+     * @param game       the game
+     * @param level      the level
+     * @param path       the path
      */
     public OpenSpaceCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         super(name, dayToUse, usableOnce, game, level, path);
     }
 
-    /**
-     * Returns a map of card-specific parameters for serialization or UI.
-     *
-     * @return an empty map (no specific parameters for this card)
-     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         // Solo dayToUse, già aggiunto nei parametri comuni
         return new HashMap<>();
     }
 
-    /**
-     * Returns the type of this card.
-     *
-     * @return the card type string
-     */
     @Override
     public String getCardType() {
         return "OPEN_SPACE";
     }
 
-    /**
-     * Returns a string with details specific to this card type.
-     *
-     * @return details string
-     */
     @Override
     public String getTypeSpecificDetails() {
         return "Type: " + getCardType() + "\n";
     }
 
-    /**
-     * Applies the effect of the card to the given player. If the player has no engine power, they leave the game. Otherwise, advances the rocket.
-     * Handles state transitions after the effect.
-     *
-     * @param player the current player
-     * @throws Exception if the action is invalid or the rocket position is not found
-     */
     @Override
     public void accept(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("OpenSpace")
@@ -111,11 +85,6 @@ public class OpenSpaceCard extends Card {
         }
     }
 
-    /**
-     * Executes the effect of the card by applying the accept effect to the current player.
-     *
-     * @throws Exception if an error occurs during the effect application
-     */
     @Override
     public void applyEffectCard() throws Exception {
         try {

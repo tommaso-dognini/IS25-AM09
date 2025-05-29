@@ -10,30 +10,23 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The {@code AbandonedStationCard} class models a card for the abandoned station event in the game.
- * <p>
- * Handles crew requirements, resource management, and player actions for accepting or declining the card.
- * Provides logic for resource transfer, effect application, and state transitions.
- *
- * @see Card
- * @see Game
- * @see Player
+ * The type Abandoned station card.
  */
 public class AbandonedStationCard extends Card {
     private final int crewNumberNeeded;
     private Map<ResourceType, Integer> resources;
 
     /**
-     * Constructs an AbandonedStationCard with the specified parameters.
+     * Instantiates a new Abandoned station card.
      *
-     * @param name             the name of the card
-     * @param dayToUse         the day when the card is to be used
-     * @param usableOnce       whether the card can be used only once
-     * @param game             the game instance
-     * @param level            the level of the card
-     * @param path             the image path for the card
-     * @param crewNumberNeeded the number of crew members required to accept the card
-     * @param resources        the map of resources available on the card
+     * @param name             the name
+     * @param dayToUse         the day to use
+     * @param usableOnce       the usable once
+     * @param game             the game
+     * @param level            the level
+     * @param path             the path
+     * @param crewNumberNeeded the crew number needed
+     * @param resources        the resources
      */
     public AbandonedStationCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                                 int crewNumberNeeded, Map<ResourceType, Integer> resources) {
@@ -42,10 +35,6 @@ public class AbandonedStationCard extends Card {
         this.resources = resources;
     }
 
-    /**
-     * Returns a map of card-specific parameters for serialization or UI.
-     * @return a map with crew number needed and resources
-     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
@@ -63,19 +52,11 @@ public class AbandonedStationCard extends Card {
         return params;
     }
 
-    /**
-     * Returns the type of this card.
-     * @return the card type string
-     */
     @Override
     public String getCardType() {
         return "ABANDONED_STATION";
     }
 
-    /**
-     * Returns a string with details specific to this card type.
-     * @return details string
-     */
     @Override
     public String getTypeSpecificDetails() {
         StringBuilder details = new StringBuilder();
@@ -92,30 +73,16 @@ public class AbandonedStationCard extends Card {
         return details.toString();
     }
 
-    /**
-     * Retrieves the number of crew members needed to accept the card.
-     * @return the required crew number
-     */
     @Override
     public int getCrewNumberNeeded() {
         return crewNumberNeeded;
     }
 
-    /**
-     * Retrieves the quantity of a specified resource.
-     * @param resourceType the type of resource
-     * @return the quantity of the resource
-     */
     @Override
     public int getResourceQuantity(ResourceType resourceType) {
         return resources.get(resourceType);
     }
 
-    /**
-     * Processes the acceptance of the card by the current player. Verifies state, checks resources, and sets internal state.
-     * @param player the player accepting the card
-     * @throws Exception if the action is invalid or the player is not the current player
-     */
     @Override
     public void accept(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
@@ -133,11 +100,6 @@ public class AbandonedStationCard extends Card {
         super.getGame().setInternalState(1);
     }
 
-    /**
-     * Stops the effect of the card, moves the player's rocket, and resets the internal game state.
-     * @param player the player stopping the effect of the card
-     * @throws Exception if the action is invalid or if rocket position retrieval fails
-     */
     @Override
     public void stopEffect(Player player) throws Exception {
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
@@ -172,11 +134,6 @@ public class AbandonedStationCard extends Card {
         this.game.getState().checkTurn();
     }
 
-    /**
-     * Processes the decline of the card by the current player.
-     * @param player the player declining the card
-     * @throws Exception if the action is invalid or the player is not the current player
-     */
     @Override
     public void decline(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
@@ -194,12 +151,6 @@ public class AbandonedStationCard extends Card {
         this.game.getState().checkTurn();
     }
 
-    /**
-     * Checks if the current player has enough crew members to accept the card.
-     * @param player the player to be checked
-     * @return true if the player meets the required crew number, false otherwise
-     * @throws Exception if the player is not the current player
-     */
     @Override
     public boolean checkRequest(Player player) throws Exception {
         if (player != super.getGame().getCurrentPlayer()) {
@@ -217,23 +168,10 @@ public class AbandonedStationCard extends Card {
         }
     }
 
-    /**
-     * Returns the map of resources for this card.
-     * @return the resource map
-     */
     public Map<ResourceType, Integer> getResourceMap() {
         return resources;
     }
 
-    /**
-     * Removes resources from a specified hold component and updates the card's resource map.
-     * @param x             the x coordinate of the component
-     * @param y             the y coordinate of the component
-     * @param resourceType  the type of resource to be removed
-     * @param quantity      the quantity of the resource to remove
-     * @param player        the player performing the action
-     * @throws Exception if the action is invalid or removal fails
-     */
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("AbandonedStation")
@@ -276,15 +214,6 @@ public class AbandonedStationCard extends Card {
         super.sendResourcesUpdate(player);
     }
 
-    /**
-     * Adds resources to a specified hold component by removing them from the card.
-     * @param x             the x coordinate of the component
-     * @param y             the y coordinate of the component
-     * @param resourceType  the type of resource to be added
-     * @param quantity      the quantity of the resource to add
-     * @param player        the player performing the action
-     * @throws Exception if the action is invalid or addition fails
-     */
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         ShipComponent selectedComponent;
@@ -329,10 +258,6 @@ public class AbandonedStationCard extends Card {
         super.sendResourcesUpdate(player);
     }
 
-    /**
-     * Applies the effect of the card by verifying the player's request.
-     * @throws Exception if the verification fails
-     */
     @Override
     public void applyEffectCard() throws Exception {
         boolean check;

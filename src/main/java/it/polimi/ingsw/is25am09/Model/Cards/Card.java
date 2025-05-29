@@ -10,16 +10,6 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * Abstract base class for all cards in the game.
- * <p>
- * Manages common properties, state, player interactions, and utility methods for card logic.
- * Subclasses must implement card-specific details via abstract methods.
- *
- * @see it.polimi.ingsw.is25am09.Model.Game.Game
- * @see it.polimi.ingsw.is25am09.Model.Player.Player
- */
-
 /* CONTROLLI SOLO SU FUNZIONI ESPOSTE NELL'INTERFACCIA, LE ALTRE NO.
 OGNI VOLTA CHE PASSO AL GIOCATORE SUCCESSIVO DEVO RIMETTERE LO STATO A 0
 state = 0 -> accept or decline enginepower
@@ -28,23 +18,63 @@ state = 2 -> sum firepower or enginepower
 state = -1 -> activated/deactivated all. (Finished)
  */
 
+/**
+ * The type Card.
+ */
 public abstract class Card {
+    /**
+     * The Name.
+     */
     protected final String name;
+    /**
+     * The Day to use.
+     */
     protected final int dayToUse;
+    /**
+     * The Usable once.
+     */
     protected final boolean usableOnce;
+    /**
+     * The Used.
+     */
     protected boolean used;
+    /**
+     * The Used by.
+     */
     protected List<Player> usedBy;
+    /**
+     * The Game.
+     */
     protected Game game;
+    /**
+     * The Fire or cannon list.
+     */
     protected List<ShipComponent> fireOrCannonList;
+    /**
+     * The Fire or cannon power.
+     */
     protected double fireOrCannonPower;
+    /**
+     * The Prec state.
+     */
     protected int precState;
+    /**
+     * The Level.
+     */
     protected final int level;
+    /**
+     * The Post battery removal action.
+     */
     protected Runnable postBatteryRemovalAction = null;
+    /**
+     * The Image path.
+     */
     protected String imagePath;
 
     /**
-     * Returns the list of coordinates for active cannons or engines.
-     * @return list of coordinates
+     * Gets fire or cannon coordinates.
+     *
+     * @return the fire or cannon coordinates
      */
     public List<int []> getFireOrCannonCoordinates() {
         List<int []> coordinates = new ArrayList<>();
@@ -59,13 +89,14 @@ public abstract class Card {
     }
 
     /**
-     * Card constructor.
-     * @param name card name
-     * @param dayToUse day of use
-     * @param usableOnce true if the card can be used only once
-     * @param game game instance
-     * @param level card level
-     * @param path image path
+     * Instantiates a new Card.
+     *
+     * @param name       the name
+     * @param dayToUse   the day to use
+     * @param usableOnce the usable once
+     * @param game       the game
+     * @param level      the level
+     * @param path       the path
      */
     public Card(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         this.name = name;
@@ -82,101 +113,86 @@ public abstract class Card {
     }
 
     /**
-     * Returns the card level.
-     * @return level
+     * Gets level.
+     *
+     * @return the level
      */
     public int getLevel() {
         return level;
     }
 
     /**
-     * Stops the effect of the card. Override if needed.
-     * @param player player
-     * @throws Exception if the action is invalid
+     * Stop effect.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void stopEffect(Player player) throws Exception {
 
     }
 
     /**
-     * Returns the image path of the card.
-     * @return image path
+     * Get image url string.
+     *
+     * @return the string
      */
     public String getImageUrl(){
         return this.imagePath;
     }
 
     /**
-     * Returns the game instance.
-     * @return game
+     * Gets game.
+     *
+     * @return the game
      */
     public Game getGame() {
         return game;
     }
 
     /**
-     * Returns the card name.
-     * @return name
+     * Gets name.
+     *
+     * @return the name
      */
     public String getName() {
         return name;
     }
 
     /**
-     * Returns the day of use for the card.
-     * @return day
+     * Gets day to use.
+     *
+     * @return the day to use
      */
     public int getDayToUse() {
         return dayToUse;
     }
 
     /**
-     * Returns true if the card can be used only once.
-     * @return true if usable once
+     * Gets usable once.
+     *
+     * @return the usable once
      */
     public boolean getUsableOnce() {
         return usableOnce;
     }
 
     /**
-     * Returns true if the card has already been used.
-     * @return true if used
+     * Gets used.
+     *
+     * @return the used
      */
     public boolean getUsed() {
         return used;
     }
 
     /**
-     * Returns the list of players who have used the card.
-     * @return list of players
-     */
-    public List<Player> getUsedBy() {
-        return usedBy;
-    }
-
-    /**
-     * Sets the card as used.
+     * Sets used.
      */
     public void setUsed() {
         this.used = true;
     }
 
-    /**
-     * Sets the list of players who have used the card.
-     * @param usedBy list of players
-     */
-    public void setUsedBy(List<Player> usedBy) {
-        this.usedBy = usedBy;
-    }
-
-    /**
-     * Applies the alien bonus to the player.
-     * @param player player
-     * @param alien alien type
-     * @return bonus value
-     * @throws Exception if error
-     */
-    public int applyAlienBonus(Player player, InhabitantsType alien) throws Exception {
+    private int applyAlienBonus(Player player, InhabitantsType alien) throws Exception {
         ShipBoard board = player.getShipBoard();
 
         // Get all the coordinates of the cabins
@@ -216,182 +232,186 @@ public abstract class Card {
         return 0;
     }
 
-
     /**
-     * Accepts the card (default: no action).
-     * @param player player
-     * @throws Exception if error
+     * Accept.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void accept(Player player) throws Exception {
         return;
     }
 
     /**
-     * Declines the card (default: no action).
-     * @param player player
-     * @throws Exception if error
+     * Decline.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void decline(Player player) throws Exception {
         return;
     }
 
     /**
-     * Returns the map of planets associated with players.
-     * @return planet-player map
+     * Gets planets map.
+     *
+     * @return the planets map
      */
     public Map<Planet, Player> getPlanetsMap() {
         return null;
     }
 
     /**
-     * Returns the player occupying the planet.
-     * @param planet planet
-     * @return player
+     * Is busy player.
+     *
+     * @param planet the planet
+     * @return the player
      */
     public Player isBusy(Planet planet) {
         return null;
     }
 
     /**
-     * Finds the player (default: no action).
+     * Find player.
      */
     public void findPlayer() {
         return;
     }
 
     /**
-     * Applies a penalty to the player.
-     * @param player player
-     * @throws Exception if error
+     * Apply penalty.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void applyPenalty(Player player) throws Exception {
         return;
     }
 
     /**
-     * Applies a line penalty.
-     * @param penaltyLine penalty line
-     * @throws Exception if error
+     * Apply card penalty.
+     *
+     * @param penaltyLine the penalty line
+     * @throws Exception the exception
      */
     public void applyCardPenalty(int penaltyLine) throws Exception {
 
     }
 
     /**
-     * Returns the war zone lines associated with the card.
-     * @return array of war zone lines
+     * Get war zone lines war zone line [ ].
+     *
+     * @return the war zone line [ ]
      */
     public WarZoneLine[] getWarZoneLines() {
         return null;
     }
 
     /**
-     * Adds fire power value to the player.
-     * @param player player
-     * @param value value
-     * @throws Exception if error
+     * Add fire power value.
+     *
+     * @param player the player
+     * @param value  the value
+     * @throws Exception the exception
      */
     public void addFirePowerValue(Player player, double value) throws Exception {
 
     }
 
     /**
-     * Adds engine power value to the player.
-     * @param player player
-     * @param value value
-     * @throws Exception if error
+     * Add engine power value.
+     *
+     * @param player the player
+     * @param value  the value
+     * @throws Exception the exception
      */
     public void addEnginePowerValue(Player player, int value) throws Exception {
 
     }
 
     /**
-     * Adds cosmic credits to the player.
-     * @param player player
-     * @throws Exception if error
+     * Add cosmic credits.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void addCosmicCredits(Player player) throws Exception {
 
     }
 
     /**
-     * Returns the penalty lines associated with the card.
-     * @return array of penalty lines
+     * Get penalty lines penalty line [ ].
+     *
+     * @return the penalty line [ ]
      */
     public PenaltyLine[] getPenaltyLines(){
         return null;
     }
 
     /**
-     * Returns the penalty line.
-     * @return penalty line
+     * Gets penalty line.
+     *
+     * @return the penalty line
      */
     public int getPenaltyLine() {
         return 0;
     }
 
     /**
-     * Returns the penalty values.
-     * @return array of penalty values
+     * Get penalty values int [ ].
+     *
+     * @return the int [ ]
      */
     public int[] getPenaltyValues() {
         return null;
     }
 
     /**
-     * Returns the fire power of the card.
-     * @return fire power
+     * Gets fire power.
+     *
+     * @return the fire power
      */
     public int getFirePower() {
         return 0;
     }
 
     /**
-     * Finds the player with the minimum fire power.
-     * @return player
-     * @throws Exception if error
+     * Find player with min firepower player.
+     *
+     * @return the player
+     * @throws Exception the exception
      */
     protected Player findPlayerWithMinFirepower() throws Exception {
         return null;
     }
 
     /**
-     * Finds the player with the minimum engine power.
-     * @return player
-     * @throws Exception if error
+     * Find player with min engine power player.
+     *
+     * @return the player
+     * @throws Exception the exception
      */
     protected Player findPlayerWithMinEnginePower() throws Exception {
         return null;
     }
 
-    /**
-     * Sets the list of active cannons or engines.
-     * @param fireOrCannonList list of components
-     */
-    public void setFireOrCannonList(List<ShipComponent> fireOrCannonList) {
+    private void setFireOrCannonList(List<ShipComponent> fireOrCannonList) {
         this.fireOrCannonList = fireOrCannonList;
     }
 
     /**
-     * Resets the fire/engine power and list.
+     * Reset fire or engine.
      */
     public void resetFireOrEngine() {
         this.fireOrCannonPower = 0;
         this.fireOrCannonList.clear();
     }
 
-    /**
-     * Increases the fire/engine power.
-     * @param value value to add
-     */
-    public void increaseFireOrEngine(double value) {
+    private void increaseFireOrEngine(double value) {
+
         this.fireOrCannonPower += value;
     }
 
-    /**
-     * Returns the list of coordinates for active cannons/engines (private).
-     * @return list of coordinates
-     */
     private List<int[]> fireOrCannonListCoordinates(){
         List<int[]> coordinates = new ArrayList<>();
         if (fireOrCannonList == null) {
@@ -408,11 +428,12 @@ public abstract class Card {
     }
 
     /**
-     * Accepts the fire power for the selected component.
-     * @param x x coordinate
-     * @param y y coordinate
-     * @param player player
-     * @throws Exception if error or invalid action
+     * Accept fire power.
+     *
+     * @param x      the x
+     * @param y      the y
+     * @param player the player
+     * @throws Exception the exception
      */
     public void acceptFirePower(int x, int y, Player player) throws Exception {
         if (this.getGame().getInternalState() != 1 || this.game.getStatesMap().get("ACTIVATE") != this.game.getState()) {
@@ -489,11 +510,12 @@ public abstract class Card {
     }
 
     /**
-     * Rejects fire power for the selected component.
-     * @param x x coordinate
-     * @param y y coordinate
-     * @param player player
-     * @throws Exception if error or invalid action
+     * Decline fire power.
+     *
+     * @param x      the x
+     * @param y      the y
+     * @param player the player
+     * @throws Exception the exception
      */
     public void declineFirePower(int x, int y, Player player) throws Exception {
         if (this.getGame().getInternalState() != 1 || this.game.getStatesMap().get("ACTIVATE") != this.game.getState())
@@ -561,11 +583,12 @@ public abstract class Card {
     }
 
     /**
-     * Accepts engine power for the selected component.
-     * @param x x coordinate
-     * @param y y coordinate
-     * @param player player
-     * @throws Exception if error or invalid action
+     * Accept engine power.
+     *
+     * @param x      the x
+     * @param y      the y
+     * @param player the player
+     * @throws Exception the exception
      */
     public void acceptEnginePower(int x, int y, Player player) throws Exception {
         if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") != this.game.getState())
@@ -635,11 +658,12 @@ public abstract class Card {
     }
 
     /**
-     * Rejects engine power for the selected component.
-     * @param x x coordinate
-     * @param y y coordinate
-     * @param player player
-     * @throws Exception if error or invalid action
+     * Decline engine power.
+     *
+     * @param x      the x
+     * @param y      the y
+     * @param player the player
+     * @throws Exception the exception
      */
     public void declineEnginePower(int x, int y, Player player) throws Exception {
         if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") != this.game.getState())
@@ -698,17 +722,20 @@ public abstract class Card {
     }
 
     /**
-     * Returns the current fire/engine power value.
-     * @return power value
+     * Gets fire or cannon power.
+     *
+     * @return the fire or cannon power
      */
     public double getFireOrCannonPower() {
+
         return fireOrCannonPower;
     }
 
     /**
-     * Calculates the total fire power for the player.
-     * @param player player
-     * @throws Exception if error or invalid action
+     * Fire power.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void firePower(Player player) throws Exception {
         if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") != this.game.getState())
@@ -791,9 +818,10 @@ public abstract class Card {
     }
 
     /**
-     * Calculates the total engine power for the player.
-     * @param player player
-     * @throws Exception if error or invalid action
+     * Engine power.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void enginePower(Player player) throws Exception {
         if (this.getGame().getInternalState() != 0 || this.game.getStatesMap().get("ACTIVATE") != this.game.getState())
@@ -868,338 +896,357 @@ public abstract class Card {
     }
 
     /**
-     * Finds the player with the least crew members.
-     * @return player
-     * @throws Exception if error
+     * Find player with min crew player.
+     *
+     * @return the player
+     * @throws Exception the exception
      */
     protected Player findPlayerWithMinCrew() throws Exception {
         return null;
     }
 
     /**
-     * Returns the list of meteors associated with the card.
-     * @return list of meteors
+     * Gets meteors list.
+     *
+     * @return the meteors list
      */
     public List<Meteor> getMeteorsList() {
         return null;
     }
 
     /**
-     * Adds a player to the defeated list.
-     * @param player player
+     * Add defeated player.
+     *
+     * @param player the player
      */
     public void addDefeatedPlayer(Player player) {
         return;
     }
 
     /**
-     * Returns the number of cosmic credits for the card.
-     * @return number of cosmic credits
+     * Gets num cosmic credits.
+     *
+     * @return the num cosmic credits
      */
     public int getNumCosmicCredits() {
         return 0;
     }
 
     /**
-     * Indicates if the card is defeated.
-     * @return true if defeated
+     * Gets defeated.
+     *
+     * @return the defeated
      */
     public boolean getDefeated() {
         return false;
     }
 
     /**
-     * Accepts the reward for the player.
-     * @param player player
-     * @throws Exception if error
+     * Accept reward.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void acceptReward(Player player) throws Exception {
         return;
     }
 
     /**
-     * Declines the reward for the player.
-     * @param player player
-     * @throws Exception if error
+     * Decline reward.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void declineReward(Player player) throws Exception {
         return;
     }
 
     /**
-     * Applies the result of an attack.
-     * @param player player
-     * @throws Exception if error
+     * Attack result.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void attackResult(Player player) throws Exception {
         return;
     }
 
     /**
-     * Returns the number of crew members to remove.
-     * @return number of members
+     * Gets crew number to remove.
+     *
+     * @return the crew number to remove
      */
     public int getCrewNumberToRemove() {
         return 0;
     }
 
     /**
-     * Returns the list of defeated players.
-     * @return list of players
+     * Gets defeated players.
+     *
+     * @return the defeated players
      */
     public List<Player> getDefeatedPlayers() {
         return null;
     }
 
     /**
-     * Returns the number of crew members required.
-     * @return number of members
+     * Gets crew number needed.
+     *
+     * @return the crew number needed
      */
     public int getCrewNumberNeeded() {
         return 0;
     }
 
     /**
-     * Returns the quantity of a resource.
-     * @param resourceType resource type
-     * @return quantity
+     * Gets resource quantity.
+     *
+     * @param resourceType the resource type
+     * @return the resource quantity
      */
     public int getResourceQuantity(ResourceType resourceType) {
         return 0;
     }
 
     /**
-     * Checks if the player meets the card requirements.
-     * @param player player
-     * @return true if requirements are met, false otherwise
-     * @throws Exception if error
+     * Check request boolean.
+     *
+     * @param player the player
+     * @return the boolean
+     * @throws Exception the exception
      */
     public boolean checkRequest(Player player) throws Exception {
         return false;
     }
 
     /**
-     * Builds the ordered list of players.
-     * @return list of players
+     * Build ordered players list.
+     *
+     * @return the list
      */
     protected List<Player> buildOrderedPlayers() {
         return null;
     }
 
     /**
-     * Returns the price in crew members.
-     * @return price
+     * Gets price in crew.
+     *
+     * @return the price in crew
      */
     public int getPriceInCrew() {
         return 0;
     }
 
     /**
-     * Accepts payment and reward for the player.
-     * @param player player
-     * @throws Exception if error
+     * Accept payment and reward.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void acceptPaymentAndReward(Player player) throws Exception {
         return;
     }
 
     /**
-     * Returns the penalty points.
-     * @return penalty points
+     * Gets penalty points.
+     *
+     * @return the penalty points
      */
     public int getPenaltyPoints() {
         return 0;
     }
 
     /**
-     * Returns the reward map.
-     * @return reward map
+     * Gets reward.
+     *
+     * @return the reward
      */
     public Map<ResourceType, Integer> getReward() {
         return null;
     }
 
     /**
-     * Sets the card as defeated.
-     * @param value true if defeated
+     * Sets defeated.
+     *
+     * @param value the value
      */
     public void setDefeated(boolean value) {
         return;
     }
 
-    /**
-     * Defeats the player.
-     * @param player player
-     * @throws Exception if error
-     */
-    public void defeat(Player player) throws Exception {
-
-    }
 
     /**
-     * Removes resources from the player.
-     * @param player player
-     * @throws Exception if error
+     * Lose resources.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void loseResources(Player player) throws Exception {
 
     }
 
     /**
-     * Removes rare resources from the component.
-     * @param x x coordinate
-     * @param y y coordinate
-     * @param quantity quantity
-     * @param player player
-     * @throws Exception if error
+     * Remove rare.
+     *
+     * @param x        the x
+     * @param y        the y
+     * @param quantity the quantity
+     * @param player   the player
+     * @throws Exception the exception
      */
     public void removeRare(int x, int y, int quantity, Player player) throws Exception {
 
     }
 
     /**
-     * Removes a crew member from the component.
-     * @param x x coordinate
-     * @param y y coordinate
-     * @param player player
-     * @throws Exception if error
+     * Remove astro.
+     *
+     * @param x      the x
+     * @param y      the y
+     * @param player the player
+     * @throws Exception the exception
      */
     public void removeAstro(int x, int y, Player player) throws Exception {
 
     }
 
     /**
-     * Decreases the price in crew members.
-     * @throws Exception if error
+     * Decrease price in crew.
+     *
+     * @throws Exception the exception
      */
     public void decreasePriceInCrew() throws Exception {
 
     }
 
     /**
-     * Returns the list of shots associated with the card.
-     * @return list of shots
+     * Gets shots list.
+     *
+     * @return the shots list
      */
     public List<Shot> getShotsList() {
         return null;
     }
 
     /**
-     * Removes batteries from the component.
-     * @param remainingToRemove number of batteries
-     * @param player player
-     * @throws Exception if error
+     * Remove battery.
+     *
+     * @param remainingToRemove the remaining to remove
+     * @param player            the player
+     * @throws Exception the exception
      */
     public void removeBattery(int remainingToRemove, Player player) throws Exception {
 
     }
 
     /**
-     * Allows the player to choose a planet.
-     * @param player player
-     * @param planetIndex planet index
-     * @throws Exception if error
+     * Choose planet.
+     *
+     * @param player      the player
+     * @param planetIndex the planet index
+     * @throws Exception the exception
      */
     public void choosePlanet(Player player, int planetIndex) throws Exception {
 
     }
 
     /**
-     * Shows the selected planet.
+     * Show planet.
      */
     public void showPlanet() {
 
     }
 
     /**
-     * Sets the map of planets.
-     * @param planetsMap planet-player map
+     * Sets planets map.
+     *
+     * @param planetsMap the planets map
      */
     public void setPlanetsMap(Map<Planet, Player> planetsMap) {
 
     }
 
     /**
-     * Returns the number of penalty resources.
-     * @return number of resources
-     */
-    public int getPenaltyResources() {
-        return 0;
-    }
-
-    /**
-     * Sets the card as defeated.
+     * Sets defeated.
      */
     public void setDefeated() {
 
     }
 
     /**
-     * Sets the reward map.
-     * @param reward reward map
+     * Sets reward.
+     *
+     * @param reward the reward
      */
     public void setReward(Map<ResourceType, Integer> reward) {
 
     }
 
     /**
-     * Applies a penalty to the player.
-     * @param player player
-     * @param penalty penalty value
-     * @param penaltyType penalty type
-     * @throws Exception if error
+     * Apply penalty.
+     *
+     * @param player      the player
+     * @param penalty     the penalty
+     * @param penaltyType the penalty type
+     * @throws Exception the exception
      */
     public void applyPenalty(Player player, int penalty, PenaltyLine penaltyType) throws Exception {
 
     }
 
     /**
-     * Defeats the player and updates the position.
-     * @param player player
-     * @param pos position
-     * @throws Exception if error
+     * Defeated.
+     *
+     * @param player the player
+     * @param pos    the pos
+     * @throws Exception the exception
      */
     public void defeated(Player player, int pos) throws Exception {
 
     }
 
     /**
-     * Sets the direction of the shots.
-     * @param value value
+     * Sets shots directions.
+     *
+     * @param value the value
      */
     public void setShotsDirections(int value) {
         return;
     }
 
     /**
-     * Returns the direction of the shots.
-     * @param index index
-     * @return direction value
+     * Gets shots directions.
+     *
+     * @param index the index
+     * @return the shots directions
      */
     public int getShotsDirections(int index) {
         return 0;
     }
 
     /**
-     * Sets the validity of the shots.
-     * @param value true if valid
+     * Sets valid shots.
+     *
+     * @param value the value
      */
     public void setValidShots(boolean value) {
         return;
     }
 
     /**
-     * Returns the validity of the shots.
-     * @param index indice
-     * @return true se valido
+     * Gets valid shots.
+     *
+     * @param index the index
+     * @return the valid shots
      */
     public boolean getValidShots(int index) {
         return false;
     }
 
     /**
-     * Controlla le risorse disponibili nel gioco rispetto a quelle richieste.
-     * @param resources mappa risorse
+     * Check available resources.
+     *
+     * @param resources the resources
      */
     public void checkAvailableResources(Map<ResourceType, Integer> resources) {
         // Get the available resources in the game
@@ -1220,217 +1267,238 @@ public abstract class Card {
     }
 
     /**
-     * Aggiunge risorse al componente.
-     * @param x coordinata x
-     * @param y coordinata y
-     * @param resourceType tipo risorsa
-     * @param quantity quantità
-     * @param player giocatore
-     * @throws Exception se errore
+     * Add resources.
+     *
+     * @param x            the x
+     * @param y            the y
+     * @param resourceType the resource type
+     * @param quantity     the quantity
+     * @param player       the player
+     * @throws Exception the exception
      */
     public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
 
     }
 
     /**
-     * Rimuove risorse dal componente.
-     * @param x coordinata x
-     * @param y coordinata y
-     * @param resourceType tipo risorsa
-     * @param quantity quantità
-     * @param player giocatore
-     * @throws Exception se errore
+     * Remove resources.
+     *
+     * @param x            the x
+     * @param y            the y
+     * @param resourceType the resource type
+     * @param quantity     the quantity
+     * @param player       the player
+     * @throws Exception the exception
      */
     public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
 
     }
 
     /**
-     * Attiva lo scudo per il componente selezionato.
-     * @param player giocatore
-     * @param x coordinata x
-     * @param y coordinata y
-     * @throws Exception se errore
+     * Activate shield.
+     *
+     * @param player the player
+     * @param x      the x
+     * @param y      the y
+     * @throws Exception the exception
      */
     public void activateShield(Player player, int x, int y) throws Exception {
     }
 
     /**
-     * Gestisce l'impatto di un piccolo meteorite.
-     * @param player giocatore
-     * @param attackedList lista componenti attaccati
-     * @return componente colpito
-     * @throws Exception se errore
+     * Small meteor ship component.
+     *
+     * @param player       the player
+     * @param attackedList the attacked list
+     * @return the ship component
+     * @throws Exception the exception
      */
     public ShipComponent smallMeteor(Player player, List<ShipComponent> attackedList) throws Exception {
         return null;
     }
 
     /**
-     * Gestisce l'impatto di un grande meteorite.
-     * @param player giocatore
-     * @param attackedList lista componenti attaccati
-     * @return componente colpito
-     * @throws Exception se errore
+     * Big meteor ship component.
+     *
+     * @param player       the player
+     * @param attackedList the attacked list
+     * @return the ship component
+     * @throws Exception the exception
      */
     public ShipComponent bigMeteor(Player player, List<ShipComponent> attackedList) throws Exception {
         return null;
     }
 
     /**
-     * Rimuove un componente dal giocatore.
-     * @param player giocatore
-     * @throws Exception se errore
+     * Remove component.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void removeComponent(Player player) throws Exception {
     }
 
     /**
-     * Rimuove un componente dal giocatore in base all'indice del colpo.
-     * @param player giocatore
-     * @param shotIndex indice colpo
-     * @throws Exception se errore
+     * Remove component.
+     *
+     * @param player    the player
+     * @param shotIndex the shot index
+     * @throws Exception the exception
      */
     public void removeComponent(Player player, int shotIndex) throws Exception {
 
     }
 
     /**
-     * Lancia il dado meteorite.
-     * @param player giocatore
-     * @param dice dado
-     * @throws Exception se errore
+     * Roll meteor dice.
+     *
+     * @param player the player
+     * @param dice   the dice
+     * @throws Exception the exception
      */
     public void rollMeteorDice(Player player, Dice dice) throws Exception {
     }
 
     /**
-     * Attiva il doppio cannone per il componente selezionato.
-     * @param player giocatore
-     * @param x coordinata x
-     * @param y coordinata y
-     * @throws Exception se errore
+     * Activate double cannon.
+     *
+     * @param player the player
+     * @param x      the x
+     * @param y      the y
+     * @throws Exception the exception
      */
     public void activateDoubleCannon(Player player, int x, int y) throws Exception {
     }
 
     /**
-     * Gestisce il colpo leggero.
-     * @param player giocatore
-     * @return componente colpito
-     * @throws Exception se errore
+     * Light shot ship component.
+     *
+     * @param player the player
+     * @return the ship component
+     * @throws Exception the exception
      */
     public ShipComponent lightShot(Player player) throws Exception {
         return null;
     }
 
     /**
-     * Gestisce il colpo leggero con indice.
-     * @param player giocatore
-     * @param shotIndex indice colpo
-     * @return componente colpito
-     * @throws Exception se errore
+     * Light shot ship component.
+     *
+     * @param player    the player
+     * @param shotIndex the shot index
+     * @return the ship component
+     * @throws Exception the exception
      */
     public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
         return null;
     }
 
     /**
-     * Lancia il dado colpo.
-     * @param player giocatore
-     * @param dice dado
-     * @throws Exception se errore
+     * Roll shot dice.
+     *
+     * @param player the player
+     * @param dice   the dice
+     * @throws Exception the exception
      */
     public void rollShotDice(Player player, Dice dice) throws Exception {
     }
 
     /**
-     * Lancia il dado colpo con indice.
-     * @param player giocatore
-     * @param shotIndex indice colpo
-     * @param dice dado
-     * @throws Exception se errore
+     * Roll shot dice.
+     *
+     * @param player    the player
+     * @param shotIndex the shot index
+     * @param dice      the dice
+     * @throws Exception the exception
      */
     public void rollShotDice(Player player, int shotIndex, Dice dice) throws Exception {
 
     }
 
     /**
-     * Imposta il numero corretto di membri da rimuovere.
-     * @param player giocatore
-     * @throws Exception se errore
+     * Sets proper number to remove.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void setProperNumberToRemove(Player player) throws Exception {
     }
 
     /**
-     * Rimuove un abitante dal componente.
-     * @param player giocatore
-     * @param x coordinata x
-     * @param y coordinata y
-     * @throws Exception se errore
+     * Remove an inhabitant.
+     *
+     * @param player the player
+     * @param x      the x
+     * @param y      the y
+     * @throws Exception the exception
      */
     public void removeAnInhabitant(Player player, int x, int y) throws Exception {
     }
 
     /**
-     * Imposta il numero di membri da rimuovere.
-     * @param remainingToRemove numero membri
+     * Sets remaining to remove.
+     *
+     * @param remainingToRemove the remaining to remove
      */
     public void setRemainingToRemove(int remainingToRemove) {
     }
 
 
     /**
-     * Applica l'effetto della carta al giocatore.
-     * @param player giocatore
-     * @throws Exception se errore
+     * Apply effect.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void applyEffect(Player player) throws Exception {
 
     }
 
     /**
-     * Applica l'effetto della carta.
-     * @throws Exception se errore
+     * Apply effect.
+     *
+     * @throws Exception the exception
      */
     public void applyEffect() throws Exception {
 
     }
 
     /**
-     * Rifiuta l'attivazione del doppio cannone.
-     * @param player giocatore
-     * @throws Exception se errore
+     * Decline double cannon.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void declineDoubleCannon(Player player) throws Exception {
     }
 
 
-
     /**
-     * Rimuove una batteria dal componente.
-     * @param x coordinata x
-     * @param y coordinata y
-     * @param player giocatore
-     * @throws Exception se errore
+     * Remove battery from component.
+     *
+     * @param x      the x
+     * @param y      the y
+     * @param player the player
+     * @throws Exception the exception
      */
     public void removeBatteryFromComponent(int x, int y, Player player) throws Exception{
 
     }
 
     /**
-     * Rifiuta l'attivazione dello scudo.
-     * @param player giocatore
-     * @throws Exception se errore
+     * Decline shield.
+     *
+     * @param player the player
+     * @throws Exception the exception
      */
     public void declineShield(Player player) throws Exception {
 
     }
 
     /**
-     * Attiva la rimozione di una batteria.
-     * @throws Exception se errore
+     * Activate.
+     *
+     * @throws Exception the exception
      */
     public void activate() throws Exception{
         List<ShipComponent> energysources;
@@ -1464,11 +1532,12 @@ public abstract class Card {
     }
 
     /**
-     * Rimuove una batteria dal componente selezionato.
-     * @param x coordinata x
-     * @param y coordinata y
-     * @param player giocatore
-     * @throws Exception se errore
+     * Remove battery.
+     *
+     * @param x      the x
+     * @param y      the y
+     * @param player the player
+     * @throws Exception the exception
      */
     public void removeBattery(int x, int y, Player player) throws Exception {
         if (this.game.getInternalState() != -5)
@@ -1520,124 +1589,139 @@ public abstract class Card {
     }
 
     /**
-     * Applica l'effetto della carta (default: nessuna azione).
-     * @throws Exception se errore
+     * Apply effect card.
+     *
+     * @throws Exception the exception
      */
     public void applyEffectCard() throws Exception {
         return;
     }
 
     /**
-     * Restituisce il primo giocatore sconfitto.
-     * @return giocatore sconfitto
+     * Get first defeated player.
+     *
+     * @return the player
      */
     public Player getFirstDefeated(){
         return null;
     }
 
     /**
-     * Ricostruisce la lista dei giocatori.
+     * Rebuild list of players.
      */
     protected void rebuildListOfPlayers() {
 
     }
 
     /**
-     * Restituisce il pianeta dato l'indice.
-     * @param index indice
-     * @return pianeta
-     * @throws Exception se errore
+     * Gets planet by index.
+     *
+     * @param index the index
+     * @return the planet by index
+     * @throws Exception the exception
      */
     public Planet getPlanetByIndex(int index) throws Exception {
         return null;
     }
 
     /**
-     * Restituisce la risorsa più rara.
-     * @return tipo risorsa
+     * Get rarest resource type.
+     *
+     * @return the resource type
      */
     public ResourceType getRarest(){
         return null;
     }
 
     /**
-     * Restituisce il numero di membri da rimuovere.
-     * @return numero membri
+     * Gets remaining to remove.
+     *
+     * @return the remaining to remove
      */
     public int getRemainingToRemove() {
         return 0;
     }
 
     /**
-     * Imposta la risorsa più rara.
-     * @param rarest tipo risorsa
+     * Sets rarest.
+     *
+     * @param rarest the rarest
      */
     public void setRarest(ResourceType rarest) {
         return;
     }
 
     /**
-     * Imposta il prezzo in risorse.
-     * @param priceInResources prezzo
+     * Set price in resources.
+     *
+     * @param priceInResources the price in resources
      */
     public void setPriceInResources(int priceInResources){
         return;
     }
 
     /**
-     * Restituisce il prezzo in risorse.
-     * @return prezzo
+     * Get price in resources int.
+     *
+     * @return the int
      */
     public int getPriceInResources(){
         return 0;
     }
 
     /**
-     * Imposta il prezzo in membri equipaggio.
-     * @param priceInCrew prezzo
-     * @return valore impostato
+     * Sets price in crew.
+     *
+     * @param priceInCrew the price in crew
+     * @return the price in crew
      */
     public int setPriceInCrew(int priceInCrew) {
         return 0;
     }
 
     /**
-     * Restituisce la lista dei giocatori sconfitti per la partita.
-     * @return lista giocatori
+     * Gets defeated players for game.
+     *
+     * @return the defeated players for game
      */
     public List<Player> getDefeatedPlayersForGame() {
         return null;
     }
 
     /**
-     * Restituisce il percorso dell'immagine della carta.
-     * @return percorso immagine
+     * Gets image path.
+     *
+     * @return the image path
      */
     public String getImagePath() {
         return imagePath;
     }
 
     /**
-     * Returns the specific details of the card type for display purposes.
-     * @return a string with type-specific details
+     * Gets type specific details.
+     *
+     * @return the type specific details
      */
     public abstract String getTypeSpecificDetails();
 
     /**
-     * Returns the card type as a string.
+     * Gets card type.
+     *
      * @return the card type
      */
     public abstract String getCardType();
 
     /**
-     * Returns the card-specific parameters for model updates.
-     * @return a map of card-specific parameters
+     * Gets card specific parameters.
+     *
+     * @return the card specific parameters
      */
     public abstract Map<String, Object> getCardSpecificParameters();
 
     /**
-     * Returns the common parameters of all cards.
-     * @return a map of common parameters
+     * Gets common parameters.
+     *
+     * @return the common parameters
      */
     public Map<String, Object> getCommonParameters() {
         Map<String, Object> common = new HashMap<>();
@@ -1650,8 +1734,9 @@ public abstract class Card {
     }
 
     /**
-     * Returns all parameters of the card (common + specific).
-     * @return a map of all parameters
+     * Gets all parameters.
+     *
+     * @return the all parameters
      */
     public final Map<String, Object> getAllParameters() {
         Map<String, Object> allParams = getCommonParameters();
@@ -1660,16 +1745,18 @@ public abstract class Card {
     }
 
     /**
-     * Returns the resource map for the current card.
-     * @return a map of resource type to quantity
+     * Gets resource map.
+     *
+     * @return the resource map
      */
     public Map<ResourceType, Integer> getResourceMap() {
         return null;
     }
 
     /**
-     * Returns the resource map for the current card as a string-keyed map.
-     * @return a map of resource type (as string) to quantity
+     * Current card resouce map map.
+     *
+     * @return the map
      */
     public Map<String, Integer> CurrentCardResouceMap()
     {
@@ -1683,7 +1770,8 @@ public abstract class Card {
     }
 
     /**
-     * Sends an update about the resources in the holds to the player.
+     * Send resources update.
+     *
      * @param player the player
      */
     public void sendResourcesUpdate(Player player) {
@@ -1702,7 +1790,8 @@ public abstract class Card {
     }
 
     /**
-     * Sends an update about the crew in the cabins to the player.
+     * Send crew update.
+     *
      * @param player the player
      */
     public void sendCrewUpdate(Player player) {
@@ -1710,10 +1799,11 @@ public abstract class Card {
     }
 
     /**
-     * Sends an update about the coordinates of components to the player.
-     * @param player the player
-     * @param variable the variable name for the update
-     * @param coordinates the list of coordinates
+     * Send coordinates update.
+     *
+     * @param player      the player
+     * @param variable    the variable
+     * @param coordinates the coordinates
      */
     public void sendCoordinatesUpdate(Player player, String variable, List<int[]> coordinates) {
         // Converti le coordinate in stringhe per la serializzazione

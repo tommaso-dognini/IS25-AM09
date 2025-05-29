@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is25am09.Client.View;
 
-import it.polimi.ingsw.is25am09.Client.DialogHelper;
 import it.polimi.ingsw.is25am09.Client.GameGUI;
 import javafx.animation.*;
 import javafx.application.Platform;
@@ -10,13 +9,11 @@ import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Glow;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Circle;
-import javafx.scene.shape.Polygon;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;

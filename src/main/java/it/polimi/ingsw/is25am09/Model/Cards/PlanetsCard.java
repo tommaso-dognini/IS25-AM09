@@ -10,24 +10,21 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import java.util.*;
 
 /**
- * Represents a Planets card in the game.
- * <p>
- * Manages the logic for landing on planets, resource transfer, and player interactions during a planet event.
- * Handles state transitions, planet selection, and effect application for each planet action.
+ * The type Planets card.
  */
 public class PlanetsCard extends Card {
     private Map<Planet, Player> planetsMap;
     private Planet selectedPlanet;
 
     /**
-     * Constructs a PlanetsCard instance.
+     * Instantiates a new Planets card.
      *
-     * @param name the name of the card
-     * @param dayToUse the day value used for actions
-     * @param usableOnce indicates if the card can be used only once
-     * @param game the current game instance
-     * @param level the card level
-     * @param path the image path for the card
+     * @param name       the name
+     * @param dayToUse   the day to use
+     * @param usableOnce the usable once
+     * @param game       the game
+     * @param level      the level
+     * @param path       the path
      */
     public PlanetsCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         super(name, dayToUse, usableOnce, game, level, path);
@@ -35,10 +32,6 @@ public class PlanetsCard extends Card {
         this.selectedPlanet = null;
     }
 
-    /**
-     * Returns a map of card-specific parameters for serialization or UI.
-     * @return a map with planets map data
-     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
@@ -47,30 +40,16 @@ public class PlanetsCard extends Card {
         return params;
     }
 
-    /**
-     * Returns the type of this card.
-     * @return the card type string
-     */
     @Override
     public String getCardType() {
         return "PLANETS";
     }
 
-    /**
-     * Returns a string with details specific to this card type.
-     * @return details string
-     */
     @Override
     public String getTypeSpecificDetails() {
         return "Type: " + getCardType() + "\n";
     }
 
-    /**
-     * Retrieves a planet by its index.
-     * @param index the index of the planet
-     * @return the Planet at the given index
-     * @throws Exception if the provided index is invalid
-     */
     @Override
     public Planet getPlanetByIndex(int index) throws Exception {
         List<Planet> planetList = new ArrayList<>(planetsMap.keySet());
@@ -80,38 +59,21 @@ public class PlanetsCard extends Card {
         return planetList.get(index);
     }
 
-    /**
-     * Sets the map of planets and their associated players.
-     * @param planetsMap the map of Planet to Player
-     */
     @Override
     public void setPlanetsMap(Map<Planet, Player> planetsMap) {
         this.planetsMap = planetsMap;
     }
 
-    /**
-     * Retrieves the current map of planets and players.
-     * @return the map of Planet to Player
-     */
     @Override
     public Map<Planet, Player> getPlanetsMap() {
         return planetsMap;
     }
 
-    /**
-     * Checks if the specified planet is occupied.
-     * @param planet the planet to check
-     * @return the Player occupying the planet, or null if the planet is free
-     */
     @Override
     public Player isBusy(Planet planet) {
         return planetsMap.get(planet);
     }
 
-    /**
-     * Creates a map with planet indices as keys and player names (or "free") as values.
-     * @return Map<String, String> where key is planet index and value is player name or "free"
-     */
     private Map<String, String> planetsMapUpdate() {
         Map<String, String> planetsUpdate = new HashMap<>();
         List<Planet> planetList = new ArrayList<>(planetsMap.keySet());
@@ -127,9 +89,6 @@ public class PlanetsCard extends Card {
         return planetsUpdate;
     }
 
-    /**
-     * Displays the list of planets along with their status (occupied or free) and instructions for selection.
-     */
     @Override
     public void showPlanet() {
         List<Planet> planetList = new ArrayList<>(planetsMap.keySet());
@@ -157,12 +116,6 @@ public class PlanetsCard extends Card {
         this.game.sendModelUpdate(update);
     }
 
-    /**
-     * Allows the current player to choose a planet to land on. Validates selection, assigns the player, updates rocket position, and prepares for resource transfer.
-     * @param player the current player
-     * @param planetIndex the index of the chosen planet
-     * @throws Exception if action conditions are not met or if the planet is occupied
-     */
     @Override
     public void choosePlanet(Player player, int planetIndex) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Planets")
@@ -205,11 +158,6 @@ public class PlanetsCard extends Card {
         super.getGame().setInternalState(2);
     }
 
-    /**
-     * Allows the player to decline landing on any planet. Resets selection, updates game state, and notifies the decline action.
-     * @param player the current player
-     * @throws Exception if action conditions are not met
-     */
     @Override
     public void decline(Player player) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Planets")
@@ -227,23 +175,10 @@ public class PlanetsCard extends Card {
         this.game.getState().checkTurn();
     }
 
-    /**
-     * Returns the resource map for the selected planet.
-     * @return the resource map
-     */
     public Map<ResourceType, Integer> getResourceMap() {
         return this.selectedPlanet.getResourceMap();
     }
 
-    /**
-     * Removes resources from the player's component and adds them to the planet.
-     * @param x the x-coordinate of the ship component
-     * @param y the y-coordinate of the ship component
-     * @param resourceType the type of resource
-     * @param quantity the number of resources to remove
-     * @param player the current player
-     * @throws Exception if action conditions are not met or resource removal fails
-     */
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
@@ -286,15 +221,6 @@ public class PlanetsCard extends Card {
         super.sendResourcesUpdate(player);
     }
 
-    /**
-     * Adds resources from the planet to the player's component.
-     * @param x the x-coordinate of the ship component
-     * @param y the y-coordinate of the ship component
-     * @param resourceType the type of resource
-     * @param quantity the number of resources to add
-     * @param player the current player
-     * @throws Exception if action conditions are not met or resource addition fails
-     */
     @Override
     public void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception {
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
@@ -336,11 +262,6 @@ public class PlanetsCard extends Card {
         super.sendResourcesUpdate(player);
     }
 
-    /**
-     * Stops the effect of the Planets card, resetting planet selection and updating the game state.
-     * @param player the current player
-     * @throws Exception if action conditions are not met
-     */
     @Override
     public void stopEffect(Player player) throws Exception {
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("Planets")
@@ -357,9 +278,6 @@ public class PlanetsCard extends Card {
         this.game.getState().checkTurn();
     }
 
-    /**
-     * Applies the effect of the Planets card by showing available planets. Wraps the showPlanet call in a try/catch block to handle exceptions.
-     */
     @Override
     public void applyEffectCard() {
         try {

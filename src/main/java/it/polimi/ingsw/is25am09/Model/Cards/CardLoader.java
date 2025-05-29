@@ -20,20 +20,16 @@ import java.io.IOException;
 import java.util.*;
 
 /**
- * Utility class for loading card definitions from a JSON file.
- * <p>
- * Parses the JSON file and creates the corresponding card objects for the game.
- * Supports all card types used in the game.
+ * The type Card loader.
  */
 public class CardLoader {
     /**
-     * Loads cards from the specified JSON file.
+     * Load cards list.
      *
-     * @param filePath the path to the JSON file containing card definitions
-     * @param game the current Game instance
-     * @return a List of Card objects created from the JSON file
-     * @throws IOException if an error occurs while reading the file
-     * @throws IllegalArgumentException if the JSON file does not contain the 'cards' section
+     * @param filePath the file path
+     * @param game     the game
+     * @return the list
+     * @throws IOException the io exception
      */
     public static List<Card> loadCards(String filePath, Game game) throws IOException {
         List<Card> cards = new ArrayList<>();

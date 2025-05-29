@@ -4,11 +4,7 @@ import it.polimi.ingsw.is25am09.Client.GameGUI;
 import javafx.geometry.Insets;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 
-/**
- * Base class for all game state panels
- */
 public abstract class GameStatePane extends BorderPane {
     protected final GameGUI gameGUI;
 
@@ -28,18 +24,12 @@ public abstract class GameStatePane extends BorderPane {
         setMaxSize(Region.USE_COMPUTED_SIZE, Region.USE_COMPUTED_SIZE);
     }
 
-    /**
-     * Called when this pane becomes visible and should update its state
-     */
     public abstract void updateState();
 
     public void processActivationMessage(String message) {
 
     }
 
-    /**
-     * Metodo per aggiornare l'interfaccia quando cambiano i parametri delle carte
-     */
     public void updateCardParameters() {
         // Default implementation - può essere overridden dalle classi figlie
     }
@@ -66,9 +56,6 @@ public abstract class GameStatePane extends BorderPane {
     }
 
 
-    /**
-     * Handle a specific model update
-     */
     public void handleModelUpdate(String key, Object value) {
         // Default implementation does nothing, override in subclasses
     }

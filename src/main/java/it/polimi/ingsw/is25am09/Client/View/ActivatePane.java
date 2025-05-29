@@ -11,11 +11,11 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Glow;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
@@ -433,9 +433,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         // and we'll just parse existing notifications if they haven't been parsed yet
     }
 
-    /**
-     * Aggiorna i componenti basandosi sui parametri corretti del local model
-     */
     private void updateComponentsFromModel() {
         engineCoordinates.clear();
         cannonCoordinates.clear();
@@ -618,9 +615,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         }
     }
 
-    /**
-     * Migliora createComponentCard per rendere le coordinate più visibili
-     */
     private HBox createComponentCard(String componentType, String componentSubtype, int x, int y, boolean isEngine) {
         HBox card = new HBox(15);
         card.setAlignment(Pos.CENTER_LEFT);
@@ -790,9 +784,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         }
     }
 
-    /**
-     * Crea l'interfaccia per la rimozione batterie basata sui parametri corretti
-     */
     private void createBatteryRemovalUI() {
         Map<String, Object> shipBoardData = getYourShipBoardData();
 
@@ -840,9 +831,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
 
     /**
      * Crea una card per un battery holder specifico
-     */
-    /**
-     * Migliora createBatteryHolderCard per coordinate molto visibili
      */
     private HBox createBatteryHolderCard(int x, int y, int batteryCount) {
         HBox card = new HBox(15);
@@ -1006,9 +994,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         }
     }
 
-    /**
-     * Clean up method to stop animations when no longer needed
-     */
     public void cleanup() {
         if (animation != null) {
             animation.stop();
@@ -1038,9 +1023,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         return shipBoardData;
     }
 
-    /**
-     * Mostra la ship board in una finestra separata
-     */
     private void showShipBoard() {
         Stage shipBoardStage = new Stage();
         shipBoardStage.initModality(javafx.stage.Modality.NONE); // Non bloccante
@@ -1071,9 +1053,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         shipBoardStage.show();
     }
 
-    /**
-     * Crea un pulsante stilizzato
-     */
     private Button createStylizedButton(String text, javafx.event.EventHandler<javafx.event.ActionEvent> action) {
         Button button = new Button(text);
         button.setOnAction(action);
@@ -1122,9 +1101,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         return button;
     }
 
-    /**
-     * Metodi helper per cast sicuri - prevenzione ClassCastException
-     */
     private List<int[]> safeCastToIntArrayList(Object obj) {
         if (obj == null) {
             System.err.println("Warning: Object is null, returning empty list");

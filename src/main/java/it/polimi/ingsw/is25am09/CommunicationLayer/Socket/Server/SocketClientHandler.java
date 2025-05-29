@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
@@ -8,7 +9,6 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Server.GameManager;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -19,15 +19,36 @@ import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * The type Socket client handler.
+ */
 public class SocketClientHandler implements VirtualViewSocket {
+    /**
+     * The Serializer.
+     */
     final Serializer serializer;
+    /**
+     * The Server.
+     */
     final SocketServer server;
+    /**
+     * The Input.
+     */
     final BufferedReader input;
+    /**
+     * The Output.
+     */
     final PrintWriter output;
+    /**
+     * The Game manager.
+     */
     final GameManager gameManager;
+    /**
+     * The Connection id.
+     */
     final String connectionId;
 
     private String playerName = null;
@@ -47,6 +68,16 @@ public class SocketClientHandler implements VirtualViewSocket {
         return t;
     });
 
+    /**
+     * Instantiates a new Socket client handler.
+     *
+     * @param serializer   the serializer
+     * @param server       the server
+     * @param input        the input
+     * @param output       the output
+     * @param gameManager  the game manager
+     * @param connectionId the connection id
+     */
     public SocketClientHandler(Serializer serializer, SocketServer server,
                                BufferedReader input, PrintWriter output,
                                GameManager gameManager, String connectionId) {
@@ -101,6 +132,11 @@ public class SocketClientHandler implements VirtualViewSocket {
         }
     }
 
+    /**
+     * Run virtual view.
+     *
+     * @throws IOException the io exception
+     */
     public void runVirtualView() throws IOException {
         String line;
         try {
@@ -220,6 +256,11 @@ public class SocketClientHandler implements VirtualViewSocket {
         System.out.println("SocketClientHandler " + connectionId + " requested to join game " + currentGameId + " as " + playerName + " (pending verification)");
     }
 
+    /**
+     * Sets current game.
+     *
+     * @param gameId the game id
+     */
     public void setCurrentGame(String gameId) {
         this.currentGameId = gameId;
         this.inLobby = false;

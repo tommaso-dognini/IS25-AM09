@@ -13,19 +13,19 @@ import java.util.ArrayList;
 import java.util.Map;
 
 /**
- * Represents an Epidemy Card in the game.
- * <p>This card applies an epidemic penalty by forcing the removal of an inhabitant from interconnected cabins.</p>
+ * The type Epidemy card.
  */
 public class EpidemyCard extends Card {
 
     /**
-     * Constructs an EpidemyCard with the specified parameters.
+     * Instantiates a new Epidemy card.
      *
-     * @param name       the name of the card
-     * @param dayToUse   the day on which the card can be used
-     * @param usableOnce whether the card is usable only once
-     * @param game       the game instance
-     * @param level      the level of the card
+     * @param name       the name
+     * @param dayToUse   the day to use
+     * @param usableOnce the usable once
+     * @param game       the game
+     * @param level      the level
+     * @param path       the path
      */
     public EpidemyCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         super(name, dayToUse, usableOnce, game, level, path);
@@ -47,14 +47,6 @@ public class EpidemyCard extends Card {
         return "Type: " + getCardType() + "\n";
     }
 
-    /**
-     * Applies the penalty of the Epidemy Card.
-     * <p>The penalty consists of checking each occupied cabin on the player's ship;
-     * if the cabin is interconnected with another occupied cabin, an inhabitant is automatically removed.</p>
-     *
-     * @param player the player on whose ship the penalty is applied
-     * @throws Exception if the selected player is not the current player or an error occurs during the process
-     */
     @Override
     public void applyPenalty(Player player) throws Exception {
         if (player != super.getGame().getCurrentPlayer()) {
@@ -125,12 +117,6 @@ public class EpidemyCard extends Card {
         this.game.getState().checkTurn();
     }
 
-    /**
-     * Applies the effect of the Epidemy Card.
-     * <p>This method delegates the effect application to the applyPenalty method for the current player.</p>
-     *
-     * @throws Exception if an error occurs during the effect application
-     */
     @Override
     public void applyEffectCard() throws Exception {
         try {

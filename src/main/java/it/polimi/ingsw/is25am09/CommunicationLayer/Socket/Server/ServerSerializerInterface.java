@@ -5,22 +5,25 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
 import java.io.IOException;
 
+/**
+ * The interface Server serializer interface.
+ */
 public interface ServerSerializerInterface {
     /**
-     * Serializes a GameMessage object to a JSON string.
+     * Serialize message string.
      *
-     * @param message the GameMessage object to serialize
-     * @return the serialized JSON string
-     * @throws JsonProcessingException if an error occurs during serialization
+     * @param message the message
+     * @return the string
+     * @throws JsonProcessingException the json processing exception
      */
     String serializeMessage(GameMessage message) throws JsonProcessingException;
 
     /**
-     * Deserializes a JSON string to a GameMessage object.
+     * Deserialize message game message.
      *
-     * @param json the JSON string to deserialize
-     * @return the deserialized GameMessage object
-     * @throws IOException if an error occurs during deserialization
+     * @param json the json
+     * @return the game message
+     * @throws IOException the io exception
      */
     GameMessage deserializeMessage(String json) throws IOException;
 }

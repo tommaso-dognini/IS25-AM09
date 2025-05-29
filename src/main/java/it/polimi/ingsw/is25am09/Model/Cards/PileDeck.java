@@ -5,22 +5,21 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 import java.util.*;
 
 /**
- * The PileDeck class represents a deck of cards that functions as a pile deck.
- * It extends the Deck class and provides additional functionality for handling a pile deck.
+ * The type Pile deck.
  */
 public class PileDeck extends Deck {
 
     /**
-     * Indicates whether the cards in this deck are visible.
+     * The Visible.
      */
     final boolean visible;
 
     /**
-     * Constructs a new PileDeck with the provided list of cards, game instance, and visibility flag.
+     * Instantiates a new Pile deck.
      *
-     * @param cards   the list of cards for the deck
-     * @param game    the current game instance
-     * @param visible true if the deck cards are visible
+     * @param cards   the cards
+     * @param game    the game
+     * @param visible the visible
      */
     public PileDeck(List<Card> cards, Game game, boolean visible) {
         super(cards, game);
@@ -28,23 +27,11 @@ public class PileDeck extends Deck {
     }
 
 
-    /**
-     * This method is not valid for a pile deck and always throws an exception.
-     *
-     * @throws Exception always, as viewing only the first card is not allowed in a pile deck
-     */
     @Override
     public void getFirstCard() throws Exception {
         throw new Exception("Invalid action! This is a pile deck, you must watch all of the cards, not only the first one!");
     }
 
-    /**
-     * Loads cards into the pile deck from another deck based on a map of card levels and counts.
-     *
-     * @param deck        the deck from which cards are loaded
-     * @param cardsToLoad a map where the key represents the card level and the value represents the number of cards to load
-     * @throws Exception if an error occurs while loading the cards
-     */
     @Override
     public void loadPileDeck(Deck deck, Map<Integer, Integer> cardsToLoad) throws Exception {
         for (Integer i : cardsToLoad.keySet()) {
@@ -59,12 +46,6 @@ public class PileDeck extends Deck {
         deck.shuffle();
     }
 
-    /**
-     * Displays all cards in the pile deck to the provided player if the deck is visible.
-     *
-     * @param player the player requesting to see the cards
-     * @throws Exception if the deck is not visible
-     */
     @Override
     public void showAllCards(Player player) throws Exception {
         // TO player (to be implemented)
@@ -75,11 +56,6 @@ public class PileDeck extends Deck {
         }
     }
 
-    /**
-     * Retrieves the list of cards in the deck.
-     *
-     * @return a list of cards
-     */
     public List<Card> getCards() {
         return this.cards;
     }

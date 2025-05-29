@@ -1,10 +1,5 @@
 package it.polimi.ingsw.is25am09.Client.View;
 
-/**
- * ANSI color codes enum for terminal text formatting.
- * Provides various color options including regular colors, bold, underlined,
- * background colors, and high intensity variants.
- */
 public enum Color {
     // Color end string, color reset
     RESET("\033[0m"),
@@ -81,18 +76,10 @@ public enum Color {
 
     private final String code;
 
-    /**
-     * Constructs a color with the specified ANSI escape code.
-     * @param code the ANSI escape sequence for this color
-     */
     Color(String code) {
         this.code = code;
     }
 
-    /**
-     * Returns the ANSI escape code for this color.
-     * @return the color's ANSI escape sequence
-     */
     @Override
     public String toString() {
         return code;

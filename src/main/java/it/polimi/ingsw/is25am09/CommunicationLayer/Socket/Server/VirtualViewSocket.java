@@ -6,6 +6,9 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 
 import java.rmi.RemoteException;
 
+/**
+ * The interface Virtual view socket.
+ */
 public interface VirtualViewSocket extends VirtualView{
 
     @Override

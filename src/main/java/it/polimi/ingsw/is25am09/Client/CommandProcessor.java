@@ -8,11 +8,6 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Classe che si occupa di processare i comandi testuali
- * e convertirli in oggetti GameMessage appropriati.
- * Utilizza gli stessi nomi e parametri definiti nella CommandFactory.
- */
 public class CommandProcessor {
     private final Serializer serializer;
     private String playerName;
@@ -33,9 +28,6 @@ public class CommandProcessor {
         return playerName;
     }
 
-    /**
-     * Inizializza la mappa dei comandi supportati con la relativa sintassi
-     */
     private Map<String, String> initCommandSyntax() {
         Map<String, String> syntax = new HashMap<>();
         syntax.put("addplayer", "addPlayer <playerName>");
@@ -502,15 +494,6 @@ public class CommandProcessor {
     }
 
 
-    /**
-     * Crea un GameMessage basato su un'azione e parametri variabili.
-     * Questo metodo è utilizzato principalmente dalla GUI per creare messaggi di comando.
-     *
-     * @param action Il nome dell'azione da eseguire
-     * @param playerName Il nome del giocatore che esegue l'azione
-     * @param params I parametri variabili per l'azione
-     * @return Un GameMessage configurato con l'azione e i parametri specificati, o null in caso di errore
-     */
     public GameMessage createMessage(String action, String playerName, Object... params) {
         if (action == null || action.trim().isEmpty()) {
             return null;
@@ -841,9 +824,6 @@ public class CommandProcessor {
         }
     }
 
-    /**
-     * Converte un oggetto in un intero.
-     */
     private int toInt(Object obj) {
         if (obj instanceof Integer) {
             return (Integer) obj;
@@ -855,9 +835,6 @@ public class CommandProcessor {
         throw new IllegalArgumentException("Cannot convert to int: " + obj);
     }
 
-    /**
-     * Converte un oggetto in un booleano.
-     */
     private boolean toBool(Object obj) {
         if (obj instanceof Boolean) {
             return (Boolean) obj;
@@ -868,9 +845,6 @@ public class CommandProcessor {
         throw new IllegalArgumentException("Cannot convert to boolean: " + obj);
     }
 
-    /**
-     * Converte un oggetto in un tipo di risorsa.
-     */
     private ResourceType toResourceType(Object obj) {
         if (obj instanceof ResourceType) {
             return (ResourceType) obj;
@@ -880,9 +854,6 @@ public class CommandProcessor {
         throw new IllegalArgumentException("Cannot convert to ResourceType: " + obj);
     }
 
-    /**
-     * Converte un oggetto in un tipo di abitante.
-     */
     private InhabitantsType toInhabitantType(Object obj) {
         if (obj instanceof InhabitantsType) {
             return (InhabitantsType) obj;

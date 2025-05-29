@@ -30,10 +30,7 @@ state = -1 -> card used (for the current penalty)
 
 
 /**
- * Represents a War Zone card in the game.
- * <p>
- * Handles the logic for war zone events, including penalty lines, war zone lines, meteors, and player interactions.
- * Manages state transitions, penalty application, and effect execution for each war zone action.
+ * The type War zone card.
  */
 public class WarZoneCard extends Card {
     private final WarZoneLine[] warZoneLines;
@@ -51,18 +48,18 @@ public class WarZoneCard extends Card {
     private int penaltyLine;
 
     /**
-     * Constructs a WarZoneCard instance.
+     * Instantiates a new War zone card.
      *
-     * @param name         the name of the card
-     * @param dayToUse     the day to use the card
-     * @param usableOnce   whether the card is usable once
-     * @param game         the game instance
-     * @param level        the level of the card
-     * @param path         the path to the card's image
-     * @param warZoneLines the war zone lines for the card
-     * @param penaltyLines  the penalty lines for the card
-     * @param penaltyValues the penalty values for the card
-     * @param shotsList    the list of shots for the card
+     * @param name          the name
+     * @param dayToUse      the day to use
+     * @param usableOnce    the usable once
+     * @param game          the game
+     * @param level         the level
+     * @param path          the path
+     * @param warZoneLines  the war zone lines
+     * @param penaltyLines  the penalty lines
+     * @param penaltyValues the penalty values
+     * @param shotsList     the shots list
      */
     public WarZoneCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                        WarZoneLine[] warZoneLines, PenaltyLine[] penaltyLines,
@@ -81,11 +78,6 @@ public class WarZoneCard extends Card {
         this.penaltyLine = 0;
     }
 
-    /**
-     * Gets the specific parameters of the card for serialization or display.
-     *
-     * @return a map containing the specific parameters of the card
-     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
@@ -129,21 +121,11 @@ public class WarZoneCard extends Card {
         return params;
     }
 
-    /**
-     * Gets the type of the card.
-     *
-     * @return the card type as a string
-     */
     @Override
     public String getCardType() {
         return "WAR_ZONE";
     }
 
-    /**
-     * Gets the details specific to the card type.
-     *
-     * @return a string containing the type-specific details
-     */
     @Override
     public String getTypeSpecificDetails() {
         StringBuilder details = new StringBuilder();
@@ -154,104 +136,51 @@ public class WarZoneCard extends Card {
         return details.toString();
     }
 
-    /**
-     * Gets the war zone lines of the card.
-     *
-     * @return an array of WarZoneLine representing the war zone lines
-     */
     @Override
     public WarZoneLine[] getWarZoneLines() {
         return warZoneLines;
     }
 
-    /**
-     * Gets the penalty lines of the card.
-     *
-     * @return an array of PenaltyLine representing the penalty lines
-     */
     @Override
     public PenaltyLine[] getPenaltyLines() {
         return penaltyLines;
     }
 
-    /**
-     * Gets the penalty values of the card.
-     *
-     * @return an array of integers representing the penalty values
-     */
     @Override
     public int[] getPenaltyValues() {
         return penaltyValues;
     }
 
-    /**
-     * Gets the list of shots for the card.
-     *
-     * @return a list of Shot representing the shots for the card
-     */
     @Override
     public List<Shot> getShotsList() {
         return shotsList;
     }
 
-    /**
-     * Gets the current penalty line index.
-     *
-     * @return the current penalty line index
-     */
     @Override
     public int getPenaltyLine() {
         return penaltyLine;
     }
 
-    /**
-     * Gets the price in crew for the card.
-     *
-     * @return the price in crew
-     */
     @Override
     public int getPriceInCrew() {
         return priceInCrew;
     }
 
-    /**
-     * Sets the price in crew for the card.
-     *
-     * @param priceInCrew the new price in crew
-     * @return the updated price in crew
-     */
     @Override
     public int setPriceInCrew(int priceInCrew) {
         return this.priceInCrew = priceInCrew;
     }
 
-    /**
-     * Gets the price in resources for the card.
-     *
-     * @return the price in resources
-     */
     @Override
     public int getPriceInResources(){
         return priceInResources;
     }
 
-    /**
-     * Sets the price in resources for the card.
-     *
-     * @param priceInResources the new price in resources
-     */
     @Override
     public void setPriceInResources(int priceInResources){
         this.priceInResources = priceInResources;
     }
 
-    /**
-     * Adds an engine power value for a player.
-     *
-     * @param player the player to add the engine power value
-     * @param value  the engine power value to add
-     * @throws Exception if the player is not the current player or if the value is invalid
-     */
     @Override
     public void addEnginePowerValue(Player player, int value) throws Exception{
         if (player != super.getGame().getCurrentPlayer())
@@ -268,13 +197,6 @@ public class WarZoneCard extends Card {
         enginePowerMap.put(player, value);
     }
 
-    /**
-     * Adds a fire power value for a player.
-     *
-     * @param player the player to add the fire power value
-     * @param value  the fire power value to add
-     * @throws Exception if the player is not the current player or if the value is invalid
-     */
     @Override
     public void addFirePowerValue(Player player, double value) throws Exception {
         if (player != super.getGame().getCurrentPlayer())
@@ -291,11 +213,6 @@ public class WarZoneCard extends Card {
         firePowerMap.put(player, value);
     }
 
-    /**
-     * Builds the ordered list of players based on the game state.
-     *
-     * @return the ordered list of players
-     */
     @Override
     protected List<Player> buildOrderedPlayers() {
         // Get the map of rockets and their positions
@@ -323,12 +240,6 @@ public class WarZoneCard extends Card {
         return orderedPlayers;
     }
 
-    /**
-     * Finds the player with the minimum crew.
-     *
-     * @return the player with the minimum crew
-     * @throws Exception if there is an error during the search
-     */
     // return the player with the minimum crew
     @Override
     protected Player findPlayerWithMinCrew() throws Exception{
@@ -375,12 +286,6 @@ public class WarZoneCard extends Card {
         return candidates.getFirst();
     }
 
-    /**
-     * Finds the player with the minimum engine power.
-     *
-     * @return the player with the minimum engine power
-     * @throws Exception if there is an error during the search
-     */
     // return the player with the minimum engine power (similiar to findPlayerWithMinCrew)
     @Override
     protected Player findPlayerWithMinEnginePower() throws Exception{
@@ -420,12 +325,6 @@ public class WarZoneCard extends Card {
         return candidates.getFirst();
     }
 
-    /**
-     * Finds the player with the minimum firepower.
-     *
-     * @return the player with the minimum firepower
-     * @throws Exception if there is an error during the search
-     */
     // return the player with the minimum firepower (similiar to findPlayerWithMinCrew)
     @Override
     protected Player findPlayerWithMinFirepower() throws Exception{
@@ -467,12 +366,6 @@ public class WarZoneCard extends Card {
         return candidates.getFirst();
     }
 
-    /**
-     * Applies the penalty of the card to the current player.
-     *
-     * @param penaltyLine the penalty line index to apply
-     * @throws Exception if the penalty line index is out of bounds or if an error occurs during penalty application
-     */
     @Override
     public void applyCardPenalty(int penaltyLine) throws Exception{
         if (penaltyLine < 0 || penaltyLine >= 3)
@@ -533,14 +426,6 @@ public class WarZoneCard extends Card {
 
     }
 
-    /**
-     * Removes an astro from a cabin component.
-     *
-     * @param x      the x coordinate of the cabin
-     * @param y      the y coordinate of the cabin
-     * @param player the player performing the action
-     * @throws Exception if the action is invalid or an error occurs during astro removal
-     */
     @Override
     public void removeAstro(int x, int y, Player player) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("WarZone")
@@ -638,16 +523,6 @@ public class WarZoneCard extends Card {
         }
     }
 
-    /**
-     * Removes resources from a hold component.
-     *
-     * @param x            the x coordinate of the hold
-     * @param y            the y coordinate of the hold
-     * @param resourceType the type of resource to remove
-     * @param quantity      the quantity of resources to remove
-     * @param player       the player performing the action
-     * @throws Exception if the action is invalid or an error occurs during resource removal
-     */
     @Override
     public void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception{
         if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("WarZone")
@@ -763,14 +638,6 @@ public class WarZoneCard extends Card {
         }
     }
 
-    /**
-     * Applies a penalty to a player.
-     *
-     * @param player     the player to apply the penalty to
-     * @param penalty    the penalty value
-     * @param penaltyType the type of penalty to apply
-     * @throws Exception if there is an error during penalty application
-     */
     @Override
     public void applyPenalty(Player player, int penalty, PenaltyLine penaltyType) throws Exception{
 
@@ -928,13 +795,6 @@ public class WarZoneCard extends Card {
         }
     }
 
-    /**
-     * Removes a component from the player's shipboard.
-     *
-     * @param player    the player performing the action
-     * @param shotIndex the index of the shot representing the component to remove
-     * @throws Exception if the player is not the current player or if the shot index is out of bounds
-     */
     @Override
     public void removeComponent(Player player, int shotIndex) throws Exception {
         if(player != super.getGame().getCurrentPlayer())
@@ -966,14 +826,6 @@ public class WarZoneCard extends Card {
         System.out.println("Il componente colpito è stato rimosso!");
     }
 
-    /**
-     * Performs a light shot, attempting to hit a component and potentially activating a shield.
-     *
-     * @param player    the player performing the action
-     * @param shotIndex the index of the shot to perform
-     * @return the ShipComponent that was hit, or null if no component was hit
-     * @throws Exception if the player is not the current player or if the shot index is out of bounds
-     */
     @Override
     public ShipComponent lightShot(Player player, int shotIndex) throws Exception {
         if(player != super.getGame().getCurrentPlayer())
@@ -1003,14 +855,6 @@ public class WarZoneCard extends Card {
         return null;
     }
 
-    /**
-     * Activates a shield to block an incoming shot.
-     *
-     * @param player the player activating the shield
-     * @param x      the x coordinate of the shield
-     * @param y      the y coordinate of the shield
-     * @throws Exception if the action is invalid or an error occurs during shield activation
-     */
     @Override
     public void activateShield(Player player, int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 5 || !super.getGame().getCurrentCard().getName().equals("WarZone")
@@ -1081,12 +925,6 @@ public class WarZoneCard extends Card {
         }
     }
 
-    /**
-     * Declines the activation of a shield.
-     *
-     * @param player the player declining the shield activation
-     * @throws Exception if the action is invalid or an error occurs during shield declination
-     */
     @Override
     public void declineShield(Player player) throws Exception {
         if (super.getGame().getInternalState() != 5 || !super.getGame().getCurrentCard().getName().equals("WarZone")
@@ -1130,13 +968,6 @@ public class WarZoneCard extends Card {
         }
     }
 
-    /**
-     * Rolls the dice for a shot to determine its direction.
-     *
-     * @param player the player performing the action
-     * @param dice   the dice to roll
-     * @throws Exception if the action is invalid or an error occurs during dice rolling
-     */
     @Override
     public void rollShotDice(Player player, Dice dice) throws Exception{
         if (super.getGame().getInternalState() != 4 || !super.getGame().getCurrentCard().getName().equals("WarZone")
@@ -1192,12 +1023,6 @@ public class WarZoneCard extends Card {
         }
     }
 
-    /**
-     * Applies the effect of the War Zone card to the current player.
-     *
-     * @param player the current player
-     * @throws Exception if the action is invalid or an error occurs during effect application
-     */
     @Override
     public void applyEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 6 || !super.getGame().getCurrentCard().getName().equals("WarZone")
@@ -1275,53 +1100,26 @@ public class WarZoneCard extends Card {
         super.game.sendModelUpdate(update);
     }
 
-    /**
-     * Sets the validity of a shot.
-     *
-     * @param value the validity value to set
-     */
     @Override
     public void setValidShots(boolean value){
         this.validShots.add(value);
     }
 
-    /**
-     * Sets the direction of a shot.
-     *
-     * @param value the direction value to set
-     */
     @Override
     public void setShotsDirections(int value){
         this.shotsDirections.add(value);
     }
 
-    /**
-     * Gets the validity of a shot.
-     *
-     * @param index the index of the shot
-     * @return the validity of the shot
-     */
     @Override
     public boolean getValidShots(int index){
         return validShots.get(index);
     }
 
-    /**
-     * Gets the direction of a shot.
-     *
-     * @param index the index of the shot
-     * @return the direction of the shot
-     */
     @Override
     public int getShotsDirections(int index){
         return shotsDirections.get(index);
     }
 
-    /**
-     * Applies the effect of the card.
-     *
-     * @throws Exception if an error occurs during effect application
-     */
     @Override
     public void applyEffectCard() throws Exception{
         try {
@@ -1331,9 +1129,6 @@ public class WarZoneCard extends Card {
         }
     }
 
-    /**
-     * Rebuilds the list of players based on the game state.
-     */
     @Override
     protected void rebuildListOfPlayers() {
 

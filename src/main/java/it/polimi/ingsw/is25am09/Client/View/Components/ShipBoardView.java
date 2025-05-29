@@ -3,7 +3,8 @@ package it.polimi.ingsw.is25am09.Client.View.Components;
 import it.polimi.ingsw.is25am09.Client.GameGUI;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.*;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Glow;
 import javafx.scene.image.Image;
@@ -17,10 +18,6 @@ import javafx.scene.paint.Stop;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
-
-import java.util.Objects;
-import java.util.Set;
-import java.util.HashSet;
 
 import java.io.InputStream;
 import java.util.*;
@@ -237,9 +234,6 @@ public class ShipBoardView extends BorderPane {
         updateMapsDisplay();
     }
 
-    /**
-     * Determina dinamicamente se questa ShipBoardView rappresenta il giocatore corrente
-     */
     private boolean isDynamicallyCurrentPlayer() {
         String currentGamePlayerName = gameGUI.getPlayerName();
 

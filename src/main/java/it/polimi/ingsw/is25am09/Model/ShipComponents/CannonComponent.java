@@ -1,20 +1,21 @@
 package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
-import java.util.*;
+import java.util.Map;
 
 /**
- * Represents a cannon component for ship weaponry.
- * Extends ShipComponent and provides functionality for directional pointing and rotation.
- * Can be either single or double cannon (extended by DoubleCannonComponent).
+ * The type Cannon component.
  */
 public sealed class CannonComponent extends ShipComponent permits DoubleCannonComponent {
+    /**
+     * The Pointing.
+     */
     protected Side pointing;
 
     /**
-     * Constructs a new CannonComponent with the specified connectors and image path.
-     * The cannon initially points North and is not flipped.
-     * @param connectorsMap map of connectors for each side of the component
-     * @param path path to the component's image
+     * Instantiates a new Cannon component.
+     *
+     * @param connectorsMap the connectors map
+     * @param path          the path
      */
     public CannonComponent(Map<Side, Integer> connectorsMap, String path){
         super(connectorsMap, path);
@@ -22,9 +23,6 @@ public sealed class CannonComponent extends ShipComponent permits DoubleCannonCo
         this.pointing = Side.NORTH;
     }
 
-    /**
-     * Rotates the cannon counter-clockwise and updates its pointing direction.
-     */
     @Override
     public void leftRotate(){
         super.leftRotate();
@@ -36,9 +34,6 @@ public sealed class CannonComponent extends ShipComponent permits DoubleCannonCo
         }
     }
 
-    /**
-     * Rotates the cannon clockwise and updates its pointing direction.
-     */
     @Override
     public void rightRotate(){
         super.rightRotate();
@@ -50,28 +45,16 @@ public sealed class CannonComponent extends ShipComponent permits DoubleCannonCo
         }
     }
 
-    /**
-     * Checks if this is a double cannon.
-     * @return false for single cannon, true for double cannon (overridden in subclass)
-     */
     @Override
     public boolean isDouble(){
         return false;
     }
 
-    /**
-     * Gets the direction the cannon is currently pointing.
-     * @return the side the cannon is pointing towards
-     */
     @Override
     public Side getPointing(){
         return pointing;
     }
 
-    /**
-     * Sets the direction the cannon should point.
-     * @param pointing the side the cannon should point towards
-     */
     @Override
     public void setPointing(Side pointing){
         this.pointing = pointing;

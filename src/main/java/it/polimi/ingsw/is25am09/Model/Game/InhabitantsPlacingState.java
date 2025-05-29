@@ -8,61 +8,22 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The {@code InhabitantsPlacingState} class represents the state of the game in which players place inhabitants on their ships.
- * <p>
- * This state is responsible for:
- * <ul>
- *   <li>Allowing players to place normal and alien inhabitants on cabin components according to game rules.</li>
- *   <li>Enforcing placement rules for aliens and normal inhabitants.</li>
- *   <li>Tracking which players have finished placing inhabitants and transitioning to the next state when all are done.</li>
- *   <li>Rejecting all actions not valid during this phase by throwing exceptions.</li>
- * </ul>
- * <p>
- * The class implements the {@link State} interface and delegates game logic to the {@link Game} instance provided at construction.
- *
- * @see State
- * @see Game
- * @see it.polimi.ingsw.is25am09.Model.Player.Player
+ * The type Inhabitants placing state.
  */
 public class InhabitantsPlacingState implements State {
     private final Game game;
     private List<Player> finishedPlayers;
 
     /**
-     * Returns the list of players who have finished placing inhabitants.
+     * Instantiates a new Inhabitants placing state.
      *
-     * @return the list of finished players
-     */
-    private List<Player> getFinishedPlayers() {
-        return finishedPlayers;
-    }
-
-    /**
-     * Sets the list of players who have finished placing inhabitants.
-     *
-     * @param finishedPlayers the list to set
-     */
-    private void setFinishedPlayers(List<Player> finishedPlayers) {
-        this.finishedPlayers = finishedPlayers;
-    }
-
-    /**
-     * Constructor for the InhabitantsPlacingState.
-     * Initializes the list of players who have finished placing inhabitants.
-     *
-     * @param game The game associated with this state
+     * @param game the game
      */
     public InhabitantsPlacingState(Game game) {
         this.game = game;
         this.finishedPlayers = new ArrayList<>();
     }
 
-    /**
-     * Allows a player to quit the game.
-     *
-     * @param player The player trying to quit
-     * @throws Exception If the player is not the current player
-     */
     @Override
     public void quitGame(Player player) throws Exception{
         this.game.gameQuitGame(player);
@@ -183,23 +144,6 @@ public class InhabitantsPlacingState implements State {
         throw new Exception("Invalid action!");
     }
 
-    /**
-     * Places an inhabitant of a specific type on a cabin at the specified coordinates.
-     * Various rules are enforced:
-     * - The cell must be a cabin component
-     * - The cell must be empty
-     * - Cannot place aliens in the central cabin
-     * - Aliens require a matching vital support component connected to the cabin
-     * - Only one alien of each type is allowed per ship
-     *
-     * After successful placement, checks if the player has completed placing all inhabitants.
-     *
-     * @param player The player placing the inhabitant
-     * @param inhabitantType The type of inhabitant to place (NORMAL, PURPLE_ALIEN, BROWN_ALIEN)
-     * @param x The x-coordinate
-     * @param y The y-coordinate
-     * @throws Exception If any placement rule is violated
-     */
     @Override
     public void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception {
         // Check if player is in game
@@ -310,13 +254,6 @@ public class InhabitantsPlacingState implements State {
         }
     }
 
-    /**
-     * Finishes the inhabitants placing phase for all players.
-     * Transitions to the DRAWING state if all players have finished placing inhabitants.
-     *
-     * @param player The player finishing the placing phase
-     * @throws Exception If not all players have finished placing inhabitants
-     */
     @Override
     public void finishPlacingInhabitants(Player player) throws Exception {
         if (!this.game.getPlayers().contains(player))

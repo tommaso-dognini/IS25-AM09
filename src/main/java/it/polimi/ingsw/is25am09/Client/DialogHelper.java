@@ -9,9 +9,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.effect.DropShadow;
-import javafx.scene.effect.Glow;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
@@ -34,20 +35,12 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-/**
- * Utility class to create space-themed dialogs for Galaxy Trucker
- */
 public class DialogHelper {
     private static final Color TEXT_COLOR = Color.LIGHTBLUE;
     private static final Color HIGHLIGHT_COLOR = Color.YELLOW;
     private static final Color ERROR_COLOR = Color.rgb(255, 80, 80);
     private static final String BASE_FONT = "System";
 
-    /**
-     * Shows a styled error dialog
-     * @param title The title of the error dialog
-     * @param message The error message
-     */
     public static void showErrorDialog(String title, String message) {
         showStyledDialog(
                 title,
@@ -58,13 +51,6 @@ public class DialogHelper {
         );
     }
 
-    /**
-     * Shows a stylized waiting dialog
-     * @param title The title of the waiting dialog
-     * @param message The waiting message
-     * @param cancelCallback Callback for when the dialog is cancelled/closed
-     * @return A callback to close the dialog and report success
-     */
     public static Consumer<Boolean> showWaitingDialog(String title, String message, Runnable cancelCallback) {
         AtomicBoolean dialogResult = new AtomicBoolean(false);
         Stage dialogStage = createStyledWaitingDialog(title, message, dialogResult, cancelCallback);
@@ -77,15 +63,6 @@ public class DialogHelper {
         };
     }
 
-    /**
-     * Shows a styled dialog with the given parameters
-     * @param title Dialog title
-     * @param message Dialog message
-     * @param accentColor Accent color for the dialog
-     * @param primaryButton Primary button (OK, YES, etc.)
-     * @param secondaryButton Secondary button (CANCEL, NO, etc.) or null if not needed
-     * @return True if the primary button was clicked, false otherwise
-     */
     public static boolean showStyledDialog(
             String title,
             String message,
@@ -155,9 +132,6 @@ public class DialogHelper {
         return result.get();
     }
 
-    /**
-     * Creates a waiting dialog with animation
-     */
     private static Stage createStyledWaitingDialog(
             String title,
             String message,
@@ -217,9 +191,6 @@ public class DialogHelper {
         return dialogStage;
     }
 
-    /**
-     * Creates the dialog content with the title and message
-     */
     private static VBox createDialogContent(String title, String message, Color accentColor) {
         VBox dialogVbox = new VBox(15);
         dialogVbox.setAlignment(Pos.TOP_CENTER);
@@ -249,9 +220,6 @@ public class DialogHelper {
         return dialogVbox;
     }
 
-    /**
-     * Creates an animated space background with stars and elements
-     */
     private static StackPane createAnimatedDialogBackground(VBox content) {
         // Create a semi-transparent panel with rounded corners
         Rectangle bgRect = new Rectangle(400, 300);
@@ -287,9 +255,6 @@ public class DialogHelper {
         return background;
     }
 
-    /**
-     * Creates a starry background with animated stars
-     */
     private static Pane createStarryBackground(double width, double height) {
         Pane starsPane = new Pane();
         starsPane.setPrefSize(width, height);
@@ -377,9 +342,6 @@ public class DialogHelper {
         return starsPane;
     }
 
-    /**
-     * Animates the given elements with translation and rotation
-     */
     private static void animateElements(List<Node> elements) {
         ParallelTransition animation = new ParallelTransition();
         Random random = new Random();
@@ -428,9 +390,6 @@ public class DialogHelper {
         animation.play();
     }
 
-    /**
-     * Creates a styled button
-     */
     private static Button createStyledButton(String text, Color baseColor, javafx.event.EventHandler<javafx.event.ActionEvent> action) {
         Button button = new Button(text);
         button.setPrefWidth(150);
@@ -504,9 +463,6 @@ public class DialogHelper {
         return button;
     }
 
-    /**
-     * Creates an animated loading indicator
-     */
     private static Pane createLoadingAnimation() {
         Pane loadingPane = new Pane();
         loadingPane.setPrefSize(60, 60);

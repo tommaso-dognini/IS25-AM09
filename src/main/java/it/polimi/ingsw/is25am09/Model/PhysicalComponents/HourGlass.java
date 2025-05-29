@@ -1,6 +1,5 @@
 package it.polimi.ingsw.is25am09.Model.PhysicalComponents;
 
-import it.polimi.ingsw.is25am09.Controller.*;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 
 /**
@@ -17,9 +16,9 @@ public class HourGlass extends PhysicalComponent {
     /**
      * Constructs a new HourGlass with a specified name, description, and game reference.
      *
-     * @param name the name of the hourglass
+     * @param name        the name of the hourglass
      * @param description the description of the hourglass
-     * @param game the game instance that will use this hourglass
+     * @param game        the game instance that will use this hourglass
      */
     public HourGlass(String name, String description, Game game) {
         super(name, description);

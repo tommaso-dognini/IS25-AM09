@@ -1,20 +1,19 @@
 package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
-import java.util.*;
+import java.util.Map;
 
 /**
- * Represents a special hold component that can store any type of resource, including red resources.
- * Extends HoldComponent with the ability to accept red resources that regular holds cannot store.
- * Maintains the same capacity limits as regular holds.
+ * The type Special hold component.
  */
 public final class SpecialHoldComponent extends HoldComponent{
 
     /**
-     * Constructs a new SpecialHoldComponent with specified capacity and initial resources.
-     * @param connectorsMap map of connectors for each side of the component
-     * @param path path to the component's image
-     * @param size maximum number of resources this hold can store
-     * @param resourceMap initial resource distribution
+     * Instantiates a new Special hold component.
+     *
+     * @param connectorsMap the connectors map
+     * @param path          the path
+     * @param size          the size
+     * @param resourceMap   the resource map
      */
     public SpecialHoldComponent(Map<Side, Integer> connectorsMap, String path,
                                 int size, Map<ResourceType, Integer> resourceMap) {
@@ -22,22 +21,11 @@ public final class SpecialHoldComponent extends HoldComponent{
         this.flipped=false;
     }
 
-    /**
-     * Checks if this is a special hold component.
-     * @return true since this is a special hold
-     */
     @Override
     public boolean isSpecial() {
         return true;
     }
 
-    /**
-     * Adds resources to this special hold component.
-     * Unlike regular holds, special holds can store red resources.
-     * @param resourceType the type of resource to add
-     * @param n the number of resources to add
-     * @throws Exception if trying to add negative resources or exceeding capacity
-     */
     @Override
     public void addResources(ResourceType resourceType, int n) throws Exception {
         if (n < 0){

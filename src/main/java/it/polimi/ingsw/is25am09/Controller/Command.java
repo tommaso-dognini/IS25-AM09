@@ -4,18 +4,27 @@ import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 
 /**
- * Abstract base class for all game commands using the Command pattern.
- * Each command encapsulates a specific game action that can be executed.
+ * The type Command.
  */
 public abstract class Command {
+    /**
+     * The Game.
+     */
     protected GameInterface game;
+    /**
+     * The Player.
+     */
     protected Player player;
+    /**
+     * The Id.
+     */
     protected String id;
 
     /**
-     * Constructs a command with game reference and identifier.
-     * @param game the game interface to operate on
-     * @param id unique identifier for this command
+     * Instantiates a new Command.
+     *
+     * @param game the game
+     * @param id   the id
      */
     public Command(GameInterface game, String id) {
         this.game = game;
@@ -23,10 +32,11 @@ public abstract class Command {
     }
 
     /**
-     * Constructs a command with game reference, player, and identifier.
-     * @param game the game interface to operate on
-     * @param player the player executing the command
-     * @param id unique identifier for this command
+     * Instantiates a new Command.
+     *
+     * @param game   the game
+     * @param player the player
+     * @param id     the id
      */
     public Command(GameInterface game, Player player, String id) {
         this.game = game;
@@ -35,8 +45,7 @@ public abstract class Command {
     }
 
     /**
-     * Executes the command logic.
-     * This method must be implemented by all concrete command classes.
+     * Execute.
      */
     public abstract void execute();
 }

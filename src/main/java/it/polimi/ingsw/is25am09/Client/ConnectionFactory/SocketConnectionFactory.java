@@ -1,10 +1,6 @@
 package it.polimi.ingsw.is25am09.Client.ConnectionFactory;
 
-import it.polimi.ingsw.is25am09.Client.GameCLI;
-import it.polimi.ingsw.is25am09.Client.GameGUI;
-import it.polimi.ingsw.is25am09.Client.ServerUpdateListener;
-import it.polimi.ingsw.is25am09.Client.ServerUpdateQueue;
-import it.polimi.ingsw.is25am09.Client.UI;
+import it.polimi.ingsw.is25am09.Client.*;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 import javafx.application.Platform;
@@ -16,10 +12,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * Socket implementation of ConnectionFactory that provides similar functionality
- * for both GUI and CLI by using a queue-based approach for both
- */
 public class SocketConnectionFactory implements ConnectionFactory {
     private final String host;
     private final int port;
@@ -49,9 +41,6 @@ public class SocketConnectionFactory implements ConnectionFactory {
         ui.createConnectionWith(this);
     }
 
-    /**
-     * Create connection for GUI using ServerUpdateQueue
-     */
     public void createGUIConnection(GameGUI gameGUI) {
         // Initialize the update queue for GUI
         guiUpdateQueue = new ServerUpdateQueue(gameGUI);
@@ -87,9 +76,6 @@ public class SocketConnectionFactory implements ConnectionFactory {
         }).start();
     }
 
-    /**
-     * Create connection for CLI using ServerUpdateListener
-     */
     public void createCLIConnection(GameCLI gameCLI) {
         new Thread(() -> {
             try {
@@ -147,10 +133,6 @@ public class SocketConnectionFactory implements ConnectionFactory {
         }, HEARTBEAT_INTERVAL_MS, HEARTBEAT_INTERVAL_MS, TimeUnit.MILLISECONDS);
     }
 
-    /**
-     * Setup message listener that can be used by both GUI and CLI
-     * Takes callback functions for handling updates and errors
-     */
     private Thread setupMessageListener(BufferedReader input,
                                         MessageHandler updateHandler,
                                         MessageHandler errorHandler) {
@@ -248,18 +230,11 @@ public class SocketConnectionFactory implements ConnectionFactory {
         return serverHandler;
     }
 
-    public void setLobbyMode(boolean lobbyMode) {
-        this.lobbyMode = lobbyMode;
-    }
-
     public void setGameId(String gameId) {
         this.gameId = gameId;
         this.lobbyMode = false;
     }
 
-    /**
-     * Callback interface for handling socket messages
-     */
     @FunctionalInterface
     private interface MessageHandler {
         void handleMessage(String message);

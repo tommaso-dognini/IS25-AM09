@@ -1,28 +1,21 @@
 package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Factory class for creating ship components based on type and parameters.
- * Provides a centralized way to instantiate different types of ship components
- * with their specific configurations and properties.
+ * The type Ship component factory.
  */
 public class ShipComponentFactory {
     /**
-     * Creates a ship component of the specified type with the given parameters.
-     * @param type the type of component to create
-     * @param connectorsMap map of connectors for each side of the component
-     * @param path path to the component's image
-     * @param params variable arguments specific to each component type:
-     *               - CABIN: List&lt;InhabitantsType&gt; inhabitants
-     *               - CANNON: boolean isDouble
-     *               - ENERGY_HOLDER: int size, int numOfBatteries
-     *               - ENGINE: boolean isDouble
-     *               - HOLD: int size, Map&lt;ResourceType, Integer&gt; resourceMap, boolean isSpecial
-     *               - SHIELD: Side pointing
-     *               - VITAL_SUPPORT: AlienType color
-     * @return the created ship component
-     * @throws Exception if component creation fails
+     * Create ship component ship component.
+     *
+     * @param type          the type
+     * @param connectorsMap the connectors map
+     * @param path          the path
+     * @param params        the params
+     * @return the ship component
+     * @throws Exception the exception
      */
     public static ShipComponent createShipComponent(
             ShipComponentType type, Map<Side, Integer> connectorsMap, String path, Object... params) throws Exception {

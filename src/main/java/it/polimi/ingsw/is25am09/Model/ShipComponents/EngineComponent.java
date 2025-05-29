@@ -1,21 +1,25 @@
 package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
-import java.util.*;
+import java.util.Map;
 
 /**
- * Represents an engine component for ship propulsion.
- * Extends ShipComponent and provides functionality for directional pointing, rotation, and activation.
- * Can be either single engine or extended by DoubleEngineComponent.
+ * The type Engine component.
  */
 public sealed class EngineComponent extends ShipComponent permits DoubleEngineComponent {
+    /**
+     * The Active.
+     */
     protected boolean active;
+    /**
+     * The Pointing.
+     */
     protected Side pointing;
 
     /**
-     * Constructs a new EngineComponent with the specified connectors and image path.
-     * The engine initially points South and is inactive.
-     * @param connectorsMap map of connectors for each side of the component
-     * @param path path to the component's image
+     * Instantiates a new Engine component.
+     *
+     * @param connectorsMap the connectors map
+     * @param path          the path
      */
     public EngineComponent(Map<Side, Integer> connectorsMap, String path){
         super(connectorsMap, path);
@@ -24,9 +28,6 @@ public sealed class EngineComponent extends ShipComponent permits DoubleEngineCo
         this.pointing = Side.SOUTH;
     }
 
-    /**
-     * Rotates the engine counter-clockwise and updates its pointing direction.
-     */
     @Override
     public void leftRotate(){
         super.leftRotate();
@@ -38,9 +39,6 @@ public sealed class EngineComponent extends ShipComponent permits DoubleEngineCo
         }
     }
 
-    /**
-     * Rotates the engine clockwise and updates its pointing direction.
-     */
     @Override
     public void rightRotate(){
         super.rightRotate();
@@ -52,28 +50,16 @@ public sealed class EngineComponent extends ShipComponent permits DoubleEngineCo
         }
     }
 
-    /**
-     * Checks if this is a double engine.
-     * @return false for single engine, true for double engine (overridden in subclass)
-     */
     @Override
     public boolean isDouble(){
         return false;
     }
 
-    /**
-     * Gets the direction the engine is currently pointing.
-     * @return the side the engine is pointing towards
-     */
     @Override
     public Side getPointing(){
         return pointing;
     }
 
-    /**
-     * Sets the direction the engine should point.
-     * @param pointing the side the engine should point towards
-     */
     @Override
     public void setPointing(Side pointing){
         this.pointing = pointing;

@@ -1,11 +1,11 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server;
 
-import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
-import it.polimi.ingsw.is25am09.Server.GameManager;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.VirtualServerRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
+import it.polimi.ingsw.is25am09.Server.GameManager;
 
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -19,8 +19,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * RMI Server that manages RmiClientHandler instances - equivalent to SocketServer
- * Maintains exact same logic and behavior as Socket implementation
+ * The type Rmi server.
  */
 public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     private static final long serialVersionUID = 1L;
@@ -38,6 +37,12 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     private final ScheduledExecutorService cleanupExecutor;
     private volatile boolean serverRunning = true;
 
+    /**
+     * Instantiates a new Rmi server.
+     *
+     * @param gameManager the game manager
+     * @throws RemoteException the remote exception
+     */
     public RmiServer(GameManager gameManager) throws RemoteException {
         super();
         this.gameManager = gameManager;
@@ -71,6 +76,11 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         }, 60000, 60000, TimeUnit.MILLISECONDS); // Ogni minuto
     }
 
+    /**
+     * Start server.
+     *
+     * @throws RemoteException the remote exception
+     */
     public void startServer() throws RemoteException {
         try {
             Registry registry = LocateRegistry.createRegistry(RMI_PORT);
@@ -82,6 +92,9 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         }
     }
 
+    /**
+     * Stop server.
+     */
     public void stopServer() {
         serverRunning = false;
 
@@ -147,7 +160,12 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         }
     }
 
-    // ⭐ METODO PER FORCE DISCONNECT (chiamato da RmiClientHandler)
+    /**
+     * Force unregister client.
+     *
+     * @param connectionId the connection id
+     */
+// ⭐ METODO PER FORCE DISCONNECT (chiamato da RmiClientHandler)
     public void forceUnregisterClient(String connectionId) {
         RmiClientHandler handler = clientHandlers.remove(connectionId);
         if (handler != null) {
@@ -256,6 +274,12 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         private final RmiClientHandler handler;
         private final String connectionId;
 
+        /**
+         * Instantiates a new Lobby rmi connection.
+         *
+         * @param handler      the handler
+         * @param connectionId the connection id
+         */
         public LobbyRmiConnection(RmiClientHandler handler, String connectionId) {
             this.handler = handler;
             this.connectionId = connectionId;

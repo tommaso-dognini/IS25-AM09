@@ -8,6 +8,9 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.rmi.RemoteException;
 
+/**
+ * The type Unified game server.
+ */
 public class UnifiedGameServer {
     private static final int SOCKET_PORT = 5002;
     private static final int RMI_PORT = 1099;
@@ -17,10 +20,16 @@ public class UnifiedGameServer {
     private RmiServer rmiServer;
     private Thread socketServerThread;
 
+    /**
+     * Instantiates a new Unified game server.
+     */
     public UnifiedGameServer() {
         this.gameManager = GameManager.getInstance();
     }
 
+    /**
+     * Start servers.
+     */
     public void startServers() {
         System.out.println("Starting Unified Game Server with Multiple Games Support...");
 
@@ -67,6 +76,9 @@ public class UnifiedGameServer {
         }
     }
 
+    /**
+     * Shutdown.
+     */
     public void shutdown() {
         System.out.println("Shutting down servers...");
 
@@ -85,9 +97,19 @@ public class UnifiedGameServer {
             }
         }
 
+        // Shutdown RMI server
+        if (rmiServer != null) {
+            rmiServer.stopServer();
+        }
+
         System.out.println("Servers shutdown complete");
     }
 
+    /**
+     * The entry point of application.
+     *
+     * @param args the input arguments
+     */
     public static void main(String[] args) {
         UnifiedGameServer server = new UnifiedGameServer();
 

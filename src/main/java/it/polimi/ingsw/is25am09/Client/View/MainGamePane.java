@@ -1,11 +1,8 @@
 package it.polimi.ingsw.is25am09.Client.View;
+
 import it.polimi.ingsw.is25am09.Client.GameGUI;
-import it.polimi.ingsw.is25am09.Client.View.*;
 import javafx.geometry.Insets;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 
 import java.util.HashMap;
 import java.util.Map;

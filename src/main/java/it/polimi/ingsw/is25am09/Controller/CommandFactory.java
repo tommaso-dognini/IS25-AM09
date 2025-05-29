@@ -1,16 +1,27 @@
 package it.polimi.ingsw.is25am09.Controller;
 
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.Controller.Commands.*;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
+import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
-import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
 import java.util.Map;
 
+/**
+ * The type Command factory.
+ */
 public class CommandFactory {
+    /**
+     * Create command command.
+     *
+     * @param message    the message
+     * @param game       the game
+     * @param controller the controller
+     * @return the command
+     */
     public static Command createCommand(GameMessage message, GameInterface game, GameController controller ) {
         String action = message.getAction();
         Player player = getPlayerByName(game, message.getPlayerName());
@@ -19,7 +30,6 @@ public class CommandFactory {
         ResourceType resource;
         int quantity;
         Player player2;
-        Dice dice;
         boolean isClockwise;
 
         // in ogni comando salvo il messaggio a cui corrisponde:

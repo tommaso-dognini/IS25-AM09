@@ -8,42 +8,22 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A factory class for creating different types of game cards.
- *
- * <p>This class provides a static method to generate card instances based on the provided
- * {@code CardType} and associated parameters. The {@code params} array must contain the necessary
- * data for each specific card type in the defined order.
- * </p>
+ * The type Card factory.
  */
 public class CardFactory {
     /**
-     * Creates a card instance based on the specified type and parameters.
+     * Create card card.
      *
-     * <p>Parameter expectations per card type:</p>
-     * <ul>
-     *   <li><code>SLAVERS</code>: <code>(int) params[0]</code>, <code>(int) params[1]</code>, <code>(int) params[2]</code></li>
-     *   <li><code>WAR_ZONE</code>: <code>(WarZoneLine[]) params[0]</code>, <code>(PenaltyLine[]) params[1]</code>,
-     *       <code>(int[]) params[2]</code>, <code>(List&lt;Shot&gt;) params[3]</code></li>
-     *   <li><code>ABANDONED_SHIP</code>: <code>(int) params[0]</code>, <code>(int) params[1]</code></li>
-     *   <li><code>EPIDEMY</code>: No additional parameters</li>
-     *   <li><code>METEOR_SHOWER</code>: <code>(List&lt;Meteor&gt;) params[0]</code></li>
-     *   <li><code>PIRATES</code>: <code>(int) params[0]</code>, <code>(int) params[1]</code>, <code>(List&lt;Shot&gt;) params[2]</code></li>
-     *   <li><code>STAR_DUST</code>: No additional parameters</li>
-     *   <li><code>PLANETS</code>: <code>(Map&lt;Planet, Player&gt;) params[0]</code></li>
-     *   <li><code>SMUGGLERS</code>: <code>(int) params[0]</code>, <code>(int) params[1]</code>, <code>(Map&lt;ResourceType, Integer&gt;) params[2]</code></li>
-     *   <li><code>OPEN_SPACE</code>: No additional parameters</li>
-     *   <li><code>ABANDONED_STATION</code>: <code>(int) params[0]</code>, <code>(Map&lt;ResourceType, Integer&gt;) params[1]</code></li>
-     * </ul>
-     *
-     * @param type the type of the card to create
-     * @param name the name of the card
-     * @param dayToUse the day on which the card can be used
-     * @param usableOnce {@code true} if the card is usable only once; {@code false} otherwise
-     * @param game the game instance associated with the card
-     * @param level the level of the card
-     * @param params additional parameters required by specific card types
-     * @return the created card instance
-     * @throws IllegalStateException if the card type is not supported
+     * @param type       the type
+     * @param name       the name
+     * @param dayToUse   the day to use
+     * @param usableOnce the usable once
+     * @param game       the game
+     * @param level      the level
+     * @param path       the path
+     * @param params     the params
+     * @return the card
+     * @throws IllegalStateException the illegal state exception
      */
     public static Card createCard(CardType type, String name, int dayToUse, boolean usableOnce, Game game, int level, String path, Object... params) throws IllegalStateException {
         switch (type) {

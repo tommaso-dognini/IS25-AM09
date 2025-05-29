@@ -1,12 +1,12 @@
 package it.polimi.ingsw.is25am09.Client;
 
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.View.Color;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
-import it.polimi.ingsw.is25am09.Client.View.Color;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
@@ -100,9 +100,6 @@ public class GameCLI implements UI{
         Runtime.getRuntime().addShutdownHook(new Thread(this::performQuit));
     }
 
-    /**
-     * 🔧 Initialize the local model with default values
-     */
     private void initializeLocalModel() {
         localModel.put("flightboard_positions", new HashMap<>());
         localModel.put("hourglass_position", 0);
@@ -160,9 +157,6 @@ public class GameCLI implements UI{
         factory.createCLIConnection(this);
     }
 
-    /**
-     * 🛑 Handles graceful termination when application is shut down
-     */
     private void performQuit() {
         if (server == null || commandProcessor == null) {
             return; // Nothing to do if not running or server not initialized
@@ -207,9 +201,6 @@ public class GameCLI implements UI{
     // 🎨  MODERN OUTPUT FORMATTING METHODS
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 📝 Print a styled message with borders and icons
-     */
     private void printStyledMessage(String title, String message, String color) {
         System.out.println();
         System.out.println(color + "╔" + BORDER_THICK + "╗" + Color.RESET);
@@ -220,37 +211,22 @@ public class GameCLI implements UI{
         System.out.println();
     }
 
-    /**
-     * ✅ Print success message
-     */
     private void printSuccess(String message) {
         System.out.println(Color.GREEN + ICON_SUCCESS + " " + message + Color.RESET);
     }
 
-    /**
-     * ❌ Print error message
-     */
     private void printError(String message) {
         System.out.println(Color.RED + ICON_ERROR + " " + message + Color.RESET);
     }
 
-    /**
-     * ⚠️ Print warning message
-     */
     private void printWarning(String message) {
         System.out.println(Color.YELLOW + ICON_WARNING + " " + message + Color.RESET);
     }
 
-    /**
-     * ℹ️ Print info message
-     */
     private void printInfo(String message) {
         System.out.println(Color.CYAN + ICON_INFO + " " + message + Color.RESET);
     }
 
-    /**
-     * 🎮 Print game state update with style
-     */
     private void printStateUpdate(String type, String message) {
         System.out.println();
         System.out.println(Color.BLUE + "╔══ " + ICON_GAME + " STATE UPDATE ════════════════════════════════════════════════════╗" + Color.RESET);
@@ -311,9 +287,6 @@ public class GameCLI implements UI{
         this.inLobby = false;
     }
 
-    /**
-     * 🎯 Initialize valid actions for each game state
-     */
     private Map<String, List<String>> initValidActionsPerState() {
         Map<String, List<String>> validActions = new HashMap<>();
 
@@ -411,9 +384,6 @@ public class GameCLI implements UI{
         return validActions;
     }
 
-    /**
-     * ⏳ Wait for registration confirmation with enhanced feedback
-     */
     private boolean waitForRegistrationConfirmation() {
         synchronized (registrationLock) {
             try {
@@ -458,9 +428,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🚀 Initialize the game connection and interface
-     */
     public void initialize(ConnectionFactory connectionFactory) {
         printInfo("[DEBUG] GameCLI.initialize() called, inLobby=" + inLobby + ", gameId=" + gameId);
 
@@ -476,9 +443,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🏛️ Display the lobby interface with modern styling
-     */
     private void showLobbyInterface() {
         printInfo("[DEBUG] Creating CLILobbyInterface...");
 
@@ -506,17 +470,11 @@ public class GameCLI implements UI{
         });
     }
 
-    /**
-     * 🎯 Start the game thread
-     */
     private void runGame() {
         this.gameThread = new Thread(this::runGames);
         this.gameThread.start();
     }
 
-    /**
-     * 🎮 Main game loop with enhanced UI
-     */
     private void runGames() {
         Scanner scanner = new Scanner(System.in);
 
@@ -680,9 +638,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🎨 Display enhanced welcome ASCII art
-     */
     private void displayWelcomeArt() {
         System.out.println(Color.CYAN + "\n" +
                 "╔════════════════════════════════════════════════════════════════════════════════════════════════════════╗\n" +
@@ -702,9 +657,6 @@ public class GameCLI implements UI{
         System.out.println(Color.CYAN + "\n\n" + "🌌 Press enter to continue..."+ Color.RESET);
     }
 
-    /**
-     * 🎯 Display game start interface
-     */
     private void displayGameStart() {
         System.out.println();
         printStyledMessage("GAME READY", ICON_GALAXY + " Welcome to Galaxy Trucker, Commander!", String.valueOf(Color.GREEN));
@@ -712,9 +664,6 @@ public class GameCLI implements UI{
         System.out.println();
     }
 
-    /**
-     * 📨 Handle update messages from Socket (for CLI)
-     */
     public void showUpdate(String jsonMessage) {
         printInfo("[GAMECLI] Processing update message...");
 
@@ -740,9 +689,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 📤 Send message to server
-     */
     public void send(GameMessage message) throws RemoteException {
         if (message == null) return;
 
@@ -754,9 +700,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 📦 Send a batch of GameMessages using the configured technology
-     */
     public void sendBatch(List<GameMessage> messages) {
         if (messages == null || messages.isEmpty()) {
             printWarning("No messages to execute in batch");
@@ -776,9 +719,6 @@ public class GameCLI implements UI{
         printSuccess("Batch processing completed!");
     }
 
-    /**
-     * 🔍 Process a message with enhanced validation and feedback
-     */
     public void processMessage(GameMessage message) {
         if (message == null) return;
 
@@ -840,9 +780,6 @@ public class GameCLI implements UI{
     // 🔍 GAME VALIDATION SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * ✅ Validates if an action is valid for the current internal state in TURN state
-     */
     private boolean validateTurnStateAction(String action) {
         // Universal battery removal state
         if (internalState == -5) {
@@ -877,9 +814,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🚢 Validate AbandonedShip card actions
-     */
     private boolean validateAbandonedShipAction(String action) {
         switch (internalState) {
             case 0:
@@ -893,9 +827,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🏛️ Validate AbandonedStation card actions
-     */
     private boolean validateAbandonedStationAction(String action) {
         switch (internalState) {
             case 0:
@@ -909,9 +840,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * ☄️ Validate MeteorShower card actions
-     */
     private boolean validateMeteorShowerAction(String action) {
         switch (internalState) {
             case 0:
@@ -927,9 +855,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🏴‍☠️ Validate Pirates card actions
-     */
     private boolean validatePiratesAction(String action) {
         switch (internalState) {
             case 0:
@@ -950,9 +875,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🪐 Validate Planets card actions
-     */
     private boolean validatePlanetsAction(String action) {
         switch (internalState) {
             case 0:
@@ -966,9 +888,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 👥 Validate Slavers card actions
-     */
     private boolean validateSlaversAction(String action) {
         switch (internalState) {
             case 0:
@@ -982,9 +901,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🕴️ Validate Smugglers card actions
-     */
     private boolean validateSmugglersAction(String action) {
         switch (internalState) {
             case 0:
@@ -1004,9 +920,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * ⚔️ Validate WarZone card actions
-     */
     private boolean validateWarZoneAction(String action) {
         switch (internalState) {
             case 0:
@@ -1027,9 +940,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * ⚡ Validates if an action is valid for the current internal state in ACTIVATE state
-     */
     private boolean validateActivateStateAction(String action) {
         // Universal battery removal state
         if (internalState == -5) {
@@ -1052,9 +962,6 @@ public class GameCLI implements UI{
     // 🔧 ACTION FILTERING SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 🎯 Filters actions available in the TURN state based on current context
-     */
     private List<String> filterTurnStateActions(List<String> actions) {
         List<String> filtered = new ArrayList<>();
 
@@ -1306,9 +1213,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * ⚡ Filters actions available in the ACTIVATE state
-     */
     private List<String> filterActivateStateActions(List<String> actions) {
         List<String> filtered = new ArrayList<>();
 
@@ -1340,9 +1244,6 @@ public class GameCLI implements UI{
         return filtered;
     }
 
-    /**
-     * ✅ Checks if an action is valid for the current game state
-     */
     private boolean isActionValidForCurrentState(String action) {
         List<String> validActions = validActionsPerState.get(currentState);
         if (validActions == null) {
@@ -1356,9 +1257,6 @@ public class GameCLI implements UI{
     // 📖 ENHANCED HELP SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 📋 Prints enhanced help information based on current game state and context
-     */
     private void printHelp() {
         if (inLobby) {
             displayLobbyHelp();
@@ -1368,9 +1266,6 @@ public class GameCLI implements UI{
         displayGameHelp();
     }
 
-    /**
-     * 🏛️ Display lobby-specific help
-     */
     private void displayLobbyHelp() {
         System.out.println();
         System.out.println(Color.MAGENTA + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -1383,9 +1278,6 @@ public class GameCLI implements UI{
         System.out.println();
     }
 
-    /**
-     * 🎮 Display main game help with enhanced formatting
-     */
     private void displayGameHelp() {
         System.out.println();
         System.out.println(Color.BLUE + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -1405,9 +1297,6 @@ public class GameCLI implements UI{
         displaySpecialCommands();
     }
 
-    /**
-     * 📊 Display current game state information
-     */
     private void displayCurrentGameState() {
         System.out.println();
         System.out.println(Color.YELLOW + "┌─ " + ICON_INFO + " CURRENT GAME STATUS " + "─".repeat(59) + "┐" + Color.RESET);
@@ -1435,9 +1324,6 @@ public class GameCLI implements UI{
         System.out.println(Color.YELLOW + "└" + "─".repeat(78) + "┘" + Color.RESET);
     }
 
-    /**
-     * ⚡ Display available commands for current state
-     */
     private void displayAvailableCommands() {
         System.out.println();
         System.out.println(Color.GREEN + "┌─ " + ICON_ROCKET + " AVAILABLE COMMANDS " + "─".repeat(58) + "┐" + Color.RESET);
@@ -1475,9 +1361,6 @@ public class GameCLI implements UI{
         System.out.println(Color.GREEN + "└" + "─".repeat(78) + "┘" + Color.RESET);
     }
 
-    /**
-     * 🎯 Get appropriate icon for command
-     */
     private String getCommandIcon(String action) {
         switch (action.toLowerCase()) {
             case "startgame": return ICON_ROCKET;
@@ -1496,9 +1379,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🎯 Display context-specific help based on current state and card
-     */
     private void displayContextHelp() {
         if (currentCard != null && !currentCard.isEmpty() && currentState.equals("TURN")) {
             System.out.println();
@@ -1541,9 +1421,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🃏 Get card-specific help text
-     */
     private String getCardSpecificHelp() {
         switch (currentCard) {
             case "AbandonedShip":
@@ -1593,9 +1470,6 @@ public class GameCLI implements UI{
         return "";
     }
 
-    /**
-     * 🛠️ Display special commands section
-     */
     private void displaySpecialCommands() {
         System.out.println();
         System.out.println(Color.CYAN + "┌─ " + ICON_INFO + " SPECIAL COMMANDS " + "─".repeat(60) + "┐" + Color.RESET);
@@ -1638,9 +1512,6 @@ public class GameCLI implements UI{
     // 🔧 ENHANCED DEBUG SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 🔍 Enhanced debug information display
-     */
     private void printDebugInfo() {
         System.out.println();
         System.out.println(Color.MAGENTA + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -1719,9 +1590,6 @@ public class GameCLI implements UI{
     // 📊 MODEL STATUS DISPLAY SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 📊 Show local model status with enhanced formatting
-     */
     public void showLocalModelStatus() {
         System.out.println();
         System.out.println(Color.CYAN + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -1752,9 +1620,6 @@ public class GameCLI implements UI{
         System.out.println();
     }
 
-    /**
-     * 🎯 Get appropriate icon for model key
-     */
     private String getModelKeyIcon(String key) {
         switch (key) {
             case "flightboard_positions": return ICON_SHIP;
@@ -1785,9 +1650,6 @@ public class GameCLI implements UI{
     // 🛸 ENHANCED SHIP BOARD DISPLAY SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 🚢 Display ship board with modern styling
-     */
     private void showShipBoard() {
         Object shipBoardData = localModel.get("your_ship_board");
         if (shipBoardData == null) {
@@ -1803,9 +1665,6 @@ public class GameCLI implements UI{
         displayShipBoardTable(playerName, (Map<String, Object>) shipBoardData);
     }
 
-    /**
-     * 🚢 Display ship board with modern styling
-     */
     private void showOtherShipBoards() {
         Object shipBoardData = localModel.get("other_ship_boards");
         if (shipBoardData == null) {
@@ -1824,9 +1683,6 @@ public class GameCLI implements UI{
         });
     }
 
-    /**
-     * 🛸 Enhanced ship board table display with perfect grid alignment
-     */
     private void displayShipBoardTable(String name, Map<String, Object> shipData) {
         System.out.println();
         System.out.println(Color.BLUE + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -1859,9 +1715,6 @@ public class GameCLI implements UI{
         displayShipStatistics(shipData);
     }
 
-    /**
-     * 📐 Display perfectly aligned ship grid
-     */
     private void displayAlignedShipGrid(List<List<String>> cellTypes, int width, int height, int xOffset, int yOffset) {
         // Calculate the maximum coordinate width for proper alignment
         int maxCoordWidth = Math.max(
@@ -1939,9 +1792,6 @@ public class GameCLI implements UI{
         System.out.println("┘" + Color.CYAN + " │" + Color.RESET);
     }
 
-    /**
-     * 🎨 Get colored symbol for cell type (grid optimized)
-     */
     private String getCellSymbolForGrid(String cellType) {
         switch(cellType) {
             case "ENGINE":
@@ -1967,16 +1817,10 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🎨 Get colored symbol for cell type (legacy support)
-     */
     private String getCellSymbol(String cellType) {
         return getCellSymbolForGrid(cellType);
     }
 
-    /**
-     * 📖 Display ship legend with modern styling and perfect alignment
-     */
     private void displayShipLegend() {
         System.out.println();
         System.out.println(Color.GREEN + "┌─ " + ICON_INFO + " COMPONENT LEGEND " + "─".repeat(59) + "┐" + Color.RESET);
@@ -2013,9 +1857,6 @@ public class GameCLI implements UI{
         System.out.println(Color.GREEN + "└" + "─".repeat(78) + "┘" + Color.RESET);
     }
 
-    /**
-     * 🔄 Helper method to get cell type from symbol
-     */
     private String getTypeFromSymbol(String symbol) {
         switch(symbol) {
             case "■": return "OCCUPIED";
@@ -2031,9 +1872,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🔧 Display detailed component information
-     */
     private void displayShipComponentDetails(List<List<Map<String, Object>>> grid, List<List<String>> cellTypes,
                                              int height, int width, int xOffset, int yOffset) {
         System.out.println();
@@ -2060,9 +1898,6 @@ public class GameCLI implements UI{
         System.out.println(Color.MAGENTA + "└" + "─".repeat(78) + "┘" + Color.RESET);
     }
 
-    /**
-     * 📊 Display ship statistics
-     */
     private void displayShipStatistics(Map<String, Object> shipData) {
         System.out.println();
         System.out.println(Color.YELLOW + "┌─ " + ICON_BATTERY + " SHIP STATISTICS " + "─".repeat(59) + "┐" + Color.RESET);
@@ -2077,9 +1912,6 @@ public class GameCLI implements UI{
         System.out.println();
     }
 
-    /**
-     * 🔧 Display detailed component information with enhanced formatting
-     */
     private void displayComponentDetails(Map<String, Object> component, int x, int y) {
         String type = (String) component.get("type");
         String componentIcon = getComponentIcon(type);
@@ -2103,9 +1935,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🎯 Get appropriate icon for component type
-     */
     private String getComponentIcon(String type) {
         switch (type) {
             case "CABIN": return ICON_ALIEN;
@@ -2119,9 +1948,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 📋 Get component-specific details string
-     */
     private String getComponentSpecificDetails(Map<String, Object> component, String type) {
         StringBuilder details = new StringBuilder();
 
@@ -2212,9 +2038,6 @@ public class GameCLI implements UI{
     // 🔧 ASSEMBLING BOARD DISPLAY SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 🔧 Show assembling board with modern styling
-     */
     private void showAssemblingBoard() {
         Object assemblingBoardData = localModel.get("assembling_board");
         if (assemblingBoardData == null) {
@@ -2230,9 +2053,6 @@ public class GameCLI implements UI{
         displayAssemblingBoard((Map<String, Object>) assemblingBoardData);
     }
 
-    /**
-     * 🏗️ Enhanced assembling board display
-     */
     private void displayAssemblingBoard(Map<String, Object> boardData) {
         System.out.println();
         System.out.println(Color.GREEN + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -2253,9 +2073,6 @@ public class GameCLI implements UI{
         displayAvailableComponentsDetails(flippedComponents);
     }
 
-    /**
-     * 📊 Display assembling statistics
-     */
     private void displayAssemblingStatistics(List<Map<String, Object>> flippedComponents, int unflippedCount, int gridSize) {
         System.out.println();
         System.out.println(Color.YELLOW + "┌─ " + ICON_INFO + " ASSEMBLY STATISTICS " + "─".repeat(56) + "┐" + Color.RESET);
@@ -2272,9 +2089,6 @@ public class GameCLI implements UI{
         System.out.println(Color.YELLOW + "└" + "─".repeat(78) + "┘" + Color.RESET);
     }
 
-    /**
-     * 📋 Display component type summary
-     */
     private void displayComponentSummary(List<Map<String, Object>> flippedComponents) {
         if (flippedComponents == null || flippedComponents.isEmpty()) {
             System.out.println();
@@ -2304,9 +2118,6 @@ public class GameCLI implements UI{
         System.out.println(Color.CYAN + "└" + "─".repeat(78) + "┘" + Color.RESET);
     }
 
-    /**
-     * 🔍 Display detailed available components
-     */
     private void displayAvailableComponentsDetails(List<Map<String, Object>> flippedComponents) {
         if (flippedComponents == null || flippedComponents.isEmpty()) {
             return;
@@ -2325,9 +2136,6 @@ public class GameCLI implements UI{
         System.out.println();
     }
 
-    /**
-     * 🔧 Display component details for assembling phase
-     */
     private void displayComponentDetailsForAssembling(Map<String, Object> component, int x, int y) {
         String type = (String) component.get("type");
         String componentIcon = getComponentIcon(type);
@@ -2350,9 +2158,6 @@ public class GameCLI implements UI{
         showConnectorInfo(component);
     }
 
-    /**
-     * 📋 Get assembling-specific component details
-     */
     private String getAssemblingComponentDetails(Map<String, Object> component, String type) {
         StringBuilder details = new StringBuilder();
 
@@ -2419,9 +2224,6 @@ public class GameCLI implements UI{
         return details.toString();
     }
 
-    /**
-     * 🔗 Show connector information for component
-     */
     private void showConnectorInfo(Map<String, Object> component) {
         if (component.containsKey("connectors")) {
             Map<String, Integer> connectors = (Map<String, Integer>) component.get("connectors");
@@ -2444,9 +2246,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🔧 Get connector description
-     */
     private String getConnectorDescription(int type) {
         switch (type) {
             case 0: return "❌ No connectors";
@@ -2462,9 +2261,6 @@ public class GameCLI implements UI{
     // 📋 BOOKED & HANDLED COMPONENTS DISPLAY SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 📋 Show booked components with enhanced styling
-     */
     private void showBookedComponents() {
         Object bookedComponentsData = localModel.get("your_booked_components");
         if (bookedComponentsData == null) {
@@ -2502,9 +2298,6 @@ public class GameCLI implements UI{
         System.out.println();
     }
 
-    /**
-     * 📊 Display booked components summary
-     */
     private void displayBookedComponentsSummary(List<Map<String, Object>> bookedComponents) {
         System.out.println();
         System.out.println(Color.GREEN + "┌─ " + ICON_CARGO + " INVENTORY SUMMARY " + "─".repeat(60) + "┐" + Color.RESET);
@@ -2531,9 +2324,6 @@ public class GameCLI implements UI{
         System.out.println(Color.GREEN + "└" + "─".repeat(78) + "┘" + Color.RESET);
     }
 
-    /**
-     * 🔍 Display detailed booked components information
-     */
     private void displayBookedComponentsDetails(List<Map<String, Object>> bookedComponents) {
         System.out.println();
         System.out.println(Color.MAGENTA + "┌─ " + ICON_SHIP + " DETAILED INVENTORY " + "─".repeat(58) + "┐" + Color.RESET);
@@ -2565,9 +2355,6 @@ public class GameCLI implements UI{
         System.out.println(Color.MAGENTA + "└" + "─".repeat(78) + "┘" + Color.RESET);
     }
 
-    /**
-     * 🔧 Show currently handled component with enhanced styling
-     */
     private void showHandledComponent() {
         Object handledComponentData = localModel.get("your_handled_component");
         if (handledComponentData == null) {
@@ -2601,9 +2388,6 @@ public class GameCLI implements UI{
         System.out.println();
     }
 
-    /**
-     * 🔧 Display handled component details
-     */
     private void displayHandledComponentDetails(Map<String, Object> handledComponent) {
         String type = (String) handledComponent.get("type");
         String componentIcon = getComponentIcon(type);
@@ -2642,9 +2426,6 @@ public class GameCLI implements UI{
     // 🔄 STATE UPDATE MANAGEMENT SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 📡 Handle state updates with enhanced feedback
-     */
     public void handleStateUpdate(StateUpdateMessage stateUpdate) {
         // Update game state
         onGameStateChanged(stateUpdate.getGameState());
@@ -2655,9 +2436,6 @@ public class GameCLI implements UI{
         printInfo("📡 Game state synchronized successfully");
     }
 
-    /**
-     * 🎮 Handle game updates with comprehensive feedback system
-     */
     public void handleGameUpdate(GameUpdateMessage update) {
         // Enhanced registration handling
         if (registrationPending) {
@@ -2675,9 +2453,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 👤 Handle registration-specific updates
-     */
     private void handleRegistrationUpdate(GameUpdateMessage update) {
         synchronized (registrationLock) {
             String messageType = update.getMessageType();
@@ -2719,9 +2494,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 📢 Display game update message with enhanced styling
-     */
     private void displayGameUpdateMessage(GameUpdateMessage update) {
         String messageType = update.getMessageType();
         String description = update.getDescription();
@@ -2754,9 +2526,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🔄 Update local model with enhanced visual feedback
-     */
     private void updateLocalModel(String key, Object value) {
         // Update the value
 
@@ -2880,9 +2649,6 @@ public class GameCLI implements UI{
     // 🛠️ UTILITY HELPER METHODS
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 👥 Get display name for inhabitant type
-     */
     private String getInhabitantDisplayName(String inhabitant) {
         switch (inhabitant) {
             case "NORMAL": return "👤 Human";
@@ -2892,9 +2658,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🧭 Get display name for ship side/direction
-     */
     private String getSideDisplayName(String side) {
         switch (side) {
             case "NORTH": return "⬆️ North";
@@ -2905,9 +2668,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 💎 Get display name for resource type
-     */
     private String getResourceDisplayName(String resource) {
         switch (resource) {
             case "YELLOW": return "🟡 Yellow";
@@ -2918,9 +2678,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 👽 Get display name for alien type
-     */
     private String getAlienDisplayName(String alien) {
         switch (alien) {
             case "PURPLE": return "👽 Purple";
@@ -2929,9 +2686,6 @@ public class GameCLI implements UI{
         }
     }
 
-    /**
-     * 🎮 Set lobby mode with enhanced feedback
-     */
     public void setLobbyMode(boolean lobbyMode) {
         this.inLobby = lobbyMode;
         String status = lobbyMode ? "ENABLED" : "DISABLED";

@@ -8,27 +8,24 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import java.util.*;
 
 /**
- * Represents a Slavers card in the game.
- * <p>
- * Handles the logic for removing crew members, reward management, and player interactions during a slavers event.
- * Manages state transitions, removal of inhabitants, and effect application for each slavers action.
+ * The type Slavers card.
  */
 public class SlaversCard extends AdvancedEnemiesCard {
     private final int crewNumberToRemove;
     private int remainingToRemove;
 
     /**
-     * Constructs a SlaversCard with the specified parameters.
+     * Instantiates a new Slavers card.
      *
-     * @param name the name of the card
-     * @param dayToUse the day when the card can be used
-     * @param usableOnce if the card can be used only once
-     * @param game the current game instance
-     * @param level the level of the card
-     * @param path the image path for the card
-     * @param numCosmicCredits number of cosmic credits associated with the card
-     * @param firePower the fire power of the card
-     * @param crewNumberToRemove the number of crew members to remove as part of the card's effect
+     * @param name               the name
+     * @param dayToUse           the day to use
+     * @param usableOnce         the usable once
+     * @param game               the game
+     * @param level              the level
+     * @param path               the path
+     * @param numCosmicCredits   the num cosmic credits
+     * @param firePower          the fire power
+     * @param crewNumberToRemove the crew number to remove
      */
     public SlaversCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                        int numCosmicCredits, int firePower, int crewNumberToRemove) {
@@ -37,19 +34,11 @@ public class SlaversCard extends AdvancedEnemiesCard {
         this.remainingToRemove = crewNumberToRemove;
     }
 
-    /**
-     * Returns the type of this card.
-     * @return the card type string
-     */
     @Override
     public String getCardType() {
         return "SLAVERS";
     }
 
-    /**
-     * Returns a string with details specific to this card type.
-     * @return details string
-     */
     @Override
     public String getTypeSpecificDetails() {
         StringBuilder details = new StringBuilder();
@@ -60,10 +49,6 @@ public class SlaversCard extends AdvancedEnemiesCard {
         return details.toString();
     }
 
-    /**
-     * Returns a map of card-specific parameters for serialization or UI.
-     * @return a map with cosmic credits, fire power, and crew number to remove
-     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
@@ -73,39 +58,20 @@ public class SlaversCard extends AdvancedEnemiesCard {
         return params;
     }
 
-    /**
-     * Returns the number of crew members to remove.
-     * @return the crew number to remove
-     */
     @Override
     public int getCrewNumberToRemove() {
         return crewNumberToRemove;
     }
 
-    /**
-     * Returns the remaining number of crew members to remove.
-     * @return the remaining crew members to remove
-     */
     public int getRemainingToRemove() {
         return remainingToRemove;
     }
 
-    /**
-     * Sets the remaining number of crew members to remove.
-     * @param remainingToRemove the new remaining crew removal count
-     */
     @Override
     public void setRemainingToRemove(int remainingToRemove) {
         this.remainingToRemove = remainingToRemove;
     }
 
-    /**
-     * Removes an inhabitant from a player's cabin at the specified coordinates. Validates the game state before attempting removal.
-     * @param player the current player
-     * @param x the x coordinate on the ship board
-     * @param y the y coordinate on the ship board
-     * @throws Exception if the action is invalid or an error occurs during removal
-     */
     @Override
     public void removeAnInhabitant(Player player, int x, int y) throws Exception {
         if (this.game.getInternalState() != 1 || !this.game.getCurrentCard().getName().equals("Slavers")
@@ -142,11 +108,6 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
     }
 
-    /**
-     * Sets the proper number of inhabitants to remove based on the player's ship board. Calculates the total available inhabitants and adjusts the removal count accordingly.
-     * @param player the current player
-     * @throws Exception if the player is not authorized to perform this action
-     */
     @Override
     public void setProperNumberToRemove(Player player) throws Exception {
         if (player != this.game.getCurrentPlayer()) {
@@ -178,11 +139,6 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
     }
 
-    /**
-     * Processes the attack result for the Slavers card. Compares the total fire power with the required fire power, determines victory or defeat, and updates the game state accordingly.
-     * @param player the current player
-     * @throws Exception if the action is invalid
-     */
     @Override
     public void attackResult(Player player) throws Exception {
         if (this.game.getInternalState() != 0 || !this.game.getCurrentCard().getName().equals("Slavers")
@@ -213,11 +169,6 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
     }
 
-    /**
-     * Accepts the reward for the player if the card has been defeated. Updates the player's cosmic credits and adjusts the rocket's position.
-     * @param player the player accepting the reward
-     * @throws Exception if the reward cannot be accepted due to invalid action or card state
-     */
     @Override
     public void acceptReward(Player player) throws Exception {
         if (this.game.getInternalState() != 4 || !this.game.getCurrentCard().getName().equals("Slavers")
@@ -240,11 +191,6 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
     }
 
-    /**
-     * Declines the reward for the player if the card has been defeated. Updates the game state to reflect the declined reward.
-     * @param player the player declining the reward
-     * @throws Exception if the reward cannot be declined because the card is not defeated or other invalid action
-     */
     @Override
     public void declineReward(Player player) throws Exception {
         if (this.game.getInternalState() != 4 || !this.game.getCurrentCard().getName().equals("Slavers")
@@ -264,10 +210,6 @@ public class SlaversCard extends AdvancedEnemiesCard {
         }
     }
 
-    /**
-     * Applies the effect of the Slavers card. Delegates the processing to the attackResult method for the current player.
-     * @throws Exception if an error occurs during the effect application
-     */
     @Override
     public void applyEffectCard() throws Exception {
         try {

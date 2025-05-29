@@ -4,8 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Classe che rappresenta un messaggio di aggiornamento dello stato del gioco.
- * Estende GameMessage per poter utilizzare lo stesso sistema di serializzazione.
+ * The type State update message.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -17,7 +16,7 @@ public class StateUpdateMessage extends GameMessage {
     private int internalState;
 
     /**
-     * Costruttore di default.
+     * Instantiates a new State update message.
      */
     public StateUpdateMessage() {
         super();
@@ -25,7 +24,13 @@ public class StateUpdateMessage extends GameMessage {
     }
 
     /**
-     * Costruttore con parametri.
+     * Instantiates a new State update message.
+     *
+     * @param gameState        the game state
+     * @param currentPlayer    the current player
+     * @param currentCard      the current card
+     * @param currentCardImage the current card image
+     * @param internalState    the internal state
      */
     public StateUpdateMessage(String gameState, String currentPlayer, String currentCard, String currentCardImage, int internalState) {
         super();
@@ -42,39 +47,84 @@ public class StateUpdateMessage extends GameMessage {
         this.parameters.put("internalState", internalState);
     }
 
-    // Getters and setters
+    /**
+     * Gets game state.
+     *
+     * @return the game state
+     */
+// Getters and setters
     public String getGameState() {
         return gameState;
     }
 
+    /**
+     * Gets current card image.
+     *
+     * @return the current card image
+     */
     public String getCurrentCardImage() {
         return currentCardImage;
     }
 
+    /**
+     * Sets game state.
+     *
+     * @param gameState the game state
+     */
     public void setGameState(String gameState) {
         this.gameState = gameState;
     }
 
+    /**
+     * Gets current player.
+     *
+     * @return the current player
+     */
     public String getCurrentPlayer() {
         return currentPlayer;
     }
 
+    /**
+     * Sets current player.
+     *
+     * @param currentPlayer the current player
+     */
     public void setCurrentPlayer(String currentPlayer) {
         this.currentPlayer = currentPlayer;
     }
 
+    /**
+     * Gets current card.
+     *
+     * @return the current card
+     */
     public String getCurrentCard() {
         return currentCard;
     }
 
+    /**
+     * Sets current card.
+     *
+     * @param currentCard the current card
+     */
     public void setCurrentCard(String currentCard) {
         this.currentCard = currentCard;
     }
 
+    /**
+     * Gets internal state.
+     *
+     * @return the internal state
+     */
     public int getInternalState() {
         return internalState;
     }
 
+    /**
+     * Sets internal state.
+     *
+     * @param internalState the internal state
+     */
     public void setInternalState(int internalState) {
         this.internalState = internalState;
     }

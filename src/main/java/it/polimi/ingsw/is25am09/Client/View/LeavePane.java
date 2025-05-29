@@ -490,9 +490,6 @@ public class LeavePane extends GameStatePane {
         fadeOut.play();
     }
 
-    /**
-     * Ripristina lo stile originale dei pulsanti
-     */
     private void resetButtonStyles() {
         // Ripristina lo stile del pulsante Continue
         continueButton.setStyle(
@@ -524,9 +521,6 @@ public class LeavePane extends GameStatePane {
         leaveButton.setEffect(shadow);
     }
 
-    /**
-     * Disabilita entrambi i pulsanti e applica uno stile visivo per indicare che sono disabilitati
-     */
     private void disableButtons() {
         continueButton.setDisable(true);
         leaveButton.setDisable(true);
@@ -577,18 +571,11 @@ public class LeavePane extends GameStatePane {
         }
     }
 
-    /**
-     * Metodo per resettare lo stato della scelta del giocatore
-     * Utile se si vuole permettere al giocatore di cambiare idea o in caso di reset
-     */
     public void resetPlayerChoice() {
         hasPlayerMadeChoice = false;
         updateState();
     }
 
-    /**
-     * Clean up method to stop animations when no longer needed
-     */
     public void cleanup() {
         if (animation != null) {
             animation.stop();

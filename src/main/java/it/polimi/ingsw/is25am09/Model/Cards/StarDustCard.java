@@ -11,63 +11,45 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Represents a StarDust card in the game.
- * <p>
- * Handles the logic for applying penalties to players based on exposed connectors on their ship boards.
- * Manages state transitions, penalty calculation, and effect application for each StarDust event.
+ * The type Star dust card.
  */
 public class StarDustCard extends Card {
     /**
-     * Map that holds the penalty for each player.
+     * The Penalty map.
      */
     Map<Player, Integer> penaltyMap;
 
     /**
-     * Constructs a StarDustCard with the specified parameters.
+     * Instantiates a new Star dust card.
      *
-     * @param name the name of the card
-     * @param dayToUse the day when the card can be used
-     * @param usableOnce whether the card can be used only once
-     * @param game the current game instance
-     * @param level the level of the card
-     * @param path the image path for the card
+     * @param name       the name
+     * @param dayToUse   the day to use
+     * @param usableOnce the usable once
+     * @param game       the game
+     * @param level      the level
+     * @param path       the path
      */
     public StarDustCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         super(name, dayToUse, usableOnce, game, level, path);
         this.penaltyMap = new HashMap<>();
     }
 
-    /**
-     * Returns a map of card-specific parameters for serialization or UI.
-     * @return an empty map (no specific parameters for this card)
-     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         // Solo dayToUse, già aggiunto nei parametri comuni
         return new HashMap<>();
     }
 
-    /**
-     * Returns the type of this card.
-     * @return the card type string
-     */
     @Override
     public String getCardType() {
         return "STAR_DUST";
     }
 
-    /**
-     * Returns a string with details specific to this card type.
-     * @return details string
-     */
     @Override
     public String getTypeSpecificDetails() {
         return "Type: " + getCardType() + "\n";
     }
 
-    /**
-     * Calculates and assigns penalty values for each player based on the number of exposed connectors on their ship board, then applies the card effect.
-     */
     @Override
     public void findPlayer() {
         Map<Player, Integer> penaltyMap = new HashMap<>();
@@ -88,10 +70,6 @@ public class StarDustCard extends Card {
         }
     }
 
-    /**
-     * Applies the effect of the StarDustCard by ordering players based on their rocket positions, moving the rockets back by a penalty amount if applicable, and updating the game state.
-     * @throws Exception if an error occurs during processing the rocket movements or state changes
-     */
     @Override
     public void applyEffect() throws Exception {
         // Get the map of rockets and their positions
@@ -170,9 +148,6 @@ public class StarDustCard extends Card {
         this.game.getState().checkTurn();
     }
 
-    /**
-     * Applies the card effect by calling the findPlayer method.
-     */
     @Override
     public void applyEffectCard() {
         try {

@@ -4,44 +4,38 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import java.util.Map;
 
 /**
- * The Planet class represents a planetary object that holds resources.
- * It provides methods to retrieve, add, and remove resources.
- *
- * Field:
- *   resources - A map linking ResourceType to its quantity.
- *
- * Methods:
- *   getResourceMap() - Retrieves the map of resources.
- *   removeResources(ResourceType resourceType, int n) - Removes a specified number of resources.
- *   addResources(ResourceType resourceType, int n) - Adds a specified number of resources.
+ * The type Planet.
  */
 public class Planet {
+    /**
+     * The Resources.
+     */
     public Map<ResourceType, Integer> resources;
 
     /**
-     * Constructs a Planet with the specified resources.
+     * Instantiates a new Planet.
      *
-     * @param resources Map of resource types and their quantities.
+     * @param resources the resources
      */
     public Planet(Map<ResourceType, Integer> resources) {
         this.resources = resources;
     }
 
     /**
-     * Returns the map of resources.
+     * Gets resource map.
      *
-     * @return Map of ResourceType to their quantities.
+     * @return the resource map
      */
     public Map<ResourceType, Integer> getResourceMap() {
         return resources;
     }
 
     /**
-     * Removes a specified number of resources for the given resource type.
+     * Remove resources.
      *
-     * @param resourceType The resource type to remove.
-     * @param n The number of resources to remove.
-     * @throws Exception If attempting to remove a negative number or if insufficient resources are available.
+     * @param resourceType the resource type
+     * @param n            the n
+     * @throws Exception the exception
      */
     public void removeResources(ResourceType resourceType, int n) throws Exception {
         if (n < 0){
@@ -56,11 +50,11 @@ public class Planet {
     }
 
     /**
-     * Adds a specified number of resources for the given resource type.
+     * Add resources.
      *
-     * @param resourceType The resource type to add.
-     * @param n The number of resources to add.
-     * @throws Exception If attempting to add a negative number.
+     * @param resourceType the resource type
+     * @param n            the n
+     * @throws Exception the exception
      */
     public void addResources(ResourceType resourceType, int n) throws Exception {
         if (n < 0){

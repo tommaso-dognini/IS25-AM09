@@ -11,446 +11,482 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The {@code GameInterface} interface defines the contract for the main game logic and state transitions.
- * <p>
- * It provides methods for player actions, game state management, and utility functions for the game engine.
- * All implementing classes must provide concrete logic for each method, including error handling and state validation.
+ * The interface Game interface.
  */
 public interface GameInterface  {
     /**
-     * Quits the game for the specified player (not included in the final ranking).
-     * @param player the player quitting the game
+     * Quit game.
+     *
+     * @param player the player
      */
     void quitGame(Player player);
 
     /**
-     * Leaves the game for the specified player (included in the final ranking).
-     * @param player the player leaving the game
+     * Leave game.
+     *
+     * @param player the player
      */
     void leaveGame(Player player);
 
     /**
-     * Adds a new player to the game.
-     * @param name the name of the player to add
+     * Add player.
+     *
+     * @param name the name
      */
     void addPlayer(String name);
 
     /**
-     * Starts the game, transitioning to the assembling phase.
+     * Start game.
      */
     void startGame();
 
     /**
-     * Puts the player's handled tile in the booked pile during assembling.
-     * @param player the player calling the method
+     * Sets booked component.
+     *
+     * @param player the player
      */
     void setBookedComponent(Player player);
 
     /**
-     * Picks a random unflipped component for the player during assembling.
-     * @param player the player calling the method
+     * Pick component.
+     *
+     * @param player the player
      */
     void pickComponent(Player player);
 
     /**
-     * Picks a specific component from the grid for the player during assembling.
+     * Pick component.
+     *
      * @param player the player
-     * @param gridX the x coordinate on the grid
-     * @param gridY the y coordinate on the grid
+     * @param gridX  the grid x
+     * @param gridY  the grid y
      */
     void pickComponent(Player player, int gridX, int gridY);
 
     /**
-     * Picks a component from the player's ship board.
+     * Pick component from ship board.
+     *
      * @param player the player
-     * @param x the x coordinate on the ship board
-     * @param y the y coordinate on the ship board
+     * @param x      the x
+     * @param y      the y
      */
     void pickComponentFromShipBoard(Player player, int x, int y);
 
     /**
-     * Picks a component from the player's booked pile.
+     * Pick component from booked components.
+     *
      * @param player the player
-     * @param index the index in the booked pile
+     * @param index  the index
      */
     void pickComponentFromBookedComponents(Player player, int index);
 
     /**
-     * Places the handled component on the ship board.
+     * Place component.
+     *
      * @param player the player
-     * @param x the x coordinate on the ship board
-     * @param y the y coordinate on the ship board
+     * @param x      the x
+     * @param y      the y
      */
     void placeComponent(Player player, int x, int y);
 
     /**
-     * Throws the handled component back to the grid.
+     * Throw component.
+     *
      * @param player the player
      */
     void throwComponent(Player player);
 
     /**
-     * Throws the handled component back to a specific position in the grid.
+     * Throw component.
+     *
      * @param player the player
-     * @param gridX the x coordinate on the grid
-     * @param gridY the y coordinate on the grid
+     * @param gridX  the grid x
+     * @param gridY  the grid y
      */
     void throwComponent(Player player, int gridX, int gridY);
 
     /**
-     * Rotates a component on the ship board multiple times.
-     * @param player the player
-     * @param x the x coordinate
-     * @param y the y coordinate
-     * @param nTimes the number of rotations
-     * @param clockwise true for clockwise, false for counter-clockwise
+     * Rotate component.
+     *
+     * @param player    the player
+     * @param x         the x
+     * @param y         the y
+     * @param nTimes    the n times
+     * @param clockwise the clockwise
      */
     void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise);
 
     /**
-     * Rotates a component on the ship board once.
-     * @param player the player
-     * @param x the x coordinate
-     * @param y the y coordinate
-     * @param clockwise true for clockwise, false for counter-clockwise
+     * Rotate component.
+     *
+     * @param player    the player
+     * @param x         the x
+     * @param y         the y
+     * @param clockwise the clockwise
      */
     void rotateComponent(Player player, int x, int y, boolean clockwise);
 
     /**
-     * Rotates the handled component once.
-     * @param player the player
-     * @param clockwise true for clockwise, false for counter-clockwise
+     * Rotate component.
+     *
+     * @param player    the player
+     * @param clockwise the clockwise
      */
     void rotateComponent(Player player, boolean clockwise);
 
     /**
-     * Rotates the handled component multiple times.
-     * @param player the player
-     * @param nTimes the number of rotations
-     * @param clockwise true for clockwise, false for counter-clockwise
+     * Rotate component.
+     *
+     * @param player    the player
+     * @param nTimes    the n times
+     * @param clockwise the clockwise
      */
     void rotateComponent(Player player, int nTimes, boolean clockwise);
 
     /**
-     * Checks a pile of cards in advance.
+     * Check card pile.
+     *
      * @param player the player
-     * @param index the pile index
+     * @param index  the index
      */
     void checkCardPile(Player player, int index);
 
     /**
-     * Moves the hourglass for the player.
+     * Move hourglass.
+     *
      * @param player the player
      */
     void moveHourglass(Player player);
 
     /**
-     * Finishes assembling for a player and sets their position.
-     * @param player the player
-     * @param position the position to set
+     * Finish assembling.
+     *
+     * @param player   the player
+     * @param position the position
      */
     void finishAssembling(Player player, int position);
 
     /**
-     * Finishes assembling for all players.
+     * Finish assembling.
      */
     void finishAssembling();
 
     /**
-     * Removes a component from the ship board and adds it to the slush pile.
+     * Remove component.
+     *
      * @param player the player
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * @param x      the x
+     * @param y      the y
      */
     void removeComponent(Player player, int x, int y);
 
     /**
-     * Ends the ship checking phase for a player.
+     * End checking.
+     *
      * @param player the player
      */
     void endChecking(Player player);
 
     /**
-     * Places an inhabitant on the ship board.
-     * @param player the player
-     * @param inhabitantType the type of inhabitant
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * Place inhabitant.
+     *
+     * @param player         the player
+     * @param inhabitantType the inhabitant type
+     * @param x              the x
+     * @param y              the y
      */
     void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y);
 
     /**
-     * Finishes the inhabitants placing phase for a player.
+     * Finish placing inhabitants.
+     *
      * @param player the player
      */
     void finishPlacingInhabitants(Player player);
 
     /**
-     * Draws the first card for the player.
+     * Gets first card.
+     *
      * @param player the player
      */
     void getFirstCard(Player player);
 
     /**
-     * Accepts engine power for a component.
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * Accept engine power.
+     *
+     * @param x      the x
+     * @param y      the y
      * @param player the player
      */
     void acceptEnginePower(int x, int y, Player player);
 
     /**
-     * Declines engine power for a component.
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * Decline engine power.
+     *
+     * @param x      the x
+     * @param y      the y
      * @param player the player
      */
     void declineEnginePower(int x, int y, Player player);
 
     /**
-     * Declines fire power for a component.
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * Decline fire power.
+     *
+     * @param x      the x
+     * @param y      the y
      * @param player the player
      */
     void declineFirePower(int x, int y, Player player);
 
     /**
-     * Accepts fire power for a component.
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * Accept fire power.
+     *
+     * @param x      the x
+     * @param y      the y
      * @param player the player
      */
     void acceptFirePower(int x, int y, Player player);
 
     /**
-     * Accepts payment and reward for the player.
+     * Accept payment and reward.
+     *
      * @param player the player
      */
     void acceptPaymentAndReward(Player player);
 
     /**
-     * Removes an astronaut from the ship board.
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * Remove astro.
+     *
+     * @param x      the x
+     * @param y      the y
      * @param player the player
      */
     void removeAstro(int x, int y, Player player);
 
     /**
-     * Declines an action for the player.
+     * Decline.
+     *
      * @param player the player
      */
     void decline(Player player);
 
     /**
-     * Accepts an action for the player.
+     * Accept.
+     *
      * @param player the player
      */
     void accept(Player player);
 
     /**
-     * Stops an effect for the player.
+     * Stop effect.
+     *
      * @param player the player
      */
     void stopEffect(Player player);
 
     /**
-     * Removes resources from a component.
-     * @param x the x coordinate
-     * @param y the y coordinate
-     * @param resourceType the type of resource
-     * @param quantity the quantity to remove
-     * @param player the player
+     * Remove resources.
+     *
+     * @param x            the x
+     * @param y            the y
+     * @param resourceType the resource type
+     * @param quantity     the quantity
+     * @param player       the player
      */
     void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player);
 
     /**
-     * Adds resources to a component.
-     * @param x the x coordinate
-     * @param y the y coordinate
-     * @param resourceType the type of resource
-     * @param quantity the quantity to add
-     * @param player the player
+     * Add resources.
+     *
+     * @param x            the x
+     * @param y            the y
+     * @param resourceType the resource type
+     * @param quantity     the quantity
+     * @param player       the player
      */
     void addResources(int x, int y, ResourceType resourceType, int quantity, Player player);
 
     /**
-     * Allows the player to choose a planet by index.
-     * @param player the player
-     * @param planetIndex the index of the chosen planet
+     * Choose planet.
+     *
+     * @param player      the player
+     * @param planetIndex the planet index
      */
     void choosePlanet(Player player, int planetIndex);
 
     /**
-     * Removes a battery from a component.
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * Remove battery from component.
+     *
+     * @param x      the x
+     * @param y      the y
      * @param player the player
      */
     void removeBatteryFromComponent(int x, int y, Player player);
 
     /**
-     * Removes rare resources from a component.
-     * @param x the x coordinate
-     * @param y the y coordinate
-     * @param quantity the quantity to remove
-     * @param player the player
+     * Remove rare.
+     *
+     * @param x        the x
+     * @param y        the y
+     * @param quantity the quantity
+     * @param player   the player
      */
     void removeRare(int x, int y, int quantity, Player player);
 
     /**
-     * Rolls a shot dice for the player.
+     * Roll shot dice.
+     *
      * @param player the player
-     * @param dice the dice to roll
+     * @param dice   the dice
      */
     void rollShotDice(Player player, Dice dice);
 
     /**
-     * Declines to use a shield for the player.
+     * Decline shield.
+     *
      * @param player the player
      */
     void declineShield(Player player);
 
     /**
-     * Activates a shield for a component.
+     * Activate shield.
+     *
      * @param player the player
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * @param x      the x
+     * @param y      the y
      */
     void activateShield(Player player, int x, int y);
 
     /**
-     * Rolls a meteor dice for the player.
+     * Roll meteor dice.
+     *
      * @param player the player
-     * @param dice the dice to roll
+     * @param dice   the dice
      */
     void rollMeteorDice(Player player, Dice dice);
 
     /**
-     * Activates a double cannon for a component.
+     * Activate double cannon.
+     *
      * @param player the player
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * @param x      the x
+     * @param y      the y
      */
     void activateDoubleCannon(Player player, int x, int y);
 
     /**
-     * Declines to use a double cannon for the player.
+     * Decline double cannon.
+     *
      * @param player the player
      */
     void declineDoubleCannon(Player player);
 
     /**
-     * Accepts a reward for the player.
+     * Accept reward.
+     *
      * @param player the player
      */
     void acceptReward(Player player);
 
     /**
-     * Declines a reward for the player.
+     * Decline reward.
+     *
      * @param player the player
      */
     void declineReward(Player player);
 
     /**
-     * Removes an inhabitant from a component.
+     * Remove an inhabitant.
+     *
      * @param player the player
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * @param x      the x
+     * @param y      the y
      */
     void removeAnInhabitant(Player player, int x, int y);
 
     /**
-     * Applies an effect for the player.
+     * Apply effect.
+     *
      * @param player the player
      */
     void applyEffect(Player player);
 
     /**
-     * Removes a battery from a component.
-     * @param x the x coordinate
-     * @param y the y coordinate
+     * Remove battery.
+     *
+     * @param x      the x
+     * @param y      the y
      * @param player the player
      */
     void removeBattery(int x, int y, Player player);
 
     /**
-     * Checks the current turn and handles automatic transitions.
+     * Check turn.
      */
     void checkTurn();
 
     /**
-     * Allows a player to vote for the best ship in the game.
-     * @param player the player
-     * @param playerWithBestShip the player being voted for as having the best ship
+     * Choose best ship.
+     *
+     * @param player             the player
+     * @param playerWithBestShip the player with best ship
      */
     void chooseBestShip(Player player, Player playerWithBestShip);
 
     /**
-     * Returns the number of players in the game.
+     * Gets number of players.
+     *
      * @return the number of players
      */
     int getNumberOfPlayers();
 
     /**
-     * Returns the number of hourglass positions.
-     * @return the number of hourglass positions
+     * Gets num hour glass positions.
+     *
+     * @return the num hour glass positions
      */
     int getNumHourGlassPositions();
 
     /**
-     * Returns the current hourglass position.
-     * @return the hourglass position
+     * Gets hour glass position.
+     *
+     * @return the hour glass position
      */
     int getHourGlassPosition();
 
     /**
-     * Starts the waiting timer for the game.
+     * Start waiting timer.
      */
     void startWaitingTimer();
 
     /**
-     * Returns the player with the specified name.
-     * @param name the name of the player
-     * @return the player with the given name
+     * Gets player by name.
+     *
+     * @param name the name
+     * @return the player by name
      */
     Player getPlayerByName(String name);
 
     /**
-     * Returns the observer manager for the game.
+     * Gets observer manager.
+     *
      * @return the observer manager
      */
     ObserverManager getObserverManager();
 
     /**
-     * Returns the current state of the game.
-     * @return the current state
+     * Gets state.
+     *
+     * @return the state
      */
     State getState();
 
-    /**
-     * Returns the list of active players.
-     * @return the list of players
-     */
     List<Player> getPlayers();
 
-    /**
-     * Returns the list of disconnected players.
-     * @return the list of disconnected players
-     */
     List<Player> getDisconnectedPlayers();
 
-    /**
-     * Handles a player quitting the game (internal logic).
-     * @param disconnectedPlayer the player quitting
-     */
     void gameQuitGame(Player disconnectedPlayer);
 
-    /**
-     * Continues the game for the specified player (internal logic).
-     * @param player the player
-     */
     void continueGame(Player player);
 
     void skipAssembling(Player player);

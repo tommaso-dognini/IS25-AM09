@@ -12,43 +12,26 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMe
 import java.util.*;
 
 /**
- * Represents a Meteor Shower card in the game.
- * <p>
- * Handles the logic for meteor impacts, dice rolling, shield and cannon activations, and player interactions during a meteor shower event.
- * Manages the state transitions and effects for each meteor impact on the player's ship.
+ * The type Meteor shower card.
  */
 public class MeteorShowerCard extends Card {
-    /**
-     * List of meteors associated with this card.
-     */
     private final List<Meteor> meteorsList;
-    /**
-     * List of shot directions for each meteor.
-     */
     private List<Integer> shotsDirections;
-    /**
-     * List indicating if each shot is valid.
-     */
     private List<Boolean> validShots;
-    /**
-     * Number of dice rolled so far.
-     */
     private int numDicesRolled;
-    /**
-     * Current shot index.
-     */
     private int shotIndex;
 
 
     /**
-     * Constructs a MeteorShowerCard with the specified parameters.
-     * @param name the name of the card
-     * @param dayToUse the day the card is used
-     * @param usableOnce true if the card can be used only once
-     * @param game the game instance
-     * @param level the card level
-     * @param path the image path
-     * @param meteorsList the list of meteors for this card
+     * Instantiates a new Meteor shower card.
+     *
+     * @param name        the name
+     * @param dayToUse    the day to use
+     * @param usableOnce  the usable once
+     * @param game        the game
+     * @param level       the level
+     * @param path        the path
+     * @param meteorsList the meteors list
      */
     public MeteorShowerCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                             List<Meteor> meteorsList) {
@@ -60,10 +43,6 @@ public class MeteorShowerCard extends Card {
         this.validShots = new ArrayList<>();
     }
 
-    /**
-     * Returns a map of card-specific parameters for serialization or UI.
-     * @return a map with meteor list data
-     */
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
@@ -82,19 +61,11 @@ public class MeteorShowerCard extends Card {
         return params;
     }
 
-    /**
-     * Returns the type of this card.
-     * @return the card type string
-     */
     @Override
     public String getCardType() {
         return "METEOR_SHOWER";
     }
 
-    /**
-     * Returns a string with details specific to this card type.
-     * @return details string
-     */
     @Override
     public String getTypeSpecificDetails() {
         StringBuilder details = new StringBuilder();
@@ -103,47 +74,25 @@ public class MeteorShowerCard extends Card {
         return details.toString();
     }
 
-    /**
-     * Returns the list of meteors for this card.
-     * @return the list of meteors
-     */
     @Override
     public List<Meteor> getMeteorsList(){
         return meteorsList;
     }
 
-    /**
-     * Adds a shot direction value to the list.
-     * @param value the direction value
-     */
     public void setShotsDirections(int value){
         this.shotsDirections.add(value);
     }
 
-    /**
-     * Returns the shot direction at the specified index.
-     * @param index the index
-     * @return the shot direction value
-     */
     @Override
     public int getShotsDirections(int index){
         return shotsDirections.get(index);
     }
 
-    /**
-     * Adds a validity value for a shot.
-     * @param value true if the shot is valid, false otherwise
-     */
     @Override
     public void setValidShots(boolean value){
         this.validShots.add(value);
     }
 
-    /**
-     * Returns whether the shot at the specified index is valid.
-     * @param index the index
-     * @return true if the shot is valid, false otherwise
-     */
     @Override
     public boolean getValidShots(int index){
         return validShots.get(index);
@@ -151,27 +100,23 @@ public class MeteorShowerCard extends Card {
 
 
     /**
-     * Returns the number of dice rolled so far.
-     * @return the number of dice rolled
+     * Get num dices rolled int.
+     *
+     * @return the int
      */
     public int getNumDicesRolled(){
         return numDicesRolled;
     }
 
     /**
-     * Returns the current shot index.
-     * @return the shot index
+     * Get shot index int.
+     *
+     * @return the int
      */
     public int getShotIndex(){
         return shotIndex;
     }
     
-    /**
-     * Rolls the meteor dice for the current player and updates the state.
-     * @param player the player rolling the dice
-     * @param dice the dice to roll
-     * @throws Exception if the action is invalid or the player is not the current player
-     */
     @Override
     public void rollMeteorDice(Player player, Dice dice) throws Exception{
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
@@ -232,11 +177,6 @@ public class MeteorShowerCard extends Card {
         }
     }
 
-    /**
-     * Applies the effect of the meteor impact for the current player.
-     * @param player the player applying the effect
-     * @throws Exception if the action is invalid or the player is not the current player
-     */
     @Override
     public void applyEffect(Player player) throws Exception{
         if (super.getGame().getInternalState() != 1 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
@@ -315,11 +255,6 @@ public class MeteorShowerCard extends Card {
         }
     }
 
-    /**
-     * Removes a component from the ship board after a meteor impact.
-     * @param player the player whose component is removed
-     * @throws Exception if the action is invalid or the player is not the current player
-     */
     @Override
     public void removeComponent(Player player) throws Exception {
         if(player != super.getGame().getCurrentPlayer()) {
@@ -350,13 +285,6 @@ public class MeteorShowerCard extends Card {
         super.game.sendConfirmMessage(player.getName(), "The hit component has been removed!");
     }
 
-    /**
-     * Handles the impact of a big meteor and checks for double cannon defense.
-     * @param player the player being attacked
-     * @param attackedList the list of attacked components
-     * @return the double cannon component if it can defend, null otherwise
-     * @throws Exception if the action is invalid or the player is not the current player
-     */
     @Override
     public ShipComponent bigMeteor(Player player, List<ShipComponent> attackedList) throws Exception {
 
@@ -401,13 +329,6 @@ public class MeteorShowerCard extends Card {
         return null;
     }
 
-    /**
-     * Activates a double cannon to defend against a big meteor.
-     * @param player the player activating the cannon
-     * @param x the x coordinate of the cannon
-     * @param y the y coordinate of the cannon
-     * @throws Exception if the action is invalid or the player is not the current player
-     */
     @Override
     public void activateDoubleCannon(Player player, int x, int y) throws Exception {
         if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
@@ -463,11 +384,6 @@ public class MeteorShowerCard extends Card {
         }
     }
 
-    /**
-     * Declines to activate the double cannon for a big meteor impact.
-     * @param player the player declining the activation
-     * @throws Exception if the action is invalid or the player is not the current player
-     */
     @Override
     public void declineDoubleCannon(Player player) throws Exception {
         if (super.getGame().getInternalState() != 3 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || this.game.getStatesMap().get("TURN") != this.game.getState()){
@@ -492,13 +408,6 @@ public class MeteorShowerCard extends Card {
         }
     }
 
-    /**
-     * Handles the impact of a small meteor and checks for shield defense.
-     * @param player the player being attacked
-     * @param attackedList the list of attacked components
-     * @return the shield component if it can defend, null otherwise
-     * @throws Exception if the action is invalid or the player is not the current player
-     */
     @Override
     public ShipComponent smallMeteor(Player player, List<ShipComponent> attackedList) throws Exception {
         if (player != super.getGame().getCurrentPlayer()) {
@@ -544,13 +453,6 @@ public class MeteorShowerCard extends Card {
         }
     }
 
-    /**
-     * Activates a shield to defend against a small meteor.
-     * @param player the player activating the shield
-     * @param x the x coordinate of the shield
-     * @param y the y coordinate of the shield
-     * @throws Exception if the action is invalid or the player is not the current player
-     */
     @Override
     public void activateShield(Player player, int x, int y) throws Exception{
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower")
@@ -609,11 +511,6 @@ public class MeteorShowerCard extends Card {
         }
     }
 
-    /**
-     * Declines to activate the shield for a small meteor impact.
-     * @param player the player declining the activation
-     * @throws Exception if the action is invalid or the player is not the current player
-     */
     @Override
     public void declineShield(Player player) throws Exception {
         if (super.getGame().getInternalState() != 2 || !super.getGame().getCurrentCard().getName().equals("MeteorShower") || this.game.getStatesMap().get("TURN") != this.game.getState()){

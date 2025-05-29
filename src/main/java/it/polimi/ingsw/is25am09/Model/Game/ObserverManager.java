@@ -1,35 +1,15 @@
 package it.polimi.ingsw.is25am09.Model.Game;
 
-import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.Queue;
-import java.util.LinkedList;
+import java.util.*;
 
 /**
- * The {@code ObserverManager} class manages the observer pattern for a single game instance.
- * <p>
- * Responsibilities:
- * <ul>
- *   <li>Maintains and manages connections (VirtualView) for all players in a game.</li>
- *   <li>Serializes and sends state and game updates to all or specific players.</li>
- *   <li>Tracks the current state, player, card, and internal state for the game.</li>
- *   <li>Handles cleanup and shutdown notifications for the game.</li>
- *   <li>Manages pending connections awaiting name verification.</li>
- * </ul>
- *
- * @see it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView
- * @see it.polimi.ingsw.is25am09.Model.Game.Game
+ * The type Observer manager.
  */
 public class ObserverManager {
-    // Serializzatore per convertire gli stati in messaggi
-    private final Serializer serializer;
 
     // Lista delle connessioni attive per questo specifico game
     private final List<VirtualView> connections;
@@ -53,13 +33,12 @@ public class ObserverManager {
     private String currentCardImage;
 
     /**
-     * Creates a new ObserverManager for the specified game and gameId.
+     * Instantiates a new Observer manager.
      *
-     * @param game   the game instance this manager observes
-     * @param gameId the unique identifier for the game
+     * @param game   the game
+     * @param gameId the game id
      */
     public ObserverManager(Game game, String gameId) {
-        this.serializer = new Serializer();
         this.connections = new ArrayList<>();
         this.playerConnections = new HashMap<>();
         this.pendingConnections = new HashMap<>();
@@ -74,11 +53,10 @@ public class ObserverManager {
     }
 
     /**
-     * Aggiunge una connessione in attesa di verifica del nome.
-     * La connessione viene messa in coda e aspetta che il Game confermi o rifiuti il nome.
+     * Add pending connection.
      *
-     * @param playerName the requested player name
-     * @param connection the VirtualView representing the player's connection
+     * @param playerName the player name
+     * @param connection the connection
      */
     public void addPendingConnection(String playerName, VirtualView connection) {
         synchronized (pendingConnections) {
@@ -89,12 +67,10 @@ public class ObserverManager {
     }
 
     /**
-     * Conferma il nome del giocatore e sposta la prima connessione in attesa
-     * alla mappa delle connessioni attive.
-     * ⭐ SEMPLIFICATO: Rimossi i riferimenti RMI non necessari
+     * Confirm player name boolean.
      *
-     * @param playerName the confirmed player name
-     * @return true if a pending connection was found and confirmed, false otherwise
+     * @param playerName the player name
+     * @return the boolean
      */
     public boolean confirmPlayerName(String playerName) {
         synchronized (pendingConnections) {
@@ -137,12 +113,10 @@ public class ObserverManager {
     }
 
     /**
-     * Rifiuta il nome del giocatore e invia un messaggio di errore a tutte
-     * le connessioni in attesa per quel nome.
-     * ⭐ SEMPLIFICATO: Rimossi i riferimenti RMI specifici
+     * Reject player name.
      *
-     * @param playerName the rejected player name
-     * @param errorMessage the error message to send
+     * @param playerName   the player name
+     * @param errorMessage the error message
      */
     public void rejectPlayerName(String playerName, String errorMessage) {
         synchronized (pendingConnections) {
@@ -169,48 +143,7 @@ public class ObserverManager {
         }
     }
 
-    /**
-     * DEPRECATO: Usa addPendingConnection seguito da confirmPlayerName invece.
-     * Questo metodo rimane per compatibilità con connessioni già verificate (es. riconnessioni).
-     */
-    @Deprecated
-    public void addConnection(VirtualView connection, String playerName) {
-        synchronized (connections) {
-            if (!connections.contains(connection)) {
-                connections.add(connection);
-                if (playerName != null) {
-                    playerConnections.put(playerName, connection);
-                }
-
-                System.out.println("Player " + playerName + " added to ObserverManager for game: " + gameId + " (DEPRECATED METHOD)");
-                System.out.println("Total connections for game " + gameId + ": " + connections.size());
-
-                // Invia immediatamente lo stato corrente al nuovo client
-                try {
-                    StateUpdateMessage initialState = createStateUpdateMessage();
-                    connection.showStateUpdate(initialState);
-                } catch (Exception e) {
-                    System.err.println("Errore nell'inviare lo stato iniziale: " + e.getMessage());
-                }
-            }
-        }
-    }
-
-    /**
-     * Returns a copy of the list of all active connections for this game.
-     *
-     * @return a list of VirtualView connections
-     */
-    public List<VirtualView> getConnections() {
-        return new ArrayList<>(connections);
-    }
-
-    /**
-     * Removes a connection from this game.
-     *
-     * @param connection the VirtualView to remove
-     */
-    public void removeConnection(VirtualView connection) {
+    private void removeConnection(VirtualView connection) {
         synchronized (connections) {
             connections.remove(connection);
             System.out.println("Connection removed from game " + gameId + ". Remaining: " + connections.size());
@@ -218,10 +151,9 @@ public class ObserverManager {
     }
 
     /**
-     * Rimuove una connessione dalle connessioni in attesa.
-     * Utile quando un client si disconnette prima che il nome venga verificato.
+     * Remove pending connection.
      *
-     * @param connection the VirtualView to remove from pending
+     * @param connection the connection
      */
     public void removePendingConnection(VirtualView connection) {
         synchronized (pendingConnections) {
@@ -246,7 +178,7 @@ public class ObserverManager {
     }
 
     /**
-     * Updates and broadcasts the current state to all connections in this game.
+     * Update all states.
      */
     public void updateAllStates() {
         if(this.game.getCurrentPlayer()!=null) {
@@ -290,11 +222,6 @@ public class ObserverManager {
         }
     }
 
-    /**
-     * Creates a StateUpdateMessage representing the current state of the game.
-     *
-     * @return the StateUpdateMessage for the current state
-     */
     private StateUpdateMessage createStateUpdateMessage() {
         return new StateUpdateMessage(
                 currentState,
@@ -306,10 +233,10 @@ public class ObserverManager {
     }
 
     /**
-     * Converts a State object to its string representation (e.g., "WAITING", "ASSEMBLING").
+     * State to string string.
      *
-     * @param state the State to convert
-     * @return the string representation of the state
+     * @param state the state
+     * @return the string
      */
     public String stateToString(State state) {
         if (state == null) return "UNKNOWN";
@@ -327,9 +254,9 @@ public class ObserverManager {
     }
 
     /**
-     * Sends a GameUpdateMessage to all or a specific player in this game.
+     * Send game update.
      *
-     * @param update the GameUpdateMessage to send
+     * @param update the update
      */
     public void sendGameUpdate(GameUpdateMessage update) {
         if(!playerConnections.isEmpty() || !pendingConnections.isEmpty()) {
@@ -372,45 +299,9 @@ public class ObserverManager {
     }
 
     /**
-     * Returns the current state name as a string.
+     * Remove player connection.
      *
-     * @return the current state name
-     */
-    public String getCurrentState() {
-        return currentState;
-    }
-
-    /**
-     * Returns the name of the current player.
-     *
-     * @return the current player's name
-     */
-    public String getCurrentPlayer() {
-        return currentPlayer;
-    }
-
-    /**
-     * Returns the name of the current card.
-     *
-     * @return the current card's name
-     */
-    public String getCurrentCard() {
-        return currentCard;
-    }
-
-    /**
-     * Returns the current internal state value.
-     *
-     * @return the internal state integer
-     */
-    public int getInternalState() {
-        return internalState;
-    }
-
-    /**
-     * Removes a player's connection from this game by player name.
-     *
-     * @param playerName the name of the player to remove
+     * @param playerName the player name
      */
     public void removePlayerConnection(String playerName) {
         VirtualView connection = playerConnections.get(playerName);
@@ -422,7 +313,7 @@ public class ObserverManager {
     }
 
     /**
-     * Notifies all players that the game is shutting down.
+     * Notify game shutdown.
      */
     public void notifyGameShutdown() {
         String shutdownMessage = "Game is shutting down. Thank you for playing!";
@@ -455,7 +346,7 @@ public class ObserverManager {
     }
 
     /**
-     * Cleanup dell'observer manager
+     * Cleanup.
      */
     public void cleanup() {
         System.out.println("Cleaning up ObserverManager for game: " + gameId);
@@ -478,5 +369,9 @@ public class ObserverManager {
         internalState = -1;
 
         System.out.println("ObserverManager cleanup complete for game: " + gameId);
+    }
+
+    public List<VirtualView> getConnections() {
+        return connections;
     }
 }

@@ -13,8 +13,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Glow;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
@@ -450,10 +448,6 @@ public class WaitingPane extends GameStatePane {
         }
     }
 
-    /**
-     * Metodo pubblico che può essere chiamato da GameGUI per disabilitare il bottone di lancio
-     * @param message Il messaggio da mostrare
-     */
     @Override
     public void disableLaunchButton(String message) {
         javafx.application.Platform.runLater(() -> {
@@ -484,9 +478,6 @@ public class WaitingPane extends GameStatePane {
         }
     }
 
-    /**
-     * Clean up method to stop animations when no longer needed
-     */
     public void cleanup() {
         if (animation != null) {
             animation.stop();

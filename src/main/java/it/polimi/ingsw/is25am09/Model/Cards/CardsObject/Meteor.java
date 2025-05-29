@@ -3,17 +3,17 @@ package it.polimi.ingsw.is25am09.Model.Cards.CardsObject;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.Side;
 
 /**
- * Represents a Meteor object with a specific size and side.
+ * The type Meteor.
  */
 public class Meteor {
     private int size;
     private Side side;
 
     /**
-     * Constructs a Meteor with the specified size and side.
+     * Instantiates a new Meteor.
      *
-     * @param size the size of the meteor
-     * @param side the side of the meteor
+     * @param size the size
+     * @param side the side
      */
     public Meteor(int size, Side side) {
         this.size = size;
@@ -21,18 +21,18 @@ public class Meteor {
     }
 
     /**
-     * Returns the size of the meteor.
+     * Gets size.
      *
-     * @return the size of the meteor
+     * @return the size
      */
     public int getSize() {
         return size;
     }
 
     /**
-     * Returns the side of the meteor.
+     * Gets side.
      *
-     * @return the side of the meteor
+     * @return the side
      */
     public Side getSide() {
         return side;

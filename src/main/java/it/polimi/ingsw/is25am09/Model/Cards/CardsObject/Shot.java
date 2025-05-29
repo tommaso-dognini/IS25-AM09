@@ -3,17 +3,23 @@ package it.polimi.ingsw.is25am09.Model.Cards.CardsObject;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.Side;
 
 /**
- * Represents a Shot card with a specific size and side.
+ * The type Shot.
  */
 public class Shot {
+    /**
+     * The Size.
+     */
     public int size;
+    /**
+     * The Side.
+     */
     public Side side;
 
     /**
-     * Constructs a Shot with the specified size and side.
+     * Instantiates a new Shot.
      *
-     * @param size the size of the shot
-     * @param side the side of the shot
+     * @param size the size
+     * @param side the side
      */
     public Shot(int size, Side side) {
         this.size = size;
@@ -21,18 +27,18 @@ public class Shot {
     }
 
     /**
-     * Returns the size of the shot.
+     * Gets size.
      *
-     * @return the size of the shot
+     * @return the size
      */
     public int getSize() {
         return size;
     }
 
     /**
-     * Returns the side of the shot.
+     * Gets side.
      *
-     * @return the side of the shot
+     * @return the side
      */
     public Side getSide() {
         return side;

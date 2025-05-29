@@ -5,31 +5,16 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * Una versione semplificata di ServerUpdateQueue per la CLI
- * Processa i messaggi in modo simile alla GUI ma senza i ritardi
- */
 public class ServerUpdateListener {
     private final BlockingQueue<ServerUpdate> updateQueue;
     private final AtomicBoolean running;
     private final Thread processingThread;
     private final GameCLI gameCLI;
 
-    /**
-     * Abstract class representing an update from the server
-     */
     public abstract static class ServerUpdate {
-        /**
-         * Process the update, updating the game state
-         *
-         * @param gameCLI The GameCLI to update
-         */
         public abstract void process(GameCLI gameCLI);
     }
 
-    /**
-     * A game state update from the server
-     */
     public static class GameUpdateMessage extends ServerUpdate {
         private final String jsonMessage;
 
@@ -47,9 +32,6 @@ public class ServerUpdateListener {
         }
     }
 
-    /**
-     * An error message from the server
-     */
     public static class ErrorMessage extends ServerUpdate {
         private final String errorMessage;
 
@@ -63,11 +45,6 @@ public class ServerUpdateListener {
         }
     }
 
-    /**
-     * Creates a new ServerUpdateListener
-     *
-     * @param gameCLI The GameCLI to update with server messages
-     */
     public ServerUpdateListener(GameCLI gameCLI) {
         this.updateQueue = new LinkedBlockingQueue<>();
         this.running = new AtomicBoolean(true);
@@ -79,36 +56,18 @@ public class ServerUpdateListener {
         this.processingThread.start();
     }
 
-    /**
-     * Adds a server update to the queue
-     *
-     * @param update Update to add
-     */
     public void enqueueUpdate(ServerUpdate update) {
         updateQueue.add(update);
     }
 
-    /**
-     * Enqueues a game update message from a JSON string
-     *
-     * @param jsonMessage The JSON message from the server
-     */
     public void enqueueGameUpdate(String jsonMessage) {
         enqueueUpdate(new GameUpdateMessage(jsonMessage));
     }
 
-    /**
-     * Enqueues an error message
-     *
-     * @param errorMessage The error message from the server
-     */
     public void enqueueError(String errorMessage) {
         enqueueUpdate(new ErrorMessage(errorMessage));
     }
 
-    /**
-     * Main processing loop that processes updates in order
-     */
     private void processUpdates() {
         while (running.get()) {
             try {
@@ -130,18 +89,10 @@ public class ServerUpdateListener {
         }
     }
 
-    /**
-     * Gets the number of updates waiting in the queue
-     *
-     * @return Number of updates in the queue
-     */
     public int getQueueSize() {
         return updateQueue.size();
     }
 
-    /**
-     * Stops the update processing thread
-     */
     public void shutdown() {
         running.set(false);
         processingThread.interrupt();

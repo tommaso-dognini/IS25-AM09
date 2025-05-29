@@ -1,23 +1,23 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server;
 
-import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
+import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
+import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 import it.polimi.ingsw.is25am09.Controller.Commands.GameController;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Server.GameManager;
-import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
 import java.rmi.RemoteException;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * RMI equivalent of SocketClientHandler - maintains exact same state and behavior
+ * The type Rmi client handler.
  */
 public class RmiClientHandler implements VirtualView {
     private final RmiServer server;
@@ -43,6 +43,14 @@ public class RmiClientHandler implements VirtualView {
         return t;
     });
 
+    /**
+     * Instantiates a new Rmi client handler.
+     *
+     * @param server         the server
+     * @param clientCallback the client callback
+     * @param gameManager    the game manager
+     * @param connectionId   the connection id
+     */
     public RmiClientHandler(RmiServer server, VirtualViewRmi clientCallback,
                             GameManager gameManager, String connectionId) {
         this.server = server;
@@ -80,11 +88,19 @@ public class RmiClientHandler implements VirtualView {
         server.forceUnregisterClient(connectionId);
     }
 
+    /**
+     * Update last message time.
+     */
     public void updateLastMessageTime() {
         lastMessageTime.set(System.currentTimeMillis());
     }
 
-    // ⭐ STESSA LOGICA DI GESTIONE MESSAGGI DI SOCKETCHANDLER
+    /**
+     * Handle message.
+     *
+     * @param message the message
+     */
+// ⭐ STESSA LOGICA DI GESTIONE MESSAGGI DI SOCKETCHANDLER
     public void handleMessage(GameMessage message) {
         // Aggiorna il timestamp dell'ultimo messaggio ricevuto
         updateLastMessageTime();
@@ -172,12 +188,20 @@ public class RmiClientHandler implements VirtualView {
                 currentGameId + " as " + playerName + " (pending verification)");
     }
 
+    /**
+     * Sets current game.
+     *
+     * @param gameId the game id
+     */
     public void setCurrentGame(String gameId) {
         this.currentGameId = gameId;
         this.inLobby = false;
     }
 
-    // ⭐ STESSA LOGICA CLEANUP DI SOCKETCHANDLER
+    /**
+     * Cleanup.
+     */
+// ⭐ STESSA LOGICA CLEANUP DI SOCKETCHANDLER
     public void cleanup() {
         System.out.println("Cleaning up RMI connection for: " + connectionId + " (player: " + playerName + ")");
 
@@ -281,11 +305,46 @@ public class RmiClientHandler implements VirtualView {
         clientCallback.ping();
     }
 
-    // ⭐ GETTERS PER DEBUG (stessi di SocketClientHandler)
+    /**
+     * Gets connection id.
+     *
+     * @return the connection id
+     */
+// ⭐ GETTERS PER DEBUG (stessi di SocketClientHandler)
     public String getConnectionId() { return connectionId; }
+
+    /**
+     * Gets player name.
+     *
+     * @return the player name
+     */
     public String getPlayerName() { return playerName; }
+
+    /**
+     * Gets current game id.
+     *
+     * @return the current game id
+     */
     public String getCurrentGameId() { return currentGameId; }
+
+    /**
+     * Is in lobby boolean.
+     *
+     * @return the boolean
+     */
     public boolean isInLobby() { return inLobby; }
+
+    /**
+     * Is pending game join boolean.
+     *
+     * @return the boolean
+     */
     public boolean isPendingGameJoin() { return pendingGameJoin; }
+
+    /**
+     * Gets is running.
+     *
+     * @return the is running
+     */
     public AtomicBoolean getIsRunning() { return isRunning; }
 }

@@ -1,17 +1,12 @@
 package it.polimi.ingsw.is25am09.Client;
 
+import it.polimi.ingsw.is25am09.Client.View.Color;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
-import it.polimi.ingsw.is25am09.Client.View.Color;
 
 import java.util.Scanner;
 import java.util.concurrent.CompletableFuture;
 
-/**
- * 🚀 Enhanced CLI Lobby Interface for Galaxy Trucker
- * Modern, user-friendly lobby management system
- * This is NOT a UI implementation, just a helper for GameCLI
- */
 public class CLILobbyInterface {
 
     // ═══════════════════════════════════════════════════════════════════════════════
@@ -70,17 +65,11 @@ public class CLILobbyInterface {
         this.resultFuture = new CompletableFuture<>();
     }
 
-    /**
-     * 🚀 Start the lobby interface and return future for game selection
-     */
     public CompletableFuture<String> showLobby() {
         startLobby();
         return resultFuture;
     }
 
-    /**
-     * 🌌 Initialize the lobby with enhanced welcome display
-     */
     private void startLobby() {
         displayWelcomeBanner();
 
@@ -90,9 +79,6 @@ public class CLILobbyInterface {
         inputThread.start();
     }
 
-    /**
-     * 🎨 Display enhanced welcome banner
-     */
     private void displayWelcomeBanner() {
         System.out.println();
         System.out.println(Color.CYAN + "╔════════════════════════════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -116,9 +102,6 @@ public class CLILobbyInterface {
     // 🎮  INPUT HANDLING SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 🔄 Main input handling loop
-     */
     private void handleInput() {
         while (!resultFuture.isDone() && !shouldStop) {
             if (!waitingForResponse) {
@@ -158,9 +141,6 @@ public class CLILobbyInterface {
         }
     }
 
-    /**
-     * 📋 Display enhanced lobby menu
-     */
     private void showLobbyMenu() {
         System.out.println();
         System.out.println(Color.GREEN + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -183,9 +163,6 @@ public class CLILobbyInterface {
         System.out.print(Color.CYAN + ICON_ROCKET + " Command > " + Color.RESET);
     }
 
-    /**
-     * ⚡ Process user choice with enhanced feedback
-     */
     private void processChoice(String choice) {
         pendingAction = null;
 
@@ -222,9 +199,6 @@ public class CLILobbyInterface {
     // 🎯  LOBBY OPERATIONS
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 🔍 Scan for available games
-     */
     private void listGames() {
         try {
             GameMessage message = new GameMessage("listGames", null);
@@ -238,9 +212,6 @@ public class CLILobbyInterface {
         }
     }
 
-    /**
-     * ⚡ Create a new game mission
-     */
     private void createGame() {
         System.out.println();
         System.out.println(Color.MAGENTA + "┌─ " + ICON_CREATE + " MISSION CREATION PROTOCOL " + "─".repeat(50) + "┐" + Color.RESET);
@@ -269,9 +240,6 @@ public class CLILobbyInterface {
         }
     }
 
-    /**
-     * 🎯 Join an existing game mission
-     */
     private void joinGame() {
         System.out.println();
         System.out.println(Color.BLUE + "┌─ " + ICON_JOIN + " MISSION BOARDING PROTOCOL " + "─".repeat(49) + "┐" + Color.RESET);
@@ -304,9 +272,6 @@ public class CLILobbyInterface {
     // 🔄  RESPONSE HANDLING SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * ⏳ Wait for server response with visual feedback
-     */
     private boolean waitForResponse() {
         long startTime = System.currentTimeMillis();
         long waitTime = 0;
@@ -341,9 +306,6 @@ public class CLILobbyInterface {
         return true;
     }
 
-    /**
-     * 📡 Handle responses from mission control
-     */
     public void handleLobbyResponse(String message) {
         waitingForResponse = false;
         System.out.println();
@@ -388,9 +350,6 @@ public class CLILobbyInterface {
     // 📊  DISPLAY RESPONSE METHODS
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 📡 Display available games list
-     */
     private void displayGamesList(String gamesList) {
         System.out.println();
         System.out.println(Color.GREEN + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -400,9 +359,6 @@ public class CLILobbyInterface {
         System.out.println(formatGamesListCLI(gamesList));
     }
 
-    /**
-     * ✅ Display game creation success
-     */
     private void displayGameCreated(String gameId) {
         System.out.println();
         System.out.println(Color.GREEN + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -420,9 +376,6 @@ public class CLILobbyInterface {
         System.out.println(Color.YELLOW + "└" + "─".repeat(78) + "┘" + Color.RESET);
     }
 
-    /**
-     * 🎉 Display game join success
-     */
     private void displayGameJoined(String gameId) {
         System.out.println();
         System.out.println(Color.MAGENTA + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -458,9 +411,6 @@ public class CLILobbyInterface {
     // 🎨  FORMATTING & UTILITY METHODS
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 📋 Format games list with enhanced styling
-     */
     private String formatGamesListCLI(String gamesList) {
         StringBuilder formatted = new StringBuilder();
 
@@ -525,9 +475,6 @@ public class CLILobbyInterface {
         return formatted.toString();
     }
 
-    /**
-     * 🔍 Extract detail from game description
-     */
     private String extractDetail(String details, String field) {
         int start = details.indexOf(field);
         if (start == -1) return "Unknown";
@@ -542,9 +489,6 @@ public class CLILobbyInterface {
         return details.substring(start, end).trim();
     }
 
-    /**
-     * 📊 Get status icon for game state
-     */
     private String getStatusIconCLI(String status) {
         switch (status.toUpperCase()) {
             case "WAITING":
@@ -563,9 +507,6 @@ public class CLILobbyInterface {
         }
     }
 
-    /**
-     * 🌌 Display farewell message
-     */
     private void displayFarewell() {
         System.out.println();
         System.out.println(Color.MAGENTA + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -588,44 +529,26 @@ public class CLILobbyInterface {
     // 🎨  OUTPUT FORMATTING METHODS
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * ✅ Print success message
-     */
     private void printSuccess(String message) {
         System.out.println(Color.GREEN + ICON_SUCCESS + " " + message + Color.RESET);
     }
 
-    /**
-     * ❌ Print error message
-     */
     private void printError(String message) {
         System.out.println(Color.RED + ICON_ERROR + " " + message + Color.RESET);
     }
 
-    /**
-     * ⚠️ Print warning message
-     */
     private void printWarning(String message) {
         System.out.println(Color.YELLOW + ICON_WARNING + " " + message + Color.RESET);
     }
 
-    /**
-     * ℹ️ Print info message
-     */
     private void printInfo(String message) {
         System.out.println(Color.CYAN + ICON_INFO + " " + message + Color.RESET);
     }
 
-    /**
-     * ⏳ Print loading message
-     */
     private void printLoading(String message) {
         System.out.print(Color.CYAN + ICON_LOADING + " " + message + Color.RESET);
     }
 
-    /**
-     * 🛑 Stop the lobby interface explicitly
-     */
     public void stopLobby() {
         shouldStop = true;
         if (inputThread != null && inputThread.isAlive()) {

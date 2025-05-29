@@ -5,16 +5,10 @@ import it.polimi.ingsw.is25am09.Client.ConnectionFactory.RmiConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.View.Color;
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.stage.Stage;
 
 import java.util.Scanner;
-import java.util.concurrent.CompletableFuture;
 
-/**
- * 🚀 Galaxy Trucker Application Launcher
- * Enhanced launcher with modern CLI interface for connection and UI selection
- */
 public class AppLauncher extends Application {
 
     // ═══════════════════════════════════════════════════════════════════════════════
@@ -117,9 +111,6 @@ public class AppLauncher extends Application {
     // 🎨  WELCOME & DISPLAY METHODS
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 🌌 Display enhanced welcome banner
-     */
     private static void displayWelcomeBanner() {
         System.out.println();
         System.out.println(Color.CYAN + "╔════════════════════════════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -143,9 +134,6 @@ public class AppLauncher extends Application {
     // 🔗  CONNECTION CONFIGURATION SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 🔗 Select connection type with enhanced interface
-     */
     private static String selectConnectionType(Scanner sc) {
         System.out.println(Color.BLUE + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
         System.out.println(Color.BLUE + "║ " + ICON_NETWORK + " NETWORK CONFIGURATION                                                ║" + Color.RESET);
@@ -173,9 +161,6 @@ public class AppLauncher extends Application {
         }
     }
 
-    /**
-     * ⚙️ Configure connection based on selected type
-     */
     private static int configureConnection(String connectionType, String host, int port) {
         switch (connectionType) {
             case "socket" -> {
@@ -217,9 +202,6 @@ public class AppLauncher extends Application {
     // 💻  USER INTERFACE SELECTION SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 💻 Select user interface with enhanced presentation
-     */
     private static String selectUserInterface(Scanner sc) {
         System.out.println();
         System.out.println(Color.MAGENTA + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -246,9 +228,6 @@ public class AppLauncher extends Application {
         return sc.nextLine().trim();
     }
 
-    /**
-     * 🚀 Launch the appropriate interface
-     */
     private static void launchInterface(String uiChoice, String[] args) {
         if ("TUI".equalsIgnoreCase(uiChoice)) {
             displayTUILaunch();
@@ -259,9 +238,6 @@ public class AppLauncher extends Application {
         }
     }
 
-    /**
-     * 🖥️ Display TUI launch confirmation
-     */
     private static void displayTUILaunch() {
         System.out.println();
         System.out.println(Color.GREEN + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -280,9 +256,6 @@ public class AppLauncher extends Application {
         System.out.println();
     }
 
-    /**
-     * 🖼️ Display GUI launch confirmation
-     */
     private static void displayGUILaunch() {
         System.out.println();
         System.out.println(Color.GREEN + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -305,9 +278,6 @@ public class AppLauncher extends Application {
     // 🎯  INTERFACE LAUNCHING METHODS
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * 🖥️ Start CLI with enhanced lobby interface
-     */
     private static void startCLIWithLobby() {
         // Create GameCLI exactly like GameGUI approach
         GameCLI gameCLI = new GameCLI();
@@ -330,9 +300,6 @@ public class AppLauncher extends Application {
         }
     }
 
-    /**
-     * 🖼️ Start GUI with enhanced setup
-     */
     private static void startGUIWithLobby(String[] args) {
         selectedGameId = null;
 
@@ -344,30 +311,18 @@ public class AppLauncher extends Application {
     // 🎨  OUTPUT FORMATTING METHODS
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    /**
-     * ✅ Print success message
-     */
     private static void printSuccess(String message) {
         System.out.println(Color.GREEN + ICON_SUCCESS + " " + message + Color.RESET);
     }
 
-    /**
-     * ❌ Print error message
-     */
     private static void printError(String message) {
         System.out.println(Color.RED + ICON_ERROR + " " + message + Color.RESET);
     }
 
-    /**
-     * ℹ️ Print info message
-     */
     private static void printInfo(String message) {
         System.out.println(Color.CYAN + ICON_INFO + " " + message + Color.RESET);
     }
 
-    /**
-     * 🔧 Print debug message
-     */
     private static void printDebug(String message) {
         System.out.println(Color.YELLOW + "[DEBUG] " + message + Color.RESET);
     }

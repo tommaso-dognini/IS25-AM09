@@ -2,21 +2,24 @@ package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.polimi.ingsw.is25am09.Model.Boards.*;
-import java.io.*;
-import java.util.*;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Utility class for loading ship components from JSON configuration files.
- * Parses component definitions and creates corresponding ShipComponent instances
- * using the ShipComponentFactory.
+ * The type Ship component loader.
  */
 public class ShipComponentLoader {
     /**
-     * Loads ship components from a JSON file.
-     * @param filePath path to the JSON file containing component definitions
-     * @return list of created ship components
-     * @throws IOException if file reading or parsing fails
+     * Load ship components list.
+     *
+     * @param filePath the file path
+     * @return the list
+     * @throws IOException the io exception
      */
     public static List<ShipComponent> loadShipComponents(String filePath) throws IOException {
         List<ShipComponent> shipComponents = new ArrayList<>();

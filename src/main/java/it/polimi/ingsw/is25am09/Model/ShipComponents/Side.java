@@ -1,16 +1,23 @@
 package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
 /**
- * Enumeration representing the four cardinal directions for ship component sides.
- * Used for connector positioning, component rotation, and directional references.
+ * The enum Side.
  */
 public enum Side {
-    /** North side (top) */
+    /**
+     * North side.
+     */
     NORTH,
-    /** South side (bottom) */
+    /**
+     * South side.
+     */
     SOUTH,
-    /** East side (right) */
+    /**
+     * East side.
+     */
     EAST,
-    /** West side (left) */
+    /**
+     * West side.
+     */
     WEST
 }

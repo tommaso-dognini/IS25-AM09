@@ -7,47 +7,49 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 import java.util.*;
 
 /**
- * Represents a deck of cards in the game.
- * <p>
- * The deck provides methods to shuffle, draw, remove cards by level, add cards,
- * load a pile deck, and show all cards. Certain operations may throw exceptions
- * when executed in an invalid game state or when the deck does not contain the
- * requested card.
- * </p>
+ * The type Deck.
  */
 public class Deck {
+    /**
+     * The Cards.
+     */
     protected LinkedList<Card> cards;
+    /**
+     * The Game.
+     */
     protected final Game game;
 
     /**
-     * Constructs a new deck with the given list of cards and associated game.
+     * Instantiates a new Deck.
      *
-     * @param cards the list of cards to initialize the deck with
-     * @param game  the game instance associated with this deck
+     * @param cards the cards
+     * @param game  the game
      */
     public Deck(List<Card> cards, Game game) {
         this.cards = new LinkedList<>(cards);
         this.game = game;
     }
 
+    /**
+     * Gets cards.
+     *
+     * @return the cards
+     */
     public List<Card> getCards() {
         return this.cards;
     }
 
     /**
-     * Returns the game associated with this deck.
+     * Gets game.
      *
-     * @return the game instance
+     * @return the game
      */
     public Game getGame() {
         return this.game;
     }
 
     /**
-     * Shuffles the deck.
-     * <p>
-     * The deck is recursively shuffled until the first card's level matches the game's level.
-     * </p>G
+     * Shuffle.
      */
     public void shuffle() {
         Collections.shuffle(cards);
@@ -57,15 +59,10 @@ public class Deck {
     }
 
 
-
     /**
-     * Draws the first card from the deck and updates the game state accordingly.
-     * <p>
-     * The drawn card is removed from the deck and set as the current card for the game.
-     * Then, player ranking is determined by ordering rockets according to lap and position.
-     * </p>
+     * Gets first card.
      *
-     * @throws Exception if the game state is not valid for drawing or if the deck is empty
+     * @throws Exception the exception
      */
     public void getFirstCard() throws Exception {
         if (this.game.getStatesMap().get("DRAWING") != this.game.getState()) {
@@ -122,11 +119,11 @@ public class Deck {
 
 
     /**
-     * Removes and returns the first card found with the specified level from the deck.
+     * Remove card by level card.
      *
-     * @param level the level of the card to remove
-     * @return the removed card
-     * @throws Exception if no card with the given level is found
+     * @param level the level
+     * @return the card
+     * @throws Exception the exception
      */
     public Card removeCardByLevel(int level) throws Exception {
         for (Card card : this.cards) {
@@ -139,9 +136,9 @@ public class Deck {
     }
 
     /**
-     * Adds a list of cards to the deck and shuffles it afterwards.
+     * Add cards.
      *
-     * @param cards the list of cards to add
+     * @param cards the cards
      */
     public void addCards(List<Card> cards) {
         this.cards.addAll(cards);
@@ -149,27 +146,21 @@ public class Deck {
     }
 
     /**
-     * Attempts to load a pile deck into this deck.
-     * <p>
-     * This method always throws an exception since this deck is not a pile deck.
-     * </p>
+     * Load pile deck.
      *
-     * @param deck        the deck from which to load cards
-     * @param cardsToLoad a mapping of card levels to the number of cards to load
-     * @throws Exception always thrown to signal an invalid action
+     * @param deck        the deck
+     * @param cardsToLoad the cards to load
+     * @throws Exception the exception
      */
     public void loadPileDeck(Deck deck, Map<Integer, Integer> cardsToLoad) throws Exception {
         throw new Exception("Invalid action! This isn't a pile deck");
     }
 
     /**
-     * Displays all cards available to the given player.
-     * <p>
-     * This method always throws an exception since this deck is not a pile deck.
-     * </p>
+     * Show all cards.
      *
-     * @param player the player for which the cards would be shown
-     * @throws Exception always thrown to signal an invalid action
+     * @param player the player
+     * @throws Exception the exception
      */
     public void showAllCards(Player player) throws Exception {
         throw new Exception("Invalid action! This isn't a pile deck");

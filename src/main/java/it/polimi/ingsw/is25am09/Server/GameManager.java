@@ -67,7 +67,7 @@ public class GameManager {
      * Gets a list of all active games with their current status.
      * @return list of GameInfo objects containing game details
      */
-    public List<GameInfo> getGamesList() {
+    private List<GameInfo> getGamesList() {
         List<GameInfo> gamesList = new ArrayList<>();
 
         for (Map.Entry<String, GameController> entry : activeGames.entrySet()) {
@@ -94,7 +94,7 @@ public class GameManager {
      * @param gameId unique identifier for the new game
      * @return true if game was created successfully, false if ID already exists
      */
-    public boolean createGame(String gameId) {
+     private boolean createGame(String gameId) {
         if (activeGames.containsKey(gameId)) {
             return false;
         }
@@ -119,7 +119,7 @@ public class GameManager {
      * @param gameId the game identifier to check
      * @return true if the game exists, false otherwise
      */
-    public boolean gameExists(String gameId) {
+    private boolean gameExists(String gameId) {
         return activeGames.containsKey(gameId);
     }
 

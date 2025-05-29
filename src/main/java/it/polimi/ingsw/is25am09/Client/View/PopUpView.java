@@ -1,41 +1,35 @@
 package it.polimi.ingsw.is25am09.Client.View;
 
 import it.polimi.ingsw.is25am09.Client.GameGUI;
-import it.polimi.ingsw.is25am09.Client.View.Components.*;
-import javafx.animation.FadeTransition;
-import javafx.animation.ParallelTransition;
-import javafx.animation.RotateTransition;
-import javafx.animation.TranslateTransition;
+import it.polimi.ingsw.is25am09.Client.View.Components.AssemblingBoardView;
+import it.polimi.ingsw.is25am09.Client.View.Components.BookedComponentsView;
+import it.polimi.ingsw.is25am09.Client.View.Components.HandledComponentView;
+import it.polimi.ingsw.is25am09.Client.View.Components.ShipBoardView;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.DropShadow;
-import javafx.scene.effect.Glow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
-import javafx.scene.shape.Circle;
-import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
-import javafx.util.Duration;
-import javafx.util.Pair;
 
 import java.io.InputStream;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-/**
- * Classe base per i popup delle view di gioco
- */
 public abstract class PopUpView {
     protected final GameGUI gameGUI;
     protected final Stage popupStage;
@@ -74,9 +68,6 @@ public abstract class PopUpView {
         );
     }
 
-    /**
-     * Crea lo sfondo spaziale per il popup
-     */
     protected Background createSpaceBackground() {
         // Sfondo con gradiente spaziale
         Stop[] stops = new Stop[] {
@@ -89,9 +80,6 @@ public abstract class PopUpView {
         return new Background(new BackgroundFill(gradient, new CornerRadii(15), Insets.EMPTY));
     }
 
-    /**
-     * Crea la barra del titolo con il pulsante di chiusura
-     */
     protected HBox createTitleBar(String title) {
         HBox titleBar = new HBox();
         titleBar.setAlignment(Pos.CENTER_LEFT);
@@ -155,9 +143,6 @@ public abstract class PopUpView {
         return titleBar;
     }
 
-    /**
-     * Rende il popup trascinabile usando la barra del titolo
-     */
     protected void makeViewDraggable(Node node) {
         final Delta dragDelta = new Delta();
 
@@ -174,37 +159,22 @@ public abstract class PopUpView {
         });
     }
 
-    /**
-     * Aggiorna il contenuto della view
-     */
     public abstract void updateView();
 
-    /**
-     * Mostra il popup
-     */
     public void show() {
         updateView();
         popupStage.show();
     }
 
-    /**
-     * Chiude il popup
-     */
     public void close() {
         popupStage.close();
     }
 
-    /**
-     * Classe per gestire il trascinamento
-     */
     private static class Delta {
         double x, y;
     }
 }
 
-/**
- * PopUp per AssemblingBoardView
- */
 class AssemblingBoardPopUp extends PopUpView {
     private final AssemblingBoardView assemblingBoardView;
 
@@ -232,9 +202,6 @@ class AssemblingBoardPopUp extends PopUpView {
     }
 }
 
-/**
- * PopUp per ShipBoardView
- */
 class ShipBoardPopUp extends PopUpView {
     private final ShipBoardView shipBoardView;
 
@@ -262,9 +229,6 @@ class ShipBoardPopUp extends PopUpView {
     }
 }
 
-/**
- * PopUp per BookedComponentsView
- */
 class BookedComponentsPopUp extends PopUpView {
     private final BookedComponentsView bookedComponentsView;
 
@@ -292,9 +256,6 @@ class BookedComponentsPopUp extends PopUpView {
     }
 }
 
-/**
- * PopUp per HandledComponentView
- */
 class HandledComponentPopUp extends PopUpView {
     private final HandledComponentView handledComponentView;
 
@@ -322,9 +283,6 @@ class HandledComponentPopUp extends PopUpView {
     }
 }
 
-/**
- * PopUp generico per visualizzare informazioni di stato
- */
 class StatusInfoPopUp extends PopUpView {
     private final VBox contentBox;
 
@@ -396,9 +354,6 @@ class CardInfoPopUp extends PopUpView {
         popupStage.setHeight(700);
     }
 
-    /**
-     * Aggiunge una carta al popup
-     */
     public void addCard(Map<String, Object> cardInfo) {
         // Container per la singola carta
         VBox cardBox = new VBox(10);
@@ -462,9 +417,6 @@ class CardInfoPopUp extends PopUpView {
         cardsContainer.getChildren().add(cardBox);
     }
 
-    /**
-     * Aggiunge i dettagli testuali della carta
-     */
     private void addCardDetails(VBox cardBox, Map<String, Object> cardInfo) {
         // Container per i dettagli
         VBox detailsBox = new VBox(5);
@@ -491,9 +443,6 @@ class CardInfoPopUp extends PopUpView {
         cardBox.getChildren().add(detailsBox);
     }
 
-    /**
-     * Formatta il valore per la visualizzazione
-     */
     private String formatValue(Object value) {
         if (value instanceof Map) {
             // Formatta una mappa come una serie di coppie chiave-valore
@@ -524,18 +473,12 @@ class CardInfoPopUp extends PopUpView {
         // Non c'è bisogno di logica di aggiornamento specifica
     }
 
-    /**
-     * Pulisce tutte le carte dal popup
-     */
     public void clearCards() {
         cardsContainer.getChildren().clear();
     }
 }
 
 
-/**
- * Classe per gestire tutti i popup relativi al gioco
- */
 class GameViewManager {
     private final Map<String, PopUpView> viewPopups = new HashMap<>();
     private final GameGUI gameGUI;

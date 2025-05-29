@@ -22,11 +22,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * RMI Connection Factory - now much simpler, delegates all logic to RmiServer/RmiClientHandler
- */
 public class RmiConnectionFactory implements ConnectionFactory {
-    private static final int RMI_PORT = 1099;
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
 
     // Heartbeat configuration
@@ -46,10 +42,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
     private ScheduledExecutorService heartbeatSender;
     private final AtomicBoolean isConnected = new AtomicBoolean(false);
 
-    // ⭐ RIMOSSI: Non servono più, logica delegata al server
-    // private boolean lobbyMode = true;
-    // private String gameId;
-
     public RmiConnectionFactory(String host, int port) {
         this.host = host;
         this.port = port;
@@ -66,7 +58,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
         new Thread(() -> {
             try {
-                Registry registry = LocateRegistry.getRegistry(host, RMI_PORT);
+                Registry registry = LocateRegistry.getRegistry(host, port);
                 rmiServer = (VirtualServerRmi) registry.lookup(SERVER_NAME);
 
                 clientCallback = new GuiCallback(updateQueue);
@@ -95,7 +87,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
     public void createCLIConnection(GameCLI gameCLI) {
         new Thread(() -> {
             try {
-                Registry registry = LocateRegistry.getRegistry(host, RMI_PORT);
+                Registry registry = LocateRegistry.getRegistry(host, port);
                 rmiServer = (VirtualServerRmi) registry.lookup(SERVER_NAME);
 
                 clientCallback = new CliCallback(gameCLI);
