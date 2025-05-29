@@ -77,7 +77,7 @@ public class Deck {
 
         // testing purpose
 
-        while(!this.game.getCurrentCard().getName().equals("Pirates")){
+        while(!this.game.getCurrentCard().getName().equals("Planets")){
             System.out.println("Card drawn: " + this.game.getCurrentCard().getName());
             this.game.setCurrentCard(cards.poll());
         }
