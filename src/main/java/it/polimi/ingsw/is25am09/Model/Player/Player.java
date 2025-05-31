@@ -41,7 +41,14 @@ public class Player {
         this.numCosmicCredits = 0;
         this.rocket = new Rocket(name, name, color, this, flightBoard);
         try{
-            this.shipBoard = BoardsLoader.loadShipBoard("src/data.json", this);
+            if (this.game.getGameLevel() == 2) {
+                this.shipBoard = BoardsLoader.loadShipBoard("src/data.json", this);
+            }
+            else
+            {
+                this.shipBoard = BoardsLoader.loadShipBoard("src/data_prova.json", this);
+            }
+
         } catch (Exception e) {
             throw new Exception("Error creating the player: "+ e);
         }

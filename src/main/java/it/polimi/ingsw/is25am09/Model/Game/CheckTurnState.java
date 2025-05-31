@@ -343,14 +343,27 @@ public class CheckTurnState implements State {
                 if(currentCard.getUsed())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
-                     
+                    if (this.game.getGameLevel() == 2)
+                    {
+                        this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    }
+                    else
+                    {
+                        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    }
                 }
                 else
                 {
                     if (this.game.getPlayerRankingBeforeDrawing().isEmpty()) {
                         this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                        this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                        if (this.game.getGameLevel() == 2)
+                        {
+                            this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                        }
+                        else
+                        {
+                            this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                        }
                     } else {
                         this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                         this.game.getPlayerRankingBeforeDrawing().removeFirst();
@@ -363,7 +376,14 @@ public class CheckTurnState implements State {
             case "Epidemy":
             case "StarDust":
                 this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                if (this.game.getGameLevel() == 2)
+                {
+                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                }
+                else
+                {
+                    this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                }
                  
                 break;
 
@@ -371,7 +391,14 @@ public class CheckTurnState implements State {
                 if(this.game.getPlayerRankingBeforeDrawing().isEmpty())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    if (this.game.getGameLevel() == 2)
+                    {
+                        this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    }
+                    else
+                    {
+                        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    }
                 }
                 else {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
@@ -387,7 +414,14 @@ public class CheckTurnState implements State {
                 if(this.game.getPlayerRankingBeforeDrawing().isEmpty())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    if (this.game.getGameLevel() == 2)
+                    {
+                        this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    }
+                    else
+                    {
+                        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    }
                      
                 }
                 else
@@ -406,7 +440,14 @@ public class CheckTurnState implements State {
                     if(currentCard.getDefeatedPlayersForGame().isEmpty())
                     {
                         this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                        this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                        if (this.game.getGameLevel() == 2)
+                        {
+                            this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                        }
+                        else
+                        {
+                            this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                        }
                          
                     }
                     else
@@ -439,7 +480,14 @@ public class CheckTurnState implements State {
                 if(this.game.getPlayerRankingBeforeDrawing().isEmpty())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    if (this.game.getGameLevel() == 2)
+                    {
+                        this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    }
+                    else
+                    {
+                        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    }
                      
                 }
                 else
@@ -457,7 +505,14 @@ public class CheckTurnState implements State {
                 if(currentCard.getDefeated() || this.game.getPlayerRankingBeforeDrawing().isEmpty())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    if (this.game.getGameLevel() == 2)
+                    {
+                        this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    }
+                    else
+                    {
+                        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    }
                      
                 }
                 else
@@ -474,7 +529,14 @@ public class CheckTurnState implements State {
                 if (this.game.getCurrentCard().getPenaltyLine() == 3)
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
-                    this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    if (this.game.getGameLevel() == 2)
+                    {
+                        this.game.setState(this.game.getStatesMap().get("LEAVE"));
+                    }
+                    else
+                    {
+                        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+                    }
                      
                 }
                 else {

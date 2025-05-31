@@ -47,13 +47,13 @@
         {
           "name": "FlightBoard",
           "level": "2",
-          "img": "/images/cardboard/cardboard-4.png",
+          "img": "/images/cardboard/cardboard-5.png",
           "numHourGlassPositions": 3,
           "startingPositions": [
-            1,
-            2,
+            7,
             4,
-            7
+            2,
+            1
           ],
           "positionsPerLap": 24
         }

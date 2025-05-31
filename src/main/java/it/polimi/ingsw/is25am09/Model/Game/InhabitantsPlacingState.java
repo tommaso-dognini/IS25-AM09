@@ -262,7 +262,14 @@ public class InhabitantsPlacingState implements State {
         }
         if (this.finishedPlayers.size() == this.game.getPlayers().size())
         {
-            this.game.setState(this.game.getStatesMap().get("LEAVE"));
+            if (this.game.getGameLevel() == 2)
+            {
+                this.game.setState(this.game.getStatesMap().get("LEAVE"));
+            }
+            else
+            {
+                this.game.setState(this.game.getStatesMap().get("DRAWING"));
+            }
         }
         else
         {

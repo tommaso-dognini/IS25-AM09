@@ -146,11 +146,12 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
         typeLabel.setTextFill(Color.WHITE);
         typeLabel.setFont(Font.font("System", FontWeight.BOLD, 12));
         inhabitantTypeCombo = new ComboBox<>();
+
+        // Inizializza con tutti i tipi, sarà aggiornata dinamicamente
         inhabitantTypeCombo.getItems().addAll("NORMAL", "PURPLE_ALIEN", "BROWN_ALIEN");
         inhabitantTypeCombo.setValue("NORMAL");
         inhabitantTypeCombo.setPrefWidth(120);
 
-// SOSTITUISCI il setStyle della ComboBox con questo:
         inhabitantTypeCombo.setStyle(
                 "-fx-background-color: #2E3440; " +
                         "-fx-text-fill: white; " +
@@ -254,7 +255,7 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
                 legendLabel,
                 resourcesLabel,
                 shipBoardView,
-                manualPlacementBox,  // AGGIUNGI QUESTA RIGA
+                manualPlacementBox,
                 finishButton
         );
 
@@ -301,6 +302,7 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
     public void updateState() {
         updateShipBoard();
         updateResources();
+        updateInhabitantTypeOptions(); // AGGIUNTO: Aggiorna le opzioni basandosi sul game_level
     }
 
     @Override
@@ -309,8 +311,49 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
     }
 
     private void updateResources() {
-        // Update available inhabitants count (if this information is in the model)
-        resourcesLabel.setText("Available Inhabitants: Humans, Purple Aliens, Brown Aliens");
+        // Aggiorna il testo basandosi sul game_level
+        int gameLevel = getGameLevel();
+        if (gameLevel == 1) {
+            resourcesLabel.setText("Available Inhabitants: Humans");
+        } else {
+            resourcesLabel.setText("Available Inhabitants: Humans, Purple Aliens, Brown Aliens");
+        }
+    }
+
+    /**
+     * Aggiorna le opzioni della ComboBox basandosi sul game_level
+     */
+    private void updateInhabitantTypeOptions() {
+        String currentSelection = inhabitantTypeCombo.getValue();
+        int gameLevel = getGameLevel();
+
+        // Salva la selezione corrente se valida
+        inhabitantTypeCombo.getItems().clear();
+
+        if (gameLevel == 1) {
+            // Game Level 1: solo umani
+            inhabitantTypeCombo.getItems().add("NORMAL");
+            inhabitantTypeCombo.setValue("NORMAL");
+        } else {
+            // Game Level 2 o superiore: tutti i tipi
+            inhabitantTypeCombo.getItems().addAll("NORMAL", "PURPLE_ALIEN", "BROWN_ALIEN");
+
+            // Ripristina la selezione precedente se ancora valida
+            if (currentSelection != null && inhabitantTypeCombo.getItems().contains(currentSelection)) {
+                inhabitantTypeCombo.setValue(currentSelection);
+            } else {
+                inhabitantTypeCombo.setValue("NORMAL");
+            }
+        }
+    }
+
+    /**
+     * Ottiene il game_level dal modello locale
+     * Assumendo che sia accessibile tramite gameGUI o il modello
+     */
+    private int getGameLevel() {
+        return (Integer) this.gameGUI.getLocalModel().getOrDefault("game_level", 2);
+
     }
 
     private void onFinish() {
@@ -321,6 +364,10 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
     public void handleModelUpdate(String key, Object value) {
         if ("your_ship_board".equals(key)) {
             updateShipBoard();
+        } else if ("game_level".equals(key)) {
+            // AGGIUNTO: Reagisce ai cambiamenti del game_level
+            updateInhabitantTypeOptions();
+            updateResources();
         }
     }
 

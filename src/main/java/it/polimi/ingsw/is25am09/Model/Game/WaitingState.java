@@ -68,8 +68,16 @@ public class WaitingState implements State {
             throw new Exception(e);
         }
 
+        ShipBoard shipBoard;
+
         // create shipboard
-        ShipBoard  shipBoard = BoardsLoader.loadShipBoard("src/data.json", player);
+        if (this.game.getGameLevel() == 2)
+        {
+            shipBoard = BoardsLoader.loadShipBoard("src/data.json", player);
+        }
+        else {
+            shipBoard = BoardsLoader.loadShipBoard("src/data_prova.json", player);
+        }
         player.setShipBoard(shipBoard);
         this.game.gameAddPlayer(player);
     }
