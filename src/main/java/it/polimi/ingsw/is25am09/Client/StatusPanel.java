@@ -419,7 +419,10 @@ public class StatusPanel extends BorderPane {
 
     public void updateStatus() {
         String state = gameGUI.getCurrentState();
-        stateLabel.setText("State: " + state);
+
+        Map<String, Object> localModel = gameGUI.getLocalModel();
+        int gameLevel = (Integer) localModel.getOrDefault("game_level",  0);
+        stateLabel.setText("State: " + state + " | Level: " + gameLevel);
 
         boolean showExtendedInfo = !state.equals("WAITING") &&
                 !state.equals("ASSEMBLING") &&

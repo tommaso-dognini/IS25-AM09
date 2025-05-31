@@ -83,6 +83,13 @@ public class MainGamePane extends StackPane {
         }
     }
 
+    public void updateVisibilityForGameLevel(int gameLevel) {
+        // Chiama il metodo su tutti i panes che hanno bisogno di aggiornare la visibilità
+        for (GameStatePane pane : statePanes.values()) {
+                pane.updateVisibilityForGameLevel(gameLevel);
+        }
+    }
+
     // Methods to update specific components on the active pane
     public void updateAssemblingBoard() {
         GameStatePane pane = statePanes.get(currentState);

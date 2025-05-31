@@ -150,6 +150,8 @@ public class GameCLI implements UI{
         localModel.put("reward_for_winners", new ArrayList<>());
         localModel.put("reward_for_best_ship", 0);
         localModel.put("reward_for_resources", new HashMap<>());
+
+        localModel.put("game_level", 2); // Default game level
     }
 
     @Override

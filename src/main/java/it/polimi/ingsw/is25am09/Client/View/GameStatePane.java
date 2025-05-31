@@ -30,6 +30,10 @@ public abstract class GameStatePane extends BorderPane {
 
     }
 
+    public void updateVisibilityForGameLevel(int gameLevel){
+
+    }
+
     public void updateCardParameters() {
         // Default implementation - può essere overridden dalle classi figlie
     }

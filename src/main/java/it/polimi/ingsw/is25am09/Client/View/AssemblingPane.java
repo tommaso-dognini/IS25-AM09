@@ -451,6 +451,11 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         // Check if player has component in hand
         boolean hasComponentInHand = hasComponentInHand();
 
+        // AGGIUNGI: Check game level
+        Map<String, Object> localModel = gameGUI.getLocalModel();
+        int gameLevel = (Integer) localModel.getOrDefault("game_level", 2);
+        boolean isLearningFlight = (gameLevel == 1);
+
         // Always available buttons
         Button pickComponentButton = createActionButton("Pick Component", e -> onPickComponent(),
                 "Pick an unflipped component from the assembling board");
@@ -458,12 +463,16 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
                 "Pick a flipped component from the assembling board at specific coordinates");
         Button finishButton = createActionButton("Finish Assembling", e -> onFinishAssembling(),
                 "Finish the assembling phase");
-        Button moveHourglassButton = createActionButton("Move Hourglass", e -> onMoveHourglass(),
-                "Move the hourglass forward");
 
         // Add always available buttons
-        contextButtonPane.getChildren().addAll(pickComponentButton, pickFlippedButton,
-                finishButton, moveHourglassButton);
+        contextButtonPane.getChildren().addAll(pickComponentButton, pickFlippedButton, finishButton);
+
+        // MODIFICA: moveHourglass solo se NON è volo di prova
+        if (!isLearningFlight) {
+            Button moveHourglassButton = createActionButton("Move Hourglass", e -> onMoveHourglass(),
+                    "Move the hourglass forward");
+            contextButtonPane.getChildren().add(moveHourglassButton);
+        }
 
         // Buttons available when component is in hand
         if (hasComponentInHand) {
@@ -475,28 +484,36 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
                     "Rotate the currently handled component multiple times");
             Button throwButton = createActionButton("Throw", e -> onThrowComponent(),
                     "Discard the currently handled component");
-            Button bookButton = createActionButton("Book Component", e -> onBookComponent(),
-                    "Book the currently handled component for later use");
 
-            contextButtonPane.getChildren().addAll(placeButton, rotateButton, rotateNTimesButton,
-                    throwButton, bookButton);
+            contextButtonPane.getChildren().addAll(placeButton, rotateButton, rotateNTimesButton, throwButton);
+
+            // MODIFICA: bookButton solo se NON è volo di prova
+            if (!isLearningFlight) {
+                Button bookButton = createActionButton("Book Component", e -> onBookComponent(),
+                        "Book the currently handled component for later use");
+                contextButtonPane.getChildren().add(bookButton);
+            }
         } else {
             // Buttons available when no component is in hand
-            Button pickBookedButton = createActionButton("Pick Booked", e -> onPickBooked(),
-                    "Pick a component from your booked components");
             Button pickFromShipButton = createActionButton("Pick From Ship", e -> onPickFromShip(),
                     "Pick a component from your ship board");
             Button rotateShipButton = createActionButton("Rotate Ship Comp", e -> onRotateShipBoardComponent(),
                     "Rotate a component on your ship board once");
             Button rotateShipNButton = createActionButton("Rotate Ship N Times", e -> onRotateShipBoardComponentNTimes(),
                     "Rotate a component on your ship board multiple times");
-            Button checkPileButton = createActionButton("Check Card Pile", e -> onCheckCardPile(),
-                    "Check the remaining card pile");
             Button throwCoordsButton = createActionButton("Throw At Coords", e -> onThrowComponentInCoordinates(),
                     "Throw a component at specific coordinates");
 
-            contextButtonPane.getChildren().addAll(pickBookedButton, pickFromShipButton, rotateShipButton,
-                    rotateShipNButton, checkPileButton, throwCoordsButton);
+            contextButtonPane.getChildren().addAll(pickFromShipButton, rotateShipButton, rotateShipNButton, throwCoordsButton);
+
+            // MODIFICA: pickBookedButton e checkPileButton solo se NON è volo di prova
+            if (!isLearningFlight) {
+                Button pickBookedButton = createActionButton("Pick Booked", e -> onPickBooked(),
+                        "Pick a component from your booked components");
+                Button checkPileButton = createActionButton("Check Card Pile", e -> onCheckCardPile(),
+                        "Check the remaining card pile");
+                contextButtonPane.getChildren().addAll(pickBookedButton, checkPileButton);
+            }
         }
     }
 
@@ -1000,6 +1017,46 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
 
         popup.show();
     }
+
+    @Override
+    public void updateVisibilityForGameLevel(int gameLevel) {
+        boolean isLearningFlight = (gameLevel == 1);
+
+        // Nascondi il bottone "Open Booked Components" per volo di prova
+        hideBookedComponentsViewButton(isLearningFlight);
+
+        // Aggiorna i bottoni contestuali
+        updateContextButtons();
+    }
+
+    private void hideBookedComponentsViewButton(boolean isLearningFlight) {
+        // Trova il bottone "Open Booked Components" nel viewButtons container
+        for (Node node : buttonsContainer.getChildren()) {
+            if (node instanceof VBox) {
+                VBox vbox = (VBox) node;
+                for (Node child : vbox.getChildren()) {
+                    if (child instanceof Button) {
+                        Button button = (Button) child;
+                        if (button.getText().equals("Open Booked Components")) {
+                            button.setVisible(!isLearningFlight);
+                            button.setManaged(!isLearningFlight);
+                            // Nascondi anche il testo descrittivo successivo
+                            int index = vbox.getChildren().indexOf(button);
+                            if (index + 1 < vbox.getChildren().size()) {
+                                Node nextNode = vbox.getChildren().get(index + 1);
+                                if (nextNode instanceof Text) {
+                                    nextNode.setVisible(!isLearningFlight);
+                                    nextNode.setManaged(!isLearningFlight);
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
 
     @Override
     public void showCardInfoForPile(int pileNumber, String message) {

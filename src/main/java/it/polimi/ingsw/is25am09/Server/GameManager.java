@@ -78,8 +78,9 @@ public class GameManager {
                 int playerCount = controller.getGame().getPlayers().size();
                 String state = controller.getGame().getObserverManager().stateToString(controller.getGame().getState());
                 boolean joinable = "WAITING".equals(state) && playerCount < 4;
+                int gameLevel = controller.getGame().getGameLevel();
 
-                GameInfo info = new GameInfo(gameId, playerCount, state, joinable);
+                GameInfo info = new GameInfo(gameId, playerCount, state, joinable, gameLevel);
                 gamesList.add(info);
             } catch (Exception e) {
                 System.err.println("[ERROR] Failed to retrieve info for game " + gameId + ": " + e.getMessage());
@@ -94,12 +95,12 @@ public class GameManager {
      * @param gameId unique identifier for the new game
      * @return true if game was created successfully, false if ID already exists
      */
-     private boolean createGame(String gameId) {
+     private boolean createGame(String gameId, int gameLevel) {
         if (activeGames.containsKey(gameId)) {
             return false;
         }
 
-        GameController newGame = new GameController(gameId, this);
+        GameController newGame = new GameController(gameId, this, gameLevel);
         activeGames.put(gameId, newGame);
         System.out.println("[GAME] Successfully created new game: " + gameId);
         return true;
@@ -155,7 +156,7 @@ public class GameManager {
                     handleListGames(connection);
                     break;
                 case "createGame":
-                    handleCreateGame(connection, message.getGameId());
+                    handleCreateGame(connection, message.getGameId(), message.getGameLevel());
                     break;
                 case "joinGame":
                     handleJoinGame(connectionId, connection, message.getGameId());
@@ -188,8 +189,8 @@ public class GameManager {
             gamesList.append("No active games. Create a new one!\n");
         } else {
             for (GameInfo game : games) {
-                gamesList.append(String.format("- %s [Players: %d/4, Status: %s, Joinable: %s]\n",
-                        game.gameId, game.currentPlayers, game.status,
+                gamesList.append(String.format("- %s [Players: %d/4, Status: %s, Level: %d, Joinable: %s]\n",
+                        game.gameId, game.currentPlayers, game.status, game.gameLevel,
                         game.joinable ? "Yes" : "No"));
             }
         }
@@ -203,13 +204,13 @@ public class GameManager {
      * @param gameId the unique identifier for the new game
      * @throws RemoteException if there's an error in remote communication
      */
-    private void handleCreateGame(VirtualView connection, String gameId) throws RemoteException {
+    private void handleCreateGame(VirtualView connection, String gameId, int gameLevel) throws RemoteException {
         if (gameId == null || gameId.trim().isEmpty()) {
             connection.reportError("Game name cannot be empty");
             return;
         }
 
-        if (createGame(gameId)) {
+        if (createGame(gameId, gameLevel)) {
             connection.reportError("GAME_CREATED:" + gameId);
         } else {
             connection.reportError("Game name already exists: " + gameId);

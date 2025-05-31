@@ -309,7 +309,13 @@ public class AssemblingState implements State {
         this.game.setCurrentPlayer(flightBoard.getFirstRocket().getPlayer());
         System.out.println("Assembling finished, going to ship checking");
         this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
-        this.game.setDeck(new Deck(game.getPileCards(), game));
+        if (game.getGameLevel() == 1) {
+            // Volo di prova: usa il deck originale (già mischiato)
+            // Non fare nulla, il deck è già pronto
+        } else {
+            // Volo normale: combina le pile
+            this.game.setDeck(new Deck(game.getPileCards(), game));
+        }
         this.game.getDeck().shuffle();
 
         game.startChecking();

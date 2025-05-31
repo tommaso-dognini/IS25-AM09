@@ -490,5 +490,7 @@ public interface GameInterface  {
     void continueGame(Player player);
 
     void skipAssembling(Player player);
+
+    int getGameLevel();
 }
 

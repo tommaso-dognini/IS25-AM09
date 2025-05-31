@@ -36,9 +36,6 @@ public class Game implements GameInterface, Serializable {
     @JsonManagedReference("game-players")
     private List<Player> players; //active players
     private List<Player> allPlayers; //all the players that took part
-    private List<ShipComponent> flippedComponents;
-    private List<ShipComponent> unFlippedComponents;
-    private Map<Player,ShipComponent> handledComponents;
     private int internalState;
     private final int gameLevel;
     private State currentState;
@@ -82,7 +79,7 @@ public class Game implements GameInterface, Serializable {
      * @param gameId      the game id
      * @param gameManager the game manager
      */
-    public Game(String gameId, GameManager gameManager) {
+    public Game(String gameId, GameManager gameManager, int gameLevel) {
         this.allPlayers = new ArrayList<>();
         this.disconnectedPlayers = new ArrayList<>();
         this.disconnectedPlayersPositions = new HashMap<>();
@@ -100,12 +97,12 @@ public class Game implements GameInterface, Serializable {
         this.availableResourceMap.put(ResourceType.YELLOW, 17);
 
         this.playerRankingBeforeDrawing = new ArrayList<>();
-        this.gameLevel = 2; // hard coded for now
+        this.gameLevel = gameLevel;
         this.currentState = null;
         this.statesMap = new HashMap<>();
         this.gameId = gameId;
         try {
-            initGame();
+            initGame(this.gameLevel);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -135,9 +132,21 @@ public class Game implements GameInterface, Serializable {
         return this.gameId;
     }
 
-    private void initGame() throws Exception {
+    private void initGame(int gameLevel) throws Exception {
         // load json path
-        String path = "src/data.json";
+        String path;
+        if (gameLevel == 2)
+        {
+            path = "src/data.json";
+        }
+        else if (gameLevel == 1)
+        {
+            path = "src/data_prova.json";
+        }
+        else
+        {
+            throw new Exception("Invalid game level: " + gameLevel);
+        }
         try {
             // load cards
 
@@ -218,23 +227,29 @@ public class Game implements GameInterface, Serializable {
 
 
             //* ---------------------------------SHADOWED ONLY FOR TESTING'S PURPOSE-----------------------------------------
-            this.deck = new Deck(CardLoader.loadCards(path, this), this);
-
-            // load pile decks
-            Map<Integer, Integer> cardsToLoad = new HashMap<>();
-            if(gameLevel==2){
-                cardsToLoad.put(1, 1);
-                cardsToLoad.put(2, 2);
+            if (gameLevel == 1) {
+                // VOLO DI PROVA: prendi solo 8 carte (una per tipo)
+                List<Card> allCards = CardLoader.loadCards(path, this);
+                List<Card> learningCards = selectLearningCards(allCards);
+                this.deck = new Deck(learningCards, this);
+            } else {
+                // VOLO NORMALE: usa tutte le carte
+                this.deck = new Deck(CardLoader.loadCards(path, this), this);
+                Map<Integer, Integer> cardsToLoad = new HashMap<>();
+                if(gameLevel==2){
+                    cardsToLoad.put(1, 1);
+                    cardsToLoad.put(2, 2);
+                }
+                this.pileDecks = new PileDeck[4];
+                this.pileDecks[0] = new PileDeck(new ArrayList<Card>(), this, false);
+                this.pileDecks[1] = new PileDeck(new ArrayList<Card>(), this, true);
+                this.pileDecks[2] = new PileDeck(new ArrayList<Card>(), this, true);
+                this.pileDecks[3] = new PileDeck(new ArrayList<Card>(), this, true);
+                this.pileDecks[0].loadPileDeck(this.deck, cardsToLoad);
+                this.pileDecks[1].loadPileDeck(this.deck, cardsToLoad);
+                this.pileDecks[2].loadPileDeck(this.deck, cardsToLoad);
+                this.pileDecks[3].loadPileDeck(this.deck, cardsToLoad);
             }
-            this.pileDecks = new PileDeck[4];
-            this.pileDecks[0] = new PileDeck(new ArrayList<Card>(), this, false);
-            this.pileDecks[1] = new PileDeck(new ArrayList<Card>(), this, true);
-            this.pileDecks[2] = new PileDeck(new ArrayList<Card>(), this, true);
-            this.pileDecks[3] = new PileDeck(new ArrayList<Card>(), this, true);
-            this.pileDecks[0].loadPileDeck(this.deck, cardsToLoad);
-            this.pileDecks[1].loadPileDeck(this.deck, cardsToLoad);
-            this.pileDecks[2].loadPileDeck(this.deck, cardsToLoad);
-            this.pileDecks[3].loadPileDeck(this.deck, cardsToLoad);
             //------------------------------------------------------------------------------------------------*/
 
 
@@ -275,6 +290,22 @@ public class Game implements GameInterface, Serializable {
         } catch (Exception e) {
             throw new Exception("Game loading failed! : "+ e);
         }
+    }
+
+    private List<Card> selectLearningCards(List<Card> allCards) {
+        List<Card> learningCards = new ArrayList<>();
+        Set<String> cardTypes = new HashSet<>();
+
+        for (Card card : allCards) {
+            String cardType = card.getName(); // o card.getClass().getSimpleName()
+            if (!cardTypes.contains(cardType)) {
+                learningCards.add(card);
+                cardTypes.add(cardType);
+                if (learningCards.size() == 8) break;
+            }
+        }
+
+        return learningCards;
     }
 
     //--------------------------------------------------------
@@ -377,6 +408,7 @@ public class Game implements GameInterface, Serializable {
                 null,
                 message -> {
                     message.addModelUpdate("players", playersName);
+                    message.addModelUpdate("game_level", this.getGameLevel());
                     message.addModelUpdate("all_players", allPlayersName);
                     message.addModelUpdate("flightboard_positions", this.flightBoard.getRocketsPositionsView());
                 }
@@ -590,6 +622,7 @@ public class Game implements GameInterface, Serializable {
                     null,
                     message -> {
                         message.addModelUpdate("players", playersName);
+                        message.addModelUpdate("game_level", this.getGameLevel());
                         message.addModelUpdate("all_players", allPlayers.stream().map(Player::getName).collect(Collectors.toList()));
                     }
             );
@@ -1806,6 +1839,7 @@ public class Game implements GameInterface, Serializable {
      *
      * @return the game level
      */
+    @Override
     public int getGameLevel() {
         return this.gameLevel;
     }

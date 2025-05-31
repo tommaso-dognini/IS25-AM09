@@ -9,6 +9,7 @@ public class GameInfo {
     public final int currentPlayers;
     public final String status;
     public final boolean joinable;
+    public final int gameLevel;
 
     /**
      * Constructs game information with the specified parameters.
@@ -17,10 +18,11 @@ public class GameInfo {
      * @param status current game status (e.g., "WAITING", "IN_PROGRESS")
      * @param joinable whether new players can join this game
      */
-    public GameInfo(String gameId, int currentPlayers, String status, boolean joinable) {
+    public GameInfo(String gameId, int currentPlayers, String status, boolean joinable, int gamelevel) {
         this.gameId = gameId;
         this.currentPlayers = currentPlayers;
         this.status = status;
         this.joinable = joinable;
+        this.gameLevel = gamelevel;
     }
 }

@@ -48,12 +48,20 @@ public class FlightBoard implements Serializable {
         this.hourGlass = new HourGlass("HourGlass", "HourGlass", game);
         this.rewardForWinners = new ArrayList<>();
         this.imagePath = path;
-        // hard coded for level 2
-        this.rewardForWinners.add(4);
-        this.rewardForWinners.add(3);
-        this.rewardForWinners.add(2);
-        this.rewardForWinners.add(1);
-        this.rewardForBestShip = 2;
+
+        if (this.game.getGameLevel() == 1) {
+            this.rewardForWinners.add(4);
+            this.rewardForWinners.add(3);
+            this.rewardForWinners.add(2);
+            this.rewardForWinners.add(1);
+            this.rewardForBestShip = 2;
+        } else {
+            this.rewardForWinners.add(8);
+            this.rewardForWinners.add(6);
+            this.rewardForWinners.add(4);
+            this.rewardForWinners.add(2);
+            this.rewardForBestShip = 4;
+        }
 
         this.rewardForResources = new HashMap<>();
         this.rewardForResources.put(ResourceType.RED,4);

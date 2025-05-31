@@ -226,6 +226,8 @@ public class GameGUI extends Application implements UI{
         localModel.put("reward_for_winners", new ArrayList<>());
         localModel.put("reward_for_best_ship", 0);
         localModel.put("reward_for_resources", new HashMap<>());
+
+        localModel.put("game_level", 2);
     }
 
     public void initialize(ConnectionFactory connectionFactory) {
@@ -954,6 +956,10 @@ public class GameGUI extends Application implements UI{
                     gamePane.updatePlayers();
                     statusPanel.updateStatus();
                     break;
+                case "game_level":
+                    statusPanel.updateStatus(); // Aggiorna lo status panel quando cambia il game level
+                    updateUIForGameLevel();
+                    break;
                 case "double_engines":
                 case "double_cannons":
                 case "battery_holder":
@@ -1299,5 +1305,17 @@ public class GameGUI extends Application implements UI{
 
     public Window getPrimaryStage() {
         return primaryStage;
+    }
+
+    // Aggiungi questo metodo alla classe GameGUI
+    public void updateUIForGameLevel() {
+        Map<String, Object> localModel = getLocalModel();
+        int gameLevel = (Integer) localModel.getOrDefault("game_level", 2);
+
+        Platform.runLater(() -> {
+            if (gamePane != null) {
+                gamePane.updateVisibilityForGameLevel(gameLevel);
+            }
+        });
     }
 }

@@ -19,6 +19,7 @@ public class GameController {
     private final CommandHistory commandHistory;
     private Thread commandExecutor;
     private volatile boolean running;
+    private final int gameLevel;
 
     // RIMUOVERE SINGLETON PATTERN
     // private static GameController instance;
@@ -30,10 +31,11 @@ public class GameController {
      * @param gameId      the game id
      * @param gameManager the game manager
      */
-    public GameController(String gameId, GameManager gameManager) {
+    public GameController(String gameId, GameManager gameManager, int gameLevel) {
         this.gameId = gameId;
         this.gameManager = gameManager;
-        this.game = new Game(this.gameId, this.gameManager);
+        this.gameLevel = gameLevel;
+        this.game = new Game(this.gameId, this.gameManager, gameLevel);
         this.commandHistory = new CommandHistory();
         this.commandExecutor = null;
         this.running = true;

@@ -61,6 +61,10 @@ public class GameMessage implements Serializable{
         return gameId;
     }
 
+    public int getGameLevel() {
+        return parameters.containsKey("gameLevel") ? (int) parameters.get("gameLevel") : 0;
+    }
+
     /**
      * Sets game id.
      *

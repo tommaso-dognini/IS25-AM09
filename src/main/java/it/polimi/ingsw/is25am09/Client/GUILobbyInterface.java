@@ -11,10 +11,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Glow;
 import javafx.scene.layout.*;
@@ -45,6 +42,8 @@ public class GUILobbyInterface {
     private Stage stage;
     private CompletableFuture<String> resultFuture;
     private GameGUI gameGUI;
+
+    private ComboBox<String> gameLevelChoice;
 
     // Animation elements
     private final List<Node> animatedElements = new ArrayList<>();
@@ -409,10 +408,61 @@ public class GUILobbyInterface {
         // Game name field
         gameNameField = createStyledTextField("Enter mission name...");
 
+        gameLevelChoice = new ComboBox<>();
+        gameLevelChoice.getItems().addAll("Level 1 - Learning Flight", "Level 2 - Standard Mission");
+        gameLevelChoice.setValue("Level 1 - Learning Flight"); // Default
+        gameLevelChoice.setPrefWidth(250);
+        gameLevelChoice.setPrefHeight(40);
+        gameLevelChoice.setStyle(
+                "-fx-background-color: rgba(0, 20, 50, 0.8); " +
+                        "-fx-background-radius: 10; " +
+                        "-fx-border-color: #29B6F6; " +
+                        "-fx-border-width: 2; " +
+                        "-fx-border-radius: 10; " +
+                        "-fx-text-fill: white; " +  // Testo selezionato bianco
+                        "-fx-font-size: 14px;"
+        );
+
+// AGGIUNGI: Stile per le celle del dropdown
+        gameLevelChoice.setCellFactory(listView -> new javafx.scene.control.ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                    setStyle(
+                            "-fx-background-color: rgba(0, 20, 50, 0.9); " +
+                                    "-fx-text-fill: white; " +
+                                    "-fx-font-size: 14px;"
+                    );
+                }
+            }
+        });
+
+// AGGIUNGI: Stile per la cella che mostra la selezione corrente (button cell)
+        gameLevelChoice.setButtonCell(new javafx.scene.control.ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                    setStyle(
+                            "-fx-background-color: transparent; " +
+                                    "-fx-text-fill: white; " +  // Questo è il più importante
+                                    "-fx-font-size: 14px;"
+                    );
+                }
+            }
+        });
+
         // Create button
         createButton = createStyledButton("🚀 LAUNCH MISSION", Color.rgb(76, 175, 80), e -> createGame());
 
-        section.getChildren().addAll(title, instructions, gameNameField, createButton);
+        section.getChildren().addAll(title, instructions, gameNameField, gameLevelChoice, createButton);
         return section;
     }
 
@@ -602,9 +652,22 @@ public class GUILobbyInterface {
         }
 
         try {
+            // Estrai il livello dalla scelta
+            String levelChoice = gameLevelChoice.getValue();
+            int gameLevel = 1; // Default
+            if (levelChoice.contains("Level 2")) {
+                gameLevel = 2;
+            } else if (levelChoice.contains("Level 3")) {
+                gameLevel = 3;
+            }
+
+            // MODIFICA: Usa i parameters invece di concatenare nel gameId
             GameMessage message = new GameMessage("createGame", gameName);
+            message.getParameters().put("gameLevel", gameLevel);
+
             server.execute(message);
             gameNameField.clear();
+            gameLevelChoice.setValue("Level 1 - Learning Flight"); // Reset
         } catch (Exception e) {
             Platform.runLater(() -> {
                 DialogHelper.showErrorDialog("Error", "Error creating mission: " + e.getMessage());
@@ -749,8 +812,17 @@ public class GUILobbyInterface {
 
                 // Create a structured card-like format
                 formatted.append("┌─────────────────────────────────────────────────\n");
-                formatted.append(String.format("│ 🚀 MISSION: %-20s %s %s\n",
-                        gameName, statusIcon, status.toUpperCase()));
+                String levelInfo = "";
+                if (details.contains("Level: ")) {
+                    int start = details.indexOf("Level: ") + 7;
+                    int end = details.indexOf(",", start);
+                    if (end > start) {
+                        String level = details.substring(start, end).trim();
+                        levelInfo = " 📊 LV" + level;
+                    }
+                }
+                formatted.append(String.format("│ 🚀 MISSION: %-20s%s %s %s\n",
+                        gameName, levelInfo, statusIcon, status.toUpperCase()));
                 formatted.append(String.format("│ 👥 CREW: %-8s  %s %s\n",
                         playersInfo, joinableIcon, joinableText));
                 formatted.append("└─────────────────────────────────────────────────\n");
