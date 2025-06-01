@@ -21,17 +21,18 @@ public sealed class HoldComponent extends ShipComponent permits SpecialHoldCompo
      *
      * @param connectorsMap the connectors map
      * @param path          the path
+     * @param dumbComponent if it is a dumb component
      * @param size          the size
      * @param resourceMap   the resource map
      */
-    public HoldComponent(Map<Side, Integer> connectorsMap, String path,
+    public HoldComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent,
                          int size, Map<ResourceType, Integer> resourceMap) {
-        super(connectorsMap, path);
-        this.flipped=false;
+        super(connectorsMap, path, dumbComponent);
+        this.flipped = false;
         this.size = size;
-        if(resourceMap==null){
+        if (resourceMap == null) {
             this.resourceMap = new HashMap<>();
-        }else{
+        } else {
             this.resourceMap = resourceMap;
         }
     }

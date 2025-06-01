@@ -28,16 +28,20 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
      */
     protected int rotated=0;
 
+    protected boolean dumbComponent = false;
+
     /**
      * Instantiates a new Ship component.
      *
      * @param connectorsMap the connectors map
      * @param path          the path
+     * @param dumbComponent if it is a dumb component
      */
-    public ShipComponent(Map<Side, Integer> connectorsMap, String path) {
+    public ShipComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent) {
         this.connectorsMap = connectorsMap;
         this.flipped = false;
         this.imagePath = path;
+        this.dumbComponent = dumbComponent;
     }
 
     /**
@@ -46,7 +50,7 @@ public sealed class ShipComponent permits CabinComponent, CannonComponent, Energ
      * @return the boolean
      */
     public boolean isWelded() {
-        return welded;
+        return welded && !dumbComponent;
     }
 
     /**

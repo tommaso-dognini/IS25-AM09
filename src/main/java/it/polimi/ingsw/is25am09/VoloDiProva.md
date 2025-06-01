@@ -1,3 +1,4 @@
+- 
 - data.json:
     - plancia di volo (anche lato client va modificata la griglia?)
     - plancia nave (anche lato client va modificata la griglia?)

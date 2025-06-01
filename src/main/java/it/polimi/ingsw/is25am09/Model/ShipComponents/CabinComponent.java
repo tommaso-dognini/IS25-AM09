@@ -14,10 +14,11 @@ public sealed class CabinComponent extends ShipComponent permits CentralCabinCom
      *
      * @param connectorsMap the connectors map
      * @param path          the path
+     * @param dumbComponent if it is a dumb component
      * @param inhabitants   the inhabitants
      */
-    public CabinComponent(Map<Side, Integer> connectorsMap, String path, List<InhabitantsType> inhabitants) {
-        super(connectorsMap, path);
+    public CabinComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent, List<InhabitantsType> inhabitants) {
+        super(connectorsMap, path, dumbComponent);
         this.flipped=false;
         this.inhabitants = inhabitants;
     }

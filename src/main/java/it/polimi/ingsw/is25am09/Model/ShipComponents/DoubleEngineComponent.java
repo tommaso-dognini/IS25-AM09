@@ -12,10 +12,11 @@ public final class DoubleEngineComponent extends EngineComponent{
      *
      * @param connectorsMap the connectors map
      * @param path          the path
+     * @param dumbComponent if it is a dumb component
      */
-    public DoubleEngineComponent(Map<Side, Integer> connectorsMap, String path) {
-        super(connectorsMap, path);
-        this.flipped=false;
+    public DoubleEngineComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent) {
+        super(connectorsMap, path, dumbComponent);
+        this.flipped = false;
         this.pointing = Side.SOUTH;
         this.active = false;
     }

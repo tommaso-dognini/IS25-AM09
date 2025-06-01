@@ -14,13 +14,14 @@ public final class CentralCabinComponent extends CabinComponent{
      *
      * @param connectorsMap the connectors map
      * @param path          the path
+     * @param dumbComponent if it is a dumb component
      * @param inhabitants   the inhabitants
      * @param color         the color
      */
-    public CentralCabinComponent(Map<Side, Integer> connectorsMap, String path,
-                                 List<InhabitantsType> inhabitants , RocketColor color) {
-        super(connectorsMap, path, inhabitants);
-        this.flipped=true;
+    public CentralCabinComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent,
+                                 List<InhabitantsType> inhabitants, RocketColor color) {
+        super(connectorsMap, path, dumbComponent, inhabitants);
+        this.flipped = true;
         this.color = color;
     }
 

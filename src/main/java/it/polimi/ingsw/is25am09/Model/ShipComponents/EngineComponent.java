@@ -20,10 +20,11 @@ public sealed class EngineComponent extends ShipComponent permits DoubleEngineCo
      *
      * @param connectorsMap the connectors map
      * @param path          the path
+     * @param dumbComponent if it is a dumb component
      */
-    public EngineComponent(Map<Side, Integer> connectorsMap, String path){
-        super(connectorsMap, path);
-        this.flipped=false;
+    public EngineComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent) {
+        super(connectorsMap, path, dumbComponent);
+        this.flipped = false;
         this.active = false;
         this.pointing = Side.SOUTH;
     }

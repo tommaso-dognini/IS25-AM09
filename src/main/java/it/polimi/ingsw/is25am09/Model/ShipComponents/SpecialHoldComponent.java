@@ -12,13 +12,14 @@ public final class SpecialHoldComponent extends HoldComponent{
      *
      * @param connectorsMap the connectors map
      * @param path          the path
+     * @param dumbComponent if it is a dumb component
      * @param size          the size
      * @param resourceMap   the resource map
      */
-    public SpecialHoldComponent(Map<Side, Integer> connectorsMap, String path,
+    public SpecialHoldComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent,
                                 int size, Map<ResourceType, Integer> resourceMap) {
-        super(connectorsMap, path, size, resourceMap);
-        this.flipped=false;
+        super(connectorsMap, path, dumbComponent, size, resourceMap);
+        this.flipped = false;
     }
 
     @Override

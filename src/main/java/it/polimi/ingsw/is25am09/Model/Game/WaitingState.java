@@ -104,7 +104,7 @@ public class WaitingState implements State {
                     .map(Player::getShipBoard)
                     .forEach(shipBoard -> {
                         try {
-                            shipBoard.placeComponent(new CentralCabinComponent(cmap, srcmap.get(shipBoard.getOwner().getRocket().getColor()),
+                            shipBoard.placeComponent(new CentralCabinComponent(cmap, srcmap.get(shipBoard.getOwner().getRocket().getColor()), false,
                                     new ArrayList<>(), shipBoard.getOwner().getRocket().getColor()), 7, 7);
                         } catch (Exception ex) {
                             throw new RuntimeException(ex);

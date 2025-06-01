@@ -15,13 +15,14 @@ public final class EnergyHolderComponent extends ShipComponent{
      *
      * @param connectorsMap  the connectors map
      * @param path           the path
+     * @param dumbComponent  if it is a dumb component
      * @param size           the size
      * @param numOfBatteries the num of batteries
      */
-    public EnergyHolderComponent(Map<Side, Integer> connectorsMap, String path,
-                                 int size, int numOfBatteries){
-        super(connectorsMap, path);
-        this.flipped=false;
+    public EnergyHolderComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent,
+                                 int size, int numOfBatteries) {
+        super(connectorsMap, path, dumbComponent);
+        this.flipped = false;
         this.size = size;
         this.totalNumOfBatteries = numOfBatteries;
     }

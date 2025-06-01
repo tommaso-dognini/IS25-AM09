@@ -14,17 +14,18 @@ public final class ShieldComponent extends ShipComponent{
      *
      * @param connectorsMap the connectors map
      * @param path          the path
+     * @param dumbComponent if it is a dumb component
      * @param pointing      the pointing
      */
-    public ShieldComponent(Map<Side, Integer> connectorsMap, String path,
-                           Side pointing){
-        super(connectorsMap, path);
-        this.flipped=false;
+    public ShieldComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent,
+                           Side pointing) {
+        super(connectorsMap, path, dumbComponent);
+        this.flipped = false;
         this.pointing[0] = pointing;
-        if(pointing == Side.NORTH) this.pointing[1] = Side.WEST;
-        else if(pointing == Side.WEST) this.pointing[1] = Side.SOUTH;
-        else if(pointing == Side.SOUTH) this.pointing[1] = Side.EAST;
-        else if(pointing == Side.EAST) this.pointing[1] = Side.NORTH;
+        if (pointing == Side.NORTH) this.pointing[1] = Side.WEST;
+        else if (pointing == Side.WEST) this.pointing[1] = Side.SOUTH;
+        else if (pointing == Side.SOUTH) this.pointing[1] = Side.EAST;
+        else if (pointing == Side.EAST) this.pointing[1] = Side.NORTH;
         this.active = false;
     }
 

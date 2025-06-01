@@ -257,7 +257,7 @@ public class Game implements GameInterface, Serializable {
             this.flightBoard= BoardsLoader.loadFlightBoard(path, this);
             //load ShipComponents into the assemblingBoard
 
-            this.assemblingBoard = new AssemblingBoard(flightBoard, ShipComponentLoader.loadShipComponents(path));
+            this.assemblingBoard = new AssemblingBoard(flightBoard, ShipComponentLoader.loadShipComponents(path, (gameLevel==1)));
             // load Physical components and total resources (then available resources = total)
 
             //load states
@@ -2485,7 +2485,7 @@ public class Game implements GameInterface, Serializable {
         map89.put(Side.EAST, 0);
         map89.put(Side.WEST, 1);
         map89.put(Side.SOUTH, 0);
-        c89 = new EnergyHolderComponent(map89,"/images/tiles/GT-new_tiles_16_for web5.jpg",2,2);
+        c89 = new EnergyHolderComponent(map89, "/images/tiles/GT-new_tiles_16_for web5.jpg", (gameLevel==1),2,2);
         try {
             c89.fillBattery();
             shipBoard.placeComponent(c89, 8, 9);
@@ -2498,7 +2498,7 @@ public class Game implements GameInterface, Serializable {
         map58.put(Side.WEST, 3);
         map58.put(Side.SOUTH, 1);
         map58.put(Side.EAST, 0);
-        c58 = new ShieldComponent(map58,"/images/tiles/GT-new_tiles_16_for web155.jpg", Side.SOUTH);
+        c58 = new ShieldComponent(map58, "/images/tiles/GT-new_tiles_16_for web155.jpg", (gameLevel==1), Side.SOUTH);
         try {
             c58.leftRotate();
             c58.leftRotate();
@@ -2512,7 +2512,7 @@ public class Game implements GameInterface, Serializable {
         map68.put(Side.EAST, 0);
         map68.put(Side.NORTH, 0);
         map68.put(Side.SOUTH, 0);
-        c68 = new SpecialHoldComponent(map68,"/images/tiles/GT-new_tiles_16_for web70.jpg",2,null);
+        c68 = new SpecialHoldComponent(map68, "/images/tiles/GT-new_tiles_16_for web70.jpg", (gameLevel==1),2,null);
         try {
             shipBoard.placeComponent(c68, 6, 8);
         } catch (Exception e) {
@@ -2524,7 +2524,7 @@ public class Game implements GameInterface, Serializable {
         map78.put(Side.SOUTH, 0);
         map78.put(Side.EAST, 0);
         map78.put(Side.WEST, 3);
-        c78 = new VitalSupportComponent(map78,"/images/tiles/GT-new_tiles_16_for web139.jpg", AlienType.BROWN);
+        c78 = new VitalSupportComponent(map78, "/images/tiles/GT-new_tiles_16_for web139.jpg", (gameLevel==1), AlienType.BROWN);
         try {
             c78.rightRotate();
             shipBoard.placeComponent(c78, 7, 8);
@@ -2537,7 +2537,7 @@ public class Game implements GameInterface, Serializable {
         map88.put(Side.SOUTH, 0);
         map88.put(Side.EAST, 3);
         map88.put(Side.WEST, 3);
-        c88 = new ShipComponent(map88,"/images/tiles/GT-new_tiles_16_for web54.jpg");
+        c88 = new ShipComponent(map88, "/images/tiles/GT-new_tiles_16_for web54.jpg", (gameLevel==1));
         try {
             c88.rightRotate();
             shipBoard.placeComponent(c88, 8, 8);
@@ -2550,7 +2550,7 @@ public class Game implements GameInterface, Serializable {
         map98.put(Side.SOUTH, 1);
         map98.put(Side.EAST, 2);
         map98.put(Side.WEST, 3);
-        c98 = new SpecialHoldComponent(map98,"/images/tiles/GT-new_tiles_16_for web62.jpg", 1,null);
+        c98 = new SpecialHoldComponent(map98, "/images/tiles/GT-new_tiles_16_for web62.jpg", (gameLevel==1), 1,null);
         try {
             c98.rightRotate();
             shipBoard.placeComponent(c98, 9, 8);
@@ -2563,7 +2563,7 @@ public class Game implements GameInterface, Serializable {
         map99.put(Side.NORTH, 3);
         map99.put(Side.SOUTH, 0);
         map99.put(Side.WEST, 0);
-        c99 = new DoubleEngineComponent(map99, "/images/tiles/GT-new_tiles_16_for web95.jpg");
+        c99 = new DoubleEngineComponent(map99, "/images/tiles/GT-new_tiles_16_for web95.jpg", (gameLevel==1));
         try {
             shipBoard.placeComponent(c99, 9, 9);
         } catch (Exception e) {
@@ -2575,7 +2575,7 @@ public class Game implements GameInterface, Serializable {
         map47.put(Side.NORTH, 0);
         map47.put(Side.SOUTH, 2);
         map47.put(Side.WEST, 0);
-        c47 = new CannonComponent(map47, "/images/tiles/GT-new_tiles_16_for web103.jpg");
+        c47 = new CannonComponent(map47, "/images/tiles/GT-new_tiles_16_for web103.jpg", (gameLevel==1));
         try {
             c47.leftRotate();
             shipBoard.placeComponent(c47, 4, 7);
@@ -2588,7 +2588,7 @@ public class Game implements GameInterface, Serializable {
         map57.put(Side.EAST, 3);
         map57.put(Side.SOUTH, 0);
         map57.put(Side.NORTH, 3);
-        c57 = new ShipComponent(map57, "/images/tiles/GT-new_tiles_16_for web53.jpg");
+        c57 = new ShipComponent(map57, "/images/tiles/GT-new_tiles_16_for web53.jpg", (gameLevel==1));
         try {
             c57.rightRotate();
             c57.rightRotate();
@@ -2602,7 +2602,7 @@ public class Game implements GameInterface, Serializable {
         map67.put(Side.EAST, 0);
         map67.put(Side.NORTH, 2);
         map67.put(Side.SOUTH, 1);
-        c67 = new HoldComponent(map67,"/images/tiles/GT-new_tiles_16_for web32.jpg", 2,null);
+        c67 = new HoldComponent(map67, "/images/tiles/GT-new_tiles_16_for web32.jpg", (gameLevel==1), 2,null);
         try {
             c67.rightRotate();
             shipBoard.placeComponent(c67, 6, 7);
@@ -2623,7 +2623,7 @@ public class Game implements GameInterface, Serializable {
         List<InhabitantsType> list77 = new ArrayList<>();
         list77.add(InhabitantsType.NORMAL);
         list77.add(InhabitantsType.NORMAL);
-        c77 = new CabinComponent(map77,"/images/tiles/GT-new_tiles_16_for web52.jpg", list77);
+        c77 = new CabinComponent(map77, "/images/tiles/GT-new_tiles_16_for web52.jpg", (gameLevel==1), list77);
         try {
             shipBoard.placeComponent(c77, 7, 7);
         } catch (Exception e) {
@@ -2660,7 +2660,7 @@ public class Game implements GameInterface, Serializable {
         list87.add(InhabitantsType.NORMAL);
         list87.add(InhabitantsType.NORMAL);
         list87.add(InhabitantsType.NORMAL);
-        c87 = new CabinComponent(map87,"/images/tiles/GT-new_tiles_16_for web49.jpg", list87);
+        c87 = new CabinComponent(map87, "/images/tiles/GT-new_tiles_16_for web49.jpg", (gameLevel==1), list87);
         try {
             shipBoard.placeComponent(c87, 8, 7);
         } catch (Exception e) {
@@ -2672,7 +2672,7 @@ public class Game implements GameInterface, Serializable {
         map56.put(Side.NORTH, 0);
         map56.put(Side.SOUTH, 0);
         map56.put(Side.WEST, 0);
-        c56 = new DoubleCannonComponent(map56, "/images/tiles/GT-new_tiles_16_for web129.jpg");
+        c56 = new DoubleCannonComponent(map56, "/images/tiles/GT-new_tiles_16_for web129.jpg", (gameLevel==1));
         try {
             shipBoard.placeComponent(c56, 5, 6);
         } catch (Exception e) {
@@ -2684,7 +2684,7 @@ public class Game implements GameInterface, Serializable {
         map66.put(Side.SOUTH, 1);
         map66.put(Side.NORTH, 2);
         map66.put(Side.EAST, 2);
-        c66 = new EnergyHolderComponent(map66,"/images/tiles/GT-new_tiles_16_for web16.jpg", 3,3);
+        c66 = new EnergyHolderComponent(map66, "/images/tiles/GT-new_tiles_16_for web16.jpg", (gameLevel==1), 3,3);
         try {
             c66.fillBattery();
             c66.leftRotate();
@@ -2699,7 +2699,7 @@ public class Game implements GameInterface, Serializable {
         map76.put(Side.NORTH, 0);
         map76.put(Side.WEST, 1);
         map76.put(Side.EAST, 0);
-        c76 = new EnergyHolderComponent(map76,"/images/tiles/GT-new_tiles_16_for web17.jpg", 3,3);
+        c76 = new EnergyHolderComponent(map76, "/images/tiles/GT-new_tiles_16_for web17.jpg", (gameLevel==1), 3,3);
         try {
             c76.fillBattery();
             c76.leftRotate();
@@ -2713,7 +2713,7 @@ public class Game implements GameInterface, Serializable {
         map86.put(Side.NORTH, 0);
         map86.put(Side.WEST, 1);
         map86.put(Side.EAST, 2);
-        c86 = new SpecialHoldComponent(map86,"/images/tiles/GT-new_tiles_16_for web69.jpg",2,null);
+        c86 = new SpecialHoldComponent(map86, "/images/tiles/GT-new_tiles_16_for web69.jpg", (gameLevel==1),2,null);
         try {
             c86.leftRotate();
             shipBoard.placeComponent(c86, 8, 6);
@@ -2727,7 +2727,7 @@ public class Game implements GameInterface, Serializable {
         map65.put(Side.NORTH, 0);
         map65.put(Side.WEST, 0);
         map65.put(Side.EAST, 0);
-        c65 = new CannonComponent(map65, "/images/tiles/GT-new_tiles_16_for web102.jpg");
+        c65 = new CannonComponent(map65, "/images/tiles/GT-new_tiles_16_for web102.jpg", (gameLevel==1));
         try {
             shipBoard.placeComponent(c65, 6, 5);
         } catch (Exception e) {
@@ -2739,7 +2739,7 @@ public class Game implements GameInterface, Serializable {
         map85.put(Side.NORTH, 0);
         map85.put(Side.WEST, 0);
         map85.put(Side.EAST, 0);
-        c85 = new CannonComponent(map85, "/images/tiles/GT-new_tiles_16_for web103.jpg");
+        c85 = new CannonComponent(map85, "/images/tiles/GT-new_tiles_16_for web103.jpg", (gameLevel==1));
         try {
             shipBoard.placeComponent(c85, 8, 5);
         } catch (Exception e) {

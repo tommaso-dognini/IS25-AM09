@@ -13,12 +13,13 @@ public final class VitalSupportComponent extends ShipComponent{
      *
      * @param connectorsMap the connectors map
      * @param path          the path
+     * @param dumbComponent if it is a dumb component
      * @param color         the color
      */
-    public VitalSupportComponent(Map<Side, Integer> connectorsMap, String path,
-                                 AlienType color){
-        super(connectorsMap, path);
-        this.flipped=false;
+    public VitalSupportComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent,
+                                 AlienType color) {
+        super(connectorsMap, path, dumbComponent);
+        this.flipped = false;
         this.color = color;
     }
 
