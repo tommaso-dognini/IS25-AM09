@@ -1,5 +1,7 @@
 package it.polimi.ingsw.is25am09.Client;
 
+import it.polimi.ingsw.is25am09.Client.TUI.GameTUI;
+
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -9,10 +11,10 @@ public class ServerUpdateListener {
     private final BlockingQueue<ServerUpdate> updateQueue;
     private final AtomicBoolean running;
     private final Thread processingThread;
-    private final GameCLI gameCLI;
+    private final GameTUI gameCLI;
 
     public abstract static class ServerUpdate {
-        public abstract void process(GameCLI gameCLI);
+        public abstract void process(GameTUI gameCLI);
     }
 
     public static class GameUpdateMessage extends ServerUpdate {
@@ -27,7 +29,7 @@ public class ServerUpdateListener {
         }
 
         @Override
-        public void process(GameCLI gameCLI) {
+        public void process(GameTUI gameCLI) {
             gameCLI.showUpdate(jsonMessage);
         }
     }
@@ -40,12 +42,12 @@ public class ServerUpdateListener {
         }
 
         @Override
-        public void process(GameCLI gameCLI) {
+        public void process(GameTUI gameCLI) {
             gameCLI.reportError(errorMessage);
         }
     }
 
-    public ServerUpdateListener(GameCLI gameCLI) {
+    public ServerUpdateListener(GameTUI gameCLI) {
         this.updateQueue = new LinkedBlockingQueue<>();
         this.running = new AtomicBoolean(true);
         this.gameCLI = gameCLI;

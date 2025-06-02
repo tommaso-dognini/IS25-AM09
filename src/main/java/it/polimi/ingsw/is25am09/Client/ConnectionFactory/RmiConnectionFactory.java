@@ -1,9 +1,7 @@
 package it.polimi.ingsw.is25am09.Client.ConnectionFactory;
 
-import it.polimi.ingsw.is25am09.Client.GameCLI;
-import it.polimi.ingsw.is25am09.Client.GameGUI;
-import it.polimi.ingsw.is25am09.Client.ServerUpdateQueue;
-import it.polimi.ingsw.is25am09.Client.UI;
+import it.polimi.ingsw.is25am09.Client.*;
+import it.polimi.ingsw.is25am09.Client.TUI.GameTUI;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.VirtualServerRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.VirtualViewRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
@@ -35,6 +33,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
     // Connection components
     private VirtualServerRmi rmiServer;
     private ServerUpdateQueue updateQueue; // Only for GUI
+    private ServerUpdateListener updateListener; // Only for CLI
     private VirtualViewRmi clientCallback;
     private String currentClientId;
 
@@ -84,13 +83,15 @@ public class RmiConnectionFactory implements ConnectionFactory {
         }).start();
     }
 
-    public void createCLIConnection(GameCLI gameCLI) {
+    public void createCLIConnection(GameTUI gameTUI) {
+        updateListener = new ServerUpdateListener(gameTUI);
+
         new Thread(() -> {
             try {
                 Registry registry = LocateRegistry.getRegistry(host, port);
                 rmiServer = (VirtualServerRmi) registry.lookup(SERVER_NAME);
 
-                clientCallback = new CliCallback(gameCLI);
+                clientCallback = new CliCallback(updateListener);
 
                 // ⭐ SEMPLIFICATO: usa timestamp per ID unico
                 currentClientId = "cli_" + System.currentTimeMillis();
@@ -102,13 +103,13 @@ public class RmiConnectionFactory implements ConnectionFactory {
                 System.out.println("RMI CLI connection established to " + host);
                 System.out.println("CLI client registered with ID: " + currentClientId);
 
-                gameCLI.setServer(new ServerWrapper());
-                gameCLI.initialize(this);
+                gameTUI.setServer(new ServerWrapper());
+                gameTUI.initialize(this);
 
             } catch (Exception e) {
                 isConnected.set(false);
                 e.printStackTrace();
-                gameCLI.reportError("RMI connection failed: " + e.getMessage());
+                gameTUI.reportError("RMI connection failed: " + e.getMessage());
             }
         }).start();
     }
@@ -144,11 +145,19 @@ public class RmiConnectionFactory implements ConnectionFactory {
         if (updateQueue != null) {
             updateQueue.enqueueError("Lost connection to RMI server");
         }
+        else if (updateListener != null) {
+            updateListener.enqueueError("Lost connection to RMI server");
+        }
     }
 
     @Override
     public ServerUpdateQueue getUpdateQueue() {
         return updateQueue; // null for CLI
+    }
+
+    @Override
+    public ServerUpdateListener getUpdateListener() {
+        return updateListener; // Will be null for GUI
     }
 
     @Override
@@ -177,6 +186,9 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
         if (updateQueue != null) {
             updateQueue.shutdown();
+        }
+        else if (updateListener != null) {
+            updateListener.shutdown();
         }
 
         if (clientCallback != null) {
@@ -246,32 +258,40 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
     private class CliCallback extends UnicastRemoteObject implements VirtualViewRmi {
         private static final long serialVersionUID = 1L;
-        private final GameCLI cli;
+        private final ServerUpdateListener queue;
 
-        public CliCallback(GameCLI cli) throws RemoteException {
+        public CliCallback(ServerUpdateListener updateListener) throws RemoteException {
             super();
-            this.cli = cli;
+            this.queue = updateListener;
         }
 
         @Override
         public void showStateUpdate(StateUpdateMessage stateUpdate) throws RemoteException {
             if (!isConnected.get()) return;
 
-            cli.handleStateUpdate(stateUpdate);
+            try {
+                String json = serializer.serializeStateUpdateMessage(stateUpdate);
+                queue.enqueueGameUpdate(json);
+            } catch (Exception e) {
+                System.err.println("Error processing state update: " + e.getMessage());
+            }
         }
 
         @Override
         public void showGameUpdate(GameUpdateMessage update) throws RemoteException {
-            if (!isConnected.get()) return;
-
-            cli.handleGameUpdate(update);
+            try {
+                String json = serializer.serializeGameUpdateMessage(update);
+                queue.enqueueGameUpdate(json);
+            } catch (Exception e) {
+                System.err.println("Error processing game update: " + e.getMessage());
+            }
         }
 
         @Override
         public void reportError(String details) throws RemoteException {
             if (!isConnected.get()) return;
 
-            cli.reportError(details);
+            queue.enqueueError(details);
         }
 
         @Override
@@ -287,10 +307,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
             if (!isConnected.get() || rmiServer == null) {
                 throw new RemoteException("Not connected to RMI server");
             }
-
-            System.out.println("RMI ServerWrapper.execute(): " + message.getAction() +
-                    " (playerName: " + message.getPlayerName() +
-                    ", gameId: " + message.getGameId() + ")");
 
             // ⭐ PROTOCOLLO RMI STANDARD - senza modifiche
             rmiServer.execute(message);

@@ -3,6 +3,8 @@ package it.polimi.ingsw.is25am09.Client;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.RmiConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.TUI.GameTUI;
+import it.polimi.ingsw.is25am09.Client.TUI.GlobalInputHandler;
 import it.polimi.ingsw.is25am09.Client.View.Color;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -18,6 +20,8 @@ public class AppLauncher extends Application {
     private static ConnectionFactory connectionFactory;
     private static String[] appArgs;
     private static String selectedGameId;
+
+    private static GlobalInputHandler globalInputHandler;
 
     // ═══════════════════════════════════════════════════════════════════════════════
     // 🎨  VISUAL CONSTANTS FOR MODERN CLI
@@ -67,7 +71,6 @@ public class AppLauncher extends Application {
             connectionFactory.createConnection(gameGUI);
         } else if (selectedGameId == null && connectionFactory != null) {
             // FIX: In modalità lobby, crea la connessione per far partire initialize()
-            printDebug("Lobby mode - creating connection for lobby");
             connectionFactory.createConnection(gameGUI);
         }
     }
@@ -88,17 +91,17 @@ public class AppLauncher extends Application {
         String host = "";
         int port = 5002;
 
-        Scanner sc = new Scanner(System.in);
+        globalInputHandler = GlobalInputHandler.getInstance();
 
         // Display enhanced welcome screen
         displayWelcomeBanner();
 
         // Connection type selection
-        String connectionType = selectConnectionType(sc);
+        String connectionType = selectConnectionType();
         port = configureConnection(connectionType, host, port);
 
         // User interface selection
-        String uiChoice = selectUserInterface(sc);
+        String uiChoice = selectUserInterface();
 
         // CRITICAL FIX: DO NOT close the scanner! This closes System.in and breaks LobbyInterface
         // sc.close(); // ❌ This line was causing the "No line found" exception
@@ -134,7 +137,7 @@ public class AppLauncher extends Application {
     // 🔗  CONNECTION CONFIGURATION SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    private static String selectConnectionType(Scanner sc) {
+    private static String selectConnectionType() {
         System.out.println(Color.BLUE + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
         System.out.println(Color.BLUE + "║ " + ICON_NETWORK + " NETWORK CONFIGURATION                                                ║" + Color.RESET);
         System.out.println(Color.BLUE + "╚══════════════════════════════════════════════════════════════════════════════════╝" + Color.RESET);
@@ -150,7 +153,8 @@ public class AppLauncher extends Application {
         System.out.println();
         System.out.print(Color.CYAN + ICON_CONFIG + " Select protocol [Socket/RMI] (default: Socket): " + Color.RESET);
 
-        String connectionChoice = sc.nextLine().trim();
+        // MODIFICA: Usa GlobalInputHandler invece di Scanner
+        String connectionChoice = waitForInput();
 
         if ("rmi".equalsIgnoreCase(connectionChoice)) {
             printSuccess("RMI protocol selected - Advanced remote communication enabled");
@@ -202,7 +206,7 @@ public class AppLauncher extends Application {
     // 💻  USER INTERFACE SELECTION SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
 
-    private static String selectUserInterface(Scanner sc) {
+    private static String selectUserInterface() {
         System.out.println();
         System.out.println(Color.MAGENTA + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
         System.out.println(Color.MAGENTA + "║ " + ICON_COMPUTER + " USER INTERFACE SELECTION                                             ║" + Color.RESET);
@@ -225,7 +229,25 @@ public class AppLauncher extends Application {
         System.out.println();
         System.out.print(Color.CYAN + ICON_ROCKET + " Select interface [GUI/TUI] (default: GUI): " + Color.RESET);
 
-        return sc.nextLine().trim();
+        // MODIFICA: Usa GlobalInputHandler
+        return waitForInput();
+    }
+
+    private static String waitForInput() {
+        String input = null;
+        while (input == null) {
+            try {
+                input = globalInputHandler.getInput();
+                if (input != null) {
+                    return input.trim();
+                }
+                Thread.sleep(100); // Polling
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return "";
+            }
+        }
+        return "";
     }
 
     private static void launchInterface(String uiChoice, String[] args) {
@@ -279,20 +301,13 @@ public class AppLauncher extends Application {
     // ═══════════════════════════════════════════════════════════════════════════════
 
     private static void startCLIWithLobby() {
-        // Create GameCLI exactly like GameGUI approach
-        GameCLI gameCLI = new GameCLI();
-        // Don't set gameId - keep inLobby = true
-
-        printDebug("Creating GameCLI: SUCCESS");
-        printDebug("ConnectionFactory type: " + connectionFactory.getClass().getSimpleName());
+        GameTUI gameTUI = new GameTUI(globalInputHandler);
 
         try {
-            printDebug("About to call createConnection()...");
 
-            // Use the same connection approach as GUI
-            connectionFactory.createConnection(gameCLI);
+            gameTUI.createConnectionWith(connectionFactory);
+            gameTUI.initialize(connectionFactory);
 
-            printDebug("createConnection() call completed");
 
         } catch (Exception e) {
             printError("Exception in startCLIWithLobby: " + e.getMessage());
@@ -321,9 +336,5 @@ public class AppLauncher extends Application {
 
     private static void printInfo(String message) {
         System.out.println(Color.CYAN + ICON_INFO + " " + message + Color.RESET);
-    }
-
-    private static void printDebug(String message) {
-        System.out.println(Color.YELLOW + "[DEBUG] " + message + Color.RESET);
     }
 }

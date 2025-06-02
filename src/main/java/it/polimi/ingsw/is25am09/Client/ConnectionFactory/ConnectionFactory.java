@@ -1,9 +1,7 @@
 package it.polimi.ingsw.is25am09.Client.ConnectionFactory;
 
-import it.polimi.ingsw.is25am09.Client.GameCLI;
-import it.polimi.ingsw.is25am09.Client.GameGUI;
-import it.polimi.ingsw.is25am09.Client.ServerUpdateQueue;
-import it.polimi.ingsw.is25am09.Client.UI;
+import it.polimi.ingsw.is25am09.Client.*;
+import it.polimi.ingsw.is25am09.Client.TUI.GameTUI;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 
 public interface ConnectionFactory {
@@ -11,11 +9,13 @@ public interface ConnectionFactory {
 
     ServerUpdateQueue getUpdateQueue();
 
+    ServerUpdateListener getUpdateListener();
+
     void closeConnection();
 
     VirtualServer createMessageSender();
 
     void createGUIConnection(GameGUI gameGUI);
 
-    void createCLIConnection(GameCLI gameCLI);
+    void createCLIConnection(GameTUI gameTUI);
 }

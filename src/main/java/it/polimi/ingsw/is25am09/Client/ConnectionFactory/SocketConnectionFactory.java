@@ -1,6 +1,7 @@
 package it.polimi.ingsw.is25am09.Client.ConnectionFactory;
 
 import it.polimi.ingsw.is25am09.Client.*;
+import it.polimi.ingsw.is25am09.Client.TUI.GameTUI;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketServerHandler;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 import javafx.application.Platform;
@@ -76,7 +77,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
         }).start();
     }
 
-    public void createCLIConnection(GameCLI gameCLI) {
+    public void createCLIConnection(GameTUI gameTUI) {
         new Thread(() -> {
             try {
                 socket = new Socket(host, port);
@@ -90,7 +91,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
                 serverHandler = new SocketServerHandler(output);
 
                 // Create the CLI update listener (works like ServerUpdateQueue)
-                cliUpdateListener = new ServerUpdateListener(gameCLI);
+                cliUpdateListener = new ServerUpdateListener(gameTUI);
 
                 startHeartbeatSender(output);
 
@@ -100,12 +101,12 @@ public class SocketConnectionFactory implements ConnectionFactory {
                         (err) -> cliUpdateListener.enqueueError(err));
 
                 // Set the server and initialize CLI
-                gameCLI.setServer(serverHandler);
-                gameCLI.initialize(this);
+                gameTUI.setServer(serverHandler);
+                gameTUI.initialize(this);
 
             } catch (IOException e) {
                 isConnected.set(false);
-                gameCLI.reportError("Failed to connect to server: " + e.getMessage());
+                gameTUI.reportError("Failed to connect to server: " + e.getMessage());
             }
         }).start();
     }
@@ -187,6 +188,11 @@ public class SocketConnectionFactory implements ConnectionFactory {
     @Override
     public ServerUpdateQueue getUpdateQueue() {
         return guiUpdateQueue; // Will be null for CLI
+    }
+
+    @Override
+    public ServerUpdateListener getUpdateListener() {
+        return cliUpdateListener; // Will be null for GUI
     }
 
     @Override
