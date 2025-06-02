@@ -397,7 +397,10 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
     private void openAllViews() {
         viewManager.showView("assemblingBoard");
         viewManager.showView("shipBoard");
-        viewManager.showView("bookedComponents");
+        if ((Integer) this.gameGUI.getLocalModel().get("game_level") == 2)
+        {
+            viewManager.showView("bookedComponents");
+        }
         viewManager.showView("handledComponent");
     }
 

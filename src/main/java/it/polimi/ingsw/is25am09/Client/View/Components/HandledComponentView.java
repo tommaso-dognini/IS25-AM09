@@ -29,6 +29,10 @@ public class HandledComponentView extends BorderPane {
     private final Canvas canvas;
     private Map<String, Object> handledComponent;
 
+    // Button references for dynamic control
+    private final Button bookButton;
+    private final HBox bookPickButtonRow;
+
     // Cache for loaded images
     private final Map<String, Image> imageCache = new HashMap<>();
 
@@ -83,7 +87,8 @@ public class HandledComponentView extends BorderPane {
         Button placeButton = createSpaceButton("Place", "#0F9D58");
         placeButton.setOnAction(e -> onPlace());
 
-        Button bookButton = createSpaceButton("Book", "#F4B400");
+        // AGGIUNTO: Salva il riferimento al bottone Book per il controllo dinamico
+        bookButton = createSpaceButton("Book", "#F4B400");
         bookButton.setOnAction(e -> onBookComponent());
 
         Button pickButton = createSpaceButton("Pick", "#4B6D41");
@@ -108,7 +113,8 @@ public class HandledComponentView extends BorderPane {
         bottomButtonsRow.setAlignment(Pos.CENTER);
 
         // Third row for Book and Pick Component buttons
-        HBox bookPickButtonRow = new HBox(15, bookButton, pickButton);
+        // AGGIUNTO: Salva il riferimento per il controllo dinamico
+        bookPickButtonRow = new HBox(15, bookButton, pickButton);
         bookPickButtonRow.setAlignment(Pos.CENTER);
         bookPickButtonRow.setPadding(new Insets(5, 0, 5, 0));
 
@@ -242,6 +248,62 @@ public class HandledComponentView extends BorderPane {
         handledComponent = (Map<String, Object>) localModel.get("your_handled_component");
 
         drawHandledComponent();
+        updateBookButtonVisibility(); // AGGIUNTO: Aggiorna la visibilità del bottone Book
+    }
+
+    /**
+     * AGGIUNTO: Aggiorna la visibilità del bottone Book basandosi sul game_level
+     */
+    private void updateBookButtonVisibility() {
+        int gameLevel = getGameLevel();
+
+        if (gameLevel == 1) {
+            // Game Level 1: nasconde il bottone Book
+            bookButton.setVisible(false);
+            bookButton.setManaged(false); // Non occupa spazio nel layout
+        } else {
+            // Game Level 2+: mostra il bottone Book
+            bookButton.setVisible(true);
+            bookButton.setManaged(true);
+        }
+    }
+
+    /**
+     * AGGIUNTO: Ottiene il game_level dal modello locale
+     */
+    private int getGameLevel() {
+        try {
+            // Sostituisci con il metodo appropriato per ottenere il game_level dal tuo modello
+            // Esempi possibili:
+            // return gameGUI.getLocalModel().getGameLevel();
+            // return gameGUI.getGameLevel();
+            // return (Integer) gameGUI.getModelValue("game_level");
+
+            Map<String, Object> localModel = gameGUI.getLocalModel();
+            Object gameLevelObj = localModel.get("game_level");
+            if (gameLevelObj instanceof Integer) {
+                return (Integer) gameLevelObj;
+            }
+
+            // Valore di default se non trovato
+            return 2;
+        } catch (Exception e) {
+            // In caso di errore, usa il valore di default (level 2 = mostra Book button)
+            System.err.println("Errore nel recuperare game_level: " + e.getMessage());
+            return 2;
+        }
+    }
+
+    /**
+     * AGGIUNTO: Gestisce gli aggiornamenti del modello, incluso il game_level
+     */
+    public void handleModelUpdate(String key, Object value) {
+        if ("your_handled_component".equals(key)) {
+            updateView();
+        } else if ("game_level".equals(key)) {
+            // Reagisce ai cambiamenti del game_level
+            updateBookButtonVisibility();
+        }
     }
 
     private void drawHandledComponent() {
