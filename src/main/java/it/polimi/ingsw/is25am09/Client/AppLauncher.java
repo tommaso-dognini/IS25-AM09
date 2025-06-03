@@ -3,13 +3,12 @@ package it.polimi.ingsw.is25am09.Client;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.RmiConnectionFactory;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.SocketConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.GUI.GameGUI;
 import it.polimi.ingsw.is25am09.Client.TUI.GameTUI;
-import it.polimi.ingsw.is25am09.Client.TUI.GlobalInputHandler;
-import it.polimi.ingsw.is25am09.Client.View.Color;
+import it.polimi.ingsw.is25am09.Client.TUI.Utils.GlobalInputHandler;
+import it.polimi.ingsw.is25am09.Client.GUI.Utils.Color;
 import javafx.application.Application;
 import javafx.stage.Stage;
-
-import java.util.Scanner;
 
 public class AppLauncher extends Application {
 

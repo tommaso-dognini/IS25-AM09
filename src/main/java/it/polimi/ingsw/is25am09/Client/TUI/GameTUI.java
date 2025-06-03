@@ -1,7 +1,14 @@
 package it.polimi.ingsw.is25am09.Client.TUI;
 
-import it.polimi.ingsw.is25am09.Client.*;
+import it.polimi.ingsw.is25am09.Client.CommandProcessor;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.TUI.View.Components.TUIShipBoardView;
+import it.polimi.ingsw.is25am09.Client.TUI.Utils.GlobalInputHandler;
+import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIColors;
+import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
+import it.polimi.ingsw.is25am09.Client.TUI.View.TUIGameStatePane;
+import it.polimi.ingsw.is25am09.Client.TUI.View.TUIMainGamePane;
+import it.polimi.ingsw.is25am09.Client.UI;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
@@ -292,6 +299,7 @@ public class GameTUI implements UI {
                 String input = globalInputHandler.getInput();
                 if (input != null && !input.trim().isEmpty()) {
                     handleUserInput(input.trim());
+                    renderScreen();
                 }
                 Thread.sleep(50);
             } catch (Exception e) {
@@ -300,7 +308,7 @@ public class GameTUI implements UI {
         }
     }
 
-    private void renderScreen() {
+    public void renderScreen() {
         TUIUtils.clearScreen();
 
         int terminalWidth = 80;
@@ -359,13 +367,11 @@ public class GameTUI implements UI {
         // Global commands
         if (input.equalsIgnoreCase("quit") || input.equalsIgnoreCase("exit")) {
             shutdown();
-            renderScreen();
             return;
         }
 
         if (input.equalsIgnoreCase("help")) {
             showMessage("Global commands: quit, help, ship [player], refresh", TUIColors.BRIGHT_YELLOW);
-            renderScreen();
             return;
         }
 
@@ -385,7 +391,6 @@ public class GameTUI implements UI {
                 }
                 return;
             }
-            renderScreen();
         }
 
         if (input.equalsIgnoreCase("ship")) {
@@ -394,12 +399,10 @@ public class GameTUI implements UI {
                 return;
             }
             showOtherPlayerShip(this.tempPlayerName);
-            renderScreen();
             return;
         }
 
         if (input.equalsIgnoreCase("refresh")) {
-            renderScreen();
             return;
         }
         // Delegate to current pane
@@ -417,14 +420,6 @@ public class GameTUI implements UI {
             TUIUtils.clearScreen();
             otherShipView.updateView();
             otherShipView.display();
-
-            // Wait for user input to continue
-            showMessage("Press Enter to return to main view...", TUIColors.BRIGHT_YELLOW);
-            try {
-                System.in.read();
-            } catch (Exception e) {
-                // Ignore
-            }
             return;
         }
 
@@ -462,14 +457,6 @@ public class GameTUI implements UI {
         TUIUtils.clearScreen();
         otherShipView.updateView();
         otherShipView.display();
-
-        // Wait for user input to continue
-        System.out.println(TUIColors.BRIGHT_YELLOW + "Press Enter to return to main view...");
-        try {
-            System.in.read();
-        } catch (Exception e) {
-            // Ignore
-        }
     }
 
     private void showAvailablePlayerShips(Map<String, Map<String, Object>> otherShipBoards) {

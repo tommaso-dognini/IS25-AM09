@@ -1,5 +1,9 @@
 package it.polimi.ingsw.is25am09.Client.TUI;
 
+import it.polimi.ingsw.is25am09.Client.TUI.Utils.GlobalInputHandler;
+import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIColors;
+import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
+
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 

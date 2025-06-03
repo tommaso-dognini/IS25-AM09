@@ -1,18 +1,12 @@
 package it.polimi.ingsw.is25am09.Client.View.Test;
 
-import it.polimi.ingsw.is25am09.Client.GameGUI;
-import it.polimi.ingsw.is25am09.Client.View.Components.ShipBoardView;
-import it.polimi.ingsw.is25am09.Client.View.ShipCheckingPane;
+import it.polimi.ingsw.is25am09.Client.GUI.GameGUI;
+import it.polimi.ingsw.is25am09.Client.GUI.View.ShipCheckingPane;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
-import javafx.scene.control.Label;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
 import java.util.HashMap;

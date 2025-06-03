@@ -393,9 +393,6 @@ public class Game implements GameInterface, Serializable {
                     System.err.println("Complete failure restoring " + playerName + ": " + fallbackException.getMessage());
                 }
             }
-        } else {
-            // No saved position, put in first available starting position
-            this.flightBoard.initRocketPositions(player.getRocket());
         }
 
         List<String> playersName = players.stream().map(Player::getName).collect(Collectors.toList());
