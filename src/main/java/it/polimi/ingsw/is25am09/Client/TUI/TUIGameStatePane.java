@@ -2,11 +2,11 @@ package it.polimi.ingsw.is25am09.Client.TUI;
 
 public abstract class TUIGameStatePane {
     protected final GameTUI gameTUI;
-    protected final TUIInputHandler inputHandler;
+    protected final GlobalInputHandler inputHandler;
 
-    public TUIGameStatePane(GameTUI gameTUI) {
+    public TUIGameStatePane(GameTUI gameTUI, GlobalInputHandler inputHandler) {
         this.gameTUI = gameTUI;
-        this.inputHandler = new TUIInputHandler();
+        this.inputHandler = inputHandler;
     }
 
     public abstract String renderPane(int width, int height);

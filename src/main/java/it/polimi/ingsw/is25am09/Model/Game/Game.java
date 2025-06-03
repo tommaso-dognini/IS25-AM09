@@ -417,6 +417,8 @@ public class Game implements GameInterface, Serializable {
 
         sendGameStateToPlayer(player);
 
+        this.observerManager.updateAllStates();
+
         checkLastPlayerTimer();
         System.out.println("Player " + player.getName() + " has reconnected to game " + gameId);
     }
@@ -577,6 +579,13 @@ public class Game implements GameInterface, Serializable {
             // Controlla se è una riconnessione
             Player disconnectedPlayer = findDisconnectedPlayer(name);
             if (disconnectedPlayer != null) {
+                boolean connectionConfirmed = observerManager.confirmPlayerName(name);
+
+                if (!connectionConfirmed) {
+                    System.err.println("WARNING: No pending connection found for reconnection: " + name);
+                    return;
+                }
+
                 reconnectPlayer(disconnectedPlayer);
                 return;
             }

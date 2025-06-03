@@ -4,7 +4,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 public class TUIDialogHelper {
-    private static TUIInputHandler inputHandler = new TUIInputHandler();
+    private static GlobalInputHandler inputHandler = GlobalInputHandler.getInstance();
 
     public static void showErrorDialog(String title, String message) {
         TUIUtils.clearScreen();

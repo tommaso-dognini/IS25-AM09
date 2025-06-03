@@ -37,8 +37,11 @@ public class GameTUI implements UI {
 
     private GlobalInputHandler globalInputHandler;
 
-    private Thread displayThread;
     private Thread inputThread;
+
+    private boolean registrationPending = false;
+    private boolean registrationSuccess = false;
+    private final Object registrationLock = new Object();
 
     // Message queue for notifications
     private final Queue<String> messageQueue = new LinkedList<>();
@@ -56,9 +59,9 @@ public class GameTUI implements UI {
         this.internalState = new AtomicReference<>(0);
         this.localModel = new ConcurrentHashMap<>();
         this.statusPanel = new TUIStatusPanel();
-        this.mainGamePane = new TUIMainGamePane(this);
-        // USA il GlobalInputHandler passato da AppLauncher
         this.globalInputHandler = globalInputHandler;
+        this.mainGamePane = new TUIMainGamePane(this, this.globalInputHandler);
+
         this.inLobby = true;
         initLocalModel();
         setupTerminal();
@@ -209,8 +212,13 @@ public class GameTUI implements UI {
 
         try {
             if (messageSender != null) {
+                synchronized (registrationLock) {
+                    registrationPending = true;
+                    registrationSuccess = false;
+                }
+
                 messageSender.execute(addPlayerMessage);
-                startMainGameLoop();
+                showWaitingForRegistration(); // ❌ RIMUOVI: startMainGameLoop();
             } else {
                 TUIDialogHelper.showErrorDialog("Connection Error", "No connection to server");
                 System.exit(1);
@@ -221,36 +229,60 @@ public class GameTUI implements UI {
         }
     }
 
+    private void showWaitingForRegistration() {
+        System.out.println(TUIColors.BRIGHT_CYAN + "⚡ Connecting to space station..." + TUIColors.RESET);
+        System.out.println(TUIColors.BRIGHT_YELLOW + "Please wait while your registration is processed..." + TUIColors.RESET);
+
+        // Aspetta in un thread separato
+        new Thread(() -> {
+            boolean confirmed = false;
+            for (int i = 0; i < 10 && !confirmed; i++) { // Max 5 secondi
+                synchronized (registrationLock) {
+                    confirmed = registrationSuccess || !registrationPending;
+                }
+
+                if (confirmed)
+                {
+                    inLobby = false;
+                    break;
+                }
+
+                try {
+                    Thread.sleep(500);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+
+            synchronized (registrationLock) {
+                if (registrationSuccess) {
+                    // ✅ SOLO ORA avvia il main game loop
+                    playerName.set(tempPlayerName);
+                    commandProcessor.setPlayerName(tempPlayerName);
+                    startMainGameLoop();
+                } else {
+                    // Errore o timeout - torna al login
+                    tempPlayerName = null;
+                    System.out.println(TUIColors.RED + "Server unreachable or name already used, retry." + TUIColors.RESET);
+                    showLoginDialog();
+                }
+            }
+        }).start();
+    }
+
     private void startMainGameLoop() {
         running.set(true);
         playerName.set(tempPlayerName);
         commandProcessor.setPlayerName(tempPlayerName);
 
-        // Start display thread
-        displayThread = new Thread(this::displayLoop);
-        displayThread.setDaemon(true);
-        displayThread.setName("TUI-Display");
-        displayThread.start();
+        renderScreen();
 
         // Start input thread
         inputThread = new Thread(this::inputLoop);
         inputThread.setDaemon(true);
         inputThread.setName("TUI-Input");
         inputThread.start();
-    }
-
-    private void displayLoop() {
-        while (running.get()) {
-            try {
-                renderScreen();
-                Thread.sleep(100); // 10 FPS update rate
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
-            } catch (Exception e) {
-                System.err.println("Display error: " + e.getMessage());
-            }
-        }
     }
 
     private void inputLoop() {
@@ -271,8 +303,8 @@ public class GameTUI implements UI {
     private void renderScreen() {
         TUIUtils.clearScreen();
 
-        int terminalWidth = 80;  // Standard terminal width
-        int terminalHeight = 24; // Standard terminal height
+        int terminalWidth = 80;
+        int terminalHeight = 24;
 
         // Update status panel
         statusPanel.updateStatus(
@@ -298,9 +330,15 @@ public class GameTUI implements UI {
         System.out.println(); // Separator
 
         // Render main game pane
-        int gameAreaHeight = terminalHeight - statusPanelText.split("\n").length - 3;
+        int gameAreaHeight = terminalHeight - statusPanelText.split("\n").length - 6; // More space for commands
         String gamePaneText = mainGamePane.renderCurrentPane(terminalWidth, gameAreaHeight);
         System.out.println(gamePaneText);
+
+        // ✅ AGGIUNGI: Global commands section
+        System.out.println();
+        System.out.println(TUIColors.BOX_HORIZONTAL.repeat(terminalWidth));
+        System.out.println(renderGlobalCommands(terminalWidth));
+        System.out.println(TUIColors.BOX_HORIZONTAL.repeat(terminalWidth));
 
         // Input prompt
         System.out.println();
@@ -311,33 +349,149 @@ public class GameTUI implements UI {
 
     private void handleUserInput(String input) {
         if (inLobby && lobbyInterface != null) {
-            // Handle lobby commands separately
+            return;
+        }
+
+        if (input.isEmpty()) {
             return;
         }
 
         // Global commands
         if (input.equalsIgnoreCase("quit") || input.equalsIgnoreCase("exit")) {
             shutdown();
+            renderScreen();
             return;
         }
 
         if (input.equalsIgnoreCase("help")) {
-            showMessage("Global commands: quit, help, ship, refresh", TUIColors.BRIGHT_YELLOW);
+            showMessage("Global commands: quit, help, ship [player], refresh", TUIColors.BRIGHT_YELLOW);
+            renderScreen();
             return;
         }
 
+        if (input.toLowerCase().startsWith("ship ")) {
+            if (currentState.equals("WAITING")){
+                showMessage("Not available in waiting state", TUIColors.BRIGHT_YELLOW);
+                return;
+            }
+            String[] parts = input.split("\\s+", 2);
+            if (parts.length == 2) {
+                String targetPlayer = parts[1].trim();
+
+                if (targetPlayer.equalsIgnoreCase(getPlayerName())) {
+                    showShipBoard();
+                } else {
+                    showOtherPlayerShip(targetPlayer);
+                }
+                return;
+            }
+            renderScreen();
+        }
+
         if (input.equalsIgnoreCase("ship")) {
-            showShipBoard();
+            if (currentState.equals("WAITING")){
+                showMessage("Not available in waiting state", TUIColors.BRIGHT_YELLOW);
+                return;
+            }
+            showOtherPlayerShip(this.tempPlayerName);
+            renderScreen();
             return;
         }
 
         if (input.equalsIgnoreCase("refresh")) {
-            // Force screen refresh
+            renderScreen();
+            return;
+        }
+        // Delegate to current pane
+        mainGamePane.handleInput(input);
+    }
+
+    public void showOtherPlayerShip(String targetPlayerName) {
+        // Find the correct player name (case-insensitive)
+        Map<String, Object> localModel = getLocalModel();
+        Object otherShipBoardsObj = localModel.get("other_ship_boards");
+
+        if (targetPlayerName.equals(tempPlayerName))
+        {
+            TUIShipBoardView otherShipView = new TUIShipBoardView(this, tempPlayerName);
+            TUIUtils.clearScreen();
+            otherShipView.updateView();
+            otherShipView.display();
+
+            // Wait for user input to continue
+            showMessage("Press Enter to return to main view...", TUIColors.BRIGHT_YELLOW);
+            try {
+                System.in.read();
+            } catch (Exception e) {
+                // Ignore
+            }
             return;
         }
 
-        // Delegate to current pane
-        mainGamePane.handleInput(input);
+        if (!(otherShipBoardsObj instanceof Map)) {
+            showMessage("❌ No other player ships available", TUIColors.BRIGHT_RED);
+            return;
+        }
+
+        Map<String, Map<String, Object>> otherShipBoards = (Map<String, Map<String, Object>>) otherShipBoardsObj;
+        String actualPlayerName = null;
+
+        // Find matching player name (case-insensitive)
+        for (String playerName : otherShipBoards.keySet()) {
+            if (playerName.equalsIgnoreCase(targetPlayerName)) {
+                actualPlayerName = playerName;
+                break;
+            }
+        }
+
+        if (actualPlayerName == null) {
+            showMessage("❌ Player '" + targetPlayerName + "' not found", TUIColors.BRIGHT_RED);
+            showAvailablePlayerShips(otherShipBoards);
+            return;
+        }
+
+        Map<String, Object> shipBoardData = otherShipBoards.get(actualPlayerName);
+        if (shipBoardData == null || shipBoardData.isEmpty()) {
+            showMessage("❌ " + actualPlayerName + "'s ship data not available", TUIColors.BRIGHT_RED);
+            return;
+        }
+
+        // Create and display the other player's ship view
+        TUIShipBoardView otherShipView = new TUIShipBoardView(this, actualPlayerName);
+
+        TUIUtils.clearScreen();
+        otherShipView.updateView();
+        otherShipView.display();
+
+        // Wait for user input to continue
+        System.out.println(TUIColors.BRIGHT_YELLOW + "Press Enter to return to main view...");
+        try {
+            System.in.read();
+        } catch (Exception e) {
+            // Ignore
+        }
+    }
+
+    private void showAvailablePlayerShips(Map<String, Map<String, Object>> otherShipBoards) {
+        if (otherShipBoards.isEmpty()) {
+            showMessage("No other player ships available", TUIColors.BRIGHT_YELLOW);
+            return;
+        }
+
+        StringBuilder availableShips = new StringBuilder();
+        availableShips.append("Available ships: ");
+        boolean first = true;
+
+        for (String playerName : otherShipBoards.keySet()) {
+            Map<String, Object> shipData = otherShipBoards.get(playerName);
+            if (shipData != null && !shipData.isEmpty()) {
+                if (!first) availableShips.append(", ");
+                availableShips.append("'ship ").append(playerName.toLowerCase()).append("'");
+                first = false;
+            }
+        }
+
+        showMessage(availableShips.toString(), TUIColors.BRIGHT_CYAN);
     }
 
     public void processCommand(String action, Object... params) {
@@ -495,17 +649,54 @@ public class GameTUI implements UI {
         internalState.set(update.getInternalState());
 
         mainGamePane.showState(update.getGameState());
+        renderScreen();
     }
+
+    // In GameTUI.java, sostituisci il metodo handleGameUpdate() con questa versione:
 
     public void handleGameUpdate(GameUpdateMessage update) {
         if (inLobby && lobbyInterface != null &&
                 !"PLAYER_JOIN".equals(update.getMessageType()) &&
+                !"PLAYER_RECONNECTED".equals(update.getMessageType()) &&
                 !"REGISTRATION_ERROR".equals(update.getMessageType())) {
             lobbyInterface.handleLobbyResponse(update.getDescription());
             return;
         }
 
-        // Handle player registration
+        // ✅ Gestione separata per PLAYER_RECONNECTED
+        if ("PLAYER_RECONNECTED".equals(update.getMessageType())) {
+            Map<String, Object> modelUpdates = update.getModelUpdates();
+
+            // Controlla se la riconnessione riguarda questo player
+            if (update.getDescription() != null) {
+                String nameToCheck = tempPlayerName != null ? tempPlayerName : playerName.get();
+
+                if (nameToCheck != null && update.getDescription().contains(nameToCheck + " has reconnected")) {
+                    synchronized (registrationLock) {
+                        registrationSuccess = true;
+                        registrationPending = false;
+                        registrationLock.notify();
+                    }
+                }
+            }
+
+            // Aggiorna model per tutti
+            if (modelUpdates != null) {
+                for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
+                    updateLocalModel(entry.getKey(), entry.getValue());
+                }
+            }
+
+            // Mostra notifica
+            if (!inLobby) {
+                showMessage("🔄 " + update.getDescription(), TUIColors.BRIGHT_GREEN);
+            }
+
+            renderScreen();
+            return;
+        }
+
+        // ✅ Gestione normale per PLAYER_JOIN (solo nuovi player)
         if ("PLAYER_JOIN".equals(update.getMessageType()) ||
                 (update.getDescription() != null && update.getDescription().contains("join the game"))) {
 
@@ -513,23 +704,46 @@ public class GameTUI implements UI {
             if (modelUpdates.containsKey("players")) {
                 List<String> players = (List<String>) modelUpdates.get("players");
                 if (players != null && tempPlayerName != null && players.contains(tempPlayerName)) {
-                    playerName.set(tempPlayerName);
-                    commandProcessor.setPlayerName(tempPlayerName);
-                    inLobby = false;
-
-                    if (!running.get()) {
-                        startMainGameLoop();
+                    synchronized (registrationLock) {
+                        registrationSuccess = true;
+                        registrationPending = false;
+                        registrationLock.notify();
                     }
                 }
             }
-        }
 
-        if ("REGISTRATION_ERROR".equals(update.getMessageType())) {
-            TUIDialogHelper.showErrorDialog("Registration Error", update.getDescription());
-            showLoginDialog();
+            // Aggiorna model
+            if (modelUpdates != null) {
+                for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
+                    updateLocalModel(entry.getKey(), entry.getValue());
+                }
+            }
+
+            // Mostra notifica
+            if (!inLobby) {
+                showMessage(update.getMessageType() + ": " + update.getDescription(), TUIColors.BRIGHT_GREEN);
+            }
+
+            renderScreen();
             return;
         }
 
+        // ✅ Gestione errori di registrazione
+        if ("REGISTRATION_ERROR".equals(update.getMessageType()) ||
+                (update.getDescription() != null && update.getDescription().contains("Player name already exists"))) {
+            synchronized (registrationLock) {
+                registrationSuccess = false;
+                registrationPending = false;
+                registrationLock.notify();
+            }
+
+            if (!inLobby) {
+                showMessage("❌ Registration failed: " + update.getDescription(), TUIColors.BRIGHT_RED);
+            }
+            return;
+        }
+
+        // ✅ Gestione di tutti gli altri tipi di update
         // Update local model
         if (update.getModelUpdates() != null) {
             for (Map.Entry<String, Object> entry : update.getModelUpdates().entrySet()) {
@@ -541,6 +755,8 @@ public class GameTUI implements UI {
         if (!inLobby) {
             showMessage(update.getMessageType() + ": " + update.getDescription(), TUIColors.BRIGHT_GREEN);
         }
+
+        renderScreen();
     }
 
     private void updateLocalModel(String key, Object value) {
@@ -599,6 +815,48 @@ public class GameTUI implements UI {
 
     public void setConnectionFactory(ConnectionFactory factory) {
         this.connectionFactory = factory;
+    }
+
+    private String renderGlobalCommands(int width) {
+        StringBuilder commands = new StringBuilder();
+
+        // Title
+        commands.append(TUIColors.BRIGHT_YELLOW).append(TUIColors.BOLD)
+                .append("GLOBAL COMMANDS:").append(TUIColors.RESET).append(" ");
+
+        // Commands list
+        List<String> globalCommands = new ArrayList<>();
+        globalCommands.add(TUIColors.BRIGHT_RED + "'quit'" + TUIColors.RESET + " - Exit game");
+        globalCommands.add(TUIColors.BRIGHT_GREEN + "'help'" + TUIColors.RESET + " - Show help");
+        globalCommands.add(TUIColors.BRIGHT_CYAN + "'ship'" + TUIColors.RESET + " - Your spacecraft");
+
+        // Add other players' ships if available
+        Map<String, Object> localModel = getLocalModel();
+        Object otherShipBoardsObj = localModel.get("other_ship_boards");
+        if (otherShipBoardsObj instanceof Map) {
+            Map<String, Map<String, Object>> otherShipBoards = (Map<String, Map<String, Object>>) otherShipBoardsObj;
+            if (!otherShipBoards.isEmpty()) {
+                globalCommands.add(TUIColors.BRIGHT_PURPLE + "'ship <player>'" + TUIColors.RESET + " - Other ships: " + this.localModel.get("players"));
+            }
+        }
+
+        globalCommands.add(TUIColors.BRIGHT_BLUE + "'refresh'" + TUIColors.RESET + " - Refresh screen");
+
+        // Join commands in a single line or wrap if too long
+        String commandsText = String.join(" | ", globalCommands);
+        if (commandsText.length() > width - 20) {
+            // Wrap to multiple lines if too long
+            commands.append("\n");
+            for (int i = 0; i < globalCommands.size(); i++) {
+                if (i % 2 == 0 && i > 0) commands.append("\n");
+                commands.append(globalCommands.get(i));
+                if (i < globalCommands.size() - 1 && i % 2 == 0) commands.append(" | ");
+            }
+        } else {
+            commands.append(commandsText);
+        }
+
+        return commands.toString();
     }
 
 }

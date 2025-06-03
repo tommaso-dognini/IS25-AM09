@@ -489,7 +489,6 @@ public class GameGUI extends Application implements UI{
                         primaryStage.requestFocus();
 
                         Platform.runLater(() -> {
-                            onGameStateChanged("WAITING");
                             statusPanel.updateStatus();
                         });
                     } else {
@@ -710,6 +709,7 @@ public class GameGUI extends Application implements UI{
 
     // Handlers for different message types
     public void handleStateUpdate(StateUpdateMessage update) {
+        System.err.println("ricevuto");
         onGameStateChanged(update.getGameState());
         onCurrentPlayerChanged(update.getCurrentPlayer());
         onCurrentCardChanged(update.getCurrentCard(), update.getCurrentCardImage());
@@ -720,6 +720,7 @@ public class GameGUI extends Application implements UI{
         // Se siamo in lobby, inoltra i messaggi alla lobby interface
         if (inLobby && lobbyInterface != null &&
                 !"PLAYER_JOIN".equals(update.getMessageType()) &&
+                !"PLAYER_RECONNECTED".equals(update.getMessageType()) &&
                 !"REGISTRATION_ERROR".equals(update.getMessageType())) {
             lobbyInterface.handleLobbyResponse(update.getDescription());
             return;
@@ -743,21 +744,31 @@ public class GameGUI extends Application implements UI{
                     }
                 }
             }
-        }else if ("PLAYER_RECONNECTED".equals(update.getMessageType()) &&
-                update.getDescription().contains(commandProcessor.getPlayerName())) {
+        }else if ("PLAYER_RECONNECTED".equals(update.getMessageType())) {
+            Map<String, Object> modelUpdates = update.getModelUpdates();
 
-            // Assicurati che inLobby sia false
-            inLobby = false;
+            // Controlla se la riconnessione riguarda questo player
+            if (update.getDescription() != null) {
+                String nameToCheck = tempPlayerName != null ? tempPlayerName : playerName;
 
-            // Forza la chiusura di eventuali dialog aperti
-            Platform.runLater(() -> {
-                DialogHelper.closeCurrentDialogs();
+                if (nameToCheck != null && update.getDescription().contains(nameToCheck + " has reconnected")) {
+                    synchronized (registrationLock) {
+                        registrationSuccess = true;
+                        registrationPending = false;
+                        registrationLock.notify();
+                    }
+                }
+            }
 
-                // Aggiorna l'UI
-                primaryStage.setTitle("Galaxy Trucker - " + playerName + " (Reconnected)");
-                statusPanel.showNotification("🔄 Successfully reconnected!", javafx.scene.paint.Color.GREEN);
-                statusPanel.updateStatus();
-            });
+            // Aggiorna UI per tutti
+            Platform.runLater(() ->
+                    statusPanel.showNotification("🔄 " + update.getDescription(), Color.GREEN));
+
+            // Aggiorna model
+            for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
+                updateLocalModel(entry.getKey(), entry.getValue());
+            }
+            return;
         } else if ("REGISTRATION_ERROR".equals(update.getMessageType())) {
             synchronized (registrationLock) {
                 registrationSuccess = false;

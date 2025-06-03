@@ -8,21 +8,21 @@ public class TUIMainGamePane {
     private final Map<String, TUIGameStatePane> statePanes;
     private String currentState = "WAITING";
 
-    public TUIMainGamePane(GameTUI gameTUI) {
+    public TUIMainGamePane(GameTUI gameTUI, GlobalInputHandler globalInputHandler) {
         this.gameTUI = gameTUI;
         this.statePanes = new HashMap<>();
 
         // Initialize state panes
-//        statePanes.put("WAITING", new TUIWaitingPane(gameTUI));
-//        statePanes.put("ASSEMBLING", new TUIAssemblingPane(gameTUI));
-//        statePanes.put("SHIPCHECKING", new TUIShipCheckingPane(gameTUI));
-//        statePanes.put("INHABITANTSPLACING", new TUIInhabitantsPlacingPane(gameTUI));
-//        statePanes.put("LEAVE", new TUILeavePane(gameTUI));
-//        statePanes.put("DRAWING", new TUIDrawingPane(gameTUI));
-//        statePanes.put("TURN", new TUITurnPane(gameTUI));
-//        statePanes.put("ACTIVATE", new TUIActivatePane(gameTUI));
-//        statePanes.put("CHECKTURN", new TUICheckTurnPane(gameTUI));
-//        statePanes.put("REWARD", new TUIRewardPane(gameTUI));
+        statePanes.put("WAITING", new TUIWaitingPane(gameTUI, globalInputHandler));
+        statePanes.put("ASSEMBLING", new TUIAssemblingPane(gameTUI, globalInputHandler));
+//        statePanes.put("SHIPCHECKING", new TUIShipCheckingPane(gameTUI, globalInputHandler));
+//        statePanes.put("INHABITANTSPLACING", new TUIInhabitantsPlacingPane(gameTUI, globalInputHandler));
+//        statePanes.put("LEAVE", new TUILeavePane(gameTUI, globalInputHandler));
+//        statePanes.put("DRAWING", new TUIDrawingPane(gameTUI, globalInputHandler));
+//        statePanes.put("TURN", new TUITurnPane(gameTUI, globalInputHandler));
+//        statePanes.put("ACTIVATE", new TUIActivatePane(gameTUI, globalInputHandler));
+//        statePanes.put("CHECKTURN", new TUICheckTurnPane(gameTUI, globalInputHandler));
+//        statePanes.put("REWARD", new TUIRewardPane(gameTUI, globalInputHandler));
     }
 
     public void showState(String state) {
