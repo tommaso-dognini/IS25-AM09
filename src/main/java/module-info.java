@@ -43,13 +43,4 @@ module it.polimi.ingsw.is25am09 {
 
     // Client UI exports
     exports it.polimi.ingsw.is25am09.Client to javafx.graphics;
-
-    // Test and view component exports - required for UI testing
-    exports it.polimi.ingsw.is25am09.Client.Test to javafx.graphics;
-    exports it.polimi.ingsw.is25am09.Client.GUI.View to javafx.graphics;
-    exports it.polimi.ingsw.is25am09.Client.GUI.View.Components to javafx.graphics;
-    exports it.polimi.ingsw.is25am09.Client.GUI to javafx.graphics;
-    exports it.polimi.ingsw.is25am09.Client.TUI to javafx.graphics;
-    exports it.polimi.ingsw.is25am09.Client.TUI.View to javafx.graphics;
-    exports it.polimi.ingsw.is25am09.Client.GUI.Utils to javafx.graphics;
 }
