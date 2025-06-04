@@ -2439,7 +2439,13 @@ public class Game implements GameInterface, Serializable {
         }
 
     private void createDefaultShipboard(Player player) {
-        createShipboard0(player);
+        if (this.gameLevel == 2)
+        {
+            createShipboard0(player);
+        } else {
+            createShipboardProva(player);
+        }
+
         // Update player's shipboard and notify clients
         updateShipBoard(player);
     }
@@ -2748,6 +2754,256 @@ public class Game implements GameInterface, Serializable {
         c85 = new CannonComponent(map85, "/images/tiles/GT-new_tiles_16_for web103.jpg", (gameLevel==1));
         try {
             shipBoard.placeComponent(c85, 8, 5);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+    }
+
+    private void createShipboardProva(Player player) {
+
+        ShipBoard shipBoard = player.getShipBoard();
+
+        Map<Side,Integer> map89;
+        Map<Side,Integer> map99;
+        Map<Side,Integer> map58;
+        Map<Side,Integer> map68;
+        Map<Side,Integer> map88;
+        Map<Side,Integer> map98;
+        Map<Side,Integer> map57;
+        Map<Side,Integer> map67;
+        Map<Side,Integer> map77;
+        Map<Side,Integer> map87;
+        Map<Side,Integer> map66;
+        Map<Side,Integer> map76;
+        Map<Side,Integer> map86;
+        Map<Side,Integer> map97;
+
+        ShipComponent c89;
+        ShipComponent c99;
+        ShipComponent c58;
+        ShipComponent c68;
+        ShipComponent c88;
+        ShipComponent c98;
+        ShipComponent c57;
+        ShipComponent c67;
+        ShipComponent c77;
+        ShipComponent c87;
+        ShipComponent c66;
+        ShipComponent c76;
+        ShipComponent c86;
+        ShipComponent c97;
+
+        map89 = new HashMap<>();
+        map89.put(Side.NORTH, 3);
+        map89.put(Side.EAST, 0);
+        map89.put(Side.WEST, 1);
+        map89.put(Side.SOUTH, 0);
+        c89 = new EnergyHolderComponent(map89, "/images/tiles/GT-new_tiles_16_for web5.jpg", (gameLevel==1),2,2);
+        try {
+            c89.fillBattery();
+            shipBoard.placeComponent(c89, 8, 9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // OK
+
+        map58 = new HashMap<>();
+        map58.put(Side.NORTH, 0);
+        map58.put(Side.WEST, 3);
+        map58.put(Side.SOUTH, 1);
+        map58.put(Side.EAST, 0);
+        c58 = new ShieldComponent(map58, "/images/tiles/GT-new_tiles_16_for web155.jpg", (gameLevel==1), Side.SOUTH);
+        try {
+            c58.leftRotate();
+            c58.leftRotate();
+            shipBoard.placeComponent(c58, 5, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map68 = new HashMap<>();
+        map68.put(Side.WEST, 2);
+        map68.put(Side.EAST, 0);
+        map68.put(Side.NORTH, 0);
+        map68.put(Side.SOUTH, 0);
+        c68 = new SpecialHoldComponent(map68, "/images/tiles/GT-new_tiles_16_for web70.jpg", (gameLevel==1),2,null);
+        try {
+            shipBoard.placeComponent(c68, 6, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map88 = new HashMap<>();
+        map88.put(Side.NORTH, 1);
+        map88.put(Side.SOUTH, 0);
+        map88.put(Side.EAST, 3);
+        map88.put(Side.WEST, 3);
+        c88 = new ShipComponent(map88, "/images/tiles/GT-new_tiles_16_for web54.jpg", (gameLevel==1));
+        try {
+            c88.rightRotate();
+            shipBoard.placeComponent(c88, 8, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map98 = new HashMap<>();
+        map98.put(Side.NORTH, 0);
+        map98.put(Side.SOUTH, 1);
+        map98.put(Side.EAST, 2);
+        map98.put(Side.WEST, 3);
+        c98 = new SpecialHoldComponent(map98, "/images/tiles/GT-new_tiles_16_for web62.jpg", (gameLevel==1), 1,null);
+        try {
+            c98.rightRotate();
+            shipBoard.placeComponent(c98, 9, 8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map99 = new HashMap<>();
+        map99.put(Side.EAST, 1);
+        map99.put(Side.NORTH, 3);
+        map99.put(Side.SOUTH, 0);
+        map99.put(Side.WEST, 0);
+        c99 = new DoubleEngineComponent(map99, "/images/tiles/GT-new_tiles_16_for web95.jpg", (gameLevel==1));
+        try {
+            shipBoard.placeComponent(c99, 9, 9);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map57 = new HashMap<>();
+        map57.put(Side.WEST, 1);
+        map57.put(Side.EAST, 3);
+        map57.put(Side.SOUTH, 0);
+        map57.put(Side.NORTH, 3);
+        c57 = new ShipComponent(map57, "/images/tiles/GT-new_tiles_16_for web53.jpg", (gameLevel==1));
+        try {
+            c57.rightRotate();
+            c57.rightRotate();
+            shipBoard.placeComponent(c57, 5, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map67 = new HashMap<>();
+        map67.put(Side.WEST, 2);
+        map67.put(Side.EAST, 0);
+        map67.put(Side.NORTH, 2);
+        map67.put(Side.SOUTH, 1);
+        c67 = new HoldComponent(map67, "/images/tiles/GT-new_tiles_16_for web32.jpg", (gameLevel==1), 2,null);
+        try {
+            c67.rightRotate();
+            shipBoard.placeComponent(c67, 6, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        try {
+            shipBoard.removeComponent(7, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        map77 = new HashMap<>();
+        map77.put(Side.WEST, 3);
+        map77.put(Side.NORTH, 3);
+        map77.put(Side.SOUTH, 3);
+        map77.put(Side.EAST, 3);
+        List<InhabitantsType> list77 = new ArrayList<>();
+        list77.add(InhabitantsType.NORMAL);
+        list77.add(InhabitantsType.NORMAL);
+        c77 = new CabinComponent(map77, "/images/tiles/GT-new_tiles_16_for web52.jpg", (gameLevel==1), list77);
+        try {
+            shipBoard.placeComponent(c77, 7, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map87 = new HashMap<>();
+        map87.put(Side.WEST, 3);
+        map87.put(Side.NORTH, 1);
+        map87.put(Side.SOUTH, 2);
+        map87.put(Side.EAST, 0);
+        List<InhabitantsType> list87 = new ArrayList<>();
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        list87.add(InhabitantsType.NORMAL);
+        c87 = new CabinComponent(map87, "/images/tiles/GT-new_tiles_16_for web49.jpg", (gameLevel==1), list87);
+        try {
+            shipBoard.placeComponent(c87, 8, 7);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map66 = new HashMap<>();
+        map66.put(Side.WEST, 0);
+        map66.put(Side.SOUTH, 1);
+        map66.put(Side.NORTH, 2);
+        map66.put(Side.EAST, 2);
+        c66 = new EnergyHolderComponent(map66, "/images/tiles/GT-new_tiles_16_for web16.jpg", (gameLevel==1), 3,3);
+        try {
+            c66.fillBattery();
+            c66.leftRotate();
+            c66.leftRotate();
+            shipBoard.placeComponent(c66, 6, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map76 = new HashMap<>();
+        map76.put(Side.SOUTH, 0);
+        map76.put(Side.NORTH, 0);
+        map76.put(Side.WEST, 1);
+        map76.put(Side.EAST, 0);
+        c76 = new EnergyHolderComponent(map76, "/images/tiles/GT-new_tiles_16_for web17.jpg", (gameLevel==1), 3,3);
+        try {
+            c76.fillBattery();
+            c76.leftRotate();
+            shipBoard.placeComponent(c76, 7, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map86 = new HashMap<>();
+        map86.put(Side.SOUTH, 0);
+        map86.put(Side.NORTH, 0);
+        map86.put(Side.WEST, 1);
+        map86.put(Side.EAST, 2);
+        c86 = new SpecialHoldComponent(map86, "/images/tiles/GT-new_tiles_16_for web69.jpg", (gameLevel==1),2,null);
+        try {
+            c86.leftRotate();
+            shipBoard.placeComponent(c86, 8, 6);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } // ok
+
+        map97 = new HashMap<>();
+        map97.put(Side.SOUTH, 2);
+        map97.put(Side.NORTH, 0);
+        map97.put(Side.WEST, 0);
+        map97.put(Side.EAST, 0);
+        c97 = new CannonComponent(map97, "/images/tiles/GT-new_tiles_16_for web103.jpg", (gameLevel==1));
+        try {
+            shipBoard.placeComponent(c97, 9, 7);
         } catch (Exception e) {
             throw new RuntimeException(e);
         } // ok
