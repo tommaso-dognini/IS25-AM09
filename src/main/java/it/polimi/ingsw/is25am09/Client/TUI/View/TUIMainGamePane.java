@@ -42,6 +42,18 @@ public class TUIMainGamePane {
         TUIGameStatePane pane = statePanes.get(state);
         if (pane != null) {
             pane.updateState();
+
+            // Special handling for SHIPCHECKING state - check for pending error messages
+            if ("SHIPCHECKING".equals(state)) {
+                // Get any pending ship error message
+                String pendingError = gameTUI.getPendingShipErrorMessage();
+                if (pendingError != null && !pendingError.isEmpty()) {
+                    System.out.println("[DEBUG] Processing pending ship error message in showState");
+                    pane.processShipErrorMessage(pendingError);
+                } else {
+                    System.out.println("[DEBUG] No pending ship error message to process");
+                }
+            }
         } else {
             // Handle unknown states gracefully
             currentState = state; // Keep the state for fallback rendering

@@ -1436,7 +1436,7 @@ public class ShipBoard {
      * @throws Exception the exception
      */
     public void chooseIsolatedPart(int x, int y) throws Exception {
-        List<ShipComponent> connectedComponents = new ArrayList<ShipComponent>();
+        List<ShipComponent> connectedComponents;
         try {
             connectedComponents = getAllConnectedComponents(x - xCellsOfSet, y - yCellsOfSet);
         } catch (Exception e) {

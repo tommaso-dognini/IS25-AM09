@@ -2,6 +2,7 @@ package it.polimi.ingsw.is25am09.Client.TUI;
 
 import it.polimi.ingsw.is25am09.Client.CommandProcessor;
 import it.polimi.ingsw.is25am09.Client.ConnectionFactory.ConnectionFactory;
+import it.polimi.ingsw.is25am09.Client.GUI.View.GameStatePane;
 import it.polimi.ingsw.is25am09.Client.TUI.View.Components.TUIShipBoardView;
 import it.polimi.ingsw.is25am09.Client.TUI.Utils.GlobalInputHandler;
 import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIColors;
@@ -14,6 +15,7 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMe
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.Serializer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
+import javafx.application.Platform;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -41,6 +43,7 @@ public class GameTUI implements UI {
     private TUILobbyInterface lobbyInterface;
     private boolean inLobby = true;
     private String tempPlayerName;
+    private String pendingShipErrorMessage = null;
 
     private GlobalInputHandler globalInputHandler;
 
@@ -182,6 +185,12 @@ public class GameTUI implements UI {
             this.messageSender = connectionFactory.createMessageSender();
             showLoginDialog();
         }
+    }
+
+    public String getPendingShipErrorMessage() {
+        String message = pendingShipErrorMessage;
+        pendingShipErrorMessage = null;
+        return message;
     }
 
     private void showLobbyInterface() {
@@ -729,6 +738,40 @@ public class GameTUI implements UI {
             if (!inLobby) {
                 showMessage("❌ Registration failed: " + update.getDescription(), TUIColors.BRIGHT_RED);
             }
+            return;
+        }
+
+        if ("ASSEMBLING_BOARD_UPDATE".equals(update.getMessageType()) ||
+                "SHIP_BOARD_INIT".equals(update.getMessageType()) ||
+                "UPDATE_POSITIONS".equals(update.getMessageType()) ||
+                "POSITIONS_UPDATED".equals(update.getMessageType()) ||
+                "OTHER_PLAYER_UPDATED_SHIPBOARD".equals(update.getMessageType()) ||
+                "SHIP_BOARD_UPDATE".equals(update.getMessageType())) {
+            Map<String, Object> modelUpdates = update.getModelUpdates();
+            for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
+                updateLocalModel(entry.getKey(), entry.getValue());
+            }
+
+            if (mainGamePane != null) {
+                TUIGameStatePane currentPane = mainGamePane.getCurrentPane();
+                currentPane.updateAllPopupViews();
+            }
+            return;
+        }
+
+        if ("CONFIRM".equals(update.getMessageType()) &&
+                update.getDescription() != null &&
+                update.getDescription().contains("wrong components")) {
+
+            pendingShipErrorMessage = update.getDescription();
+
+            final String errorMsg = update.getDescription();
+            Platform.runLater(() -> {
+                if (mainGamePane != null) {
+                    TUIGameStatePane currentPane = mainGamePane.getCurrentPane();
+                    currentPane.processShipErrorMessage(errorMsg);
+                }
+            });
             return;
         }
 
