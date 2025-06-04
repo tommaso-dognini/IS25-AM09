@@ -65,10 +65,6 @@ public class TUIDialogHelper {
                 TUIColors.BOX_HORIZONTAL.repeat(width - 2) +
                 TUIColors.BOX_T_LEFT);
 
-        System.out.println(TUIColors.DOUBLE_VERTICAL +
-                TUIUtils.centerText("[Press ENTER to continue]", width - 2) +
-                TUIColors.DOUBLE_VERTICAL);
-
         System.out.println(TUIColors.DOUBLE_BOTTOM_LEFT +
                 TUIColors.DOUBLE_HORIZONTAL.repeat(width - 2) +
                 TUIColors.DOUBLE_BOTTOM_RIGHT);

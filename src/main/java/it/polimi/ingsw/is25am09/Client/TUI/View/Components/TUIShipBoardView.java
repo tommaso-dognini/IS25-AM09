@@ -75,9 +75,6 @@ public class TUIShipBoardView extends TUIGameViewManager.TUIComponentView {
         drawEnhancedShipGrid();
         System.out.println();
         displayShipStatus();
-
-        System.out.println("\n" + TUIColors.BRIGHT_CYAN + TUIColors.BOLD +
-                TUIUtils.centerText("Press ENTER to continue...", 80) + TUIColors.RESET);
     }
 
     private void displayShipStatusLine() {

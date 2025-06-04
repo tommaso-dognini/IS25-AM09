@@ -323,9 +323,6 @@ public class TUIAssemblingPane extends TUIGameStatePane {
                 System.out.println(line);
             }
         }
-
-        System.out.println();
-        System.out.println(TUIColors.BRIGHT_GREEN + "Press Enter to continue..." + TUIColors.RESET);
     }
 
     private boolean hasComponentInHand() {

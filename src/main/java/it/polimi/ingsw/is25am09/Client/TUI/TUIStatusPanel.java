@@ -189,21 +189,6 @@ public class TUIStatusPanel {
             }
         }
 
-        // Ship buttons info
-        if (showExtendedInfo) {
-            panel.append(TUIColors.BOX_T_RIGHT)
-                    .append(TUIColors.BOX_HORIZONTAL.repeat(width - 2))
-                    .append(TUIColors.BOX_T_LEFT).append("\n");
-
-            panel.append(TUIColors.DOUBLE_VERTICAL).append(" ")
-                    .append(TUIColors.BRIGHT_BLUE).append("Commands: ")
-                    .append(TUIColors.RESET).append("'ship' to view your ship");
-
-            remaining = width - 4 - "Commands: 'ship' to view your ship".length();
-            panel.append(" ".repeat(Math.max(0, remaining)))
-                    .append(" ").append(TUIColors.DOUBLE_VERTICAL).append("\n");
-        }
-
         // Notification area
         String notification = notificationMessage.get();
         if (!notification.isEmpty()) {

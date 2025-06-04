@@ -50,15 +50,6 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
         // Ridotto il margine superiore per fare spazio all'header
         VBox.setMargin(shipBoardView, new Insets(150, 0, 180, 0)); // Top, Right, Bottom, Left
 
-        // Create instructions label with improved styling
-        Label instructionsLabel = new Label(
-                "Check your ship for invalid components. Right-click on a component to remove it if needed.");
-        instructionsLabel.setWrapText(true);
-        instructionsLabel.setFont(Font.font("System", FontWeight.NORMAL, 16));
-        instructionsLabel.setTextFill(Color.WHITE);
-        instructionsLabel.setMaxWidth(700);
-        instructionsLabel.setPadding(new Insets(10, 0, 10, 0));
-
         // Error message container
         errorContainer = new VBox(10);
         errorContainer.setAlignment(Pos.CENTER);
@@ -181,7 +172,6 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
         mainContainer.setAlignment(Pos.TOP_CENTER);
         mainContainer.getChildren().addAll(
                 titleLabel,
-                instructionsLabel,
                 shipBoardView,
                 manualRemovalBox,  // AGGIUNGI QUESTA RIGA
                 errorContainer

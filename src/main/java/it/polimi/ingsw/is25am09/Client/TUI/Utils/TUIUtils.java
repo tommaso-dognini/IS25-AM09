@@ -162,4 +162,49 @@ public class TUIUtils {
 
         return background.toString();
     }
+
+    public static String padCenter(String text, int width) {
+        if (text.length() >= width) {
+            return text.substring(0, width);
+        }
+        int totalPadding = width - text.length();
+        int leftPadding = totalPadding / 2;
+        int rightPadding = totalPadding - leftPadding;
+        return " ".repeat(leftPadding) + text + " ".repeat(rightPadding);
+    }
+
+    public static String truncateText(String text, int maxLength) {
+        if (text == null) return "";
+        if (text.length() <= maxLength) return text;
+        return text.substring(0, maxLength - 3) + "...";
+    }
+
+    public static String wrapText(String text, int width) {
+        if (text == null || text.length() <= width) {
+            return text;
+        }
+
+        StringBuilder wrapped = new StringBuilder();
+        String[] words = text.split(" ");
+        int currentLineLength = 0;
+
+        for (String word : words) {
+            if (currentLineLength + word.length() + 1 > width) {
+                if (wrapped.length() > 0) {
+                    wrapped.append("\n");
+                }
+                wrapped.append(word);
+                currentLineLength = word.length();
+            } else {
+                if (wrapped.length() > 0 && currentLineLength > 0) {
+                    wrapped.append(" ");
+                    currentLineLength++;
+                }
+                wrapped.append(word);
+                currentLineLength += word.length();
+            }
+        }
+
+        return wrapped.toString();
+    }
 }

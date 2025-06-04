@@ -564,7 +564,9 @@ public class GameTUI implements UI {
         System.out.println(TUIColors.STELLAR_YELLOW + TUIColors.BOLD +
                 "Thanks for playing Galaxy Trucker!" + TUIColors.RESET);
 
+
         System.exit(0);
+        renderScreen();
     }
 
     // UI interface implementations

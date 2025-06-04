@@ -83,6 +83,11 @@ public class TUIColors {
     public static final String NEBULA_PINK = "\033[38;5;205m";
     public static final String ASTEROID_GRAY = "\033[38;5;244m";
 
+    public static final String BRIGHT_GOLD = "\033[38;5;220m";
+    public static final String DARK_GOLD = "\033[38;5;178m";
+    public static final String SILVER = "\033[38;5;250m";
+    public static final String BRIGHT_ORANGE = "\033[38;5;208m";
+
     public static String moveCursor(int row, int col) {
         return String.format("\033[%d;%dH", row, col);
     }
