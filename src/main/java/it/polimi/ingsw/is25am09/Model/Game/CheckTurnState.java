@@ -541,7 +541,6 @@ public class CheckTurnState implements State {
                     {
                         this.game.setState(this.game.getStatesMap().get("DRAWING"));
                     }
-                     
                 }
                 else {
                     // get the current penalty
