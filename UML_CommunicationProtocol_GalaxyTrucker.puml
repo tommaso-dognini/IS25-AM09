@@ -1,0 +1,609 @@
+@startuml UML_CommunicationProtocol_GalaxyTrucker
+title Galaxy Trucker - Communication Protocol Architecture
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor LightBlue
+  BorderColor DarkBlue
+  ArrowColor DarkBlue
+}
+skinparam stereotypeCBackgroundColor LightGreen
+skinparam interfaceBackgroundColor LightYellow
+
+' ========== SERVER LAYER ==========
+package "SERVER LAYER" <<Frame>> {
+  
+  class UnifiedGameServer <<MainServer>> {
+    -socketServer: SocketServer
+    -rmiServer: RmiServer
+    -gameManager: GameManager
+    -running: boolean
+    
+    +UnifiedGameServer()
+    +start(): void
+    +stop(): void
+    +isRunning(): boolean
+    +getGameManager(): GameManager
+  }
+  
+  class GameManager <<Singleton>> {
+    -{static} instance: GameManager
+    -activeGames: Map<String, GameController>
+    -lobbyConnections: Map<String, VirtualView>
+    -running: boolean
+    
+    -{static} getInstance(): GameManager
+    +addToLobby(String, VirtualView): void
+    +removeFromLobby(String): void
+    +routeLobbyMessage(String, GameMessage): void
+    +createGame(String, int): boolean
+    +getGame(String): GameController
+    +gameExists(String): boolean
+    +removeGame(String): void
+    +shutdown(): void
+    -getGamesList(): List<GameInfo>
+    -handleListGames(VirtualView): void
+    -handleCreateGame(VirtualView, String, int): void
+    -handleJoinGame(String, VirtualView, String): void
+  }
+  
+  class GameInfo <<DataClass>> {
+    +gameId: String
+    +currentPlayers: int
+    +status: String
+    +joinable: boolean
+    +gameLevel: int
+    
+    +GameInfo(String, int, String, boolean, int)
+    +getGameId(): String
+    +getCurrentPlayers(): int
+    +getStatus(): String
+    +isJoinable(): boolean
+    +getGameLevel(): int
+  }
+}
+
+' ========== COMMUNICATION ABSTRACTIONS ==========
+package "COMMUNICATION ABSTRACTIONS" <<Frame>> {
+  
+  interface VirtualView <<ClientInterface>> {
+    +showStateUpdate(StateUpdateMessage): void
+    +showGameUpdate(GameUpdateMessage): void
+    +reportError(String): void
+    +getConnectionId(): String
+    +isConnected(): boolean
+    +closeConnection(): void
+  }
+  
+  interface VirtualServer <<ServerInterface>> {
+    +sendMessage(GameMessage): void
+    +sendLobbyMessage(GameMessage): void
+    +isConnected(): boolean
+    +closeConnection(): void
+  }
+  
+  interface ServerSerializerInterface <<SerializationContract>> {
+    +createJoinCommand(String, String): GameMessage
+    +createStartGameCommand(String): GameMessage
+    +createPlaceComponentCommand(String, String, int, int): GameMessage
+    +createPickComponentCommand(String, String): GameMessage
+    +createRotateHandlingComponentCommand(String, String, boolean): GameMessage
+    +createAddResourcesCommand(String, String, int, int, ResourceType, int): GameMessage
+    +createActivateShieldCommand(String, String, int, int): GameMessage
+    +createAcceptCommand(String, String): GameMessage
+    +createDeclineCommand(String, String): GameMessage
+    ' ... Altri 40+ factory methods per comandi di gioco
+  }
+  
+  interface ClientSerializerInterface <<SerializationContract>> {
+    +createStateUpdateMessage(String, String, String, String, int): StateUpdateMessage
+    +createGameUpdateMessage(String, boolean, Map<String, Object>): GameUpdateMessage
+    +createErrorMessage(String): String
+  }
+  
+  class Serializer <<UnifiedSerializer>> {
+    -objectMapper: ObjectMapper
+    
+    +Serializer()
+    +toJson(Object): String
+    +fromJson(String, Class<T>): T
+    +validateMessage(String): boolean
+    +parseCommand(String): GameMessage
+    +serializeUpdate(Object): String
+    ' Implementa tutti i metodi delle interfacce
+  }
+}
+
+' ========== MESSAGE OBJECTS ==========
+package "MESSAGE LAYER" <<Frame>> {
+  
+  class GameMessage <<BaseMessage>> {
+    -messageId: String
+    -action: String
+    -playerName: String
+    -gameId: String
+    -parameters: Map<String, Object>
+    -timestamp: long
+    
+    +GameMessage()
+    +GameMessage(String, String, String, String)
+    +getMessageId(): String
+    +getAction(): String
+    +getPlayerName(): String
+    +getGameId(): String
+    +getParameters(): Map<String, Object>
+    +addParameter(String, Object): void
+    +getParameter(String): Object
+    +getTimestamp(): long
+    +isValid(): boolean
+  }
+  
+  class StateUpdateMessage <<StateMessage>> {
+    -currentState: String
+    -currentPlayer: String
+    -currentCard: String
+    -currentCardImage: String
+    -internalState: int
+    -gamePhase: String
+    
+    +StateUpdateMessage()
+    +StateUpdateMessage(String, String, String, String, int)
+    +getCurrentState(): String
+    +getCurrentPlayer(): String
+    +getCurrentCard(): String
+    +getCurrentCardImage(): String
+    +getInternalState(): int
+    +getGamePhase(): String
+    +setCurrentState(String): void
+    +setCurrentPlayer(String): void
+    +setCurrentCard(String): void
+  }
+  
+  class GameUpdateMessage <<ModelMessage>> {
+    -messageType: String
+    -targetPlayer: String
+    -broadcastToAll: boolean
+    -data: Map<String, Object>
+    -timestamp: long
+    -sequenceNumber: int
+    
+    +GameUpdateMessage()
+    +GameUpdateMessage(String, boolean, Map<String, Object>)
+    +getMessageType(): String
+    +getTargetPlayer(): String
+    +isBroadcastToAll(): boolean
+    +getData(): Map<String, Object>
+    +getTimestamp(): long
+    +getSequenceNumber(): int
+    +setTargetPlayer(String): void
+    +addData(String, Object): void
+    +isPersonalized(): boolean
+  }
+}
+
+' ========== SOCKET IMPLEMENTATION ==========
+package "SOCKET TCP IMPLEMENTATION" <<Frame>> {
+  
+  class SocketServer <<SocketListener>> {
+    -listenSocket: ServerSocket
+    -gameManager: GameManager
+    -serializer: Serializer
+    -clients: List<SocketClientHandler>
+    -port: int = 5002
+    -running: boolean
+    -acceptorThread: Thread
+    
+    +SocketServer(GameManager, Serializer, int)
+    +startServer(): void
+    +stopServer(): void
+    +runServer(): void
+    +getPort(): int
+    +isRunning(): boolean
+    +getConnectedClients(): int
+    -generateConnectionId(): String
+    -cleanupClient(SocketClientHandler): void
+  }
+  
+  class SocketClientHandler <<SocketConnection>> {
+    -socket: Socket
+    -bufferedReader: BufferedReader
+    -printWriter: PrintWriter
+    -serializer: Serializer
+    -gameManager: GameManager
+    -connectionId: String
+    -playerName: String
+    -currentGameId: String
+    -inLobby: boolean = true
+    -lastMessageTime: long
+    -heartbeatTimeout: int = 30000
+    -running: boolean
+    
+    +SocketClientHandler(Socket, Serializer, GameManager, String)
+    +runVirtualView(): void
+    +getConnectionId(): String
+    +getPlayerName(): String
+    +getCurrentGameId(): String
+    +isInLobby(): boolean
+    +getLastMessageTime(): long
+    +isConnected(): boolean
+    +closeConnection(): void
+    +showStateUpdate(StateUpdateMessage): void
+    +showGameUpdate(GameUpdateMessage): void
+    +reportError(String): void
+    -processMessage(String): void
+    -checkHeartbeat(): boolean
+    -sendMessage(String): void
+    -sendUpdate(String): void
+    -sendError(String): void
+    -sendHeartbeatAck(): void
+    -cleanup(): void
+  }
+  
+  class VirtualViewSocket <<SocketAdapter>> {
+    -handler: SocketClientHandler
+    
+    +VirtualViewSocket(SocketClientHandler)
+    +showStateUpdate(StateUpdateMessage): void
+    +showGameUpdate(GameUpdateMessage): void
+    +reportError(String): void
+    +getConnectionId(): String
+    +isConnected(): boolean
+    +closeConnection(): void
+  }
+  
+  class VirtualServerSocket <<SocketServerAdapter>> {
+    -socket: Socket
+    -printWriter: PrintWriter
+    -serializer: Serializer
+    -connected: boolean
+    
+    +VirtualServerSocket(Socket, Serializer)
+    +sendMessage(GameMessage): void
+    +sendLobbyMessage(GameMessage): void
+    +isConnected(): boolean
+    +closeConnection(): void
+    -sendJsonMessage(String): void
+  }
+}
+
+' ========== RMI IMPLEMENTATION ==========
+package "RMI IMPLEMENTATION" <<Frame>> {
+  
+  interface VirtualServerRmi <<RemoteInterface>> {
+    +registerClient(String, VirtualViewRmi): void
+    +unregisterClient(String): void
+    +execute(GameMessage): void
+    +heartbeat(String): void
+  }
+  
+  interface VirtualViewRmi <<RemoteCallbackInterface>> {
+    +showStateUpdate(StateUpdateMessage): void
+    +showGameUpdate(GameUpdateMessage): void
+    +reportError(String): void
+    +ping(): void
+  }
+  
+  class RmiServer <<RmiServerImpl>> {
+    -gameManager: GameManager
+    -registry: Registry
+    -port: int = 1099
+    -serverName: String = "GalaxyTruckerRMI"
+    -clients: Map<String, RmiClientHandler>
+    -cleanupExecutor: ScheduledExecutorService
+    -running: boolean
+    
+    +RmiServer(GameManager)
+    +startServer(): void
+    +stopServer(): void
+    +registerClient(String, VirtualViewRmi): void
+    +unregisterClient(String): void
+    +execute(GameMessage): void
+    +heartbeat(String): void
+    +getConnectedClients(): int
+    +isRunning(): boolean
+    -generateClientId(): String
+    -startPeriodicCleanup(): void
+    -cleanupDeadConnections(): void
+    -forceUnregisterClient(String): void
+  }
+  
+  class RmiClientHandler <<RmiConnection>> {
+    -clientCallback: VirtualViewRmi
+    -gameManager: GameManager
+    -connectionId: String
+    -playerName: String
+    -currentGameId: String
+    -inLobby: boolean = true
+    -lastMessageTime: long
+    -heartbeatTimeout: int = 30000
+    
+    +RmiClientHandler(String, VirtualViewRmi, GameManager)
+    +getConnectionId(): String
+    +getPlayerName(): String
+    +getCurrentGameId(): String
+    +isInLobby(): boolean
+    +getLastMessageTime(): long
+    +updateHeartbeat(): void
+    +isConnectionDead(): boolean
+    +showStateUpdate(StateUpdateMessage): void
+    +showGameUpdate(GameUpdateMessage): void
+    +reportError(String): void
+    +isConnected(): boolean
+    +closeConnection(): void
+    -testConnection(): boolean
+    -cleanup(): void
+  }
+  
+  class VirtualViewRmiAdapter <<RmiAdapter>> {
+    -handler: RmiClientHandler
+    
+    +VirtualViewRmiAdapter(RmiClientHandler)
+    +showStateUpdate(StateUpdateMessage): void
+    +showGameUpdate(GameUpdateMessage): void
+    +reportError(String): void
+    +getConnectionId(): String
+    +isConnected(): boolean
+    +closeConnection(): void
+  }
+  
+  class LobbyRmiConnection <<RmiLobbyWrapper>> {
+    -handler: RmiClientHandler
+    
+    +LobbyRmiConnection(RmiClientHandler)
+    +showStateUpdate(StateUpdateMessage): void
+    +showGameUpdate(GameUpdateMessage): void
+    +reportError(String): void
+    +getConnectionId(): String
+    +isConnected(): boolean
+    +closeConnection(): void
+  }
+}
+
+' ========== CLIENT FACTORY PATTERN ==========
+package "CLIENT CONNECTION FACTORY" <<Frame>> {
+  
+  interface ConnectionFactory <<FactoryInterface>> {
+    +createConnection(UI): void
+    +createGUIConnection(GameGUI): void
+    +createCLIConnection(GameTUI): void
+    +getUpdateQueue(): ServerUpdateQueue
+    +getUpdateListener(): ServerUpdateListener
+    +closeConnection(): void
+    +createMessageSender(): VirtualServer
+  }
+  
+  class SocketConnectionFactory <<SocketFactory>> {
+    -host: String
+    -port: int
+    -socket: Socket
+    -serverHandler: SocketServerHandler
+    -guiUpdateQueue: ServerUpdateQueue
+    -cliUpdateListener: ServerUpdateListener
+    -listenerThread: Thread
+    -heartbeatTimer: Timer
+    -heartbeatInterval: int = 15000
+    -connected: boolean
+    
+    +SocketConnectionFactory(String, int)
+    +createConnection(UI): void
+    +createGUIConnection(GameGUI): void
+    +createCLIConnection(GameTUI): void
+    +getUpdateQueue(): ServerUpdateQueue
+    +getUpdateListener(): ServerUpdateListener
+    +closeConnection(): void
+    +createMessageSender(): VirtualServer
+    -startHeartbeat(): void
+    -stopHeartbeat(): void
+    -sendHeartbeat(): void
+    -checkConnection(): boolean
+  }
+  
+  class RmiConnectionFactory <<RmiFactory>> {
+    -host: String
+    -port: int
+    -rmiServer: VirtualServerRmi
+    -updateQueue: ServerUpdateQueue
+    -updateListener: ServerUpdateListener
+    -clientCallback: VirtualViewRmi
+    -clientId: String
+    -heartbeatTimer: Timer
+    -heartbeatInterval: int = 15000
+    -connected: boolean
+    
+    +RmiConnectionFactory(String, int)
+    +createConnection(UI): void
+    +createGUIConnection(GameGUI): void
+    +createCLIConnection(GameTUI): void
+    +getUpdateQueue(): ServerUpdateQueue
+    +getUpdateListener(): ServerUpdateListener
+    +closeConnection(): void
+    +createMessageSender(): VirtualServer
+    -lookupRmiServer(): VirtualServerRmi
+    -generateClientId(): String
+    -startHeartbeat(): void
+    -stopHeartbeat(): void
+    -sendHeartbeat(): void
+  }
+  
+  class GuiCallback <<RmiGuiCallback>> {
+    -updateQueue: ServerUpdateQueue
+    
+    +GuiCallback(ServerUpdateQueue)
+    +showStateUpdate(StateUpdateMessage): void
+    +showGameUpdate(GameUpdateMessage): void
+    +reportError(String): void
+    +ping(): void
+  }
+  
+  class CliCallback <<RmiCliCallback>> {
+    -updateListener: ServerUpdateListener
+    
+    +CliCallback(ServerUpdateListener)
+    +showStateUpdate(StateUpdateMessage): void
+    +showGameUpdate(GameUpdateMessage): void
+    +reportError(String): void
+    +ping(): void
+  }
+  
+  class ServerWrapper <<ClientServerWrapper>> {
+    -rmiServer: VirtualServerRmi
+    -clientId: String
+    
+    +ServerWrapper(VirtualServerRmi, String)
+    +sendMessage(GameMessage): void
+    +sendLobbyMessage(GameMessage): void
+    +isConnected(): boolean
+    +closeConnection(): void
+  }
+}
+
+' ========== PROTOCOL SPECIFICATIONS ==========
+note as ProtocolNote
+**SOCKET TCP PROTOCOL SPECIFICATION**
+
+**Client → Server Messages:**
+```
+<JSON_SERIALIZED_GAME_MESSAGE>
+heartbeat
+```
+
+**Server → Client Messages:**
+```
+update
+<JSON_SERIALIZED_UPDATE_MESSAGE>
+
+error
+<ERROR_MESSAGE>
+
+heartbeat_ack
+```
+
+**Connection Lifecycle:**
+1. TCP Connection established
+2. Handler created with unique ID: "socket_{timestamp}_{counter}"
+3. Client starts heartbeat (15s interval)
+4. Server monitors timeout (30s)
+5. Message exchange via JSON serialization
+6. Cleanup on disconnection/timeout
+
+**RMI PROTOCOL SPECIFICATION**
+
+**Remote Interfaces:**
+- VirtualServerRmi (Server-side)
+- VirtualViewRmi (Client-side callback)
+
+**Connection Lifecycle:**
+1. Client lookup RMI Registry (port 1099)
+2. Client calls registerClient(clientId, callback)
+3. Server creates RmiClientHandler
+4. Client starts heartbeat (15s interval)
+5. Server monitors timeout (30s)
+6. Direct method invocations
+7. Cleanup on disconnection/timeout
+
+**Heartbeat Systems:**
+- Socket: Text messages "heartbeat" / "heartbeat_ack"
+- RMI: Method calls heartbeat(clientId) / ping()
+- Both: 15s interval, 30s timeout
+end note
+
+' ========== MAIN RELATIONSHIPS ==========
+
+' Server Layer relationships
+UnifiedGameServer *-- SocketServer
+UnifiedGameServer *-- RmiServer
+UnifiedGameServer *-- GameManager
+GameManager ..> GameInfo
+
+' Communication Abstractions
+VirtualView <|.. VirtualViewSocket
+VirtualView <|.. VirtualViewRmiAdapter
+VirtualServer <|.. VirtualServerSocket
+VirtualServer <|.. ServerWrapper
+ServerSerializerInterface <|.. Serializer
+ClientSerializerInterface <|.. Serializer
+
+' Socket Implementation relationships
+SocketServer *-- SocketClientHandler
+SocketServer *-- GameManager
+SocketServer *-- Serializer
+SocketClientHandler *-- VirtualViewSocket
+SocketClientHandler --> VirtualServerSocket
+VirtualViewSocket --> SocketClientHandler
+
+' RMI Implementation relationships
+RmiServer ..|> VirtualServerRmi
+RmiServer *-- RmiClientHandler
+RmiServer *-- GameManager
+RmiClientHandler *-- VirtualViewRmiAdapter
+RmiClientHandler --> VirtualViewRmi
+VirtualViewRmiAdapter --> RmiClientHandler
+LobbyRmiConnection --> RmiClientHandler
+
+' Client Factory relationships
+ConnectionFactory <|.. SocketConnectionFactory
+ConnectionFactory <|.. RmiConnectionFactory
+SocketConnectionFactory --> VirtualServerSocket
+RmiConnectionFactory --> VirtualServerRmi
+RmiConnectionFactory +-- GuiCallback
+RmiConnectionFactory +-- CliCallback
+RmiConnectionFactory +-- ServerWrapper
+
+' Message relationships
+GameMessage <-- Serializer
+StateUpdateMessage <-- Serializer
+GameUpdateMessage <-- Serializer
+
+' Protocol Flow relationships
+SocketServer --> VirtualView : "creates handlers"
+RmiServer --> VirtualView : "creates handlers"
+GameManager --> VirtualView : "routes to lobby/game"
+VirtualServer --> GameManager : "sends commands"
+
+' Heartbeat relationships
+SocketClientHandler --> SocketClientHandler : "monitors heartbeat"
+RmiClientHandler --> RmiClientHandler : "monitors heartbeat"
+SocketConnectionFactory --> SocketServer : "sends heartbeat"
+RmiConnectionFactory --> RmiServer : "sends heartbeat"
+
+' ========== ARCHITECTURAL FLOW ==========
+
+note as FlowNote
+**COMMUNICATION FLOW ARCHITECTURE**
+
+**1. Server Startup:**
+   - UnifiedGameServer starts SocketServer (port 5002) and RmiServer (port 1099)
+   - GameManager singleton initialized
+   - Both protocols ready for client connections
+
+**2. Client Connection (Socket):**
+   - Client establishes TCP connection
+   - SocketServer creates SocketClientHandler
+   - Handler gets unique ID and enters lobby
+   - Heartbeat exchange starts (15s interval)
+
+**3. Client Connection (RMI):**
+   - Client lookup RMI registry
+   - Client calls registerClient() with callback
+   - RmiServer creates RmiClientHandler
+   - Handler wraps client callback and enters lobby
+   - Heartbeat exchange starts (15s interval)
+
+**4. Lobby Operations:**
+   - Both protocols use same GameManager.routeLobbyMessage()
+   - Commands: listGames, createGame, joinGame
+   - Handler state transitions from lobby to game
+
+**5. Game Operations:**
+   - GameController receives commands via VirtualView
+   - Command pattern executes game logic
+   - Observer pattern broadcasts updates
+   - Both protocols receive same StateUpdateMessage/GameUpdateMessage
+
+**6. Disconnection Handling:**
+   - Heartbeat timeout (30s) or explicit disconnection
+   - Handler cleanup removes from lobby/game
+   - Game continues if other players connected
+   - Automatic resource cleanup
+end note
+
+@enduml

@@ -1,0 +1,1115 @@
+@startuml UML_Client_GalaxyTrucker
+title Galaxy Trucker - Client Architecture UML Diagram
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor LightBlue
+  BorderColor DarkBlue
+  ArrowColor DarkBlue
+}
+skinparam stereotypeCBackgroundColor LightGreen
+skinparam interfaceBackgroundColor LightYellow
+
+' ========== MAIN CONTROLLER ==========
+class AppLauncher <<Launcher>> {
+  -{static} connectionFactory: ConnectionFactory
+  -{static} appArgs: String[]
+  -{static} selectedGameId: String
+  -{static} globalInputHandler: GlobalInputHandler
+  -{static} PRIMARY_COLOR: String
+  -{static} SECONDARY_COLOR: String
+  -{static} ACCENT_COLOR: String
+  -{static} BACKGROUND_COLOR: String
+  -{static} TEXT_COLOR: String
+  -{static} HOVER_COLOR: String
+  -{static} ICON_SIZE: int
+  
+  +{static} main(String[]): void
+  +start(Stage): void
+  +stop(): void
+  -{static} selectConnectionType(): String
+  -{static} launchInterface(String, String[]): void
+  -{static} displayWelcomeMessage(): void
+  -{static} displayConnectionOptions(): void
+  -{static} displayInterfaceOptions(): void
+  -{static} clearScreen(): void
+}
+
+class CommandProcessor {
+  -serializer: Serializer
+  -playerName: String
+  -commandSyntax: Map<String, String>
+  
+  +CommandProcessor()
+  +parseCommand(String): GameMessage
+  +createMessage(String, String, Object...): GameMessage
+  +setPlayerName(String): void
+  +getPlayerName(): String
+  +getCommandSyntax(): Map<String, String>
+  -toInt(String): int
+  -toBool(String): boolean
+  -toResourceType(String): ResourceType
+  -toInhabitantType(String): InhabitantsType
+  -validateAbandonedShipCommand(String[]): boolean
+  -validatePiratesCommand(String[]): boolean
+  -validateMeteorShowerCommand(String[]): boolean
+  -validateWarZoneCommand(String[]): boolean
+  -validateEpidemyCommand(String[]): boolean
+  -validateSlaversCommand(String[]): boolean
+  -validateSmugglersCommand(String[]): boolean
+  -validatePlanetsCommand(String[]): boolean
+}
+
+' ========== UI INTERFACE AND IMPLEMENTATIONS ==========
+interface UI {
+  +initialize(ConnectionFactory): void
+  +setServer(VirtualServer): void
+  +run(): void
+  +handleStateUpdate(StateUpdateMessage): void
+  +createConnectionWith(ConnectionFactory): void
+  +handleGameUpdate(GameUpdateMessage): void
+  +reportError(String): void
+}
+
+class GameGUI <<GUI>> {
+  -commandProcessor: CommandProcessor
+  -playerName: String
+  -tempPlayerName: String
+  -running: boolean
+  -inLobby: boolean
+  -primaryStage: Stage
+  -root: BorderPane
+  -statusPanel: StatusPanel
+  -gamePane: MainGamePane
+  -currentState: String
+  -currentPlayer: String
+  -currentCard: String
+  -internalState: int
+  -localModel: Map<String, Object>
+  -connectionFactory: ConnectionFactory
+  -updateQueue: ServerUpdateQueue
+  -lobbyInterface: GUILobbyInterface
+  
+  +start(Stage): void
+  +initialize(ConnectionFactory): void
+  +setServer(VirtualServer): void
+  +run(): void
+  +handleStateUpdate(StateUpdateMessage): void
+  +createConnectionWith(ConnectionFactory): void
+  +handleGameUpdate(GameUpdateMessage): void
+  +reportError(String): void
+  +processCommand(String, Object...): void
+  +showUpdate(Object): void
+  +getPlayerName(): String
+  +setPlayerName(String): void
+  +getCurrentState(): String
+  +getCurrentPlayer(): String
+  +getCurrentCard(): String
+  +getLocalModel(): Map<String, Object>
+  +updateLocalModel(String, Object): void
+  +isValidCommand(String): boolean
+  +isValidState(String): boolean
+  +getInternalState(): int
+  +setInternalState(int): void
+  -validateCommandForState(String, String): boolean
+  -updateGamePane(): void
+  -setupMainLayout(): void
+  -handleDisconnection(): void
+}
+
+class GameTUI <<TUI>> {
+  -commandProcessor: CommandProcessor
+  -running: AtomicBoolean
+  -playerName: AtomicReference<String>
+  -localModel: Map<String, Object>
+  -statusPanel: TUIStatusPanel
+  -mainGamePane: TUIMainGamePane
+  -globalInputHandler: GlobalInputHandler
+  -server: VirtualServer
+  -updateListener: ServerUpdateListener
+  
+  +initialize(ConnectionFactory): void
+  +setServer(VirtualServer): void
+  +run(): void
+  +handleStateUpdate(StateUpdateMessage): void
+  +createConnectionWith(ConnectionFactory): void
+  +handleGameUpdate(GameUpdateMessage): void
+  +reportError(String): void
+  +showUpdate(String): void
+  +getPlayerName(): String
+  +setPlayerName(String): void
+  +getCurrentState(): String
+  +getLocalModel(): Map<String, Object>
+  +updateLocalModel(String, Object): void
+  +isRunning(): boolean
+  +shutdown(): void
+  -processUserInput(): void
+  -displayMainMenu(): void
+  -handleCommand(String): void
+}
+
+' ========== CONNECTION FACTORY PATTERN ==========
+package "ConnectionFactory" {
+  interface ConnectionFactory {
+    +createConnection(UI): void
+    +getUpdateQueue(): ServerUpdateQueue
+    +getUpdateListener(): ServerUpdateListener
+    +closeConnection(): void
+    +createMessageSender(): VirtualServer
+    +createGUIConnection(GameGUI): void
+    +createCLIConnection(GameTUI): void
+  }
+
+  class SocketConnectionFactory {
+    -host: String
+    -port: int
+    -serverHandler: SocketServerHandler
+    -guiUpdateQueue: ServerUpdateQueue
+    -cliUpdateListener: ServerUpdateListener
+    -socket: Socket
+    -listenerThread: Thread
+    -heartbeatTimer: Timer
+    -connected: boolean
+    
+    +SocketConnectionFactory(String, int)
+    +createConnection(UI): void
+    +getUpdateQueue(): ServerUpdateQueue
+    +getUpdateListener(): ServerUpdateListener
+    +closeConnection(): void
+    +createMessageSender(): VirtualServer
+    +createGUIConnection(GameGUI): void
+    +createCLIConnection(GameTUI): void
+    -startHeartbeat(): void
+    -stopHeartbeat(): void
+    -checkConnection(): boolean
+  }
+
+  class RmiConnectionFactory {
+    -host: String
+    -port: int
+    -rmiServer: VirtualServerRmi
+    -updateQueue: ServerUpdateQueue
+    -updateListener: ServerUpdateListener
+    -clientCallback: VirtualViewRmi
+    -heartbeatTimer: Timer
+    -connected: boolean
+    
+    +RmiConnectionFactory(String, int)
+    +createConnection(UI): void
+    +getUpdateQueue(): ServerUpdateQueue
+    +getUpdateListener(): ServerUpdateListener
+    +closeConnection(): void
+    +createMessageSender(): VirtualServer
+    +createGUIConnection(GameGUI): void
+    +createCLIConnection(GameTUI): void
+    -startHeartbeat(): void
+    -stopHeartbeat(): void
+  }
+
+  class GuiCallback <<Inner Class>> {
+    +GuiCallback(ServerUpdateQueue)
+    +sendGameUpdate(GameUpdateMessage): void
+    +sendStateUpdate(StateUpdateMessage): void
+    +sendError(String): void
+  }
+  
+  class CliCallback <<Inner Class>> {
+    +CliCallback(ServerUpdateListener)
+    +sendGameUpdate(GameUpdateMessage): void
+    +sendStateUpdate(StateUpdateMessage): void
+    +sendError(String): void
+  }
+  
+  class ServerWrapper <<Inner Class>> {
+    +ServerWrapper(VirtualServerRmi)
+    +sendMessage(GameMessage): void
+    +sendLobbyMessage(GameMessage): void
+  }
+}
+
+' ========== GUI COMPONENTS ==========
+package "GUI" {
+  class DialogHelper <<Utility>> {
+    -{static} DIALOG_WIDTH: double
+    -{static} DIALOG_HEIGHT: double
+    -{static} ANIMATION_DURATION: double
+    
+    +{static} showErrorDialog(String, String): void
+    +{static} showWaitingDialog(String, String, BooleanSupplier, Stage): Consumer<Boolean>
+    +{static} showStyledDialog(String, String, Stage): boolean
+    -{static} createStyledButton(String, EventHandler<ActionEvent>): Button
+    -{static} applyDialogAnimation(Dialog<?>): void
+    -{static} createLoadingAnimation(): Node
+  }
+
+  class LoginDialog {
+    -dialog: Dialog<String>
+    -nameField: TextField
+    -animatedElements: List<Node>
+    
+    +LoginDialog()
+    +showAndWait(): Optional<String>
+    +getName(): String
+    -createDialogContent(): DialogPane
+    -setupValidation(): void
+    -applyAnimations(): void
+  }
+
+  class StatusPanel {
+    -gameGUI: GameGUI
+    -stateLabel: Label
+    -playerLabel: Label
+    -cardLabel: Label
+    -turnLabel: Label
+    -shipButtonsContainer: FlowPane
+    -notificationLabel: Label
+    -timeline: Timeline
+    
+    +StatusPanel(GameGUI)
+    +updateStatus(): void
+    +updatePositions(): void
+    +updateShipButtons(): void
+    +showNotification(String, Color): void
+    +clearNotification(): void
+    -createStatusBar(): HBox
+    -createShipButtons(): FlowPane
+    -createNotificationArea(): VBox
+    -styleStatusElements(): void
+  }
+
+  class GUILobbyInterface {
+    -server: VirtualServer
+    -selectedGameId: String
+    -gamesListArea: TextArea
+    -gameLevelChoice: ComboBox<String>
+    -refreshButton: Button
+    -createButton: Button
+    -joinButton: Button
+    -animationTimeline: Timeline
+    
+    +GUILobbyInterface(VirtualServer)
+    +showLobby(Stage): CompletableFuture<String>
+    +handleLobbyResponse(String): void
+    +refreshGamesList(): void
+    +getSelectedGameId(): String
+    -createLobbyLayout(): VBox
+    -createGamesList(): VBox
+    -createGameControls(): HBox
+    -setupAnimations(): void
+    -styleComponents(): void
+  }
+
+  class ServerUpdateQueue {
+    -updateQueue: BlockingQueue<ServerUpdate>
+    -processingThread: Thread
+    -gameGUI: GameGUI
+    -running: boolean
+    
+    +ServerUpdateQueue(GameGUI)
+    +addUpdate(ServerUpdate): void
+    +start(): void
+    +stop(): void
+    +size(): int
+    -processUpdates(): void
+  }
+
+  abstract class ServerUpdate <<Inner Class>> {
+    +abstract process(GameGUI): void
+  }
+  
+  class GameUpdateMessage <<Inner Class>> {
+    -update: GameUpdateMessage
+    +GameUpdateMessage(GameUpdateMessage)
+    +process(GameGUI): void
+  }
+  
+  class StateUpdateMessage <<Inner Class>> {
+    -update: StateUpdateMessage
+    +StateUpdateMessage(StateUpdateMessage)
+    +process(GameGUI): void
+  }
+  
+  class ErrorMessage <<Inner Class>> {
+    -message: String
+    +ErrorMessage(String)
+    +process(GameGUI): void
+  }
+}
+
+' ========== GUI VIEW COMPONENTS ==========
+package "GUI.View" {
+  class ActivatePane {
+    -gameGUI: GameGUI
+    -rootPane: VBox
+    -instructionsLabel: Label
+    -currentCard: String
+    
+    +ActivatePane(GameGUI)
+    +updatePane(): void
+    +getCurrentCard(): String
+    +showInstructions(String): void
+    -createLayout(): VBox
+    -setupEventHandlers(): void
+  }
+
+  class AssemblingPane {
+    -gameGUI: GameGUI
+    -rootPane: BorderPane
+    -assemblingBoardView: AssemblingBoardView
+    -handledComponentView: HandledComponentView
+    -bookedComponentsView: BookedComponentsView
+    -skipButton: Button
+    -finishButton: Button
+    
+    +AssemblingPane(GameGUI)
+    +updatePane(): void
+    +getAssemblingBoardView(): AssemblingBoardView
+    +getHandledComponentView(): HandledComponentView
+    +getBookedComponentsView(): BookedComponentsView
+    -createLayout(): BorderPane
+    -createControlButtons(): HBox
+    -setupEventHandlers(): void
+  }
+
+  class CheckTurnPane {
+    -gameGUI: GameGUI
+    -rootPane: VBox
+    -turnOrderLabel: Label
+    -positionsLabel: Label
+    
+    +CheckTurnPane(GameGUI)
+    +updatePane(): void
+    +updateTurnOrder(): void
+    +updatePositions(): void
+    -createLayout(): VBox
+  }
+
+  class DrawingPane {
+    -gameGUI: GameGUI
+    -rootPane: VBox
+    -drawButton: Button
+    -cardPilesView: HBox
+    -selectedPileIndex: int
+    
+    +DrawingPane(GameGUI)
+    +updatePane(): void
+    +drawFirstCard(): void
+    +checkCardPile(int): void
+    -createLayout(): VBox
+    -createCardPiles(): HBox
+    -setupEventHandlers(): void
+  }
+
+  class GameStatePane {
+    -gameGUI: GameGUI
+    -rootPane: VBox
+    -currentStateLabel: Label
+    -playersInfoArea: TextArea
+    
+    +GameStatePane(GameGUI)
+    +updatePane(): void
+    +updatePlayersInfo(): void
+    -createLayout(): VBox
+  }
+
+  class InhabitantsPlacingPane {
+    -gameGUI: GameGUI
+    -rootPane: BorderPane
+    -shipBoardView: ShipBoardView
+    -inhabitantTypeChoice: ComboBox<InhabitantsType>
+    -finishButton: Button
+    
+    +InhabitantsPlacingPane(GameGUI)
+    +updatePane(): void
+    +placeInhabitant(int, int): void
+    +removeInhabitant(int, int): void
+    +finishPlacing(): void
+    -createLayout(): BorderPane
+    -createControls(): VBox
+    -setupEventHandlers(): void
+  }
+
+  class LeavePane {
+    -gameGUI: GameGUI
+    -rootPane: VBox
+    -messageLabel: Label
+    -continueButton: Button
+    -quitButton: Button
+    
+    +LeavePane(GameGUI)
+    +updatePane(): void
+    +continueGame(): void
+    +quitGame(): void
+    -createLayout(): VBox
+    -setupEventHandlers(): void
+  }
+
+  class MainGamePane {
+    -gameGUI: GameGUI
+    -stackPane: StackPane
+    -currentPane: Node
+    -activatePane: ActivatePane
+    -assemblingPane: AssemblingPane
+    -checkTurnPane: CheckTurnPane
+    -drawingPane: DrawingPane
+    -gameStatePane: GameStatePane
+    -inhabitantsPlacingPane: InhabitantsPlacingPane
+    -leavePane: LeavePane
+    -popUpView: PopUpView
+    -rewardPane: RewardPane
+    -shipCheckingPane: ShipCheckingPane
+    -turnPane: TurnPane
+    -waitingPane: WaitingPane
+    
+    +MainGamePane(GameGUI)
+    +updatePane(): void
+    +showPane(String): void
+    +getCurrentPane(): Node
+    +hideAllPanes(): void
+    -createAllPanes(): void
+    -setupTransitions(): void
+  }
+
+  class PopUpView {
+    -gameGUI: GameGUI
+    -popup: Popup
+    -contentPane: VBox
+    -messageLabel: Label
+    -acceptButton: Button
+    -declineButton: Button
+    
+    +PopUpView(GameGUI)
+    +showPopup(String, boolean): void
+    +hidePopup(): void
+    +isShowing(): boolean
+    -createPopupContent(): VBox
+    -setupEventHandlers(): void
+    -applyAnimations(): void
+  }
+
+  class RewardPane {
+    -gameGUI: GameGUI
+    -rootPane: VBox
+    -rewardLabel: Label
+    -acceptButton: Button
+    -declineButton: Button
+    -planetChoice: ComboBox<String>
+    
+    +RewardPane(GameGUI)
+    +updatePane(): void
+    +acceptReward(): void
+    +declineReward(): void
+    +choosePlanet(String): void
+    -createLayout(): VBox
+    -setupEventHandlers(): void
+  }
+
+  class ShipCheckingPane {
+    -gameGUI: GameGUI
+    -rootPane: BorderPane
+    -shipBoardView: ShipBoardView
+    -statusLabel: Label
+    -chooseBestButton: Button
+    
+    +ShipCheckingPane(GameGUI)
+    +updatePane(): void
+    +chooseBestShip(): void
+    +updateShipStatus(): void
+    -createLayout(): BorderPane
+    -setupEventHandlers(): void
+  }
+
+  class TurnPane {
+    -gameGUI: GameGUI
+    -rootPane: VBox
+    -cardImageView: ImageView
+    -cardInfoLabel: Label
+    -actionButtonsPane: HBox
+    
+    +TurnPane(GameGUI)
+    +updatePane(): void
+    +updateCardDisplay(): void
+    +createActionButtons(): void
+    -createLayout(): VBox
+    -setupEventHandlers(): void
+  }
+
+  class WaitingPane {
+    -gameGUI: GameGUI
+    -rootPane: VBox
+    -playersListArea: TextArea
+    -startButton: Button
+    -leaveButton: Button
+    -refreshButton: Button
+    
+    +WaitingPane(GameGUI)
+    +updatePane(): void
+    +startGame(): void
+    +leaveGame(): void
+    +refreshPlayersList(): void
+    -createLayout(): VBox
+    -setupEventHandlers(): void
+  }
+}
+
+' ========== GUI COMPONENTS ==========
+package "GUI.View.Components" {
+  class AssemblingBoardView {
+    -gameGUI: GameGUI
+    -canvas: Canvas
+    -cellSize: int
+    -flippedComponents: List<Map<String, Object>>
+    -selectedX: int
+    -selectedY: int
+    -imageCache: Map<String, Image>
+    
+    +AssemblingBoardView(GameGUI)
+    +updateView(): void
+    +handleClick(double, double): void
+    +selectComponent(int, int): void
+    +clearSelection(): void
+    +getSelectedComponent(): Map<String, Object>
+    -drawGrid(): void
+    -drawComponents(): void
+    -drawSelection(): void
+    -loadImage(String): Image
+  }
+
+  class BookedComponentsView {
+    -gameGUI: GameGUI
+    -componentsBox: VBox
+    -bookedComponents: List<Map<String, Object>>
+    -selectedIndex: int
+    
+    +BookedComponentsView(GameGUI)
+    +updateView(): void
+    +selectComponent(int): void
+    +removeSelectedComponent(): void
+    +getSelectedComponent(): Map<String, Object>
+    +hasSelection(): boolean
+    -createComponentButtons(): void
+    -setupEventHandlers(): void
+  }
+
+  class HandledComponentView {
+    -gameGUI: GameGUI
+    -canvas: Canvas
+    -handledComponent: Map<String, Object>
+    -bookButton: Button
+    -rotateLeftButton: Button
+    -rotateRightButton: Button
+    -throwButton: Button
+    -gameLevel: int
+    
+    +HandledComponentView(GameGUI)
+    +updateView(): void
+    +rotateComponent(boolean): void
+    +bookComponent(): void
+    +throwComponent(): void
+    +hasComponent(): boolean
+    -drawComponent(): void
+    -createControlButtons(): void
+    -setupEventHandlers(): void
+    -updateButtonVisibility(): void
+  }
+
+  class ShipBoardView {
+    -gameGUI: GameGUI
+    -canvas: Canvas
+    -player: String
+    -shipBoardData: Map<String, Object>
+    -grid: List<List<Map<String, Object>>>
+    -usableGrid: List<List<Boolean>>
+    -selectedX: int
+    -selectedY: int
+    -resourceMapsPane: VBox
+    -shipStatusPane: VBox
+    
+    +ShipBoardView(GameGUI, String)
+    +updateView(): void
+    +handleClick(double, double): void
+    +placeComponent(int, int): void
+    +removeComponent(int, int): void
+    +rotateComponent(int, int, boolean): void
+    +addResources(int, int, ResourceType, int): void
+    +removeResources(int, int, ResourceType, int): void
+    +placeInhabitant(int, int, InhabitantsType): void
+    +removeInhabitant(int, int): void
+    +activateShield(int, int): void
+    +activateDoubleCannon(int, int): void
+    -drawGrid(): void
+    -drawComponents(): void
+    -drawSelection(): void
+    -updateResourceMaps(): void
+    -updateShipStatus(): void
+  }
+}
+
+' ========== GUI UTILITIES ==========
+package "GUI.Utils" {
+  enum Color {
+    RESET
+    BLACK
+    RED
+    GREEN
+    YELLOW
+    BLUE
+    PURPLE
+    CYAN
+    WHITE
+    BRIGHT_BLACK
+    BRIGHT_RED
+    BRIGHT_GREEN
+    BRIGHT_YELLOW
+    BRIGHT_BLUE
+    BRIGHT_PURPLE
+    BRIGHT_CYAN
+    BRIGHT_WHITE
+    
+    -code: String
+    +Color(String)
+    +getCode(): String
+    +toString(): String
+  }
+}
+
+' ========== TUI COMPONENTS ==========
+package "TUI" {
+  class ServerUpdateListener {
+    -gameTUI: GameTUI
+    -running: boolean
+    
+    +ServerUpdateListener(GameTUI)
+    +onGameUpdate(GameUpdateMessage): void
+    +onStateUpdate(StateUpdateMessage): void
+    +onError(String): void
+    +start(): void
+    +stop(): void
+    +isRunning(): boolean
+  }
+
+  class TUIDialogHelper <<Utility>> {
+    +{static} showErrorDialog(String): void
+    +{static} showInfoDialog(String): void
+    +{static} showWaitingDialog(String): void
+    +{static} clearScreen(): void
+    +{static} moveCursor(int, int): void
+    +{static} hideCursor(): void
+    +{static} showCursor(): void
+  }
+
+  class TUILobbyInterface {
+    -server: VirtualServer
+    -selectedGameId: String
+    -globalInputHandler: GlobalInputHandler
+    
+    +TUILobbyInterface(VirtualServer, GlobalInputHandler)
+    +showLobby(): String
+    +handleLobbyResponse(String): void
+    +refreshGamesList(): void
+    +getSelectedGameId(): String
+    -displayGames(List<String>): void
+    -handleUserInput(): void
+  }
+
+  class TUILoginDialog {
+    -globalInputHandler: GlobalInputHandler
+    
+    +TUILoginDialog(GlobalInputHandler)
+    +getPlayerName(): String
+    -validateName(String): boolean
+    -displayLoginPrompt(): void
+  }
+
+  class TUIStatusPanel {
+    -gameTUI: GameTUI
+    -lastState: String
+    -lastPlayer: String
+    -lastCard: String
+    
+    +TUIStatusPanel(GameTUI)
+    +updateStatus(): void
+    +updatePositions(): void
+    +showNotification(String): void
+    +clearStatus(): void
+    -displayStatus(): void
+    -formatStatusLine(String, String): String
+  }
+}
+
+' ========== TUI UTILS ==========
+package "TUI.Utils" {
+  class GlobalInputHandler <<Singleton>> {
+    -{static} instance: GlobalInputHandler
+    -scanner: Scanner
+    -inputBuffer: BlockingQueue<String>
+    -inputThread: Thread
+    -running: boolean
+    
+    -{static} getInstance(): GlobalInputHandler
+    -GlobalInputHandler()
+    +getInput(): String
+    +getInput(String): String
+    +getInputWithTimeout(int): String
+    +hasInput(): boolean
+    +clearBuffer(): void
+    +shutdown(): void
+    -startInputThread(): void
+    -stopInputThread(): void
+  }
+
+  class TUIColors <<Utility>> {
+    +{static} RESET: String
+    +{static} BLACK: String
+    +{static} RED: String
+    +{static} GREEN: String
+    +{static} YELLOW: String
+    +{static} BLUE: String
+    +{static} PURPLE: String
+    +{static} CYAN: String
+    +{static} WHITE: String
+    
+    +{static} colorize(String, String): String
+    +{static} bold(String): String
+    +{static} underline(String): String
+    +{static} background(String, String): String
+  }
+
+  class TUIUtils <<Utility>> {
+    +{static} clearScreen(): void
+    +{static} moveCursor(int, int): void
+    +{static} hideCursor(): void
+    +{static} showCursor(): void
+    +{static} getTerminalSize(): Dimension
+    +{static} centerText(String, int): String
+    +{static} createBorder(int, int): String
+    +{static} createProgressBar(int, int, int): String
+    +{static} formatTable(String[][], int[]): String
+  }
+}
+
+' ========== TUI VIEW COMPONENTS ==========
+package "TUI.View" {
+  class TUIAssemblingPane {
+    -gameTUI: GameTUI
+    -assemblingBoardView: TUIAssemblingBoardView
+    -handledComponentView: TUIHandledComponentView
+    -bookedComponentsView: TUIBookedComponentsView
+    
+    +TUIAssemblingPane(GameTUI)
+    +updatePane(): void
+    +displayInstructions(): void
+    +handleUserInput(String): void
+    +getAssemblingBoardView(): TUIAssemblingBoardView
+    +getHandledComponentView(): TUIHandledComponentView
+    +getBookedComponentsView(): TUIBookedComponentsView
+  }
+
+  class TUICheckTurnPane {
+    -gameTUI: GameTUI
+    
+    +TUICheckTurnPane(GameTUI)
+    +updatePane(): void
+    +displayTurnOrder(): void
+    +displayPositions(): void
+    +handleUserInput(String): void
+  }
+
+  class TUIDrawingPane {
+    -gameTUI: GameTUI
+    -selectedPileIndex: int
+    
+    +TUIDrawingPane(GameTUI)
+    +updatePane(): void
+    +displayCardPiles(): void
+    +drawFirstCard(): void
+    +checkCardPile(int): void
+    +handleUserInput(String): void
+  }
+
+  class TUIGameStatePane {
+    -gameTUI: GameTUI
+    
+    +TUIGameStatePane(GameTUI)
+    +updatePane(): void
+    +displayGameState(): void
+    +displayPlayersInfo(): void
+    +handleUserInput(String): void
+  }
+
+  class TUIGameViewManager {
+    -gameTUI: GameTUI
+    -currentPane: String
+    -assemblingPane: TUIAssemblingPane
+    -checkTurnPane: TUICheckTurnPane
+    -drawingPane: TUIDrawingPane
+    -gameStatePane: TUIGameStatePane
+    -inhabitantsPlacingPane: TUIInhabitantsPlacingPane
+    -leavePane: TUILeavePane
+    -mainGamePane: TUIMainGamePane
+    -rewardPane: TUIRewardPane
+    -shipCheckingPane: TUIShipCheckingPane
+    -waitingPane: TUIWaitingPane
+    
+    +TUIGameViewManager(GameTUI)
+    +updateView(): void
+    +showPane(String): void
+    +getCurrentPane(): String
+    +handleUserInput(String): void
+    -createAllPanes(): void
+  }
+
+  class TUIInhabitantsPlacingPane {
+    -gameTUI: GameTUI
+    -shipBoardView: TUIShipBoardView
+    -selectedInhabitantType: InhabitantsType
+    
+    +TUIInhabitantsPlacingPane(GameTUI)
+    +updatePane(): void
+    +displayInstructions(): void
+    +placeInhabitant(int, int): void
+    +removeInhabitant(int, int): void
+    +finishPlacing(): void
+    +handleUserInput(String): void
+  }
+
+  class TUILeavePane {
+    -gameTUI: GameTUI
+    
+    +TUILeavePane(GameTUI)
+    +updatePane(): void
+    +displayOptions(): void
+    +continueGame(): void
+    +quitGame(): void
+    +handleUserInput(String): void
+  }
+
+  class TUIMainGamePane {
+    -gameTUI: GameTUI
+    -viewManager: TUIGameViewManager
+    
+    +TUIMainGamePane(GameTUI)
+    +updatePane(): void
+    +getViewManager(): TUIGameViewManager
+    +handleUserInput(String): void
+    -displayMainInterface(): void
+  }
+
+  class TUIRewardPane {
+    -gameTUI: GameTUI
+    -availablePlanets: List<String>
+    
+    +TUIRewardPane(GameTUI)
+    +updatePane(): void
+    +displayReward(): void
+    +acceptReward(): void
+    +declineReward(): void
+    +choosePlanet(String): void
+    +handleUserInput(String): void
+  }
+
+  class TUIShipCheckingPane {
+    -gameTUI: GameTUI
+    -shipBoardView: TUIShipBoardView
+    
+    +TUIShipCheckingPane(GameTUI)
+    +updatePane(): void
+    +displayShipStatus(): void
+    +chooseBestShip(): void
+    +handleUserInput(String): void
+  }
+
+  class TUIWaitingPane {
+    -gameTUI: GameTUI
+    
+    +TUIWaitingPane(GameTUI)
+    +updatePane(): void
+    +displayPlayersList(): void
+    +startGame(): void
+    +leaveGame(): void
+    +refreshPlayersList(): void
+    +handleUserInput(String): void
+  }
+}
+
+' ========== TUI VIEW COMPONENTS ==========
+package "TUI.View.Components" {
+  class TUIAssemblingBoardView {
+    -gameTUI: GameTUI
+    -flippedComponents: List<Map<String, Object>>
+    -selectedX: int
+    -selectedY: int
+    
+    +TUIAssemblingBoardView(GameTUI)
+    +updateView(): void
+    +displayGrid(): void
+    +selectComponent(int, int): void
+    +clearSelection(): void
+    +getSelectedComponent(): Map<String, Object>
+    +handleInput(String): void
+    -drawGrid(): void
+    -drawComponents(): void
+    -formatComponent(Map<String, Object>): String
+  }
+
+  class TUIBookedComponentsView {
+    -gameTUI: GameTUI
+    -bookedComponents: List<Map<String, Object>>
+    -selectedIndex: int
+    
+    +TUIBookedComponentsView(GameTUI)
+    +updateView(): void
+    +displayComponents(): void
+    +selectComponent(int): void
+    +removeSelectedComponent(): void
+    +getSelectedComponent(): Map<String, Object>
+    +hasSelection(): boolean
+    +handleInput(String): void
+    -formatComponentList(): String
+  }
+
+  class TUIHandledComponentView {
+    -gameTUI: GameTUI
+    -handledComponent: Map<String, Object>
+    
+    +TUIHandledComponentView(GameTUI)
+    +updateView(): void
+    +displayComponent(): void
+    +rotateComponent(boolean): void
+    +bookComponent(): void
+    +throwComponent(): void
+    +hasComponent(): boolean
+    +handleInput(String): void
+    -formatComponent(): String
+    -displayControls(): void
+  }
+
+  class TUIShipBoardView {
+    -gameTUI: GameTUI
+    -player: String
+    -shipBoardData: Map<String, Object>
+    -grid: List<List<Map<String, Object>>>
+    -usableGrid: List<List<Boolean>>
+    -selectedX: int
+    -selectedY: int
+    
+    +TUIShipBoardView(GameTUI, String)
+    +updateView(): void
+    +displayGrid(): void
+    +selectCell(int, int): void
+    +placeComponent(int, int): void
+    +removeComponent(int, int): void
+    +rotateComponent(int, int, boolean): void
+    +addResources(int, int, ResourceType, int): void
+    +removeResources(int, int, ResourceType, int): void
+    +placeInhabitant(int, int, InhabitantsType): void
+    +removeInhabitant(int, int): void
+    +activateShield(int, int): void
+    +activateDoubleCannon(int, int): void
+    +handleInput(String): void
+    -drawGrid(): void
+    -drawComponents(): void
+    -formatCell(int, int): String
+    -displayResourceMaps(): void
+    -displayShipStatus(): void
+  }
+}
+
+' ========== MAIN RELATIONSHIPS ==========
+
+' UI Pattern
+UI <|.. GameGUI
+UI <|.. GameTUI
+
+' Main controller relationships
+AppLauncher --> ConnectionFactory
+AppLauncher --> GameGUI
+AppLauncher --> GameTUI
+AppLauncher --> GlobalInputHandler
+
+' Command processing
+GameGUI *-- CommandProcessor
+GameTUI *-- CommandProcessor
+CommandProcessor --> Serializer
+CommandProcessor --> GameMessage
+
+' Connection Factory Pattern
+ConnectionFactory <|.. SocketConnectionFactory
+ConnectionFactory <|.. RmiConnectionFactory
+SocketConnectionFactory *-- SocketServerHandler
+RmiConnectionFactory *-- VirtualServerRmi
+
+' GUI Composition
+GameGUI *-- StatusPanel
+GameGUI *-- MainGamePane
+GameGUI *-- ServerUpdateQueue
+GameGUI *-- GUILobbyInterface
+StatusPanel --> GameGUI
+MainGamePane --> GameGUI
+
+' GUI Panes
+MainGamePane *-- ActivatePane
+MainGamePane *-- AssemblingPane
+MainGamePane *-- CheckTurnPane
+MainGamePane *-- DrawingPane
+MainGamePane *-- GameStatePane
+MainGamePane *-- InhabitantsPlacingPane
+MainGamePane *-- LeavePane
+MainGamePane *-- PopUpView
+MainGamePane *-- RewardPane
+MainGamePane *-- ShipCheckingPane
+MainGamePane *-- TurnPane
+MainGamePane *-- WaitingPane
+
+' GUI Components
+AssemblingPane *-- AssemblingBoardView
+AssemblingPane *-- HandledComponentView
+AssemblingPane *-- BookedComponentsView
+InhabitantsPlacingPane *-- ShipBoardView
+ShipCheckingPane *-- ShipBoardView
+
+' TUI Composition
+GameTUI *-- TUIStatusPanel
+GameTUI *-- TUIMainGamePane
+GameTUI *-- GlobalInputHandler
+GameTUI *-- ServerUpdateListener
+TUIMainGamePane *-- TUIGameViewManager
+
+' TUI Panes
+TUIGameViewManager *-- TUIAssemblingPane
+TUIGameViewManager *-- TUICheckTurnPane
+TUIGameViewManager *-- TUIDrawingPane
+TUIGameViewManager *-- TUIGameStatePane
+TUIGameViewManager *-- TUIInhabitantsPlacingPane
+TUIGameViewManager *-- TUILeavePane
+TUIGameViewManager *-- TUIRewardPane
+TUIGameViewManager *-- TUIShipCheckingPane
+TUIGameViewManager *-- TUIWaitingPane
+
+' TUI Components
+TUIAssemblingPane *-- TUIAssemblingBoardView
+TUIAssemblingPane *-- TUIHandledComponentView
+TUIAssemblingPane *-- TUIBookedComponentsView
+TUIInhabitantsPlacingPane *-- TUIShipBoardView
+TUIShipCheckingPane *-- TUIShipBoardView
+
+' Utility relationships
+GameGUI ..> DialogHelper
+GameTUI ..> TUIDialogHelper
+GameTUI ..> TUIColors
+GameTUI ..> TUIUtils
+TUIStatusPanel ..> TUIColors
+TUIGameViewManager ..> TUIUtils
+
+' Singleton
+GlobalInputHandler --> GlobalInputHandler : instance
+
+' Inner classes relationships
+RmiConnectionFactory +-- GuiCallback
+RmiConnectionFactory +-- CliCallback
+RmiConnectionFactory +-- ServerWrapper
+ServerUpdateQueue +-- ServerUpdate
+ServerUpdateQueue +-- GameUpdateMessage
+ServerUpdateQueue +-- StateUpdateMessage
+ServerUpdateQueue +-- ErrorMessage
+
+@enduml

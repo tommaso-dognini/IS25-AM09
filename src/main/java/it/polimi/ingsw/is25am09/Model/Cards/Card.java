@@ -19,7 +19,15 @@ state = -1 -> activated/deactivated all. (Finished)
  */
 
 /**
- * The type Card.
+ * Abstract class representing a card in the Galaxy Trucker game.
+ * Cards are used during the space flight phase and have various effects
+ * that can be applied to players.
+ * 
+ * Each card has a name, a day of use, and can be usable only once.
+ * Cards may require the activation of engines or cannons for their resolution.
+ * 
+ * @author Galaxy Trucker Team
+ * @version 1.0
  */
 public abstract class Card {
     /**
@@ -72,9 +80,10 @@ public abstract class Card {
     protected String imagePath;
 
     /**
-     * Gets fire or cannon coordinates.
+     * Retrieves the coordinates of all fire or cannon components currently stored in the fireOrCannonList.
+     * This method is used to get the positions of ship components that can be activated for fire power.
      *
-     * @return the fire or cannon coordinates
+     * @return a list of integer arrays representing the [x, y] coordinates of fire or cannon components
      */
     public List<int []> getFireOrCannonCoordinates() {
         List<int []> coordinates = new ArrayList<>();
@@ -89,14 +98,15 @@ public abstract class Card {
     }
 
     /**
-     * Instantiates a new Card.
+     * Constructs a new Card with the specified parameters.
+     * Initializes all internal state variables and sets up the card for use in the game.
      *
-     * @param name       the name
-     * @param dayToUse   the day to use
-     * @param usableOnce the usable once
-     * @param game       the game
-     * @param level      the level
-     * @param path       the path
+     * @param name       the name of the card
+     * @param dayToUse   the day number when this card should be used during flight
+     * @param usableOnce whether this card can only be used once per game
+     * @param game       reference to the current game instance
+     * @param level      the difficulty level of this card (1, 2, or 3)
+     * @param path       the file path to the card's image resource
      */
     public Card(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         this.name = name;
@@ -113,28 +123,31 @@ public abstract class Card {
     }
 
     /**
-     * Gets level.
+     * Returns the difficulty level of this card.
+     * Cards are categorized into levels 1, 2, and 3, with higher levels being more challenging.
      *
-     * @return the level
+     * @return the difficulty level (1, 2, or 3)
      */
     public int getLevel() {
         return level;
     }
 
     /**
-     * Stop effect.
+     * Stops the current effect of this card for the specified player.
+     * This method is called when a player chooses to discontinue the card's ongoing effects.
      *
-     * @param player the player
-     * @throws Exception the exception
+     * @param player the player stopping the card effect
+     * @throws Exception if the player is not allowed to stop the effect or if an error occurs
      */
     public void stopEffect(Player player) throws Exception {
 
     }
 
     /**
-     * Get image url string.
+     * Returns the URL path to this card's image resource.
+     * This is used by the UI to display the correct card image to players.
      *
-     * @return the string
+     * @return the file path string to the card's image
      */
     public String getImageUrl(){
         return this.imagePath;
@@ -233,20 +246,24 @@ public abstract class Card {
     }
 
     /**
-     * Accept.
+     * Handles the player's acceptance of this card's effect or offer.
+     * This method is called when a player chooses to accept what the card offers,
+     * such as rewards, trades, or other beneficial effects.
      *
-     * @param player the player
-     * @throws Exception the exception
+     * @param player the player accepting the card's effect
+     * @throws Exception if the player cannot accept or if the action is invalid
      */
     public void accept(Player player) throws Exception {
         return;
     }
 
     /**
-     * Decline.
+     * Handles the player's refusal of this card's effect or offer.
+     * This method is called when a player chooses to decline what the card offers,
+     * avoiding both potential benefits and costs.
      *
-     * @param player the player
-     * @throws Exception the exception
+     * @param player the player declining the card's effect
+     * @throws Exception if the player cannot decline or if the action is invalid
      */
     public void decline(Player player) throws Exception {
         return;

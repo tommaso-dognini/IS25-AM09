@@ -30,7 +30,19 @@ state = -1 -> card used (for the current penalty)
 
 
 /**
- * The type War zone card.
+ * Represents a War Zone card in the Galaxy Trucker game.
+ * This is one of the most complex cards that involves combat with multiple penalty lines.
+ * 
+ * War Zone cards challenge players to use both engine power and fire power
+ * to minimize penalties. Players are ranked by their power levels and
+ * those with insufficient power face various penalties including crew loss,
+ * resource loss, and component damage from enemy shots.
+ * 
+ * The card manages multiple war zone lines with different requirements,
+ * penalty calculations, shot mechanics, and shield activation possibilities.
+ * 
+ * @author Galaxy Trucker Team
+ * @version 1.0
  */
 public class WarZoneCard extends Card {
     private final WarZoneLine[] warZoneLines;

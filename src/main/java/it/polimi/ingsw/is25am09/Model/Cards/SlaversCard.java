@@ -8,7 +8,18 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import java.util.*;
 
 /**
- * The type Slavers card.
+ * Represents a Slavers card in the Galaxy Trucker game.
+ * This is a type of Advanced Enemy card that specifically targets crew members.
+ * 
+ * Slavers are enemies that attempt to capture crew members from player ships.
+ * Players must use their fire power to defeat the slavers, or they will lose
+ * crew members from their cabins. This card is particularly dangerous for
+ * players who rely heavily on crew for their ship operations.
+ * 
+ * The card manages crew removal mechanics and combat resolution against slavers.
+ * 
+ * @author Galaxy Trucker Team
+ * @version 1.0
  */
 public class SlaversCard extends AdvancedEnemiesCard {
     private final int crewNumberToRemove;

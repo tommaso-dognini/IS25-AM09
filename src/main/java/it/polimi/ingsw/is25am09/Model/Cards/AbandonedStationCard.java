@@ -10,7 +10,19 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The type Abandoned station card.
+ * Represents an Abandoned Station card in the Galaxy Trucker game.
+ * This card allows players to gain resources by providing crew members.
+ * 
+ * When encountering an abandoned station, players can choose to explore it
+ * if they have enough crew members. The station requires a minimum number
+ * of crew members to operate, and in return provides various resources
+ * that players can add to their ship.
+ * 
+ * Unlike the Abandoned Ship card, this card requires crew presence rather
+ * than crew sacrifice, and provides resources instead of cosmic credits.
+ * 
+ * @author Galaxy Trucker Team
+ * @version 1.0
  */
 public class AbandonedStationCard extends Card {
     private final int crewNumberNeeded;

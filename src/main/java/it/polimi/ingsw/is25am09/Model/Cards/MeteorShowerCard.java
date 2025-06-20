@@ -12,7 +12,19 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMe
 import java.util.*;
 
 /**
- * The type Meteor shower card.
+ * Represents a Meteor Shower card in the Galaxy Trucker game.
+ * This card simulates a dangerous meteor shower that can damage ship components.
+ * 
+ * When encountering a meteor shower, players face multiple meteors of different sizes
+ * that impact their ship from various directions. Each meteor requires dice rolls
+ * to determine its impact location, and players can potentially defend against
+ * smaller meteors using shields.
+ * 
+ * The card manages meteor sequences, dice rolling for impact directions,
+ * and the resolution of meteor damage to ship components.
+ * 
+ * @author Galaxy Trucker Team
+ * @version 1.0
  */
 public class MeteorShowerCard extends Card {
     private final List<Meteor> meteorsList;

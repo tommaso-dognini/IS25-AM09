@@ -13,7 +13,18 @@ import java.util.ArrayList;
 import java.util.Map;
 
 /**
- * The type Abandoned ship card.
+ * Represents an Abandoned Ship card in the Galaxy Trucker game.
+ * This card allows players to gain cosmic credits by paying with crew members.
+ * 
+ * When encountering an abandoned ship, players can choose to explore it
+ * by removing crew members from their ship. In exchange, they receive
+ * cosmic credits as a reward.
+ * 
+ * The card requires a certain number of crew members to be removed,
+ * and provides a fixed number of cosmic credits as reward.
+ * 
+ * @author Galaxy Trucker Team
+ * @version 1.0
  */
 public class AbandonedShipCard extends Card {
     private int priceInCrew;
@@ -21,16 +32,17 @@ public class AbandonedShipCard extends Card {
     private int removedCount;
 
     /**
-     * Instantiates a new Abandoned ship card.
+     * Constructs a new Abandoned Ship card with specified parameters.
+     * This card requires players to sacrifice crew members in exchange for cosmic credits.
      *
-     * @param name             the name
-     * @param dayToUse         the day to use
-     * @param usableOnce       the usable once
-     * @param game             the game
-     * @param level            the level
-     * @param path             the path
-     * @param priceInCrew      the price in crew
-     * @param numCosmicCredits the num cosmic credits
+     * @param name             the name of the card
+     * @param dayToUse         the day number when this card appears during flight
+     * @param usableOnce       whether this card can only be used once
+     * @param game             reference to the current game instance
+     * @param level            the difficulty level of this card
+     * @param path             the file path to the card's image
+     * @param priceInCrew      the number of crew members required to explore the ship
+     * @param numCosmicCredits the number of cosmic credits rewarded for exploration
      */
     public AbandonedShipCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path,
                              int priceInCrew, int numCosmicCredits) {

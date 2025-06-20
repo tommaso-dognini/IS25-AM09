@@ -13,7 +13,19 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMe
 import java.util.*;
 
 /**
- * The type Pirates card.
+ * Represents a Pirates card in the Galaxy Trucker game.
+ * This is a type of Advanced Enemy card that challenges players with combat.
+ * 
+ * Pirates attack with multiple shots that can damage ship components.
+ * Players must use their fire power to defeat the pirates or face
+ * the consequences of their attacks. Each shot has a direction and size,
+ * and players can potentially defend against light shots using shields.
+ * 
+ * The card manages a sequence of shots, dice rolling for shot directions,
+ * and the combat resolution between players and pirates.
+ * 
+ * @author Galaxy Trucker Team
+ * @version 1.0
  */
 public class PiratesCard extends AdvancedEnemiesCard {
     private final List<Shot> shotsList;

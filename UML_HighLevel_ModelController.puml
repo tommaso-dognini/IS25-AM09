@@ -1,0 +1,368 @@
+@startuml UML_HighLevel_ModelController
+title Galaxy Trucker - High Level Architecture: Model ↔ Controller
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor LightBlue
+  BorderColor DarkBlue
+  ArrowColor DarkBlue
+}
+skinparam interface {
+  BackgroundColor LightYellow
+  BorderColor Orange
+}
+skinparam stereotypeCBackgroundColor LightGreen
+
+' ========== MODEL LAYER ==========
+package "MODEL" <<Frame>> {
+  
+  interface GameInterface <<Contract>> {
+    +addPlayer(String): boolean
+    +removePlayer(String): boolean
+    +startGame(): void
+    +getPlayers(): List<Player>
+    +getCurrentState(): State
+    +placeComponent(Player, int, int): boolean
+    +pickComponent(Player): void
+    +rotateComponent(Player, boolean): void
+    +addResources(Player, int, int, ResourceType, int): void
+    +activateShield(Player, int, int): boolean
+    +rollDice(Player, Dice): int
+    +drawCard(): Card
+    +applyCardEffect(Card): void
+    +acceptPayment(Player): boolean
+    +notifyObservers(String): void
+    ' ... altri 80+ metodi
+  }
+  
+  class Game <<Core>> {
+    -players: List<Player>
+    -currentState: State
+    -flightBoard: FlightBoard
+    -deck: Deck
+    -assemblingBoard: AssemblingBoard
+    -observerManager: ObserverManager
+    -gameStatus: GameStatus
+    -level: int
+    
+    +Game(int)
+    +setState(State): void
+    +getState(): State
+    +getAllPlayers(): List<Player>
+    +moveToNextState(): void
+    +processCard(): void
+    +checkGameEnd(): boolean
+    ' ... implementazione GameInterface
+  }
+  
+  abstract class State <<StatePattern>> {
+    #game: Game
+    
+    +State(Game)
+    +abstract accept(Player): void
+    +abstract decline(Player): void
+    +abstract placeComponent(Player, int, int): boolean
+    +abstract pickComponent(Player): void
+    +abstract rollDice(Player, Dice): int
+    ' ... metodi astratti per tutte le operazioni
+  }
+  
+  class Player <<Entity>> {
+    -name: String
+    -shipBoard: ShipBoard
+    -rocket: Rocket
+    -game: Game
+    -handledComponent: ShipComponent
+    -cosmicCredits: int
+    -score: int
+    
+    +Player(String, Game)
+    +getName(): String
+    +getShipBoard(): ShipBoard
+    +calculateFinalScore(): int
+    +hasComponent(ShipComponentType): boolean
+    +getCrewCount(): int
+    +getEngineCount(): int
+  }
+  
+  package "Domain Objects" {
+    class FlightBoard <<Board>> {
+      -positions: Map<Integer, Rocket>
+      -hourGlassPosition: int
+      -game: Game
+      
+      +moveRocket(Rocket, int): void
+      +getTurnOrder(): List<Player>
+    }
+    
+    class ShipBoard <<Board>> {
+      -owner: Player
+      -grid: ShipComponent[][]
+      -slushPile: List<ShipComponent>
+      
+      +placeComponent(ShipComponent, int, int): boolean
+      +checkShipStructure(): boolean
+    }
+    
+    abstract class Card <<GameCard>> {
+      #name: String
+      #level: int
+      #game: Game
+      
+      +abstract applyEffect(): void
+      +abstract getCardType(): String
+    }
+    
+    abstract class ShipComponent <<Component>> {
+      #connectorsMap: Map<Side, Integer>
+      #flipped: boolean
+      #welded: boolean
+      
+      +canConnect(ShipComponent, Side): boolean
+      +rotate(boolean): void
+    }
+  }
+  
+  class ObserverManager <<Observer>> {
+    -observers: List<Observer>
+    
+    +addObserver(Observer): void
+    +notifyObservers(String): void
+  }
+  
+  enum GameStatus <<State>> {
+    WAITING
+    ASSEMBLING
+    DRAWING
+    TURN
+    ACTIVATE
+    REWARD
+    ENDED
+  }
+}
+
+' ========== CONTROLLER LAYER ==========
+package "CONTROLLER" <<Frame>> {
+  
+  abstract class Command <<CommandPattern>> {
+    #game: GameInterface
+    #player: Player
+    #id: String
+    
+    +Command(GameInterface, String)
+    +Command(GameInterface, Player, String)
+    +abstract execute(): void
+    +getGame(): GameInterface
+    +getPlayer(): Player
+  }
+  
+  class GameController <<MainController>> {
+    -game: GameInterface
+    -gameId: String
+    -gameManager: GameManager
+    -commandHistory: CommandHistory
+    -commandExecutor: Thread
+    -running: boolean
+    -gameLevel: int
+    
+    +GameController(String, GameManager, int)
+    +getGame(): GameInterface
+    +createAndAddToPileCommand(GameMessage): void
+    +executeCommand(): void
+    +shutdown(): void
+    +addPendingConnection(String, VirtualView): void
+  }
+  
+  class CommandFactory <<Factory>> {
+    +{static} createCommand(GameMessage, GameInterface, GameController): Command
+    +{static} getPlayerByName(GameInterface, String): Player
+    +{static} parseParameters(GameMessage): Map<String, Object>
+  }
+  
+  class CommandHistory <<Queue>> {
+    -commands: Queue<Command>
+    
+    +CommandHistory()
+    +push(Command): void
+    +pop(): void
+    +size(): int
+  }
+  
+  package "Game Commands" {
+    class JoinCommand <<BasicCommand>> {
+      -playerName: String
+      +execute(): void
+    }
+    
+    class StartGameCommand <<BasicCommand>> {
+      +execute(): void
+    }
+    
+    class PlaceComponentCommand <<GameplayCommand>> {
+      -x: int
+      -y: int
+      +execute(): void
+    }
+    
+    class PickComponentCommand <<GameplayCommand>> {
+      +execute(): void
+    }
+    
+    class RotateHandlingComponentCommand <<GameplayCommand>> {
+      -isClockwise: boolean
+      +execute(): void
+    }
+    
+    class AddResourcesCommand <<GameplayCommand>> {
+      -x: int
+      -y: int
+      -resourceType: ResourceType
+      -quantity: int
+      +execute(): void
+    }
+    
+    class ActivateShieldCommand <<CombatCommand>> {
+      -x: int
+      -y: int
+      +execute(): void
+    }
+    
+    class RollDiceCommand <<CombatCommand>> {
+      -dice: Dice
+      +execute(): void
+    }
+    
+    class AcceptCommand <<DecisionCommand>> {
+      +execute(): void
+    }
+    
+    class DeclineCommand <<DecisionCommand>> {
+      +execute(): void
+    }
+
+  }
+}
+
+' ========== SERVER LAYER (minimal) ==========
+package "SERVER" <<Frame>> {
+  class GameManager <<Singleton>> {
+    -activeGames: Map<String, GameController>
+    -lobbyConnections: Map<String, VirtualView>
+    
+    +createGame(String, int): boolean
+    +getGame(String): GameController
+    +removeGame(String): void
+  }
+}
+
+' ========== HIGH LEVEL RELATIONSHIPS ==========
+
+' Core architecture relationships
+GameInterface <|.. Game
+Game *-- State
+Game *-- Player
+Game *-- FlightBoard
+Game *-- ObserverManager
+Game *-- GameStatus
+
+' Command pattern relationships
+Command <|-- JoinCommand
+Command <|-- StartGameCommand
+Command <|-- PlaceComponentCommand
+Command <|-- PickComponentCommand
+Command <|-- RotateHandlingComponentCommand
+Command <|-- AddResourcesCommand
+Command <|-- ActivateShieldCommand
+Command <|-- RollDiceCommand
+Command <|-- AcceptCommand
+Command <|-- DeclineCommand
+
+' Controller composition
+GameController *-- CommandHistory
+GameController *-- GameInterface
+CommandHistory o-- Command
+
+' Factory pattern
+CommandFactory ..> Command
+CommandFactory ..> GameController
+
+' Server management
+GameManager *-- GameController
+
+' ========== KEY INTERACTIONS ==========
+
+' Controller → Model flow
+Command --> GameInterface : "executes operations on"
+GameController --> GameInterface : "manages"
+CommandFactory --> GameInterface : "creates commands for"
+
+' Model internal flow
+Game --> State : "delegates to current state"
+State --> Game : "modifies game state"
+Game --> ObserverManager : "notifies changes"
+
+' Player interactions
+Command --> Player : "operates on"
+Player --> Game : "belongs to"
+
+' Domain relationships
+Player *-- ShipBoard
+FlightBoard o-- Player
+Game o-- Card
+ShipBoard o-- ShipComponent
+
+' ========== ARCHITECTURE NOTES ==========
+
+note top of GameInterface
+  **FACADE PATTERN**
+  Single interface providing
+  access to entire game model
+  95+ methods covering all
+  game operations
+end note
+
+note right of Command
+  **COMMAND PATTERN**
+  Encapsulates all user actions
+  as executable objects
+  Enables undo/redo, queuing,
+  and remote execution
+end note
+
+note bottom of Game
+  **STATE PATTERN**
+  Game behavior changes
+  based on current state
+  (Waiting, Assembling, etc.)
+end note
+
+note left of GameController
+  **CONTROLLER PATTERN**
+  Mediates between
+  user inputs and model
+  Manages command execution
+  and game lifecycle
+end note
+
+note top of "Game Commands"
+  **CONCRETE COMMANDS**
+  Each command implements
+  a specific game action:
+  - Basic: Join, Start, Quit
+  - Gameplay: Place, Pick, Rotate
+  - Combat: Activate, Roll
+  - Decision: Accept, Decline
+end note
+
+' ========== ARCHITECTURAL FLOW ==========
+
+note as N1
+  **ARCHITECTURAL FLOW**
+  1. User action → Command creation
+  2. Command → GameInterface operation
+  3. GameInterface → Game delegation
+  4. Game → State-specific handling
+  5. State → Model updates
+  6. Model → Observer notifications
+end note
+
+@enduml
