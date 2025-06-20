@@ -97,11 +97,11 @@ public class CardLoader {
                 }
                 int[] penaltyValues = penaltyValueList.stream().mapToInt(i -> i).toArray();
 
-                List<Meteor> meteorsList = new ArrayList<>();
+                List<Shot> meteorsList = new ArrayList<>();
                 for (JsonNode mNode : node.get("meteorsList")) {
                     int size = mNode.get("size").asInt();
                     Side side = Side.valueOf(mNode.get("side").asText());
-                    meteorsList.add(new Meteor(size, side));
+                    meteorsList.add(new Shot(size, side));
                 }
 
                 Card card = CardFactory.createCard(
