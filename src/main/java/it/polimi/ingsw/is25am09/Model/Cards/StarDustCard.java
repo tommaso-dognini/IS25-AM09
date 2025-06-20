@@ -52,7 +52,7 @@ public class StarDustCard extends Card {
 
     @Override
     public void findPlayer() {
-        Map<Player, Integer> penaltyMap = new HashMap<>();
+        penaltyMap = new HashMap<>();
 
         // Get the list of players in the game
         List<Player> players = this.getGame().getPlayers();
