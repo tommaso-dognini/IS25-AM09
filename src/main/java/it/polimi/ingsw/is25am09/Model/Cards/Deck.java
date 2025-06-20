@@ -77,7 +77,7 @@ public class Deck {
 
         // testing purpose
 
-        while(!this.game.getCurrentCard().getName().equals("Smugglers")){
+        while(!this.game.getCurrentCard().getName().equals("StarDust")){
             System.out.println("Card drawn: " + this.game.getCurrentCard().getName());
             this.game.setCurrentCard(cards.poll());
         }
