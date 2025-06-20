@@ -45,13 +45,22 @@ public class ServerUpdateQueue {
                 return 3000;
             } else if (isMeteorCard()) {
                 return 1500;
+            } else if (isDrawnCardMessage(gameGUI)) {
+                return 4000;
             } else if (isStateChangeMessage()) {
                 return 0;
             } else if (isInSpecialState(gameGUI)) {
-            return 500;
+                return 500;
             }else {
                 return 50;
             }
+        }
+
+        private boolean isDrawnCardMessage(GameGUI gameGUI) {
+            if (gameGUI.getCurrentState().equals("DRAWING") && jsonMessage.contains("TURN")) {
+                return true;
+            }
+            return false;
         }
 
 
