@@ -1,0 +1,1249 @@
+@startuml UML_Model_GalaxyTrucker
+title Galaxy Trucker - Complete Architecture UML Diagram (Model + Controller + Server)
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor LightBlue
+  BorderColor DarkBlue
+  ArrowColor DarkBlue
+}
+skinparam stereotypeCBackgroundColor LightGreen
+
+' ========== MAIN INTERFACE ==========
+interface GameInterface {
+  +addPlayer(String): boolean
+  +removePlayer(String): boolean
+  +startGame(): void
+  +getPlayers(): List<Player>
+  +getCurrentState(): State
+  +getFlightBoard(): FlightBoard
+  +getDeck(): Deck
+  +setCurrentState(State): void
+  +getAssemblingBoard(): AssemblingBoard
+  +moveRocket(Player, int): void
+  +addObserver(Observer): void
+  +notifyObservers(String): void
+  +checkShipStructure(Player): boolean
+  +placeComponent(Player, int, int): boolean
+  +removeComponent(Player, int, int): boolean
+  +rotateComponent(Player, boolean): void
+  +pickComponent(Player): void
+  +throwComponent(Player): void
+  +addResources(Player, int, int, ResourceType, int): void
+  +removeResources(Player, int, int, ResourceType, int): void
+  +placeInhabitant(Player, int, int, InhabitantsType): boolean
+  +removeInhabitant(Player, int, int): boolean
+  +activateShield(Player, int, int): boolean
+  +activateDoubleCannon(Player, int, int): boolean
+  +rollDice(Player, Dice): int
+  +drawCard(): Card
+  +applyCardEffect(Card): void
+  +choosePlanet(Player, Planet): void
+  +acceptPayment(Player): boolean
+  +declinePayment(Player): boolean
+  +getGameStatus(): GameStatus
+  +setGameStatus(GameStatus): void
+}
+
+' ========== PACKAGE GAME ==========
+package "Game" {
+  class Game {
+    -players: List<Player>
+    -currentState: State
+    -flightBoard: FlightBoard
+    -deck: Deck
+    -pileDeck: PileDeck
+    -assemblingBoard: AssemblingBoard
+    -observerManager: ObserverManager
+    -gameStatus: GameStatus
+    -level: int
+    -MAX_PLAYERS: int
+    -MIN_PLAYERS: int
+    
+    +Game(int)
+    +addPlayer(String): boolean
+    +removePlayer(String): boolean
+    +startGame(): void
+    +setState(State): void
+    +getState(): State
+    +notifyObservers(String): void
+    +getPlayerByName(String): Player
+    +getAllPlayers(): List<Player>
+    +moveToNextState(): void
+    +getCurrentCard(): Card
+    +processCard(): void
+    +checkGameEnd(): boolean
+    +calculateFinalScores(): Map<Player, Integer>
+  }
+
+  abstract class State {
+    #game: Game
+    
+    +State(Game)
+    +abstract accept(Player): void
+    +abstract decline(Player): void
+    +abstract addPlayer(String): boolean
+    +abstract startGame(): void
+    +abstract placeComponent(Player, int, int): boolean
+    +abstract pickComponent(Player): void
+    +abstract finishAssembling(Player): void
+    +abstract rollDice(Player, Dice): int
+    +abstract applyCardEffect(Card): void
+    +getStateName(): String
+  }
+
+  class WaitingState {
+    +WaitingState(Game)
+    +addPlayer(String): boolean
+    +startGame(): void
+    +removePlayer(String): boolean
+    +accept(Player): void
+    +decline(Player): void
+  }
+
+  class AssemblingState {
+    -timer: Timer
+    -timeLimit: int
+    
+    +AssemblingState(Game)
+    +placeComponent(Player, int, int): boolean
+    +pickComponent(Player): void
+    +rotateComponent(Player, boolean): void
+    +throwComponent(Player): void
+    +finishAssembling(Player): void
+    +skipAssembling(Player): void
+    +startTimer(): void
+    +stopTimer(): void
+  }
+
+  class DrawingState {
+    +DrawingState(Game)
+    +drawCard(): Card
+    +checkCardPile(int): Card
+    +getFirstCard(): Card
+    +moveToNextState(): void
+  }
+
+  class TurnState {
+    -currentCard: Card
+    
+    +TurnState(Game)
+    +getCurrentCard(): Card
+    +processCard(): void
+    +applyCardEffect(Card): void
+    +moveToRewardState(): void
+  }
+
+  class ActivateState {
+    +ActivateState(Game)
+    +activateShield(Player, int, int): boolean
+    +activateDoubleCannon(Player, int, int): boolean
+    +activateEngine(Player, int, int): boolean
+    +rollMeteorDice(Player, Dice): int
+    +rollShotDice(Player, Dice): int
+  }
+
+  class RewardState {
+    +RewardState(Game)
+    +acceptReward(Player): boolean
+    +declineReward(Player): boolean
+    +choosePlanet(Player, Planet): void
+    +acceptPayment(Player): boolean
+    +addResources(Player, ResourceType, int): void
+  }
+
+  class InhabitantsPlacingState {
+    +InhabitantsPlacingState(Game)
+    +placeInhabitant(Player, int, int, InhabitantsType): boolean
+    +removeInhabitant(Player, int, int): boolean
+    +finishPlacingInhabitants(Player): void
+  }
+
+  class ShipCheckingState {
+    +ShipCheckingState(Game)
+    +checkShipStructure(Player): boolean
+    +chooseBestShip(Player): void
+    +penalizePlayer(Player): void
+  }
+
+  class CheckTurnState {
+    +CheckTurnState(Game)
+    +checkTurn(): void
+    +moveHourGlass(): void
+    +calculateTurnOrder(): List<Player>
+  }
+
+  class LeaveState {
+    +LeaveState(Game)
+    +leaveGame(Player): boolean
+    +quitGame(Player): boolean
+    +continueGame(): void
+  }
+
+  enum GameStatus {
+    WAITING
+    ASSEMBLING
+    DRAWING
+    TURN
+    ACTIVATE
+    REWARD
+    INHABITANTS_PLACING
+    SHIP_CHECKING
+    CHECK_TURN
+    LEAVE
+    ENDED
+  }
+
+  class ObserverManager {
+    -observers: List<Observer>
+    
+    +addObserver(Observer): void
+    +removeObserver(Observer): void
+    +notifyObservers(String): void
+    +notifyStateChange(State): void
+  }
+}
+
+' ========== PACKAGE BOARDS ==========
+package "Boards" {
+  class AssemblingBoard {
+    -flightBoard: FlightBoard
+    -flippedGrid: ShipComponent[][]
+    -unflippedComponents: List<ShipComponent>
+    -GRID_WIDTH: int
+    -GRID_HEIGHT: int
+    
+    +AssemblingBoard(FlightBoard)
+    +initializeGrid(): void
+    +shuffleComponents(): void
+    +flipComponent(int, int): ShipComponent
+    +getFlippedComponent(int, int): ShipComponent
+    +pickComponent(int, int): ShipComponent
+    +placeComponent(ShipComponent, int, int): boolean
+    +getUnflippedComponents(): List<ShipComponent>
+    +isValidPosition(int, int): boolean
+    +clearGrid(): void
+  }
+
+  class FlightBoard {
+    -positionPerLap: int
+    -positions: Map<Integer, Rocket>
+    -hourGlassPosition: int
+    -game: Game
+    -hourGlass: HourGlass
+    -rewardForResources: Map<ResourceType, Integer>
+    -TOTAL_POSITIONS: int
+    -LAPS: int
+    
+    +FlightBoard(int, Game)
+    +addRocket(Rocket, int): void
+    +moveRocket(Rocket, int): void
+    +getRocketPosition(Rocket): int
+    +getHourGlassPosition(): int
+    +moveHourGlass(): void
+    +getRewardForResource(ResourceType): int
+    +isFinishLine(int): boolean
+    +calculateLap(int): int
+    +getTurnOrder(): List<Player>
+    +isValidMove(Rocket, int): boolean
+  }
+
+  class ShipBoard {
+    -owner: Player
+    -grid: ShipComponent[][]
+    -usableGrid: Boolean[][]
+    -slushPile: List<ShipComponent>
+    -bookedComponents: List<ShipComponent>
+    -GRID_WIDTH: int
+    -GRID_HEIGHT: int
+    
+    +ShipBoard(Player)
+    +initializeUsableGrid(): void
+    +placeComponent(ShipComponent, int, int): boolean
+    +removeComponent(int, int): ShipComponent
+    +getComponent(int, int): ShipComponent
+    +rotateComponent(int, int, boolean): void
+    +isValidPlacement(ShipComponent, int, int): boolean
+    +checkConnections(int, int): boolean
+    +checkShipStructure(): boolean
+    +addToSlushPile(ShipComponent): void
+    +removeFromSlushPile(ShipComponent): boolean
+    +addToBookedComponents(ShipComponent): void
+    +removeFromBookedComponents(ShipComponent): boolean
+    +getUsablePositions(): List<Position>
+    +getTotalComponents(): int
+    +calculateShipValue(): int
+  }
+
+  class BoardsLoader {
+    +{static} loadShipBoard(String, Player): ShipBoard
+    +{static} loadFlightBoard(String, Game): FlightBoard
+    +{static} parseJsonConfig(String): JsonNode
+    +{static} validateBoardConfig(JsonNode): boolean
+  }
+}
+
+' ========== PACKAGE CARDS ==========
+package "Cards" {
+  abstract class Card {
+    #name: String
+    #imagePath: String
+    #dayToUse: int
+    #level: int
+    #usableOnce: boolean
+    #game: Game
+    #usedBy: List<Player>
+    #fireOrCannonList: List<ShipComponent>
+    
+    +Card(String, String, int, int, boolean, Game)
+    +abstract getTypeSpecificDetails(): String
+    +abstract getCardType(): String
+    +abstract getCardSpecificParameters(): Map<String, Object>
+    +getName(): String
+    +getImagePath(): String
+    +getDayToUse(): int
+    +getLevel(): int
+    +isUsableOnce(): boolean
+    +addUsedBy(Player): void
+    +hasBeenUsedBy(Player): boolean
+    +setFireOrCannonList(List<ShipComponent>): void
+    +getFireOrCannonList(): List<ShipComponent>
+    +applyEffect(): void
+    +canBeUsed(Player): boolean
+  }
+
+  class AbandonedShipCard {
+    -priceInCrew: int
+    -numCosmicCredits: int
+    
+    +AbandonedShipCard(String, String, int, boolean, Game, int, int)
+    +getPriceInCrew(): int
+    +getNumCosmicCredits(): int
+    +getTypeSpecificDetails(): String
+    +getCardType(): String
+    +applyEffect(Player): void
+  }
+
+  class AbandonedStationCard {
+    -priceInCrew: int
+    -numCosmicCredits: int
+    -resourceType: ResourceType
+    -quantity: int
+    
+    +AbandonedStationCard(String, String, int, boolean, Game, int, int, ResourceType, int)
+    +applyEffect(Player): void
+    +getResourceReward(): Map<ResourceType, Integer>
+  }
+
+  class PiratesCard {
+    -shotsList: List<Shot>
+    -shotsDirections: List<Integer>
+    
+    +PiratesCard(String, String, int, boolean, Game, int, List<Shot>, List<Integer>)
+    +getShotsList(): List<Shot>
+    +getShotsDirections(): List<Integer>
+    +applyEffect(Player): void
+    +calculateDamage(Player): int
+  }
+
+  class PlanetsCard {
+    -planetsList: List<Planet>
+    
+    +PlanetsCard(String, String, int, boolean, Game, int, List<Planet>)
+    +getPlanetsList(): List<Planet>
+    +choosePlanet(Player, Planet): void
+    +applyEffect(Player): void
+  }
+
+  class MeteorShowerCard {
+    -meteorsList: List<Meteor>
+    
+    +MeteorShowerCard(String, String, int, boolean, Game, int, List<Meteor>)
+    +getMeteorsList(): List<Meteor>
+    +applyEffect(Player): void
+    +rollMeteorDice(Player, Dice): int
+  }
+
+  class WarZoneCard {
+    -warZoneLines: List<WarZoneLine>
+    
+    +WarZoneCard(String, String, int, boolean, Game, int, List<WarZoneLine>)
+    +getWarZoneLines(): List<WarZoneLine>
+    +applyEffect(Player): void
+    +checkWarZoneRequirements(Player): boolean
+  }
+
+  class EpidemyCard {
+    -penaltyLines: List<PenaltyLine>
+    
+    +EpidemyCard(String, String, int, boolean, Game, int, List<PenaltyLine>)
+    +getPenaltyLines(): List<PenaltyLine>
+    +applyEffect(Player): void
+  }
+
+  class SlaversCard {
+    -crewRequiredToAvoid: int
+    -penaltyIfCaught: PenaltyLine
+    
+    +SlaversCard(String, String, int, boolean, Game, int, int, PenaltyLine)
+    +applyEffect(Player): void
+  }
+
+  class SmugglersCard {
+    -resourcesOffered: Map<ResourceType, Integer>
+    -pricePerResource: int
+    
+    +SmugglersCard(String, String, int, boolean, Game, int, Map<ResourceType, Integer>, int)
+    +applyEffect(Player): void
+    +acceptDeal(Player): boolean
+  }
+
+  class OpenSpaceCard {
+    +OpenSpaceCard(String, String, int, boolean, Game, int)
+    +applyEffect(Player): void
+  }
+
+  class StarDustCard {
+    -daysLost: int
+    
+    +StarDustCard(String, String, int, boolean, Game, int, int)
+    +applyEffect(Player): void
+  }
+
+  abstract class AdvancedEnemiesCard {
+    #shotsList: List<Shot>
+    #shotsDirections: List<Integer>
+    
+    +AdvancedEnemiesCard(String, String, int, boolean, Game, int, List<Shot>, List<Integer>)
+    +getShotsList(): List<Shot>
+    +getShotsDirections(): List<Integer>
+    +abstract calculateSpecialDamage(Player): int
+  }
+
+  class Deck {
+    -cards: LinkedList<Card>
+    -discardPile: List<Card>
+    
+    +Deck()
+    +addCard(Card): void
+    +removeCard(Card): boolean
+    +shuffle(): void
+    +draw(): Card
+    +peek(): Card
+    +isEmpty(): boolean
+    +size(): int
+    +getDiscardPile(): List<Card>
+    +addToDiscardPile(Card): void
+  }
+
+  class PileDeck {
+    -pileName: String
+    
+    +PileDeck(String)
+    +getPileName(): String
+    +setPileName(String): void
+  }
+
+  class CardFactory {
+    +{static} createCard(CardType, String, int, boolean, Game, int, String, Object...): Card
+    +{static} parseCardData(String): Map<String, Object>
+    +{static} validateCardParameters(CardType, Object...): boolean
+  }
+
+  class CardLoader {
+    +{static} loadCardsFromFile(String): List<Card>
+    +{static} loadDeckConfiguration(String): Deck
+    +{static} parseCardJson(JsonNode, Game): Card
+  }
+}
+
+' ========== PACKAGE CARDS.CARDSOBJECT ==========
+package "Cards.CardsObject" {
+  enum CardType {
+    SLAVERS
+    WAR_ZONE
+    ABANDONED_SHIP
+    ABANDONED_STATION
+    PIRATES
+    PLANETS
+    METEOR_SHOWER
+    EPIDEMY
+    SMUGGLERS
+    OPEN_SPACE
+    STAR_DUST
+  }
+
+  enum PenaltyLine {
+    DAYLOSS
+    CREWLOSS
+    RESOURCESLOSS
+    SHOT
+  }
+
+  enum WarZoneLine {
+    LESSCREWMAN
+    LESSENGINEPOWER
+    LESSFIREPOWER
+  }
+
+  class Planet {
+    -resources: Map<ResourceType, Integer>
+    -name: String
+    -difficulty: int
+    
+    +Planet(String, Map<ResourceType, Integer>, int)
+    +getResources(): Map<ResourceType, Integer>
+    +getName(): String
+    +getDifficulty(): int
+    +addResource(ResourceType, int): void
+    +getTotalValue(): int
+  }
+
+  class Shot {
+    -size: int
+    -side: Side
+    
+    +Shot(int, Side)
+    +getSize(): int
+    +getSide(): Side
+    +isValidShot(): boolean
+  }
+
+  class Meteor {
+    -size: int
+    -damage: int
+    
+    +Meteor(int, int)
+    +getSize(): int
+    +getDamage(): int
+    +applyDamage(ShipComponent): boolean
+  }
+}
+
+' ========== PACKAGE PLAYER ==========
+package "Player" {
+  class Player {
+    -name: String
+    -shipBoard: ShipBoard
+    -rocket: Rocket
+    -game: Game
+    -handledComponent: ShipComponent
+    -lastHandledComponent: ShipComponent
+    -cosmicCredits: int
+    -daysLost: int
+    -score: int
+    
+    +Player(String, Game)
+    +getName(): String
+    +getShipBoard(): ShipBoard
+    +getRocket(): Rocket
+    +getGame(): Game
+    +setHandledComponent(ShipComponent): void
+    +getHandledComponent(): ShipComponent
+    +setLastHandledComponent(ShipComponent): void
+    +getLastHandledComponent(): ShipComponent
+    +addCosmicCredits(int): void
+    +removeCosmicCredits(int): boolean
+    +getCosmicCredits(): int
+    +addDaysLost(int): void
+    +getDaysLost(): int
+    +calculateFinalScore(): int
+    +hasComponent(ShipComponentType): boolean
+    +countComponents(ShipComponentType): int
+    +getCrewCount(): int
+    +getEngineCount(): int
+    +getFirePower(): int
+    +getShieldCount(): int
+  }
+}
+
+' ========== PACKAGE PHYSICALCOMPONENTS ==========
+package "PhysicalComponents" {
+  abstract class PhysicalComponent {
+    #name: String
+    #description: String
+    
+    +PhysicalComponent(String, String)
+    +getName(): String
+    +getDescription(): String
+    +abstract use(): void
+  }
+
+  class Rocket {
+    -color: RocketColor
+    -player: Player
+    -flightBoard: FlightBoard
+    -lap: int
+    -position: int
+    
+    +Rocket(RocketColor, Player, FlightBoard)
+    +getColor(): RocketColor
+    +getPlayer(): Player
+    +getFlightBoard(): FlightBoard
+    +getLap(): int
+    +getPosition(): int
+    +move(int): void
+    +setPosition(int): void
+    +incrementLap(): void
+    +isAtFinish(): boolean
+  }
+
+  class Dice {
+    -sides: int
+    -currentValue: int
+    
+    +Dice(int)
+    +roll(): int
+    +getCurrentValue(): int
+    +getSides(): int
+    +isValidRoll(int): boolean
+  }
+
+  class HourGlass {
+    -position: int
+    -maxPosition: int
+    
+    +HourGlass(int)
+    +getPosition(): int
+    +move(): void
+    +reset(): void
+    +isAtEnd(): boolean
+  }
+
+  enum RocketColor {
+    RED
+    BLUE
+    GREEN
+    YELLOW
+    PURPLE
+  }
+}
+
+' ========== PACKAGE SHIPCOMPONENTS ==========
+package "ShipComponents" {
+  class ShipComponent {
+    #connectorsMap: Map<Side, Integer>
+    #flipped: boolean
+    #welded: boolean
+    #imagePath: String
+    #componentType: ShipComponentType
+    #x: int
+    #y: int
+    
+    +ShipComponent(Map<Side, Integer>, String, ShipComponentType)
+    +getConnectorsMap(): Map<Side, Integer>
+    +isFlipped(): boolean
+    +setFlipped(boolean): void
+    +isWelded(): boolean
+    +setWelded(boolean): void
+    +getImagePath(): String
+    +getComponentType(): ShipComponentType
+    +getPosition(): Position
+    +setPosition(int, int): void
+    +getConnectors(Side): int
+    +canConnect(ShipComponent, Side): boolean
+    +rotate(boolean): void
+    +abstract getSpecificProperties(): Map<String, Object>
+    +abstract isValid(): boolean
+  }
+
+  class CabinComponent {
+    -inhabitants: List<InhabitantsType>
+    -maxCapacity: int
+    
+    +CabinComponent(Map<Side, Integer>, String, int)
+    +addInhabitant(InhabitantsType): boolean
+    +removeInhabitant(InhabitantsType): boolean
+    +getInhabitants(): List<InhabitantsType>
+    +getMaxCapacity(): int
+    +isFull(): boolean
+    +getCrewCount(): int
+    +getAlienCount(): int
+  }
+
+  class CentralCabinComponent {
+    +CentralCabinComponent(Map<Side, Integer>, String)
+    +isValid(): boolean
+  }
+
+  class CannonComponent {
+    -firePower: int
+    -active: boolean
+    
+    +CannonComponent(Map<Side, Integer>, String, int)
+    +getFirePower(): int
+    +isActive(): boolean
+    +setActive(boolean): void
+    +fire(): int
+  }
+
+  class DoubleCannonComponent {
+    +DoubleCannonComponent(Map<Side, Integer>, String, int)
+    +getDoubleFirePower(): int
+    +canFireTwice(): boolean
+  }
+
+  class EngineComponent {
+    -enginePower: int
+    -active: boolean
+    -pointing: Side
+    
+    +EngineComponent(Map<Side, Integer>, String, int, Side)
+    +getEnginePower(): int
+    +isActive(): boolean
+    +setActive(boolean): void
+    +getPointing(): Side
+    +setPointing(Side): void
+    +thrust(): int
+  }
+
+  class DoubleEngineComponent {
+    +DoubleEngineComponent(Map<Side, Integer>, String, int, Side)
+    +getDoubleEnginePower(): int
+    +canThrustTwice(): boolean
+  }
+
+  class EnergyHolderComponent {
+    -batteries: int
+    -maxBatteries: int
+    
+    +EnergyHolderComponent(Map<Side, Integer>, String, int)
+    +addBattery(): boolean
+    +removeBattery(): boolean
+    +getBatteries(): int
+    +getMaxBatteries(): int
+    +isFull(): boolean
+    +isEmpty(): boolean
+  }
+
+  class HoldComponent {
+    -resources: Map<ResourceType, Integer>
+    -maxCapacity: int
+    
+    +HoldComponent(Map<Side, Integer>, String, int)
+    +addResource(ResourceType, int): boolean
+    +removeResource(ResourceType, int): boolean
+    +getResources(): Map<ResourceType, Integer>
+    +getMaxCapacity(): int
+    +getCurrentCapacity(): int
+    +isFull(): boolean
+    +getTotalValue(): int
+  }
+
+  class SpecialHoldComponent {
+    -specialResourceType: ResourceType
+    
+    +SpecialHoldComponent(Map<Side, Integer>, String, int, ResourceType)
+    +getSpecialResourceType(): ResourceType
+    +canOnlyHold(ResourceType): boolean
+  }
+
+  class ShieldComponent {
+    -shieldStrength: int
+    -active: boolean
+    
+    +ShieldComponent(Map<Side, Integer>, String, int)
+    +getShieldStrength(): int
+    +isActive(): boolean
+    +setActive(boolean): void
+    +absorb(int): int
+    +isDestroyed(): boolean
+  }
+
+  class VitalSupportComponent {
+    -supportType: String
+    -isEssential: boolean
+    
+    +VitalSupportComponent(Map<Side, Integer>, String, String, boolean)
+    +getSupportType(): String
+    +isEssential(): boolean
+    +providesSupport(): boolean
+  }
+
+  class ShipComponentFactory {
+    +{static} createComponent(ShipComponentType, Map<Side, Integer>, String, Object...): ShipComponent
+    +{static} createRandomComponent(): ShipComponent
+    +{static} validateComponentData(ShipComponentType, Object...): boolean
+  }
+
+  class ShipComponentLoader {
+    +{static} loadComponentsFromFile(String): List<ShipComponent>
+    +{static} loadComponentConfiguration(String): Map<ShipComponentType, Object>
+    +{static} parseComponentJson(JsonNode): ShipComponent
+  }
+
+  enum ShipComponentType {
+    CABIN
+    CENTRAL_CABIN
+    CANNON
+    DOUBLE_CANNON
+    ENGINE
+    DOUBLE_ENGINE
+    ENERGY_HOLDER
+    HOLD
+    SPECIAL_HOLD
+    SHIELD
+    VITAL_SUPPORT
+  }
+
+  enum ResourceType {
+    RED(4)
+    YELLOW(3)
+    GREEN(2)
+    BLUE(1)
+    
+    -value: int
+    
+    +getValue(): int
+  }
+
+  enum InhabitantsType {
+    CREW
+    ALIEN_BLUE
+    ALIEN_GREEN
+  }
+
+  enum AlienType {
+    BLUE
+    GREEN
+  }
+
+  enum Side {
+    NORTH
+    SOUTH
+    EAST
+    WEST
+    
+    +opposite(): Side
+    +rotate(boolean): Side
+  }
+}
+
+' ========== RELATIONSHIPS ==========
+
+' Main interface implementation
+Game ..|> GameInterface
+
+' State pattern relationships
+Game *-- State
+State <|-- WaitingState
+State <|-- AssemblingState
+State <|-- DrawingState
+State <|-- TurnState
+State <|-- ActivateState
+State <|-- RewardState
+State <|-- InhabitantsPlacingState
+State <|-- ShipCheckingState
+State <|-- CheckTurnState
+State <|-- LeaveState
+
+' Game composition relationships
+Game *-- FlightBoard
+Game *-- Deck
+Game *-- PileDeck
+Game *-- AssemblingBoard
+Game *-- ObserverManager
+Game o-- Player
+
+' Board relationships
+AssemblingBoard *-- FlightBoard
+FlightBoard *-- HourGlass
+FlightBoard o-- Rocket
+ShipBoard o-- ShipComponent
+Player *-- ShipBoard
+Player *-- Rocket
+
+' Card relationships
+Deck o-- Card
+PileDeck --|> Deck
+Card <|-- AbandonedShipCard
+Card <|-- AbandonedStationCard
+Card <|-- PiratesCard
+Card <|-- PlanetsCard
+Card <|-- MeteorShowerCard
+Card <|-- WarZoneCard
+Card <|-- EpidemyCard
+Card <|-- SlaversCard
+Card <|-- SmugglersCard
+Card <|-- OpenSpaceCard
+Card <|-- StarDustCard
+Card <|-- AdvancedEnemiesCard
+AdvancedEnemiesCard <|-- PiratesCard
+
+' Card objects relationships
+Card *-- CardType
+Planet *-- ResourceType
+Shot *-- Side
+Meteor --> ShipComponent
+
+' Physical components relationships
+PhysicalComponent <|-- Rocket
+PhysicalComponent <|-- Dice
+PhysicalComponent <|-- HourGlass
+Rocket *-- RocketColor
+
+' Ship components relationships
+ShipComponent <|-- CabinComponent
+ShipComponent <|-- CannonComponent
+ShipComponent <|-- EngineComponent
+ShipComponent <|-- EnergyHolderComponent
+ShipComponent <|-- HoldComponent
+ShipComponent <|-- ShieldComponent
+ShipComponent <|-- VitalSupportComponent
+
+CabinComponent <|-- CentralCabinComponent
+CannonComponent <|-- DoubleCannonComponent
+EngineComponent <|-- DoubleEngineComponent
+HoldComponent <|-- SpecialHoldComponent
+
+ShipComponent *-- ShipComponentType
+ShipComponent *-- Side
+CabinComponent o-- InhabitantsType
+HoldComponent o-- ResourceType
+EngineComponent *-- Side
+
+' Player relationships
+Player o-- Game
+Player o-- ShipComponent
+
+' Factory relationships
+CardFactory ..> Card
+ShipComponentFactory ..> ShipComponent
+BoardsLoader ..> ShipBoard
+BoardsLoader ..> FlightBoard
+
+' Loader relationships
+CardLoader ..> Card
+ShipComponentLoader ..> ShipComponent
+
+' ========== PACKAGE CONTROLLER ==========
+package "Controller" {
+  abstract class Command {
+    #game: GameInterface
+    #player: Player
+    #id: String
+    
+    +Command(GameInterface, String)
+    +Command(GameInterface, Player, String)
+    +abstract execute(): void
+    +getGame(): GameInterface
+    +getPlayer(): Player
+    +getId(): String
+  }
+
+  class CommandFactory <<Factory>> {
+    +{static} createCommand(GameMessage, GameInterface, GameController): Command
+    +{static} getPlayerByName(GameInterface, String): Player
+    +{static} parseParameters(GameMessage): Map<String, Object>
+    +{static} validateCommand(String): boolean
+  }
+
+  class CommandHistory {
+    -commands: Queue<Command>
+    
+    +CommandHistory()
+    +push(Command): void
+    +pop(): void
+    +size(): int
+    +isEmpty(): boolean
+    +clear(): void
+  }
+
+  class GameController {
+    -game: GameInterface
+    -gameId: String
+    -gameManager: GameManager
+    -commandHistory: CommandHistory
+    -commandExecutor: Thread
+    -running: boolean
+    -gameLevel: int
+    
+    +GameController(String, GameManager, int)
+    +getGame(): GameInterface
+    +createAndAddToPileCommand(GameMessage): void
+    +executeCommand(): void
+    +shutdown(): void
+    +addPendingConnection(String, VirtualView): void
+    +getGameId(): String
+    +isRunning(): boolean
+  }
+
+  ' Basic Commands
+  class JoinCommand {
+    -playerName: String
+    
+    +JoinCommand(GameInterface, String, String)
+    +execute(): void
+  }
+
+  class StartGameCommand {
+    +StartGameCommand(GameInterface, String)
+    +execute(): void
+  }
+
+  class AcceptCommand {
+    +AcceptCommand(GameInterface, Player, String)
+    +execute(): void
+  }
+
+  class DeclineCommand {
+    +DeclineCommand(GameInterface, Player, String)
+    +execute(): void
+  }
+
+  class QuitGameCommand {
+    +QuitGameCommand(GameInterface, Player, String)
+    +execute(): void
+  }
+
+  class LeaveGameCommand {
+    +LeaveGameCommand(GameInterface, Player, String)
+    +execute(): void
+  }
+
+  ' Component Commands
+  class PlaceComponentCommand {
+    -x: int
+    -y: int
+    
+    +PlaceComponentCommand(GameInterface, Player, String, int, int)
+    +execute(): void
+  }
+
+  class PickComponentCommand {
+    +PickComponentCommand(GameInterface, Player, String)
+    +execute(): void
+  }
+
+  class RemoveComponentCommand {
+    -x: int
+    -y: int
+    
+    +RemoveComponentCommand(GameInterface, Player, String, int, int)
+    +execute(): void
+  }
+
+  class ThrowComponentCommand {
+    +ThrowComponentCommand(GameInterface, Player, String)
+    +execute(): void
+  }
+
+  class RotateHandlingComponentCommand {
+    -isClockwise: boolean
+    
+    +RotateHandlingComponentCommand(GameInterface, Player, String, boolean)
+    +execute(): void
+  }
+
+  class RotateShipBoardComponentCommand {
+    -x: int
+    -y: int
+    -isClockwise: boolean
+    
+    +RotateShipBoardComponentCommand(GameInterface, Player, String, int, int, boolean)
+    +execute(): void
+  }
+
+  ' Resource Commands
+  class AddResourcesCommand {
+    -x: int
+    -y: int
+    -resourceType: ResourceType
+    -quantity: int
+    
+    +AddResourcesCommand(GameInterface, Player, String, int, int, ResourceType, int)
+    +execute(): void
+  }
+
+  class RemoveResourcesCommand {
+    -x: int
+    -y: int
+    -resourceType: ResourceType
+    -quantity: int
+    
+    +RemoveResourcesCommand(GameInterface, Player, String, int, int, ResourceType, int)
+    +execute(): void
+  }
+
+  ' Combat Commands
+  class ActivateDoubleCannonCommand {
+    -x: int
+    -y: int
+    
+    +ActivateDoubleCannonCommand(GameInterface, Player, String, int, int)
+    +execute(): void
+  }
+
+  class ActivateShieldCommand {
+    -x: int
+    -y: int
+    
+    +ActivateShieldCommand(GameInterface, Player, String, int, int)
+    +execute(): void
+  }
+
+  class RollMeteorDiceCommand {
+    -dice: Dice
+    
+    +RollMeteorDiceCommand(GameInterface, Player, String, Dice)
+    +execute(): void
+  }
+
+  class RollShotDiceCommand {
+    -dice: Dice
+    
+    +RollShotDiceCommand(GameInterface, Player, String, Dice)
+    +execute(): void
+  }
+
+  ' Inhabitant Commands
+  class PlaceInhabitantCommand {
+    -inhabitantType: InhabitantsType
+    -x: int
+    -y: int
+    
+    +PlaceInhabitantCommand(GameInterface, Player, String, InhabitantsType, int, int)
+    +execute(): void
+  }
+
+  class RemoveAnInhabitantCommand {
+    -x: int
+    -y: int
+    
+    +RemoveAnInhabitantCommand(GameInterface, Player, String, int, int)
+    +execute(): void
+  }
+
+  class FinishPlacingInhabitantsCommand {
+    +FinishPlacingInhabitantsCommand(GameInterface, Player, String)
+    +execute(): void
+  }
+
+  ' Specialized Commands
+  class FinishAssemblingCommand {
+    -position: int
+    -controller: GameController
+    
+    +FinishAssemblingCommand(GameInterface, Player, String, int, GameController)
+    +execute(): void
+  }
+
+  class ChooseBestShipCommand {
+    -playerWithBestShip: Player
+    
+    +ChooseBestShipCommand(GameInterface, Player, String, Player)
+    +execute(): void
+  }
+
+  class CheckCardPileCommand {
+    -index: int
+    
+    +CheckCardPileCommand(GameInterface, Player, String, int)
+    +execute(): void
+  }
+
+  class ApplyEffectCommand {
+    +ApplyEffectCommand(GameInterface, Player, String)
+    +execute(): void
+  }
+
+  class StopEffectCommand {
+    +StopEffectCommand(GameInterface, Player, String)
+    +execute(): void
+  }
+}
+
+' ========== PACKAGE SERVER ==========
+package "Server" {
+  class GameManager <<Singleton>> {
+    -{static} instance: GameManager
+    -activeGames: Map<String, GameController>
+    -lobbyConnections: Map<String, VirtualView>
+    -running: boolean
+    
+    -{static} getInstance(): GameManager
+    -GameManager()
+    +addToLobby(String, VirtualView): void
+    +removeFromLobby(String): void
+    +routeLobbyMessage(String, GameMessage): void
+    +createGame(String, int): boolean
+    +getGame(String): GameController
+    +gameExists(String): boolean
+    +removeGame(String): void
+    +shutdown(): void
+    -getGamesList(): List<GameInfo>
+    -handleListGames(VirtualView): void
+    -handleCreateGame(VirtualView, String, int): void
+    -handleJoinGame(String, VirtualView, String): void
+  }
+
+  class GameInfo <<DataClass>> {
+    +gameId: String
+    +currentPlayers: int
+    +status: String
+    +joinable: boolean
+    +gameLevel: int
+    
+    +GameInfo(String, int, String, boolean, int)
+    +getGameId(): String
+    +getCurrentPlayers(): int
+    +getStatus(): String
+    +isJoinable(): boolean
+    +getGameLevel(): int
+  }
+}
+
+' ========== CONTROLLER RELATIONSHIPS ==========
+
+' Command Pattern relationships
+Command <|-- JoinCommand
+Command <|-- StartGameCommand
+Command <|-- AcceptCommand
+Command <|-- DeclineCommand
+Command <|-- QuitGameCommand
+Command <|-- LeaveGameCommand
+Command <|-- PlaceComponentCommand
+Command <|-- PickComponentCommand
+Command <|-- RemoveComponentCommand
+Command <|-- ThrowComponentCommand
+Command <|-- RotateHandlingComponentCommand
+Command <|-- RotateShipBoardComponentCommand
+Command <|-- AddResourcesCommand
+Command <|-- RemoveResourcesCommand
+Command <|-- ActivateDoubleCannonCommand
+Command <|-- ActivateShieldCommand
+Command <|-- RollMeteorDiceCommand
+Command <|-- RollShotDiceCommand
+Command <|-- PlaceInhabitantCommand
+Command <|-- RemoveAnInhabitantCommand
+Command <|-- FinishPlacingInhabitantsCommand
+Command <|-- FinishAssemblingCommand
+Command <|-- ChooseBestShipCommand
+Command <|-- CheckCardPileCommand
+Command <|-- ApplyEffectCommand
+Command <|-- StopEffectCommand
+
+' Controller composition relationships
+GameController *-- CommandHistory
+GameController *-- GameInterface
+CommandHistory o-- Command
+
+' Factory relationships
+CommandFactory ..> Command
+CommandFactory ..> GameController
+
+' Dependencies
+Command --> GameInterface
+Command --> Player
+
+' ========== SERVER RELATIONSHIPS ==========
+
+' Server composition relationships
+GameManager *-- GameController
+GameManager o-- VirtualView
+GameManager ..> GameInfo
+
+' Controller ↔ Model connections
+GameController --> GameInterface
+Game ..|> GameInterface
+
+@enduml
