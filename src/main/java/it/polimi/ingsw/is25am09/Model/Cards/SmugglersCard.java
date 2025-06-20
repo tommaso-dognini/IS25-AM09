@@ -321,6 +321,7 @@ public class SmugglersCard extends Card {
         super.game.sendConfirmMessage(player.getName(), "Batteries removed!. Remaining: " + this.remainingToRemove);
         System.out.println("Remaining resources to remove: " + this.remainingToRemove);
         if (this.remainingToRemove == 0) {
+            this.remainingToRemove = this.penaltyPoints;
             super.getGame().setInternalState(-1);
             this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
             this.game.getState().checkTurn();
@@ -372,6 +373,7 @@ public class SmugglersCard extends Card {
             super.game.sendConfirmMessage(player.getName(), "Resources removed!. Remaining: " + this.remainingToRemove);
             System.out.println("Remaining resources to remove: " + this.remainingToRemove);
             if (this.remainingToRemove == 0) {
+                this.remainingToRemove = this.penaltyPoints;
                 super.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));
                 this.game.getState().checkTurn();
