@@ -291,7 +291,7 @@ public class CheckTurnState implements State {
     public void checkTurn() throws Exception {
         List<Player> playersToRemove = new ArrayList<>();
 
-// Identifica quali giocatori devono essere rimossi
+        // Identifica quali giocatori devono essere rimossi
         for (Player player : game.getPlayers()) {
             if (player.getShipBoard().getTotalInhabitants().get(InhabitantsType.NORMAL) == 0 ||
                     player.getRocket().isDubbed()) {
@@ -301,7 +301,7 @@ public class CheckTurnState implements State {
 
         System.out.println("Player attuali: " + game.getPlayers().stream().map(x -> x.getName()).toList());
 
-// Rimuovi i giocatori dopo aver completato l'iterazione
+        // Rimuovi i giocatori dopo aver completato l'iterazione
         for (Player player : playersToRemove) {
             System.out.println("Rimuovo il giocatore: " + player.getName());
             List<String> playersName = this.game.getPlayers().stream().map(Player::getName).collect(Collectors.toList());

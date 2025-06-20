@@ -254,7 +254,7 @@ public class FlightBoard implements Serializable {
      * @throws Exception the exception
      */
     public Rocket getFirstRocket() throws Exception {
-        int candidateLeaderLap = 0;
+        int candidateLeaderLap = -100;
         Rocket candidateLeader = null;
         for (int i = 1; i <= this.positionPerLap; i++) {
             if ( this.positions.get(i) != null && this.positions.get(i).getLap() >= candidateLeaderLap) {
