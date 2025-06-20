@@ -21,7 +21,7 @@ public class FlightBoardTest {
 
     @BeforeEach
     void setUp() {
-        this.game = new Game();
+        this.game = new Game("", null, 2);
         {
             try {
                 this.player1 = new Player("Tommaso",game, RocketColor.BLUE,game.getFlightBoard());
@@ -54,10 +54,10 @@ public class FlightBoardTest {
     @Test
     void shouldGetRocketPosition(){
         try {
-            assertEquals(1, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
-            assertEquals(2, this.game.getFlightBoard().getRocketPosition(player2.getRocket()));
-            assertEquals(4, this.game.getFlightBoard().getRocketPosition(player3.getRocket()));
-            assertEquals(7, this.game.getFlightBoard().getRocketPosition(player4.getRocket()));
+            assertEquals(7, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
+            assertEquals(4, this.game.getFlightBoard().getRocketPosition(player2.getRocket()));
+            assertEquals(2, this.game.getFlightBoard().getRocketPosition(player3.getRocket()));
+            assertEquals(1, this.game.getFlightBoard().getRocketPosition(player4.getRocket()));
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -66,10 +66,10 @@ public class FlightBoardTest {
     @Test
     void shouldGetRocketsPositions(){
         Map<Rocket, Integer> map = new HashMap<>();
-        map.put(this.player1.getRocket(), 1);
-        map.put(this.player2.getRocket(), 2);
-        map.put(this.player3.getRocket(), 4);
-        map.put(this.player4.getRocket(), 7);
+        map.put(this.player1.getRocket(), 7);
+        map.put(this.player2.getRocket(), 4);
+        map.put(this.player3.getRocket(), 2);
+        map.put(this.player4.getRocket(), 1);
 
         assertEquals(map, this.game.getFlightBoard().getRocketsPositions());
     }
@@ -77,9 +77,9 @@ public class FlightBoardTest {
     @Test
     void shouldRemoveRocket(){
         Map<Rocket, Integer> map = new HashMap<>();
-        map.put(this.player2.getRocket(), 2);
-        map.put(this.player3.getRocket(), 4);
-        map.put(this.player4.getRocket(), 7);
+        map.put(this.player2.getRocket(), 4);
+        map.put(this.player3.getRocket(), 2);
+        map.put(this.player4.getRocket(), 1);
 
         this.game.getFlightBoard().removeRocket(player1.getRocket());
         assertEquals(map, this.game.getFlightBoard().getRocketsPositions());
@@ -88,15 +88,15 @@ public class FlightBoardTest {
     @Test
     void shouldGetFirstRocket(){
         try {
-            assertEquals(player4.getRocket(), this.game.getFlightBoard().getFirstRocket());
+            assertEquals(player1.getRocket(), this.game.getFlightBoard().getFirstRocket());
         } catch (Exception e) {
             System.out.println(e);
         }
 
-        player1.getRocket().increaseLap(1);
+        player4.getRocket().increaseLap(1);
 
         try {
-            assertEquals(player1.getRocket(), this.game.getFlightBoard().getFirstRocket());
+            assertEquals(player4.getRocket(), this.game.getFlightBoard().getFirstRocket());
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -106,28 +106,28 @@ public class FlightBoardTest {
     void shouldMoveRocket(){
         this.game.getFlightBoard().moveRocket(player1.getRocket(), 7);
         try {
-            assertEquals(11, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
+            assertEquals(14, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
         } catch (Exception e) {
             System.out.println(e);
         }
 
         this.game.getFlightBoard().moveRocket(player1.getRocket(), -7);
         try {
-            assertEquals(1, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
+            assertEquals(7, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
         } catch (Exception e) {
             System.out.println(e);
         }
 
         this.game.getFlightBoard().moveRocket(player1.getRocket(), 23);
         try {
-            assertEquals(5, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
+            assertEquals(9, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
         } catch (Exception e) {
             System.out.println(e);
         }
 
         this.game.getFlightBoard().moveRocket(player1.getRocket(), -23);
         try {
-            assertEquals(1, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
+            assertEquals(7, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
         } catch (Exception e) {
             System.out.println(e);
         }

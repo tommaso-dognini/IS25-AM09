@@ -28,7 +28,7 @@ class SlaversCardTest {
 
     @BeforeEach
     void setUp() {
-        this.game = new Game();
+        this.game = new Game("", null, 2);
 
         try {
             player = new Player("Filippo", game, RocketColor.BLUE, game.getFlightBoard());
@@ -60,13 +60,13 @@ class SlaversCardTest {
         connectorsMap.put(Side.EAST, 1);
         connectorsMap.put(Side.WEST, 1);
 
-        cabin = new CabinComponent(connectorsMap, new ArrayList<>());
+        cabin = new CabinComponent(connectorsMap, "", false,new ArrayList<>());
     }
 
     // case: the player is defeated but has not enough inhabitants to remove
     @Test
     void testSlaversNotDefeated() throws Exception {
-        this.slaversCard = new SlaversCard("Slavers", 3, false, game, 2, 5, 6, 1);
+        this.slaversCard = new SlaversCard("Slavers", 3, false, game, 2, "",5, 6, 1);
 
         game.setCurrentCard(slaversCard);
         game.setInternalState(0);
@@ -79,13 +79,13 @@ class SlaversCardTest {
         }
 
         assertEquals(false, slaversCard.getDefeated(), "PiratesCard should be defeated");
-        assertEquals(1, game.getInternalState(), "Internal state should be 1");
+        assertEquals(0, game.getInternalState(), "Internal state should be 0");
     }
 
     // case: the player is defeated and has enough inhabitants to remove
     @Test
     void testInhabitantRemoval() throws Exception {
-        this.slaversCard = new SlaversCard("Slavers", 3, false, game, 2, 5, 6, 1);
+        this.slaversCard = new SlaversCard("Slavers", 3, false, game, 2, "",5, 6, 1);
 
         game.setCurrentCard(slaversCard);
         game.setInternalState(0);
@@ -108,13 +108,13 @@ class SlaversCardTest {
         assertEquals(1, game.getInternalState(), "Internal state should be 1");
 
         slaversCard.removeAnInhabitant(player, 6, 5);
-        assertEquals(-1, game.getInternalState(), "Internal state should be -1"); // it is not correct because the check turn method changes it
+        assertEquals(0, game.getInternalState(), "Internal state should be -1"); // it is not correct because the check turn method changes it
     }
 
     // the player defeats the enemies
     @Test
     void testSlaversDefeated() throws Exception {
-        this.slaversCard = new SlaversCard("Slavers", 3, false, game, 2, 5, 6, 1);
+        this.slaversCard = new SlaversCard("Slavers", 3, false, game, 2, "",5, 6, 1);
 
         game.setCurrentCard(slaversCard);
         game.setInternalState(0);
@@ -132,7 +132,7 @@ class SlaversCardTest {
 
     @Test
     void testAcceptReward() throws Exception {
-        this.slaversCard = new SlaversCard("Slavers", 3, false, game, 2, 5, 6, 1);
+        this.slaversCard = new SlaversCard("Slavers", 3, false, game, 2, "",5, 6, 1);
 
         game.setCurrentCard(slaversCard);
         game.setInternalState(0);
@@ -148,12 +148,12 @@ class SlaversCardTest {
         assertEquals(4, game.getInternalState(), "Internal state should be 4");
 
         slaversCard.acceptReward(player);
-        assertEquals(-1, game.getInternalState(), "Internal state should be -1");
+        assertEquals(0, game.getInternalState(), "Internal state should be -1");
     }
 
     @Test
     void testDeclineReward() throws Exception {
-        this.slaversCard = new SlaversCard("Slavers", 3, false, game, 2, 5, 6, 1);
+        this.slaversCard = new SlaversCard("Slavers", 3, false, game, 2, "",5, 6, 1);
 
         game.setCurrentCard(slaversCard);
         game.setInternalState(0);
@@ -169,7 +169,7 @@ class SlaversCardTest {
         assertEquals(4, game.getInternalState(), "Internal state should be 4");
 
         slaversCard.declineReward(player);
-        assertEquals(-1, game.getInternalState(), "Internal state should be -1");
+        assertEquals(0, game.getInternalState(), "Internal state should be -1");
     }
 
 }

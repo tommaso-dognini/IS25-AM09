@@ -17,7 +17,7 @@ class AssemblingBoardTest {
 
     @BeforeEach
     void setUp() {
-        this.game = new Game();
+        this.game = new Game("", null, 2);
         {
             try {
                 this.player1 = new Player("Tommaso",game, RocketColor.BLUE,game.getFlightBoard());

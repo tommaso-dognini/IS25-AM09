@@ -20,7 +20,7 @@ class AssemblingStateTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        game = new Game();
+        game = new Game("", null, 2);
         Map<String, State> gameMap = game.getStatesMap();
         gameMap.put("WAITING", new WaitingState(game));
         gameMap.put("ASSEMBLING", new AssemblingState(game));

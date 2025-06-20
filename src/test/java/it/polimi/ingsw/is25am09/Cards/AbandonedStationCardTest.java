@@ -39,7 +39,7 @@ public class AbandonedStationCardTest {
 
     @BeforeEach
     void setUp() {
-        this.game = new Game();
+        this.game = new Game("", null, 2);
         {
             try {
                 this.player1 = new Player("Tommaso",game, RocketColor.BLUE,game.getFlightBoard());
@@ -65,7 +65,7 @@ public class AbandonedStationCardTest {
         map4.put(ResourceType.GREEN, 1);
         map4.put(ResourceType.YELLOW, 1);
 
-        currentCard = new AbandonedStationCard("AbandonedStation", 2, true, this.game, 2, 3, map4);
+        currentCard = new AbandonedStationCard("AbandonedStation", 2, true, this.game, 2, null, 3, map4);
         this.game.setCurrentCard(currentCard);
         this.game.setState(this.game.getStatesMap().get("TURN"));
 
@@ -76,7 +76,7 @@ public class AbandonedStationCardTest {
         this.connectorsMap.put(Side.WEST, 0);
         this.connectorsMap.put(Side.SOUTH, 3);
         this.connectorsMap.put(Side.EAST, 3);
-        this.shipComponent = new ShipComponent(connectorsMap, );
+        this.shipComponent = new ShipComponent(connectorsMap, null, false);
 
 
         this.shipBoard1 = player1.getShipBoard();
@@ -153,8 +153,8 @@ public class AbandonedStationCardTest {
         this.game.setCurrentPlayer(player1);
         List<InhabitantsType> in2 = new ArrayList<>();
         List<InhabitantsType> in3 = new ArrayList<>();
-        ShipComponent shipComponent2 = new CabinComponent(connectorsMap, in2);
-        ShipComponent shipComponent3 = new CabinComponent(connectorsMap, in3);
+        ShipComponent shipComponent2 = new CabinComponent(connectorsMap, null, false, in2);
+        ShipComponent shipComponent3 = new CabinComponent(connectorsMap, null, false, in3);
 
         try {
             // testato anche con meno abitanti di quelli necessari e funziona
@@ -181,13 +181,13 @@ public class AbandonedStationCardTest {
             System.out.println(e);
         }
 
-        assertEquals(-1, this.game.getInternalState());
+        assertEquals(0, this.game.getInternalState());
         this.game.setInternalState(0);
 
         Map<ResourceType, Integer> map1 = new HashMap();
         Map<ResourceType, Integer> map2 = new HashMap();
-        ShipComponent shipComponent4 = new HoldComponent(connectorsMap, 4, map1);
-        ShipComponent shipComponent5 = new SpecialHoldComponent(connectorsMap,10, map2);
+        ShipComponent shipComponent4 = new HoldComponent(connectorsMap, null, false,4, map1);
+        ShipComponent shipComponent5 = new SpecialHoldComponent(connectorsMap,null, false,10, map2);
 
         try {
             shipBoard1.removeComponent(8,8);
@@ -213,14 +213,19 @@ public class AbandonedStationCardTest {
             this.currentCard.applyEffectCard();
         } catch (Exception e) {
             System.out.println(e);
+
         }
 
         assertEquals(0, this.game.getInternalState());
+        this.game.setCurrentPlayer(player1);
+        this.game.setState(this.game.getStatesMap().get("TURN"));
 
         try {
             this.currentCard.accept(player1);
         } catch (Exception e) {
-            System.out.println(e);
+            System.out.println("accept: " + e);
+            System.out.println("Current card: " + this.game.getCurrentCard().getName() + " internal state: " + this.game.getInternalState()
+            + " current player: " + this.game.getCurrentPlayer().getName() + " game state: " + this.game.getState().toString());
         }
 
         try {

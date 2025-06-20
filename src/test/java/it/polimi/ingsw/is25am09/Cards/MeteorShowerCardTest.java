@@ -38,7 +38,7 @@ class MeteorShowerCardTest {
 
     @BeforeEach
     void setUp() {
-        this.game = new Game();
+        this.game = new Game("", null, 2);
 
         try {
             player = new Player("Filippo", game, RocketColor.BLUE, game.getFlightBoard());
@@ -78,7 +78,7 @@ class MeteorShowerCardTest {
         this.dice = new Dice("nome", "descrizione", 6);
         this.met1 = new Meteor(0, Side.NORTH);
         meteors.add(met1);
-        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2, meteors);
+        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2,"", meteors);
         game.setCurrentCard(meteorShower);
         game.setInternalState(0);
 
@@ -94,12 +94,12 @@ class MeteorShowerCardTest {
     void testMissedMeteor() throws Exception {
         this.met1 = new Meteor(0, Side.NORTH);
         meteors.add(met1);
-        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2, meteors);
+        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2,"", meteors);
         game.setCurrentCard(meteorShower);
         meteorShower.setValidShots(false);
         meteorShower.setShotsDirections(5);
 
-        CabinComponent cabin = new CabinComponent(connectorsMap, new ArrayList<>());
+        CabinComponent cabin = new CabinComponent(connectorsMap, "", false, new ArrayList<>());
         if(board.isUsableCoordinates(8,8)){
             board.placeComponent(cabin, 8,8);
         }
@@ -111,7 +111,7 @@ class MeteorShowerCardTest {
 
         // Asserzioni
         assertNotNull(board.getComponent(8,8));
-        assertEquals(-1, game.getInternalState());
+        assertEquals(0, game.getInternalState());
     }
 
     // changing the direction of the meteor to a direction without a component, the meteor won't hit anything
@@ -119,12 +119,12 @@ class MeteorShowerCardTest {
     void testSmallMeteorNotBlocked() throws Exception {
         this.met1 = new Meteor(0, Side.NORTH);
         meteors.add(met1);
-        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2, meteors);
+        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2,"", meteors);
         game.setCurrentCard(meteorShower);
         meteorShower.setValidShots(true);
         meteorShower.setShotsDirections(8); // change this for a different test
 
-        CabinComponent cabin = new CabinComponent(connectorsMap, new ArrayList<>());
+        CabinComponent cabin = new CabinComponent(connectorsMap, "", false,new ArrayList<>());
         if(board.isUsableCoordinates(8,8))
             board.placeComponent(cabin, 8,8);
 
@@ -134,8 +134,8 @@ class MeteorShowerCardTest {
         meteorShower.applyEffect(player);
 
         // Asserzioni
-        assertNotNull(board.getComponent(8,8));
-        assertEquals(-1, game.getInternalState());
+        assertNull(board.getComponent(8,8));
+        assertEquals(0, game.getInternalState());
 
     }
 
@@ -143,16 +143,16 @@ class MeteorShowerCardTest {
     void testSmallMeteorBlockedByShield() throws Exception {
         this.met1 = new Meteor(0, Side.NORTH);
         meteors.add(met1);
-        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2, meteors);
+        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2, "",meteors);
         game.setCurrentCard(meteorShower);
         meteorShower.setValidShots(true);
         meteorShower.setShotsDirections(8); // change this for a different test
 
-        ShieldComponent shield = new ShieldComponent(connectorsMap, Side.NORTH);
+        ShieldComponent shield = new ShieldComponent(connectorsMap,"", false, Side.NORTH);
         if(board.isUsableCoordinates(8,8))
             board.placeComponent(shield, 8,8);
 
-        EnergyHolderComponent energyHolder = new EnergyHolderComponent(connectorsMap, 2, 2);
+        EnergyHolderComponent energyHolder = new EnergyHolderComponent(connectorsMap, "", false,2, 2);
         // Testato anche se non ho batterie e funziona
         energyHolder.fillBattery();
 
@@ -169,8 +169,8 @@ class MeteorShowerCardTest {
         //meteorShower.declineShield(player);
         assertEquals(-5, game.getInternalState());
 
-        meteorShower.removeBattery(8, 8, player);
-        assertEquals(-1, game.getInternalState());
+        meteorShower.removeBattery(8, 7, player);
+        assertEquals(0, game.getInternalState());
     }
 
     // changing the direction of the meteor to a direction without a component, the meteor won't hit anything
@@ -178,12 +178,12 @@ class MeteorShowerCardTest {
     void testBigMeteorNotBlocked() throws Exception {
         this.met1 = new Meteor(1, Side.NORTH);
         meteors.add(met1);
-        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2, meteors);
+        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2,"", meteors);
         game.setCurrentCard(meteorShower);
         meteorShower.setValidShots(true);
         meteorShower.setShotsDirections(8); // change this for a different test
 
-        CabinComponent cabin = new CabinComponent(connectorsMap, new ArrayList<>());
+        CabinComponent cabin = new CabinComponent(connectorsMap,"", false, new ArrayList<>());
         if(board.isUsableCoordinates(8,8))
             board.placeComponent(cabin, 8,8);
 
@@ -193,24 +193,24 @@ class MeteorShowerCardTest {
         meteorShower.applyEffect(player);
 
         // Asserzioni
-        assertNotNull(board.getComponent(8,8));
-        assertEquals(-1, game.getInternalState());
+        assertNull(board.getComponent(8,8));
+        assertEquals(0, game.getInternalState());
     }
 
     @Test
     void testBigMeteorBlockedByDoubleCannon() throws Exception {
         this.met1 = new Meteor(1, Side.NORTH);
         meteors.add(met1);
-        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2, meteors);
+        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2,"", meteors);
         game.setCurrentCard(meteorShower);
         meteorShower.setValidShots(true);
         meteorShower.setShotsDirections(8); // change this for a different test
 
-        DoubleCannonComponent doubleCannon = new DoubleCannonComponent(connectorsMap);
+        DoubleCannonComponent doubleCannon = new DoubleCannonComponent(connectorsMap, "", false);
         if(board.isUsableCoordinates(8,8))
             board.placeComponent(doubleCannon, 8,8);
 
-        EnergyHolderComponent energyHolder = new EnergyHolderComponent(connectorsMap, 2, 2);
+        EnergyHolderComponent energyHolder = new EnergyHolderComponent(connectorsMap, "", false,2, 2);
         // Testato anche se non ho batterie e funziona
         energyHolder.fillBattery();
 
@@ -226,20 +226,20 @@ class MeteorShowerCardTest {
         //meteorShower.declineDoubleCannon(player);
         assertEquals(-5, game.getInternalState());
 
-        meteorShower.removeBattery(8, 8, player);
-        assertEquals(-1, game.getInternalState());
+        meteorShower.removeBattery(8, 7, player);
+        assertEquals(0, game.getInternalState());
     }
 
     @Test
     void testBigMeteorBlockedBySingleCannon() throws Exception {
         this.met1 = new Meteor(1, Side.NORTH);
         meteors.add(met1);
-        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2, meteors);
+        this.meteorShower = new MeteorShowerCard("MeteorShower", 3, false, game, 2,"", meteors);
         game.setCurrentCard(meteorShower);
         meteorShower.setValidShots(true);
         meteorShower.setShotsDirections(8); // change this for a different test
 
-        CannonComponent singleCannon = new CannonComponent(connectorsMap);
+        CannonComponent singleCannon = new CannonComponent(connectorsMap, "", false);
         if(board.isUsableCoordinates(8,8))
             board.placeComponent(singleCannon, 8,8);
 
@@ -247,7 +247,7 @@ class MeteorShowerCardTest {
         game.setInternalState(1);
 
         meteorShower.applyEffect(player);
-        assertEquals(3, game.getInternalState());
+        assertEquals(0, game.getInternalState());
     }
 
     // the test on a complete execution is not necessary given the card methods' structure

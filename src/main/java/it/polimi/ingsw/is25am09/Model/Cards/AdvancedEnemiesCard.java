@@ -157,4 +157,9 @@ public abstract class AdvancedEnemiesCard extends Card {
     public Player getFirstDefeated() {
         return this.firstDefeated;
     }
+
+    @Override
+    public void setFirstDefeated(Player player) {
+        this.firstDefeated = player;
+    }
 }

@@ -20,7 +20,7 @@ class GameTest {
      */
     @BeforeEach
     void setUp() {
-        game = new Game();
+        game = new Game("", null, 2);
         Map<String, State> gameMap = game.getStatesMap();
         gameMap.put("WAITING", new WaitingState(game));
         gameMap.put("ASSEMBLING", new AssemblingState(game));
@@ -40,7 +40,7 @@ class GameTest {
      */
     @Test
     void gameShouldNotBeNull() {
-        Game game = new Game();
+        Game game = new Game("", null, 2);
         assertNotNull(game);
     }
 

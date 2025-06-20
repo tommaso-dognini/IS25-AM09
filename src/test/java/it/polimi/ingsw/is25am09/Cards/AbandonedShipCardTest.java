@@ -37,7 +37,7 @@ public class AbandonedShipCardTest {
 
     @BeforeEach
     void setUp() {
-        this.game = new Game();
+        this.game = new Game("", null, 2);
         {
             try {
                 this.player1 = new Player("Tommaso",game, RocketColor.BLUE,game.getFlightBoard());
@@ -58,7 +58,7 @@ public class AbandonedShipCardTest {
             System.out.println(e);
         }
 
-        currentCard = new AbandonedShipCard("AbandonedShip", 2, true, this.game, 2, 3, 3);
+        currentCard = new AbandonedShipCard("AbandonedShip", 2, true, this.game, 2, "", 3, 3);
         this.game.setCurrentCard(currentCard);
         this.game.setState(this.game.getStatesMap().get("TURN"));
 
@@ -69,7 +69,7 @@ public class AbandonedShipCardTest {
         this.connectorsMap.put(Side.WEST, 0);
         this.connectorsMap.put(Side.SOUTH, 3);
         this.connectorsMap.put(Side.EAST, 3);
-        this.shipComponent = new ShipComponent(connectorsMap, );
+        this.shipComponent = new ShipComponent(connectorsMap, "", false);
 
 
         this.shipBoard1 = player1.getShipBoard();
@@ -146,8 +146,8 @@ public class AbandonedShipCardTest {
         this.game.setCurrentPlayer(player1);
         List<InhabitantsType> in2 = new ArrayList<>();
         List<InhabitantsType> in3 = new ArrayList<>();
-        ShipComponent shipComponent2 = new CabinComponent(connectorsMap, in2);
-        ShipComponent shipComponent3 = new CabinComponent(connectorsMap, in3);
+        ShipComponent shipComponent2 = new CabinComponent(connectorsMap, "", true, in2);
+        ShipComponent shipComponent3 = new CabinComponent(connectorsMap, "", true, in3);
 
         try {
             // testato anche con meno abitanti di quelli necessari e funziona
@@ -207,7 +207,7 @@ public class AbandonedShipCardTest {
         assertEquals(3, player1.getNumCosmicCredits());
 
         try {
-            assertEquals(23, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
+            assertEquals(5, this.game.getFlightBoard().getRocketPosition(player1.getRocket()));
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -230,6 +230,6 @@ public class AbandonedShipCardTest {
             System.out.println(e);
         }
 
-        assertEquals(-1, this.game.getInternalState());
+        assertEquals(0, this.game.getInternalState());
     }
 }

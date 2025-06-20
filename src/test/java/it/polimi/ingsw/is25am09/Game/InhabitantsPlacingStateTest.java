@@ -37,7 +37,7 @@ public class InhabitantsPlacingStateTest {
 
     @BeforeEach
     void setUp() {
-        this.game = new Game();
+        this.game = new Game("", null, 2);
         this.game.setState(this.game.getStatesMap().get("WAITING"));
         {
             try {
@@ -69,7 +69,7 @@ public class InhabitantsPlacingStateTest {
         this.connectorsMap.put(Side.WEST, 3);
         this.connectorsMap.put(Side.SOUTH, 3);
         this.connectorsMap.put(Side.EAST, 3);
-        this.shipComponent = new ShipComponent(connectorsMap, );
+        this.shipComponent = new ShipComponent(connectorsMap, "", false);
 
 
         this.shipBoard1 = player1.getShipBoard();
@@ -144,25 +144,25 @@ public class InhabitantsPlacingStateTest {
     @Test
     void shouldPlaceInhabitants() {
         List<InhabitantsType> l1 = new ArrayList<>();
-        ShipComponent cabin1 = new CabinComponent(connectorsMap, l1);
+        ShipComponent cabin1 = new CabinComponent(connectorsMap,"", false, l1);
         List<InhabitantsType> l2 = new ArrayList<>();
-        ShipComponent cabin2 = new CabinComponent(connectorsMap, l2);
+        ShipComponent cabin2 = new CabinComponent(connectorsMap,"", false, l2);
         List<InhabitantsType> l3 = new ArrayList<>();
-        ShipComponent cabin3 = new CabinComponent(connectorsMap, l3);
+        ShipComponent cabin3 = new CabinComponent(connectorsMap,"", false, l3);
         List<InhabitantsType> l4 = new ArrayList<>();
-        ShipComponent cabin4 = new CabinComponent(connectorsMap, l4);
+        ShipComponent cabin4 = new CabinComponent(connectorsMap,"", false, l4);
         List<InhabitantsType> l5 = new ArrayList<>();
-        ShipComponent cabin5 = new CabinComponent(connectorsMap, l5);
+        ShipComponent cabin5 = new CabinComponent(connectorsMap, "", false,l5);
         List<InhabitantsType> l6 = new ArrayList<>();
-        ShipComponent cabin6 = new CabinComponent(connectorsMap, l6);
+        ShipComponent cabin6 = new CabinComponent(connectorsMap,"", false, l6);
         List<InhabitantsType> l7 = new ArrayList<>();
-        ShipComponent cabin7 = new CabinComponent(connectorsMap, l7);
+        ShipComponent cabin7 = new CabinComponent(connectorsMap,"", false, l7);
         List<InhabitantsType> l8 = new ArrayList<>();
-        ShipComponent cabin8 = new CabinComponent(connectorsMap, l8);
+        ShipComponent cabin8 = new CabinComponent(connectorsMap, "", false,l8);
 
-        ShipComponent vital1 = new VitalSupportComponent(connectorsMap, AlienType.BROWN);
-        ShipComponent vital2 = new VitalSupportComponent(connectorsMap, AlienType.PURPLE);
-        ShipComponent vital3 = new VitalSupportComponent(connectorsMap, AlienType.BROWN);
+        ShipComponent vital1 = new VitalSupportComponent(connectorsMap, "", false,AlienType.BROWN);
+        ShipComponent vital2 = new VitalSupportComponent(connectorsMap, "", false,AlienType.PURPLE);
+        ShipComponent vital3 = new VitalSupportComponent(connectorsMap,"", false, AlienType.BROWN);
 
         try {
             shipBoard1.removeComponent(8,7);
@@ -317,7 +317,7 @@ public class InhabitantsPlacingStateTest {
             System.out.println(e);
         }
 
-        assertEquals(this.game.getState(), this.game.getStatesMap().get("DRAWING"));
+        assertEquals(this.game.getState(), this.game.getStatesMap().get("LEAVE"));
 
     }
 }

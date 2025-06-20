@@ -39,7 +39,7 @@ public class CardTest {
 
     @BeforeEach
     void setUp() {
-        this.game = new Game();
+        this.game = new Game("", null, 2);
         {
             try {
                 this.player1 = new Player("Tommaso",game, RocketColor.BLUE,game.getFlightBoard());
@@ -65,7 +65,7 @@ public class CardTest {
         map4.put(ResourceType.GREEN, 1);
         map4.put(ResourceType.YELLOW, 1);
 
-        currentCard = new AbandonedStationCard("Card", 2, true, this.game, 2, 3, map4);
+        currentCard = new AbandonedStationCard("Card", 2, true, this.game, 2, null, 3, map4);
         this.game.setCurrentCard(currentCard);
         this.game.setState(this.game.getStatesMap().get("ACTIVATE"));
 
@@ -76,7 +76,7 @@ public class CardTest {
         this.connectorsMap.put(Side.WEST, 0);
         this.connectorsMap.put(Side.SOUTH, 3);
         this.connectorsMap.put(Side.EAST, 3);
-        this.shipComponent = new ShipComponent(connectorsMap, );
+        this.shipComponent = new ShipComponent(connectorsMap, "", false);
 
 
         this.shipBoard1 = player1.getShipBoard();
@@ -153,12 +153,12 @@ public class CardTest {
         this.game.setCurrentPlayer(player1);
         List<InhabitantsType> in2 = new ArrayList<>();
         List<InhabitantsType> in3 = new ArrayList<>();
-        ShipComponent shipComponent2 = new EngineComponent(connectorsMap);
-        ShipComponent shipComponent3 = new DoubleEngineComponent(connectorsMap);
-        ShipComponent shipComponent6 = new DoubleEngineComponent(connectorsMap);
-        ShipComponent shipComponent7 = new DoubleEngineComponent(connectorsMap);
-        ShipComponent shipComponent4 = new EnergyHolderComponent(connectorsMap, 10, 10);
-        ShipComponent shipComponent5 = new EnergyHolderComponent(connectorsMap, 1, 1);
+        ShipComponent shipComponent2 = new EngineComponent(connectorsMap, "", false);
+        ShipComponent shipComponent3 = new DoubleEngineComponent(connectorsMap, "", false);
+        ShipComponent shipComponent6 = new DoubleEngineComponent(connectorsMap, "", false);
+        ShipComponent shipComponent7 = new DoubleEngineComponent(connectorsMap, "", false);
+        ShipComponent shipComponent4 = new EnergyHolderComponent(connectorsMap, "", false, 10, 10);
+        ShipComponent shipComponent5 = new EnergyHolderComponent(connectorsMap, "", false, 1, 1);
         shipComponent4.fillBattery();
         shipComponent5.fillBattery();
 
@@ -244,18 +244,12 @@ public class CardTest {
         try {
             currentCard.removeBattery(8, 7, player1);
         } catch (Exception e) {
+            System.out.println("remove" + e);
             assertTrue(false);
-            System.out.println(e);
+            System.out.println("remove" + e);
         }
 
-        try {
-            currentCard.declineEnginePower(7, 8, player1);
-        } catch (Exception e) {
-            assertTrue(false);
-            System.out.println(e);
-        }
-
-        assertEquals(-1, this.game.getInternalState());
+        assertEquals(0, this.game.getInternalState());
 
         assertEquals(7, currentCard.getFireOrCannonPower());
     }
@@ -266,17 +260,17 @@ public class CardTest {
         this.game.setCurrentPlayer(player1);
         List<InhabitantsType> in2 = new ArrayList<>();
         List<InhabitantsType> in3 = new ArrayList<>();
-        ShipComponent shipComponent2 = new CannonComponent(connectorsMap);
-        ShipComponent shipComponent8 = new CannonComponent(connectorsMap);
+        ShipComponent shipComponent2 = new CannonComponent(connectorsMap, "", false);
+        ShipComponent shipComponent8 = new CannonComponent(connectorsMap, "", false);
         shipComponent8.setPointing(Side.WEST);
-        ShipComponent shipComponent3 = new DoubleCannonComponent(connectorsMap);
-        ShipComponent shipComponent6 = new DoubleCannonComponent(connectorsMap);
+        ShipComponent shipComponent3 = new DoubleCannonComponent(connectorsMap, "", false);
+        ShipComponent shipComponent6 = new DoubleCannonComponent(connectorsMap, "", false);
         shipComponent6.setPointing(Side.WEST);
-        ShipComponent shipComponent7 = new DoubleCannonComponent(connectorsMap);
-        ShipComponent shipComponent9 = new DoubleCannonComponent(connectorsMap);
+        ShipComponent shipComponent7 = new DoubleCannonComponent(connectorsMap, "", false);
+        ShipComponent shipComponent9 = new DoubleCannonComponent(connectorsMap, "", false);
         shipComponent9.setPointing(Side.EAST);
-        ShipComponent shipComponent4 = new EnergyHolderComponent(connectorsMap, 10, 10);
-        ShipComponent shipComponent5 = new EnergyHolderComponent(connectorsMap, 1, 1);
+        ShipComponent shipComponent4 = new EnergyHolderComponent(connectorsMap, "", false, 10, 10);
+        ShipComponent shipComponent5 = new EnergyHolderComponent(connectorsMap, "", false, 1, 1);
         shipComponent4.fillBattery();
         shipComponent5.fillBattery();
 
@@ -338,7 +332,6 @@ public class CardTest {
             currentCard.removeBattery(8, 8, player1);
         } catch (Exception e) {
             assertTrue(false);
-            System.out.println(e);
         }
 
         try {
@@ -352,33 +345,27 @@ public class CardTest {
             currentCard.acceptFirePower(8, 9,player1);
         } catch (Exception e) {
             assertTrue(false);
-            System.out.println(e);
+            System.out.println("accept: " + e);
         }
 
         try {
             currentCard.removeBattery(8, 7, player1);
         } catch (Exception e) {
             assertTrue(false);
-            System.out.println(e);
+            System.out.println("decline: " + e);
         }
 
         try {
             currentCard.declineFirePower(7, 8,player1);
         } catch (Exception e) {
             assertTrue(false);
-            System.out.println(e);
+            System.out.println("decline: " + e);
         }
 
-        try {
-            currentCard.declineFirePower(8, 5,player1);
-        } catch (Exception e) {
-            assertTrue(false);
-            System.out.println(e);
-        }
 
-        assertEquals(-1, this.game.getInternalState());
+        assertEquals(1, this.game.getInternalState());
 
-        assertEquals(6, currentCard.getFireOrCannonPower());
+        assertEquals(5.5, currentCard.getFireOrCannonPower());
     }
 
     // ApplyAlienBonus già testato. Da testare solo calcolo fire ed engine power

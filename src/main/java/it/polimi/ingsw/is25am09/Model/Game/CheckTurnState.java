@@ -319,6 +319,10 @@ public class CheckTurnState implements State {
             this.game.getPlayerRankingBeforeDrawing().remove(player);
             this.game.gameLeaveGame(player);
         }
+        if (this.game.getPlayers().isEmpty()) {
+            this.game.setState(this.game.getStatesMap().get("REWARD"));
+            return;
+        }
         System.out.println("Player dopo rimozione: " + game.getPlayers().stream().map(x -> x.getName()).toList());
         Card currentCard = game.getCurrentCard();
 

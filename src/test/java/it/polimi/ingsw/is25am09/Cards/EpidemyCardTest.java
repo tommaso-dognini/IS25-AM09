@@ -30,7 +30,7 @@ public class EpidemyCardTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        game = new Game("", null, 2);
         try {
             player = new Player("TestPlayer", game, RocketColor.BLUE, game.getFlightBoard());
         } catch(Exception e) {
@@ -49,9 +49,9 @@ public class EpidemyCardTest {
         connectorsMap.put(Side.EAST, 1);
         connectorsMap.put(Side.WEST, 1);
 
-        cabin1 = new CabinComponent(connectorsMap, new ArrayList<>());
-        cabin2 = new CabinComponent(connectorsMap, new ArrayList<>());
-        cabin3 = new CabinComponent(connectorsMap, new ArrayList<>());
+        cabin1 = new CabinComponent(connectorsMap, "", false, new ArrayList<>());
+        cabin2 = new CabinComponent(connectorsMap, "", false,new ArrayList<>());
+        cabin3 = new CabinComponent(connectorsMap, "", false,new ArrayList<>());
 
         try {
             if(shipBoard.isUsableCoordinates(6, 5)) {
@@ -78,7 +78,7 @@ public class EpidemyCardTest {
             System.out.println(e);
         }
 
-        epidemyCard = new EpidemyCard("Epidemy", 2, true, game, 1);
+        epidemyCard = new EpidemyCard("Epidemy", 2, true,  game, 1, "");
         game.setCurrentCard(epidemyCard);
         game.setCurrentPlayer(player);
     }
@@ -93,6 +93,6 @@ public class EpidemyCardTest {
         assertTrue(cabin1.getInhabitants().isEmpty());
         assertTrue(cabin2.getInhabitants().isEmpty());
         assertEquals(1, cabin3.getInhabitants().size());
-        assertEquals(-1, game.getInternalState());
+        assertEquals(0, game.getInternalState());
     }
 }

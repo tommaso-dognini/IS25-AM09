@@ -89,7 +89,7 @@ class ShipCheckingStateTest {
 
     @BeforeEach
     void setUp() {
-        this.game = new Game();
+        this.game = new Game("", null, 2);
         this.shipCheckingState = new ShipCheckingState(game);
         {
             try {
@@ -116,7 +116,7 @@ class ShipCheckingStateTest {
         map49.put(Side.EAST, 1);
         map49.put(Side.SOUTH, 0);
         map49.put(Side.WEST, 0);
-        c49 = new DoubleEngineComponent(map49);
+        c49 = new DoubleEngineComponent(map49, "", false);
         try {
             shipBoard.placeComponent(c49, 4, 9);
         } catch (Exception e) {
@@ -128,7 +128,7 @@ class ShipCheckingStateTest {
         map59.put(Side.WEST, 1);
         map59.put(Side.SOUTH, 0);
         map59.put(Side.EAST, 1);
-        c59 = new HoldComponent(map59,3,null);
+        c59 = new HoldComponent(map59,"", false,3,null);
         try {
             shipBoard.placeComponent(c59, 5, 9);
         } catch (Exception e) {
@@ -140,7 +140,7 @@ class ShipCheckingStateTest {
         map69.put(Side.WEST, 3);
         map69.put(Side.EAST, 2);
         map69.put(Side.SOUTH, 1);
-        c69 = new HoldComponent(map69,2,null);
+        c69 = new HoldComponent(map69,"", false,2,null);
         try {
             shipBoard.placeComponent(c69, 6, 9);
         } catch (Exception e) {
@@ -152,7 +152,7 @@ class ShipCheckingStateTest {
         map89.put(Side.EAST, 0);
         map89.put(Side.WEST, 1);
         map89.put(Side.SOUTH, 0);
-        c89 = new EnergyHolderComponent(map89,2,0);
+        c89 = new EnergyHolderComponent(map89,"", false,2,0);
         try {
             shipBoard.placeComponent(c89, 8, 9);
         } catch (Exception e) {
@@ -164,7 +164,7 @@ class ShipCheckingStateTest {
         map99.put(Side.EAST, 0);
         map99.put(Side.SOUTH, 0);
         map99.put(Side.WEST, 0);
-        c99 = new DoubleEngineComponent(map99);
+        c99 = new DoubleEngineComponent(map99,"", false);
         try {
             shipBoard.placeComponent(c99, 9, 9);
         } catch (Exception e) {
@@ -176,7 +176,7 @@ class ShipCheckingStateTest {
         map109.put(Side.EAST, 2);
         map109.put(Side.SOUTH, 0);
         map109.put(Side.WEST, 0);
-        c109 = new EngineComponent(map109);
+        c109 = new EngineComponent(map109, "", false);
         try {
             shipBoard.placeComponent(c109, 10, 9);
         } catch (Exception e) {
@@ -188,7 +188,7 @@ class ShipCheckingStateTest {
         map48.put(Side.WEST, 0);
         map48.put(Side.EAST, 0);
         map48.put(Side.SOUTH, 3);
-        c48 = new EnergyHolderComponent(map48,2,0);
+        c48 = new EnergyHolderComponent(map48,"", false,2,0);
         try {
             shipBoard.placeComponent(c48, 4, 8);
         } catch (Exception e) {
@@ -200,7 +200,7 @@ class ShipCheckingStateTest {
         map58.put(Side.WEST, 0);
         map58.put(Side.SOUTH, 0);
         map58.put(Side.EAST, 3);
-        c58 = new ShieldComponent(map58,Side.SOUTH);
+        c58 = new ShieldComponent(map58,"", false,Side.SOUTH);
         try {
             shipBoard.placeComponent(c58, 5, 8);
         } catch (Exception e) {
@@ -212,7 +212,7 @@ class ShipCheckingStateTest {
         map68.put(Side.EAST, 0);
         map68.put(Side.NORTH, 0);
         map68.put(Side.SOUTH, 1);
-        c68 = new SpecialHoldComponent(map68,2,null);
+        c68 = new SpecialHoldComponent(map68,"", false,2,null);
         try {
             shipBoard.placeComponent(c68, 6, 8);
         } catch (Exception e) {
@@ -226,7 +226,7 @@ class ShipCheckingStateTest {
         map78.put(Side.WEST, 0);
         List<InhabitantsType> list78 = new ArrayList<>();
         list78.add(InhabitantsType.BROWN_ALIEN);
-        c78 = new CabinComponent(map78,list78);
+        c78 = new CabinComponent(map78,"", false,list78);
         try {
             shipBoard.placeComponent(c78, 7, 8);
         } catch (Exception e) {
@@ -238,7 +238,7 @@ class ShipCheckingStateTest {
         map88.put(Side.SOUTH, 3);
         map88.put(Side.EAST, 1);
         map88.put(Side.WEST, 0);
-        c88 = new ShipComponent(map88, );
+        c88 = new ShipComponent(map88, "", false);
         try {
             shipBoard.placeComponent(c88, 8, 8);
         } catch (Exception e) {
@@ -250,7 +250,7 @@ class ShipCheckingStateTest {
         map98.put(Side.SOUTH, 3);
         map98.put(Side.EAST, 0);
         map98.put(Side.WEST, 1);
-        c98 = new SpecialHoldComponent(map98,1,null);
+        c98 = new SpecialHoldComponent(map98,"", false,1,null);
         try {
             shipBoard.placeComponent(c98, 9, 8);
         } catch (Exception e) {
@@ -262,7 +262,7 @@ class ShipCheckingStateTest {
         map108.put(Side.SOUTH, 1);
         map108.put(Side.EAST, 0);
         map108.put(Side.WEST, 0);
-        c108 = new EnergyHolderComponent(map108,3,0);
+        c108 = new EnergyHolderComponent(map108,"", false,3,0);
         try {
             shipBoard.placeComponent(c108, 10, 8);
         } catch (Exception e) {
@@ -274,7 +274,7 @@ class ShipCheckingStateTest {
         map47.put(Side.NORTH, 0);
         map47.put(Side.SOUTH, 2);
         map47.put(Side.WEST, 0);
-        c47 = new CannonComponent(map47);
+        c47 = new CannonComponent(map47,"", false);
         try {
             shipBoard.placeComponent(c47, 4, 7);
             c47.leftRotate();
@@ -286,7 +286,7 @@ class ShipCheckingStateTest {
         map57.put(Side.EAST, 1);
         map57.put(Side.SOUTH, 3);
         map57.put(Side.NORTH, 0);
-        c57 = new ShipComponent(map57, );
+        c57 = new ShipComponent(map57,"", false );
         try {
             shipBoard.placeComponent(c57, 5, 7);
         } catch (Exception e) {
@@ -297,7 +297,7 @@ class ShipCheckingStateTest {
         map67.put(Side.EAST, 2);
         map67.put(Side.NORTH, 2);
         map67.put(Side.SOUTH, 0);
-        c67 = new HoldComponent(map67,2,null);
+        c67 = new HoldComponent(map67,"", false,2,null);
         try {
             shipBoard.placeComponent(c67, 6, 7);
         } catch (Exception e) {
@@ -311,7 +311,7 @@ class ShipCheckingStateTest {
         List<InhabitantsType> list77 = new ArrayList<>();
         list77.add(InhabitantsType.NORMAL);
         list77.add(InhabitantsType.NORMAL);
-        c77 = new CentralCabinComponent(map77,list77,null);
+        c77 = new CentralCabinComponent(map77,"", false,list77,null);
         try {
             shipBoard.placeComponent(c77, 7, 7);
         } catch (Exception e) {
@@ -325,7 +325,7 @@ class ShipCheckingStateTest {
         List<InhabitantsType> list87 = new ArrayList<>();
         list87.add(InhabitantsType.NORMAL);
         list87.add(InhabitantsType.NORMAL);
-        c87 = new CabinComponent(map87,list87);
+        c87 = new CabinComponent(map87,"", false,list87);
         try {
             shipBoard.placeComponent(c87, 8, 7);
         } catch (Exception e) {
@@ -336,7 +336,7 @@ class ShipCheckingStateTest {
         map97.put(Side.EAST, 3);
         map97.put(Side.NORTH, 2);
         map97.put(Side.SOUTH, 3);
-        c97 = new ShipComponent(map97, );
+        c97 = new ShipComponent(map97,"", false );
         try {
             shipBoard.placeComponent(c97, 9, 7);
         } catch (Exception e) {
@@ -347,7 +347,7 @@ class ShipCheckingStateTest {
         map107.put(Side.SOUTH, 3);
         map107.put(Side.NORTH, 0);
         map107.put(Side.EAST, 0);
-        c107 = new ShieldComponent(map107,Side.NORTH);
+        c107 = new ShieldComponent(map107,"", false,Side.NORTH);
         try {
             shipBoard.placeComponent(c107, 10, 7);
         } catch (Exception e) {
@@ -358,7 +358,7 @@ class ShipCheckingStateTest {
         map56.put(Side.NORTH, 0);
         map56.put(Side.SOUTH, 0);
         map56.put(Side.WEST, 0);
-        c56 = new DoubleCannonComponent(map56);
+        c56 = new DoubleCannonComponent(map56,"", false);
         try {
             shipBoard.placeComponent(c56, 5, 6);
         } catch (Exception e) {
@@ -369,7 +369,7 @@ class ShipCheckingStateTest {
         map66.put(Side.SOUTH, 2);
         map66.put(Side.NORTH, 1);
         map66.put(Side.EAST, 0);
-        c66 = new EnergyHolderComponent(map66,3,0);
+        c66 = new EnergyHolderComponent(map66,"", false,3,0);
         try {
             shipBoard.placeComponent(c66, 6, 6);
         } catch (Exception e) {
@@ -380,7 +380,7 @@ class ShipCheckingStateTest {
         map76.put(Side.NORTH, 0);
         map76.put(Side.WEST, 0);
         map76.put(Side.EAST, 0);
-        c76 = new EnergyHolderComponent(map76,3,0);
+        c76 = new EnergyHolderComponent(map76,"", false,3,0);
         try {
             shipBoard.placeComponent(c76, 7, 6);
         } catch (Exception e) {
@@ -391,7 +391,7 @@ class ShipCheckingStateTest {
         map86.put(Side.NORTH, 2);
         map86.put(Side.WEST, 0);
         map86.put(Side.EAST, 0);
-        c86 = new SpecialHoldComponent(map86,2,null);
+        c86 = new SpecialHoldComponent(map86,"", false,2,null);
         try {
             shipBoard.placeComponent(c86, 8, 6);
         } catch (Exception e) {
@@ -402,7 +402,7 @@ class ShipCheckingStateTest {
         map96.put(Side.NORTH, 0);
         map96.put(Side.WEST, 0);
         map96.put(Side.EAST, 2);
-        c96 = new CannonComponent(map96);
+        c96 = new CannonComponent(map96,"", false);
         try {
             shipBoard.placeComponent(c96, 9, 6);
             c96.rightRotate();
@@ -415,7 +415,7 @@ class ShipCheckingStateTest {
         map65.put(Side.NORTH, 0);
         map65.put(Side.WEST, 0);
         map65.put(Side.EAST, 0);
-        c65 = new CannonComponent(map65);
+        c65 = new CannonComponent(map65,"", false);
         try {
             shipBoard.placeComponent(c65, 6, 5);
         } catch (Exception e) {
@@ -426,7 +426,7 @@ class ShipCheckingStateTest {
         map85.put(Side.NORTH, 0);
         map85.put(Side.WEST, 0);
         map85.put(Side.EAST, 0);
-        this.c85 = new CannonComponent(map85);
+        this.c85 = new CannonComponent(map85,"", false);
         try {
             shipBoard.placeComponent(c85, 8, 5);
         } catch (Exception e) {

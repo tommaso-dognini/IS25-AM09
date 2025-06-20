@@ -407,7 +407,7 @@ public abstract class Card {
         this.fireOrCannonList.clear();
     }
 
-    private void increaseFireOrEngine(double value) {
+    public void increaseFireOrEngine(double value) {
 
         this.fireOrCannonPower += value;
     }
@@ -1760,6 +1760,9 @@ public abstract class Card {
      */
     public Map<String, Integer> CurrentCardResouceMap()
     {
+        if (this.game.getCurrentCard() == null || this.game.getCurrentCard().getResourceMap() == null) {
+            return Collections.emptyMap(); // Return an empty map if there are no resources
+        }
         Map<String, Integer> resourceMapAsString = this.game.getCurrentCard().getResourceMap().entrySet().stream()
             .collect(Collectors.toMap(
                     entry -> entry.getKey().toString(),  // enum -> string
@@ -1823,4 +1826,9 @@ public abstract class Card {
 
         this.game.sendModelUpdate(update);
     }
+
+    public void setFirstDefeated(Player player)
+    {
+
+    };
 }

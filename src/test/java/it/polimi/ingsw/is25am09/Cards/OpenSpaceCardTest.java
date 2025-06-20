@@ -19,7 +19,7 @@ public class OpenSpaceCardTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        game = new Game("", null, 2);
         try {
             player = new Player("TestPlayer", game, RocketColor.BLUE, game.getFlightBoard());
         } catch(Exception e) {
@@ -35,7 +35,7 @@ public class OpenSpaceCardTest {
         game.setInternalState(0);
 
         // Override per simulare potenza motrice pari a 3
-        openSpaceCard = new OpenSpaceCard("OpenSpace", 2, true, game, 1);
+        openSpaceCard = new OpenSpaceCard("OpenSpace", 2, true, game, 1, "");
         game.setCurrentCard(openSpaceCard);
         game.setCurrentPlayer(player);
     }
@@ -64,6 +64,6 @@ public class OpenSpaceCardTest {
         }
         System.out.println("Posizione iniziale: " + posBefore + ", posizione finale: " + posAfter);
         assertEquals(posBefore + 3, posAfter);
-        assertEquals(-1, game.getInternalState());
+        assertEquals(0, game.getInternalState());
     }
 }

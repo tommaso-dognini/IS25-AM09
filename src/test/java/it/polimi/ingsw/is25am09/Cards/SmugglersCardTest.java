@@ -22,7 +22,7 @@ public class SmugglersCardTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        game = new Game("", null, 2);
         try {
             player1 = new Player("Tommaso", game, RocketColor.BLUE, game.getFlightBoard());
             player2 = new Player("Riccardo", game, RocketColor.RED, game.getFlightBoard());
@@ -52,7 +52,7 @@ public class SmugglersCardTest {
         rewardMap.put(ResourceType.YELLOW, 0);
 
         // Creazione della carta con penaltyPoints=5, firePower=4, dayToUse=2
-        smugglersCard = new SmugglersCard("Smugglers", 2, true, game, 1, 5, 4, rewardMap);
+        smugglersCard = new SmugglersCard("Smugglers", 2, true, game, 1, "",5, 4, rewardMap);
         game.setCurrentCard(smugglersCard);
         game.setCurrentPlayer(player1);
     }
@@ -62,7 +62,7 @@ public class SmugglersCardTest {
     void shouldAttackResultVictory() throws Exception {
         game.setInternalState(0);
         // Simula potenza superiore a firePower
-        smugglersCard = new SmugglersCard("Smugglers", 2, true, game, 1, 5, 4, rewardMap);
+        smugglersCard = new SmugglersCard("Smugglers", 2, true, game, 1, "",5, 4, rewardMap);
         smugglersCard.increaseFireOrEngine(5);
         game.setCurrentCard(smugglersCard);
         smugglersCard.attackResult(player1);
@@ -73,23 +73,23 @@ public class SmugglersCardTest {
     @Test
     void shouldAttackResultTie() throws Exception {
         game.setInternalState(0);
-        smugglersCard = new SmugglersCard("Smugglers", 2, true, game, 1, 5, 4, rewardMap);
+        smugglersCard = new SmugglersCard("Smugglers", 2, true, game, 1, "",5, 4, rewardMap);
         smugglersCard.increaseFireOrEngine(4);
         game.setCurrentCard(smugglersCard);
         smugglersCard.attackResult(player1);
-        assertEquals(-1, game.getInternalState());
+        assertEquals(0, game.getInternalState());
     }
 
     @Test
     void shouldAttackResultDefeatAndLoseResources() throws Exception {
         game.setInternalState(0);
         // Simula potenza inferiore: il metodo loseResources verrà chiamato.
-        smugglersCard = new SmugglersCard("Smugglers", 2, true, game, 1, 5, 4, rewardMap);
+        smugglersCard = new SmugglersCard("Smugglers", 2, true, game, 1, "",5, 4, rewardMap);
         smugglersCard.increaseFireOrEngine(3);
         game.setCurrentCard(smugglersCard);
         // Posiziona un componente HOLD contenente risorse YELLOW
         Map<ResourceType, Integer> compRes = new HashMap<>();
-        ShipComponent holdComp = new HoldComponent(connectorsMap, 4, compRes);
+        ShipComponent holdComp = new HoldComponent(connectorsMap, "", false, 4, compRes);
         holdComp.addResources(ResourceType.YELLOW, 2);
         if(board1.isUsableCoordinates(7,7)) {
             board1.placeComponent(holdComp, 7,7);
@@ -137,7 +137,7 @@ public class SmugglersCardTest {
         int posBefore = game.getFlightBoard().getRocketPosition(player1.getRocket());
         smugglersCard.accept(player1);
         int posAfter = game.getFlightBoard().getRocketPosition(player1.getRocket());
-        assertEquals(23, posAfter);
+        assertEquals(5, posAfter);
         assertEquals(4, game.getInternalState());
     }
 
@@ -164,7 +164,7 @@ public class SmugglersCardTest {
     void shouldDeclineSuccess() throws Exception {
         game.setInternalState(1);
         smugglersCard.decline(player1);
-        assertEquals(-1, game.getInternalState());
+        assertEquals(0, game.getInternalState());
     }
 
     // loseResources shoulds
@@ -208,7 +208,7 @@ public class SmugglersCardTest {
     void shouldRemoveBatteryFromComponentWrongComponentType() {
         game.setInternalState(3);
         // Posiziona un componente HOLD (non ENERGY_HOLDER)
-        ShipComponent comp = new HoldComponent(connectorsMap, 4, new HashMap<>());
+        ShipComponent comp = new HoldComponent(connectorsMap, "", false,4, new HashMap<>());
         if(board1.isUsableCoordinates(8,6)) {
             try {
                 board1.placeComponent(comp, 8,6);
@@ -252,7 +252,7 @@ public class SmugglersCardTest {
         smugglersCard.setRemainingToRemove(3);
         smugglersCard.setRarest(ResourceType.YELLOW);
         // Posiziona un CabinComponent invece di un HOLD
-        ShipComponent comp = new CabinComponent(connectorsMap, new ArrayList<>());
+        ShipComponent comp = new CabinComponent(connectorsMap, "", false,new ArrayList<>());
         if(board1.isUsableCoordinates(8,8)) {
             try {
                 board1.placeComponent(comp, 8,8);
@@ -280,7 +280,7 @@ public class SmugglersCardTest {
     void shouldRemoveResourcesWrongComponent() {
         game.setInternalState(4);
         // Posiziona un CabinComponent invece di un HOLD
-        ShipComponent comp = new CabinComponent(connectorsMap, new ArrayList<>());
+        ShipComponent comp = new CabinComponent(connectorsMap, "", false,new ArrayList<>());
         if(board1.isUsableCoordinates(8,8)) {
             try {
                 board1.placeComponent(comp, 8,8);
@@ -309,7 +309,7 @@ public class SmugglersCardTest {
         game.setInternalState(4);
         smugglersCard.setDefeated();
         // Posiziona un CabinComponent invece di un HOLD
-        ShipComponent comp = new CabinComponent(connectorsMap, new ArrayList<>());
+        ShipComponent comp = new CabinComponent(connectorsMap, "", false,new ArrayList<>());
         if(board1.isUsableCoordinates(8,8)) {
             try {
                 board1.placeComponent(comp, 8,8);
@@ -329,7 +329,7 @@ public class SmugglersCardTest {
         smugglersCard.setDefeated();
         Map<ResourceType, Integer> compRes = new HashMap<>();
         compRes.put(ResourceType.RED, 1);
-        ShipComponent holdComp = new HoldComponent(connectorsMap, 4, compRes);
+        ShipComponent holdComp = new HoldComponent(connectorsMap, "", false,4, compRes);
         if(board1.isUsableCoordinates(8,8)) {
             try {
                 board1.placeComponent(holdComp, 8,8);
@@ -380,7 +380,7 @@ public class SmugglersCardTest {
 
         Map<ResourceType, Integer> hold1Res = new HashMap<>();
         hold1Res.put(ResourceType.RED, 2);
-        ShipComponent hold1 = new SpecialHoldComponent(connectorsMap, 4, hold1Res);
+        ShipComponent hold1 = new SpecialHoldComponent(connectorsMap,"", false, 4, hold1Res);
         if(board1.isUsableCoordinates(5,6)) {
             board1.placeComponent(hold1, 5,6);
         }
@@ -388,12 +388,12 @@ public class SmugglersCardTest {
         Map<ResourceType, Integer> hold2Res = new HashMap<>();
         hold2Res.put(ResourceType.YELLOW, 2);
         hold2Res.put(ResourceType.GREEN, 1);
-        ShipComponent hold2 = new HoldComponent(connectorsMap, 4, hold2Res);
+        ShipComponent hold2 = new HoldComponent(connectorsMap, "", false,4, hold2Res);
         if(board1.isUsableCoordinates(6,6)) {
             board1.placeComponent(hold2, 6,6);
         }
 
-        ShipComponent energyHolder = new EnergyHolderComponent(connectorsMap, 2, 2);
+        ShipComponent energyHolder = new EnergyHolderComponent(connectorsMap, "", false,2, 2);
         energyHolder.fillBattery();
         if(board1.isUsableCoordinates(7,7)) {
             board1.placeComponent(energyHolder, 7,7);
@@ -449,7 +449,7 @@ public class SmugglersCardTest {
 
         // Ora remainingToRemove deve essere 0 e lo stato deve essere -1 (penitenza completata)
         assertEquals(0, smugglersCard.getRemainingToRemove());
-        assertEquals(-1, game.getInternalState());
+        assertEquals(0, game.getInternalState());
     }
 
     @Test
@@ -467,14 +467,14 @@ public class SmugglersCardTest {
         smugglersCard.accept(player1);
         int posAfter = game.getFlightBoard().getRocketPosition(player1.getRocket());
         // Il razzo si sposta di -getDayToUse (2)
-        assertEquals(23, posAfter);
+        assertEquals(5, posAfter);
         assertEquals(4, game.getInternalState());
 
         // Simula le operazioni di risorse in stato 4:
         // Posiziona un HoldComponent con 1 unità di ResourceType.BLUE
         Map<ResourceType, Integer> compRes = new HashMap<>();
         compRes.put(ResourceType.BLUE, 1);
-        ShipComponent holdComp = new HoldComponent(connectorsMap, 4, compRes);
+        ShipComponent holdComp = new HoldComponent(connectorsMap, "", false,4, compRes);
         holdComp.addResources(ResourceType.BLUE, 3);
         if(board1.isUsableCoordinates(8,8)) {
             board1.placeComponent(holdComp, 8,8);

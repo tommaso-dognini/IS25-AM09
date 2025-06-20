@@ -1,9 +1,14 @@
 package it.polimi.ingsw.is25am09.Cards;
 
+import it.polimi.ingsw.is25am09.Model.Cards.Card;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.RocketColor;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -16,7 +21,7 @@ public class DeckTest {
 
     @BeforeEach
     void setUp() {
-        this.game = new Game();
+        this.game = new Game("", null, 2);
         {
             try {
                 this.player1 = new Player("Tommaso",game, RocketColor.BLUE,game.getFlightBoard());
@@ -46,52 +51,50 @@ public class DeckTest {
         }
     }
 
-//    @Test
-//    void shouldAll(){
-//
-//        // Ne crea 28 ed è giusto, perché in totale sono 40 e 12 sono le carte che devono essere separate e usate.
-//        // Le restanti sono 28
-//
-//        for (Card card : game.getDeck().cards) {
-//            System.out.println(card);
-//        }
-//        System.out.println("\n\n" + game.getDeck().cards.size() + "\n\n");
-//
-//        game.getDeck().shuffle();
-//        for (Card card : game.getDeck().cards) {
-//            System.out.println(card);
-//        }
-//
-//        Card first = game.getDeck().cards.getFirst();
-//
-//        try {
-//            game.getDeck().getFirstCard();
-//        } catch (Exception e) {
-//            throw new RuntimeException(e);
-//        }
-//
-//        List<Player> orderedPlayers = new ArrayList<>();
-//        orderedPlayers.add(player4);
-//        orderedPlayers.add(player3);
-//        orderedPlayers.add(player2);
-//        orderedPlayers.add(player1);
-//
-//        assertEquals(first, game.getCurrentCard());
-//        assertEquals(orderedPlayers, game.getPlayerRankingBeforeDrawing());
-//
-//        orderedPlayers.clear();
-//        player1.getRocket().increaseLap(1);
-//        orderedPlayers.add(player1);
-//        orderedPlayers.add(player4);
-//        orderedPlayers.add(player3);
-//        orderedPlayers.add(player2);
-//
-//        try {
-//            game.getDeck().getFirstCard();
-//        } catch (Exception e) {
-//            throw new RuntimeException(e);
-//        }
-//
-//        assertEquals(orderedPlayers, game.getPlayerRankingBeforeDrawing());
-//    }
+    @Test
+    void shouldAll(){
+
+        // Ne crea 28 ed è giusto, perché in totale sono 40 e 12 sono le carte che devono essere separate e usate.
+        // Le restanti sono 28
+
+        for (Card card : game.getDeck().getCards()) {
+            System.out.println(card);
+        }
+        System.out.println("\n\n" + game.getDeck().getCards().size() + "\n\n");
+
+        game.getDeck().shuffle();
+        for (Card card : game.getDeck().getCards()) {
+            System.out.println(card);
+        }
+
+        this.game.setState(this.game.getStatesMap().get("DRAWING"));
+
+        try {
+            game.getDeck().getFirstCard();
+        } catch (Exception e) {
+            System.out.println("qui: " + e + " state: " + game.getState());
+            throw new RuntimeException(e);
+        }
+
+        List<Player> orderedPlayers = new ArrayList<>();
+        orderedPlayers.add(player1);
+        orderedPlayers.add(player2);
+        orderedPlayers.add(player3);
+        orderedPlayers.add(player4);
+        assertEquals(orderedPlayers, game.getPlayerRankingBeforeDrawing());
+
+        orderedPlayers.clear();
+        player1.getRocket().increaseLap(1);
+        orderedPlayers.add(player1);
+        orderedPlayers.add(player2);
+        orderedPlayers.add(player3);
+        orderedPlayers.add(player4);
+
+        try {
+            game.getDeck().getFirstCard();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        assertEquals(orderedPlayers, game.getPlayerRankingBeforeDrawing());
+    }
 }

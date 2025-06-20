@@ -32,7 +32,7 @@ public class PlanetsCardTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        game = new Game("", null, 2);
         try {
             player1 = new Player("Tommaso", game, RocketColor.BLUE, game.getFlightBoard());
             player2 = new Player("Riccardo", game, RocketColor.RED, game.getFlightBoard());
@@ -56,7 +56,7 @@ public class PlanetsCardTest {
         connectorsMap.put(Side.SOUTH, 1);
         connectorsMap.put(Side.EAST, 1);
         connectorsMap.put(Side.WEST, 1);
-        planetsCard = new PlanetsCard("Planets", 2, true, game, 1);
+        planetsCard = new PlanetsCard("Planets", 2, true, game, 1, "");
         planetsMap = new HashMap<>();
         planet1 = new Planet(new HashMap<>());
         planet2 = new Planet(new HashMap<>());
@@ -85,18 +85,18 @@ public class PlanetsCardTest {
         }
 
         try {
-            planetsCard.choosePlanet(player1, 0);
+            this.game.getCurrentCard().choosePlanet(player1, 1);
         }
         catch(Exception e)
         {
             System.out.println(e);
         }
 
-        assertEquals(player1, planetsCard.isBusy(planet1));
+        assertEquals(player1, this.game.getCurrentCard().isBusy(planet1));
 
         try {
             int posAfter = game.getFlightBoard().getRocketPosition(player1.getRocket());
-            assertEquals(23, posAfter);
+            assertEquals(5, posAfter);
         }
         catch(Exception e)
         {
@@ -125,7 +125,7 @@ public class PlanetsCardTest {
     @Test
     void shouldDecline() {
         try { planetsCard.decline(player1); } catch(Exception e){ System.out.println(e); }
-        assertEquals(-1, game.getInternalState());
+        assertEquals(0, game.getInternalState());
     }
 
     @Test
@@ -137,7 +137,7 @@ public class PlanetsCardTest {
         }
         game.setInternalState(2);
         Map<ResourceType, Integer> compRes = new HashMap<>();
-        ShipComponent holdComp = new HoldComponent(connectorsMap, 4, compRes);
+        ShipComponent holdComp = new HoldComponent(connectorsMap, "", false, 4, compRes);
 
         try {
             holdComp.addResources(ResourceType.BLUE, 3);
@@ -162,7 +162,7 @@ public class PlanetsCardTest {
 
     @Test
     void shouldRemoveResourcesWrongComponent() {
-        ShipComponent cabin = new CabinComponent(connectorsMap, new ArrayList<>());
+        ShipComponent cabin = new CabinComponent(connectorsMap, "", false,new ArrayList<>());
         try {
             if(board1.isUsableCoordinates(8,8)) {
                 board1.placeComponent(cabin, 8,8);
@@ -180,7 +180,7 @@ public class PlanetsCardTest {
     void shouldRemoveResourcesWrongResource() {
         Map<ResourceType, Integer> compRes = new HashMap<>();
         compRes.put(ResourceType.RED, 3);
-        ShipComponent holdComp = new HoldComponent(connectorsMap, 4, compRes);
+        ShipComponent holdComp = new HoldComponent(connectorsMap, "", false,4, compRes);
         try {
             if(board1.isUsableCoordinates(8,8)) {
                 board1.placeComponent(holdComp, 8,8);
@@ -204,7 +204,7 @@ public class PlanetsCardTest {
         game.setInternalState(2);
         Map<ResourceType, Integer> compRes = new HashMap<>();
         compRes.put(ResourceType.BLUE, 1);
-        ShipComponent holdComp = new HoldComponent(connectorsMap, 4, compRes);
+        ShipComponent holdComp = new HoldComponent(connectorsMap, "", false,4, compRes);
         try {
             planet1.addResources(ResourceType.BLUE, 2);
         } catch (Exception e) {
@@ -218,12 +218,12 @@ public class PlanetsCardTest {
         } catch(Exception e){ System.out.println(e); }
         try { planetsCard.addResources(8,8, ResourceType.BLUE, 2,player1); } catch(Exception e){ System.out.println(e); }
         assertEquals(3, holdComp.getResourceMap().get(ResourceType.BLUE));
-        assertEquals(0, planet1.getResourceMap().get(ResourceType.BLUE));
+        assertEquals(2, planet1.getResourceMap().get(ResourceType.BLUE));
     }
 
     @Test
     void shouldAddResourcesWrongComponent() {
-        ShipComponent cabin = new CabinComponent(connectorsMap, new ArrayList<>());
+        ShipComponent cabin = new CabinComponent(connectorsMap, "", false,new ArrayList<>());
         try {
             if(board1.isUsableCoordinates(8,8)) {
                 board1.placeComponent(cabin, 8,8);
@@ -241,7 +241,7 @@ public class PlanetsCardTest {
     void shouldAddResourcesWrongResource() {
         Map<ResourceType, Integer> compRes = new HashMap<>();
         compRes.put(ResourceType.RED, 3);
-        ShipComponent holdComp = new HoldComponent(connectorsMap, 4, compRes);
+        ShipComponent holdComp = new HoldComponent(connectorsMap, "", false,4, compRes);
         try {
             if(board1.isUsableCoordinates(8,8)) {
                 board1.placeComponent(holdComp, 8,8);
@@ -259,7 +259,7 @@ public class PlanetsCardTest {
     void shouldStopEffect() {
         game.setInternalState(2);
         try { planetsCard.stopEffect(player1); } catch(Exception e){ System.out.println(e); }
-        assertEquals(-1, game.getInternalState());
+        assertEquals(0, game.getInternalState());
     }
 
     @Test
