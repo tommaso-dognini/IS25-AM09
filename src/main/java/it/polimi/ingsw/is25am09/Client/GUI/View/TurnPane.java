@@ -5,6 +5,7 @@ import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.RotateTransition;
 import javafx.animation.ScaleTransition;
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -34,7 +35,7 @@ public class TurnPane extends GameStatePane {
     private final ImageView cardImageView;
     private final FlowPane actionsContainer;
     private final BorderPane mainContainer;
-    private final ScrollPane actionsScrollPane;
+    //private final ScrollPane actionsScrollPane;
     private final VBox infoContainer;
     private ParallelTransition cardAnimation;
     private final Label turnStatusLabel;
@@ -122,25 +123,30 @@ public class TurnPane extends GameStatePane {
         actionsContainer.setPadding(new Insets(15));
         actionsContainer.setAlignment(Pos.CENTER);
         actionsContainer.setPrefWidth(800);
+        actionsContainer.setMaxWidth(800);
         actionsContainer.setStyle("-fx-background-color: rgba(20, 30, 60, 0.7); -fx-background-radius: 10; -fx-border-color: #4CAF50; -fx-border-width: 1; -fx-border-radius: 10;");
 
-        // Wrap in scroll pane
-        actionsScrollPane = new ScrollPane(actionsContainer);
-        actionsScrollPane.setFitToWidth(true);
-        actionsScrollPane.setFitToHeight(true); // AGGIUNTO: si adatta all'altezza del contenuto
-        actionsScrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
-        actionsScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); // AGGIUNTO: nessun scroll verticale interno
-        actionsScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); // AGGIUNTO: nessun scroll orizzontale interno
+        // Create wrapper with centered actions
+        HBox actionsWrapper = new HBox();
+        actionsWrapper.setAlignment(Pos.CENTER);
+        actionsWrapper.getChildren().add(actionsContainer);
 
         // Create actions section
-        VBox actionsSection = new VBox(10, actionTitleBox, actionsScrollPane);
+        VBox actionsSection = new VBox(10, actionTitleBox, actionsWrapper);
         actionsSection.setPadding(new Insets(0, 20, 20, 20));
 
-        // Add both sections to a container
+        // Add both sections to content container
         VBox contentContainer = new VBox(10, infoContainer, actionsSection);
+        contentContainer.setMaxWidth(800);
+        contentContainer.setAlignment(Pos.TOP_CENTER);
+
+        // Create a wrapper to center the entire content horizontally
+        HBox centerWrapper = new HBox();
+        centerWrapper.setAlignment(Pos.CENTER);
+        centerWrapper.getChildren().add(contentContainer);
 
         // Create a scroll pane for the entire content
-        ScrollPane mainScrollPane = new ScrollPane(contentContainer);
+        ScrollPane mainScrollPane = new ScrollPane(centerWrapper);
         mainScrollPane.setFitToWidth(true);
         mainScrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
         mainScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
@@ -1739,8 +1745,11 @@ public class TurnPane extends GameStatePane {
         actionInstruction.setStyle("-fx-text-fill: yellow; -fx-font-size: 12px; -fx-font-weight: bold;");
 
         Button removeCrewButton = createActionButton("👤➖ REMOVE INHABITANT", e -> {
-            gameGUI.processCommand("removeAnInhabitant", x, y);
-            // Non disabilitare il pulsante - potrebbero esserci altre rimozioni necessarie
+            if (this.gameGUI.getCurrentCard().equals("AbandonedShip") || this.gameGUI.getCurrentCard().equals("WarZone")) {
+                gameGUI.processCommand("removeAstro", x, y);
+            }else{
+                gameGUI.processCommand("removeAnInhabitant", x, y);
+            }
         }, "Remove an inhabitant from this cabin (you may need to remove multiple)");
 
         removeCrewButton.setPrefWidth(180);
@@ -1778,6 +1787,12 @@ public class TurnPane extends GameStatePane {
             card.setScaleX(1.0);
             card.setScaleY(1.0);
         });
+
+        // Set vertical stack
+        // Opzione 3: Combinazione - massimo 600px ma si adatta se il contenitore è più piccolo
+        card.prefWidthProperty().bind(
+                Bindings.min(600, actionsContainer.widthProperty().subtract(100))
+        );
 
         actionsContainer.getChildren().add(card);
     }
