@@ -11,20 +11,23 @@
 
 ## Indice
 1. [Introduzione](#introduzione)
-2. [Architettura del Sistema](#architettura-del-sistema)
-3. [Gestione Thread e Comunicazione](#gestione-thread-e-comunicazione)
-4. [Pattern Utilizzati](#pattern-utilizzati)
-5. [Struttura del Progetto](#struttura-del-progetto)
-6. [Modalità di Connessione](#modalità-di-connessione)
-7. [Protocollo di Comunicazione](#protocollo-di-comunicazione)
-8. [Automa a Stati Finiti](#automa-a-stati-finiti)
-9. [Installazione e Avvio](#installazione-e-avvio)
+2. [Diagrammi UML e Architettura](#diagrammi-uml-e-architettura)
+3. [Architettura del Sistema](#architettura-del-sistema)
+4. [Gestione Thread e Comunicazione](#gestione-thread-e-comunicazione)
+5. [Pattern Utilizzati](#pattern-utilizzati)
+6. [Struttura del Progetto](#struttura-del-progetto)
+7. [Modalità di Connessione](#modalità-di-connessione)
+8. [Protocollo di Comunicazione](#protocollo-di-comunicazione)
+9. [Automa a Stati Finiti](#automa-a-stati-finiti)
+10. [Installazione e Avvio](#installazione-e-avvio)
 
 ---
 
 ## Introduzione
 
 Galaxy Trucker è un'implementazione Java completa del gioco da tavolo omonimo, sviluppata presso il Politecnico di Milano come parte del corso di Ingegneria del Software. Il progetto implementa tutte le meccaniche core del gioco, supportando partite multiplayer attraverso due tecnologie di rete: **Socket** e **RMI**.
+
+Il gioco simula l'esperienza di costruire astronavi componente per componente durante una frenetica fase di assemblaggio, per poi attraversare lo spazio affrontando pericoli come meteoriti, pirati e altri eventi casuali. L'obiettivo è completare il viaggio con la nave più intatta possibile e accumulare il maggior numero di crediti cosmici.
 
 ### Caratteristiche Principali
 - **Architettura MVC completa**: Separazione netta tra Model, View e Controller
@@ -33,6 +36,48 @@ Galaxy Trucker è un'implementazione Java completa del gioco da tavolo omonimo, 
 - **Command Pattern**: Sistema robusto di gestione comandi con factory
 - **Observer Pattern**: Aggiornamenti real-time ai client
 - **Heartbeat System**: Monitoraggio automatico delle connessioni e persistenza alle disconnessioni
+
+---
+
+## Diagrammi UML e Architettura
+
+### Diagrammi UML Disponibili
+
+Il progetto include diversi diagrammi UML che documentano l'architettura del sistema:
+
+#### Diagrammi Strutturali
+- **[UML_HighLevel_ModelController.puml](UML_HighLevel_ModelController.puml)**: Architettura ad alto livello Model-Controller
+- **[UML_Model_GalaxyTrucker.puml](UML_Model_GalaxyTrucker.puml)**: Dettaglio del layer Model
+- **[UML_Client_GalaxyTrucker.puml](UML_Client_GalaxyTrucker.puml)**: Architettura del client
+- **[UML_CommunicationProtocol_GalaxyTrucker.puml](UML_CommunicationProtocol_GalaxyTrucker.puml)**: Protocolli di comunicazione
+
+#### Diagrammi di Sequenza
+- **[sequence_connection_lobby.puml](sequence_connection_lobby.puml)**: Connessione client e gestione lobby
+- **[sequence_card_placement.puml](sequence_card_placement.puml)**: Sequenza di piazzamento carte
+- **[sequence_game_state_transitions.puml](sequence_game_state_transitions.puml)**: Transizioni di stato del gioco
+- **[sequence_endgame_scoring.puml](sequence_endgame_scoring.puml)**: Calcolo punteggi finali
+
+### Architettura ad Alto Livello
+
+![Architecture Overview](docs/architecture_overview.png)
+
+Il diagramma UML principale mostra l'interazione tra i layer principali:
+
+```plantuml
+@startuml HighLevel_Architecture
+!include UML_HighLevel_ModelController.puml
+@enduml
+```
+
+### Flusso di Connessione Client-Server
+
+Il seguente diagramma illustra il processo di connessione e gestione della lobby:
+
+```plantuml
+@startuml Connection_Flow
+!include sequence_connection_lobby.puml
+@enduml
+```
 
 ---
 
