@@ -1,0 +1,299 @@
+@startuml Card Placement and Validation Flow
+!theme plain
+skinparam backgroundColor white
+skinparam sequenceArrowThickness 2
+skinparam participantBorderThickness 2
+skinparam noteBorderThickness 1
+skinparam roundcorner 10
+skinparam maxMessageSize 200
+
+skinparam sequence {
+    ArrowColor #0066CC
+    LifeLineBorderColor #666666
+    LifeLineBackgroundColor #F2F2F2
+
+    ParticipantBorderColor #0066CC
+    ParticipantBackgroundColor #E6F3FF
+    ParticipantFontColor #333333
+    ParticipantFontSize 16
+
+    ActorBorderColor #0066CC
+    ActorBackgroundColor #E6F3FF
+    ActorFontColor #333333
+    ActorFontSize 16
+
+    NoteBorderColor #999999
+    NoteBackgroundColor #FFFFDD
+    NoteFontSize 14
+
+    GroupBackgroundColor #EEEEEE
+    GroupBorderColor #999999
+    GroupFontColor #333333
+    GroupHeaderFontColor #333333
+}
+
+actor "Player" as Player
+
+box "Client" #E6F0FF
+participant "VirtualServer" as VS
+end box
+
+box "Server" #F0E6FF
+participant "GameController" as GC
+participant "GameInterface" as GI
+end box
+
+box "Model" #FFE6E6
+participant "Game" as Game
+participant "ShipBoard" as SB
+participant "Component" as Comp
+end box
+
+== <b>Component Selection Phase</b> ==
+
+Player -> VS : pickComponent(player, gridX, gridY)
+activate VS
+VS -> GC : execute(PICK_COMPONENT)
+activate GC
+GC -> GI : pickComponent(player, gridX, gridY)
+activate GI
+
+GI -> Game : getCurrentState()
+activate Game
+alt <b>State validation</b>
+    Game --> GI : ASSEMBLING state confirmed
+    GI -> Game : getPlayer(playerName)
+    Game --> GI : Player object
+    
+    GI -> Game : getComponentGrid()
+    Game -> Game : validateGridPosition(gridX, gridY)
+    alt <b>Valid position and component exists</b>
+        Game --> GI : Component at position
+        GI -> Game : pickComponentFromGrid(gridX, gridY)
+        Game -> Game : setPlayerHandComponent(player, component)
+        Game -> Game : removeFromGrid(gridX, gridY)
+        Game --> GI : component picked successfully
+        GI --> GC : Success
+        GC -> GC : notifyStateUpdate(COMPONENT_PICKED)
+    else <b>Invalid position or empty</b>
+        Game --> GI : <back:#FFDDDD><font color="black">Exception: Invalid position or no component</font></back>
+        GI --> GC : Error
+    end
+else <b>Wrong game state</b>
+    Game --> GI : <back:#FFDDDD><font color="black">Exception: Invalid action for current state</font></back>
+    GI --> GC : Error
+end
+
+deactivate Game
+deactivate GI
+GC --> VS : Result
+deactivate GC
+VS --> Player : Component picked/Error
+deactivate VS
+
+== <b>Component Rotation</b> ==
+
+Player -> VS : rotateComponent(player, clockwise)
+activate VS
+VS -> GC : execute(ROTATE_COMPONENT)
+activate GC
+GC -> GI : rotateComponent(player, clockwise)
+activate GI
+
+GI -> Game : getPlayer(playerName)
+activate Game
+Game --> GI : Player object
+GI -> Game : getPlayerHandComponent(player)
+alt <b>Player has component in hand</b>
+    Game --> GI : Component in hand
+    GI -> Comp : rotate(clockwise)
+    activate Comp
+    Comp -> Comp : updateOrientation()
+    Comp --> GI : rotation successful
+    deactivate Comp
+    GI --> GC : Success
+    GC -> GC : notifyStateUpdate(COMPONENT_ROTATED)
+else <b>No component in hand</b>
+    Game --> GI : <back:#FFDDDD><font color="black">Exception: No component in hand</font></back>
+    GI --> GC : Error
+end
+
+deactivate Game
+deactivate GI
+GC --> VS : Result
+deactivate GC
+VS --> Player : Component rotated/Error
+deactivate VS
+
+== <b>Component Placement Validation</b> ==
+
+Player -> VS : placeComponent(player, x, y)
+activate VS
+VS -> GC : execute(PLACE_COMPONENT)
+activate GC
+GC -> GI : placeComponent(player, x, y)
+activate GI
+
+GI -> Game : getPlayer(playerName)
+activate Game
+Game --> GI : Player object
+GI -> Game : getPlayerHandComponent(player)
+alt <b>Player has component in hand</b>
+    Game --> GI : Component to place
+    GI -> Game : getPlayerShipBoard(player)
+    Game --> GI : ShipBoard object
+    
+    GI -> SB : validatePlacement(component, x, y)
+    activate SB
+    SB -> SB : checkBounds(x, y, component.size)
+    SB -> SB : checkOverlap(x, y, component.shape)
+    SB -> SB : checkConnectivity(x, y, component)
+    
+    alt <b>All validations pass</b>
+        SB --> GI : placement valid
+        GI -> SB : placeComponent(component, x, y)
+        SB -> SB : updateGrid(x, y, component)
+        SB -> SB : updateConnections()
+        SB --> GI : component placed
+        
+        GI -> Game : clearPlayerHandComponent(player)
+        Game -> Game : updatePlayerResources(player)
+        Game --> GI : placement successful
+        GI --> GC : Success
+        GC -> GC : notifyStateUpdate(COMPONENT_PLACED)
+        
+    else <b>Placement validation fails</b>
+        alt <b>Out of bounds</b>
+            SB --> GI : <back:#FFDDDD><font color="black">Exception: Component out of ship bounds</font></back>
+        else <b>Overlap detected</b>
+            SB --> GI : <back:#FFDDDD><font color="black">Exception: Component overlaps existing</font></back>
+        else <b>No connection</b>
+            SB --> GI : <back:#FFDDDD><font color="black">Exception: Component not connected</font></back>
+        end
+        GI --> GC : Error
+    end
+    
+    deactivate SB
+else <b>No component in hand</b>
+    Game --> GI : <back:#FFDDDD><font color="black">Exception: No component in hand</font></back>
+    GI --> GC : Error
+end
+
+deactivate Game
+deactivate GI
+GC --> VS : Result
+deactivate GC
+VS --> Player : Component placed/Error
+deactivate VS
+
+== <b>Component Removal (Ship Checking Phase)</b> ==
+
+Player -> VS : removeComponent(player, x, y)
+activate VS
+VS -> GC : execute(REMOVE_COMPONENT)
+activate GC
+GC -> GI : removeComponent(player, x, y)
+activate GI
+
+GI -> Game : getCurrentState()
+activate Game
+alt <b>State is SHIP_CHECKING</b>
+    Game --> GI : SHIP_CHECKING state confirmed
+    GI -> Game : getPlayer(playerName)
+    Game --> GI : Player object
+    GI -> Game : getPlayerShipBoard(player)
+    Game --> GI : ShipBoard object
+    
+    GI -> SB : getComponentAt(x, y)
+    activate SB
+    alt <b>Component exists at position</b>
+        SB --> GI : Component found
+        GI -> SB : removeComponent(x, y)
+        SB -> SB : validateShipIntegrity()
+        
+        alt <b>Ship remains connected after removal</b>
+            SB -> SB : updateGrid(x, y, null)
+            SB -> SB : updateConnections()
+            SB --> GI : component removed
+            
+            GI -> Game : addToSlushPile(component)
+            Game --> GI : added to slush pile
+            GI --> GC : Success
+            GC -> GC : notifyStateUpdate(COMPONENT_REMOVED)
+            
+        else <b>Ship becomes disconnected</b>
+            SB --> GI : <back:#FFDDDD><font color="black">Exception: Cannot remove - ship would disconnect</font></back>
+            GI --> GC : Error
+        end
+        
+    else <b>No component at position</b>
+        SB --> GI : <back:#FFDDDD><font color="black">Exception: No component at specified position</font></back>
+        GI --> GC : Error
+    end
+    
+    deactivate SB
+else <b>Wrong game state</b>
+    Game --> GI : <back:#FFDDDD><font color="black">Exception: Invalid action for current state</font></back>
+    GI --> GC : Error
+end
+
+deactivate Game
+deactivate GI
+GC --> VS : Result
+deactivate GC
+VS --> Player : Component removed/Error
+deactivate VS
+
+== <b>Component Throwing (Discard)</b> ==
+
+Player -> VS : throwComponent(player, gridX, gridY)
+activate VS
+VS -> GC : execute(THROW_COMPONENT)
+activate GC
+GC -> GI : throwComponent(player, gridX, gridY)
+activate GI
+
+GI -> Game : getPlayer(playerName)
+activate Game
+Game --> GI : Player object
+GI -> Game : getPlayerHandComponent(player)
+alt <b>Player has component in hand</b>
+    Game --> GI : Component to throw
+    GI -> Game : getComponentGrid()
+    Game -> Game : validateGridPosition(gridX, gridY)
+    
+    alt <b>Valid grid position and empty</b>
+        Game -> Game : placeComponentOnGrid(gridX, gridY, component)
+        Game -> Game : clearPlayerHandComponent(player)
+        Game --> GI : component thrown successfully
+        GI --> GC : Success
+        GC -> GC : notifyStateUpdate(COMPONENT_THROWN)
+        
+    else <b>Invalid position or occupied</b>
+        Game --> GI : <back:#FFDDDD><font color="black">Exception: Invalid grid position or occupied</font></back>
+        GI --> GC : Error
+    end
+else <b>No component in hand</b>
+    Game --> GI : <back:#FFDDDD><font color="black">Exception: No component in hand</font></back>
+    GI --> GC : Error
+end
+
+deactivate Game
+deactivate GI
+GC --> VS : Result
+deactivate GC
+VS --> Player : Component thrown/Error
+deactivate VS
+
+== <b>Update Broadcast</b> ==
+note over Player, SB #E6FFE6
+  <font color="black"><b>After each successful action:</b>
+  - GameController sends StateUpdateMessage to all players
+  - GameUpdateMessage with specific changes sent to affected players
+  - UI updates reflect new component positions and states
+  - Turn management and phase transitions handled automatically</font>
+end note
+
+footer Card Placement and Validation Protocol | Ultima modifica: Giugno 2025
+
+@enduml

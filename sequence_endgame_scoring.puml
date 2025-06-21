@@ -1,0 +1,320 @@
+@startuml End Game and Scoring Flow
+!theme plain
+skinparam backgroundColor white
+skinparam sequenceArrowThickness 2
+skinparam participantBorderThickness 2
+skinparam noteBorderThickness 1
+skinparam roundcorner 10
+skinparam maxMessageSize 200
+
+skinparam sequence {
+    ArrowColor #0066CC
+    LifeLineBorderColor #666666
+    LifeLineBackgroundColor #F2F2F2
+
+    ParticipantBorderColor #0066CC
+    ParticipantBackgroundColor #E6F3FF
+    ParticipantFontColor #333333
+    ParticipantFontSize 16
+
+    ActorBorderColor #0066CC
+    ActorBackgroundColor #E6F3FF
+    ActorFontColor #333333
+    ActorFontSize 16
+
+    NoteBorderColor #999999
+    NoteBackgroundColor #FFFFDD
+    NoteFontSize 14
+
+    GroupBackgroundColor #EEEEEE
+    GroupBorderColor #999999
+    GroupFontColor #333333
+    GroupHeaderFontColor #333333
+}
+
+actor "Player1" as P1
+actor "Player2" as P2
+actor "PlayerN" as PN
+
+box "Server" #F0E6FF
+participant "GameController" as GC
+participant "GameInterface" as GI
+participant "ObserverManager" as OM
+end box
+
+box "Model" #FFE6E6
+participant "Game" as Game
+participant "ScoreCalculator" as SC
+participant "Player" as Player
+end box
+
+== <b>Game End Detection</b> ==
+
+GC -> GI : checkGameComplete()
+activate GC
+activate GI
+
+GI -> Game : isLastCardProcessed()
+activate Game
+Game -> Game : checkAllCardPilesEmpty()
+alt <b>All card piles empty or no valid players</b>
+    Game --> GI : game is complete
+    GI -> Game : changeState(REWARD)
+    Game -> Game : setState(REWARD)
+    Game --> GI : state changed to REWARD
+    
+    GI -> OM : notifyGameEnd()
+    activate OM
+    OM -> OM : createStateUpdateMessage(REWARD)
+    loop <b>for each player</b>
+        OM -> P1 : showStateUpdate(REWARD)
+        OM -> P2 : showStateUpdate(REWARD)
+        OM -> PN : showStateUpdate(REWARD)
+    end
+    note right of OM
+      All players notified that
+      game has ended and 
+      final scoring begins
+    end note
+    deactivate OM
+    
+else <b>Game continues</b>
+    Game --> GI : game not complete yet
+end
+
+deactivate Game
+deactivate GI
+deactivate GC
+
+== <b>Best Ship Voting Phase</b> ==
+
+P1 -> GC : chooseBestShip(player1, playerWithBestShip)
+activate GC
+GC -> GI : chooseBestShip(player1, playerWithBestShip)
+activate GI
+
+GI -> Game : recordBestShipVote(player1, playerWithBestShip)
+activate Game
+Game -> Game : addVote(voter, votedPlayer)
+Game -> Game : checkAllPlayersVoted()
+alt <b>Not all players voted yet</b>
+    Game --> GI : vote recorded, waiting for others
+    GI -> OM : notifyVoteRecorded(player1)
+    activate OM
+    OM -> P2 : showGameUpdate(VOTE_PENDING)
+    OM -> PN : showGameUpdate(VOTE_PENDING)
+    note right of OM
+      Other players notified that
+      Player1 voted and they 
+      still need to vote
+    end note
+    deactivate OM
+else <b>All players voted</b>
+    Game -> Game : calculateBestShipWinner()
+    Game --> GI : best ship voting complete
+    
+    GI -> OM : notifyBestShipResult(winnerPlayer, votes)
+    activate OM
+    loop <b>for each player</b>
+        OM -> P1 : showGameUpdate(BEST_SHIP_RESULT)
+        OM -> P2 : showGameUpdate(BEST_SHIP_RESULT)
+        OM -> PN : showGameUpdate(BEST_SHIP_RESULT)
+    end
+    note right of OM
+      Results show:
+      - Who won best ship award
+      - Vote distribution
+      - Bonus credits awarded
+    end note
+    deactivate OM
+end
+
+deactivate Game
+deactivate GI
+deactivate GC
+
+== <b>Final Score Calculation</b> ==
+
+note over P1, Player #E6FFE6
+  <font color="black"><b>After all votes collected:</b>
+  System automatically calculates final scores
+  based on multiple scoring criteria</font>
+end note
+
+GC -> GI : calculateFinalScores()
+activate GC
+activate GI
+
+GI -> Game : getAllPlayers()
+activate Game
+Game --> GI : List<Player>
+
+loop <b>for each player</b>
+    GI -> SC : calculatePlayerScore(player)
+    activate SC
+    
+    SC -> Player : getShipBoard()
+    activate Player
+    Player --> SC : ShipBoard
+    
+    ' Score components calculation
+    SC -> SC : calculateFlightDaysScore()
+    note right of SC
+      Flight Days = Base days - penalties
+      Each day = 1 point
+    end note
+    
+    SC -> SC : calculateCreditsScore()
+    note right of SC
+      Credits earned during game
+      Each credit = 1 point
+    end note
+    
+    SC -> SC : calculateComponentScore()
+    note right of SC
+      Points from ship components:
+      - Engines, cannons, shields
+      - Special components bonuses
+    end note
+    
+    SC -> SC : calculateCrewScore()
+    note right of SC
+      Surviving astronauts
+      Each astronaut = 1 point
+    end note
+    
+    SC -> SC : calculateBestShipBonus()
+    note right of SC
+      Best ship winner gets
+      bonus credits (usually 10)
+    end note
+    
+    SC -> SC : sumTotalScore()
+    SC --> GI : final score for player
+    deactivate SC
+    
+    GI -> Game : setPlayerFinalScore(player, score)
+    deactivate Player
+end
+
+Game -> Game : rankPlayersByScore()
+Game --> GI : players ranked by final score
+deactivate Game
+
+deactivate GI
+deactivate GC
+
+== <b>Final Results Broadcast</b> ==
+
+GC -> OM : broadcastFinalResults()
+activate GC
+activate OM
+
+OM -> OM : createFinalResultsMessage()
+note right of OM
+  Final results include:
+  - Player rankings (1st, 2nd, 3rd...)
+  - Individual score breakdowns
+  - Best ship winner
+  - Game statistics
+end note
+
+loop <b>for each player</b>
+    OM -> P1 : showGameUpdate(FINAL_RESULTS)
+    activate P1
+    P1 --> P1 : <back:#DDFFDD><font color="black">Display final scoreboard</font></back>
+    deactivate P1
+    
+    OM -> P2 : showGameUpdate(FINAL_RESULTS)
+    activate P2
+    P2 --> P2 : <back:#DDFFDD><font color="black">Display final scoreboard</font></back>
+    deactivate P2
+    
+    OM -> PN : showGameUpdate(FINAL_RESULTS)
+    activate PN
+    PN --> PN : <back:#DDFFDD><font color="black">Display final scoreboard</font></back>
+    deactivate PN
+end
+
+deactivate OM
+deactivate GC
+
+== <b>Game Cleanup and Statistics</b> ==
+
+GC -> GI : finalizeGame()
+activate GC
+activate GI
+
+GI -> Game : saveGameStatistics()
+activate Game
+Game -> Game : recordGameHistory()
+Game -> Game : updatePlayerStats()
+Game -> Game : logGameCompletion()
+Game --> GI : statistics saved
+deactivate Game
+
+GI -> OM : notifyGameFinalized()
+activate OM
+loop <b>for each player</b>
+    OM -> P1 : showGameUpdate(GAME_FINALIZED)
+    OM -> P2 : showGameUpdate(GAME_FINALIZED)
+    OM -> PN : showGameUpdate(GAME_FINALIZED)
+end
+note right of OM
+  Players can now:
+  - Return to lobby
+  - Start new game
+  - View detailed statistics
+end note
+deactivate OM
+
+GI -> Game : changeState(ENDED)
+activate Game
+Game -> Game : setState(ENDED)
+Game --> GI : game state set to ENDED
+deactivate Game
+
+deactivate GI
+deactivate GC
+
+== <b>Player Disconnection Handling</b> ==
+
+alt <b>Player disconnects during scoring</b>
+    note over P1, Game #FFEEEE
+      <font color="black"><b>Disconnection handling:</b>
+      - If player disconnects during voting: vote counted as abstention
+      - Score calculation continues for all players
+      - Disconnected player receives final ranking
+      - Game completion not affected by disconnections</font>
+    end note
+    
+    GC -> GI : handlePlayerDisconnection(player)
+    activate GC
+    activate GI
+    GI -> Game : markPlayerDisconnected(player)
+    activate Game
+    Game -> Game : processDisconnectionDuringScoring()
+    alt <b>During voting phase</b>
+        Game -> Game : recordAbstentionVote(player)
+    else <b>During score calculation</b>
+        Game -> Game : calculateScoreForDisconnectedPlayer()
+    end
+    Game --> GI : disconnection handled
+    deactivate Game
+    deactivate GI
+    deactivate GC
+end
+
+== <b>Return to Lobby</b> ==
+
+note over P1, Game #E6FFE6
+  <font color="black"><b>After game completion:</b>
+  - Players can choose to return to lobby
+  - Game instance is marked for cleanup
+  - Players can join new games or create new ones
+  - Server maintains game history for statistics</font>
+end note
+
+footer End Game and Scoring Protocol | Ultima modifica: Giugno 2025
+
+@enduml

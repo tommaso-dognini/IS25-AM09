@@ -1,0 +1,208 @@
+@startuml Game Connection and Lobby Management
+!theme plain
+skinparam backgroundColor white
+skinparam sequenceArrowThickness 2
+skinparam participantBorderThickness 2
+skinparam noteBorderThickness 1
+skinparam roundcorner 10
+skinparam maxMessageSize 200
+
+skinparam sequence {
+    ArrowColor #0066CC
+    LifeLineBorderColor #666666
+    LifeLineBackgroundColor #F2F2F2
+
+    ParticipantBorderColor #0066CC
+    ParticipantBackgroundColor #E6F3FF
+    ParticipantFontColor #333333
+    ParticipantFontSize 16
+
+    ActorBorderColor #0066CC
+    ActorBackgroundColor #E6F3FF
+    ActorFontColor #333333
+    ActorFontSize 16
+
+    NoteBorderColor #999999
+    NoteBackgroundColor #FFFFDD
+    NoteFontSize 14
+
+    GroupBackgroundColor #EEEEEE
+    GroupBorderColor #999999
+    GroupFontColor #333333
+    GroupHeaderFontColor #333333
+}
+
+actor "Player" as Player
+
+box "Client" #E6F0FF
+participant "ConnectionFactory" as CF
+participant "VirtualServer" as VS
+end box
+
+box "Server" #F0E6FF
+participant "UnifiedGameServer" as UGS
+participant "GameManager" as GM
+participant "VirtualView" as VV
+end box
+
+== <b>Server Startup</b> ==
+UGS -> UGS : start()
+activate UGS
+UGS -> UGS : startSocketServer(port: 5002)
+UGS -> UGS : startRmiServer(port: 1099)
+note right of UGS
+  Server starts both protocols:
+  - Socket TCP on port 5002
+  - RMI on port 1099
+  GameManager singleton initialized
+end note
+deactivate UGS
+
+== <b>Client Connection - Socket Protocol</b> ==
+Player -> CF : createConnection(Socket, host, port)
+activate CF
+CF -> VS : establish TCP connection
+activate VS
+
+VS -> UGS : TCP connection request
+activate UGS
+UGS -> VV : create SocketClientHandler
+activate VV
+note right of VV
+  Handler created with unique ID:
+  "socket_{timestamp}_{counter}"
+  Enters lobby state
+end note
+UGS -> VV : start heartbeat monitoring (30s timeout)
+UGS --> VS : connection established
+deactivate UGS
+
+VS -> VS : start heartbeat (15s interval)
+VS --> CF : connection ready
+deactivate VS
+CF --> Player : connection established
+deactivate CF
+
+== <b>Alternative: Client Connection - RMI Protocol</b> ==
+Player -> CF : createConnection(RMI, host, port)
+activate CF
+CF -> VS : lookup RMI registry
+activate VS
+
+VS -> UGS : registerClient(clientId, callback)
+activate UGS
+UGS -> VV : create RmiClientHandler
+activate VV
+note right of VV
+  Handler created with client callback
+  Enters lobby state
+end note
+UGS -> VV : start heartbeat monitoring (30s timeout)
+UGS --> VS : client registered
+deactivate UGS
+
+VS -> VS : start heartbeat (15s interval)
+VS --> CF : connection ready
+deactivate VS
+CF --> Player : connection established
+deactivate CF
+
+== <b>Lobby Operations</b> ==
+
+Player -> VS : listGames()
+activate VS
+VS -> GM : routeLobbyMessage(LIST_GAMES)
+activate GM
+GM -> GM : getGamesList()
+GM --> VS : List<GameInfo>
+deactivate GM
+VS --> Player : available games list
+deactivate VS
+
+Player -> VS : createGame(gameId, maxPlayers)
+activate VS
+VS -> GM : routeLobbyMessage(CREATE_GAME)
+activate GM
+GM -> GM : createGame(gameId, maxPlayers)
+alt <b>Game creation successful</b>
+    GM -> GM : addToActiveGames(gameId, GameController)
+    GM --> VS : game created successfully
+else <b>Game already exists</b>
+    GM --> VS : error: game already exists
+end
+deactivate GM
+VS --> Player : creation result
+deactivate VS
+
+Player -> VS : joinGame(gameId, playerName)
+activate VS
+VS -> GM : routeLobbyMessage(JOIN_GAME)
+activate GM
+GM -> GM : getGame(gameId)
+alt <b>Game exists and joinable</b>
+    GM -> VV : transferToGame(gameId)
+    note right of VV
+      Handler state changes:
+      - inLobby = false
+      - currentGameId = gameId
+      - playerName = playerName
+    end note
+    GM --> VS : joined successfully
+else <b>Game full or not found</b>
+    GM --> VS : error: cannot join game
+end
+deactivate GM
+VS --> Player : join result
+deactivate VS
+
+== <b>Heartbeat Management</b> ==
+
+loop <b>Every 15 seconds</b>
+    alt <b>Socket Protocol</b>
+        VS -> VV : "heartbeat"
+        VV --> VS : "heartbeat_ack"
+    else <b>RMI Protocol</b>
+        VS -> VV : heartbeat(clientId)
+        VV --> VS : ping() callback
+    end
+end
+
+== <b>Connection Loss Handling</b> ==
+
+alt <b>Heartbeat timeout (30s)</b>
+    VV -> GM : removeFromLobby(connectionId)
+    activate GM
+    GM -> GM : cleanup connection
+    note right of GM
+      - Remove from lobby connections
+      - If in game, handle player disconnection
+      - Clean up resources
+    end note
+    deactivate GM
+    VV -> VV : closeConnection()
+    deactivate VV
+else <b>Explicit disconnection</b>
+    Player -> VS : disconnect()
+    activate VS
+    VS -> VV : closeConnection()
+    VV -> GM : removeFromLobby(connectionId)
+    activate GM
+    GM -> GM : cleanup connection
+    deactivate GM
+    deactivate VV
+    VS --> Player : disconnected
+    deactivate VS
+end
+
+== <b>Game Start Transition</b> ==
+note over Player, VV #E6FFE6
+  <font color="black"><b>After successful join:</b>
+  - Handler transitions from lobby to game state
+  - GameController takes over message routing
+  - State updates begin flowing to client
+  - Game-specific sequence diagrams apply</font>
+end note
+
+footer Connection and Lobby Management Protocol | Ultima modifica: Giugno 2025
+
+@enduml
