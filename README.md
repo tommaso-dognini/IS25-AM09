@@ -46,16 +46,16 @@ Il gioco simula l'esperienza di costruire astronavi componente per componente du
 Il progetto include diversi diagrammi UML che documentano l'architettura del sistema:
 
 #### Diagrammi Strutturali
-- **[UML_HighLevel_ModelController.puml](UML_HighLevel_ModelController.puml)**: Architettura ad alto livello Model-Controller
-- **[UML_Model_GalaxyTrucker.puml](UML_Model_GalaxyTrucker.puml)**: Dettaglio del layer Model
-- **[UML_Client_GalaxyTrucker.puml](UML_Client_GalaxyTrucker.puml)**: Architettura del client
-- **[UML_CommunicationProtocol_GalaxyTrucker.puml](UML_CommunicationProtocol_GalaxyTrucker.puml)**: Protocolli di comunicazione
+- **[UML_HighLevel_ModelController.puml](docs/UML_HighLevel_ModelController.puml)**: Architettura ad alto livello Model-Controller
+- **[UML_Model_GalaxyTrucker.puml](docs/UML_Model_GalaxyTrucker.puml)**: Dettaglio del layer Model
+- **[UML_Client_GalaxyTrucker.puml](docs/UML_Client_GalaxyTrucker.puml)**: Architettura del client
+- **[UML_CommunicationProtocol_GalaxyTrucker.puml](docs/UML_CommunicationProtocol_GalaxyTrucker.puml)**: Protocolli di comunicazione
 
 #### Diagrammi di Sequenza
-- **[sequence_connection_lobby.puml](sequence_connection_lobby.puml)**: Connessione client e gestione lobby
-- **[sequence_card_placement.puml](sequence_card_placement.puml)**: Sequenza di piazzamento carte
-- **[sequence_game_state_transitions.puml](sequence_game_state_transitions.puml)**: Transizioni di stato del gioco
-- **[sequence_endgame_scoring.puml](sequence_endgame_scoring.puml)**: Calcolo punteggi finali
+- **[sequence_connection_lobby.puml](docs/sequence_connection_lobby.puml)**: Connessione client e gestione lobby
+- **[sequence_card_placement.puml](docs/sequence_card_placement.puml)**: Sequenza di piazzamento carte
+- **[sequence_game_state_transitions.puml](docs/sequence_game_state_transitions.puml)**: Transizioni di stato del gioco
+- **[sequence_endgame_scoring.puml](docs/sequence_endgame_scoring.puml)**: Calcolo punteggi finali
 
 ### Architettura ad Alto Livello
 
