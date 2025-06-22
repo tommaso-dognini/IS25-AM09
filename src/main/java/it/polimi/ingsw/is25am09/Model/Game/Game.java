@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.Model.Game;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.Model.Boards.AssemblingBoard;

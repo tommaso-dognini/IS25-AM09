@@ -52,7 +52,7 @@ public class CheckTurnState implements State {
 
     @Override
     public void startGame() throws Exception {
-        throw new Exception("Invalide action!");
+        throw new Exception("Invalid action!");
     }
 
     // ----------------------------------------------------
