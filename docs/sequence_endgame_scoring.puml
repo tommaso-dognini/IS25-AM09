@@ -312,7 +312,7 @@ note over P1, Game #E6FFE6
   - Players can choose to return to lobby
   - Game instance is marked for cleanup
   - Players can join new games or create new ones
-  - Server maintains game history for statistics</font>
+  - Server maintains game history for statistics
 end note
 
 footer End Game and Scoring Protocol | Ultima modifica: Giugno 2025

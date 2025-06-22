@@ -291,7 +291,8 @@ note over Player, SB #E6FFE6
   - GameController sends StateUpdateMessage to all players
   - GameUpdateMessage with specific changes sent to affected players
   - UI updates reflect new component positions and states
-  - Turn management and phase transitions handled automatically</font>
+  - Turn management and phase transitions handled automatically
+
 end note
 
 footer Card Placement and Validation Protocol | Ultima modifica: Giugno 2025
