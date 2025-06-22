@@ -327,6 +327,127 @@ public class RmiConnectionFactory implements ConnectionFactory {
         }
     }
 
+    /**
+     * Get client's network IP address for RMI callbacks
+     * Prioritizes VPN interfaces (Tailscale, etc.) over local network
+     * @return client IP address or null if not found
+     */
+    private String getClientNetworkIP() {
+        try {
+            java.util.Enumeration<java.net.NetworkInterface> interfaces = java.net.NetworkInterface.getNetworkInterfaces();
+            String vpnIP = null;
+            String localIP = null;
+            
+            while (interfaces.hasMoreElements()) {
+                java.net.NetworkInterface networkInterface = interfaces.nextElement();
+                
+                // Skip loopback and non-active interfaces
+                if (networkInterface.isLoopback() || !networkInterface.isUp()) {
+                    continue;
+                }
+                
+                String interfaceName = networkInterface.getName().toLowerCase();
+                
+                java.util.Enumeration<java.net.InetAddress> addresses = networkInterface.getInetAddresses();
+                while (addresses.hasMoreElements()) {
+                    java.net.InetAddress address = addresses.nextElement();
+                    
+                    // Skip loopback, link-local, and IPv6 addresses
+                    if (!address.isLoopbackAddress() && 
+                        !address.isLinkLocalAddress() && 
+                        address instanceof java.net.Inet4Address) {
+                        
+                        String ip = address.getHostAddress();
+                        
+                        // Priority 1: Tailscale VPN (100.x.x.x range)
+                        if (ip.startsWith("100.") && 
+                            (interfaceName.contains("tailscale") || interfaceName.contains("tail") || 
+                             networkInterface.getDisplayName().toLowerCase().contains("tailscale"))) {
+                            System.out.println("*** CLIENT TAILSCALE VPN INTERFACE FOUND: " + ip + " ***");
+                            vpnIP = ip;
+                        }
+                        // Priority 2: Other VPN ranges
+                        else if (isVPNIP(ip) || isVPNInterface(interfaceName)) {
+                            System.out.println("*** CLIENT VPN INTERFACE FOUND: " + ip + " ***");
+                            if (vpnIP == null) {
+                                vpnIP = ip;
+                            }
+                        }
+                        // Priority 3: Local network IP (fallback)
+                        else if (localIP == null) {
+                            localIP = ip;
+                        }
+                    }
+                }
+            }
+            
+            // Return in priority order: VPN > Local network
+            if (vpnIP != null) {
+                System.out.println("Using client VPN IP: " + vpnIP);
+                return vpnIP;
+            } else if (localIP != null) {
+                System.out.println("Using client local network IP: " + localIP);
+                return localIP;
+            }
+            
+        } catch (Exception e) {
+            System.err.println("Error detecting client network IP: " + e.getMessage());
+        }
+        return null;
+    }
+    
+    /**
+     * Get local network IP as fallback
+     */
+    private String getLocalNetworkIP() {
+        try {
+            java.util.Enumeration<java.net.NetworkInterface> interfaces = java.net.NetworkInterface.getNetworkInterfaces();
+            while (interfaces.hasMoreElements()) {
+                java.net.NetworkInterface networkInterface = interfaces.nextElement();
+                if (networkInterface.isLoopback() || !networkInterface.isUp()) {
+                    continue;
+                }
+                
+                java.util.Enumeration<java.net.InetAddress> addresses = networkInterface.getInetAddresses();
+                while (addresses.hasMoreElements()) {
+                    java.net.InetAddress address = addresses.nextElement();
+                    if (!address.isLoopbackAddress() && 
+                        !address.isLinkLocalAddress() && 
+                        address instanceof java.net.Inet4Address) {
+                        return address.getHostAddress();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error getting local network IP: " + e.getMessage());
+        }
+        return null;
+    }
+    
+    /**
+     * Check if IP address is in VPN ranges
+     */
+    private boolean isVPNIP(String ip) {
+        // Tailscale: 100.64.0.0/10
+        if (ip.startsWith("100.")) return true;
+        // OpenVPN common ranges
+        if (ip.startsWith("10.8.") || ip.startsWith("10.9.")) return true;
+        // WireGuard common ranges  
+        if (ip.startsWith("10.13.") || ip.startsWith("10.14.")) return true;
+        return false;
+    }
+    
+    /**
+     * Check if interface name suggests VPN
+     */
+    private boolean isVPNInterface(String interfaceName) {
+        String name = interfaceName.toLowerCase();
+        return name.contains("tun") || name.contains("tap") || 
+               name.contains("vpn") || name.contains("wg") || 
+               name.contains("ovpn") || name.contains("tailscale") ||
+               name.contains("tail") || name.contains("zerotier");
+    }
+
     // ⭐ SERVER WRAPPER - MANTIENE PROTOCOLLO RMI STANDARD
     private class ServerWrapper implements VirtualServer {
         @Override
