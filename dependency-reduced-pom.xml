@@ -16,25 +16,6 @@
         </configuration>
       </plugin>
       <plugin>
-        <groupId>org.openjfx</groupId>
-        <artifactId>javafx-maven-plugin</artifactId>
-        <version>0.0.8</version>
-        <executions>
-          <execution>
-            <id>default-cli</id>
-            <configuration>
-              <mainClass>it.polimi.ingsw.is25am09/it.polimi.ingsw.is25am09.HelloApplication</mainClass>
-              <launcher>app</launcher>
-              <jlinkZipName>app</jlinkZipName>
-              <jlinkImageName>app</jlinkImageName>
-              <noManPages>true</noManPages>
-              <stripDebug>true</stripDebug>
-              <noHeaderFiles>true</noHeaderFiles>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-      <plugin>
         <artifactId>maven-shade-plugin</artifactId>
         <version>3.4.1</version>
         <executions>
@@ -76,13 +57,21 @@
             <configuration>
               <transformers>
                 <transformer>
-                  <mainClass>it.polimi.ingsw.is25am09.Client.AppLauncher</mainClass>
+                  <mainClass>it.polimi.ingsw.is25am09.Client.StandaloneMain</mainClass>
                 </transformer>
               </transformers>
-              <finalName>client</finalName>
+              <finalName>client-standalone</finalName>
             </configuration>
           </execution>
         </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-maven-plugin</artifactId>
+        <version>${javafx.maven.plugin.version}</version>
+        <configuration>
+          <mainClass>it.polimi.ingsw.is25am09.Client.AppLauncher</mainClass>
+        </configuration>
       </plugin>
     </plugins>
   </build>
@@ -126,6 +115,8 @@
   </dependencies>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <javafx.version>21.0.2</javafx.version>
     <junit.version>5.10.2</junit.version>
+    <javafx.maven.plugin.version>0.0.8</javafx.maven.plugin.version>
   </properties>
 </project>
