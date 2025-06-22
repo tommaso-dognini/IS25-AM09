@@ -5,10 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.github/workflows/release.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.github/workflows/release.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/GUI/View/ShipCheckingPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/GUI/View/ShipCheckingPane.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/Deck.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/Deck.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dependency-reduced-pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/dependency-reduced-pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -226,9 +226,12 @@
     "JUnit.java in IS25AM09.executor": "Coverage",
     "Maven.IS25AM09 [clean,compile,package].executor": "Run",
     "Maven.IS25AM09 [clean,compile].executor": "Run",
+    "Maven.IS25AM09 [clean,package,-Pmac-arm].executor": "Run",
+    "Maven.IS25AM09 [clean,package,-Pmac-x86].executor": "Run",
     "Maven.IS25AM09 [clean,package].executor": "Run",
     "Maven.IS25AM09 [install].executor": "Run",
     "Maven.IS25AM09 [org.apache.maven.plugins:maven-compiler-plugin:3.13.0:testCompile].executor": "Run",
+    "Maven.IS25AM09 [package,-Pmac-x86].executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
@@ -285,8 +288,11 @@
     <option name="myCommands">
       <command value="mvn install" />
       <command value="mvn clean package" />
-      <command value="mvn clean compile package" />
       <command value="mvn clean compile" />
+      <command value="mvn clean compile package" />
+      <command value="mvn clean package -Pmac-x86" />
+      <command value="mvn clean package -Pmac-arm" />
+      <command value="mvn package -Pmac-x86" />
     </option>
   </component>
   <component name="RunManager" selected="Application.AppLauncher">
