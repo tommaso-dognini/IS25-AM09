@@ -55,6 +55,7 @@
             <version>13.0</version>
             <scope>compile</scope>
         </dependency>
+        <!-- JavaFX dependencies for IDE development - these will be overridden by profile-specific versions during build -->
     </dependencies>
 
     <build>
@@ -87,11 +88,46 @@
             </plugin>
         </plugins>
     </build>
-    
+
     <profiles>
+        <profile>
+            <id>development</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <dependencies>
+                <dependency>
+                    <groupId>org.openjfx</groupId>
+                    <artifactId>javafx-controls</artifactId>
+                    <version>${javafx.version}</version>
+                </dependency>
+                <dependency>
+                    <groupId>org.openjfx</groupId>
+                    <artifactId>javafx-fxml</artifactId>
+                    <version>${javafx.version}</version>
+                </dependency>
+                <dependency>
+                    <groupId>org.openjfx</groupId>
+                    <artifactId>javafx-base</artifactId>
+                    <version>${javafx.version}</version>
+                </dependency>
+                <dependency>
+                    <groupId>org.openjfx</groupId>
+                    <artifactId>javafx-graphics</artifactId>
+                    <version>${javafx.version}</version>
+                </dependency>
+                <dependency>
+                    <groupId>org.controlsfx</groupId>
+                    <artifactId>controlsfx</artifactId>
+                    <version>11.2.1</version>
+                </dependency>
+            </dependencies>
+        </profile>
+        
         <profile>
             <id>mac-x86</id>
             <dependencies>
+                <!-- Platform-specific dependencies only -->
                 <dependency>
                     <groupId>org.openjfx</groupId>
                     <artifactId>javafx-controls</artifactId>
@@ -122,6 +158,35 @@
                     <version>11.2.1</version>
                 </dependency>
             </dependencies>
+            <dependencyManagement>
+                <dependencies>
+                    <!-- Exclude base JavaFX dependencies for this profile -->
+                    <dependency>
+                        <groupId>org.openjfx</groupId>
+                        <artifactId>javafx-controls</artifactId>
+                        <version>${javafx.version}</version>
+                        <scope>provided</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.openjfx</groupId>
+                        <artifactId>javafx-fxml</artifactId>
+                        <version>${javafx.version}</version>
+                        <scope>provided</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.openjfx</groupId>
+                        <artifactId>javafx-base</artifactId>
+                        <version>${javafx.version}</version>
+                        <scope>provided</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.openjfx</groupId>
+                        <artifactId>javafx-graphics</artifactId>
+                        <version>${javafx.version}</version>
+                        <scope>provided</scope>
+                    </dependency>
+                </dependencies>
+            </dependencyManagement>
             <build>
                 <plugins>
                     <plugin>
@@ -144,7 +209,25 @@
                                     <finalName>server_x86</finalName>
                                     <filters>
                                         <filter>
-                                            <artifact>org.openjfx:*</artifact>
+                                            <artifact>org.openjfx:javafx-controls</artifact>
+                                            <excludes>
+                                                <exclude>**</exclude>
+                                            </excludes>
+                                        </filter>
+                                        <filter>
+                                            <artifact>org.openjfx:javafx-fxml</artifact>
+                                            <excludes>
+                                                <exclude>**</exclude>
+                                            </excludes>
+                                        </filter>
+                                        <filter>
+                                            <artifact>org.openjfx:javafx-base</artifact>
+                                            <excludes>
+                                                <exclude>**</exclude>
+                                            </excludes>
+                                        </filter>
+                                        <filter>
+                                            <artifact>org.openjfx:javafx-graphics</artifact>
                                             <excludes>
                                                 <exclude>**</exclude>
                                             </excludes>
@@ -171,14 +254,14 @@
                                         </transformer>
                                     </transformers>
                                     <finalName>client_x86</finalName>
-                                </configuration>  
+                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
                 </plugins>
             </build>
         </profile>
-        
+
         <profile>
             <id>mac-arm</id>
             <dependencies>
@@ -261,14 +344,14 @@
                                         </transformer>
                                     </transformers>
                                     <finalName>client_arm</finalName>
-                                </configuration>  
+                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
                 </plugins>
             </build>
         </profile>
-        
+
         <profile>
             <id>win-x86</id>
             <dependencies>
@@ -351,14 +434,14 @@
                                         </transformer>
                                     </transformers>
                                     <finalName>client_x86</finalName>
-                                </configuration>  
+                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
                 </plugins>
             </build>
         </profile>
-        
+
         <profile>
             <id>linux-x86</id>
             <dependencies>
@@ -441,7 +524,7 @@
                                         </transformer>
                                     </transformers>
                                     <finalName>client_x86</finalName>
-                                </configuration>  
+                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
