@@ -1,698 +1,142 @@
 # Galaxy Trucker - Documentazione del Progetto
 ## IS25-AM09
 
+**Gruppo:** AM09  
 **Membri del Team:**
 - Mattia D'Onghia
 - Tommaso Dognini
 - Riccardo De Angelis  
 - Filippo Di Fiore
 
----
-
-## Indice
-1. [Introduzione](#introduzione)
-2. [Diagrammi UML e Architettura](#diagrammi-uml-e-architettura)
-3. [Architettura del Sistema](#architettura-del-sistema)
-4. [Gestione Thread e Comunicazione](#gestione-thread-e-comunicazione)
-5. [Pattern Utilizzati](#pattern-utilizzati)
-6. [Struttura del Progetto](#struttura-del-progetto)
-7. [Modalità di Connessione](#modalità-di-connessione)
-8. [Protocollo di Comunicazione](#protocollo-di-comunicazione)
-9. [Automa a Stati Finiti](#automa-a-stati-finiti)
-10. [Installazione e Avvio](#installazione-e-avvio)
+**Valutazione target:** 30 (con possibilità di 30L)
 
 ---
 
-## Introduzione
-
-Galaxy Trucker è un'implementazione Java completa del gioco da tavolo omonimo, sviluppata presso il Politecnico di Milano come parte del corso di Ingegneria del Software. Il progetto implementa tutte le meccaniche core del gioco, supportando partite multiplayer attraverso due tecnologie di rete: **Socket** e **RMI**.
-
-Il gioco simula l'esperienza di costruire astronavi componente per componente durante una frenetica fase di assemblaggio, per poi attraversare lo spazio affrontando pericoli come meteoriti, pirati e altri eventi casuali. L'obiettivo è completare il viaggio con la nave più intatta possibile e accumulare il maggior numero di crediti cosmici.
-
-### Caratteristiche Principali
-- **Architettura MVC completa**: Separazione netta tra Model, View e Controller
-- **Dual Network Support**: Socket TCP con serializzazione JSON e RMI
-- **State Machine Game Engine**: Gestione delle fasi di gioco tramite automa a stati finiti
-- **Command Pattern**: Sistema robusto di gestione comandi con factory
-- **Observer Pattern**: Aggiornamenti real-time ai client
-- **Heartbeat System**: Monitoraggio automatico delle connessioni e persistenza alle disconnessioni
-
----
-
-## Diagrammi UML e Architettura
-
-### Diagrammi UML Disponibili
-
-Il progetto include diversi diagrammi UML che documentano l'architettura del sistema:
-
-#### Diagrammi Strutturali
-- **[UML_HighLevel_ModelController.puml](docs/UML_HighLevel_ModelController.puml)**: Architettura ad alto livello Model-Controller
-- **[UML_Model_GalaxyTrucker.puml](docs/UML_Model_GalaxyTrucker.puml)**: Dettaglio del layer Model
-- **[UML_Client_GalaxyTrucker.puml](docs/UML_Client_GalaxyTrucker.puml)**: Architettura del client
-- **[UML_CommunicationProtocol_GalaxyTrucker.puml](docs/UML_CommunicationProtocol_GalaxyTrucker.puml)**: Protocolli di comunicazione
-
-#### Diagrammi di Sequenza
-- **[sequence_connection_lobby.puml](docs/sequence_connection_lobby.puml)**: Connessione client e gestione lobby
-- **[sequence_card_placement.puml](docs/sequence_card_placement.puml)**: Sequenza di piazzamento carte
-- **[sequence_game_state_transitions.puml](docs/sequence_game_state_transitions.puml)**: Transizioni di stato del gioco
-- **[sequence_endgame_scoring.puml](docs/sequence_endgame_scoring.puml)**: Calcolo punteggi finali
-
-### Architettura ad Alto Livello
-
-![Architecture Overview](docs/architecture_overview.png)
-
-Il diagramma UML principale mostra l'interazione tra i layer principali:
-
-```plantuml
-@startuml HighLevel_Architecture
-!include UML_HighLevel_ModelController.puml
-@enduml
-```
-
-### Flusso di Connessione Client-Server
-
-Il seguente diagramma illustra il processo di connessione e gestione della lobby:
-
-```plantuml
-@startuml Connection_Flow
-!include sequence_connection_lobby.puml
-@enduml
-```
-
----
-
-## Architettura del Sistema
-
-### Panoramica ad Alto Livello
-
-Il sistema è organizzato secondo il pattern MVC con le seguenti componenti principali:
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                     GALAXY TRUCKER                         │
-├─────────────────────────────────────────────────────────────┤
-│  CLIENT LAYER                                               │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐         │
-│  │   GUI       │  │    CLI      │  │   JavaFX    │         │
-│  │  (JavaFX)   │  │             │  │ Components  │         │
-│  └─────────────┘  └─────────────┘  └─────────────┘         │
-├─────────────────────────────────────────────────────────────┤
-│  COMMUNICATION LAYER                                        │
-│  ┌─────────────────────┐    ┌─────────────────────┐         │
-│  │    SOCKET TCP       │    │         RMI         │         │
-│  │                     │    │                     │         │
-│  │                     │    │                     │         |
-│  └─────────────────────┘    └─────────────────────┘         │
-├─────────────────────────────────────────────────────────────┤
-│  SERVER LAYER                                               │
-│  ┌─────────────────────────────────────────────────────────┐ │
-│  │              GAME MANAGER (Singleton)                  │ │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐     │ │
-│  │  │   Game 1    │  │   Game 2    │  │   Game N    │     │ │
-│  │  │ Controller  │  │ Controller  │  │ Controller  │     │ │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘     │ │
-│  └─────────────────────────────────────────────────────────┘ │
-├─────────────────────────────────────────────────────────────┤
-│  CONTROLLER LAYER                                           │
-│  ┌─────────────────────────────────────────────────────────┐ │
-│  │  CommandFactory → Command Objects → Game States        │ │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐     │ │
-│  │  │  GameCtrl   │  │   Command   │  │ ObserverMgr │     │ │
-│  │  │             │  │   History   │  │             │     │ │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘     │ │
-│  └─────────────────────────────────────────────────────────┘ │
-├─────────────────────────────────────────────────────────────┤
-│  MODEL LAYER                                                │
-│  ┌─────────────────────────────────────────────────────────┐ │
-│  │                   GAME CORE                             │ │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐     │ │
-│  │  │   States    │  │   Players   │  │   Cards     │     │ │
-│  │  │ WaitingState│  │   Ships     │  │ Components  │     │ │
-│  │  │Assembling...│  │   Boards    │  │   Resources │     │ │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘     │ │
-│  └─────────────────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Gestione Thread e Comunicazione
-
-#### Architettura Multi-Thread Dettagliata
-
-**Server Side Thread Management:**
-
-1. **Main Server Thread**: 
-   - Gestione del `GameManager` (Singleton)
-   - Coordinamento delle partite attive
-   - Lifecycle management del server
-
-2. **Socket Connection Threads**: 
-   - **1 Thread per client Socket**: Ogni connessione Socket TCP ha un thread dedicato (`SocketClientHandler`)
-   - **Thread Pool per SocketServer**: Accettazione asincrona delle connessioni
-   - **JSON Serialization**: Thread-safe mediante `Serializer`
-
-3. **RMI Management Threads**:
-   - **1 Thread RMI Registry**: Gestione del registro RMI sulla porta 1099
-   - **RMI Heartbeat Monitor Thread**: Thread dedicato per il monitoraggio delle connessioni RMI ogni 20 secondi
-   - **RMI Callback Threads**: Thread automatici gestiti dalla JVM per le invocazioni remote
-
-4. **Game Logic Threads**:
-   - **1 Thread per GameController**: Ogni partita attiva ha un proprio thread per la gestione della logica
-   - **Command Processing**: Thread-safe mediante `CommandHistory` e pattern Command
-   - **Observer Notifications**: Thread sincronizzati per gli aggiornamenti ai client
-
-**Numero Totale di Thread:**
-```
-Thread Totali = 1 (Main) + N (Socket Clients) + 1 (RMI Registry) + 
-                1 (RMI Heartbeat) + M (Active Games) + RMI_AUTO_THREADS
-```
-
-Dove:
-- **N** = Numero di client connessi via Socket
-- **M** = Numero di partite attive
-- **RMI_AUTO_THREADS** = Thread automatici JVM per RMI (variabile)
-
-#### Modalità di Comunicazione Dettagliata
-
-**Socket TCP Implementation:**
-```java
-// SocketServer.java - Thread management
-new Thread(() -> {
-    try {
-        handler.runVirtualView();
-    } catch (IOException e) {
-        gameManager.removeFromLobby(connectionId);
-        synchronized (clients) {
-            clients.remove(handler);
-        }
-    }
-}).start();
-```
-
-**RMI Implementation con Heartbeat:**
-```java
-// RmiServer.java - Heartbeat monitoring
-private void checkAllClientConnections() {
-    long currentTime = System.currentTimeMillis();
-    for (String clientId : lobbyClients.keySet()) {
-        if (timeSinceLastSeen > CLIENT_TIMEOUT_MS) {
-            if (!pingClient(client, clientId)) {
-                deadClients.add(clientId);
-            }
-        }
-    }
-}
-```
-
-#### Strategia di Messaging: Broadcast vs Point-to-Point
-
-**Broadcast Messages (via ObserverManager):**
-- **Aggiornamenti di stato globale**: Cambio di fase del gioco
-- **Eventi condivisi**: Carte pescate, turni completati
-- **Notifiche di sistema**: Giocatori che si disconnettono/riconnettono
-- **Aggiornamenti della clessifica**: Punteggi intermedi e finali
-
-```java
-// ObserverManager.java - Broadcast implementation
-public void updateAllStates() {
-    StateUpdateMessage message = createStateUpdateMessage();
-    synchronized (connections) {
-        for (VirtualView connection : connections) {
-            connection.showStateUpdate(message);
-        }
-    }
-}
-```
-
-**Point-to-Point Messages:**
-- **Azioni specifiche del giocatore**: Conferme di piazzamento componenti
-- **Dati privati**: Risorse personali, componenti in mano
-- **Messaggi di errore personalizzati**: Validazione azioni non valide
-- **Notifiche di turno**: Quando è il turno di un giocatore specifico
-
-```java
-// ObserverManager.java - Point-to-point implementation
-if (update.isBroadcastToAll()) {
-    // Broadcast to all
-    for (VirtualView connection : connections) {
-        connection.showGameUpdate(update);
-    }
-} else {
-    // Send to specific player
-    VirtualView targetConnection = playerConnections.get(update.getTargetPlayer());
-    targetConnection.showGameUpdate(update);
-}
-```
-
----
-
-## Pattern Utilizzati
-
-### 1. **Model-View-Controller (MVC)**
-**Implementazione:**
-- **Model**: `Game.java`, stati del gioco, entità di dominio (Player, Cards, Components)
-- **View**: Interface `VirtualView`, implementazioni GUI (JavaFX) e CLI
-- **Controller**: `GameController`, `CommandFactory`, gestione del flusso di gioco
-
-**Vantaggi:**
-- Separazione netta delle responsabilità
-- Testabilità migliorata per ogni layer
-- Supporto per multiple view (GUI/CLI) senza modifiche al Model
-- Facilità di manutenzione e estensibilità
-
-### 2. **State Pattern (Automa a Stati Finiti)**
-**Implementazione:**
-- Classe astratta `State` con metodi per ogni azione possibile
-- 9 stati concreti: `WaitingState`, `AssemblingState`, `ShipCheckingState`, etc.
-- Transizioni automatiche gestite dal context (`Game`)
-
-**Vantaggi:**
-- Gestione chiara e sicura delle fasi di gioco
-- Eliminazione di condizionali complessi
-- Facilità di aggiunta di nuovi stati
-- Debugging semplificato delle transizioni
-
-### 3. **Command Pattern**
-**Implementazione:**
-- Classe astratta `Command` con metodo `execute()`
-- `CommandFactory` per la creazione dinamica basata su JSON
-- `CommandHistory` per la gestione della coda comandi
-- 50+ comandi specifici (es. `PlaceComponentCommand`, `ActivateShieldCommand`)
-
-**Vantaggi:**
-- Disaccoppiamento tra richiesta e esecuzione
-- Facilità di logging e debugging
-- Supporto per undo/redo (potenziale)
-- Sistema di comandi estensibile
-
-### 4. **Observer Pattern**
-**Implementazione:**
-- `ObserverManager` per ogni game instance
-- `VirtualView` come observer interface
-- Notifiche automatiche per cambio di stato
-
-**Vantaggi:**
-- Aggiornamenti real-time sincronizzati
-- Disaccoppiamento tra Model e View
-- Supporto per multiple view simultanee
-
-### 5. **Factory Pattern**
-**Implementazione:**
-- `CommandFactory`: Creazione comandi da messaggi JSON
-- `CardLoader` e `ShipComponentLoader`: Creazione oggetti da configurazione
-
-**Vantaggi:**
-- Centralizzazione della logica di creazione
-- Facilità di estensione con nuovi tipi
-- Configurabilità via file esterni (JSON)
-
-### 6. **Singleton Pattern**
-**Implementazione:**
-- `GameManager`: Gestione centralizzata delle partite attive
-- Thread-safe con sincronizzazione
-
-**Vantaggi:**
-- Controllo centralizzato delle risorse server
-- Punto di accesso globale per la gestione giochi
-- Gestione efficiente della memoria
-
-### 7. **Virtual Proxy Pattern**
-**Implementazione:**
-- `VirtualView`: Astrazione del client a livello di comunicazione di rete
-- `VirtualViewSocket` e `VirtualViewRmi`: Implementazioni specifiche
-- `VirtualServer`: Astrazione del server a livello di comunicazione di rete
-- `VirtualServerSocket` e `VirtualServerRmi`: Implementazioni specifiche
-
-**Vantaggi:**
-- Trasparenza della tecnologia di rete utilizzata
-- Facilità di switching tra Socket e RMI
-- Gestione uniforme degli errori di rete
-
-### 8. **Template Method Pattern**
-**Implementazione:**
-- Metodi astratti negli stati per azioni comuni
-- Workflow standardizzato per le transizioni di stato
-
-**Vantaggi:**
-- Riutilizzo del codice comune
-- Consistenza nel comportamento degli stati
-- Facilità di manutenzione
-
----
-
-## Struttura del Progetto
-
-```
-src/main/java/it/polimi/ingsw/is25am09/
-├── Client/                          # Client-side components
-├── CommunicationLayer/              # Network abstraction layer
-│   ├── Socket/                      # TCP Socket implementation
-│   │   ├── Server/                  # SocketServer, SocketClientHandler
-│   │   ├── Client/                  # Socket client-side classes
-│   │   └── JsonLayer/               # JSON serialization (Gson)
-│   ├── Rmi/                         # RMI implementation
-│   │   ├── Server/                  # RmiServer, VirtualViewRmi
-│   │   └── Client/                  # RMI client interfaces
-│   ├── VirtualView.java             # View abstraction interface
-│   └── VirtualServer.java           # Server abstraction interface
-├── Controller/                      # MVC Controller layer
-│   ├── Commands/                    # Command pattern implementation
-│   │   ├── GameController.java      # Main game controller
-│   │   └── [50+ Command classes]    # Specific game commands
-│   ├── CommandFactory.java          # Command creation factory
-│   └── CommandHistory.java          # Command queue management
-├── Model/                           # MVC Model layer - Game logic
-│   ├── Game/                        # Core game engine
-│   │   ├── Game.java                # Main game class
-│   │   ├── State.java               # Abstract state class
-│   │   ├── [9 State classes]        # Game states (WaitingState, etc.)
-│   │   └── ObserverManager.java     # Observer pattern implementation
-│   ├── Player/                      # Player entities and logic
-│   ├── Cards/                       # Game cards implementation
-│   ├── ShipComponents/              # Ship component system
-│   ├── Boards/                      # Game boards (Ship, Component)
-│   └── PhysicalComponents/          # Physical game elements
-├── Server/                          # Server management
-│   ├── GameManager.java             # Central game coordinator (Singleton)
-│   └── GameInfo.java                # Game metadata
-├── View/                            # MVC View layer
-└── Starter.java                     # Application entry point
-```
-
----
-
-## Modalità di Connessione
-
-### Socket Implementation
-
-**Server Architecture:**
-```java
-// SocketServer.java
-public void runServer() throws IOException {
-    while ((clientSocket = this.listenSocket.accept()) != null) {
-        String connectionId = generateConnectionId();
-        
-        SocketClientHandler handler = new SocketClientHandler(
-            this.serializer, this, socketRx, socketTx, 
-            this.gameManager, connectionId
-        );
-        
-        gameManager.addToLobby(connectionId, handler);
-        new Thread(handler::runVirtualView).start();
-    }
-}
-```
-
-**Caratteristiche Socket:**
-- **Connessione persistente** con gestione automatica delle disconnessioni
-- **Serializzazione JSON** utilizzando JSON per compatibilità cross-platform
-- **Thread dedicato** per ogni client connesso per gestione asincrona
-- **Connection pooling** con ID univoci per tracking delle sessioni
-- **Error handling robusto** con cleanup automatico delle risorse
-
-### RMI Implementation
-
-**Server Setup:**
-```java
-// RmiServer.java
-public void startServer() throws RemoteException {
-    Registry registry = LocateRegistry.createRegistry(RMI_PORT);
-    registry.rebind(SERVER_NAME, this);
-    
-    // Start heartbeat monitoring
-    heartbeatExecutor.scheduleAtFixedRate(
-        this::checkAllClientConnections,
-        HEARTBEAT_INTERVAL_MS, HEARTBEAT_INTERVAL_MS, 
-        TimeUnit.MILLISECONDS
-    );
-}
-```
-
-**Caratteristiche RMI:**
-- **Invocazione trasparente** di metodi remoti
-- **Heartbeat monitoring** ogni 20 secondi con timeout di 45 secondi
-- **Automatic marshalling** per oggetti Java serializzabili
-- **Registry centralizzato** sulla porta 1099
-- **Connection resilience** con ping automatico e recovery
-
-**Heartbeat System:**
-```java
-// RmiServer.java - Advanced heartbeat management
-private void checkAllClientConnections() {
-    for (String clientId : lobbyClients.keySet()) {
-        if (timeSinceLastSeen > CLIENT_TIMEOUT_MS) {
-            if (!pingClient(client, clientId)) {
-                deadClients.add(clientId);
-                unregisterClient(clientId);
-            }
-        }
-    }
-}
-```
-
----
-
-## Protocollo di Comunicazione
-
-### Formato dei Messaggi
-
-**JSON Message Structure (Socket):**
-```json
-{
-  "action": "placeComponent",
-  "playerName": "player1",
-  "gameId": "game123",
-  "data": {
-    "componentId": "comp_001",
-    "position": {"x": 2, "y": 3},
-    "rotation": 90
-  }
-}
-```
-
-**Game Update Messages:**
-```java
-// GameUpdateMessage.java
-public class GameUpdateMessage {
-    private String messageType;
-    private String targetPlayer;  // null for broadcast
-    private boolean broadcastToAll;
-    private Map<String, Object> data;
-    private long timestamp;
-}
-
-// StateUpdateMessage.java  
-public class StateUpdateMessage {
-    private String currentState;      // "ASSEMBLING", "DRAWING", etc.
-    private String currentPlayer;     // Nome del giocatore di turno
-    private String currentCard;       // Nome della carta attuale
-    private String currentCardImage;  // Path immagine carta
-    private int internalState;        // Stato interno per logica specifica
-}
-```
-
-**RMI Interface:**
-```java
-// VirtualServerRmi.java
-public interface VirtualServerRmi extends Remote {
-    void registerClient(String clientId, VirtualViewRmi clientCallback) throws RemoteException;
-    void unregisterClient(String clientId) throws RemoteException;
-    void send(GameMessage message) throws RemoteException;
-    void heartbeat(String clientId) throws RemoteException;
-}
-```
-
-### Gestione degli Stati di Rete
-
-**Connection State Management:**
-```java
-// GameManager.java - Connection tracking
-private final Map<String, VirtualView> lobbyConnections = new ConcurrentHashMap<>();
-private final Map<String, GameController> activeGames = new ConcurrentHashMap<>();
-
-public void routeLobbyMessage(String connectionId, GameMessage message) {
-    switch (message.getAction()) {
-        case "listGames" -> handleListGames(connection);
-        case "createGame" -> handleCreateGame(connection, message.getGameId());
-        case "joinGame" -> handleJoinGame(connectionId, connection, message.getGameId());
-    }
-}
-```
-
----
-
-## Automa a Stati Finiti
-
-### Stati del Gioco
-
-Il sistema implementa un automa a stati finiti robusto per gestire tutte le fasi del gioco:
-
-```
-[WAITING] → [ASSEMBLING] → [SHIPCHECKING] → [INHABITANTSPLACING] → [DRAWING] 
-     ↑                                                                    ↓
-     └── [REWARD] ←── [CHECKTURN] ←── [TURN] ←── [ACTIVATE] ←─────────────┘
-```
-
-**Dettaglio Stati:**
-
-1. **WaitingState**
-   - Attesa giocatori (2-4 player)
-   - Gestione lobby e connessioni
-   - Transizione: `startGame()` → `AssemblingState`
-
-2. **AssemblingState** 
-   - Costruzione astronavi con timer (hourglass)
-   - Azioni: `pickComponent()`, `placeComponent()`, `rotateComponent()`
-   - Transizione: Timer scaduto o tutti finiti → `ShipCheckingState`
-
-3. **ShipCheckingState**
-   - Validazione strutturale delle astronavi
-   - Rimozione componenti non validi
-   - Transizione: Tutte navi validate → `InhabitantsPlacingState`
-
-4. **InhabitantsPlacingState**
-   - Piazzamento equipaggio (umani e alieni)
-   - Validazione supporto vitale per alieni
-   - Transizione: Tutti equipaggi piazzati → `DrawingState`
-
-5. **DrawingState**
-   - Pesca carte avventura
-   - Determinazione eventi per il round
-   - Transizione: Carta pescata → `ActivateState`
-
-6. **ActivateState**
-   - Attivazione motori e cannoni
-   - Preparazione per eventi della carta
-   - Transizione: Attivazioni completate → `TurnState`
-
-7. **TurnState**
-   - Gestione turni individuali
-   - Risoluzione eventi carta (meteore, pirati, etc.)
-   - Transizione: Turno completato → `CheckTurnState`
-
-8. **CheckTurnState**
-   - Determinazione prossimo giocatore
-   - Controllo condizioni fine carta
-   - Transizione: Più turni → `TurnState` | Fine carta → `DrawingState` | Fine gioco → `RewardState`
-
-9. **RewardState**
-   - Calcolo punteggi finali
-   - Votazione "Best Ship"
-   - Dichiarazione vincitore
-   - Transizione: Game over → `WaitingState` (per nuova partita)
-
-### State Transition Management
-
-```java
-// State.java - Abstract state with default implementations
-public abstract class State {
-    public void pickComponent(Game game, Player player, int componentId) {
-        // Default: invalid action
-        game.getObserverManager().sendGameUpdate(
-            new GameUpdateMessage("error", player.getName(), 
-            "Invalid action for current state", false)
-        );
-    }
-    
-    protected void changeState(Game game, State newState) {
-        game.setState(newState);
-        game.getObserverManager().updateAllStates();
-    }
-}
-```
-
----
-
-## Installazione e Avvio
-
-### Prerequisiti
-- **Java JDK 23** (specificato in pom.xml)
-- **Maven 3.6+** per build management
-- **JavaFX 24-ea+19** (gestito automaticamente da Maven)
-
-### Dipendenze Principali
-```xml
-<!-- pom.xml - Key dependencies -->
-<dependencies>
-    <dependency>
-        <groupId>com.fasterxml.jackson.core</groupId>
-        <artifactId>jackson-databind</artifactId>
-        <version>2.9.10</version>
-    </dependency>
-    <dependency>
-        <groupId>com.google.code.gson</groupId>
-        <artifactId>gson</artifactId>
-        <version>2.10.1</version>
-    </dependency>
-    <dependency>
-        <groupId>org.openjfx</groupId>
-        <artifactId>javafx-controls</artifactId>
-        <version>24-ea+19</version>
-    </dependency>
-    <dependency>
-        <groupId>org.openjfx</groupId>
-        <artifactId>javafx-fxml</artifactId>
-        <version>24-ea+19</version>
-    </dependency>
-</dependencies>
-```
-
-### Build e Packaging
-```bash
-# Compilazione del progetto
-mvn clean compile
-
-# Packaging con dipendenze
-mvn package
-
-# Run con JavaFX (se configurato)
-mvn clean javafx:run
-```
+## 📦 Installazione e Avvio
+
+### Requisiti di Sistema
+- **Java JDK 23** o superiore
+- Sistema operativo: Windows, macOS, Linux
+
+### Download
+Scarica i JAR precompilati dalla [sezione Releases](https://github.com/tommaso-dognini/IS25-AM09/releases/latest):
+- **galaxy-trucker-server.jar** - Server di gioco
+- **galaxy-trucker-client.jar** - Client con interfaccia grafica
 
 ### Avvio del Server
-
-**Opzione 1: Server Socket**
 ```bash
-java -cp target/IS25AM09-1.0-SNAPSHOT.jar \
-     it.polimi.ingsw.is25am09.CommunicationLayer.Server.UnifiedGameServer
+java -jar galaxy-trucker-server.jar
 ```
 
 ### Avvio del Client
-
-**Client GUI (JavaFX)**
 ```bash
-java -cp target/IS25AM09-1.0-SNAPSHOT.jar \
-     it.polimi.ingsw.is25am09.Client.AppLauncher
+java -jar galaxy-trucker-client.jar
 ```
 
-### Configurazione di Rete
-
-**Socket Configuration:**
-- **Porta default**: 12345 (configurabile)
-- **Protocollo**: TCP con keep-alive
-- **Serializzazione**: JSON
-
-**RMI Configuration:**
-- **Porta registry**: 1099 (standard RMI)
-- **Server name**: "GalaxyTruckerRMI"
-- **Heartbeat**: 20s interval, 45s timeout
+Il launcher del client ti guiderà attraverso:
+1. **Configurazione server**: Scegli l'IP del server (default: 100.107.237.99 per server remoto)
+2. **Tipo di connessione**: Socket TCP o RMI
+3. **Interfaccia utente**: GUI (raccomandato) o TUI
 
 ---
 
-## Sicurezza e Robustezza
+## 📋 Tabella di Valutazione
 
-### Gestione Errori
-- **Validation** completa degli input utente
-- **Timeout management** per prevenire hang
-- **Graceful disconnection** handling
-- **State consistency** checks ad ogni transizione
+In base ai requisiti di progetto, la tabella seguente riporta i punteggi massimi ottenibili:
 
-### Resilienza di Rete
-- **Automatic reconnection** (parzialmente implementato)
-- **Connection health monitoring** (completo per RMI)
-- **Error recovery** e rollback per azioni non valide
-- **Data integrity** checks per messaggi corrotti
+| Requisiti Soddisfatti | Voto Massimo |
+|----------------------|--------------|
+| Regole Semplificate + TUI + RMI o Socket | 18 |
+| Regole Complete + TUI + RMI o Socket | 20 |
+| Regole Complete + TUI + RMI o Socket + 1 FA | 22 |
+| Regole Complete + TUI + GUI + RMI o Socket + 1 FA | 24 |
+| Regole Complete + TUI + GUI + RMI + Socket + 1 FA | 27 |
+| Regole Complete + TUI + GUI + RMI + Socket + 2 FA | 30 |
+| **Regole Complete + TUI + GUI + RMI + Socket + 3 FA** | **30L** |
+
+*FA = Funzionalità Avanzata*
+
+### 🎯 Stato Implementazione (Target: 30L)
+
+#### Requisiti Base
+| Funzionalità | Stato | Note |
+|--------------|-------|------|
+| **Regole Complete** | ✅ | Implementazione completa del regolamento Galaxy Trucker |
+| **TUI** | ✅ | Interfaccia testuale per terminale con input handler |
+| **GUI** | ✅ | Interfaccia grafica JavaFX moderna e intuitiva |
+| **Socket TCP** | ✅ | Comunicazione client-server con JSON serialization |
+| **RMI** | ✅ | Sistema distribuito con heartbeat monitoring |
+
+#### Funzionalità Avanzate (3/4 implementate)
+| Funzionalità Avanzata | Stato | Descrizione |
+|----------------------|-------|-------------|
+| **Volo di Prova** | ✅ | Scelta tra partita standard e volo di prova con plance differenziate |
+| **Partite Multiple** | ✅ | Server gestisce più partite simultanee con lobby di selezione |
+| **Resilienza Disconnessioni** | ✅ | Riconnessione giocatori, skip turni, sospensione partite |
+| **Persistenza** | ❌ | Salvataggio stato su disco non implementato |
+
+**Punteggio target raggiunto: 30L** (Regole Complete + TUI + GUI + RMI + Socket + 3 FA)
+
+### 📊 Criteri di Valutazione
+La valutazione si basa su:
+- **Progettazione**: Uso appropriato di design patterns, interfacce, ereditarietà
+- **Correttezza**: Implementazione conforme alle specifiche
+- **Leggibilità**: Codice ben strutturato con commenti in inglese
+- **Documentazione**: JavaDoc, protocollo di comunicazione, UML
+- **Testing**: Copertura efficace dei casi di test
+- **Strumenti**: Utilizzo di IntelliJ, Git, Maven, GitHub Actions
+- **Collaborazione**: Autonomia, impegno e comunicazione nel team
 
 ---
 
-*Documentazione del progetto IS25-AM09 - Galaxy Trucker*  
+# 📚 Documentazione Tecnica
+
+## 📖 Documentazione Completa
+- **[JavaDoc Completa](docs/javadoc.pdf)** - Documentazione completa delle API
+- **[Architettura del Sistema](docs/readme/architecture.md)** - Design patterns e struttura
+- **[Diagrammi UML](docs/readme/uml.md)** - Diagrammi strutturali e di sequenza
+- **[Comunicazione di Rete](docs/readme/networking.md)** - Socket, RMI e protocolli
+- **[Gestione Thread](docs/readme/threading.md)** - Architettura multi-thread
+- **[Automa a Stati](docs/readme/state-machine.md)** - Stati del gioco e transizioni
+
+## 🧪 Test Coverage
+
+Il progetto include una suite completa di test con copertura significativa del codebase. I test verificano il corretto funzionamento di tutte le componenti critiche del sistema, dai singoli componenti delle astronavi fino alle complesse interazioni multi-giocatore.
+
+![Test Coverage Report](docs/test-coverage-screenshot.png)
+
+*Screenshot da IntelliJ IDEA che mostra la copertura dei test - aggiungere immagine nella cartella docs/*
+
+## 🛠️ Strumenti di Sviluppo
+
+### Ambiente di Sviluppo
+- **[IntelliJ IDEA](https://www.jetbrains.com/idea/)** - IDE principale per sviluppo Java
+- **[Git](https://git-scm.com/)** - Sistema di controllo versione con workflow collaborativo
+- **[Maven](https://maven.apache.org/)** - Build automation e gestione dipendenze
+
+### Testing e Distribuzione 
+- **[Tailscale](https://tailscale.com/)** - VPN mesh per test distribuiti del server remoto
+- **[GitHub Actions](https://github.com/features/actions)** - CI/CD per build automatizzato e release
+
+### Documentazione e Design
+- **[PlantUML](https://plantuml.com/)** - Generazione diagrammi UML da codice
+- **JavaDoc** - Documentazione API integrata nel codice
+
+## 📝 Changelog
+### Timeline di Sviluppo
+- **Febbraio-Marzo 2025**: Design UML e implementazione Model
+- **Aprile 2025**: Controller e comunicazione di rete
+- **Maggio 2025**: GUI JavaFX e funzionalità avanzate
+- **Giugno 2025**: Testing, documentazione e release finale
+
+## 🏗️ Architettura ad Alto Livello
+
+![Architettura Sistema](docs/architecture-overview.png)
+
+*[Link al file UML](docs/UML_HighLevel_ModelController.puml)*
+
+Il sistema implementa un'architettura MVC distribuita con supporto per multiple connessioni simultanee.
+
+---
+
 *Politecnico di Milano - Ingegneria del Software 2024/2025*
