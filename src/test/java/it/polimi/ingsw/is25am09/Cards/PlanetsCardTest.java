@@ -85,7 +85,7 @@ public class PlanetsCardTest {
         }
 
         try {
-            this.game.getCurrentCard().choosePlanet(player1, 1);
+            this.game.choosePlanet(player1, 1);
         }
         catch(Exception e)
         {
@@ -124,7 +124,7 @@ public class PlanetsCardTest {
 
     @Test
     void shouldDecline() {
-        try { planetsCard.decline(player1); } catch(Exception e){ System.out.println(e); }
+        try { this.game.decline(player1); } catch(Exception e){ System.out.println(e); }
         assertEquals(0, game.getInternalState());
     }
 
@@ -152,7 +152,7 @@ public class PlanetsCardTest {
             }
         } catch(Exception e){ System.out.println(e); }
         try {
-            planetsCard.removeResources(8,8, ResourceType.BLUE, 2, player1);
+            this.game.removeResources(8,8, ResourceType.BLUE, 2, player1);
         } catch(Exception e)
             { System.out.println(e);
             }
@@ -216,7 +216,7 @@ public class PlanetsCardTest {
                 assertEquals(holdComp, board1.getComponent(8,8));
             }
         } catch(Exception e){ System.out.println(e); }
-        try { planetsCard.addResources(8,8, ResourceType.BLUE, 2,player1); } catch(Exception e){ System.out.println(e); }
+        try { this.game.addResources(8,8, ResourceType.BLUE, 2,player1); } catch(Exception e){ System.out.println(e); }
         assertEquals(3, holdComp.getResourceMap().get(ResourceType.BLUE));
         assertEquals(2, planet1.getResourceMap().get(ResourceType.BLUE));
     }
