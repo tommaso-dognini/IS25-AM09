@@ -107,7 +107,7 @@ class SlaversCardTest {
         assertEquals(false, slaversCard.getDefeated(), "PiratesCard should be defeated");
         assertEquals(1, game.getInternalState(), "Internal state should be 1");
 
-        slaversCard.removeAnInhabitant(player, 6, 5);
+        this.game.removeAnInhabitant(player, 6, 5);
         assertEquals(0, game.getInternalState(), "Internal state should be -1"); // it is not correct because the check turn method changes it
     }
 
@@ -147,7 +147,7 @@ class SlaversCardTest {
         assertEquals(true, slaversCard.getDefeated(), "PiratesCard should be defeated");
         assertEquals(4, game.getInternalState(), "Internal state should be 4");
 
-        slaversCard.acceptReward(player);
+        this.game.acceptReward(player);
         assertEquals(0, game.getInternalState(), "Internal state should be -1");
     }
 
@@ -168,7 +168,7 @@ class SlaversCardTest {
         assertEquals(true, slaversCard.getDefeated(), "PiratesCard should be defeated");
         assertEquals(4, game.getInternalState(), "Internal state should be 4");
 
-        slaversCard.declineReward(player);
+        this.game.declineReward(player);
         assertEquals(0, game.getInternalState(), "Internal state should be -1");
     }
 

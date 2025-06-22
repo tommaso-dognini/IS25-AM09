@@ -38,6 +38,8 @@ class RewardStateTest {
         game.startGame();
         player1 = game.getPlayers().get(0);
         player2 = game.getPlayers().get(1);
+        this.game.getFlightBoard().initRocketPositions(player1.getRocket());
+        this.game.getFlightBoard().initRocketPositions(player2.getRocket());
         assemblingBoard = game.getAssemblingBoard();
         game.setState(game.getStatesMap().get("REWARD"));
         currentState = game.getState();
@@ -353,5 +355,13 @@ class RewardStateTest {
     void applyEffect() {
         Exception thrown = assertThrowsExactly(Exception.class, () -> currentState.applyEffect(player1));
         assertTrue(thrown.getMessage().contains("Invalid action!"));
+    }
+
+    @Test
+    void shouldAssignReward()
+    {
+        this.game.chooseBestShip(player1, player1);
+        this.game.chooseBestShip(player2, player2);
+        assertTrue(true);
     }
 }

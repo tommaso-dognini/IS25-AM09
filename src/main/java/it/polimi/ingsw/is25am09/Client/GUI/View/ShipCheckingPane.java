@@ -213,7 +213,7 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
         return new Background(new BackgroundFill(gradient, CornerRadii.EMPTY, Insets.EMPTY));
     }
 
-    // TODO : verificare se servono questi metodi - non hano utilizzo.
+
     @Override
     public void updateState() {
         updateShipBoard();
