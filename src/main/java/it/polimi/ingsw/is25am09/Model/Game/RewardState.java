@@ -338,19 +338,27 @@ public class RewardState implements State {
         int numCosmicCredit;
 
         // CHECK BEST SHIP - trova il giocatore con più voti
-        int maxVote = 0;
-        Player bestShipPlayer = null;
-        for(Player p : votes.keySet()) {
-            if (votes.get(p) > maxVote) {
-                maxVote = votes.get(p);
-                bestShipPlayer = p;
+        int minExposed = Integer.MAX_VALUE;
+        List<Player> bestShipPlayer = new ArrayList<>();
+        for(Player p : this.game.getAllPlayers()) {
+            if (p.getShipBoard().getExposedConnectors() < minExposed) {
+                minExposed = p.getShipBoard().getExposedConnectors();
+                if(!bestShipPlayer.isEmpty())
+                {
+                    bestShipPlayer.clear();
+                }
+                bestShipPlayer.add(p);
+            } else if (p.getShipBoard().getExposedConnectors() == minExposed) {
+                bestShipPlayer.add(p);
             }
         }
 
-        if (bestShipPlayer != null && maxVote > 0) {
-            numCosmicCredit = bestShipPlayer.getNumCosmicCredits();
-            bestShipPlayer.setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForBestShip());
-            game.sendConfirmBroadcast("Best Ship Award goes to: " + bestShipPlayer.getName() + " (+" + this.game.getFlightBoard().getRewardForBestShip() + " credits)");
+        if (bestShipPlayer != null) {
+            for (Player p : bestShipPlayer) {
+                numCosmicCredit = p.getNumCosmicCredits();
+                p.setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForBestShip());
+            }
+            game.sendConfirmBroadcast("Best Ship Award goes to: " + bestShipPlayer.stream().map(p -> p.getName()) + " (+" + this.game.getFlightBoard().getRewardForBestShip() + " credits)");
         }
 
         // CHECK POSITIONS

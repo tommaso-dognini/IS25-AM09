@@ -97,7 +97,7 @@ public class TUIRewardPane extends TUIGameStatePane {
         Object finalRankingObj = localModel.get("final_ranking");
 
         if (!(finalRankingObj instanceof List)) {
-            ranking.append(createInfoBox("Ranking", "⏳ Calculating final results...", width - 4));
+            ranking.append(createInfoBox("Ranking", "⏳ Calculating final results... (Vote value is 0, the best ship is calculated automatically!)", width - 4));
             return ranking.toString();
         }
 

@@ -233,7 +233,7 @@ public class RewardPane extends GameStatePane {
             List<?> ranking = (List<?>) finalRankingObj;
 
             if (ranking.isEmpty()) {
-                Label waitingLabel = new Label("⏳ Calculating final results...");
+                Label waitingLabel = new Label("⏳ Calculating final results... (Vote value is 0, the best ship is calculated automatically!)");
                 waitingLabel.setTextFill(Color.LIGHTGRAY);
                 waitingLabel.setFont(Font.font("System", FontWeight.SEMI_BOLD, 14));
                 finalRankingBox.getChildren().add(waitingLabel);
@@ -365,7 +365,7 @@ public class RewardPane extends GameStatePane {
         Object scoreBreakdownObj = localModel.get("score_breakdown");
 
         if (!(scoreBreakdownObj instanceof Map)) {
-            Label waitingLabel = new Label("Score details will appear after voting...");
+            Label waitingLabel = new Label("Score details will appear after voting... (The vote value is 0, the best ship is calculated automatically!)");
             waitingLabel.setTextFill(Color.LIGHTGRAY);
             scoreBreakdownBox.getChildren().add(waitingLabel);
             return;
