@@ -83,6 +83,25 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
      */
     public void startServer() throws RemoteException {
         try {
+            // Configure RMI server hostname for remote connections
+            String hostname = System.getProperty("java.rmi.server.hostname");
+            if (hostname == null || hostname.isEmpty()) {
+                // Try to auto-detect real network IP (not localhost/127.x.x.x)
+                try {
+                    hostname = getRealNetworkIP();
+                    if (hostname != null && !hostname.startsWith("127.")) {
+                        System.setProperty("java.rmi.server.hostname", hostname);
+                        System.out.println("Auto-configured RMI hostname: " + hostname);
+                    } else {
+                        System.out.println("Could not auto-detect valid network IP. For remote connections, set -Djava.rmi.server.hostname=YOUR_PUBLIC_IP");
+                    }
+                } catch (Exception e) {
+                    System.out.println("Could not auto-detect hostname, using default. For remote connections, set -Djava.rmi.server.hostname=YOUR_PUBLIC_IP");
+                }
+            } else {
+                System.out.println("Using configured RMI hostname: " + hostname);
+            }
+            
             Registry registry = LocateRegistry.createRegistry(RMI_PORT);
             registry.rebind(SERVER_NAME, this);
             System.out.println("RMI Server started on port " + RMI_PORT);
@@ -266,6 +285,42 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
             }
         }
 
+        return null;
+    }
+
+    /**
+     * Get real network IP address (not localhost/127.x.x.x)
+     * @return real IP address or null if not found
+     */
+    private String getRealNetworkIP() {
+        try {
+            java.util.Enumeration<java.net.NetworkInterface> interfaces = java.net.NetworkInterface.getNetworkInterfaces();
+            while (interfaces.hasMoreElements()) {
+                java.net.NetworkInterface networkInterface = interfaces.nextElement();
+                
+                // Skip loopback and non-active interfaces
+                if (networkInterface.isLoopback() || !networkInterface.isUp()) {
+                    continue;
+                }
+                
+                java.util.Enumeration<java.net.InetAddress> addresses = networkInterface.getInetAddresses();
+                while (addresses.hasMoreElements()) {
+                    java.net.InetAddress address = addresses.nextElement();
+                    
+                    // Skip loopback, link-local, and IPv6 addresses
+                    if (!address.isLoopbackAddress() && 
+                        !address.isLinkLocalAddress() && 
+                        address instanceof java.net.Inet4Address) {
+                        
+                        String ip = address.getHostAddress();
+                        System.out.println("Found network interface " + networkInterface.getName() + " with IP: " + ip);
+                        return ip;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error detecting network IP: " + e.getMessage());
+        }
         return null;
     }
 
