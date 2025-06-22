@@ -98,6 +98,47 @@ public class GameGUI extends Application implements UI {
         this.gameId = gameId;
     }
 
+    private String cleanErrorMessage(String message) {
+        if (message == null || message.trim().isEmpty()) {
+            return message;
+        }
+
+        // Regex per trovare eccezioni Java (case insensitive)
+        // Cerca pattern come "java.lang.Exception", "java.lang.RuntimeException", etc.
+        String regex = "(?i)\\s*java\\.lang\\.[a-zA-Z]+Exception[^\\n]*";
+
+        // Rimuovi tutte le occorrenze delle eccezioni Java
+        String cleanedMessage = message.replaceAll(regex, "");
+
+        // Rimuovi anche stack trace che potrebbero iniziare con "at java." o "\tat "
+        cleanedMessage = cleanedMessage.replaceAll("(?i)\\s*at\\s+java\\.[^\\n]*", "");
+        cleanedMessage = cleanedMessage.replaceAll("(?i)\\s*\\tat\\s+[^\\n]*", "");
+
+        // Pulisci spazi extra e nuove linee multiple
+        cleanedMessage = cleanedMessage.replaceAll("\\s+", " ").trim();
+
+        return cleanedMessage.isEmpty() ? "An error occurred" : cleanedMessage;
+    }
+
+    private void shutdown(String details) {
+        if (updateQueue != null) {
+            updateQueue.shutdown();
+        }
+        if (connectionFactory != null) {
+            connectionFactory.closeConnection();
+        }
+
+        Platform.runLater(() -> {
+            DialogHelper.showErrorDialog("Shutting down", details);
+        });
+
+        if (primaryStage != null) {
+            primaryStage.close();
+        }
+
+        Platform.exit();
+    }
+
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
         primaryStage.setTitle("Galaxy Trucker");
@@ -612,16 +653,20 @@ public class GameGUI extends Application implements UI {
         {
             return;
         }
+
+        String cleanedDetails = cleanErrorMessage(details);
+
+
         if (inLobby && lobbyInterface != null) {
-            lobbyInterface.handleLobbyResponse(details);
+            lobbyInterface.handleLobbyResponse(cleanedDetails);
         } else {
             Platform.runLater(() -> {
-                DialogHelper.showErrorDialog("Game Error", details);
+                DialogHelper.showErrorDialog("Game Error", cleanedDetails);
             });
-            if (details.toLowerCase().contains("shutting down")) {
+            if (cleanedDetails.toLowerCase().contains("shutting down")) {
                 primaryStage.close();
                 Platform.runLater(() -> {
-                    DialogHelper.showErrorDialog("Game Error", details);
+                    DialogHelper.showErrorDialog("Game Error", cleanedDetails);
                 });
             }
         }
@@ -717,19 +762,26 @@ public class GameGUI extends Application implements UI {
     }
 
     public void handleGameUpdate(GameUpdateMessage update) {
+        String originalDescription = update.getDescription();
+        String cleanedDescription = cleanErrorMessage(originalDescription);
+
+        if(cleanedDescription.contains("SHUTDOWN") ||
+                cleanedDescription.contains("shutting down")){
+            this.shutdown(cleanedDescription);
+        }
         // Se siamo in lobby, inoltra i messaggi alla lobby interface
         if (inLobby && lobbyInterface != null &&
                 !"PLAYER_JOIN".equals(update.getMessageType()) &&
                 !"PLAYER_RECONNECTED".equals(update.getMessageType()) &&
                 !"REGISTRATION_ERROR".equals(update.getMessageType())) {
-            lobbyInterface.handleLobbyResponse(update.getDescription());
+            lobbyInterface.handleLobbyResponse(cleanedDescription);
             return;
         }
         boolean isActivationMessage = checkActivationMessage(update);
 
         // Gestione speciale per PLAYER_JOIN
         if ("PLAYER_JOIN".equals(update.getMessageType()) ||
-                (update.getDescription() != null && update.getDescription().contains("join the game"))) {
+                (cleanedDescription != null && cleanedDescription.contains("join the game"))) {
 
             Map<String, Object> modelUpdates = update.getModelUpdates();
             if (modelUpdates.containsKey("players")) {
@@ -748,10 +800,10 @@ public class GameGUI extends Application implements UI {
             Map<String, Object> modelUpdates = update.getModelUpdates();
 
             // Controlla se la riconnessione riguarda questo player
-            if (update.getDescription() != null) {
+            if (cleanedDescription != null) {
                 String nameToCheck = tempPlayerName != null ? tempPlayerName : playerName;
 
-                if (nameToCheck != null && update.getDescription().contains(nameToCheck + " has reconnected")) {
+                if (nameToCheck != null && cleanedDescription.contains(nameToCheck + " has reconnected")) {
                     synchronized (registrationLock) {
                         registrationSuccess = true;
                         registrationPending = false;
@@ -762,7 +814,7 @@ public class GameGUI extends Application implements UI {
 
             // Aggiorna UI per tutti
             Platform.runLater(() ->
-                    statusPanel.showNotification("🔄 " + update.getDescription(), Color.GREEN));
+                    statusPanel.showNotification("🔄 " + cleanedDescription, Color.GREEN));
 
             // Aggiorna model
             for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {
@@ -778,17 +830,17 @@ public class GameGUI extends Application implements UI {
 
             DialogHelper.closeCurrentDialogs();
 
-            if(update.getDescription().contains("already started")) {
+            if(cleanedDescription.contains("already started")) {
                 DialogHelper.closeCurrentDialogs();
                 Platform.runLater(() -> DialogHelper.showErrorDialog(
                         "Registration Error",
-                        update.getDescription()
+                        cleanedDescription
                 ));
                 primaryStage.close();
                 return;
             }
 
-            final String errorMessage = update.getDescription();
+            final String errorMessage = cleanedDescription;
             Platform.runLater(() -> {
                 // ✅ Reset tempPlayerName quando c'è errore
                 tempPlayerName = null;
@@ -800,21 +852,21 @@ public class GameGUI extends Application implements UI {
                 showLoginDialogAndWaitForConfirmation();
             });
         }
-        else if((update.getDescription()).contains("Connection reset"))
+        else if((cleanedDescription).contains("Connection reset"))
         {
             primaryStage.close();
             return;
         }
-        else if((update.getDescription()).contains("seconds left to"))
+        else if((cleanedDescription).contains("seconds left to"))
         {
             GameStatePane currentPane = gamePane.getCurrentPane();
             currentPane.disableLaunchButton("Launch countdown already in progress");
         }
         else if ("CONFIRM".equals(update.getMessageType()) &&
-                update.getDescription() != null &&
-                update.getDescription().contains("Pile") &&
-                update.getDescription().contains("contains:")) {
-            String description = update.getDescription();
+                cleanedDescription != null &&
+                cleanedDescription.contains("Pile") &&
+                cleanedDescription.contains("contains:")) {
+            String description = cleanedDescription;
             String pileNumberStr = description.substring(description.indexOf("Pile ") + 5, description.indexOf(" contains:"));
             int pileNumber = Integer.parseInt(pileNumberStr);
 
@@ -826,21 +878,21 @@ public class GameGUI extends Application implements UI {
         }
         else if ("PLAYER_RECONNECTED".equals(update.getMessageType())) {
             Platform.runLater(() ->
-                    statusPanel.showNotification("🔄 " + update.getDescription(), Color.GREEN));
+                    statusPanel.showNotification("🔄 " + cleanedDescription, Color.GREEN));
         } else if ("PLAYER_DISCONNECTED".equals(update.getMessageType())) {
             Platform.runLater(() ->
-                    statusPanel.showNotification("⚠️ " + update.getDescription(), Color.ORANGE));
+                    statusPanel.showNotification("⚠️ " + cleanedDescription, Color.ORANGE));
         } else if ("SHIP_BOARD_RECONNECT".equals(update.getMessageType())) {
             Platform.runLater(() ->
                     statusPanel.showNotification("🔄 Game state restored", Color.CYAN));
         }
         else if ("CONFIRM".equals(update.getMessageType()) &&
-                update.getDescription() != null &&
-                update.getDescription().contains("wrong components")) {
+                cleanedDescription != null &&
+                cleanedDescription.contains("wrong components")) {
 
-            pendingShipErrorMessage = update.getDescription();
+            pendingShipErrorMessage = cleanedDescription;
 
-            final String errorMsg = update.getDescription();
+            final String errorMsg = cleanedDescription;
             Platform.runLater(() -> {
                 if (gamePane != null) {
                     GameStatePane currentPane = gamePane.getCurrentPane();
@@ -850,11 +902,11 @@ public class GameGUI extends Application implements UI {
             return;
         }
         else if ("CONFIRM".equals(update.getMessageType()) &&
-                update.getDescription() != null &&
-                update.getDescription().startsWith("Planet: ")) {
+                cleanedDescription != null &&
+                cleanedDescription.startsWith("Planet: ")) {
 
             try {
-                String desc = update.getDescription();
+                String desc = cleanedDescription;
                 int startIdx = "Planet: ".length();
                 int endIdx = desc.indexOf(" - ");
                 if (endIdx > startIdx) {
@@ -877,8 +929,8 @@ public class GameGUI extends Application implements UI {
             }
         }
         else if ("CONFIRM".equals(update.getMessageType()) &&
-                update.getDescription() != null &&
-                update.getDescription().contains("To land on a planet, enter the corresponding index")) {
+                cleanedDescription != null &&
+                cleanedDescription.contains("To land on a planet, enter the corresponding index")) {
 
             Platform.runLater(() -> {
                 if (gamePane != null) {
@@ -906,7 +958,7 @@ public class GameGUI extends Application implements UI {
         }
 
         if (!inLobby) {
-            Platform.runLater(() -> statusPanel.showNotification(update.getMessageType() + ": " + update.getDescription(), Color.GREEN));
+            Platform.runLater(() -> statusPanel.showNotification(update.getMessageType() + ": " + cleanedDescription, Color.GREEN));
 
             Map<String, Object> modelUpdates = update.getModelUpdates();
             for (Map.Entry<String, Object> entry : modelUpdates.entrySet()) {

@@ -86,6 +86,28 @@ public class GameTUI implements UI {
         System.out.flush();
     }
 
+    private String cleanErrorMessage(String message) {
+        if (message == null || message.trim().isEmpty()) {
+            return message;
+        }
+
+        // Regex per trovare eccezioni Java (case insensitive)
+        // Cerca pattern come "java.lang.Exception", "java.lang.RuntimeException", etc.
+        String regex = "(?i)\\s*java\\.lang\\.[a-zA-Z]+Exception[^\\n]*";
+
+        // Rimuovi tutte le occorrenze delle eccezioni Java
+        String cleanedMessage = message.replaceAll(regex, "");
+
+        // Rimuovi anche stack trace che potrebbero iniziare con "at java." o "\tat "
+        cleanedMessage = cleanedMessage.replaceAll("(?i)\\s*at\\s+java\\.[^\\n]*", "");
+        cleanedMessage = cleanedMessage.replaceAll("(?i)\\s*\\tat\\s+[^\\n]*", "");
+
+        // Pulisci spazi extra e nuove linee multiple
+        cleanedMessage = cleanedMessage.replaceAll("\\s+", " ").trim();
+
+        return cleanedMessage.isEmpty() ? "An error occurred" : cleanedMessage;
+    }
+
     private void initLocalModel() {
         localModel.put("flightboard_positions", new HashMap<>());
         localModel.put("hourglass_position", 0);
@@ -653,11 +675,19 @@ public class GameTUI implements UI {
     // In GameTUI.java, sostituisci il metodo handleGameUpdate() con questa versione:
 
     public void handleGameUpdate(GameUpdateMessage update) {
+        String originalDescription = update.getDescription();
+        String cleanedDescription = cleanErrorMessage(originalDescription);
+
+        if(cleanedDescription.contains("SHUTDOWN") ||
+                cleanedDescription.contains("shutting down")){
+            this.shutdown();
+        }
+
         if (inLobby && lobbyInterface != null &&
                 !"PLAYER_JOIN".equals(update.getMessageType()) &&
                 !"PLAYER_RECONNECTED".equals(update.getMessageType()) &&
                 !"REGISTRATION_ERROR".equals(update.getMessageType())) {
-            lobbyInterface.handleLobbyResponse(update.getDescription());
+            lobbyInterface.handleLobbyResponse(cleanedDescription);
             return;
         }
 
@@ -666,10 +696,10 @@ public class GameTUI implements UI {
             Map<String, Object> modelUpdates = update.getModelUpdates();
 
             // Controlla se la riconnessione riguarda questo player
-            if (update.getDescription() != null) {
+            if (cleanedDescription != null) {
                 String nameToCheck = tempPlayerName != null ? tempPlayerName : playerName.get();
 
-                if (nameToCheck != null && update.getDescription().contains(nameToCheck + " has reconnected")) {
+                if (nameToCheck != null && cleanedDescription.contains(nameToCheck + " has reconnected")) {
                     synchronized (registrationLock) {
                         registrationSuccess = true;
                         registrationPending = false;
@@ -687,7 +717,7 @@ public class GameTUI implements UI {
 
             // Mostra notifica
             if (!inLobby) {
-                showMessage("🔄 " + update.getDescription(), TUIColors.BRIGHT_GREEN);
+                showMessage("🔄 " + cleanedDescription, TUIColors.BRIGHT_GREEN);
             }
 
             renderScreen();
@@ -696,7 +726,7 @@ public class GameTUI implements UI {
 
         // ✅ Gestione normale per PLAYER_JOIN (solo nuovi player)
         if ("PLAYER_JOIN".equals(update.getMessageType()) ||
-                (update.getDescription() != null && update.getDescription().contains("join the game"))) {
+                (cleanedDescription != null && cleanedDescription.contains("join the game"))) {
 
             Map<String, Object> modelUpdates = update.getModelUpdates();
             if (modelUpdates.containsKey("players")) {
@@ -719,7 +749,7 @@ public class GameTUI implements UI {
 
             // Mostra notifica
             if (!inLobby) {
-                showMessage(update.getMessageType() + ": " + update.getDescription(), TUIColors.BRIGHT_GREEN);
+                showMessage(update.getMessageType() + ": " + cleanedDescription, TUIColors.BRIGHT_GREEN);
             }
 
             renderScreen();
@@ -728,7 +758,7 @@ public class GameTUI implements UI {
 
         // ✅ Gestione errori di registrazione
         if ("REGISTRATION_ERROR".equals(update.getMessageType()) ||
-                (update.getDescription() != null && update.getDescription().contains("Player name already exists"))) {
+                (cleanedDescription != null && cleanedDescription.contains("Player name already exists"))) {
             synchronized (registrationLock) {
                 registrationSuccess = false;
                 registrationPending = false;
@@ -736,7 +766,7 @@ public class GameTUI implements UI {
             }
 
             if (!inLobby) {
-                showMessage("❌ Registration failed: " + update.getDescription(), TUIColors.BRIGHT_RED);
+                showMessage("❌ Registration failed: " + cleanedDescription, TUIColors.BRIGHT_RED);
             }
             return;
         }
@@ -760,12 +790,12 @@ public class GameTUI implements UI {
         }
 
         if ("CONFIRM".equals(update.getMessageType()) &&
-                update.getDescription() != null &&
-                update.getDescription().contains("wrong components")) {
+                cleanedDescription != null &&
+                cleanedDescription.contains("wrong components")) {
 
-            pendingShipErrorMessage = update.getDescription();
+            pendingShipErrorMessage = cleanedDescription;
 
-            final String errorMsg = update.getDescription();
+            final String errorMsg = cleanedDescription;
             Platform.runLater(() -> {
                 if (mainGamePane != null) {
                     TUIGameStatePane currentPane = mainGamePane.getCurrentPane();
@@ -785,7 +815,7 @@ public class GameTUI implements UI {
 
         // Show notification
         if (!inLobby) {
-            showMessage(update.getMessageType() + ": " + update.getDescription(), TUIColors.BRIGHT_GREEN);
+            showMessage(update.getMessageType() + ": " + cleanedDescription, TUIColors.BRIGHT_GREEN);
         }
 
         renderScreen();

@@ -523,7 +523,7 @@ public class RewardState implements State {
             public void run() {
                 try {
                     game.sendConfirmBroadcast("SHUTDOWN");
-                    // ... resto della logica di shutdown
+                    game.shutdownGame();
                 } catch (Exception e) {
                     System.err.println("Error during game shutdown: " + e.getMessage());
                 }

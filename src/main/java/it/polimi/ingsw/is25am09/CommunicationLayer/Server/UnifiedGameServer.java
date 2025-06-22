@@ -39,7 +39,6 @@ public class UnifiedGameServer {
         System.out.println("Both servers are running:");
         System.out.println("- RMI Server on port " + RMI_PORT);
         System.out.println("- Socket Server on port " + SOCKET_PORT);
-        System.out.println("Press Ctrl+C to stop the servers.");
     }
 
     private void startRmiServer() {
