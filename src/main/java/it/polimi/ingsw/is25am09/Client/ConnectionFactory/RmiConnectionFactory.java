@@ -60,10 +60,21 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
         new Thread(() -> {
             try {
-                // Force RMI to use the specified host for callbacks
-                if (!host.equals("localhost") && !host.equals("127.0.0.1")) {
-                    System.setProperty("java.rmi.server.hostname", host);
-                    System.out.println("Set RMI hostname to: " + host);
+                // Configure client's own IP for RMI callbacks (NOT server IP!)
+                String clientIP = getClientNetworkIP();
+                if (clientIP != null && !clientIP.startsWith("127.")) {
+                    System.setProperty("java.rmi.server.hostname", clientIP);
+                    System.out.println("✅ Set client RMI hostname to: " + clientIP);
+                } else if (!host.equals("localhost") && !host.equals("127.0.0.1")) {
+                    // For remote connections, we need a valid client IP
+                    String localIP = getLocalNetworkIP();
+                    if (localIP != null) {
+                        System.setProperty("java.rmi.server.hostname", localIP);
+                        System.out.println("⚠️  Using local IP for RMI callbacks: " + localIP);
+                    } else {
+                        System.out.println("❌ Cannot determine client IP for remote RMI connection");
+                        throw new Exception("Client IP required for remote RMI connection");
+                    }
                 }
                 
                 System.out.println("Attempting RMI connection to " + host + ":" + port);
@@ -103,10 +114,21 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
         new Thread(() -> {
             try {
-                // Force RMI to use the specified host for callbacks
-                if (!host.equals("localhost") && !host.equals("127.0.0.1")) {
-                    System.setProperty("java.rmi.server.hostname", host);
-                    System.out.println("Set RMI hostname to: " + host);
+                // Configure client's own IP for RMI callbacks (NOT server IP!)
+                String clientIP = getClientNetworkIP();
+                if (clientIP != null && !clientIP.startsWith("127.")) {
+                    System.setProperty("java.rmi.server.hostname", clientIP);
+                    System.out.println("✅ Set client RMI hostname to: " + clientIP);
+                } else if (!host.equals("localhost") && !host.equals("127.0.0.1")) {
+                    // For remote connections, we need a valid client IP
+                    String localIP = getLocalNetworkIP();
+                    if (localIP != null) {
+                        System.setProperty("java.rmi.server.hostname", localIP);
+                        System.out.println("⚠️  Using local IP for RMI callbacks: " + localIP);
+                    } else {
+                        System.out.println("❌ Cannot determine client IP for remote RMI connection");
+                        throw new Exception("Client IP required for remote RMI connection");
+                    }
                 }
                 
                 System.out.println("Attempting RMI connection to " + host + ":" + port);
