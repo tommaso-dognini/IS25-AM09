@@ -28,25 +28,88 @@ jobs:
         key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
         restore-keys: ${{ runner.os }}-m2
         
-    - name: Build with Maven
-      run: mvn clean package -DskipTests
+    - name: Make build script executable
+      run: chmod +x build-all.sh
       
-    - name: Upload Client JAR to Release
+    - name: Build all platform JAR files
+      run: ./build-all.sh
+      
+    - name: Upload Mac Intel Client JAR
       uses: actions/upload-release-asset@v1
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
         upload_url: ${{ github.event.release.upload_url }}
-        asset_path: ./target/client-standalone.jar
-        asset_name: galaxy-trucker-client.jar
+        asset_path: ./target/jars/client_mac_x86.jar
+        asset_name: client_mac_x86.jar
         asset_content_type: application/java-archive
         
-    - name: Upload Server JAR to Release
+    - name: Upload Mac Apple Silicon Client JAR
       uses: actions/upload-release-asset@v1
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
         upload_url: ${{ github.event.release.upload_url }}
-        asset_path: ./target/server.jar
-        asset_name: galaxy-trucker-server.jar
+        asset_path: ./target/jars/client_mac_arm.jar
+        asset_name: client_mac_arm.jar
+        asset_content_type: application/java-archive
+        
+    - name: Upload Windows Client JAR
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ github.event.release.upload_url }}
+        asset_path: ./target/jars/client_win_x86.jar
+        asset_name: client_win_x86.jar
+        asset_content_type: application/java-archive
+        
+    - name: Upload Linux Client JAR
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ github.event.release.upload_url }}
+        asset_path: ./target/jars/client_linux_x86.jar
+        asset_name: client_linux_x86.jar
+        asset_content_type: application/java-archive
+        
+    - name: Upload Mac Intel Server JAR
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ github.event.release.upload_url }}
+        asset_path: ./target/jars/server_mac_x86.jar
+        asset_name: server_mac_x86.jar
+        asset_content_type: application/java-archive
+        
+    - name: Upload Mac Apple Silicon Server JAR
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ github.event.release.upload_url }}
+        asset_path: ./target/jars/server_mac_arm.jar
+        asset_name: server_mac_arm.jar
+        asset_content_type: application/java-archive
+        
+    - name: Upload Windows Server JAR
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ github.event.release.upload_url }}
+        asset_path: ./target/jars/server_win_x86.jar
+        asset_name: server_win_x86.jar
+        asset_content_type: application/java-archive
+        
+    - name: Upload Linux Server JAR
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ github.event.release.upload_url }}
+        asset_path: ./target/jars/server_linux_x86.jar
+        asset_name: server_linux_x86.jar
         asset_content_type: application/java-archive

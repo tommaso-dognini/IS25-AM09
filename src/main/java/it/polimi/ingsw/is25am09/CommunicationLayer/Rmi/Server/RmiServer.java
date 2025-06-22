@@ -290,11 +290,15 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
 
     /**
      * Get real network IP address (not localhost/127.x.x.x)
+     * Prioritizes VPN interfaces (Tailscale, etc.) over local network
      * @return real IP address or null if not found
      */
     private String getRealNetworkIP() {
         try {
             java.util.Enumeration<java.net.NetworkInterface> interfaces = java.net.NetworkInterface.getNetworkInterfaces();
+            String vpnIP = null;
+            String localIP = null;
+            
             while (interfaces.hasMoreElements()) {
                 java.net.NetworkInterface networkInterface = interfaces.nextElement();
                 
@@ -302,6 +306,9 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
                 if (networkInterface.isLoopback() || !networkInterface.isUp()) {
                     continue;
                 }
+                
+                String interfaceName = networkInterface.getName().toLowerCase();
+                System.out.println("Checking interface: " + networkInterface.getName());
                 
                 java.util.Enumeration<java.net.InetAddress> addresses = networkInterface.getInetAddresses();
                 while (addresses.hasMoreElements()) {
@@ -313,15 +320,68 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
                         address instanceof java.net.Inet4Address) {
                         
                         String ip = address.getHostAddress();
-                        System.out.println("Found network interface " + networkInterface.getName() + " with IP: " + ip);
-                        return ip;
+                        System.out.println("Found IP " + ip + " on interface " + networkInterface.getName());
+                        
+                        // Priority 1: Tailscale VPN (100.x.x.x range)
+                        if (ip.startsWith("100.") && 
+                            (interfaceName.contains("tailscale") || interfaceName.contains("tail") || 
+                             networkInterface.getDisplayName().toLowerCase().contains("tailscale"))) {
+                            System.out.println("*** TAILSCALE VPN INTERFACE FOUND: " + ip + " ***");
+                            vpnIP = ip;
+                            // Don't return immediately, check for more specific Tailscale interfaces
+                        }
+                        // Priority 2: Other VPN ranges
+                        else if (isVPNIP(ip) || isVPNInterface(interfaceName)) {
+                            System.out.println("*** VPN INTERFACE FOUND: " + ip + " ***");
+                            if (vpnIP == null) { // Only if we haven't found Tailscale yet
+                                vpnIP = ip;
+                            }
+                        }
+                        // Priority 3: Local network IP (fallback)
+                        else if (localIP == null) {
+                            localIP = ip;
+                        }
                     }
                 }
             }
+            
+            // Return in priority order: Tailscale/VPN > Local network
+            if (vpnIP != null) {
+                System.out.println("Using VPN IP: " + vpnIP);
+                return vpnIP;
+            } else if (localIP != null) {
+                System.out.println("Using local network IP: " + localIP);
+                return localIP;
+            }
+            
         } catch (Exception e) {
             System.err.println("Error detecting network IP: " + e.getMessage());
         }
         return null;
+    }
+    
+    /**
+     * Check if IP address is in VPN ranges
+     */
+    private boolean isVPNIP(String ip) {
+        // Tailscale: 100.64.0.0/10
+        if (ip.startsWith("100.")) return true;
+        // OpenVPN common ranges
+        if (ip.startsWith("10.8.") || ip.startsWith("10.9.")) return true;
+        // WireGuard common ranges  
+        if (ip.startsWith("10.13.") || ip.startsWith("10.14.")) return true;
+        return false;
+    }
+    
+    /**
+     * Check if interface name suggests VPN
+     */
+    private boolean isVPNInterface(String interfaceName) {
+        String name = interfaceName.toLowerCase();
+        return name.contains("tun") || name.contains("tap") || 
+               name.contains("vpn") || name.contains("wg") || 
+               name.contains("ovpn") || name.contains("tailscale") ||
+               name.contains("tail") || name.contains("zerotier");
     }
 
     // ⭐ WRAPPER PER LOBBY CONNECTION (equivalente a SocketClientHandler in lobby)
