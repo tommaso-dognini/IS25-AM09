@@ -5,7 +5,15 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/UML_Client_GalaxyTrucker.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/UML_Client_GalaxyTrucker.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/UML_CommunicationProtocol_GalaxyTrucker.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/UML_CommunicationProtocol_GalaxyTrucker.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/UML_HighLevel_ModelController.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/UML_HighLevel_ModelController.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/UML_Model_GalaxyTrucker.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/UML_Model_GalaxyTrucker.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sequence_card_placement.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_card_placement.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sequence_connection_lobby.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_connection_lobby.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sequence_endgame_scoring.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_endgame_scoring.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sequence_game_state_transitions.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_game_state_transitions.puml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
