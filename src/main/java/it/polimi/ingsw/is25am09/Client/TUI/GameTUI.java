@@ -414,12 +414,7 @@ public class GameTUI implements UI {
             String[] parts = input.split("\\s+", 2);
             if (parts.length == 2) {
                 String targetPlayer = parts[1].trim();
-
-                if (targetPlayer.equalsIgnoreCase(getPlayerName())) {
-                    showShipBoard();
-                } else {
-                    showOtherPlayerShip(targetPlayer);
-                }
+                showOtherPlayerShip(targetPlayer);
                 return;
             }
         }
@@ -897,9 +892,7 @@ public class GameTUI implements UI {
         Object otherShipBoardsObj = localModel.get("other_ship_boards");
         if (otherShipBoardsObj instanceof Map) {
             Map<String, Map<String, Object>> otherShipBoards = (Map<String, Map<String, Object>>) otherShipBoardsObj;
-            if (!otherShipBoards.isEmpty()) {
-                globalCommands.add(TUIColors.BRIGHT_PURPLE + "'ship <player>'" + TUIColors.RESET + " - Other ships: " + this.localModel.get("players"));
-            }
+            globalCommands.add(TUIColors.BRIGHT_PURPLE + "'ship <player>'" + TUIColors.RESET + " - Other ships: " + this.localModel.get("players"));
         }
 
         globalCommands.add(TUIColors.BRIGHT_BLUE + "'refresh'" + TUIColors.RESET + " - Refresh screen");
