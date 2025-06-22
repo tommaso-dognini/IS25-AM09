@@ -91,20 +91,50 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
                     hostname = getRealNetworkIP();
                     if (hostname != null && !hostname.startsWith("127.")) {
                         System.setProperty("java.rmi.server.hostname", hostname);
-                        System.out.println("Auto-configured RMI hostname: " + hostname);
+                        System.out.println("✅ Auto-configured RMI hostname: " + hostname);
                     } else {
-                        System.out.println("Could not auto-detect valid network IP. For remote connections, set -Djava.rmi.server.hostname=YOUR_PUBLIC_IP");
+                        // Fallback to localhost if no network IP found
+                        System.setProperty("java.rmi.server.hostname", "localhost");
+                        System.out.println("⚠️  Could not auto-detect valid network IP. Using localhost. For remote connections, set -Djava.rmi.server.hostname=YOUR_PUBLIC_IP");
                     }
                 } catch (Exception e) {
-                    System.out.println("Could not auto-detect hostname, using default. For remote connections, set -Djava.rmi.server.hostname=YOUR_PUBLIC_IP");
+                    System.setProperty("java.rmi.server.hostname", "localhost");
+                    System.out.println("⚠️  Could not auto-detect hostname, using localhost. For remote connections, set -Djava.rmi.server.hostname=YOUR_PUBLIC_IP");
                 }
             } else {
-                System.out.println("Using configured RMI hostname: " + hostname);
+                System.out.println("✅ Using configured RMI hostname: " + hostname);
             }
             
-            Registry registry = LocateRegistry.createRegistry(RMI_PORT);
+            // Additional RMI configuration for better remote connectivity
+            System.setProperty("java.rmi.server.useCodebaseOnly", "false");
+            System.setProperty("java.rmi.server.disableHttp", "false");
+            
+            Registry registry;
+            try {
+                // Try to create a new registry
+                registry = LocateRegistry.createRegistry(RMI_PORT);
+                System.out.println("✅ Created new RMI registry on port " + RMI_PORT);
+            } catch (RemoteException e) {
+                // Registry might already exist, try to get it
+                System.out.println("⚠️  Registry already exists, attempting to use existing one...");
+                registry = LocateRegistry.getRegistry(RMI_PORT);
+            }
+            
             registry.rebind(SERVER_NAME, this);
-            System.out.println("RMI Server started on port " + RMI_PORT);
+            System.out.println("✅ RMI Server bound to registry on port " + RMI_PORT);
+            System.out.println("🔗 Service name: " + SERVER_NAME);
+            
+            // Print current hostname configuration
+            String currentHostname = System.getProperty("java.rmi.server.hostname");
+            System.out.println("🌐 RMI hostname: " + (currentHostname != null ? currentHostname : "default"));
+            
+            // Test the binding by listing registry contents
+            try {
+                String[] boundNames = registry.list();
+                System.out.println("📋 Registry services: " + String.join(", ", boundNames));
+            } catch (Exception e) {
+                System.out.println("⚠️  Could not list registry services: " + e.getMessage());
+            }
         } catch (RemoteException e) {
             System.err.println("RMI Server startup failed: " + e.getMessage());
             throw e;

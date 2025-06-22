@@ -60,7 +60,19 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
         new Thread(() -> {
             try {
+                // Force RMI to use the specified host for callbacks
+                if (!host.equals("localhost") && !host.equals("127.0.0.1")) {
+                    System.setProperty("java.rmi.server.hostname", host);
+                    System.out.println("Set RMI hostname to: " + host);
+                }
+                
+                System.out.println("Attempting RMI connection to " + host + ":" + port);
                 Registry registry = LocateRegistry.getRegistry(host, port);
+                
+                // Test registry connectivity first
+                String[] boundNames = registry.list();
+                System.out.println("Registry services available: " + String.join(", ", boundNames));
+                
                 rmiServer = (VirtualServerRmi) registry.lookup(SERVER_NAME);
 
                 clientCallback = new GuiCallback(updateQueue);
@@ -91,7 +103,19 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
         new Thread(() -> {
             try {
+                // Force RMI to use the specified host for callbacks
+                if (!host.equals("localhost") && !host.equals("127.0.0.1")) {
+                    System.setProperty("java.rmi.server.hostname", host);
+                    System.out.println("Set RMI hostname to: " + host);
+                }
+                
+                System.out.println("Attempting RMI connection to " + host + ":" + port);
                 Registry registry = LocateRegistry.getRegistry(host, port);
+                
+                // Test registry connectivity first
+                String[] boundNames = registry.list();
+                System.out.println("Registry services available: " + String.join(", ", boundNames));
+                
                 rmiServer = (VirtualServerRmi) registry.lookup(SERVER_NAME);
 
                 clientCallback = new CliCallback(updateListener);
