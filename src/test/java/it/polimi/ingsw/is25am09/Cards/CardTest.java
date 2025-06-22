@@ -192,14 +192,14 @@ public class CardTest {
         }
 
         try {
-            currentCard.acceptEnginePower(4, 7, player1);
+            this.game.acceptEnginePower(4, 7, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
 
         try {
-            currentCard.acceptEnginePower(4, 9, player1);
+            this.game.acceptEnginePower(4, 9, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
@@ -208,41 +208,41 @@ public class CardTest {
         assertEquals(-5, this.game.getInternalState());
 
         try {
-            currentCard.removeBattery(4, 9, player1);
+            this.game.removeBattery(4, 9, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
 
         try {
-            currentCard.removeBattery(8, 8, player1);
+            this.game.removeBattery(8, 8, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
         }
 
         try {
-            currentCard.acceptEnginePower(4, 9, player1);
+            this.game.acceptEnginePower(4, 9, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
 
         try {
-            currentCard.acceptEnginePower(8, 9,player1);
+            this.game.acceptEnginePower(8, 9,player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
         }
 
         try {
-            currentCard.removeBattery(8, 8, player1);
+            this.game.removeBattery(8, 8, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
         try {
-            currentCard.removeBattery(8, 7, player1);
+            this.game.removeBattery(8, 7, player1);
         } catch (Exception e) {
             System.out.println("remove" + e);
             assertTrue(false);
@@ -306,14 +306,14 @@ public class CardTest {
         }
 
         try {
-            currentCard.acceptFirePower(4, 7, player1);
+            this.game.acceptFirePower(4, 7, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
 
         try {
-            currentCard.acceptFirePower(4, 9, player1);
+            this.game.acceptFirePower(4, 9, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
@@ -322,41 +322,41 @@ public class CardTest {
         assertEquals(-5, this.game.getInternalState());
 
         try {
-            currentCard.removeBattery(4, 9, player1);
+            this.game.removeBattery(4, 9, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
 
         try {
-            currentCard.removeBattery(8, 8, player1);
+            this.game.removeBattery(8, 8, player1);
         } catch (Exception e) {
             assertTrue(false);
         }
 
         try {
-            currentCard.acceptFirePower(4, 9, player1);
+            this.game.acceptFirePower(4, 9, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
 
         try {
-            currentCard.acceptFirePower(8, 9,player1);
+            this.game.acceptFirePower(8, 9,player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println("accept: " + e);
         }
 
         try {
-            currentCard.removeBattery(8, 7, player1);
+            this.game.removeBattery(8, 7, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println("decline: " + e);
         }
 
         try {
-            currentCard.declineFirePower(7, 8,player1);
+            this.game.declineFirePower(7, 8,player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println("decline: " + e);

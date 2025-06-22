@@ -121,7 +121,7 @@ class PiratesCardTest {
         this.game.getCurrentCard().setFirstDefeated(player);
 
         // Azione
-        piratesCard.rollShotDice(player, dice);
+        this.game.rollShotDice(player, dice);
 
         // Asserzioni
         assertEquals(1, piratesCard.getNumDicesRolled(), "Il numero di lanci dei dadi non è corretto");
@@ -221,11 +221,11 @@ class PiratesCardTest {
         piratesCard.applyEffect(player);
         assertEquals(3, game.getInternalState());
 
-        piratesCard.activateShield(player, 8, 8);
+        this.game.activateShield(player, 8, 8);
         //piratesCard.declineShield(player);
         assertEquals(-5, game.getInternalState());
 
-        piratesCard.removeBattery(8, 7, player);
+        this.game.removeBattery(8, 7, player);
         assertEquals(0, game.getInternalState());
     }
 
@@ -272,7 +272,7 @@ class PiratesCardTest {
         assertEquals(true, piratesCard.getDefeated(), "PiratesCard should be defeated");
         assertEquals(4, game.getInternalState(), "Internal state should be 4");
 
-        piratesCard.acceptReward(player);
+        this.game.acceptReward(player);
         assertEquals(0, game.getInternalState(), "Internal state should be -1");
     }
 
@@ -295,7 +295,7 @@ class PiratesCardTest {
         assertEquals(true, piratesCard.getDefeated(), "PiratesCard should be defeated");
         assertEquals(4, game.getInternalState(), "Internal state should be 4");
 
-        piratesCard.declineReward(player);
+        this.game.declineReward(player);
         assertEquals(0, game.getInternalState(), "Internal state should be -1");
     }
 

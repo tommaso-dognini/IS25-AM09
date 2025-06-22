@@ -83,7 +83,7 @@ class MeteorShowerCardTest {
         game.setInternalState(0);
 
         // Azione
-        meteorShower.rollMeteorDice(player, dice);
+        this.game.rollMeteorDice(player, dice);
 
         // Asserzioni
         assertEquals(1, meteorShower.getNumDicesRolled(), "Il numero di lanci dei dadi non è corretto");
@@ -165,11 +165,11 @@ class MeteorShowerCardTest {
         meteorShower.applyEffect(player);
         assertEquals(2, game.getInternalState());
 
-        meteorShower.activateShield(player, 8, 8);
+        this.game.activateShield(player, 8, 8);
         //meteorShower.declineShield(player);
         assertEquals(-5, game.getInternalState());
 
-        meteorShower.removeBattery(8, 7, player);
+        this.game.removeBattery(8, 7, player);
         assertEquals(0, game.getInternalState());
     }
 
@@ -222,11 +222,11 @@ class MeteorShowerCardTest {
         meteorShower.applyEffect(player);
         assertEquals(3, game.getInternalState());
 
-        meteorShower.activateDoubleCannon(player, 8, 8);
+        this.game.activateDoubleCannon(player, 8, 8);
         //meteorShower.declineDoubleCannon(player);
         assertEquals(-5, game.getInternalState());
 
-        meteorShower.removeBattery(8, 7, player);
+        this.game.removeBattery(8, 7, player);
         assertEquals(0, game.getInternalState());
     }
 

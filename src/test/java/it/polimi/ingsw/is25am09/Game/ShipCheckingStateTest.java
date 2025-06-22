@@ -771,4 +771,13 @@ class ShipCheckingStateTest {
         Exception thrown = assertThrowsExactly(Exception.class, () -> currentState.applyEffect(player1));
         assertTrue(thrown.getMessage().contains("Invalid action!"));
     }
+
+    @Test
+    void checkShip() {
+        this.game.setState(this.game.getStatesMap().get("SHIP_CHECKING"));
+
+        this.game.startChecking();
+
+        assertEquals(this.game.getStatesMap().get("INHABITANTS_PLACING"), this.game.getState());
+    }
 }

@@ -169,7 +169,7 @@ public class AbandonedStationCardTest {
         }
 
         try {
-            this.currentCard.accept(player2);
+            this.game.accept(player2);
         } catch (Exception e) {
             assertEquals("The selected player cannot execute the requested action", e.getMessage());
             System.out.println(e);
@@ -221,7 +221,7 @@ public class AbandonedStationCardTest {
         this.game.setState(this.game.getStatesMap().get("TURN"));
 
         try {
-            this.currentCard.accept(player1);
+            this.game.accept(player1);
         } catch (Exception e) {
             System.out.println("accept: " + e);
             System.out.println("Current card: " + this.game.getCurrentCard().getName() + " internal state: " + this.game.getInternalState()
@@ -229,91 +229,91 @@ public class AbandonedStationCardTest {
         }
 
         try {
-            this.currentCard.addResources(8, 6, ResourceType.RED, 1, player1);
+            this.game.addResources(8, 6, ResourceType.RED, 1, player1);
         } catch (Exception e) {
             assertEquals("Cannot add resources to a non-hold component", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.addResources(8, 8, ResourceType.RED, 1, player1);
+            this.game.addResources(8, 8, ResourceType.RED, 1, player1);
         } catch (Exception e) {
             assertEquals("Cannot add red resources to a non-special component", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.addResources(8, 7, ResourceType.RED, 5, player1);
+            this.game.addResources(8, 7, ResourceType.RED, 5, player1);
         } catch (Exception e) {
             assertEquals("Not enough resources to add", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.addResources(8, 7, ResourceType.RED, 2, player1);
+            this.game.addResources(8, 7, ResourceType.RED, 2, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
         }
 
         try {
-            this.currentCard.addResources(8, 7, ResourceType.RED, 1, player1);
+            this.game.addResources(8, 7, ResourceType.RED, 1, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
         }
 
         try {
-            this.currentCard.addResources(8, 7, ResourceType.RED, 1, player1);
+            this.game.addResources(8, 7, ResourceType.RED, 1, player1);
         } catch (Exception e) {
             assertEquals("Not enough resources to add", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.removeResources(8, 5, ResourceType.RED, 1, player1);
+            this.game.removeResources(8, 5, ResourceType.RED, 1, player1);
         } catch (Exception e) {
             assertEquals("Cannot remove resources to a non-hold component", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.removeResources(8, 8, ResourceType.RED, 1, player1);
+            this.game.removeResources(8, 8, ResourceType.RED, 1, player1);
         } catch (Exception e) {
             assertEquals("Cannot remove red resources to a non-special component", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.removeResources(8, 7, ResourceType.RED, 6, player1);
+            this.game.removeResources(8, 7, ResourceType.RED, 6, player1);
         } catch (Exception e) {
             assertTrue(true);
             System.out.println(e);
         }
 
         try {
-            this.currentCard.removeResources(8, 7, ResourceType.RED, 2, player1);
+            this.game.removeResources(8, 7, ResourceType.RED, 2, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
         }
 
         try {
-            this.currentCard.removeResources(8, 8, ResourceType.BLUE, 2, player1);
+            this.game.removeResources(8, 8, ResourceType.BLUE, 2, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
         }
 
         try {
-            this.currentCard.removeResources(8, 7, ResourceType.BLUE, 1, player1);
+            this.game.removeResources(8, 7, ResourceType.BLUE, 1, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);
         }
 
         try {
-            this.currentCard.removeResources(8, 7, ResourceType.RED, 2, player1);
+            this.game.removeResources(8, 7, ResourceType.RED, 2, player1);
         } catch (Exception e) {
             assertTrue(false);
             System.out.println(e);

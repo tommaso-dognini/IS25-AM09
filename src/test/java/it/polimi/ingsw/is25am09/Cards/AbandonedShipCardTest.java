@@ -163,14 +163,14 @@ public class AbandonedShipCardTest {
         }
 
         try {
-            this.currentCard.acceptPaymentAndReward(player2);
+            this.game.acceptPaymentAndReward(player2);
         } catch (Exception e) {
             assertEquals("The selected player cannot perform the requested action", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.acceptPaymentAndReward(player1);
+            this.game.acceptPaymentAndReward(player1);
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -178,27 +178,27 @@ public class AbandonedShipCardTest {
         assertEquals(2, this.game.getInternalState());
 
         try {
-            this.currentCard.removeAstro(7,7, player1);
-            this.currentCard.removeAstro(7,8, player1);
-            this.currentCard.removeAstro(8, 9, player1);
+            this.game.removeAstro(7,7, player1);
+            this.game.removeAstro(7,8, player1);
+            this.game.removeAstro(8, 9, player1);
         } catch (Exception e) {
             assertEquals("The selected component is not a cabin", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.removeAstro(7,8, player1);
-            this.currentCard.removeAstro(7,8,player1 );
-            this.currentCard.removeAstro(7, 8, player1);
+            this.game.removeAstro(7,8, player1);
+            this.game.removeAstro(7,8,player1 );
+            this.game.removeAstro(7, 8, player1);
         } catch (Exception e) {
             assertEquals("The selected cabin has no crew members", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.removeAstro(8,9, player1);
-            this.currentCard.removeAstro(7,9, player1);
-            this.currentCard.removeAstro(7,8, player1);
+            this.game.removeAstro(8,9, player1);
+            this.game.removeAstro(7,9, player1);
+            this.game.removeAstro(7,8, player1);
         } catch (Exception e) {
             assertEquals("Invalid action", e.getMessage());
             System.out.println(e);
@@ -218,14 +218,14 @@ public class AbandonedShipCardTest {
         this.game.setInternalState(0);
         this.game.setCurrentPlayer(player1);
         try {
-            this.currentCard.decline(player2);
+            this.game.decline(player2);
         } catch (Exception e) {
             assertEquals("The selected player cannot perform the requested action", e.getMessage());
             System.out.println(e);
         }
 
         try {
-            this.currentCard.decline(player1);
+            this.game.decline(player1);
         } catch (Exception e) {
             System.out.println(e);
         }
