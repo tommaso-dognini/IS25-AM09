@@ -95,6 +95,9 @@ public class AppLauncher extends Application {
         // Display enhanced welcome screen
         displayWelcomeBanner();
 
+        // Server IP configuration
+        host = selectServerIP();
+        
         // Connection type selection
         String connectionType = selectConnectionType();
         port = configureConnection(connectionType, host, port);
@@ -135,6 +138,34 @@ public class AppLauncher extends Application {
     // ═══════════════════════════════════════════════════════════════════════════════
     // 🔗  CONNECTION CONFIGURATION SYSTEM
     // ═══════════════════════════════════════════════════════════════════════════════
+
+    private static String selectServerIP() {
+        System.out.println(Color.BLUE + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
+        System.out.println(Color.BLUE + "║ " + ICON_NETWORK + " SERVER CONFIGURATION                                                   ║" + Color.RESET);
+        System.out.println(Color.BLUE + "╚══════════════════════════════════════════════════════════════════════════════════╝" + Color.RESET);
+
+        System.out.println();
+        System.out.println(Color.YELLOW + "┌─ " + ICON_CONNECTION + " SERVER ADDRESS " + "─".repeat(60) + "┐" + Color.RESET);
+        System.out.println(Color.YELLOW + "│ " + Color.RESET + String.format("%-76s",
+                "  🌐 Enter server IP address (default: remote server)") + Color.YELLOW + " │" + Color.RESET);
+        System.out.println(Color.YELLOW + "│ " + Color.RESET + String.format("%-76s",
+                "  🚀 Remote server: 100.107.237.99") + Color.YELLOW + " │" + Color.RESET);
+        System.out.println(Color.YELLOW + "│ " + Color.RESET + String.format("%-76s",
+                "  🏠 Local server: localhost (127.0.0.1)") + Color.YELLOW + " │" + Color.RESET);
+        System.out.println(Color.YELLOW + "└" + "─".repeat(78) + "┘" + Color.RESET);
+
+        System.out.println();
+        System.out.print(Color.CYAN + ICON_CONFIG + " Enter server IP [100.107.237.99]: " + Color.RESET);
+
+        String serverIP = waitForInput();
+        
+        if (serverIP == null || serverIP.trim().isEmpty()) {
+            serverIP = "100.107.237.99";
+        }
+        
+        printSuccess("Server address set to: " + serverIP);
+        return serverIP.trim();
+    }
 
     private static String selectConnectionType() {
         System.out.println(Color.BLUE + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
