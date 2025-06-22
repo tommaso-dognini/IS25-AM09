@@ -75,15 +75,15 @@ public class Deck {
         // Poll the first card from the deck and set it as the current card
         this.game.setCurrentCard(cards.poll());
 
-        // ONLY FOR TESTING PURPOSES
+        // testing purpose
 
-//        while(!this.game.getCurrentCard().getName().equals("StarDust")){
-//            if (cards.isEmpty()) {
-//                throw new Exception("Deck is empty");
-//            }
-//            System.out.println("Card drawn: " + this.game.getCurrentCard().getName());
-//            this.game.setCurrentCard(cards.poll());
-//        }
+        // while(!this.game.getCurrentCard().getName().equals("AbandonedShip")){
+        //     if (cards.isEmpty()) {
+        //         throw new Exception("Deck is empty");
+        //     }
+        //     System.out.println("Card drawn: " + this.game.getCurrentCard().getName());
+        //     this.game.setCurrentCard(cards.poll());
+        // }
 
 
         if (this.game.getPlayers().size() < 2)

@@ -6,7 +6,11 @@
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/TUI/View/TUIMainGamePane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/TUI/View/TUIMainGamePane.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/sequence_card_placement.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_card_placement.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/sequence_connection_lobby.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_connection_lobby.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/sequence_endgame_scoring.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_endgame_scoring.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/sequence_game_state_transitions.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_game_state_transitions.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/Deck.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/Deck.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -235,7 +239,7 @@
     &quot;git-widget-placeholder&quot;: &quot;main&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/tommasodognini/Documents/iDocumenti/polimi/3_anno/progettoIS25/IS25-AM09/docs&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/amich/Desktop/IS25-AM09/src/main/java/it/polimi/ingsw/is25am09/Model/Game&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
@@ -250,7 +254,6 @@
 }</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
-      <recent name="$PROJECT_DIR$/docs" />
       <recent name="C:\Users\amich\Desktop\IS25-AM09\src\main\java\it\polimi\ingsw\is25am09\Model\Game" />
       <recent name="C:\Users\amich\Desktop\IS25-AM09\src\main\java\it\polimi\ingsw\is25am09\Socket\SequenceDiagrams\Cards" />
       <recent name="C:\Users\amich\Desktop\IS25-AM09\src\main\java\it\polimi\ingsw\is25am09\Socket\SequenceDiagrams" />
@@ -288,7 +291,7 @@
     </option>
   </component>
   <component name="RunManager" selected="Application.AppLauncher">
-    <configuration name="AppLauncher" type="Application" factoryName="Application" singleton="false" temporary="true" nameIsGenerated="true">
+    <configuration name="AppLauncher" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="it.polimi.ingsw.is25am09.Client.AppLauncher" />
       <module name="IS25AM09" />
       <extension name="coverage">
@@ -364,8 +367,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.24978.46" />
-        <option value="bundled-js-predefined-d6986cc7102b-76f8388c3a79-JavaScript-IU-243.24978.46" />
+        <option value="bundled-jdk-9823dce3aa75-28b599e66164-intellij.indexing.shared.core-IU-242.22855.74" />
+        <option value="bundled-js-predefined-d6986cc7102b-5c90d61e3bab-JavaScript-IU-242.22855.74" />
       </set>
     </attachedChunks>
   </component>
@@ -508,8 +511,6 @@
       <workItem from="1750493854651" duration="1312000" />
       <workItem from="1750586192596" duration="387000" />
       <workItem from="1750586608753" duration="5148000" />
-      <workItem from="1750598899029" duration="1097000" />
-      <workItem from="1750601905956" duration="770000" />
     </task>
     <servers />
   </component>
@@ -582,16 +583,6 @@
           <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Cards/MeteorShowerCard.java</url>
           <line>138</line>
           <option name="timeStamp" value="442" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/SmugglersCard.java</url>
-          <line>334</line>
-          <option name="timeStamp" value="447" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/SmugglersCard.java</url>
-          <line>386</line>
-          <option name="timeStamp" value="448" />
         </line-breakpoint>
         <breakpoint enabled="true" type="java-exception">
           <properties class="java.lang.StackOverflowError" package="java.lang" />
