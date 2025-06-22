@@ -176,7 +176,7 @@ deactivate VS
 note over Player, GS #E6FFE6
   <font color="black"><b>Automatic Transition:</b>
   When all players complete ship checking,
-  the system automatically moves to DRAWING phase</font>
+  the system automatically moves to DRAWING phase
 end note
 
 GC -> GI : checkAllPlayersReadyForDrawing()
@@ -275,7 +275,7 @@ note over Player, GS #E6FFE6
   System automatically manages turn progression:
   - Checks if current player can continue
   - Validates ship integrity and resources
-  - Advances to next player or next phase</font>
+  - Advances to next player or next phase
 end note
 
 GC -> GI : checkTurn()

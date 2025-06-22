@@ -200,7 +200,7 @@ note over Player, VV #E6FFE6
   - Handler transitions from lobby to game state
   - GameController takes over message routing
   - State updates begin flowing to client
-  - Game-specific sequence diagrams apply</font>
+  - Game-specific sequence diagrams apply
 end note
 
 footer Connection and Lobby Management Protocol | Ultima modifica: Giugno 2025

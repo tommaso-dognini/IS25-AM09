@@ -1,0 +1,934 @@
+package it.polimi.ingsw.is25am09.Client.TUI.View;
+
+import it.polimi.ingsw.is25am09.Client.TUI.GameTUI;
+import it.polimi.ingsw.is25am09.Client.TUI.Utils.GlobalInputHandler;
+import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIColors;
+import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
+
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class TUITurnPane extends TUIGameStatePane {
+    private final TUIGameViewManager viewManager;
+    private Map<Integer, String> planetOccupationStatus = new HashMap<>();
+    private String currentCardDescription = "";
+    private String lastShipErrorMessage = "";
+    
+    // Maps per gestire attivazione motori e cannoni (come nella GUI)
+    private final Map<String, List<int[]>> engineCoordinates = new HashMap<>(); 
+    private final Map<String, List<int[]>> cannonCoordinates = new HashMap<>();
+    private int enginePower = 0;
+    private int firePower = 0;
+
+    public TUITurnPane(GameTUI gameTUI, GlobalInputHandler inputHandler) {
+        super(gameTUI, inputHandler);
+        this.viewManager = new TUIGameViewManager(gameTUI);
+    }
+
+    @Override
+    public String renderPane(int width, int height) {
+        StringBuilder pane = new StringBuilder();
+
+        // Create animated title section
+        pane.append(TUIColors.STELLAR_YELLOW).append(TUIColors.BOLD)
+                .append(TUIUtils.centerText("⚡ MISSION EXECUTION PHASE ⚡", width))
+                .append(TUIColors.RESET).append("\n\n");
+
+        // Current card info
+        pane.append(renderCurrentCardInfo(width)).append("\n");
+
+        // Turn status
+        pane.append(renderTurnStatus(width)).append("\n");
+
+        // Current state actions
+        pane.append(renderCurrentActions(width));
+
+        return pane.toString();
+    }
+
+    private String renderCurrentCardInfo(int width) {
+        StringBuilder info = new StringBuilder();
+        
+        String currentCard = gameTUI.getCurrentCard();
+        if (currentCard == null || currentCard.isEmpty()) {
+            currentCard = "No Mission Active";
+        }
+
+        // Card title
+        info.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
+                .append("CURRENT MISSION: ").append(TUIColors.STELLAR_YELLOW)
+                .append(currentCard.toUpperCase()).append(TUIColors.RESET).append("\n");
+
+        // Card description box
+        String description = getCardDescription(currentCard);
+        if (!description.isEmpty()) {
+            info.append(createInfoBox("Mission Briefing", description, width - 4)).append("\n");
+        }
+
+        return info.toString();
+    }
+
+    private String renderTurnStatus(int width) {
+        StringBuilder status = new StringBuilder();
+        
+        String currentPlayer = gameTUI.getCurrentPlayer();
+        boolean isCurrentPlayer = gameTUI.isCurrentPlayer();
+        int internalState = gameTUI.getInternalState();
+        
+        if (!isCurrentPlayer && currentPlayer != null) {
+            status.append(TUIColors.BRIGHT_YELLOW)
+                    .append(TUIUtils.centerText("⏳ Waiting for " + currentPlayer + " to complete their mission...", width))
+                    .append(TUIColors.RESET).append("\n");
+        } else if (isCurrentPlayer) {
+            String statusText = getInternalStateDescription(internalState);
+            status.append(TUIColors.BRIGHT_GREEN)
+                    .append(TUIUtils.centerText("🎯 YOUR TURN: " + statusText, width))
+                    .append(TUIColors.RESET).append("\n");
+        }
+
+        return status.toString();
+    }
+
+    private String renderCurrentActions(int width) {
+        StringBuilder actions = new StringBuilder();
+        
+        boolean isCurrentPlayer = gameTUI.isCurrentPlayer();
+        if (!isCurrentPlayer) {
+            // Show view commands only
+            actions.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
+                    .append("AVAILABLE VIEWS:").append(TUIColors.RESET).append("\n");
+            actions.append(createInfoBox("View Commands", getViewCommandsText(), width - 4));
+            return actions.toString();
+        }
+
+        int internalState = gameTUI.getInternalState();
+        String currentCard = gameTUI.getCurrentCard();
+
+        // Special case for battery removal
+        if (internalState == -5) {
+            actions.append(renderBatteryRemovalActions(width));
+            return actions.toString();
+        }
+
+        // Card-specific actions
+        actions.append(TUIColors.BRIGHT_GREEN).append(TUIColors.BOLD)
+                .append("MISSION ACTIONS:").append(TUIColors.RESET).append("\n");
+
+        String cardActions = getCardSpecificActions(currentCard, internalState);
+        if (!cardActions.isEmpty()) {
+            actions.append(createInfoBox("Available Actions", cardActions, width - 4)).append("\n");
+        }
+
+        // Always show view commands
+        actions.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
+                .append("VIEW COMMANDS:").append(TUIColors.RESET).append("\n");
+        actions.append(createInfoBox("View Options", getViewCommandsText(), width - 4));
+
+        return actions.toString();
+    }
+
+    private String renderBatteryRemovalActions(int width) {
+        StringBuilder actions = new StringBuilder();
+        
+        actions.append(TUIColors.BRIGHT_RED).append(TUIColors.BOLD)
+                .append("⚠️ ENERGY CRISIS - BATTERY REMOVAL REQUIRED ⚠️").append(TUIColors.RESET).append("\n\n");
+
+        // Get battery information from ship board
+        Map<String, Object> shipBoardData = getYourShipBoardData();
+        if (shipBoardData == null) {
+            actions.append(TUIColors.BRIGHT_YELLOW)
+                    .append(TUIUtils.centerText("⚠️ Ship data loading... Please wait.", width))
+                    .append(TUIColors.RESET);
+            return actions.toString();
+        }
+
+        Map<String, Integer> batteryMap = safeCastToStringIntegerMap(shipBoardData.get("battery_map"));
+        if (batteryMap == null || batteryMap.isEmpty()) {
+            actions.append(TUIColors.BRIGHT_YELLOW)
+                    .append(TUIUtils.centerText("No energy holders with batteries found.", width))
+                    .append(TUIColors.RESET);
+            return actions.toString();
+        }
+
+        StringBuilder batteryInfo = new StringBuilder();
+        batteryInfo.append("Energy Holders with Batteries:\n\n");
+        
+        for (Map.Entry<String, Integer> entry : batteryMap.entrySet()) {
+            String coordString = entry.getKey(); // "x,y"
+            int batteryCount = entry.getValue();
+            
+            String[] coords = coordString.split(",");
+            int x = Integer.parseInt(coords[0]);
+            int y = Integer.parseInt(coords[1]);
+            
+            batteryInfo.append(String.format("🔋 Position (%d, %d): %d batteries\n", x, y, batteryCount));
+        }
+        
+        batteryInfo.append("\nCommand: 'removebattery <x> <y>' - Remove battery from position\n");
+        batteryInfo.append("Example: 'removebattery 2 3'");
+
+        actions.append(createInfoBox("Battery Removal", batteryInfo.toString(), width - 4)).append("\n");
+        
+        // Show view commands as well
+        actions.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
+                .append("VIEW COMMANDS:").append(TUIColors.RESET).append("\n");
+        actions.append(createInfoBox("View Options", getViewCommandsText(), width - 4));
+
+        return actions.toString();
+    }
+
+    private String getCardDescription(String cardName) {
+        if (cardName == null) return "";
+        
+        switch (cardName) {
+            case "AbandonedShip":
+                return "An abandoned ship drifts in space. You can salvage it for resources, but removing crew might be required.";
+            case "AbandonedStation":
+                return "A deserted space station offers trading opportunities. Exchange resources carefully.";
+            case "MeteorShower":
+                return "Dangerous meteors threaten your ship. Roll dice to determine impact and activate defenses.";
+            case "Pirates":
+                return "Space pirates attack! Defend yourself or negotiate. Combat may be unavoidable.";
+            case "Planets":
+                return "Planetary destinations offer resource trading opportunities. Choose wisely.";
+            case "Slavers":
+                return "Slavers seek to capture your crew. Protect your inhabitants or face consequences.";
+            case "Smugglers":
+                return "Smugglers offer illicit trades. Rare goods and power sources at a price.";
+            case "WarZone":
+                return "You've entered a dangerous war zone. Multiple threats require careful navigation.";
+            case "Epidemy":
+                return "A deadly epidemic spreads automatically. No action required.";
+            case "OpenSpace":
+                return "Safe travel through open space. Automatic navigation in progress.";
+            case "StarDust":
+                return "Cosmic dust clouds provide automatic benefits. No action needed.";
+            default:
+                return currentCardDescription.isEmpty() ? "Mission details will be provided..." : currentCardDescription;
+        }
+    }
+
+    private String getInternalStateDescription(int state) {
+        if (state == -5) {
+            return "Remove a battery from an energy holder";
+        }
+        
+        String currentCard = gameTUI.getCurrentCard();
+        switch (currentCard) {
+            case "AbandonedShip":
+                return getAbandonedShipStateDesc(state);
+            case "AbandonedStation":
+                return getAbandonedStationStateDesc(state);
+            case "MeteorShower":
+                return getMeteorShowerStateDesc(state);
+            case "Pirates":
+                return getPiratesStateDesc(state);
+            case "Planets":
+                return getPlanetsStateDesc(state);
+            case "Slavers":
+                return getSlaversStateDesc(state);
+            case "Smugglers":
+                return getSmugglersStateDesc(state);
+            case "WarZone":
+                return getWarZoneStateDesc(state);
+            default:
+                return "Execute mission (State: " + state + ")";
+        }
+    }
+
+    private String getAbandonedShipStateDesc(int state) {
+        switch (state) {
+            case 0: return "Accept salvage payment or decline";
+            case 2: return "Remove crew members from ship";
+            default: return "Processing abandoned ship";
+        }
+    }
+
+    private String getAbandonedStationStateDesc(int state) {
+        switch (state) {
+            case 0: return "Accept station trade or decline";
+            case 1: return "Manage resource exchange";
+            default: return "Processing station interaction";
+        }
+    }
+
+    private String getMeteorShowerStateDesc(int state) {
+        switch (state) {
+            case 0: return "Roll meteor dice to determine damage";
+            case 1: return "Apply meteor effects";
+            case 2: return "Activate shield protection";
+            case 3: return "Activate double cannon defense";
+            default: return "Processing meteor shower";
+        }
+    }
+
+    private String getPiratesStateDesc(int state) {
+        switch (state) {
+            case 1: return "Roll combat dice";
+            case 2: return "Apply combat effects";
+            case 3: return "Activate shield defense";
+            case 4: return "Accept pirate reward or decline";
+            default: return "Processing pirate encounter";
+        }
+    }
+
+    private String getPlanetsStateDesc(int state) {
+        switch (state) {
+            case 0: return "Choose planet destination or decline";
+            case 2: return "Manage planetary resource trade";
+            default: return "Processing planetary visit";
+        }
+    }
+
+    private String getSlaversStateDesc(int state) {
+        switch (state) {
+            case 1: return "Remove inhabitants from ship";
+            case 4: return "Accept slaver reward or decline";
+            default: return "Processing slaver encounter";
+        }
+    }
+
+    private String getSmugglersStateDesc(int state) {
+        switch (state) {
+            case 1: return "Accept smuggler trade or decline";
+            case 2: return "Remove rare goods";
+            case 3: return "Remove battery from component";
+            case 4: return "Manage smuggler resource exchange";
+            default: return "Processing smuggler trade";
+        }
+    }
+
+    private String getWarZoneStateDesc(int state) {
+        switch (state) {
+            case 2: return "Remove crew from dangerous areas";
+            case 3: return "Remove resources from ship";
+            case 4: return "Roll combat dice";
+            case 5: return "Activate shield protection";
+            case 6: return "Apply war zone effects";
+            default: return "Processing war zone navigation";
+        }
+    }
+
+    private String getCardSpecificActions(String cardName, int internalState) {
+        if (cardName == null) return "";
+        
+        switch (cardName) {
+            case "AbandonedShip":
+                return getAbandonedShipActions(internalState);
+            case "AbandonedStation":
+                return getAbandonedStationActions(internalState);
+            case "MeteorShower":
+                return getMeteorShowerActions(internalState);
+            case "Pirates":
+                return getPiratesActions(internalState);
+            case "Planets":
+                return getPlanetsActions(internalState);
+            case "Slavers":
+                return getSlaversActions(internalState);
+            case "Smugglers":
+                return getSmugglersActions(internalState);
+            case "WarZone":
+                return getWarZoneActions(internalState);
+            default:
+                return "";
+        }
+    }
+
+    private String getAbandonedShipActions(int state) {
+        switch (state) {
+            case 0:
+                return "• 'accept' - Accept salvage payment and reward\n" +
+                       "• 'decline' - Refuse the salvage opportunity";
+            case 2:
+                return "• 'removeastro <x> <y>' - Remove crew member at coordinates\n" +
+                       "Example: 'removeastro 2 3'";
+            default:
+                return "";
+        }
+    }
+
+    private String getAbandonedStationActions(int state) {
+        switch (state) {
+            case 0:
+                return "• 'accept' - Accept station trading opportunity\n" +
+                       "• 'decline' - Skip station interaction";
+            case 1:
+                return "• 'addres <type> <amount>' - Add resources (food/water/air)\n" +
+                       "• 'removeres <type> <amount>' - Remove resources\n" +
+                       "• 'stop' - Stop resource exchange\n" +
+                       "Examples: 'addres food 2', 'removeres water 1'";
+            default:
+                return "";
+        }
+    }
+
+    private String getMeteorShowerActions(int state) {
+        switch (state) {
+            case 0:
+                return "• 'rollmeteor' - Roll meteor dice to determine damage";
+            case 1:
+                return "• 'apply' - Apply meteor shower effects";
+            case 2:
+                return "• 'shield <x> <y>' - Activate shield at coordinates\n" +
+                       "• 'declineshield' - Don't use shield protection";
+            case 3:
+                return "• 'doublecannon <x> <y>' - Activate double cannon at coordinates\n" +
+                       "• 'declinecannon' - Don't use double cannon";
+            default:
+                return "";
+        }
+    }
+
+    private String getPiratesActions(int state) {
+        switch (state) {
+            case 1:
+                return "• 'rollshot' - Roll combat dice against pirates";
+            case 2:
+                return "• 'apply' - Apply combat effects";
+            case 3:
+                return "• 'shield <x> <y>' - Activate shield protection\n" +
+                       "• 'declineshield' - Face combat without shield";
+            case 4:
+                return "• 'acceptreward' - Accept pirate's reward\n" +
+                       "• 'declinereward' - Refuse the reward";
+            default:
+                return "";
+        }
+    }
+
+    private String getPlanetsActions(int state) {
+        switch (state) {
+            case 0:
+                String planetActions = "• 'planet <index>' - Choose planet by index\n" +
+                                     "• 'decline' - Skip planetary visit\n\n";
+                
+                // Add planet occupation status if available
+                if (!planetOccupationStatus.isEmpty()) {
+                    planetActions += "Planet Status:\n";
+                    for (Map.Entry<Integer, String> entry : planetOccupationStatus.entrySet()) {
+                        planetActions += String.format("Planet %d: %s\n", entry.getKey(), entry.getValue());
+                    }
+                }
+                return planetActions;
+            case 2:
+                return "• 'addres <type> <amount>' - Add planetary resources\n" +
+                       "• 'removeres <type> <amount>' - Trade away resources\n" +
+                       "• 'stop' - Complete planetary trade\n" +
+                       "Examples: 'addres food 3', 'removeres air 1'";
+            default:
+                return "";
+        }
+    }
+
+    private String getSlaversActions(int state) {
+        switch (state) {
+            case 1:
+                return "• 'removeinhabitant <x> <y>' - Remove inhabitant at coordinates\n" +
+                       "Example: 'removeinhabitant 3 2'";
+            case 4:
+                return "• 'acceptreward' - Accept slaver's compensation\n" +
+                       "• 'declinereward' - Refuse compensation";
+            default:
+                return "";
+        }
+    }
+
+    private String getSmugglersActions(int state) {
+        switch (state) {
+            case 1:
+                return "• 'accept' - Accept smuggler's trade offer\n" +
+                       "• 'decline' - Refuse smuggler interaction";
+            case 2:
+                return "• 'removerare <x> <y>' - Remove rare goods at coordinates\n" +
+                       "Example: 'removerare 1 4'";
+            case 3:
+                return "• 'removebattcomp <x> <y>' - Remove battery from component\n" +
+                       "Example: 'removebattcomp 2 3'";
+            case 4:
+                return "• 'addres <type> <amount>' - Add smuggled resources\n" +
+                       "• 'removeres <type> <amount>' - Trade resources\n" +
+                       "• 'stop' - Complete smuggler trade\n" +
+                       "Examples: 'addres water 2', 'removeres food 1'";
+            default:
+                return "";
+        }
+    }
+
+    private String getWarZoneActions(int state) {
+        switch (state) {
+            case 2:
+                return "• 'removeastro <x> <y>' - Remove crew from danger zone\n" +
+                       "Example: 'removeastro 0 2'";
+            case 3:
+                return "• 'removeres <type> <amount>' - Remove resources from ship\n" +
+                       "Examples: 'removeres food 1', 'removeres air 2'";
+            case 4:
+                return "• 'rollshot' - Roll combat dice for war zone";
+            case 5:
+                return "• 'shield <x> <y>' - Activate shield protection\n" +
+                       "• 'declineshield' - Face war zone without protection";
+            case 6:
+                return "• 'apply' - Apply war zone effects";
+            default:
+                return "";
+        }
+    }
+
+    private String getViewCommandsText() {
+        return "• 'ship' - View your spacecraft status\n" +
+               "• 'depot' - View components depot\n" +
+               "• 'hand' - View component in hand\n" +
+               "• 'all' - Open all views\n" +
+               "• 'help' - Show this help\n" +
+               "• 'refresh' - Refresh display";
+    }
+
+    @Override
+    public void handleInput(String input) {
+        if (input == null || input.trim().isEmpty()) return;
+
+        String[] parts = input.trim().toLowerCase().split("\\s+");
+        String command = parts[0];
+
+        try {
+            switch (command) {
+                // View commands
+                case "ship":
+                    viewManager.showView("shipBoard");
+                    break;
+                case "depot":
+                    viewManager.showView("assemblingBoard");
+                    break;
+                case "hand":
+                    viewManager.showView("handledComponent");
+                    break;
+                case "all":
+                    openAllViews();
+                    break;
+
+                // General commands
+                case "help":
+                    showHelp();
+                    break;
+                case "refresh":
+                    updateState();
+                    break;
+
+                // Battery removal command
+                case "removebattery":
+                    if (parts.length >= 3) {
+                        handleRemoveBattery(parts);
+                    } else {
+                        gameTUI.showMessage("❌ Usage: removebattery <x> <y>", TUIColors.BRIGHT_RED);
+                    }
+                    break;
+
+                // Card-specific commands
+                case "accept":
+                    gameTUI.processCommand("accept");
+                    break;
+                case "decline":
+                    gameTUI.processCommand("decline");
+                    break;
+                case "rollmeteor":
+                    gameTUI.processCommand("rollMeteorDice");
+                    break;
+                case "rollshot":
+                    gameTUI.processCommand("rollShotDice");
+                    break;
+                case "apply":
+                    gameTUI.processCommand("applyEffect");
+                    break;
+                case "stop":
+                    gameTUI.processCommand("stopEffect");
+                    break;
+
+                // Shield and cannon commands
+                case "shield":
+                    if (parts.length >= 3) {
+                        handleShieldActivation(parts);
+                    } else {
+                        gameTUI.showMessage("❌ Usage: shield <x> <y>", TUIColors.BRIGHT_RED);
+                    }
+                    break;
+                case "declineshield":
+                    gameTUI.processCommand("declineShield");
+                    break;
+                case "doublecannon":
+                    if (parts.length >= 3) {
+                        handleDoubleCannonActivation(parts);
+                    } else {
+                        gameTUI.showMessage("❌ Usage: doublecannon <x> <y>", TUIColors.BRIGHT_RED);
+                    }
+                    break;
+                case "declinecannon":
+                    gameTUI.processCommand("declineDoubleCannon");
+                    break;
+
+                // Resource commands
+                case "addres":
+                    if (parts.length >= 3) {
+                        handleAddResources(parts);
+                    } else {
+                        gameTUI.showMessage("❌ Usage: addres <type> <amount>", TUIColors.BRIGHT_RED);
+                    }
+                    break;
+                case "removeres":
+                    if (parts.length >= 3) {
+                        handleRemoveResources(parts);
+                    } else {
+                        gameTUI.showMessage("❌ Usage: removeres <type> <amount>", TUIColors.BRIGHT_RED);
+                    }
+                    break;
+
+                // Crew and component removal
+                case "removeastro":
+                    if (parts.length >= 3) {
+                        handleRemoveAstronaut(parts);
+                    } else {
+                        gameTUI.showMessage("❌ Usage: removeastro <x> <y>", TUIColors.BRIGHT_RED);
+                    }
+                    break;
+                case "removeinhabitant":
+                    if (parts.length >= 3) {
+                        handleRemoveInhabitant(parts);
+                    } else {
+                        gameTUI.showMessage("❌ Usage: removeinhabitant <x> <y>", TUIColors.BRIGHT_RED);
+                    }
+                    break;
+                case "removerare":
+                    if (parts.length >= 3) {
+                        handleRemoveRare(parts);
+                    } else {
+                        gameTUI.showMessage("❌ Usage: removerare <x> <y>", TUIColors.BRIGHT_RED);
+                    }
+                    break;
+                case "removebattcomp":
+                    if (parts.length >= 3) {
+                        handleRemoveBatteryFromComponent(parts);
+                    } else {
+                        gameTUI.showMessage("❌ Usage: removebattcomp <x> <y>", TUIColors.BRIGHT_RED);
+                    }
+                    break;
+
+                // Planet commands
+                case "planet":
+                    if (parts.length >= 2) {
+                        handleChoosePlanet(parts);
+                    } else {
+                        gameTUI.showMessage("❌ Usage: planet <index>", TUIColors.BRIGHT_RED);
+                    }
+                    break;
+
+                // Reward commands
+                case "acceptreward":
+                    gameTUI.processCommand("acceptReward");
+                    break;
+                case "declinereward":
+                    gameTUI.processCommand("declineReward");
+                    break;
+
+                default:
+                    gameTUI.showMessage("❌ Unknown command: " + command + ". Type 'help' for available commands.", TUIColors.BRIGHT_RED);
+                    break;
+            }
+        } catch (Exception e) {
+            gameTUI.showMessage("❌ Error processing command: " + e.getMessage(), TUIColors.BRIGHT_RED);
+        }
+    }
+
+    private void handleRemoveBattery(String[] parts) {
+        try {
+            int x = Integer.parseInt(parts[1]);
+            int y = Integer.parseInt(parts[2]);
+            gameTUI.processCommand("removeBattery", x, y);
+            gameTUI.showMessage("🔋 Battery removal command sent for position (" + x + ", " + y + ")", TUIColors.BRIGHT_GREEN);
+        } catch (NumberFormatException e) {
+            gameTUI.showMessage("❌ Invalid coordinates. Use numbers only.", TUIColors.BRIGHT_RED);
+        }
+    }
+
+    private void handleShieldActivation(String[] parts) {
+        try {
+            int x = Integer.parseInt(parts[1]);
+            int y = Integer.parseInt(parts[2]);
+            gameTUI.processCommand("activateShield", x, y);
+            gameTUI.showMessage("🛡️ Shield activation command sent for position (" + x + ", " + y + ")", TUIColors.BRIGHT_GREEN);
+        } catch (NumberFormatException e) {
+            gameTUI.showMessage("❌ Invalid coordinates. Use numbers only.", TUIColors.BRIGHT_RED);
+        }
+    }
+
+    private void handleDoubleCannonActivation(String[] parts) {
+        try {
+            int x = Integer.parseInt(parts[1]);
+            int y = Integer.parseInt(parts[2]);
+            gameTUI.processCommand("activateDoubleCannon", x, y);
+            gameTUI.showMessage("🔫 Double cannon activation command sent for position (" + x + ", " + y + ")", TUIColors.BRIGHT_GREEN);
+        } catch (NumberFormatException e) {
+            gameTUI.showMessage("❌ Invalid coordinates. Use numbers only.", TUIColors.BRIGHT_RED);
+        }
+    }
+
+    private void handleAddResources(String[] parts) {
+        try {
+            String resourceType = parts[1];
+            int amount = Integer.parseInt(parts[2]);
+            
+            if (!isValidResourceType(resourceType)) {
+                gameTUI.showMessage("❌ Invalid resource type. Use: food, water, air", TUIColors.BRIGHT_RED);
+                return;
+            }
+            
+            gameTUI.processCommand("addResources", resourceType, amount);
+            gameTUI.showMessage("📦 Adding " + amount + " " + resourceType + " resources", TUIColors.BRIGHT_GREEN);
+        } catch (NumberFormatException e) {
+            gameTUI.showMessage("❌ Invalid amount. Use a number.", TUIColors.BRIGHT_RED);
+        }
+    }
+
+    private void handleRemoveResources(String[] parts) {
+        try {
+            String resourceType = parts[1];
+            int amount = Integer.parseInt(parts[2]);
+            
+            if (!isValidResourceType(resourceType)) {
+                gameTUI.showMessage("❌ Invalid resource type. Use: food, water, air", TUIColors.BRIGHT_RED);
+                return;
+            }
+            
+            gameTUI.processCommand("removeResources", resourceType, amount);
+            gameTUI.showMessage("📦 Removing " + amount + " " + resourceType + " resources", TUIColors.BRIGHT_GREEN);
+        } catch (NumberFormatException e) {
+            gameTUI.showMessage("❌ Invalid amount. Use a number.", TUIColors.BRIGHT_RED);
+        }
+    }
+
+    private void handleRemoveAstronaut(String[] parts) {
+        try {
+            int x = Integer.parseInt(parts[1]);
+            int y = Integer.parseInt(parts[2]);
+            gameTUI.processCommand("removeAstro", x, y);
+            gameTUI.showMessage("👨‍🚀 Astronaut removal command sent for position (" + x + ", " + y + ")", TUIColors.BRIGHT_GREEN);
+        } catch (NumberFormatException e) {
+            gameTUI.showMessage("❌ Invalid coordinates. Use numbers only.", TUIColors.BRIGHT_RED);
+        }
+    }
+
+    private void handleRemoveInhabitant(String[] parts) {
+        try {
+            int x = Integer.parseInt(parts[1]);
+            int y = Integer.parseInt(parts[2]);
+            gameTUI.processCommand("removeAnInhabitant", x, y);
+            gameTUI.showMessage("👥 Inhabitant removal command sent for position (" + x + ", " + y + ")", TUIColors.BRIGHT_GREEN);
+        } catch (NumberFormatException e) {
+            gameTUI.showMessage("❌ Invalid coordinates. Use numbers only.", TUIColors.BRIGHT_RED);
+        }
+    }
+
+    private void handleRemoveRare(String[] parts) {
+        try {
+            int x = Integer.parseInt(parts[1]);
+            int y = Integer.parseInt(parts[2]);
+            gameTUI.processCommand("removeRare", x, y);
+            gameTUI.showMessage("💎 Rare goods removal command sent for position (" + x + ", " + y + ")", TUIColors.BRIGHT_GREEN);
+        } catch (NumberFormatException e) {
+            gameTUI.showMessage("❌ Invalid coordinates. Use numbers only.", TUIColors.BRIGHT_RED);
+        }
+    }
+
+    private void handleRemoveBatteryFromComponent(String[] parts) {
+        try {
+            int x = Integer.parseInt(parts[1]);
+            int y = Integer.parseInt(parts[2]);
+            gameTUI.processCommand("removeBatteryFromComponent", x, y);
+            gameTUI.showMessage("🔋 Component battery removal command sent for position (" + x + ", " + y + ")", TUIColors.BRIGHT_GREEN);
+        } catch (NumberFormatException e) {
+            gameTUI.showMessage("❌ Invalid coordinates. Use numbers only.", TUIColors.BRIGHT_RED);
+        }
+    }
+
+    private void handleChoosePlanet(String[] parts) {
+        try {
+            int planetIndex = Integer.parseInt(parts[1]);
+            gameTUI.processCommand("choosePlanet", planetIndex);
+            gameTUI.showMessage("🪐 Planet " + planetIndex + " selection command sent", TUIColors.BRIGHT_GREEN);
+        } catch (NumberFormatException e) {
+            gameTUI.showMessage("❌ Invalid planet index. Use a number.", TUIColors.BRIGHT_RED);
+        }
+    }
+
+    private boolean isValidResourceType(String type) {
+        return type.equals("food") || type.equals("water") || type.equals("air");
+    }
+
+    private void openAllViews() {
+        gameTUI.showMessage("📺 Opening all views...", TUIColors.BRIGHT_CYAN);
+        viewManager.showView("shipBoard");
+        viewManager.showView("assemblingBoard");
+        viewManager.showView("handledComponent");
+    }
+
+    private void showHelp() {
+        StringBuilder help = new StringBuilder();
+        help.append(TUIColors.BRIGHT_YELLOW).append(TUIColors.BOLD)
+                .append("=== TURN PHASE COMMANDS ===").append(TUIColors.RESET).append("\n\n");
+
+        help.append(TUIColors.BRIGHT_CYAN).append("View Commands:").append(TUIColors.RESET).append("\n");
+        help.append("• ship - View your spacecraft\n");
+        help.append("• depot - View components depot\n");
+        help.append("• hand - View held component\n");
+        help.append("• all - Open all views\n\n");
+
+        String currentCard = gameTUI.getCurrentCard();
+        int internalState = gameTUI.getInternalState();
+        
+        if (internalState == -5) {
+            help.append(TUIColors.BRIGHT_RED).append("Battery Removal:").append(TUIColors.RESET).append("\n");
+            help.append("• removebattery <x> <y> - Remove battery from position\n\n");
+        } else if (currentCard != null && !currentCard.isEmpty()) {
+            help.append(TUIColors.BRIGHT_GREEN).append("Mission Actions (").append(currentCard).append("):").append(TUIColors.RESET).append("\n");
+            String actions = getCardSpecificActions(currentCard, internalState);
+            if (!actions.isEmpty()) {
+                help.append(actions).append("\n\n");
+            }
+        }
+
+        help.append(TUIColors.BRIGHT_WHITE).append("General:").append(TUIColors.RESET).append("\n");
+        help.append("• help - Show this help\n");
+        help.append("• refresh - Refresh display\n");
+
+        gameTUI.showMessage(help.toString(), TUIColors.RESET);
+    }
+
+    @Override
+    public void updateState() {
+        // Updates are handled automatically through model updates
+    }
+
+    @Override
+    public void updatePlanetOccupation() {
+        // This method is called when planet occupation status updates are received
+        updateState();
+    }
+
+    @Override
+    public void processShipErrorMessage(String errorMsg) {
+        lastShipErrorMessage = errorMsg;
+        if (errorMsg != null && !errorMsg.isEmpty()) {
+            gameTUI.showMessage("⚠️ Ship Error: " + errorMsg, TUIColors.BRIGHT_RED);
+        }
+    }
+
+    @Override
+    public void handleParameterUpdate(String parameterName, Object value) {
+        switch (parameterName) {
+            case "double_engines":
+                List<int[]> doubleEngines = safeCastToIntArrayList(value);
+                if (!doubleEngines.isEmpty()) {
+                    engineCoordinates.put("double", doubleEngines);
+                }
+                break;
+
+            case "double_cannons":
+                List<int[]> doubleCannons = safeCastToIntArrayList(value);
+                if (!doubleCannons.isEmpty()) {
+                    cannonCoordinates.put("double", doubleCannons);
+                }
+                break;
+
+            case "your_ship_board":
+                // Update ship board data
+                updateState();
+                break;
+
+            default:
+                // Handle other parameter updates as needed
+                break;
+        }
+    }
+
+    @Override
+    public void handleModelUpdate(String key, Object value) {
+        switch (key) {
+            case "planet_occupation":
+                if (value instanceof Map) {
+                    planetOccupationStatus = (Map<Integer, String>) value;
+                }
+                break;
+            default:
+                super.handleModelUpdate(key, value);
+                break;
+        }
+    }
+
+    // Helper methods matching GUI functionality
+    private Map<String, Object> getYourShipBoardData() {
+        Map<String, Object> localModel = gameTUI.getLocalModel();
+        return (Map<String, Object>) localModel.get("your_ship_board");
+    }
+
+    private Map<String, Integer> safeCastToStringIntegerMap(Object obj) {
+        if (obj instanceof Map) {
+            try {
+                return (Map<String, Integer>) obj;
+            } catch (ClassCastException e) {
+                return new HashMap<>();
+            }
+        }
+        return new HashMap<>();
+    }
+
+    private List<int[]> safeCastToIntArrayList(Object obj) {
+        if (obj == null) {
+            return new ArrayList<>();
+        }
+
+        if (!(obj instanceof List)) {
+            return new ArrayList<>();
+        }
+
+        try {
+            List<?> list = (List<?>) obj;
+            List<int[]> result = new ArrayList<>();
+
+            for (Object item : list) {
+                if (item instanceof int[]) {
+                    result.add((int[]) item);
+                } else if (item instanceof String) {
+                    try {
+                        String str = (String) item;
+                        str = str.replace("[", "").replace("]", "").trim();
+                        String[] parts = str.split(",");
+                        if (parts.length == 2) {
+                            int x = Integer.parseInt(parts[0].trim());
+                            int y = Integer.parseInt(parts[1].trim());
+                            result.add(new int[]{x, y});
+                        }
+                    } catch (NumberFormatException e) {
+                        // Skip invalid coordinate strings
+                    }
+                } else if (item instanceof List) {
+                    try {
+                        List<?> coordList = (List<?>) item;
+                        if (coordList.size() == 2 &&
+                                coordList.get(0) instanceof Number &&
+                                coordList.get(1) instanceof Number) {
+                            int x = ((Number) coordList.get(0)).intValue();
+                            int y = ((Number) coordList.get(1)).intValue();
+                            result.add(new int[]{x, y});
+                        }
+                    } catch (Exception e) {
+                        // Skip invalid coordinate lists
+                    }
+                }
+            }
+
+            return result;
+
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
+    }
+}

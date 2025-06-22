@@ -32,9 +32,8 @@ public class TUIMainGamePane {
         statePanes.put("CHECKTURN", new TUICheckTurnPane(gameTUI, globalInputHandler));
         statePanes.put("REWARD", new TUIRewardPane(gameTUI, globalInputHandler));
 
-        // TODO: Implement these remaining panes when needed
-        // statePanes.put("TURN", new TUITurnPane(gameTUI, globalInputHandler));
-        // statePanes.put("ACTIVATE", new TUIActivatePane(gameTUI, globalInputHandler));
+         statePanes.put("TURN", new TUITurnPane(gameTUI, globalInputHandler));
+         statePanes.put("ACTIVATE", new TUIActivatePane(gameTUI, globalInputHandler));
     }
 
     public void showState(String state) {
