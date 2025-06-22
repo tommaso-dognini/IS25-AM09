@@ -4,14 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/sequence_card_placement.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_card_placement.puml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/sequence_connection_lobby.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_connection_lobby.puml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/sequence_endgame_scoring.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_endgame_scoring.puml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/sequence_game_state_transitions.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_game_state_transitions.puml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/Deck.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/Deck.java" afterDir="false" />
-    </list>
+    <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -364,14 +357,6 @@
       </list>
     </recent_temporary>
   </component>
-  <component name="SharedIndexes">
-    <attachedChunks>
-      <set>
-        <option value="bundled-jdk-9823dce3aa75-28b599e66164-intellij.indexing.shared.core-IU-242.22855.74" />
-        <option value="bundled-js-predefined-d6986cc7102b-5c90d61e3bab-JavaScript-IU-242.22855.74" />
-      </set>
-    </attachedChunks>
-  </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
@@ -511,6 +496,7 @@
       <workItem from="1750493854651" duration="1312000" />
       <workItem from="1750586192596" duration="387000" />
       <workItem from="1750586608753" duration="5148000" />
+      <workItem from="1750603500207" duration="747000" />
     </task>
     <servers />
   </component>
