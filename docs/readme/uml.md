@@ -159,29 +159,6 @@ Game -> ObserverManager: gameEnded()
                     └─────────────────────────┘
 ```
 
-## Analisi delle Relazioni
-
-### 1. **Dependency Injection**
-- `GameController` riceve `Game` instance
-- `VirtualView` implementations inject connection specifics
-- `CommandFactory` creates commands based on message type
-
-### 2. **Composition vs Aggregation**
-- `Game` **composes** `State` (lifecycle tied)
-- `GameManager` **aggregates** `GameController` instances
-- `Player` **composes** `ShipBoard` and components
-
-### 3. **Interface Segregation**
-- `VirtualView` interface for client communication
-- `VirtualServer` interface for server communication
-- `Command` interface for action execution
-- `State` abstract class for game phases
-
-### 4. **Observer Relationships**
-- `ObserverManager` maintains list of `VirtualView` observers
-- `Game` notifies `ObserverManager` of state changes
-- Broadcast vs Point-to-point messaging patterns
-
 ## Metriche UML
 
 ### Complessità Strutturale
@@ -190,18 +167,6 @@ Game -> ObserverManager: gameEnded()
 - **Sealed Classes**: ShipComponent, Card hierarchy per type safety
 - **Pattern implementati**: 8 principali (MVC, State, Command, Observer, Factory, Singleton, Proxy, Template Method)
 - **Livelli di astrazione**: 4 (Model, View, Controller, Communication)
-
-### Accoppiamento
-- **Alto accoppiamento**: Model interno con Game-State-Player relationships
-- **Basso accoppiamento**: Communication layer con VirtualView/VirtualServer abstractions  
-- **Zero coupling**: Client implementations completamente intercambiabili (Socket vs RMI)
-- **Dependency Injection**: GameController riceve Game instance
-
-### Coesione
-- **Alta coesione**: Package-based organization con responsabilità distinte
-- **Single Responsibility**: GameManager per server management, GameController per game logic
-- **Separazione concerns**: Networking, Game Logic, UI sono completamente separati
-- **Command isolation**: Ogni command ha una singola responsabilità specifica
 
 ---
 

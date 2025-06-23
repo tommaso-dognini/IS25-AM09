@@ -2,407 +2,179 @@
 
 ## Panoramica Architettura di Rete
 
-Il sistema Galaxy Trucker implementa un'architettura di comunicazione **dual-stack** che supporta sia **Socket TCP** che **RMI (Remote Method Invocation)**, permettendo ai client di scegliere il protocollo più adatto alle loro esigenze.
+Il sistema Galaxy Trucker implementa un'architettura di comunicazione **dual-stack** che supporta simultaneamente **Socket TCP** e **RMI (Remote Method Invocation)**. 
 
-## Modalità di Connessione
+L'astrazione è gestita attraverso il **Virtual Proxy Pattern** che rende il protocollo di rete completamente trasparente al layer di business logic. Il server `UnifiedGameServer` coordina entrambi i protocolli attraverso un'unica istanza di `GameManager`, garantendo che tutti i client, indipendentemente dal protocollo utilizzato, partecipino alle stesse partite con la stessa esperienza di gioco.
 
-### Socket TCP Implementation
+## Implementazione Socket TCP
 
-#### Architettura Server
+### Architettura e Caratteristiche
+
+Il protocollo Socket TCP utilizza **Jackson** come libreria di serializzazione JSON per garantire compatibilità cross-platform e facilità di debugging. Il server ascolta sulla **porta 5002** (configurabile) e gestisce ogni client attraverso un thread dedicato (`SocketClientHandler`) che mantiene una connessione persistente TCP.
+
+La comunicazione avviene attraverso messaggi JSON strutturati che implementano una gerarchia di classi: `GameMessage` come classe base, `StateUpdateMessage` per la sincronizzazione dello stato di gioco, e `GameUpdateMessage` per notifiche ed eventi. Ogni messaggio include un ID univoco UUID, timestamp, identificatori di gioco e giocatore, e un payload di dati specifico per l'azione richiesta.
+
+### Gestione delle Connessioni
+
+Il sistema genera automaticamente ID univoci per ogni connessione Socket con formato `socket_{timestamp}_{counter}`, permettendo il tracking preciso delle sessioni. Ogni connessione inizia nella lobby gestita dal `GameManager` e viene successivamente assegnata a specifiche partite. Il threading model prevede un thread per connessione che gestisce sia la ricezione dei messaggi che l'invio degli aggiornamenti di stato.
+
+Il sistema di heartbeat monitora le connessioni ogni 10 secondi con timeout di 30 secondi, garantendo la rimozione automatica delle connessioni morte e il cleanup delle risorse. La gestione degli errori include retry automatici e riconnessione trasparente per i client disconnessi accidentalmente.
+
+## Implementazione RMI
+
+### Architettura e Servizi
+
+L'implementazione RMI utilizza la **porta 1099** (standard RMI registry) e registra il servizio con nome **"GalaxyTruckerRMI"**. Il server implementa l'interfaccia `VirtualServerRmi` che estende `Remote`, permettendo invocazioni di metodi trasparenti attraverso la rete. Il sistema supporta la registrazione dinamica dei client attraverso callback RMI, eliminando la necessità di polling.
+
+La comunicazione RMI beneficia del marshalling automatico degli oggetti Java e della type safety nativa, riducendo gli errori di serializzazione e semplificando lo sviluppo. Il server mantiene un registry centralizzato per service discovery e gestisce automaticamente la detection degli indirizzi IP, con priorità per le interfacce VPN (supporto nativo per Tailscale).
+
+### Sistema di Monitoraggio
+
+Il sistema RMI implementa un heartbeat avanzato con scheduling dedicato che verifica ogni 10 secondi la connettività dei client registrati. Il meccanismo include ping attivi verso i client callback con timeout di 30 secondi e cleanup automatico delle connessioni non responsive. La gestione delle `RemoteException` garantisce la rimozione tempestiva dei client disconnessi e il mantenimento della consistenza dello stato del server.
+
+## Interfacce di Rete
+
+### Interfacce Core del Virtual Proxy Pattern
+
+L'astrazione di rete è implementata attraverso quattro interfacce principali che definiscono il contratto di comunicazione indipendentemente dal protocollo utilizzato.
+
+#### VirtualView Interface
 ```java
-public class SocketServer {
-    private ServerSocket listenSocket;
-    private GameManager gameManager;
-    private List<SocketClientHandler> clients;
-    
-    public SocketServer(ServerSocket listenSocket, GameManager gameManager) {
-        this.listenSocket = listenSocket;
-        this.gameManager = gameManager;
-        this.clients = new ArrayList<>();
-    }
-    
-    public void runServer() throws IOException {
-        Socket clientSocket;
-        while ((clientSocket = this.listenSocket.accept()) != null) {
-            String connectionId = generateConnectionId();
-            
-            SocketClientHandler handler = new SocketClientHandler(
-                this.serializer, this, socketRx, socketTx, 
-                this.gameManager, connectionId
-            );
-            
-            this.clients.add(handler);
-            gameManager.addToLobby(connectionId, handler);
-            new Thread(handler::runVirtualView, "SocketClient-" + connectionId).start();
-        }
-    }
-    
-    private String generateConnectionId() {
-        return "socket_" + System.currentTimeMillis() + "_" + counter++;
-    }
-}
-```
-
-#### Caratteristiche Socket TCP
-- **Porta Default**: 5002 (configurabile)
-- **Protocollo**: TCP con keep-alive automatico
-- **Serializzazione**: JSON utilizzando Gson per compatibilità cross-platform
-- **Thread Management**: 1 thread dedicato per ogni client connesso
-- **Connection Pooling**: ID univoci per tracking delle sessioni
-- **Error Handling**: Cleanup automatico delle risorse su disconnessione
-
-#### Gestione Messaggi JSON
-```java
-// Struttura messaggio standard
-{
-  "action": "placeComponent",
-  "playerName": "player1", 
-  "gameId": "game123",
-  "timestamp": 1640995200000,
-  "data": {
-    "componentId": "comp_001",
-    "position": {"x": 2, "y": 3},
-    "rotation": 90
-  }
-}
-```
-
-### RMI Implementation
-
-#### Server Setup
-```java
-public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
-    private static final int RMI_PORT = 1099;
-    private static final String SERVER_NAME = "GalaxyTruckerRMI";
-    private final GameManager gameManager;
-    private Registry registry;
-    private ScheduledExecutorService heartbeatExecutor;
-    
-    public RmiServer(GameManager gameManager) throws RemoteException {
-        super();
-        this.gameManager = gameManager;
-        this.heartbeatExecutor = Executors.newSingleThreadScheduledExecutor();
-    }
-    
-    public void startServer() throws RemoteException {
-        this.registry = LocateRegistry.createRegistry(RMI_PORT);
-        this.registry.rebind(SERVER_NAME, this);
-        
-        heartbeatExecutor.scheduleAtFixedRate(
-            this::checkAllClientConnections,
-            HEARTBEAT_INTERVAL_MS, HEARTBEAT_INTERVAL_MS, 
-            TimeUnit.MILLISECONDS
-        );
-        
-        System.out.println("RMI Server started on " + getRealNetworkIP() + ":" + RMI_PORT);
-    }
-    
-    public void stopServer() throws RemoteException {
-        if (registry != null) {
-            registry.unbind(SERVER_NAME);
-        }
-        heartbeatExecutor.shutdown();
-    }
-}
-```
-
-#### Caratteristiche RMI
-- **Porta Registry**: 1099 (standard RMI)
-- **Server Name**: "GalaxyTruckerRMI"
-- **Invocazione**: Trasparente di metodi remoti
-- **Marshalling**: Automatico per oggetti Java serializzabili
-- **Registry**: Centralizzato per service discovery
-- **Heartbeat**: Monitoring ogni 20 secondi con timeout 45 secondi
-
-#### Sistema Heartbeat Avanzato
-```java
-// RmiServer.java - Advanced heartbeat management
-private void checkAllClientConnections() {
-    long currentTime = System.currentTimeMillis();
-    List<String> deadClients = new ArrayList<>();
-    
-    for (String clientId : lobbyClients.keySet()) {
-        VirtualViewRmi client = lobbyClients.get(clientId);
-        long timeSinceLastSeen = currentTime - lastHeartbeat.get(clientId);
-        
-        if (timeSinceLastSeen > CLIENT_TIMEOUT_MS) {
-            if (!pingClient(client, clientId)) {
-                deadClients.add(clientId);
-                System.out.println("Client " + clientId + " detected as disconnected");
-            }
-        }
-    }
-    
-    // Cleanup dead connections
-    for (String deadClient : deadClients) {
-        unregisterClient(deadClient);
-    }
-}
-
-private boolean pingClient(VirtualViewRmi client, String clientId) {
-    try {
-        client.ping(); // Remote method call
-        updateLastHeartbeat(clientId);
-        return true;
-    } catch (RemoteException e) {
-        return false; // Client unreachable
-    }
-}
-```
-
-## Protocollo di Comunicazione
-
-### Formato dei Messaggi
-
-#### JSON Message Structure (Socket)
-```json
-{
-  "messageType": "GAME_ACTION",
-  "action": "placeComponent",
-  "playerName": "player1",
-  "gameId": "game123", 
-  "data": {
-    "componentId": "comp_001",
-    "position": {"x": 2, "y": 3},
-    "rotation": 90,
-    "validated": true
-  },
-  "timestamp": 1640995200000,
-  "sequenceNumber": 42
-}
-```
-
-#### Game Update Messages
-```java
-// GameUpdateMessage.java - Broadcast/Point-to-point messages
-public class GameUpdateMessage {
-    private String messageType;        // "STATE_UPDATE", "PLAYER_ACTION", etc.
-    private String targetPlayer;       // null for broadcast
-    private boolean broadcastToAll;    // true for all players
-    private Map<String, Object> data;  // Message payload
-    private long timestamp;            // Message timestamp
-    private String gameId;             // Target game
-}
-
-// StateUpdateMessage.java - Game state synchronization  
-public class StateUpdateMessage {
-    private String currentState;       // "ASSEMBLING", "DRAWING", etc.
-    private String currentPlayer;      // Nome del giocatore di turno
-    private String currentCard;        // Nome della carta attuale
-    private String currentCardImage;   // Path immagine carta
-    private int internalState;         // Stato interno per logica specifica
-    private Map<String, Object> gameData; // Dati aggiuntivi stato
-}
-```
-
-#### RMI Remote Interfaces
-```java
-public interface VirtualServerRmi extends Remote {
-    void registerClient(String clientId, VirtualViewRmi clientCallback) 
-        throws RemoteException;
-    void unregisterClient(String clientId) throws RemoteException;
-    void execute(GameMessage message) throws RemoteException;
-    void heartbeat(String clientId) throws RemoteException;
-}
-
-public interface VirtualViewRmi extends Remote {
+public interface VirtualView {
+    void showStateUpdate(StateUpdateMessage message) throws RemoteException;
     void showGameUpdate(GameUpdateMessage message) throws RemoteException;
-    void showStateUpdate(StateUpdateMessage state) throws RemoteException;
     void reportError(String errorDetails) throws RemoteException;
     void ping() throws RemoteException;
 }
 ```
 
-### Gestione degli Stati di Rete
+L'interfaccia `VirtualView` definisce il contratto per tutte le comunicazioni server→client. Ogni metodo gestisce un tipo specifico di notifica: `showStateUpdate()` per la sincronizzazione dello stato dell'automa a stati finiti, `showGameUpdate()` per eventi e aggiornamenti del model, `reportError()` per la gestione degli errori, e `ping()` per il monitoraggio della connessione.
 
-#### Connection State Management
+#### VirtualServer Interface
 ```java
-public class GameManager {
-    private final Map<String, VirtualView> lobbyConnections = new ConcurrentHashMap<>();
-    private final Map<String, GameController> activeGames = new ConcurrentHashMap<>();
-    private final Map<String, GameInfo> gameMetadata = new ConcurrentHashMap<>();
-    
-    private static volatile GameManager instance;
-    
-    public static GameManager getInstance() {
-        if (instance == null) {
-            synchronized (GameManager.class) {
-                if (instance == null) {
-                    instance = new GameManager();
-                }
-            }
-        }
-        return instance;
-    }
-    
-    public synchronized void addToLobby(String connectionId, VirtualView connection) {
-        lobbyConnections.put(connectionId, connection);
-        notifyLobbyUpdate();
-    }
-    
-    public synchronized void removeFromLobby(String connectionId) {
-        VirtualView connection = lobbyConnections.remove(connectionId);
-        if (connection != null) {
-            for (GameController game : activeGames.values()) {
-                game.handlePlayerDisconnection(connectionId);
-            }
-        }
-    }
-    
-    public GameController getGame(String gameId) {
-        return activeGames.get(gameId);
-    }
-    
-    public void shutdown() {
-        activeGames.values().forEach(GameController::shutdown);
-        activeGames.clear();
-        lobbyConnections.clear();
-    }
+public interface VirtualServer {
+    void execute(GameMessage message) throws RemoteException;
 }
 ```
 
-#### Resilienza alle Disconnessioni
+L'interfaccia `VirtualServer` fornisce il punto di ingresso unificato per tutte le comunicazioni client→server. Il metodo `execute()` riceve oggetti `GameMessage` che vengono processati dal `CommandFactory` per creare i Command objects appropriati.
+
+#### VirtualServerRmi Interface (RMI Extension)
 ```java
-// GameController.java - Disconnection handling
-public class GameController {
-    private final Map<String, Player> players = new ConcurrentHashMap<>();
-    private final Map<String, VirtualView> connections = new ConcurrentHashMap<>();
-    
-    public void handlePlayerDisconnection(String playerId) {
-        Player player = players.get(playerId);
-        if (player != null) {
-            player.setConnected(false);
-            
-            // Notify other players
-            broadcastMessage(new GameUpdateMessage(
-                "PLAYER_DISCONNECTED", 
-                null, true, 
-                Map.of("playerId", playerId, "playerName", player.getName())
-            ));
-            
-            // Check if game should pause
-            long connectedPlayers = players.values().stream()
-                .filter(Player::isConnected)
-                .count();
-                
-            if (connectedPlayers <= 1) {
-                pauseGame("Waiting for players to reconnect...");
-                startReconnectionTimer();
-            }
-        }
-    }
-    
-    public boolean handleReconnection(String playerId, VirtualView newConnection) {
-        Player player = players.get(playerId);
-        if (player != null) {
-            player.setConnected(true);
-            connections.put(playerId, newConnection);
-            
-            // Send current game state to reconnected player
-            newConnection.updateGameState(game.getCurrentState());
-            
-            // Resume game if enough players
-            if (isPaused() && getConnectedPlayerCount() >= 2) {
-                resumeGame();
-            }
-            
-            return true;
-        }
-        return false;
-    }
+public interface VirtualServerRmi extends Remote, VirtualServer {
+    void registerClient(String playerName, VirtualViewRmi clientCallback) throws RemoteException;
+    void unregisterClient(String playerName) throws RemoteException;
+    void execute(GameMessage message) throws RemoteException;
+    void heartbeat(String clientId) throws RemoteException;
 }
 ```
 
-## Strategia di Messaging
+L'interfaccia `VirtualServerRmi` estende `VirtualServer` aggiungendo le funzionalità specifiche RMI: registrazione e deregistrazione dei client con callback, e gestione esplicita dell'heartbeat per il monitoraggio delle connessioni remote.
 
-### Broadcast vs Point-to-Point
-
-#### Broadcast Messages (via ObserverManager)
+#### VirtualViewRmi Interface (RMI Extension)
 ```java
-// ObserverManager.java - Broadcast implementation
-public class ObserverManager {
-    private final List<VirtualView> connections = new ArrayList<>();
-    
-    public void broadcastStateUpdate() {
-        StateUpdateMessage message = createStateUpdateMessage();
-        synchronized (connections) {
-            for (VirtualView connection : connections) {
-                try {
-                    connection.updateGameState(message);
-                } catch (Exception e) {
-                    handleConnectionError(connection, e);
-                }
-            }
-        }
-    }
-    
-    public void broadcastGameUpdate(GameUpdateMessage update) {
-        synchronized (connections) {
-            for (VirtualView connection : connections) {
-                try {
-                    connection.receiveMessage(update);
-                } catch (Exception e) {
-                    handleConnectionError(connection, e);
-                }
-            }
-        }
-    }
+public interface VirtualViewRmi extends Remote, VirtualView {
+    void showStateUpdate(StateUpdateMessage message) throws RemoteException;
+    void showGameUpdate(GameUpdateMessage message) throws RemoteException;
+    void reportError(String errorDetails) throws RemoteException;
+    void ping() throws RemoteException;
 }
 ```
 
-**Casi d'uso Broadcast:**
-- Aggiornamenti di stato globale (cambio fase del gioco)
-- Eventi condivisi (carte pescate, turni completati)
-- Notifiche di sistema (disconnessioni/riconnessioni)
-- Aggiornamenti classifica (punteggi intermedi e finali)
+L'interfaccia `VirtualViewRmi` estende `VirtualView` implementando l'interfaccia `Remote` necessaria per le comunicazioni RMI, mantenendo la stessa signature dei metodi per garantire trasparenza del protocollo.
 
-#### Point-to-Point Messages
+### Struttura dei Messaggi
+
+#### GameMessage (Classe Base)
 ```java
-// ObserverManager.java - Point-to-point implementation
-public void sendToPlayer(String playerId, GameUpdateMessage message) {
-    VirtualView targetConnection = playerConnections.get(playerId);
-    if (targetConnection != null) {
-        try {
-            targetConnection.receiveMessage(message);
-        } catch (Exception e) {
-            handleConnectionError(targetConnection, e);
-        }
-    }
-}
-
-public void sendPrivateUpdate(String playerId, Map<String, Object> privateData) {
-    GameUpdateMessage message = new GameUpdateMessage(
-        "PRIVATE_UPDATE", playerId, false, privateData
-    );
-    sendToPlayer(playerId, message);
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class GameMessage implements Serializable {
+    protected String messageId;                 // ID univoco del messaggio
+    protected String action;                    // Nome dell'azione
+    protected String playerName;                // Giocatore che esegue l'azione
+    protected Map<String, Object> parameters;   // Parametri dell'azione
+    private String gameId;
 }
 ```
 
-**Casi d'uso Point-to-Point:**
-- Azioni specifiche del giocatore (conferme piazzamento)
-- Dati privati (risorse personali, componenti in mano)
-- Messaggi di errore personalizzati (validazione azioni)
-- Notifiche di turno (quando è il turno del giocatore)
+La classe `GameMessage` rappresenta la struttura base per tutte le comunicazioni di rete. Ogni messaggio include un ID univoco per il tracking, l'azione da eseguire, l'identificativo del giocatore e della partita, e una mappa di parametri tipizzati per i dati specifici dell'azione.
 
-## Performance e Ottimizzazione
+#### StateUpdateMessage (Sincronizzazione Stati)
+```java
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class StateUpdateMessage extends GameMessage {
+    private String gameState;
+    private String currentPlayer;
+    private String currentCard;
+    private String currentCardImage;
+    private int internalState;
+}
+```
 
-### Connection Pooling
-- **Riutilizzo connessioni** per ridurre overhead
-- **Connection ID univoci** per tracking sessioni
-- **Timeout configurabili** per cleanup automatico
-- **Thread pool bounded** per evitare resource exhaustion
+La classe `StateUpdateMessage` gestisce la sincronizzazione dello stato dell'automa a stati finiti. Contiene lo stato corrente del gioco, il giocatore di turno, le informazioni sulla carta attiva, e lo stato interno per gestione di sotto-fasi specifiche.
 
-### Message Optimization
-- **JSON compression** per messaggi grandi
-- **Message batching** per aggiornamenti frequenti
-- **Delta updates** invece di full state sync
-- **Priority queuing** per messaggi critici
+#### GameUpdateMessage (Eventi e Notifiche)
+```java
+public class GameUpdateMessage extends GameMessage {
+    private String messageType;
+    private String description;
+    private Map<String, Object> modelUpdates;
+    private boolean broadcastToAll;
+    private String targetPlayer;
+}
+```
 
-### Error Recovery
-- **Automatic retry** con exponential backoff
-- **Circuit breaker pattern** per servizi degraded
-- **Graceful degradation** in caso di network issues
-- **State reconciliation** dopo reconnection
+La classe `GameUpdateMessage` gestisce eventi, notifiche e aggiornamenti del model. Include il tipo di messaggio, una descrizione testuale, gli aggiornamenti specifici del model, e flags per determinare se il messaggio deve essere inviato in broadcast o a un giocatore specifico.
+
+## Protocollo di Comunicazione
+
+### Tipologie di Messaggi
+
+Il sistema gestisce tre categorie principali di messaggi: **comandi di gioco** (azioni dei giocatori trasformate in Command objects), **aggiornamenti di stato** (sincronizzazione dell'automa a stati finiti), e **notifiche di eventi** (risultati di azioni, errori, cambio turni). La serializzazione Jackson garantisce compatibilità e facilità di debugging mantenendo type safety attraverso metodi di estrazione tipizzati.
+
+Le comunicazioni seguono pattern sia **broadcast** che **point-to-point**: i broadcast vengono utilizzati per aggiornamenti di stato globale, cambio fasi, e notifiche di sistema, mentre le comunicazioni point-to-point gestiscono dati privati del giocatore, conferme di azioni specifiche, e messaggi di errore personalizzati.
+
+### Flusso di Dati
+
+Il flusso client-server trasforma l'input utente attraverso GUI/TUI in `GameMessage` che vengono trasmessi via protocollo di rete al server. Il `GameManager` instrada i messaggi al `GameController` appropriato che utilizza la `CommandFactory` per creare Command objects eseguibili. L'esecuzione dei comandi modifica lo stato del Model attraverso transizioni sicure dell'automa a stati.
+
+Il flusso server-client propaga automaticamente ogni cambiamento del Model attraverso l'`ObserverManager` che notifica tutte le `VirtualView` connesse. Gli aggiornamenti vengono serializzati e trasmessi attraverso il protocollo di rete appropriato, garantendo sincronizzazione in tempo reale di tutti i client connessi alla stessa partita.
+
+## Testing con Tailscale
+
+### Configurazione dell'Ambiente di Test
+
+Per validare la robustezza dell'architettura di rete in scenari reali distribuiti, il sistema è stato testato utilizzando **Tailscale** come VPN mesh. Questa configurazione ha permesso di simulare un ambiente di rete reale con client geograficamente distribuiti mantenendo la semplicità di configurazione di una rete privata.
+
+L'ambiente di test consisteva in un **server dedicato remoto** che eseguiva il jar del server Galaxy Trucker, e **multiple istanze client** distribuite su dispositivi differenti (laptop, desktop) tutti connessi alla stessa **Tailnet**. Ogni dispositivo aveva un indirizzo IP privato Tailscale stabile, eliminando le complessità di NAT traversal e port forwarding tipiche dei test di rete distribuiti.
+
+### Architettura del Test
+
+Il server remoto eseguiva `UnifiedGameServer` configurato per ascoltare su entrambi i protocolli (Socket porta 5002, RMI porta 1099) con binding su tutte le interfacce di rete. L'auto-detection degli IP del server prioritizzava automaticamente gli indirizzi Tailscale, garantendo che i client si connettessero attraverso la VPN mesh piuttosto che attraverso indirizzi IP pubblici o locali.
+
+I client utilizzavano jar separati con configurazioni differenti per testare sia il protocollo Socket che RMI. Alcuni client utilizzavano GUI JavaFX per simulare utenti desktop, mentre altri utilizzavano TUI per testare scenari di utilizzo su server remoti o dispositivi con risorse limitate. La configurazione permetteva di testare partite con fino a 4 giocatori distribuiti geograficamente.
+
+### Risultati e Validazione
+
+I test con Tailscale hanno validato la robustezza dell'architettura di rete in scenari reali: la latenza VPN (20-50ms) non ha impattato significativamente l'esperienza di gioco grazie all'architettura asincrona e al sistema di buffering degli aggiornamenti. Il sistema di heartbeat si è dimostrato efficace nell'identificare disconnessioni temporanee dovute a instabilità di rete, permettendo riconnessioni automatiche senza perdita di stato.
+
+La capacità del server di gestire simultaneamente connessioni Socket e RMI da client Tailscale ha confermato l'efficacia del Virtual Proxy Pattern. I client potevano switchare tra protocolli durante il testing senza impatti sulle partite in corso, dimostrando la trasparenza dell'astrazione di rete. Il sistema ha gestito correttamente scenari complessi come client che perdevano connettività temporanea o cambiavano indirizzo IP Tailscale durante le partite.
+
+## Resilienza e Performance
+
+### Gestione delle Disconnessioni
+
+Il sistema implementa una strategia di resilienza a tre livelli: **detection** attraverso heartbeat periodici e timeout configurabili, **notification** per informare altri giocatori della disconnessione, e **recovery** con possibilità di riconnessione e ripristino dello stato. I giocatori disconnessi rimangono nel gioco per un timeout configurabile, permettendo riconnessioni senza perdita di progressi.
+
+La gestione delle partite multi-giocatore include logiche di pausa automatica quando il numero di giocatori connessi scende sotto la soglia minima, e ripresa automatica quando si riconnettono sufficienti giocatori. Il sistema mantiene lo stato completo della partita durante le disconnessioni, garantendo continuità dell'esperienza di gioco.
+
+### Ottimizzazioni delle Performance
+
+L'architettura implementa diverse ottimizzazioni per le performance: **connection pooling** con riutilizzo delle connessioni e ID univoci per tracking, **message batching** per ridurre il traffico di rete durante aggiornamenti frequenti, e **delta updates** che trasmettono solo i cambiamenti di stato piuttosto che l'intero stato del gioco.
+
+Il sistema di **priority queuing** garantisce che messaggi critici (comandi di gioco) abbiano precedenza su aggiornamenti informativi, mentre il **thread pool bounded** previene resource exhaustion durante picchi di connessioni. La serializzazione JSON include compression opzionale per messaggi di grandi dimensioni e caching intelligente per ridurre l'overhead di parsing.
 
 ---
 

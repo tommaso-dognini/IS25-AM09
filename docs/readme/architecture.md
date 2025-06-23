@@ -2,7 +2,7 @@
 
 ## Panoramica ad Alto Livello
 
-Il sistema Galaxy Trucker è organizzato secondo il pattern **Model-View-Controller (MVC)** con le seguenti componenti principali:
+Il sistema Galaxy Trucker implementa un'architettura **Model-View-Controller (MVC)** distribuita che supporta comunicazione multi-protocollo (Socket TCP e RMI) per il gioco da tavolo Galaxy Trucker. L'architettura è progettata per gestire partite multiple simultanee attraverso un automa a stati finiti robusto e un sistema di comandi estensibile.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -53,42 +53,37 @@ Il sistema Galaxy Trucker è organizzato secondo il pattern **Model-View-Control
 
 ## Design Patterns Implementati
 
+L'architettura integra sette design patterns che collaborano per fornire un sistema robusto, estensibile e maintainable.
+
 ### 1. **Model-View-Controller (MVC)**
 **Implementazione:**
-- **Model**: `Game` con `State` interface, `Player`, `Cards`, `ShipComponents`
-- **View**: `VirtualView` interface con `showStateUpdate`, `showGameUpdate`, `reportError`
-- **Controller**: `GameController` con `CommandFactory` e `CommandHistory`
+- **Model**: `Game` gestisce lo stato centrale con interfaccia `State`, entità `Player`, `Cards`, `ShipComponents`
+- **View**: `VirtualView` interface con metodi `showStateUpdate()`, `showGameUpdate()`, `reportError()` per l'astrazione della comunicazione
+- **Controller**: `GameController` coordina `CommandFactory` e `CommandHistory` per l'elaborazione dei comandi
 
 **Vantaggi:**
-- Separazione netta delle responsabilità
-- Testabilità migliorata per ogni layer
-- Supporto per multiple view senza modifiche al Model
-- Facilità di manutenzione e estensibilità
+La separazione MVC permette sviluppo parallelo dei componenti, testing isolato di ogni layer, e supporto simultaneo per interfacce GUI/TUI senza modifiche al Model. Ogni layer ha responsabilità specifiche che facilitano manutenzione ed estensioni future.
 
 ### 2. **State Pattern (Automa a Stati Finiti)**
 **Implementazione:**
-- `State` interface con metodi per ogni azione possibile
-- 10 stati concreti: `WaitingState`, `AssemblingState`, `ShipCheckingState`, `InhabitantsPlacingState`, `DrawingState`, `ActivateState`, `TurnState`, `CheckTurnState`, `RewardState`, `LeaveState`
-- Transizioni gestite dal context `Game`
+Il cuore del gameplay è gestito da un automa a stati finiti che implementa il State Pattern attraverso:
+- `State` interface astratta con metodi per ogni azione di gioco possibile
+- **10 stati concreti** che rappresentano le fasi del gioco: `WaitingState` (attesa giocatori), `AssemblingState` (costruzione navi), `ShipCheckingState` (verifica navi), `InhabitantsPlacingState` (posizionamento equipaggio), `DrawingState` (pesca carte), `ActivateState` (attivazione effetti), `TurnState` (turno di gioco), `CheckTurnState` (controllo turno), `RewardState` (assegnazione ricompense), `LeaveState` (fine partita)
+- Transizioni sicure gestite dal context `Game` con validazione delle precondizioni
 
 **Vantaggi:**
-- Gestione chiara e sicura delle fasi di gioco
-- Eliminazione di condizionali complessi
-- Facilità di aggiunta di nuovi stati
-- Debugging semplificato delle transizioni
+L'automa garantisce che il flusso di gioco rispetti sempre le regole, elimina la necessità di condizionali complesse per gestire le fasi, e fornisce un framework estensibile per aggiungere nuove meccaniche di gioco.
 
 ### 3. **Command Pattern**
 **Implementazione:**
-- Classe astratta `Command` con metodo `execute()`
-- `CommandFactory` per la creazione dinamica basata su `GameMessage`
-- `CommandHistory` per la gestione dei comandi
-- 52+ comandi specifici
+Il sistema di comandi trasforma ogni azione del giocatore in un oggetto Command eseguibile:
+- Classe astratta `Command` con metodo `execute()` standardizzato
+- `CommandFactory` per la creazione dinamica di comandi basata sui `GameMessage` ricevuti dalla rete
+- `CommandHistory` per la gestione della coda e tracciamento dei comandi
+- **53 comandi specifici** come `PlaceComponentCommand`, `RotateHandlingComponentCommand`, `AcceptRewardCommand` che implementano ogni azione possibile
 
 **Vantaggi:**
-- Disaccoppiamento tra richiesta e esecuzione
-- Facilità di logging e debugging
-- Sistema di comandi estensibile
-- Esecuzione centralizzata tramite `GameController`
+Il pattern Command disaccoppia completamente le richieste dalla loro esecuzione, permettendo logging dettagliato per debugging, sistema facilmente estensibile per nuove azioni, e gestione centralizzata attraverso il `GameController` che garantisce consistenza dello stato.
 
 ### 4. **Observer Pattern**
 **Implementazione:**
@@ -127,25 +122,15 @@ Il sistema Galaxy Trucker è organizzato secondo il pattern **Model-View-Control
 
 ### 7. **Virtual Proxy Pattern**
 **Implementazione:**
-- `VirtualView`: Astrazione del client a livello di comunicazione di rete
+- `VirtualView`: Astrazione del client a livello server
 - `VirtualViewSocket` e `VirtualViewRmi`: Implementazioni specifiche
-- `VirtualServer`: Astrazione del server a livello di comunicazione di rete
+- `VirtualServer`: Astrazione del server a livello client
 - `VirtualServerSocket` e `VirtualServerRmi`: Implementazioni specifiche
 
 **Vantaggi:**
 - Trasparenza della tecnologia di rete utilizzata
 - Facilità di switching tra Socket e RMI
 - Gestione uniforme degli errori di rete
-
-### 8. **Template Method Pattern**
-**Implementazione:**
-- Metodi astratti negli stati per azioni comuni
-- Workflow standardizzato per le transizioni di stato
-
-**Vantaggi:**
-- Riutilizzo del codice comune
-- Consistenza nel comportamento degli stati
-- Facilità di manutenzione
 
 ## Struttura del Progetto
 
@@ -251,9 +236,6 @@ GameManager (Singleton) → Multiple GameController instances → Independent Ga
 
 ### Resilienza
 - **Reconnection logic** per client disconnessi
-- **Error recovery** e rollback per azioni non valide
-- **Data integrity** checks per messaggi corrotti
-- **Graceful degradation** in caso di errori di rete
 
 ---
 
