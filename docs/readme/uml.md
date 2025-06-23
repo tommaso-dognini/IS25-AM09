@@ -11,35 +11,37 @@ Il progetto Galaxy Trucker include una serie completa di diagrammi UML che docum
 - **Descrizione**: Visione ad alto livello dell'architettura MVC
 - **Contiene**: 
   - Relazioni tra Model, View e Controller
-  - Flusso di dati principale
-  - Separazione delle responsabilità
+  - GameManager singleton pattern
+  - Flusso di dati e controllo
+  - Separazione delle responsabilità tra layer
 
-### 2. **Modello del Dominio**
-- **File**: [UML_Model_GalaxyTrucker.puml](../UML_Model_GalaxyTrucker.puml)
-- **Descrizione**: Dettaglio completo del layer Model
+### 2. **Architettura del Server**
+- **File**: [UML_Server_GalaxyTrucker.puml](../UML_Server_GalaxyTrucker.puml)
+- **Descrizione**: Dettaglio completo dell'architettura server-side
 - **Contiene**:
-  - Entità di gioco (Player, Game, Cards, Components)
-  - Relazioni tra oggetti del dominio
-  - Stati del gioco e transizioni
-  - Algoritmi di scoring e validazione
+  - UnifiedGameServer con dual-stack networking
+  - GameManager singleton con ConcurrentHashMap collections
+  - GameController con game level support (1 or 2)
+  - Model layer con sealed classes (Game, States, ShipComponents)
+  - Command pattern con 52+ command implementations
 
 ### 3. **Architettura del Client**
 - **File**: [UML_Client_GalaxyTrucker.puml](../UML_Client_GalaxyTrucker.puml)
 - **Descrizione**: Struttura del client multi-interfaccia
 - **Contiene**:
-  - GUI JavaFX components
-  - TUI command line interface
-  - Connection factories (Socket/RMI)
-  - Input handlers e event management
+  - GameGUI e GameTUI controllers
+  - ServerUpdateQueue per GUI updates
+  - ConnectionFactory pattern (Socket/RMI implementations)
+  - VirtualServer abstraction per client connections
 
 ### 4. **Protocolli di Comunicazione**
 - **File**: [UML_CommunicationProtocol_GalaxyTrucker.puml](../UML_CommunicationProtocol_GalaxyTrucker.puml)
 - **Descrizione**: Layer di comunicazione e networking
 - **Contiene**:
-  - VirtualView abstraction
-  - Socket TCP implementation
-  - RMI remote interfaces
-  - Message serialization (JSON)
+  - VirtualView con showStateUpdate, showGameUpdate, reportError
+  - SocketServer con connection ID generation
+  - RmiServer con heartbeat monitoring e network IP detection
+  - GameMessage e StateUpdateMessage per serialization
 
 ## Diagrammi di Sequenza
 
@@ -183,20 +185,23 @@ Game -> ObserverManager: gameEnded()
 ## Metriche UML
 
 ### Complessità Strutturale
-- **Classi totali**: ~150+
-- **Interfacce**: 12
-- **Pattern implementati**: 8 principali
+- **Classi totali**: ~120+
+- **Interfacce**: 8 principali (VirtualView, VirtualServer, GameInterface, State)
+- **Sealed Classes**: ShipComponent, Card hierarchy per type safety
+- **Pattern implementati**: 8 principali (MVC, State, Command, Observer, Factory, Singleton, Proxy, Template Method)
 - **Livelli di astrazione**: 4 (Model, View, Controller, Communication)
 
 ### Accoppiamento
-- **Alto accoppiamento**: Model interno (giustificato per performance)
-- **Basso accoppiamento**: Communication layer (design goal)
-- **Zero coupling**: Client implementations (Socket vs RMI)
+- **Alto accoppiamento**: Model interno con Game-State-Player relationships
+- **Basso accoppiamento**: Communication layer con VirtualView/VirtualServer abstractions  
+- **Zero coupling**: Client implementations completamente intercambiabili (Socket vs RMI)
+- **Dependency Injection**: GameController riceve Game instance
 
 ### Coesione
-- **Alta coesione**: All'interno di ogni package
-- **Responsabilità singola**: Ogni classe ha un ruolo specifico
-- **Separazione concerns**: Network, Game Logic, UI distinctly separated
+- **Alta coesione**: Package-based organization con responsabilità distinte
+- **Single Responsibility**: GameManager per server management, GameController per game logic
+- **Separazione concerns**: Networking, Game Logic, UI sono completamente separati
+- **Command isolation**: Ogni command ha una singola responsabilità specifica
 
 ---
 

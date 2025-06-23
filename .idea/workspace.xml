@@ -6,16 +6,21 @@
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/docs/UML_Client_GalaxyTrucker.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/UML_Client_GalaxyTrucker.puml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/docs/UML_CommunicationProtocol_GalaxyTrucker.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/UML_CommunicationProtocol_GalaxyTrucker.puml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/docs/UML_HighLevel_ModelController.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/UML_HighLevel_ModelController.puml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/readme/detailed-documentation.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/sequence_card_placement.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_card_placement.puml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/sequence_endgame_scoring.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_endgame_scoring.puml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/sequence_game_state_transitions.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/sequence_game_state_transitions.puml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/CardParameter.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/VoloDiProva.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/start-rmi-server.sh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/UML_Model_GalaxyTrucker.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/architecture-overview.png" beforeDir="false" afterPath="$PROJECT_DIR$/docs/architecture-overview.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/readme/architecture.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/readme/architecture.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/readme/networking.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/readme/networking.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/readme/state-machine.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/readme/state-machine.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/readme/threading.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/readme/threading.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/readme/uml.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/readme/uml.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/test-coverage-screenshot.png" beforeDir="false" afterPath="$PROJECT_DIR$/docs/test-coverage-screenshot.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Controller/uml.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Game/update.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/model.puml" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -63,6 +68,7 @@
     <option name="generalSettings">
       <MavenGeneralSettings>
         <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+        <option name="workOffline" value="true" />
       </MavenGeneralSettings>
     </option>
   </component>
@@ -236,6 +242,7 @@
     &quot;Maven.IS25AM09 [clean,package,-Pmac-arm].executor&quot;: &quot;Run&quot;,
     &quot;Maven.IS25AM09 [clean,package,-Pmac-x86].executor&quot;: &quot;Run&quot;,
     &quot;Maven.IS25AM09 [clean,package].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.IS25AM09 [generate-sources].executor&quot;: &quot;Run&quot;,
     &quot;Maven.IS25AM09 [install].executor&quot;: &quot;Run&quot;,
     &quot;Maven.IS25AM09 [org.apache.maven.plugins:maven-compiler-plugin:3.13.0:testCompile].executor&quot;: &quot;Run&quot;,
     &quot;Maven.IS25AM09 [package,-Pmac-x86].executor&quot;: &quot;Run&quot;,
@@ -269,11 +276,11 @@
       <recent name="C:\Users\amich\Desktop\IS25-AM09\src\main\java\it\polimi\ingsw\is25am09\Socket" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\amich\Desktop\IS25-AM09\docs\sequence_diagrams" />
       <recent name="$PROJECT_DIR$/docs" />
       <recent name="D:\Utente\Documents\Java\IS25-AM09\src" />
       <recent name="C:\Users\amich\Desktop\IS25-AM09\src" />
       <recent name="C:\Users\amich\Desktop\IS25-AM09\src\main" />
-      <recent name="C:\Users\amich\Desktop\IS25-AM09\src\main\resources" />
     </key>
     <key name="CreateTestDialog.Recents.Supers">
       <recent name="" />
@@ -300,6 +307,7 @@
       <command value="mvn clean package -Pmac-arm" />
       <command value="mvn package -Pmac-x86" />
       <command value="mvn clean compile" />
+      <command value="mvn generate-sources " />
     </option>
   </component>
   <component name="RunManager" selected="JUnit.java in IS25AM09">
@@ -528,6 +536,8 @@
       <workItem from="1750661836504" duration="3554000" />
       <workItem from="1750665544111" duration="165000" />
       <workItem from="1750666930770" duration="2430000" />
+      <workItem from="1750680763754" duration="3820000" />
+      <workItem from="1750684642946" duration="365000" />
     </task>
     <servers />
   </component>
@@ -642,7 +652,7 @@
       <FILTER>it.polimi.ingsw.is25am09.Game.*</FILTER>
       <FILTER>it.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/IS25_AM09$java_in_IS25AM09.ic" NAME="java in IS25AM09 Coverage Results" MODIFIED="1750610231654" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/IS25_AM09$java_in_IS25AM09.ic" NAME="java in IS25AM09 Coverage Results" MODIFIED="1750681837579" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
     <SUITE FILE_PATH="coverage/IS25_AM09$GeneralCardStateTest_testSecondDeck.ic" NAME="GeneralCardStateTest.testSecondDeck Coverage Results" MODIFIED="1743316740092" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>it.polimi.ingsw.is25am09.Game.*</FILTER>
     </SUITE>

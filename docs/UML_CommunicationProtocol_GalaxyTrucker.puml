@@ -507,88 +507,66 @@ update <JSON_SERIALIZED_UPDATE_MESSAGE>  error <ERROR_MESSAGE>  heartbeat_ack
 end note
 }
 
-' ========== MAIN RELATIONSHIPS ==========
+' ========== COMMUNICATION ARCHITECTURE RELATIONSHIPS ==========
 
-' Message hierarchy
-GameMessage <|-- StateUpdateMessage
-GameMessage <|-- GameUpdateMessage
-
-' Communication interfaces
-VirtualView <|.. SocketClientHandler
-VirtualView <|.. RmiClientHandler
-VirtualServer <|.. VirtualServerSocket
-VirtualServer <|.. ServerWrapper
-
-' Serialization
-ServerSerializerInterface <|.. Serializer
-ClientSerializerInterface <|.. Serializer
-
-' Socket implementation
-SocketServer *-- SocketClientHandler
-SocketClientHandler *-- VirtualViewSocket
-
-' RMI implementation
-RmiServer ..|> VirtualServerRmi
-RmiServer *-- RmiClientHandler
-RmiClientHandler *-- VirtualViewRmiAdapter
-
-' Client factories
-ConnectionFactory <|.. SocketConnectionFactory
-ConnectionFactory <|.. RmiConnectionFactory
-RmiConnectionFactory +-- GuiCallback
-RmiConnectionFactory +-- CliCallback
-RmiConnectionFactory +-- ServerWrapper
-
-' Communication Abstractions
+' Core Interface Hierarchy
 VirtualView <|.. VirtualViewSocket
 VirtualView <|.. VirtualViewRmiAdapter
 VirtualServer <|.. VirtualServerSocket
 VirtualServer <|.. ServerWrapper
+
+' Message Type Hierarchy
+GameMessage <|-- StateUpdateMessage
+GameMessage <|-- GameUpdateMessage
+
+' Serialization Layer
 ServerSerializerInterface <|.. Serializer
 ClientSerializerInterface <|.. Serializer
 
-' Socket Implementation relationships
-SocketServer *-- SocketClientHandler
-SocketServer *-- GameManager
-SocketServer *-- Serializer
-SocketClientHandler *-- VirtualViewSocket
-SocketClientHandler --> VirtualServerSocket
-VirtualViewSocket --> SocketClientHandler
+' ========== SOCKET PROTOCOL RELATIONSHIPS ==========
 
-' RMI Implementation relationships
-RmiServer ..|> VirtualServerRmi
-RmiServer *-- RmiClientHandler
-RmiServer *-- GameManager
-RmiClientHandler *-- VirtualViewRmiAdapter
-RmiClientHandler --> VirtualViewRmi
-VirtualViewRmiAdapter --> RmiClientHandler
-LobbyRmiConnection --> RmiClientHandler
+' Socket Server Architecture
+SocketServer *-- SocketClientHandler : "manages multiple clients"
+SocketServer *-- Serializer : "uses for serialization"
+SocketClientHandler *-- VirtualViewSocket : "wraps as VirtualView"
+SocketClientHandler --> Serializer : "uses for message conversion"
 
-' Client Factory relationships
-ConnectionFactory <|.. SocketConnectionFactory
-ConnectionFactory <|.. RmiConnectionFactory
-SocketConnectionFactory --> VirtualServerSocket
-RmiConnectionFactory --> VirtualServerRmi
-RmiConnectionFactory +-- GuiCallback
-RmiConnectionFactory +-- CliCallback
-RmiConnectionFactory +-- ServerWrapper
+' ========== RMI PROTOCOL RELATIONSHIPS ==========
 
-' Message relationships
-GameMessage <-- Serializer
-StateUpdateMessage <-- Serializer
-GameUpdateMessage <-- Serializer
+' RMI Server Architecture  
+RmiServer ..|> VirtualServerRmi : "implements remote interface"
+RmiServer *-- RmiClientHandler : "manages client connections"
+RmiClientHandler *-- VirtualViewRmiAdapter : "wraps as VirtualView"
+RmiClientHandler --> VirtualViewRmi : "calls remote client methods"
 
-' Protocol Flow relationships
-SocketServer --> VirtualView : "creates handlers"
-RmiServer --> VirtualView : "creates handlers"
-GameManager --> VirtualView : "routes to lobby/game"
-VirtualServer --> GameManager : "sends commands"
+' ========== CLIENT CONNECTION FACTORY ==========
 
-' Heartbeat relationships
-SocketClientHandler --> SocketClientHandler : "monitors heartbeat"
-RmiClientHandler --> RmiClientHandler : "monitors heartbeat"
-SocketConnectionFactory --> SocketServer : "sends heartbeat"
-RmiConnectionFactory --> RmiServer : "sends heartbeat"
+' Factory Pattern Implementation
+ConnectionFactory <|.. SocketConnectionFactory : "socket implementation"
+ConnectionFactory <|.. RmiConnectionFactory : "RMI implementation"
+
+' Socket Client Factory
+SocketConnectionFactory --> SocketServerHandler : "creates client handler"
+SocketConnectionFactory *-- ServerUpdateQueue : "for GUI updates"
+SocketConnectionFactory *-- ServerUpdateListener : "for TUI updates"
+
+' RMI Client Factory
+RmiConnectionFactory --> VirtualServerRmi : "looks up remote server"
+RmiConnectionFactory *-- GuiCallback : "for GUI updates"
+RmiConnectionFactory *-- CliCallback : "for TUI updates"
+RmiConnectionFactory *-- ServerWrapper : "wraps server interface"
+
+' ========== PROTOCOL INTEGRATION ==========
+
+' Both protocols integrate with game management
+SocketServer --> GameManager : "routes messages to"
+RmiServer --> GameManager : "routes messages to"
+GameManager --> VirtualView : "sends updates via"
+
+' Message flow through serialization
+Serializer --> GameMessage : "serializes/deserializes"
+Serializer --> StateUpdateMessage : "handles state updates"
+Serializer --> GameUpdateMessage : "handles game updates"
 
 ' ========== ARCHITECTURAL FLOW ==========
 

@@ -5,7 +5,7 @@
 **Membri del Team:**
 - Mattia D'Onghia
 - Tommaso Dognini
-- Riccardo De Angelis  
+- Riccardo Deangelis  
 - Filippo Di Fiore
 
 **Valutazione target:** 30 (con possibilità di 30L)
@@ -20,23 +20,22 @@
 
 ### Download
 Scarica i JAR precompilati dalla [sezione Releases](https://github.com/tommaso-dognini/IS25-AM09/releases/latest):
-- **galaxy-trucker-server.jar** - Server di gioco
-- **galaxy-trucker-client.jar** - Client con interfaccia grafica
+- scegli quelli relativi al tuo sistema operativo e alla tua architettura (N.B: per windows arm64 scegliere mac arm64)
 
 ### Avvio del Server
 ```bash
-java -jar galaxy-trucker-server.jar
+java -jar server-sisop-arch.jar
 ```
 
 ### Avvio del Client
 ```bash
-java -jar galaxy-trucker-client.jar
+java -jar client-sisop-arch.jar
 ```
 
 Il launcher del client ti guiderà attraverso:
 1. **Configurazione server**: Scegli l'IP del server (default: 100.107.237.99 per server remoto)
 2. **Tipo di connessione**: Socket TCP o RMI
-3. **Interfaccia utente**: GUI (raccomandato) o TUI
+3. **Interfaccia utente**: GUI o TUI
 
 ---
 
@@ -104,8 +103,6 @@ La valutazione si basa su:
 Il progetto include una suite completa di test con copertura significativa del codebase. I test verificano il corretto funzionamento di tutte le componenti critiche del sistema, dai singoli componenti delle astronavi fino alle complesse interazioni multi-giocatore.
 
 ![Test Coverage Report](docs/test-coverage-screenshot.png)
-
-*Screenshot da IntelliJ IDEA che mostra la copertura dei test - aggiungere immagine nella cartella docs/*
 
 ## 🛠️ Strumenti di Sviluppo
 

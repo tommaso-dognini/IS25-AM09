@@ -29,27 +29,68 @@ Per un server con:
 
 ### 1. **Main Server Thread**
 ```java
-// UnifiedGameServer.java - Main thread
 public class UnifiedGameServer {
+    private static GameManager gameManager;
+    private static SocketServer socketServer;
+    private static RmiServer rmiServer;
+    
     public static void main(String[] args) {
-        GameManager gameManager = GameManager.getInstance();
+        gameManager = GameManager.getInstance();
         
-        // Start Socket server (blocking)
+        try {
+            startServers();
+            
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                System.out.println("Shutting down server gracefully...");
+                shutdown();
+            }));
+            
+            System.out.println("Galaxy Trucker Server started successfully");
+            System.out.println("Press Ctrl+C to stop the server");
+            
+            Thread.currentThread().join();
+            
+        } catch (Exception e) {
+            System.err.println("Failed to start server: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    private static void startServers() throws Exception {
+        startSocketServer();
+        startRmiServer();
+    }
+    
+    private static void startSocketServer() throws IOException {
+        ServerSocket listenSocket = new ServerSocket(5002);
+        socketServer = new SocketServer(listenSocket, gameManager);
+        
         Thread socketThread = new Thread(() -> {
-            SocketServer socketServer = new SocketServer(5002, gameManager);
-            socketServer.startServer();
-        });
+            try {
+                socketServer.runServer();
+            } catch (IOException e) {
+                System.err.println("Socket server error: " + e.getMessage());
+            }
+        }, "SocketServer-Main");
         socketThread.start();
-        
-        // Start RMI server (non-blocking)
-        RmiServer rmiServer = new RmiServer(gameManager);
+    }
+    
+    private static void startRmiServer() throws RemoteException {
+        rmiServer = new RmiServer(gameManager);
         rmiServer.startServer();
-        
-        // Main thread remains active for shutdown handling
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            System.out.println("Shutting down server...");
-            gameManager.shutdown();
-        }));
+    }
+    
+    private static void shutdown() {
+        try {
+            if (rmiServer != null) {
+                rmiServer.stopServer();
+            }
+            if (gameManager != null) {
+                gameManager.shutdown();
+            }
+        } catch (Exception e) {
+            System.err.println("Error during shutdown: " + e.getMessage());
+        }
     }
 }
 ```
@@ -204,37 +245,42 @@ private void checkAllClientConnections() {
 
 #### Game Controller Thread
 ```java
-// GameController.java - Game-specific thread
-public class GameController implements Runnable {
-    private final BlockingQueue<GameMessage> messageQueue = new LinkedBlockingQueue<>();
-    private volatile boolean running = true;
+public class GameController {
+    private final GameInterface game;
+    private String gameId;
+    private final GameManager gameManager;
+    private final CommandHistory commandHistory;
+    private Thread commandExecutor;
+    private volatile boolean running;
+    private final int gameLevel;
     
-    public void startGameThread() {
-        Thread gameThread = new Thread(this, "GameController-" + gameId);
-        gameThread.start();
+    public GameController(String gameId, GameManager gameManager, int gameLevel) {
+        this.gameId = gameId;
+        this.gameManager = gameManager;
+        this.gameLevel = gameLevel;
+        this.game = new Game(this.gameId, this.gameManager, gameLevel);
+        this.commandHistory = new CommandHistory();
+        this.commandExecutor = null;
+        this.running = true;
     }
     
-    @Override
-    public void run() {
-        while (running) {
-            try {
-                // Blocking wait for messages
-                GameMessage message = messageQueue.take();
-                
-                synchronized (game) {
-                    processMessage(message);
-                }
-                
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
-            }
+    public GameInterface getGame() {
+        return game;
+    }
+    
+    public Command createAndAddToPileCommand(GameMessage message) {
+        return CommandFactory.createCommand(game, message);
+    }
+    
+    public void shutdown() {
+        running = false;
+        if (commandExecutor != null) {
+            commandExecutor.interrupt();
         }
     }
     
-    public void routeMessage(String connectionId, GameMessage message) {
-        // Thread-safe message queuing
-        messageQueue.offer(message);
+    public void handlePlayerDisconnection(String connectionId) {
+        
     }
 }
 ```

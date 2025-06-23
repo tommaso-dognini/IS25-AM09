@@ -10,13 +10,19 @@ Il sistema Galaxy Trucker implementa un'architettura di comunicazione **dual-sta
 
 #### Architettura Server
 ```java
-// SocketServer.java - Core server architecture
-public class SocketServer implements VirtualServer {
+public class SocketServer {
     private ServerSocket listenSocket;
     private GameManager gameManager;
     private List<SocketClientHandler> clients;
     
+    public SocketServer(ServerSocket listenSocket, GameManager gameManager) {
+        this.listenSocket = listenSocket;
+        this.gameManager = gameManager;
+        this.clients = new ArrayList<>();
+    }
+    
     public void runServer() throws IOException {
+        Socket clientSocket;
         while ((clientSocket = this.listenSocket.accept()) != null) {
             String connectionId = generateConnectionId();
             
@@ -25,9 +31,14 @@ public class SocketServer implements VirtualServer {
                 this.gameManager, connectionId
             );
             
+            this.clients.add(handler);
             gameManager.addToLobby(connectionId, handler);
-            new Thread(handler::runVirtualView).start();
+            new Thread(handler::runVirtualView, "SocketClient-" + connectionId).start();
         }
+    }
+    
+    private String generateConnectionId() {
+        return "socket_" + System.currentTimeMillis() + "_" + counter++;
     }
 }
 ```
@@ -60,21 +71,37 @@ public class SocketServer implements VirtualServer {
 
 #### Server Setup
 ```java
-// RmiServer.java - RMI server configuration
-public class RmiServer implements VirtualServerRmi {
+public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     private static final int RMI_PORT = 1099;
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
+    private final GameManager gameManager;
+    private Registry registry;
+    private ScheduledExecutorService heartbeatExecutor;
+    
+    public RmiServer(GameManager gameManager) throws RemoteException {
+        super();
+        this.gameManager = gameManager;
+        this.heartbeatExecutor = Executors.newSingleThreadScheduledExecutor();
+    }
     
     public void startServer() throws RemoteException {
-        Registry registry = LocateRegistry.createRegistry(RMI_PORT);
-        registry.rebind(SERVER_NAME, this);
+        this.registry = LocateRegistry.createRegistry(RMI_PORT);
+        this.registry.rebind(SERVER_NAME, this);
         
-        // Start heartbeat monitoring system
         heartbeatExecutor.scheduleAtFixedRate(
             this::checkAllClientConnections,
             HEARTBEAT_INTERVAL_MS, HEARTBEAT_INTERVAL_MS, 
             TimeUnit.MILLISECONDS
         );
+        
+        System.out.println("RMI Server started on " + getRealNetworkIP() + ":" + RMI_PORT);
+    }
+    
+    public void stopServer() throws RemoteException {
+        if (registry != null) {
+            registry.unbind(SERVER_NAME);
+        }
+        heartbeatExecutor.shutdown();
     }
 }
 ```
@@ -170,24 +197,19 @@ public class StateUpdateMessage {
 
 #### RMI Remote Interfaces
 ```java
-// VirtualServerRmi.java - Server remote interface
 public interface VirtualServerRmi extends Remote {
     void registerClient(String clientId, VirtualViewRmi clientCallback) 
         throws RemoteException;
     void unregisterClient(String clientId) throws RemoteException;
-    void sendMessage(GameMessage message) throws RemoteException;
+    void execute(GameMessage message) throws RemoteException;
     void heartbeat(String clientId) throws RemoteException;
-    List<String> getActiveGames() throws RemoteException;
-    boolean createGame(String gameId, String creatorId) throws RemoteException;
-    boolean joinGame(String gameId, String playerId) throws RemoteException;
 }
 
-// VirtualViewRmi.java - Client callback interface  
 public interface VirtualViewRmi extends Remote {
-    void receiveMessage(GameUpdateMessage message) throws RemoteException;
-    void updateGameState(StateUpdateMessage state) throws RemoteException;
-    void ping() throws RemoteException; // For heartbeat
-    void disconnect() throws RemoteException;
+    void showGameUpdate(GameUpdateMessage message) throws RemoteException;
+    void showStateUpdate(StateUpdateMessage state) throws RemoteException;
+    void reportError(String errorDetails) throws RemoteException;
+    void ping() throws RemoteException;
 }
 ```
 
@@ -195,32 +217,46 @@ public interface VirtualViewRmi extends Remote {
 
 #### Connection State Management
 ```java
-// GameManager.java - Centralized connection tracking
 public class GameManager {
     private final Map<String, VirtualView> lobbyConnections = new ConcurrentHashMap<>();
     private final Map<String, GameController> activeGames = new ConcurrentHashMap<>();
     private final Map<String, GameInfo> gameMetadata = new ConcurrentHashMap<>();
     
-    public void routeLobbyMessage(String connectionId, GameMessage message) {
-        VirtualView connection = lobbyConnections.get(connectionId);
-        
-        switch (message.getAction()) {
-            case "listGames" -> handleListGames(connection);
-            case "createGame" -> handleCreateGame(connection, message.getGameId());
-            case "joinGame" -> handleJoinGame(connectionId, connection, message.getGameId());
-            case "leaveGame" -> handleLeaveGame(connectionId, message.getGameId());
-            default -> connection.sendError("Unknown lobby action: " + message.getAction());
+    private static volatile GameManager instance;
+    
+    public static GameManager getInstance() {
+        if (instance == null) {
+            synchronized (GameManager.class) {
+                if (instance == null) {
+                    instance = new GameManager();
+                }
+            }
         }
+        return instance;
     }
     
-    public void handleDisconnection(String connectionId) {
+    public synchronized void addToLobby(String connectionId, VirtualView connection) {
+        lobbyConnections.put(connectionId, connection);
+        notifyLobbyUpdate();
+    }
+    
+    public synchronized void removeFromLobby(String connectionId) {
         VirtualView connection = lobbyConnections.remove(connectionId);
         if (connection != null) {
-            // Find and handle game disconnection
             for (GameController game : activeGames.values()) {
                 game.handlePlayerDisconnection(connectionId);
             }
         }
+    }
+    
+    public GameController getGame(String gameId) {
+        return activeGames.get(gameId);
+    }
+    
+    public void shutdown() {
+        activeGames.values().forEach(GameController::shutdown);
+        activeGames.clear();
+        lobbyConnections.clear();
     }
 }
 ```

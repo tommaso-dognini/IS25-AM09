@@ -55,21 +55,21 @@ Il sistema Galaxy Trucker è organizzato secondo il pattern **Model-View-Control
 
 ### 1. **Model-View-Controller (MVC)**
 **Implementazione:**
-- **Model**: `Game.java`, stati del gioco, entità di dominio (Player, Cards, Components)
-- **View**: Interface `VirtualView`, implementazioni GUI (JavaFX) e TUI
-- **Controller**: `GameController`, `CommandFactory`, gestione del flusso di gioco
+- **Model**: `Game` con `State` interface, `Player`, `Cards`, `ShipComponents`
+- **View**: `VirtualView` interface con `showStateUpdate`, `showGameUpdate`, `reportError`
+- **Controller**: `GameController` con `CommandFactory` e `CommandHistory`
 
 **Vantaggi:**
 - Separazione netta delle responsabilità
 - Testabilità migliorata per ogni layer
-- Supporto per multiple view (GUI/TUI) senza modifiche al Model
+- Supporto per multiple view senza modifiche al Model
 - Facilità di manutenzione e estensibilità
 
 ### 2. **State Pattern (Automa a Stati Finiti)**
 **Implementazione:**
-- Classe astratta `State` con metodi per ogni azione possibile
-- 9 stati concreti: `WaitingState`, `AssemblingState`, `ShipCheckingState`, etc.
-- Transizioni automatiche gestite dal context (`Game`)
+- `State` interface con metodi per ogni azione possibile
+- 10 stati concreti: `WaitingState`, `AssemblingState`, `ShipCheckingState`, `InhabitantsPlacingState`, `DrawingState`, `ActivateState`, `TurnState`, `CheckTurnState`, `RewardState`, `LeaveState`
+- Transizioni gestite dal context `Game`
 
 **Vantaggi:**
 - Gestione chiara e sicura delle fasi di gioco
@@ -80,46 +80,50 @@ Il sistema Galaxy Trucker è organizzato secondo il pattern **Model-View-Control
 ### 3. **Command Pattern**
 **Implementazione:**
 - Classe astratta `Command` con metodo `execute()`
-- `CommandFactory` per la creazione dinamica basata su JSON
-- `CommandHistory` per la gestione della coda comandi
-- 50+ comandi specifici (es. `PlaceComponentCommand`, `ActivateShieldCommand`)
+- `CommandFactory` per la creazione dinamica basata su `GameMessage`
+- `CommandHistory` per la gestione dei comandi
+- 52+ comandi specifici
 
 **Vantaggi:**
 - Disaccoppiamento tra richiesta e esecuzione
 - Facilità di logging e debugging
-- Supporto per undo/redo (potenziale)
 - Sistema di comandi estensibile
+- Esecuzione centralizzata tramite `GameController`
 
 ### 4. **Observer Pattern**
 **Implementazione:**
-- `ObserverManager` per ogni game instance
-- `VirtualView` come observer interface
-- Notifiche automatiche per cambio di stato
+- `ObserverManager` con costruttore `(Game game, String gameId)`
+- Lista di `VirtualView` connections per ogni game
+- Metodi `updateAllStates()` e `sendGameUpdate()`
+- Gestione `pendingConnections` e `playerConnections`
 
 **Vantaggi:**
 - Aggiornamenti real-time sincronizzati
 - Disaccoppiamento tra Model e View
 - Supporto per multiple view simultanee
+- Gestione separata per ogni game instance
 
 ### 5. **Factory Pattern**
 **Implementazione:**
-- `CommandFactory`: Creazione comandi da messaggi JSON
+- `CommandFactory`: Creazione comandi da `GameMessage`
 - `CardLoader` e `ShipComponentLoader`: Creazione oggetti da configurazione
+- `ShipComponentFactory`: Creazione componenti nave
 
 **Vantaggi:**
 - Centralizzazione della logica di creazione
 - Facilità di estensione con nuovi tipi
-- Configurabilità via file esterni (JSON)
+- Configurabilità via file esterni
 
 ### 6. **Singleton Pattern**
 **Implementazione:**
-- `GameManager`: Gestione centralizzata delle partite attive
-- Thread-safe con sincronizzazione
+- `GameManager`: Gestione centralizzata delle partite attive con metodo `getInstance()`
+- Thread-safe utilizzando `ConcurrentHashMap` per strutture dati condivise
+- Gestisce lobby connections, active games e game metadata separatamente
 
 **Vantaggi:**
 - Controllo centralizzato delle risorse server
 - Punto di accesso globale per la gestione giochi
-- Gestione efficiente della memoria
+- Gestione efficiente della memoria con cleanup automatico
 
 ### 7. **Virtual Proxy Pattern**
 **Implementazione:**
@@ -148,41 +152,66 @@ Il sistema Galaxy Trucker è organizzato secondo il pattern **Model-View-Control
 ```
 src/main/java/it/polimi/ingsw/is25am09/
 ├── Client/                          # Client-side components
-│   ├── GUI/                         # JavaFX interface
+│   ├── GUI/                         # JavaFX interface  
+│   │   ├── GameGUI.java             # Main GUI controller
+│   │   ├── ServerUpdateQueue.java   # GUI update queue management
+│   │   └── View/                    # GUI view components
 │   ├── TUI/                         # Terminal interface
+│   │   ├── GameTUI.java             # Main TUI controller
+│   │   └── View/                    # TUI view components
 │   ├── ConnectionFactory/           # Connection abstraction
+│   │   ├── ConnectionFactory.java   # Abstract connection factory
+│   │   ├── RmiConnectionFactory.java # RMI connection implementation
+│   │   └── SocketConnectionFactory.java # Socket connection implementation
 │   └── AppLauncher.java             # Main client entry point
 ├── CommunicationLayer/              # Network abstraction layer
 │   ├── Socket/                      # TCP Socket implementation
-│   │   ├── Server/                  # SocketServer, SocketClientHandler
-│   │   ├── Client/                  # Socket client-side classes
-│   │   └── JsonLayer/               # JSON serialization (Gson)
+│   │   ├── Server/                  # SocketServer, SocketClientHandler, VirtualViewSocket
+│   │   ├── Client/                  # VirtualServerSocket, SocketServerHandler
+│   │   └── JsonLayer/               # JSON serialization (Gson) - GameMessage, Serializer
 │   ├── Rmi/                         # RMI implementation
-│   │   ├── Server/                  # RmiServer, VirtualViewRmi
-│   │   └── Client/                  # RMI client interfaces
+│   │   ├── Server/                  # RmiServer, RmiClientHandler, VirtualViewRmi
+│   │   └── Client/                  # VirtualServerRmi
+│   ├── Server/                      # UnifiedGameServer - main server entry point
 │   ├── VirtualView.java             # View abstraction interface
-│   └── VirtualServer.java           # Server abstraction interface
+│   └── VirtualServer.java           # Server abstraction interface  
 ├── Controller/                      # MVC Controller layer
-│   ├── Commands/                    # Command pattern implementation
-│   │   ├── GameController.java      # Main game controller
-│   │   └── [50+ Command classes]    # Specific game commands
+│   ├── Commands/                    # Command pattern implementation (52+ commands)
+│   │   ├── GameController.java      # Main game controller with connection management
+│   │   ├── AcceptCommand.java       # Generic accept command
+│   │   ├── PlaceComponentCommand.java # Component placement
+│   │   └── [+ 50 other commands]    # All specific game commands
 │   ├── CommandFactory.java          # Command creation factory
-│   └── CommandHistory.java          # Command queue management
+│   ├── CommandHistory.java          # Command queue management
+│   └── Command.java                 # Abstract command base class
 ├── Model/                           # MVC Model layer - Game logic
 │   ├── Game/                        # Core game engine
-│   │   ├── Game.java                # Main game class
-│   │   ├── State.java               # Abstract state class
-│   │   ├── [9 State classes]        # Game states (WaitingState, etc.)
+│   │   ├── Game.java                # Main game class with constructor(gameId, gameManager, gameLevel)
+│   │   ├── State.java               # Abstract state class with Exception throwing methods
+│   │   ├── [10 State classes]       # WaitingState, AssemblingState, DrawingState, etc.
 │   │   └── ObserverManager.java     # Observer pattern implementation
-│   ├── Player/                      # Player entities and logic
-│   ├── Cards/                       # Game cards implementation
-│   ├── ShipComponents/              # Ship component system
-│   ├── Boards/                      # Game boards (Ship, Component)
+│   ├── Player/                      # Player entities
+│   │   └── Player.java              # Player with ship boards and resources
+│   ├── Cards/                       # Game cards implementation (sealed class hierarchy)
+│   │   ├── Card.java                # Abstract card base class
+│   │   ├── CardFactory.java         # Card creation
+│   │   └── [+ Specific card types]  # WarZoneCard, PlanetsCard, etc.
+│   ├── ShipComponents/              # Ship component system (sealed classes)
+│   │   ├── ShipComponent.java       # Sealed base class with rotation, welding
+│   │   ├── ShipComponentFactory.java # Component creation
+│   │   └── [+ Component types]      # CabinComponent, EngineComponent, etc.
+│   ├── Boards/                      # Game boards
+│   │   ├── ShipBoard.java           # Player ship with component placement
+│   │   ├── AssemblingBoard.java     # Component selection board
+│   │   └── FlightBoard.java         # Flight progress tracking
 │   └── PhysicalComponents/          # Physical game elements
-├── Server/                          # Server management
-│   ├── GameManager.java             # Central game coordinator (Singleton)
-│   └── GameInfo.java                # Game metadata
-└── View/                            # MVC View layer
+│       ├── Dice.java                # Dice mechanics
+│       ├── HourGlass.java           # Turn timing
+│       └── Rocket.java              # Movement tracking
+└── Server/                          # Server management
+    ├── GameManager.java             # Singleton with ConcurrentHashMap collections
+    └── GameInfo.java                # Game metadata record class
+
 ```
 
 ## Flusso di Dati e Controllo
@@ -211,7 +240,6 @@ GameManager (Singleton) → Multiple GameController instances → Independent Ga
 
 ### Gestione Errori
 - **Validation** completa degli input utente
-- **Timeout management** per prevenire hang
 - **Graceful disconnection** handling
 - **State consistency** checks ad ogni transizione
 
@@ -222,7 +250,7 @@ GameManager (Singleton) → Multiple GameController instances → Independent Ga
 - **Connection pooling** con cleanup automatico
 
 ### Resilienza
-- **Automatic reconnection** (RMI heartbeat)
+- **Reconnection logic** per client disconnessi
 - **Error recovery** e rollback per azioni non valide
 - **Data integrity** checks per messaggi corrotti
 - **Graceful degradation** in caso di errori di rete

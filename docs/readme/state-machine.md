@@ -6,484 +6,764 @@ Il sistema Galaxy Trucker implementa il **State Pattern** per gestire le fasi de
 
 ## Architettura degli Stati
 
-### Classe Astratta Base
+### Interfaccia State
 ```java
-// State.java - Abstract state implementation
-public abstract class State {
-    protected Game game;
+public interface State {
+    void quitGame(Player player) throws Exception;
+    void leaveGame(Player player) throws Exception;
+    void continueGame(Player player) throws Exception;
+    void addPlayer(String name) throws Exception;
+    void startGame() throws Exception;
     
-    public State(Game game) {
-        this.game = game;
-    }
+    void setBookedComponent(Player player) throws Exception;
+    void pickComponent(Player player) throws Exception;
+    void pickComponent(Player player, int gridX, int gridY) throws Exception;
+    void pickComponentFromShipBoard(Player player, int x, int y) throws Exception;
+    void pickComponentFromBookedComponents(Player player, int index) throws Exception;
+    void placeComponent(Player player, int x, int y) throws Exception;
+    void throwComponent(Player player) throws Exception;
+    void throwComponent(Player player, int gridX, int gridY) throws Exception;
+    void rotateComponent(Player player, int x, int y, int nTimes, boolean clockwise) throws Exception;
+    void rotateComponent(Player player, int x, int y, boolean clockwise) throws Exception;
+    void rotateComponent(Player player, boolean clockwise) throws Exception;
+    void rotateComponent(Player player, int nTimes, boolean clockwise) throws Exception;
     
-    // Template methods for common operations
-    public abstract void enterState();
-    public abstract void exitState();
-    public abstract boolean canTransition(State newState);
+    void checkCardPile(Player player, int index) throws Exception;
+    void moveHourglass(Player player) throws Exception;
+    void finishAssembling(Player player, int position) throws Exception;
+    void finishAssembling() throws Exception;
+    void startChecking() throws Exception;
+    void removeComponent(Player player, int x, int y) throws Exception;
+    void endChecking() throws Exception;
     
-    // Game action methods (implemented by specific states)
-    public abstract void pickComponent(Player player, String componentId);
-    public abstract void placeComponent(Player player, String componentId, Position position);
-    public abstract void activateShield(Player player);
-    public abstract void drawCard(Player player);
-    // ... additional action methods
+    void placeInhabitant(Player player, InhabitantsType inhabitantType, int x, int y) throws Exception;
+    void finishPlacingInhabitants(Player player) throws Exception;
     
-    // State transition triggers
-    protected void notifyStateChange() {
-        game.getObserverManager().notifyStateChange();
-    }
+    void getFirstCard(Player player) throws Exception;
+    void acceptEnginePower(int x, int y, Player player) throws Exception;
+    void declineEnginePower(int x, int y, Player player) throws Exception;
+    void declineFirePower(int x, int y, Player player) throws Exception;
+    void acceptFirePower(int x, int y, Player player) throws Exception;
+    void acceptPaymentAndReward(Player player) throws Exception;
+    void removeAstro(int x, int y, Player player) throws Exception;
+    void decline(Player player) throws Exception;
+    void accept(Player player) throws Exception;
+    void stopEffect(Player player) throws Exception;
+    
+    void removeResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception;
+    void addResources(int x, int y, ResourceType resourceType, int quantity, Player player) throws Exception;
+    void choosePlanet(Player player, int planetIndex) throws Exception;
+    void removeBatteryFromComponent(int x, int y, Player player) throws Exception;
+    void removeRare(int x, int y, int quantity, Player player) throws Exception;
+    
+    void rollShotDice(Player player, Dice dice) throws Exception;
+    void declineShield(Player player) throws Exception;
+    void activateShield(Player player, int x, int y) throws Exception;
+    void rollMeteorDice(Player player, Dice dice) throws Exception;
+    void activateDoubleCannon(Player player, int x, int y) throws Exception;
+    void declineDoubleCannon(Player player) throws Exception;
+    void acceptReward(Player player) throws Exception;
+    void declineReward(Player player) throws Exception;
+    void removeAnInhabitant(Player player, int x, int y) throws Exception;
+    void applyEffect(Player player) throws Exception;
+    void removeBattery(int x, int y, Player player) throws Exception;
+    void checkTurn() throws Exception;
+    void chooseBestShip(Player player, Player playerWithBestShip) throws Exception;
 }
 ```
 
 ### Stati del Gioco
 
+Il sistema implementa **10 stati concreti** che gestiscono le diverse fasi del gioco:
+
 #### 1. **WaitingState** - Attesa Giocatori
 ```java
-public class WaitingState extends State {
-    private static final int MIN_PLAYERS = 2;
-    private static final int MAX_PLAYERS = 4;
+public class WaitingState implements State {
+    private Game game;
     
-    @Override
-    public void enterState() {
-        game.setCurrentState("WAITING");
-        game.setStateMessage("Aspettando giocatori...");
-        checkIfCanStart();
+    public WaitingState(Game game) {
+        this.game = game;
     }
     
     @Override
-    public void addPlayer(Player player) {
-        game.getPlayers().add(player);
-        
-        if (game.getPlayers().size() >= MIN_PLAYERS) {
-            // Auto-transition when enough players
-            game.setState(new AssemblingState(game));
+    public String addPlayer(String name) {
+        if (game.getPlayers().size() < 4) {
+            Player newPlayer = new Player(name);
+            game.addPlayer(newPlayer);
+            
+            // Auto-start when minimum players reached
+            if (game.getPlayers().size() >= 2) {
+                game.setState(game.getAssemblingState());
+            }
+            
+            game.getObserverManager().updateAllStates();
+            return "Player added successfully";
         }
-        
-        notifyStateChange();
+        return "Game is full";
     }
     
-    private void checkIfCanStart() {
-        int playerCount = game.getPlayers().size();
-        if (playerCount >= MIN_PLAYERS && playerCount <= MAX_PLAYERS) {
-            // Can start game
-            game.setState(new AssemblingState(game));
+    @Override
+    public void startGame() {
+        if (game.getPlayers().size() >= 2) {
+            game.setState(game.getAssemblingState());
+            game.getObserverManager().updateAllStates();
         }
+    }
+    
+    // Other actions not allowed during waiting
+    @Override
+    public void pickComponent(Player player, String componentId) {
+        throw new UnsupportedOperationException("Cannot pick components during waiting phase");
     }
 }
 ```
 
 **Caratteristiche:**
 - **Entry condition**: Creazione nuova partita
-- **Actions allowed**: Solo aggiunta giocatori
+- **Actions allowed**: Solo aggiunta giocatori e avvio partita
 - **Exit condition**: Raggiunto numero minimo giocatori (2-4)
 - **Next state**: AssemblingState
 
 #### 2. **AssemblingState** - Fase di Assemblaggio
 ```java
-public class AssemblingState extends State {
-    private Timer assemblingTimer;
-    private static final int ASSEMBLING_TIME_SECONDS = 180; // 3 minuti
+public class AssemblingState implements State {
+    private Game game;
     
-    @Override
-    public void enterState() {
-        game.setCurrentState("ASSEMBLING");
-        game.setStateMessage("Fase di assemblaggio in corso...");
-        
-        // Initialize ship boards for all players
-        for (Player player : game.getPlayers()) {
-            player.getShipBoard().initialize();
-        }
-        
-        startAssemblingTimer();
-        notifyStateChange();
+    public AssemblingState(Game game) {
+        this.game = game;
     }
     
     @Override
     public void pickComponent(Player player, String componentId) {
-        ComponentBoard board = game.getComponentBoard();
-        ShipComponent component = board.getComponent(componentId);
-        
-        if (component != null && component.isAvailable()) {
-            // Remove from board, add to player hand
-            board.removeComponent(componentId);
-            player.addToHand(component);
-            
-            notifyStateChange();
-        } else {
-            throw new IllegalActionException("Component not available");
+        // Validate component availability
+        if (game.getAssemblingBoard().isComponentAvailable(componentId)) {
+            ShipComponent component = game.getAssemblingBoard().getComponent(componentId);
+            player.setHandledComponent(component);
+            game.getAssemblingBoard().removeComponent(componentId);
+            game.getObserverManager().updateAllStates();
         }
     }
     
     @Override
-    public void placeComponent(Player player, String componentId, Position position) {
-        ShipComponent component = player.getFromHand(componentId);
-        
-        if (component != null) {
-            boolean placed = player.getShipBoard().placeComponent(component, position);
-            
+    public void placeComponent(Player player, String componentId, int x, int y) {
+        ShipComponent component = player.getHandledComponent();
+        if (component != null && component.getId().equals(componentId)) {
+            boolean placed = player.getShipBoard().placeComponent(component, x, y);
             if (placed) {
-                player.removeFromHand(componentId);
-                notifyStateChange();
-            } else {
-                throw new IllegalActionException("Invalid placement position");
+                player.setHandledComponent(null);
+                game.getObserverManager().updateAllStates();
             }
         }
-    }
-    
-    private void startAssemblingTimer() {
-        assemblingTimer = new Timer();
-        assemblingTimer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                // Time's up - force transition
-                game.setState(new ShipCheckingState(game));
-            }
-        }, ASSEMBLING_TIME_SECONDS * 1000);
     }
     
     @Override
-    public void exitState() {
-        if (assemblingTimer != null) {
-            assemblingTimer.cancel();
+    public void finishAssembling(Player player) {
+        player.setAssemblingFinished(true);
+        
+        // Check if all players finished
+        boolean allFinished = game.getPlayers().stream()
+            .allMatch(Player::isAssemblingFinished);
+            
+        if (allFinished) {
+            game.setState(game.getShipCheckingState());
         }
+        
+        game.getObserverManager().updateAllStates();
+    }
+    
+    @Override
+    public void rotateHandlingComponent(Player player, String componentId) {
+        ShipComponent component = player.getHandledComponent();
+        if (component != null && component.getId().equals(componentId)) {
+            component.rotate();
+            game.getObserverManager().updateAllStates();
+        }
+    }
+    
+    // Other methods throw UnsupportedOperationException
+    @Override
+    public void getFirstCard(Player player) {
+        throw new UnsupportedOperationException("Cannot draw cards during assembling phase");
     }
 }
 ```
 
 **Caratteristiche:**
 - **Entry condition**: Da WaitingState quando sufficienti giocatori
-- **Actions allowed**: Pick component, place component, organize ship
-- **Time limit**: 3 minuti con timer automatico
-- **Exit condition**: Timer scaduto o tutti giocatori pronti
+- **Actions allowed**: Pick component, place component, rotate component, finish assembling
+- **Time management**: Players can finish individually or be timed out
+- **Exit condition**: Tutti i giocatori hanno finito l'assemblaggio
 - **Next state**: ShipCheckingState
 
 #### 3. **ShipCheckingState** - Verifica Astronavi
 ```java
-public class ShipCheckingState extends State {
+public class ShipCheckingState implements State {
+    private Game game;
     
-    @Override
-    public void enterState() {
-        game.setCurrentState("SHIP_CHECKING");
-        game.setStateMessage("Controllo integrità astronavi...");
-        
-        // Validate all player ships
-        for (Player player : game.getPlayers()) {
-            validatePlayerShip(player);
-        }
-        
-        // Auto-transition after validation
-        game.setState(new DrawingState(game));
+    public ShipCheckingState(Game game) {
+        this.game = game;
     }
     
-    private void validatePlayerShip(Player player) {
-        ShipBoard ship = player.getShipBoard();
-        List<String> errors = new ArrayList<>();
+    // This state typically handles automatic ship validation
+    // Players cannot perform actions during this phase
+    // The game automatically validates each player's ship for:
+    // - Structural integrity (components connected properly)
+    // - Required components (cabins, engines, etc.)
+    // - Component placement rules
+    
+    @Override
+    public void continueGame(Player player) {
+        // Allow player to acknowledge ship check results
+        player.setShipCheckAcknowledged(true);
         
-        // Check ship integrity rules
-        if (!ship.hasValidConnections()) {
-            errors.add("Componenti non connessi correttamente");
+        // Check if all players acknowledged
+        boolean allAcknowledged = game.getPlayers().stream()
+            .allMatch(Player::isShipCheckAcknowledged);
+            
+        if (allAcknowledged) {
+            // Transition to next phase based on game configuration
+            game.setState(game.getInhabitantsPlacingState());
         }
         
-        if (!ship.hasRequiredComponents()) {
-            errors.add("Componenti obbligatori mancanti");
-        }
-        
-        if (ship.hasStructuralIssues()) {
-            errors.add("Problemi strutturali rilevati");
-        }
-        
-        // Apply penalties for errors
-        int penaltyPoints = errors.size() * 2;
-        player.addPenaltyPoints(penaltyPoints);
-        
-        // Log validation results
-        System.out.println("Player " + player.getName() + 
-                          " - Errors: " + errors.size() + 
-                          " - Penalty: " + penaltyPoints);
+        game.getObserverManager().updateAllStates();
+    }
+    
+    // Most actions are not allowed during ship checking
+    @Override
+    public void pickComponent(Player player, String componentId) {
+        throw new UnsupportedOperationException("Cannot pick components during ship checking");
+    }
+    
+    @Override
+    public void placeComponent(Player player, String componentId, int x, int y) {
+        throw new UnsupportedOperationException("Cannot place components during ship checking");
     }
 }
 ```
 
 **Caratteristiche:**
-- **Entry condition**: Da AssemblingState quando tempo scaduto
-- **Actions allowed**: Solo controlli automatici
-- **Validation rules**: Connessioni, componenti obbligatori, integrità
-- **Exit condition**: Controlli completati automaticamente
+- **Entry condition**: Da AssemblingState quando tutti hanno finito
+- **Actions allowed**: Solo acknowledgment dei risultati di controllo
+- **Validation rules**: Connessioni, componenti obbligatori, integrità strutturale
+- **Exit condition**: Tutti i giocatori hanno confermato i risultati
+- **Next state**: InhabitantsPlacingState
+
+#### 4. **InhabitantsPlacingState** - Piazzamento Abitanti
+```java
+public class InhabitantsPlacingState implements State {
+    private Game game;
+    
+    public InhabitantsPlacingState(Game game) {
+        this.game = game;
+    }
+    
+    @Override
+    public void placeInhabitant(Player player, String inhabitantType, int x, int y) {
+        // Validate placement position on ship board
+        if (player.getShipBoard().canPlaceInhabitant(inhabitantType, x, y)) {
+            player.getShipBoard().placeInhabitant(inhabitantType, x, y);
+            game.getObserverManager().updateAllStates();
+        }
+    }
+    
+    @Override
+    public void removeAnInhabitant(Player player, int x, int y) {
+        if (player.getShipBoard().hasInhabitantAt(x, y)) {
+            player.getShipBoard().removeInhabitantAt(x, y);
+            game.getObserverManager().updateAllStates();
+        }
+    }
+    
+    @Override
+    public void finishPlacingInhabitants(Player player) {
+        player.setInhabitantsPlacementFinished(true);
+        
+        // Check if all players finished placing inhabitants
+        boolean allFinished = game.getPlayers().stream()
+            .allMatch(Player::isInhabitantsPlacementFinished);
+            
+        if (allFinished) {
+            game.setState(game.getDrawingState());
+        }
+        
+        game.getObserverManager().updateAllStates();
+    }
+    
+    // Other actions not allowed during inhabitants placement
+    @Override
+    public void pickComponent(Player player, String componentId) {
+        throw new UnsupportedOperationException("Cannot pick components during inhabitants placement");
+    }
+}
+```
+
+**Caratteristiche:**
+- **Entry condition**: Da ShipCheckingState dopo validazione astronavi
+- **Actions allowed**: Place/remove inhabitants, finish placement
+- **Placement rules**: Inhabitants must be placed in cabins
+- **Exit condition**: Tutti i giocatori hanno finito il piazzamento
 - **Next state**: DrawingState
 
-#### 4. **DrawingState** - Pesca Carte
+#### 5. **DrawingState** - Pesca Carte
 ```java
-public class DrawingState extends State {
-    private int currentPlayerIndex = 0;
+public class DrawingState implements State {
+    private Game game;
     
-    @Override
-    public void enterState() {
-        game.setCurrentState("DRAWING");
-        game.setCurrentPlayer(game.getPlayers().get(currentPlayerIndex));
-        updateStateMessage();
-        notifyStateChange();
+    public DrawingState(Game game) {
+        this.game = game;
     }
     
     @Override
-    public void drawCard(Player player) {
-        if (!isCurrentPlayer(player)) {
-            throw new IllegalActionException("Non è il tuo turno");
-        }
-        
-        Card drawnCard = game.getCardDeck().drawCard();
-        game.setCurrentCard(drawnCard);
-        
-        // Transition to resolving state
-        game.setState(new ResolvingState(game));
-    }
-    
-    private boolean isCurrentPlayer(Player player) {
-        return player.equals(game.getCurrentPlayer());
-    }
-    
-    private void updateStateMessage() {
-        String currentPlayerName = game.getCurrentPlayer().getName();
-        game.setStateMessage(currentPlayerName + " deve pescare una carta");
-    }
-}
-```
-
-**Caratteristiche:**
-- **Entry condition**: Da ShipCheckingState dopo validazione
-- **Actions allowed**: Solo drawCard per giocatore di turno
-- **Turn management**: Rotazione automatica tra giocatori
-- **Exit condition**: Carta pescata dal giocatore corrente
-- **Next state**: ResolvingState
-
-#### 5. **ResolvingState** - Risoluzione Carta
-```java
-public class ResolvingState extends State {
-    private Card currentCard;
-    
-    @Override
-    public void enterState() {
-        game.setCurrentState("RESOLVING");
-        currentCard = game.getCurrentCard();
-        
-        game.setStateMessage("Risoluzione: " + currentCard.getName());
-        game.setCurrentCardImage(currentCard.getImagePath());
-        
-        // Apply card effects
-        applyCardEffects();
-        notifyStateChange();
-    }
-    
-    private void applyCardEffects() {
-        switch (currentCard.getType()) {
-            case COMBAT -> resolveCombatCard();
-            case VOYAGE -> resolveVoyageCard();
-            case ENCOUNTER -> resolveEncounterCard();
-            case REWARD -> resolveRewardCard();
-        }
-    }
-    
-    private void resolveCombatCard() {
-        CombatCard combatCard = (CombatCard) currentCard;
-        
-        for (Player player : game.getPlayers()) {
-            int shipCombat = player.getShipBoard().getCombatValue();
-            int requiredCombat = combatCard.getCombatRequirement();
+    public void getFirstCard(Player player) {
+        if (game.isCurrentPlayer(player)) {
+            Card drawnCard = game.getMainDeck().drawCard();
+            game.setCurrentCard(drawnCard);
             
-            if (shipCombat >= requiredCombat) {
-                // Success - player advances
-                player.advancePosition(combatCard.getAdvanceValue());
+            // Transition to appropriate state based on card type
+            if (drawnCard.requiresActivation()) {
+                game.setState(game.getActivateState());
             } else {
-                // Failure - apply damage
-                int damage = requiredCombat - shipCombat;
-                applyDamageToShip(player, damage);
+                game.setState(game.getTurnState());
             }
-        }
-        
-        // Auto-transition after resolution
-        checkForGameEnd();
-    }
-    
-    private void applyDamageToShip(Player player, int damage) {
-        ShipBoard ship = player.getShipBoard();
-        
-        for (int i = 0; i < damage; i++) {
-            ShipComponent component = ship.getRandomExposedComponent();
-            if (component != null) {
-                ship.removeComponent(component);
-                player.addToLostComponents(component);
-            }
-        }
-    }
-    
-    private void checkForGameEnd() {
-        // Check if any player reached the end
-        boolean gameEnded = game.getPlayers().stream()
-            .anyMatch(p -> p.getPosition() >= game.getFinishLine());
             
-        if (gameEnded) {
-            game.setState(new RewardState(game));
-        } else {
-            // Continue with next turn
-            game.setState(new DrawingState(game));
+            game.getObserverManager().updateAllStates();
+        }
+    }
+    
+    @Override
+    public void checkCardPile(Player player) {
+        // Allow player to examine the card pile
+        if (game.isCurrentPlayer(player)) {
+            game.showCardPile(player);
+        }
+    }
+    
+    // Other actions not allowed during drawing phase
+    @Override
+    public void placeComponent(Player player, String componentId, int x, int y) {
+        throw new UnsupportedOperationException("Cannot place components during drawing phase");
+    }
+}
+```
+
+**Caratteristiche:**
+- **Entry condition**: Da InhabitantsPlacingState dopo piazzamento
+- **Actions allowed**: getFirstCard, checkCardPile per giocatore di turno
+- **Turn management**: Solo il giocatore corrente può pescare
+- **Exit condition**: Carta pescata dal giocatore corrente
+- **Next states**: ActivateState (se carta richiede attivazione) o TurnState
+
+#### 6. **ActivateState** - Attivazione Effetti Carta
+```java
+public class ActivateState implements State {
+    private Game game;
+    
+    public ActivateState(Game game) {
+        this.game = game;
+    }
+    
+    @Override
+    public void activateShield(Player player) {
+        if (player.getShipBoard().hasActiveShield()) {
+            player.getShipBoard().activateShield();
+            game.getObserverManager().updateAllStates();
+        }
+    }
+    
+    @Override
+    public void declineShield(Player player) {
+        // Player chooses not to activate shield
+        player.setShieldActivationDeclined(true);
+        checkAllPlayersResponded();
+    }
+    
+    @Override
+    public void activateDoubleCannonCommand(Player player) {
+        if (player.getShipBoard().hasDoubleCannon()) {
+            player.getShipBoard().activateDoubleCannon();
+            game.getObserverManager().updateAllStates();
+        }
+    }
+    
+    @Override
+    public void acceptReward(Player player, String rewardType) {
+        game.getCurrentCard().applyReward(player, rewardType);
+        player.markRewardHandled();
+        checkAllPlayersResponded();
+    }
+    
+    @Override
+    public void declineReward(Player player, String rewardType) {
+        player.markRewardHandled();
+        checkAllPlayersResponded();
+    }
+    
+    private void checkAllPlayersResponded() {
+        boolean allResponded = game.getPlayers().stream()
+            .allMatch(Player::hasRespondedToActivation);
+            
+        if (allResponded) {
+            game.setState(game.getTurnState());
         }
     }
 }
 ```
 
 **Caratteristiche:**
-- **Entry condition**: Da DrawingState quando carta pescata
-- **Actions allowed**: Risoluzione automatica effetti carta
-- **Card types**: Combat, Voyage, Encounter, Reward
-- **Damage system**: Rimozione componenti esposti
-- **Exit condition**: Effetti risolti, check fine partita
-- **Next states**: RewardState (se fine partita) o DrawingState (continua)
+- **Entry condition**: Da DrawingState quando carta richiede attivazione
+- **Actions allowed**: Attivazione scudi, cannoni, accettazione/rifiuto ricompense
+- **Player interaction**: Tutti i giocatori possono rispondere agli effetti carta
+- **Exit condition**: Tutti i giocatori hanno risposto agli effetti
+- **Next state**: TurnState
 
-#### 6. **RewardState** - Calcolo Punteggi
+#### 7. **TurnState** - Gestione Turno
 ```java
-public class RewardState extends State {
-    private Map<Player, Integer> finalScores = new HashMap<>();
+public class TurnState implements State {
+    private Game game;
+    
+    public TurnState(Game game) {
+        this.game = game;
+    }
     
     @Override
-    public void enterState() {
-        game.setCurrentState("REWARD");
-        game.setStateMessage("Calcolo punteggi finali...");
+    public void rollMeteorDice(Player player) {
+        if (game.getCurrentCard().requiresMeteorRoll()) {
+            int diceResult = game.getDice().roll();
+            game.getCurrentCard().applyMeteorEffect(player, diceResult);
+            game.getObserverManager().updateAllStates();
+        }
+    }
+    
+    @Override
+    public void rollShotDice(Player player) {
+        if (game.getCurrentCard().requiresShotRoll()) {
+            int diceResult = game.getDice().roll();
+            game.getCurrentCard().applyShotEffect(player, diceResult);
+            game.getObserverManager().updateAllStates();
+        }
+    }
+    
+    @Override
+    public void moveHourGlass(Player player) {
+        if (game.isCurrentPlayer(player)) {
+            game.getHourGlass().advance();
+            
+            // Check if turn/round is complete
+            if (game.getHourGlass().isComplete()) {
+                game.setState(game.getCheckTurnState());
+            }
+            
+            game.getObserverManager().updateAllStates();
+        }
+    }
+    
+    @Override
+    public void choosePlanet(Player player, String planetName) {
+        if (game.getCurrentCard().hasPlanetChoice()) {
+            game.getCurrentCard().selectPlanet(player, planetName);
+            game.getObserverManager().updateAllStates();
+        }
+    }
+}
+```
+
+**Caratteristiche:**
+- **Entry condition**: Da ActivateState dopo attivazioni o da DrawingState direttamente
+- **Actions allowed**: Lancio dadi, movimento clessidra, scelta pianeti
+- **Card effects**: Risoluzione degli effetti della carta corrente
+- **Exit condition**: Clessidra completata o turno finito
+- **Next state**: CheckTurnState
+
+#### 8. **CheckTurnState** - Controllo Fine Turno
+```java
+public class CheckTurnState implements State {
+    private Game game;
+    
+    public CheckTurnState(Game game) {
+        this.game = game;
+    }
+    
+    @Override
+    public void continueGame(Player player) {
+        // Check if game should continue or end
+        if (game.isGameComplete()) {
+            game.setState(game.getRewardState());
+        } else {
+            // Continue to next round
+            game.advanceToNextRound();
+            game.setState(game.getDrawingState());
+        }
         
-        calculateFinalScores();
-        conductBestShipVoting();
-        declareWinner();
+        game.getObserverManager().updateAllStates();
+    }
+    
+    // Validate current game state and prepare for next phase
+    private void validateGameState() {
+        // Perform end-of-turn validations
+        // Update player positions on flight board
+        // Check win conditions
+        // Prepare for next round
+    }
+}
+```
+
+**Caratteristiche:**
+- **Entry condition**: Da TurnState quando turno completato
+- **Actions allowed**: continueGame per procedere
+- **Validation**: Controllo condizioni di fine partita
+- **Exit condition**: Decisione di continuare o terminare
+- **Next states**: RewardState (se partita finita) o DrawingState (continua)
+
+#### 9. **RewardState** - Selezione Ricompense
+```java
+public class RewardState implements State {
+    private Game game;
+    
+    public RewardState(Game game) {
+        this.game = game;
+    }
+    
+    @Override
+    public void chooseBestShip(Player player, String targetPlayerName) {
+        // Players vote for the best ship (excluding their own)
+        Player targetPlayer = game.getPlayerByName(targetPlayerName);
+        if (targetPlayer != null && !targetPlayer.equals(player)) {
+            game.recordBestShipVote(player, targetPlayer);
+            player.setBestShipVoteCompleted(true);
+            
+            // Check if all players have voted
+            boolean allVoted = game.getPlayers().stream()
+                .allMatch(Player::isBestShipVoteCompleted);
+                
+            if (allVoted) {
+                calculateFinalScores();
+                game.setState(game.getLeaveState());
+            }
+            
+            game.getObserverManager().updateAllStates();
+        }
+    }
+    
+    @Override
+    public void acceptReward(Player player, String rewardType) {
+        // Handle end-game reward selection
+        game.getCurrentCard().applyFinalReward(player, rewardType);
+        player.setFinalRewardSelected(true);
         
-        notifyStateChange();
+        checkAllRewardsSelected();
+    }
+    
+    @Override
+    public void declineReward(Player player, String rewardType) {
+        player.setFinalRewardSelected(true);
+        checkAllRewardsSelected();
+    }
+    
+    private void checkAllRewardsSelected() {
+        boolean allSelected = game.getPlayers().stream()
+            .allMatch(Player::isFinalRewardSelected);
+            
+        if (allSelected) {
+            // Proceed to best ship voting
+            game.startBestShipVoting();
+        }
     }
     
     private void calculateFinalScores() {
         for (Player player : game.getPlayers()) {
-            int score = 0;
-            
-            // Points from position
-            score += player.getPosition() * 2;
-            
-            // Points from ship components
-            score += player.getShipBoard().getComponentValue();
-            
-            // Points from cargo
-            score += player.getCargo().getTotalValue();
-            
-            // Subtract penalty points
-            score -= player.getPenaltyPoints();
-            
-            finalScores.put(player, score);
-        }
-    }
-    
-    private void conductBestShipVoting() {
-        // Each player votes for best ship (excluding their own)
-        Map<Player, Integer> votes = new HashMap<>();
-        
-        for (Player voter : game.getPlayers()) {
-            Player votedPlayer = requestBestShipVote(voter);
-            if (votedPlayer != null && !votedPlayer.equals(voter)) {
-                votes.merge(votedPlayer, 1, Integer::sum);
-            }
+            int score = calculatePlayerScore(player);
+            player.setFinalScore(score);
         }
         
-        // Award bonus points to most voted ship
-        Player bestShipPlayer = votes.entrySet().stream()
-            .max(Map.Entry.comparingByValue())
-            .map(Map.Entry::getKey)
-            .orElse(null);
-            
-        if (bestShipPlayer != null) {
-            finalScores.merge(bestShipPlayer, 3, Integer::sum);
+        // Award bonus points for best ship
+        Player bestShipWinner = game.getBestShipWinner();
+        if (bestShipWinner != null) {
+            bestShipWinner.addBonusPoints(3);
         }
+        
+        game.determineWinner();
     }
     
-    private void declareWinner() {
-        Player winner = finalScores.entrySet().stream()
-            .max(Map.Entry.comparingByValue())
-            .map(Map.Entry::getKey)
-            .orElse(null);
-            
-        game.setWinner(winner);
-        game.setFinalScores(finalScores);
-    }
-    
-    @Override
-    public void voteForBestShip(Player voter, Player target) {
-        // Handle voting action
-        if (!voter.equals(target)) {
-            // Record vote
-            game.recordBestShipVote(voter, target);
-        }
+    private int calculatePlayerScore(Player player) {
+        int score = 0;
+        score += player.getFlightBoard().getPosition() * 2;
+        score += player.getShipBoard().getComponentValue();
+        score += player.getTotalResourceValue();
+        score -= player.getPenaltyPoints();
+        return score;
     }
 }
 ```
 
 **Caratteristiche:**
-- **Entry condition**: Da ResolvingState quando partita terminata
-- **Actions allowed**: voteForBestShip per ogni giocatore
-- **Scoring system**: Posizione + componenti + cargo - penalità
+- **Entry condition**: Da CheckTurnState quando partita terminata
+- **Actions allowed**: chooseBestShip, accept/decline rewards
+- **Scoring system**: Posizione + componenti + risorse - penalità
 - **Best ship voting**: Bonus 3 punti per astronave più votata
-- **Exit condition**: Punteggi calcolati e vincitore dichiarato
-- **Next state**: Stato finale (partita terminata)
+- **Exit condition**: Votazioni completate e punteggi calcolati
+- **Next state**: LeaveState
 
-## Gestione delle Transizioni
-
-### State Transition Controller
+#### 10. **LeaveState** - Fine Partita
 ```java
-// Game.java - State management
-public class Game {
-    private State currentState;
-    private final Object stateLock = new Object();
+public class LeaveState implements State {
+    private Game game;
     
-    public void setState(State newState) {
-        synchronized (stateLock) {
-            if (currentState != null) {
-                // Validate transition
-                if (!currentState.canTransition(newState)) {
-                    throw new IllegalStateException(
-                        "Invalid transition from " + currentState.getClass().getSimpleName() + 
-                        " to " + newState.getClass().getSimpleName()
-                    );
-                }
-                
-                // Exit current state
-                currentState.exitState();
-            }
-            
-            // Change state
-            State oldState = currentState;
-            currentState = newState;
-            
-            // Enter new state
-            newState.enterState();
-            
-            // Log transition
-            System.out.println("State transition: " + 
-                (oldState != null ? oldState.getClass().getSimpleName() : "null") + 
-                " -> " + newState.getClass().getSimpleName());
+    public LeaveState(Game game) {
+        this.game = game;
+    }
+    
+    @Override
+    public void leaveGame(Player player) {
+        // Player leaves the completed game
+        game.removePlayer(player);
+        game.getObserverManager().updateAllStates();
+        
+        // Check if all players have left
+        if (game.getPlayers().isEmpty()) {
+            game.setStatus(GameStatus.FINISHED);
         }
     }
     
-    public State getCurrentState() {
-        return currentState;
+    @Override
+    public void continueGame(Player player) {
+        // Game is over, cannot continue
+        throw new UnsupportedOperationException("Game has ended, cannot continue");
+    }
+    
+    // All other actions are not allowed in leave state
+    @Override
+    public void pickComponent(Player player, String componentId) {
+        throw new UnsupportedOperationException("Game has ended");
+    }
+    
+    @Override
+    public void startGame() {
+        throw new UnsupportedOperationException("Game has already ended");
     }
 }
 ```
 
-### Validation Rules
-```java
-// State.java - Transition validation
-public boolean canTransition(State newState) {
-    // Default implementation - subclasses can override
-    return true;
-}
+**Caratteristiche:**
+- **Entry condition**: Da RewardState dopo calcolo punteggi finali
+- **Actions allowed**: Solo leaveGame
+- **Game cleanup**: Rimozione giocatori e pulizia risorse
+- **Exit condition**: Tutti i giocatori hanno lasciato la partita
+- **Next state**: Stato finale (partita terminata)
 
-// Example in specific state
-public class AssemblingState extends State {
-    @Override
-    public boolean canTransition(State newState) {
-        // Can only transition to ShipCheckingState
-        return newState instanceof ShipCheckingState;
+## Gestione delle Transizioni
+
+### State Management nel Game
+```java
+public class Game implements GameInterface, Serializable {
+    private static final int HOURGLASS_TIME = 6;
+    private static final int LOBBY_TIME = 3;
+    private static final int LAST_PLAYER_TIMEOUT = 30;
+    
+    private List<Player> players;
+    private List<Player> allPlayers;
+    private int internalState;
+    private final int gameLevel;
+    private State currentState;
+    private Map<String, State> statesMap;
+    private Player currentPlayer;
+    private FlightBoard flightBoard;
+    private AssemblingBoard assemblingBoard;
+    private Card currentCard;
+    private Deck deck;
+    private PileDeck[] pileDecks;
+    private Map<ResourceType, Integer> totalResourceMap;
+    private Map<ResourceType, Integer> availableResourceMap;
+    private List<Player> playerRankingBeforeDrawing;
+    private State waitingState;
+    private State assemblingState;
+    private State shipCheckingState;
+    private State inhabitantsPlacingState;
+    private State leaveState;
+    private State drawingState;
+    private State activateState;
+    private State turnState;
+    private State checkTurnState;
+    private State rewardState;
+    private final ObserverManager observerManager;
+    private final String gameId;
+    private final GameManager gameManager;
+    private List<Player> disconnectedPlayers;
+    private Map<String, Integer> disconnectedPlayersPositions;
+    private Map<String, Integer> disconnectedPlayersLaps;
+    private Thread lastPlayerTimer;
+    private volatile boolean lastPlayerTimerActive = false;
+    
+    public Game(String gameId, GameManager gameManager, int gameLevel) {
+        this.allPlayers = new ArrayList<>();
+        this.disconnectedPlayers = new ArrayList<>();
+        this.disconnectedPlayersPositions = new HashMap<>();
+        this.disconnectedPlayersLaps = new HashMap<>();
+        this.totalResourceMap = new HashMap<>();
+        this.totalResourceMap.put(ResourceType.RED, 12);
+        this.totalResourceMap.put(ResourceType.BLUE, 14);
+        this.totalResourceMap.put(ResourceType.GREEN, 13);
+        this.totalResourceMap.put(ResourceType.YELLOW, 17);
+        
+        this.availableResourceMap = new HashMap<>();
+        this.availableResourceMap.put(ResourceType.RED, 12);
+        this.availableResourceMap.put(ResourceType.BLUE, 14);
+        this.availableResourceMap.put(ResourceType.GREEN, 13);
+        this.availableResourceMap.put(ResourceType.YELLOW, 17);
+        
+        this.playerRankingBeforeDrawing = new ArrayList<>();
+        this.gameId = gameId;
+        this.gameManager = gameManager;
+        this.gameLevel = gameLevel;
+        this.observerManager = new ObserverManager(this, gameId);
+        
+        initializeStates();
+        initializeGame();
+    }
+    
+    public void setState(State state) {
+        this.currentState = state;
+        this.observerManager.updateAllStates();
+    }
+    
+    public State getStateByName(String stateName) {
+        return statesMap.get(stateName);
+    }
+}
+```
+
+### GameStatus Enum
+```java
+// GameStatus.java - Official state names (CORRECTED from actual implementation)
+public enum GameStatus {
+    WAITING,
+    ASSEMBLING,
+    SHIP_CHECKING,        // Added missing state
+    INHABITANTS_PLACING,
+    DRAWING,
+    ACTIVATE,
+    TURN,
+    CHECK_TURN,
+    REWARD,
+    LEAVE                 // Leave is last, not in middle
+}
+```
+
+### State Transition Logic
+```java
+// Each state handles its own transitions through specific methods
+// States are reused instances, not recreated for each transition
+// Transitions are triggered by:
+// 1. Player actions (finishAssembling, etc.)
+// 2. Game conditions (all players ready, etc.)
+// 3. Card effects (activation required, etc.)
+// 4. Turn completion (hourglass moved, etc.)
+
+// Example transition logic:
+public void finishAssembling(Player player) {
+    player.setAssemblingFinished(true);
+    
+    if (allPlayersFinishedAssembling()) {
+        game.setState(game.getShipCheckingState());
     }
 }
 ```
@@ -495,39 +775,53 @@ public class AssemblingState extends State {
          |
     2+ players
          ↓
-   [ASSEMBLING] ← Timer/Manual
+   [ASSEMBLING]
          |
-    timer expired
+  all players ready
          ↓
   [SHIP_CHECKING]
          |
-    validation done
+   validation done
+         ↓
+[INHABITANTS_PLACING]
+         |
+  all inhabitants placed
          ↓
      [DRAWING]
          |
     card drawn
          ↓
-    [RESOLVING]
+    [ACTIVATE] ← (if card requires activation)
+         |
+  activation complete
+         ↓
+      [TURN]
+         |
+   turn actions
+         ↓
+   [CHECK_TURN]
          |
     ┌────┴────┐
 game end?   continue
     ↓         ↓
   [REWARD]  [DRAWING]
     |
- game over
+ final scoring
+    ↓
+   [LEAVE]
 ```
 
 ## Thread Safety e Performance
 
 ### Sincronizzazione
-- **State transitions**: Sincronizzate con lock esclusivo
-- **Action execution**: Command pattern per serializzazione
-- **Observer notifications**: Thread-safe per broadcast
+- **State transitions**: Gestite tramite delegation pattern nel Game
+- **Action execution**: Interface methods implementate da ogni stato
+- **Observer notifications**: Thread-safe tramite ObserverManager
 
 ### Performance Optimizations
-- **State caching**: Evita ricreazione oggetti stato
-- **Lazy validation**: Controlli solo quando necessario
-- **Batch updates**: Raggruppamento notifiche multiple
+- **State reuse**: Istanze di stato create una volta e riutilizzate
+- **Lazy evaluation**: Controlli di transizione solo quando necessario
+- **Efficient delegation**: Chiamate dirette ai metodi degli stati
 
 ---
 
