@@ -39,10 +39,13 @@ participant "VirtualServer" as VS
 participant "VirtualView" as VV
 end box
 
-box "Server" #F0E6FF
+box "Controller" #F0E6FF
 participant "GameController" as GC
-participant "GameInterface" as GI
 participant "ObserverManager" as OM
+end box
+
+box "Interface" #F0F0FF
+participant "GameInterface" as GI
 end box
 
 box "Model" #FFE6E6
@@ -176,26 +179,22 @@ deactivate VS
 note over Player, GS #E6FFE6
   <font color="black"><b>Automatic Transition:</b>
   When all players complete ship checking,
-  the system automatically moves to DRAWING phase
+  the GameState automatically moves to DRAWING phase
 end note
 
-GC -> GI : checkAllPlayersReadyForDrawing()
-activate GC
-activate GI
+GS -> GS : checkAllPlayersReadyForDrawing()
+activate GS
 
-GI -> Game : getAllPlayersShipCheckingStatus()
+GS -> Game : getAllPlayersShipCheckingStatus()
 activate Game
 alt <b>All players completed ship checking</b>
-    Game -> GS : changeState(DRAWING)
-    activate GS
-    GS -> GS : setState(DRAWING)
-    GS --> Game : state changed
-    deactivate GS
-    Game -> Game : initializeDrawingPhase()
+    Game --> GS : all players ready
+    GS -> GS : changeState(DRAWING)
+    GS -> Game : initializeDrawingPhase()
     Game -> Game : setupCardPiles()
-    Game --> GI : ready for drawing phase
+    Game --> GS : ready for drawing phase
     
-    GI -> OM : notifyStateChange(DRAWING)
+    GS -> OM : notifyStateChange(DRAWING)
     activate OM
     OM -> OM : createStateUpdateMessage(DRAWING)
     loop <b>for each player</b>
@@ -207,12 +206,11 @@ alt <b>All players completed ship checking</b>
     deactivate OM
     
 else <b>Still waiting for players</b>
-    Game --> GI : waiting for players to complete checking
+    Game --> GS : waiting for players to complete checking
 end
 
 deactivate Game
-deactivate GI
-deactivate GC
+deactivate GS
 
 == <b>Card Effect Execution (DRAWING → ACTIVATE/TURN)</b> ==
 
@@ -272,46 +270,47 @@ deactivate VS
 
 note over Player, GS #E6FFE6
   <font color="black"><b>Automatic Turn Management:</b>
-  System automatically manages turn progression:
+  GameState automatically manages turn progression:
   - Checks if current player can continue
   - Validates ship integrity and resources
   - Advances to next player or next phase
 end note
 
-GC -> GI : checkTurn()
-activate GC
-activate GI
+note over Player, GS #FFEEEE
+  <font color="black"><b>Card-triggered Turn Check:</b>
+  checkTurn() is called by Card classes internally
+  during card effect resolution, not by controller
+end note
 
-GI -> Game : validateCurrentPlayerStatus()
+GS -> GS : checkTurn()
+activate GS
+
+GS -> Game : validateCurrentPlayerStatus()
 activate Game
 Game -> Game : checkPlayerHasAstronauts()
 Game -> Game : checkShipNotDubbed()
 alt <b>Player can continue</b>
-    Game --> GI : player can continue
-    GI -> Game : continueCurrentPlayerTurn()
-    Game --> GI : turn continues
+    Game --> GS : player can continue
+    GS -> Game : continueCurrentPlayerTurn()
+    Game --> GS : turn continues
 else <b>Player must skip or is eliminated</b>
     Game -> Game : advanceToNextPlayer()
     alt <b>Last player in round</b>
         Game -> Game : checkRoundEnd()
         alt <b>More cards to draw</b>
-            Game -> GS : changeState(DRAWING)
-            activate GS
-            GS --> Game : back to drawing
-            deactivate GS
+            Game --> GS : back to drawing
+            GS -> GS : changeState(DRAWING)
         else <b>All cards processed</b>
-            Game -> GS : changeState(REWARD)
-            activate GS
-            GS --> Game : move to reward phase
-            deactivate GS
+            Game --> GS : move to reward phase
+            GS -> GS : changeState(REWARD)
         end
     else <b>Continue with next player</b>
         Game -> Game : setCurrentPlayer(nextPlayer)
     end
-    Game --> GI : turn advanced
+    Game --> GS : turn advanced
 end
 
-GI -> OM : notifyTurnUpdate()
+GS -> OM : notifyTurnUpdate()
 activate OM
 OM -> OM : createStateUpdateMessage(currentState, currentPlayer)
 loop <b>for each player</b>
@@ -323,16 +322,17 @@ end
 deactivate OM
 
 deactivate Game
-deactivate GI
-deactivate GC
+deactivate GS
 
 == <b>Game End (Any State → REWARD → ENDED)</b> ==
 
-GC -> GI : checkGameEnd()
-activate GC
-activate GI
+note over Player, GS #FFEEEE
+  <font color="black"><b>Game-triggered End Check:</b>
+  checkGameEnd() is called by Game class internally
+  during game progression, not by controller
+end note
 
-GI -> Game : isGameComplete()
+Game -> Game : checkGameEnd()
 activate Game
 alt <b>Game completion conditions met</b>
     Game -> GS : changeState(REWARD)
@@ -341,9 +341,7 @@ alt <b>Game completion conditions met</b>
     deactivate GS
     Game -> Game : calculateFinalScores()
     Game -> Game : determineBestShips()
-    Game --> GI : game complete, calculating rewards
-    
-    GI -> OM : notifyGameEnd()
+    Game -> OM : notifyGameEnd()
     activate OM
     OM -> OM : createGameUpdateMessage(GAME_END)
     loop <b>for each player</b>
@@ -355,12 +353,10 @@ alt <b>Game completion conditions met</b>
     deactivate OM
     
 else <b>Game continues</b>
-    Game --> GI : game continues
+    Game -> Game : continue game
 end
 
 deactivate Game
-deactivate GI
-deactivate GC
 
 footer Game State Transitions and Updates Protocol | Ultima modifica: Giugno 2025
 

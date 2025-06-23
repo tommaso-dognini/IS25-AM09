@@ -1,16 +1,35 @@
 @startuml UML_HighLevel_ModelController
 title Galaxy Trucker - High Level Architecture: Model ↔ Controller
+!theme plain
+
 skinparam packageStyle rectangle
 skinparam class {
-  BackgroundColor LightBlue
-  BorderColor DarkBlue
-  ArrowColor DarkBlue
+  BackgroundColor #E8F4FD
+  BorderColor #2E86AB
+  ArrowColor #2E86AB
 }
 skinparam interface {
-  BackgroundColor LightYellow
-  BorderColor Orange
+  BackgroundColor #FFF2CC
+  BorderColor #D6B656
 }
-skinparam stereotypeCBackgroundColor LightGreen
+skinparam abstract {
+  BackgroundColor #E1D5E7
+  BorderColor #9673A6
+}
+skinparam stereotypeCBackgroundColor #D5E8D4
+skinparam note {
+  BackgroundColor #F8CECC
+  BorderColor #B85450
+}
+
+note as N1
+<b>High-Level System Architecture</b>
+• <b>MVC Pattern</b>: Clear separation of concerns
+• <b>Command Pattern</b>: Async command execution
+• <b>State Pattern</b>: Game state management
+• <b>Observer Pattern</b>: Event broadcasting
+• <b>Facade Pattern</b>: Unified game interface
+end note
 
 ' ========== MODEL LAYER ==========
 package "MODEL" <<Frame>> {
@@ -355,7 +374,7 @@ end note
 
 ' ========== ARCHITECTURAL FLOW ==========
 
-note as N1
+note as N1.1
   **ARCHITECTURAL FLOW**
   1. User action → Command creation
   2. Command → GameInterface operation

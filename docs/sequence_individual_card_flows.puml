@@ -1,0 +1,619 @@
+@startuml Individual Card Flows - Complete Resolution Paths
+!theme plain
+skinparam backgroundColor white
+skinparam sequenceArrowThickness 2
+skinparam participantBorderThickness 2
+skinparam noteBorderThickness 1
+skinparam roundcorner 10
+skinparam maxMessageSize 250
+
+skinparam sequence {
+    ArrowColor #0066CC
+    LifeLineBorderColor #666666
+    LifeLineBackgroundColor #F2F2F2
+
+    ParticipantBorderColor #0066CC
+    ParticipantBackgroundColor #E6F3FF
+    ParticipantFontColor #333333
+    ParticipantFontSize 16
+
+    ActorBorderColor #0066CC
+    ActorBackgroundColor #E6F3FF
+    ActorFontColor #333333
+    ActorFontSize 16
+
+    NoteBorderColor #999999
+    NoteBackgroundColor #FFFFDD
+    NoteFontSize 14
+
+    GroupBackgroundColor #EEEEEE
+    GroupBorderColor #999999
+    GroupFontColor #333333
+    GroupHeaderFontColor #333333
+}
+
+actor "Player" as Player
+
+box "Controller" #F0E6FF
+participant "GameController" as GC
+participant "ObserverManager" as OM
+end box
+
+box "Model" #FFE6E6
+participant "Game" as Game
+participant "DrawingState" as DS
+participant "TurnState" as TS
+participant "Card" as Card
+participant "FlightBoard" as FB
+end box
+
+== <b>1. AbandonedShipCard - Trade Crew for Credits</b> ==
+
+note over Player, FB #E6FFE6
+  <font color="black"><b>AbandonedShipCard Flow:</b>
+  DRAWING → TURN → Accept/Decline → Crew Removal → CHECK_TURN</font>
+end note
+
+DS -> Game : setState(TURN)
+DS -> Card : applyEffectCard()
+activate Card
+Card -> Card : setInternalState(0)
+Card -> Game : updateCardParameters()
+Card --> DS : card initialized
+deactivate Card
+
+Player -> GC : accept() / decline()
+activate GC
+GC -> Game : accept() / decline()
+activate Game
+Game -> TS : accept() / decline()
+activate TS
+
+alt <b>Player declines</b>
+    TS -> Card : decline()
+    activate Card
+    Card -> Card : setInternalState(-1)
+    Card -> Game : setState(CHECK_TURN)
+    Card --> TS : card declined
+    deactivate Card
+else <b>Player accepts</b>
+    TS -> Card : accept()
+    activate Card
+    Card -> Card : acceptPaymentAndReward()
+    Card -> Card : setInternalState(2) // crew removal mode
+    Card -> Player : addCosmicCredits(reward)
+    Card -> Game : updateCardParameters()
+    Card --> TS : waiting for crew removal
+    deactivate Card
+    
+    loop <b>Until required crew removed</b>
+        Player -> GC : removeAstro(x, y, player)
+        GC -> Game : removeAstro(x, y, player)
+        Game -> TS : removeAstro(x, y, player)
+        TS -> Card : removeAstro(x, y, player)
+        activate Card
+        Card -> Card : removeAnAstroDude()
+        Card -> Card : checkCrewQuotaMet()
+        alt <b>Quota met</b>
+            Card -> Card : setInternalState(3)
+            Card -> FB : moveRocket(rocket, -dayToUse)
+            activate FB
+            FB --> Card : rocket moved
+            deactivate FB
+            Card -> Card : setInternalState(-1)
+            Card -> Game : setState(CHECK_TURN)
+        else <b>Need more crew</b>
+            Card -> Game : updateCardParameters()
+        end
+        Card --> TS : crew processing
+        deactivate Card
+    end
+end
+
+deactivate TS
+deactivate Game
+deactivate GC
+
+== <b>2. OpenSpaceCard - Engine Power Movement</b> ==
+
+note over Player, FB #E6FFE6
+  <font color="black"><b>OpenSpaceCard Flow:</b>
+  DRAWING → ACTIVATE (engine power) → TURN → Movement → CHECK_TURN</font>
+end note
+
+DS -> Game : setState(ACTIVATE)
+DS -> Card : enginePower(player)
+activate Card
+Card -> Card : calculateEngineTotal()
+Card -> Card : setInternalState(0) // engine power choice
+Card -> Game : updateCardParameters()
+Card --> DS : engine power calculated
+deactivate Card
+
+Player -> GC : acceptEnginePower(x, y, player)
+activate GC
+GC -> Game : acceptEnginePower(x, y, player)
+activate Game
+Game -> Game : ActivateState.acceptEnginePower()
+Game -> Card : acceptEnginePower(x, y, player)
+activate Card
+Card -> Card : increaseFireOrEngine(enginePower)
+Card -> Card : activate() // battery removal if needed
+Card -> Game : setState(TURN)
+Card -> Card : applyEffectCard()
+Card -> Card : accept() // automatic
+alt <b>Engine power = 0</b>
+    Card -> Game : gameLeaveGame()
+    Card -> Card : setInternalState(-1)
+    Card -> Game : setState(CHECK_TURN)
+else <b>Engine power > 0</b>
+    Card -> FB : moveRocket(rocket, totalEnginePower)
+    activate FB
+    FB -> FB : updateRocketPosition()
+    FB --> Card : rocket advanced
+    deactivate FB
+    Card -> Card : setInternalState(-1)
+    Card -> Game : setState(CHECK_TURN)
+end
+Card --> Game : movement complete
+deactivate Card
+deactivate Game
+deactivate GC
+
+== <b>3. PiratesCard - Combat with Fire Power</b> ==
+
+note over Player, FB #E6FFE6
+  <font color="black"><b>PiratesCard Flow:</b>
+  DRAWING → ACTIVATE (fire power) → TURN → Combat Resolution → CHECK_TURN</font>
+end note
+
+DS -> Game : setState(ACTIVATE)
+DS -> Card : firePower(player)
+activate Card
+Card -> Card : calculateFireTotal()
+Card -> Card : setInternalState(1) // fire power choice
+Card -> Game : updateCardParameters()
+Card --> DS : fire power calculated
+deactivate Card
+
+Player -> GC : acceptFirePower(x, y, player)
+activate GC
+GC -> Game : acceptFirePower(x, y, player)
+activate Game
+Game -> Game : ActivateState.acceptFirePower()
+Game -> Card : acceptFirePower(x, y, player)
+activate Card
+Card -> Card : increaseFireOrEngine(firePower)
+Card -> Card : activate() // battery removal if needed
+Card -> Game : setState(TURN)
+Card -> Card : applyEffectCard()
+Card -> Card : attackResult()
+
+alt <b>Defeated pirates (fire power >= pirate strength)</b>
+    Card -> Card : setInternalState(4) // reward choice
+    Card -> Game : updateCardParameters()
+    Card --> Game : waiting for reward choice
+    deactivate Card
+    
+    Player -> GC : acceptReward() / declineReward()
+    GC -> Game : acceptReward() / declineReward()
+    Game -> TS : acceptReward() / declineReward()
+    TS -> Card : acceptReward() / declineReward()
+    activate Card
+    alt <b>Accept reward</b>
+        Card -> Player : addCosmicCredits(reward)
+        Card -> FB : moveRocket(rocket, -dayToUse)
+        activate FB
+        FB --> Card : rocket moved back
+        deactivate FB
+    end
+    Card -> Card : setInternalState(-1)
+    Card -> Game : setState(CHECK_TURN)
+    Card --> TS : reward processed
+    deactivate Card
+
+else <b>Failed to defeat pirates</b>
+    Card -> Card : addToDefeatedPlayers()
+    Card -> Card : setInternalState(1) // dice rolling
+    Card -> Game : updateCardParameters()
+    Card --> Game : waiting for dice rolls
+    deactivate Card
+    
+    loop <b>For each shot</b>
+        Player -> GC : rollShotDice(player, dice)
+        GC -> Game : rollShotDice(player, dice)
+        Game -> TS : rollShotDice(player, dice)
+        TS -> Card : rollShotDice(player, dice)
+        activate Card
+        Card -> Card : calculateShotDirection(dice)
+        Card -> Card : shotIndex++
+        alt <b>All shots rolled</b>
+            Card -> Card : setInternalState(2) // shot resolution
+        end
+        Card -> Game : updateCardParameters()
+        Card --> TS : dice processed
+        deactivate Card
+    end
+    
+    loop <b>For each shot to resolve</b>
+        Player -> GC : applyEffect(player)
+        GC -> Game : applyEffect(player)
+        Game -> TS : applyEffect(player)
+        TS -> Card : applyEffect(player)
+        activate Card
+        alt <b>Light shot & has shields</b>
+            Card -> Card : setInternalState(3) // shield choice
+            Card -> Game : updateCardParameters()
+            Card --> TS : waiting for shield choice
+            deactivate Card
+            
+            Player -> GC : activateShield(x, y) / declineShield()
+            GC -> Game : activateShield(x, y) / declineShield()
+            Game -> TS : activateShield(x, y) / declineShield()
+            TS -> Card : activateShield(x, y) / declineShield()
+            activate Card
+            alt <b>Shield activated</b>
+                Card -> Card : lightShot() // reduced damage
+                Card -> Card : removeBattery()
+            else <b>Shield declined</b>
+                Card -> Card : removeComponent()
+            end
+        else <b>Heavy shot or no shields</b>
+            Card -> Card : removeComponent()
+        end
+        Card -> Card : shotIndex++
+        alt <b>All shots processed</b>
+            Card -> Card : setInternalState(-1)
+            Card -> Game : setState(CHECK_TURN)
+        end
+        Card --> TS : shot effect applied
+        deactivate Card
+    end
+
+else <b>Draw with pirates</b>
+    Card -> Card : setInternalState(-1)
+    Card -> Game : setState(CHECK_TURN)
+    Card --> Game : draw result
+    deactivate Card
+end
+
+deactivate Game
+deactivate GC
+
+== <b>4. MeteorShowerCard - Dice-Based Meteor Attacks</b> ==
+
+note over Player, FB #E6FFE6
+  <font color="black"><b>MeteorShowerCard Flow:</b>
+  DRAWING → TURN → Dice Rolling → Meteor Resolution → CHECK_TURN</font>
+end note
+
+DS -> Game : setState(TURN)
+DS -> Card : applyEffectCard()
+activate Card
+Card -> Card : setInternalState(0) // dice rolling phase
+Card -> Game : updateCardParameters()
+Card --> DS : meteors initialized
+deactivate Card
+
+loop <b>For each meteor</b>
+    Player -> GC : rollMeteorDice(player, dice)
+    activate GC
+    GC -> Game : rollMeteorDice(player, dice)
+    activate Game
+    Game -> TS : rollMeteorDice(player, dice)
+    activate TS
+    TS -> Card : rollMeteorDice(player, dice)
+    activate Card
+    Card -> Card : calculateDirection(dice)
+    Card -> Card : validateMeteorTarget()
+    Card -> Card : shotIndex++
+    alt <b>All meteors rolled</b>
+        Card -> Card : setInternalState(1) // meteor resolution
+    end
+    Card -> Game : updateCardParameters()
+    Card --> TS : meteor direction recorded
+    deactivate Card
+    deactivate TS
+    deactivate Game
+    deactivate GC
+end
+
+loop <b>For each meteor to resolve</b>
+    Card -> Card : applyEffect()
+    activate Card
+    alt <b>Small meteor & has shields</b>
+        Card -> Card : setInternalState(2) // shield choice
+        Card -> Game : updateCardParameters()
+        Card --> Game : waiting for shield choice
+        deactivate Card
+        
+        Player -> GC : activateShield(x, y) / declineShield()
+        activate GC
+        GC -> Game : activateShield(x, y) / declineShield()
+        activate Game
+        Game -> TS : activateShield(x, y) / declineShield()
+        activate TS
+        TS -> Card : activateShield(x, y) / declineShield()
+        activate Card
+        alt <b>Shield activated</b>
+            Card -> Card : lightShot() // reduced damage
+            Card -> Card : removeBattery()
+        else <b>Shield declined</b>
+            Card -> Card : removeComponent()
+        end
+        Card --> TS : shield choice processed
+        deactivate Card
+        deactivate TS
+        deactivate Game
+        deactivate GC
+        
+    else <b>Big meteor & has double cannon</b>
+        Card -> Card : setInternalState(3) // double cannon choice
+        Card -> Game : updateCardParameters()
+        Card --> Game : waiting for cannon choice
+        deactivate Card
+        
+        Player -> GC : activateDoubleCannon(x, y) / declineDoubleCannon()
+        activate GC
+        GC -> Game : activateDoubleCannon(x, y) / declineDoubleCannon()
+        activate Game
+        Game -> TS : activateDoubleCannon(x, y) / declineDoubleCannon()
+        activate TS
+        TS -> Card : activateDoubleCannon(x, y) / declineDoubleCannon()
+        activate Card
+        alt <b>Double cannon activated</b>
+            Card -> Card : lightShot() // meteor destroyed
+            Card -> Card : removeBattery()
+        else <b>Double cannon declined</b>
+            Card -> Card : removeComponent()
+        end
+        Card --> TS : cannon choice processed
+        deactivate Card
+        deactivate TS
+        deactivate Game
+        deactivate GC
+        
+    else <b>No defense available</b>
+        Card -> Card : removeComponent()
+        deactivate Card
+    end
+    
+    Card -> Card : shotIndex++
+    activate Card
+    alt <b>All meteors processed</b>
+        Card -> Card : setInternalState(-1)
+        Card -> Game : setState(CHECK_TURN)
+    end
+    Card --> Game : meteor processed
+    deactivate Card
+end
+
+== <b>5. WarZoneCard - Multi-Penalty Combat System</b> ==
+
+note over Player, FB #E6FFE6
+  <font color="black"><b>WarZoneCard Flow:</b>
+  DRAWING → ACTIVATE (powers) → TURN → Multiple Penalties → CHECK_TURN</font>
+end note
+
+DS -> Game : setState(ACTIVATE)
+DS -> Card : enginePower(player) + firePower(player)
+activate Card
+Card -> Card : calculateBothPowers()
+Card -> Game : setState(TURN)
+Card -> Card : applyEffectCard()
+Card -> Card : setInternalState(0) // penalty processing
+Card --> DS : powers calculated
+deactivate Card
+
+loop <b>For each penalty line (0, 1, 2)</b>
+    Card -> Card : applyCardPenalty(penaltyLine)
+    activate Card
+    Card -> Card : findTargetPlayer(criterion) // min crew/engine/fire
+    Card -> Card : setInternalState(1)
+    Card -> Card : applyPenalty(player, penalty, penaltyType)
+    
+    alt <b>DAYLOSS penalty</b>
+        Card -> FB : moveRocket(rocket, -days)
+        activate FB
+        FB --> Card : rocket moved back
+        deactivate FB
+        Card -> Card : penaltyLine++
+        Card -> Card : setInternalState(-1)
+        Card -> Game : setState(CHECK_TURN)
+        
+    else <b>CREWLOSS penalty</b>
+        Card -> Card : setInternalState(2) // crew removal
+        Card -> Game : updateCardParameters()
+        Card --> Game : waiting for crew removal
+        deactivate Card
+        
+        loop <b>Until crew quota met</b>
+            Player -> GC : removeAstro(x, y, player)
+            activate GC
+            GC -> Game : removeAstro(x, y, player)
+            activate Game
+            Game -> TS : removeAstro(x, y, player)
+            activate TS
+            TS -> Card : removeAstro(x, y, player)
+            activate Card
+            Card -> Card : removeAnAstroDude()
+            Card -> Card : checkCrewQuotaMet()
+            alt <b>Quota met</b>
+                Card -> Card : penaltyLine++
+                alt <b>More penalties</b>
+                    Card -> Card : setInternalState(0) // continue penalties
+                else <b>All penalties done</b>
+                    Card -> Card : setInternalState(-1)
+                    Card -> Game : setState(CHECK_TURN)
+                end
+            end
+            Card -> Game : updateCardParameters()
+            Card --> TS : crew removal processed
+            deactivate Card
+            deactivate TS
+            deactivate Game
+            deactivate GC
+        end
+        
+    else <b>RESOURCESLOSS penalty</b>
+        Card -> Card : setInternalState(3) // resource removal
+        Card -> Game : updateCardParameters()
+        Card --> Game : waiting for resource removal
+        deactivate Card
+        
+        loop <b>Until resource quota met</b>
+            Player -> GC : removeResources(x, y, type, qty, player)
+            activate GC
+            GC -> Game : removeResources(x, y, type, qty, player)
+            activate Game
+            Game -> TS : removeResources(x, y, type, qty, player)
+            activate TS
+            TS -> Card : removeResources(x, y, type, qty, player)
+            activate Card
+            Card -> Card : removeResourceQuantity()
+            Card -> Card : checkResourceQuotaMet()
+            alt <b>Quota met</b>
+                Card -> Card : penaltyLine++
+                alt <b>More penalties</b>
+                    Card -> Card : setInternalState(0) // continue penalties
+                else <b>All penalties done</b>
+                    Card -> Card : setInternalState(-1)
+                    Card -> Game : setState(CHECK_TURN)
+                end
+            end
+            Card -> Game : updateCardParameters()
+            Card --> TS : resource removal processed
+            deactivate Card
+            deactivate TS
+            deactivate Game
+            deactivate GC
+        end
+        
+    else <b>SHOT penalty</b>
+        Card -> Card : setInternalState(4) // dice rolling
+        Card -> Game : updateCardParameters()
+        Card --> Game : waiting for dice rolls
+        deactivate Card
+        
+        loop <b>For each shot</b>
+            Player -> GC : rollShotDice(player, dice)
+            activate GC
+            GC -> Game : rollShotDice(player, dice)
+            activate Game
+            Game -> TS : rollShotDice(player, dice)
+            activate TS
+            TS -> Card : rollShotDice(player, dice)
+            activate Card
+            Card -> Card : calculateShotDirection(dice)
+            Card -> Card : shotIndex++
+            alt <b>All shots rolled</b>
+                Card -> Card : setInternalState(6) // shot resolution
+            end
+            Card -> Game : updateCardParameters()
+            Card --> TS : dice recorded
+            deactivate Card
+            deactivate TS
+            deactivate Game
+            deactivate GC
+        end
+        
+        loop <b>For each shot to resolve</b>
+            Player -> GC : applyEffect(player)
+            activate GC
+            GC -> Game : applyEffect(player)
+            activate Game
+            Game -> TS : applyEffect(player)
+            activate TS
+            TS -> Card : applyEffect(player)
+            activate Card
+            alt <b>Light shot & has shields</b>
+                Card -> Card : setInternalState(5) // shield choice
+                Card -> Game : updateCardParameters()
+                Card --> TS : waiting for shield choice
+                deactivate Card
+                
+                Player -> GC : activateShield(x, y) / declineShield()
+                GC -> Game : activateShield(x, y) / declineShield()
+                Game -> TS : activateShield(x, y) / declineShield()
+                TS -> Card : activateShield(x, y) / declineShield()
+                activate Card
+                alt <b>Shield activated</b>
+                    Card -> Card : lightShot()
+                    Card -> Card : removeBattery()
+                else <b>Shield declined</b>
+                    Card -> Card : removeComponent()
+                end
+            else <b>Heavy shot or no shields</b>
+                Card -> Card : removeComponent()
+            end
+            Card -> Card : shotIndex++
+            alt <b>All shots processed</b>
+                Card -> Card : penaltyLine++
+                alt <b>More penalties</b>
+                    Card -> Card : setInternalState(0) // continue penalties
+                else <b>All penalties done</b>
+                    Card -> Card : setInternalState(-1)
+                    Card -> Game : setState(CHECK_TURN)
+                end
+            end
+            Card --> TS : shot processed
+            deactivate Card
+            deactivate TS
+            deactivate Game
+            deactivate GC
+        end
+    end
+end
+
+== <b>6. Automatic Cards - No Player Interaction</b> ==
+
+note over Player, FB #E6FFE6
+  <font color="black"><b>EpidemyCard, StarDustCard:</b>
+  DRAWING → TURN → Automatic Processing → CHECK_TURN</font>
+end note
+
+DS -> Game : setState(TURN)
+DS -> Card : applyEffectCard()
+activate Card
+
+alt <b>EpidemyCard</b>
+    Card -> Card : applyPenalty() // automatic crew removal
+    Card -> Card : findInterconnectedCabins()
+    Card -> Card : removeCrewFromEachCabin()
+    Card -> Card : setInternalState(-1)
+    Card -> Game : setState(CHECK_TURN)
+    
+else <b>StarDustCard</b>
+    Card -> Card : findPlayer() // calculate exposed connectors
+    Card -> Card : applyEffect() // automatic position penalty
+    loop <b>For each player in reverse position order</b>
+        Card -> FB : moveRocket(rocket, -exposedConnectors)
+        activate FB
+        FB --> Card : rocket moved back
+        deactivate FB
+    end
+    Card -> Card : setInternalState(-1)
+    Card -> Game : setState(CHECK_TURN)
+end
+
+Card -> Game : updateCardParameters()
+Card -> OM : sendModelUpdate()
+activate OM
+OM -> OM : broadcastCardEffects()
+deactivate OM
+Card --> DS : automatic processing complete
+deactivate Card
+
+== <b>Universal State Updates</b> ==
+note over Player, FB #E6FFE6
+  <font color="black"><b>All Cards Send Updates:</b>
+  - updateCardParameters() after each state change
+  - sendModelUpdate() for game state changes
+  - broadcastShipUpdate() for component changes
+  - updateFlightBoard() for position changes
+  - Player notifications for all interactions</font>
+end note
+
+footer Individual Card Flow Specifications | Ultima modifica: Giugno 2025
+
+@enduml

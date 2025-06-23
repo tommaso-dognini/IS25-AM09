@@ -38,13 +38,15 @@ box "Client" #E6F0FF
 participant "VirtualServer" as VS
 end box
 
-box "Server" #F0E6FF
+box "Controller" #F0E6FF
 participant "GameController" as GC
-participant "GameInterface" as GI
+participant "ObserverManager" as OM
 end box
 
 box "Model" #FFE6E6
 participant "Game" as Game
+participant "AssemblingState" as AS
+participant "AssemblingBoard" as AB
 participant "ShipBoard" as SB
 participant "Component" as Comp
 end box
@@ -55,37 +57,40 @@ Player -> VS : pickComponent(player, gridX, gridY)
 activate VS
 VS -> GC : execute(PICK_COMPONENT)
 activate GC
-GC -> GI : pickComponent(player, gridX, gridY)
-activate GI
-
-GI -> Game : getCurrentState()
+GC -> Game : pickComponent(player, gridX, gridY)
 activate Game
-alt <b>State validation</b>
-    Game --> GI : ASSEMBLING state confirmed
-    GI -> Game : getPlayer(playerName)
-    Game --> GI : Player object
-    
-    GI -> Game : getComponentGrid()
-    Game -> Game : validateGridPosition(gridX, gridY)
+
+Game -> AS : pickComponent(player, gridX, gridY)
+activate AS
+AS -> AS : validatePlayerCanPick(player)
+alt <b>Player can pick component</b>
+    AS -> AB : pickComponent(gridX, gridY)
+    activate AB
     alt <b>Valid position and component exists</b>
-        Game --> GI : Component at position
-        GI -> Game : pickComponentFromGrid(gridX, gridY)
-        Game -> Game : setPlayerHandComponent(player, component)
-        Game -> Game : removeFromGrid(gridX, gridY)
-        Game --> GI : component picked successfully
-        GI --> GC : Success
-        GC -> GC : notifyStateUpdate(COMPONENT_PICKED)
+        AB -> AB : getComponent(gridX, gridY)
+        AB -> AB : removeFromGrid(gridX, gridY)
+        AB --> AS : Component picked
+        AS -> AS : setPlayerHandComponent(player, component)
+        AS --> Game : component picked successfully
+        Game -> OM : notifyStateUpdate(COMPONENT_PICKED)
+        activate OM
+        OM -> OM : createGameUpdateMessage()
+        OM -> VS : broadcastUpdate()
+        deactivate OM
+        Game --> GC : Success
     else <b>Invalid position or empty</b>
-        Game --> GI : <back:#FFDDDD><font color="black">Exception: Invalid position or no component</font></back>
-        GI --> GC : Error
+        AB --> AS : <back:#FFDDDD><font color="black">Exception: Invalid position or no component</font></back>
+        AS --> Game : Error
+        Game --> GC : Error
     end
-else <b>Wrong game state</b>
-    Game --> GI : <back:#FFDDDD><font color="black">Exception: Invalid action for current state</font></back>
-    GI --> GC : Error
+    deactivate AB
+else <b>Player cannot pick (already holding component)</b>
+    AS --> Game : <back:#FFDDDD><font color="black">Exception: Player already holding component</font></back>
+    Game --> GC : Error
 end
 
+deactivate AS
 deactivate Game
-deactivate GI
 GC --> VS : Result
 deactivate GC
 VS --> Player : Component picked/Error
@@ -97,29 +102,32 @@ Player -> VS : rotateComponent(player, clockwise)
 activate VS
 VS -> GC : execute(ROTATE_COMPONENT)
 activate GC
-GC -> GI : rotateComponent(player, clockwise)
-activate GI
-
-GI -> Game : getPlayer(playerName)
+GC -> Game : rotateComponent(player, clockwise)
 activate Game
-Game --> GI : Player object
-GI -> Game : getPlayerHandComponent(player)
+
+Game -> AS : rotateComponent(player, clockwise)
+activate AS
+AS -> AS : getPlayerHandComponent(player)
 alt <b>Player has component in hand</b>
-    Game --> GI : Component in hand
-    GI -> Comp : rotate(clockwise)
+    AS -> Comp : rightRotate() / leftRotate()
     activate Comp
     Comp -> Comp : updateOrientation()
-    Comp --> GI : rotation successful
+    Comp --> AS : rotation successful
     deactivate Comp
-    GI --> GC : Success
-    GC -> GC : notifyStateUpdate(COMPONENT_ROTATED)
+    AS --> Game : Success
+    Game -> OM : notifyStateUpdate(COMPONENT_ROTATED)
+    activate OM
+    OM -> OM : createGameUpdateMessage()
+    OM -> VS : broadcastUpdate()
+    deactivate OM
+    Game --> GC : Success
 else <b>No component in hand</b>
-    Game --> GI : <back:#FFDDDD><font color="black">Exception: No component in hand</font></back>
-    GI --> GC : Error
+    AS --> Game : <back:#FFDDDD><font color="black">Exception: No component in hand</font></back>
+    Game --> GC : Error
 end
 
+deactivate AS
 deactivate Game
-deactivate GI
 GC --> VS : Result
 deactivate GC
 VS --> Player : Component rotated/Error
@@ -131,56 +139,55 @@ Player -> VS : placeComponent(player, x, y)
 activate VS
 VS -> GC : execute(PLACE_COMPONENT)
 activate GC
-GC -> GI : placeComponent(player, x, y)
-activate GI
-
-GI -> Game : getPlayer(playerName)
+GC -> Game : placeComponent(player, x, y)
 activate Game
-Game --> GI : Player object
-GI -> Game : getPlayerHandComponent(player)
+
+Game -> AS : placeComponent(player, x, y)
+activate AS
+AS -> AS : getPlayerHandComponent(player)
 alt <b>Player has component in hand</b>
-    Game --> GI : Component to place
-    GI -> Game : getPlayerShipBoard(player)
-    Game --> GI : ShipBoard object
-    
-    GI -> SB : validatePlacement(component, x, y)
+    AS -> AS : getPlayerShipBoard(player)
+    AS -> SB : placeComponent(handledComponent, x, y)
     activate SB
     SB -> SB : checkBounds(x, y, component.size)
     SB -> SB : checkOverlap(x, y, component.shape)
     SB -> SB : checkConnectivity(x, y, component)
     
     alt <b>All validations pass</b>
-        SB --> GI : placement valid
-        GI -> SB : placeComponent(component, x, y)
-        SB -> SB : updateGrid(x, y, component)
+        SB -> SB : setComponent(x, y, component)
         SB -> SB : updateConnections()
-        SB --> GI : component placed
+        SB --> AS : component placed
         
-        GI -> Game : clearPlayerHandComponent(player)
-        Game -> Game : updatePlayerResources(player)
-        Game --> GI : placement successful
-        GI --> GC : Success
-        GC -> GC : notifyStateUpdate(COMPONENT_PLACED)
+        AS -> AS : setPlayerHandComponent(player, null)
+        AS -> AS : setLastHandledComponent(player, component)
+        AS --> Game : placement successful
+        Game -> OM : notifyStateUpdate(COMPONENT_PLACED)
+        activate OM
+        OM -> OM : createGameUpdateMessage()
+        OM -> VS : broadcastUpdate()
+        deactivate OM
+        Game --> GC : Success
         
     else <b>Placement validation fails</b>
         alt <b>Out of bounds</b>
-            SB --> GI : <back:#FFDDDD><font color="black">Exception: Component out of ship bounds</font></back>
+            SB --> AS : <back:#FFDDDD><font color="black">Exception: Component out of ship bounds</font></back>
         else <b>Overlap detected</b>
-            SB --> GI : <back:#FFDDDD><font color="black">Exception: Component overlaps existing</font></back>
+            SB --> AS : <back:#FFDDDD><font color="black">Exception: Component overlaps existing</font></back>
         else <b>No connection</b>
-            SB --> GI : <back:#FFDDDD><font color="black">Exception: Component not connected</font></back>
+            SB --> AS : <back:#FFDDDD><font color="black">Exception: Component not connected</font></back>
         end
-        GI --> GC : Error
+        AS --> Game : Error
+        Game --> GC : Error
     end
     
     deactivate SB
 else <b>No component in hand</b>
-    Game --> GI : <back:#FFDDDD><font color="black">Exception: No component in hand</font></back>
-    GI --> GC : Error
+    AS --> Game : <back:#FFDDDD><font color="black">Exception: No component in hand</font></back>
+    Game --> GC : Error
 end
 
+deactivate AS
 deactivate Game
-deactivate GI
 GC --> VS : Result
 deactivate GC
 VS --> Player : Component placed/Error
@@ -192,53 +199,53 @@ Player -> VS : removeComponent(player, x, y)
 activate VS
 VS -> GC : execute(REMOVE_COMPONENT)
 activate GC
-GC -> GI : removeComponent(player, x, y)
-activate GI
-
-GI -> Game : getCurrentState()
+GC -> Game : removeComponent(player, x, y)
 activate Game
-alt <b>State is SHIP_CHECKING</b>
-    Game --> GI : SHIP_CHECKING state confirmed
-    GI -> Game : getPlayer(playerName)
-    Game --> GI : Player object
-    GI -> Game : getPlayerShipBoard(player)
-    Game --> GI : ShipBoard object
+
+note right of Game
+  This operation only works
+  in SHIP_CHECKING state
+end note
+
+Game -> AS : pickComponentFromShipBoard(player, x, y)
+activate AS
+AS -> AS : getPlayerShipBoard(player)
+AS -> SB : getComponent(x, y)
+activate SB
+alt <b>Component exists at position</b>
+    SB --> AS : Component found
+    AS -> SB : removeComponent(x, y)
+    SB -> SB : validateShipIntegrity()
     
-    GI -> SB : getComponentAt(x, y)
-    activate SB
-    alt <b>Component exists at position</b>
-        SB --> GI : Component found
-        GI -> SB : removeComponent(x, y)
-        SB -> SB : validateShipIntegrity()
+    alt <b>Ship remains connected after removal</b>
+        SB -> SB : setComponent(x, y, null)
+        SB -> SB : updateConnections()
+        SB --> AS : component removed
         
-        alt <b>Ship remains connected after removal</b>
-            SB -> SB : updateGrid(x, y, null)
-            SB -> SB : updateConnections()
-            SB --> GI : component removed
-            
-            GI -> Game : addToSlushPile(component)
-            Game --> GI : added to slush pile
-            GI --> GC : Success
-            GC -> GC : notifyStateUpdate(COMPONENT_REMOVED)
-            
-        else <b>Ship becomes disconnected</b>
-            SB --> GI : <back:#FFDDDD><font color="black">Exception: Cannot remove - ship would disconnect</font></back>
-            GI --> GC : Error
-        end
+        AS -> AS : setPlayerHandComponent(player, component)
+        AS --> Game : Success
+        Game -> OM : notifyStateUpdate(COMPONENT_REMOVED)
+        activate OM
+        OM -> OM : createGameUpdateMessage()
+        OM -> VS : broadcastUpdate()
+        deactivate OM
+        Game --> GC : Success
         
-    else <b>No component at position</b>
-        SB --> GI : <back:#FFDDDD><font color="black">Exception: No component at specified position</font></back>
-        GI --> GC : Error
+    else <b>Ship becomes disconnected</b>
+        SB --> AS : <back:#FFDDDD><font color="black">Exception: Cannot remove - ship would disconnect</font></back>
+        AS --> Game : Error
+        Game --> GC : Error
     end
     
-    deactivate SB
-else <b>Wrong game state</b>
-    Game --> GI : <back:#FFDDDD><font color="black">Exception: Invalid action for current state</font></back>
-    GI --> GC : Error
+else <b>No component at position</b>
+    SB --> AS : <back:#FFDDDD><font color="black">Exception: No component at specified position</font></back>
+    AS --> Game : Error
+    Game --> GC : Error
 end
 
+deactivate SB
+deactivate AS
 deactivate Game
-deactivate GI
 GC --> VS : Result
 deactivate GC
 VS --> Player : Component removed/Error
@@ -250,36 +257,42 @@ Player -> VS : throwComponent(player, gridX, gridY)
 activate VS
 VS -> GC : execute(THROW_COMPONENT)
 activate GC
-GC -> GI : throwComponent(player, gridX, gridY)
-activate GI
-
-GI -> Game : getPlayer(playerName)
+GC -> Game : throwComponent(player, gridX, gridY)
 activate Game
-Game --> GI : Player object
-GI -> Game : getPlayerHandComponent(player)
+
+Game -> AS : throwComponent(player, gridX, gridY)
+activate AS
+AS -> AS : getPlayerHandComponent(player)
 alt <b>Player has component in hand</b>
-    Game --> GI : Component to throw
-    GI -> Game : getComponentGrid()
-    Game -> Game : validateGridPosition(gridX, gridY)
+    AS -> AB : placeComponent(handledComponent, gridX, gridY)
+    activate AB
+    AB -> AB : validateGridPosition(gridX, gridY)
     
     alt <b>Valid grid position and empty</b>
-        Game -> Game : placeComponentOnGrid(gridX, gridY, component)
-        Game -> Game : clearPlayerHandComponent(player)
-        Game --> GI : component thrown successfully
-        GI --> GC : Success
-        GC -> GC : notifyStateUpdate(COMPONENT_THROWN)
+        AB -> AB : setComponent(gridX, gridY, component)
+        AB --> AS : component thrown successfully
+        AS -> AS : setPlayerHandComponent(player, null)
+        AS --> Game : Success
+        Game -> OM : notifyStateUpdate(COMPONENT_THROWN)
+        activate OM
+        OM -> OM : createGameUpdateMessage()
+        OM -> VS : broadcastUpdate()
+        deactivate OM
+        Game --> GC : Success
         
     else <b>Invalid position or occupied</b>
-        Game --> GI : <back:#FFDDDD><font color="black">Exception: Invalid grid position or occupied</font></back>
-        GI --> GC : Error
+        AB --> AS : <back:#FFDDDD><font color="black">Exception: Invalid grid position or occupied</font></back>
+        AS --> Game : Error
+        Game --> GC : Error
     end
+    deactivate AB
 else <b>No component in hand</b>
-    Game --> GI : <back:#FFDDDD><font color="black">Exception: No component in hand</font></back>
-    GI --> GC : Error
+    AS --> Game : <back:#FFDDDD><font color="black">Exception: No component in hand</font></back>
+    Game --> GC : Error
 end
 
+deactivate AS
 deactivate Game
-deactivate GI
 GC --> VS : Result
 deactivate GC
 VS --> Player : Component thrown/Error
