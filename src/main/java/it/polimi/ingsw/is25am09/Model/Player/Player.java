@@ -59,6 +59,7 @@ public class Player {
         this.leaved = leaved;
     }
 
+
     public boolean getLeaved() {
         return this.leaved;
     }

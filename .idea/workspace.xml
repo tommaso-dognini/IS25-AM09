@@ -5,7 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Player/Player.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Player/Player.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -635,6 +635,9 @@
       <FILTER>it.polimi.ingsw.is25am09.Game.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/IS25_AM09$All_in_IS25AM09.ic" NAME="All in IS25AM09 Coverage Results" MODIFIED="1750594661565" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/IS25_AM09$AppLauncher.ic" NAME="AppLauncher Coverage Results" MODIFIED="1750780762454" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>it.polimi.ingsw.is25am09.Client.*</FILTER>
+    </SUITE>
     <SUITE FILE_PATH="coverage/IS25_AM09$it_polimi_ingsw_is25am09_in_IS25AM09.ic" NAME="it.polimi.ingsw.is25am09 in IS25AM09 Coverage Results" MODIFIED="1750590286862" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>it.polimi.ingsw.is25am09.*</FILTER>
     </SUITE>
