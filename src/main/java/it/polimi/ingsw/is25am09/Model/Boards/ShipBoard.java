@@ -9,7 +9,7 @@ import java.util.*;
 /**
  * The type Ship board.
  */
-public class ShipBoard {
+public class ShipBoard implements java.io.Serializable {
     @JsonBackReference("player-shipboard")
     private Player owner;
     private ShipComponent[][] grid; // 7x5

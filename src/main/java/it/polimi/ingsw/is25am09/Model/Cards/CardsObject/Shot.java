@@ -2,10 +2,12 @@ package it.polimi.ingsw.is25am09.Model.Cards.CardsObject;
 
 import it.polimi.ingsw.is25am09.Model.ShipComponents.Side;
 
+import java.io.Serializable;
+
 /**
  * The type Shot.
  */
-public class Shot {
+public class Shot implements Serializable {
     /**
      * The Size.
      */

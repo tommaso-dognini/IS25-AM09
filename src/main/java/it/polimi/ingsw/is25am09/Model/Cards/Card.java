@@ -7,6 +7,7 @@ import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Dice;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.*;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -29,7 +30,7 @@ state = -1 -> activated/deactivated all. (Finished)
  * @author Galaxy Trucker Team
  * @version 1.0
  */
-public abstract class Card {
+public abstract class Card implements Serializable {
     /**
      * The Name.
      */

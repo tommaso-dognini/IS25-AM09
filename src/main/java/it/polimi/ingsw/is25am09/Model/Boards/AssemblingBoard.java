@@ -2,13 +2,14 @@ package it.polimi.ingsw.is25am09.Model.Boards;
 
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 
+import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 
 /**
  * The type Assembling board.
  */
-public class AssemblingBoard {
+public class AssemblingBoard implements Serializable {
     private FlightBoard flightBoard;
     private ShipComponent[][] flippedGrid;
     private List<ShipComponent> unflippedComponents;

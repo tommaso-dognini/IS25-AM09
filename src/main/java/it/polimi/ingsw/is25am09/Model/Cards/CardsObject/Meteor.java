@@ -2,10 +2,12 @@ package it.polimi.ingsw.is25am09.Model.Cards.CardsObject;
 
 import it.polimi.ingsw.is25am09.Model.ShipComponents.Side;
 
+import java.io.Serializable;
+
 /**
  * The type Meteor.
  */
-public class Meteor {
+public class Meteor implements Serializable {
     private int size;
     private Side side;
 

@@ -1,12 +1,14 @@
 package it.polimi.ingsw.is25am09.Model.Cards.CardsObject;
 
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
+
+import java.io.Serializable;
 import java.util.Map;
 
 /**
  * The type Planet.
  */
-public class Planet {
+public class Planet implements Serializable {
     /**
      * The Resources.
      */

@@ -5,10 +5,12 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 
+import java.io.Serializable;
+
 /**
  * The interface State.
  */
-public interface State {
+public interface State extends Serializable {
     /**
      * Quit game.
      *

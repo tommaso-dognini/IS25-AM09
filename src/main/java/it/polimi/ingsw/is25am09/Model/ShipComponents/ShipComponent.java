@@ -1,12 +1,13 @@
 package it.polimi.ingsw.is25am09.Model.ShipComponents;
 
+import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
 
 /**
  * The type Ship component.
  */
-public sealed class ShipComponent permits CabinComponent, CannonComponent, EnergyHolderComponent, EngineComponent, HoldComponent, ShieldComponent, VitalSupportComponent {
+public sealed class ShipComponent implements Serializable permits CabinComponent, CannonComponent, EnergyHolderComponent, EngineComponent, HoldComponent, ShieldComponent, VitalSupportComponent {
     /**
      * The Connectors map.
      */
