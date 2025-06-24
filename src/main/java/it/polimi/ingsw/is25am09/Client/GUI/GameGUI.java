@@ -64,6 +64,7 @@ public class GameGUI extends Application implements UI {
     private ConnectionFactory connectionFactoryToUse;
 
     private String tempPlayerName;
+    private String connectionId;
 
     public void testSetInternalState(int i) {
         this.internalState = i;
@@ -81,6 +82,7 @@ public class GameGUI extends Application implements UI {
         this.serializer = new Serializer();
         this.inLobby = true;
         this.gameId = null;
+        this.connectionId = null;
 
 
         // Initialize local model (same as in GameCLI)
@@ -671,7 +673,15 @@ public class GameGUI extends Application implements UI {
         }
     }
 
+    public String getConnectionId() {
+        return connectionId;
+    }
+
     public void reportError(String details) {
+        if(connectionId==null){
+            connectionId = details;
+            return;
+        }
         if(details.equals("CONNECTION_TEST"))
         {
             return;

@@ -634,7 +634,7 @@ public class GUILobbyInterface {
 
     private void listGames() {
         try {
-            GameMessage message = new GameMessage("listGames", null);
+            GameMessage message = new GameMessage("listGames", null, gameGUI.getConnectionId());
             server.execute(message);
             gamesListArea.setText("🔍 Scanning space for active missions...");
         } catch (Exception e) {
@@ -662,7 +662,7 @@ public class GUILobbyInterface {
             }
 
             // MODIFICA: Usa i parameters invece di concatenare nel gameId
-            GameMessage message = new GameMessage("createGame", gameName);
+            GameMessage message = new GameMessage("createGame", gameName, gameGUI.getConnectionId());
             message.getParameters().put("gameLevel", gameLevel);
 
             server.execute(message);
@@ -685,7 +685,7 @@ public class GUILobbyInterface {
         }
 
         try {
-            GameMessage message = new GameMessage("joinGame", gameName);
+            GameMessage message = new GameMessage("joinGame", gameName, gameGUI.getConnectionId());
 
             this.selectedGameId = gameName; // Store the selected game ID
             this.gameGUI.setGameId(gameName

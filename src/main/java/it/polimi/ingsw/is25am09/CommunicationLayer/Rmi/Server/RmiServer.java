@@ -234,9 +234,12 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
                     " to handler: " + handler.getConnectionId());
             handler.handleMessage(message);
         } else {
-            System.err.println("No RMI handler found for message: " + message.getAction() +
-                    " from player: " + message.getPlayerName() +
-                    " for game: " + message.getGameId());
+            for(RmiClientHandler h : clientHandlers.values()) {
+                h.handleMessage(message);
+            }
+//            System.err.println("No RMI handler found for message: " + message.getAction() +
+//                    " from player: " + message.getPlayerName() +
+//                    " for game: " + message.getGameId());
         }
     }
 
@@ -278,6 +281,11 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         String playerName = message.getPlayerName();
         String gameId = message.getGameId();
         String action = message.getAction();
+        String connectionId = message.getClientId();
+
+        if("listGames".equals(action)) {
+            return null;
+        }
 
         // ⭐ CASO SPECIALE: addPlayer - ora DEVE avere gameId per match preciso
         if ("addPlayer".equals(action)) {
@@ -307,7 +315,11 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         }
 
         // Per messaggi lobby generici, prendi un handler in lobby
-        if ("listGames".equals(action) || "createGame".equals(action) || "joinGame".equals(action)) {
+        if ("createGame".equals(action) || "joinGame".equals(action)) {
+            if(clientHandlers.get(connectionId) != null) {
+                // Se connectionId è specificato, usa quello
+                return clientHandlers.get(connectionId);
+            }
             for (RmiClientHandler handler : clientHandlers.values()) {
                 if (handler.isInLobby()) {
                     return handler;

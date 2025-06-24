@@ -59,6 +59,12 @@ public class RmiClientHandler implements VirtualView {
         this.connectionId = connectionId;
 
         // Avvia il monitor del heartbeat (stesso di Socket)
+        try{
+            clientCallback.reportError(connectionId);
+        } catch (RemoteException e) {
+            System.err.println("RMI Error during initialization for " + connectionId + ": " + e.getMessage());
+            forceDisconnect("Initialization error");
+        }
         startHeartbeatMonitor();
     }
 

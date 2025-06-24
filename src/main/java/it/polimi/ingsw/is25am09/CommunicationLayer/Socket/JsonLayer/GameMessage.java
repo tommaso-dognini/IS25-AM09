@@ -32,6 +32,7 @@ public class GameMessage implements Serializable{
      */
     protected Map<String, Object> parameters;   // Parametri dell'azione
     private String gameId;
+    private String clientId = null;                   // ID del client che invia il messaggio
 
     /**
      * Instantiates a new Game message.
@@ -49,6 +50,13 @@ public class GameMessage implements Serializable{
     public GameMessage(String action, String gameId) {
         this.action = action;
         this.gameId = gameId;
+        this.parameters = new HashMap<>();
+    }
+
+    public GameMessage(String action, String gameId, String clientId) {
+        this.action = action;
+        this.gameId = gameId;
+        this.clientId = clientId;
         this.parameters = new HashMap<>();
     }
 
@@ -204,6 +212,10 @@ public class GameMessage implements Serializable{
 
         Object value = parameters.get(key);
         return value != null ? value.toString() : null;
+    }
+
+    public String getClientId() {
+        return clientId;
     }
 
     @Override
