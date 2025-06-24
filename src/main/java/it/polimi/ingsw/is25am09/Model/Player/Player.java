@@ -9,10 +9,12 @@ import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Rocket;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.RocketColor;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 
+import java.io.Serializable;
+
 /**
  * The type Player.
  */
-public class Player {
+public class Player implements Serializable {
     private ShipComponent handledComponent;
     private ShipComponent lastHandledComponent;
     private final String name;

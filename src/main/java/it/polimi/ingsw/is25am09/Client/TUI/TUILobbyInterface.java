@@ -85,7 +85,7 @@ public class TUILobbyInterface {
             case "refresh":
             case "scan":
                 refreshGamesList();
-                return true; // Ridisegna per mostrare "Scanning..."
+                return false; // Ridisegna per mostrare "Scanning..."
 
             case "create":
             case "launch":
@@ -106,7 +106,8 @@ public class TUILobbyInterface {
                         }
                     }
                     createGame(gameName, gameLevel);
-                    return true; // Ridisegna per mostrare "Launching..."
+                    refreshGamesList();
+                    return false; // Ridisegna per mostrare "Launching..."
                 }
 
             case "join":
@@ -129,7 +130,8 @@ public class TUILobbyInterface {
 
             default:
                 showMessage("Unknown command: '" + command + "'. Available: refresh, create, join, exit", TUIColors.BRIGHT_RED);
-                return true; // Ridisegna per mostrare errore
+                refreshGamesList();
+                return false; // Ridisegna per mostrare errore
         }
     }
 
