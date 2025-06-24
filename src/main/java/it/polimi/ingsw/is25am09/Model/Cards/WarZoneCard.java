@@ -519,18 +519,17 @@ public class WarZoneCard extends Card {
             }
 
             // Print the list of cabins with crew members
-            System.out.println("Lista delle cabine con equipaggio:");
-            super.game.sendConfirmMessage(player.getName(), "List of cabins with crew members:");
-            for (int i = 0; i < cabinsWithCrew.size(); i++) {
-                int[] cCoord = null;
-                try {
-                    cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
-                } catch (Exception e) {
-                    throw new Exception("Error in getting the coordinates of the component. Component not found");
-                }
-                System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
-                super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
-            }
+//            System.out.println("Lista delle cabine con equipaggio:");
+//            for (int i = 0; i < cabinsWithCrew.size(); i++) {
+//                int[] cCoord = null;
+//                try {
+//                    cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
+//                } catch (Exception e) {
+//                    throw new Exception("Error in getting the coordinates of the component. Component not found");
+//                }
+//                System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+//                super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+//            }
             super.sendCrewUpdate(player);
         }
     }
@@ -632,19 +631,19 @@ public class WarZoneCard extends Card {
                 return;
             }
 
-            System.out.println("Lista delle componenti HOLD con risorse:");
-            super.game.sendConfirmMessage(player.getName(), "List of HOLD components with resources:");
-            for (int i = 0; i < holdsWithResources.size(); i++) {
-                ShipComponent hold = holdsWithResources.get(i);
-                int[] cCoord = null;
-                try {
-                    cCoord = board.getComponentCoordinates(hold);
-                } catch (Exception e) {
-                    throw new Exception("Error in getting the coordinates of the component. Component not found");
-                }
-                System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
-                super.game.sendConfirmMessage(player.getName(), "[" + i + "] Position (" + cCoord[0] + ", " + cCoord[1] + ") - Resources: " + hold.getResourceMap());
-            }
+//            System.out.println("Lista delle componenti HOLD con risorse:");
+//            super.game.sendConfirmMessage(player.getName(), "List of HOLD components with resources:");
+//            for (int i = 0; i < holdsWithResources.size(); i++) {
+//                ShipComponent hold = holdsWithResources.get(i);
+//                int[] cCoord = null;
+//                try {
+//                    cCoord = board.getComponentCoordinates(hold);
+//                } catch (Exception e) {
+//                    throw new Exception("Error in getting the coordinates of the component. Component not found");
+//                }
+//                System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
+//                super.game.sendConfirmMessage(player.getName(), "[" + i + "] Position (" + cCoord[0] + ", " + cCoord[1] + ") - Resources: " + hold.getResourceMap());
+//            }
             super.sendResourcesUpdate(player);
 
         }
@@ -713,18 +712,18 @@ public class WarZoneCard extends Card {
                 }
 
                 // Print the list of cabins with crew members
-                System.out.println("Lista delle cabine con equipaggio:");
-                super.game.sendConfirmMessage(player.getName(), "List of cabins with crew members:");
-                for (int i = 0; i < cabinsWithCrew.size(); i++) {
-                    int[] cCoord = null;
-                    try {
-                        cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
-                    } catch (Exception e) {
-                        throw new Exception("Error in getting the coordinates of the component. Component not found");
-                    }
-                    System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
-                    super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
-                }
+//                System.out.println("Lista delle cabine con equipaggio:");
+//                super.game.sendConfirmMessage(player.getName(), "List of cabins with crew members:");
+//                for (int i = 0; i < cabinsWithCrew.size(); i++) {
+//                    int[] cCoord = null;
+//                    try {
+//                        cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
+//                    } catch (Exception e) {
+//                        throw new Exception("Error in getting the coordinates of the component. Component not found");
+//                    }
+//                    System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+//                    super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+//                }
                 super.sendCrewUpdate(player);
                 super.getGame().setInternalState(2);
                 break;
@@ -774,32 +773,32 @@ public class WarZoneCard extends Card {
                 }
 
                 // Print the list of holds with resources
-                System.out.println("Lista delle componenti HOLD con risorse:");
-                super.game.sendConfirmMessage(player.getName(), "List of HOLD components with resources:");
-                for (int i = 0; i < holdsWithResources.size(); i++) {
-                    ShipComponent hold = holdsWithResources.get(i);
-                    int[] cCoord = null;
-                    try {
-                        cCoord = board.getComponentCoordinates(hold);
-                    } catch (Exception e) {
-                        throw new Exception("Error in getting the coordinates of the component. Component not found");
-                    }
-                    System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
-                    super.game.sendConfirmMessage(player.getName(), "[" + i + "] Position (" + cCoord[0] + ", " + cCoord[1] + ") - Resources: " + hold.getResourceMap());
-                }
+//                System.out.println("Lista delle componenti HOLD con risorse:");
+//                super.game.sendConfirmMessage(player.getName(), "List of HOLD components with resources:");
+//                for (int i = 0; i < holdsWithResources.size(); i++) {
+//                    ShipComponent hold = holdsWithResources.get(i);
+//                    int[] cCoord = null;
+//                    try {
+//                        cCoord = board.getComponentCoordinates(hold);
+//                    } catch (Exception e) {
+//                        throw new Exception("Error in getting the coordinates of the component. Component not found");
+//                    }
+//                    System.out.println("[" + i + "] Posizione (" + cCoord[0] + ", " + cCoord[1] + ") - Risorse: " + hold.getResourceMap());
+//                    super.game.sendConfirmMessage(player.getName(), "[" + i + "] Position (" + cCoord[0] + ", " + cCoord[1] + ") - Resources: " + hold.getResourceMap());
+//                }
                 super.sendResourcesUpdate(player);
                 super.getGame().setInternalState(3);
                 break;
 
             case SHOT:
 
-                System.out.println("L'utente subirà i seguenti colpi:");
-                super.game.sendConfirmMessage(player.getName(), "Player will suffer the following shots:");
-                for (int i = 0; i < this.shotsList.size(); i++) {
-                    Shot shot = this.getShotsList().get(i);
-                    System.out.println("Colpo " + (i + 1) + ". Size: " + shot.getSize() + ", side: " + shot.getSide());
-                    super.game.sendConfirmMessage(player.getName(), "Shot " + (i + 1) + ". Size: " + shot.getSize() + ", side: " + shot.getSide());
-                }
+//                System.out.println("L'utente subirà i seguenti colpi:");
+//                super.game.sendConfirmMessage(player.getName(), "Player will suffer the following shots:");
+//                for (int i = 0; i < this.shotsList.size(); i++) {
+//                    Shot shot = this.getShotsList().get(i);
+//                    System.out.println("Colpo " + (i + 1) + ". Size: " + shot.getSize() + ", side: " + shot.getSide());
+//                    super.game.sendConfirmMessage(player.getName(), "Shot " + (i + 1) + ". Size: " + shot.getSize() + ", side: " + shot.getSide());
+//                }
                 super.getGame().setInternalState(4);
                 break;
             default:
@@ -858,7 +857,6 @@ public class WarZoneCard extends Card {
 
             if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
                 System.out.println("Scudo trovato in posizione (" + coord[0] + ", " + coord[1] + ")");
-                super.game.sendConfirmMessage(player.getName(), "Shield foundend in position: " + coord[0] + ", " + coord[1]);
                 super.getGame().setInternalState(5);
                 return shield;
             }
@@ -905,7 +903,6 @@ public class WarZoneCard extends Card {
             try {
                 // the shield is activated, nothing happens
                 System.out.println("Il colpo è stato bloccato!");
-                super.game.sendConfirmMessage(player.getName(), "The shot has been blocked by the shield!");
                 shotIndex++;
                 if (shotIndex == getShotsList().size()) {
                     this.penaltyLine++;
@@ -950,7 +947,6 @@ public class WarZoneCard extends Card {
             throw new Exception("The selected player cannot execute the requested action");
         }
         System.out.println("Hai rifiutato l'attivazione dello scudo'");
-        super.game.sendConfirmMessage(player.getName(), "You have refused to activate the shield");
 
         removeComponent(player, shotIndex);
 

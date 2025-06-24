@@ -43,8 +43,9 @@ public class ServerUpdateQueue {
                 return 1000;
             }  else if (isSpecialCard()) {
                 return 3000;
-            } else if (isMeteorCard()) {
-                return 1500;
+            } else if (isHittingMessage()) {
+                // Messaggio di hitting - aspettiamo 4 secondi per ogni messaggio
+                return 3000;
             } else if (isDrawnCardMessage(gameGUI)) {
                 return 4000;
             } else if (isStateChangeMessage()) {
@@ -54,6 +55,13 @@ public class ServerUpdateQueue {
             }else {
                 return 50;
             }
+        }
+
+        private boolean isHittingMessage() {
+            if (jsonMessage.contains("will hit")) {
+                return true;
+            }
+            return false;
         }
 
         private boolean isDrawnCardMessage(GameGUI gameGUI) {
@@ -92,10 +100,6 @@ public class ServerUpdateQueue {
                     jsonMessage.contains("SHIP_BOARD_UPDATE") ||
                     jsonMessage.contains("OTHER_PLAYER_UPDATED_SHIPBOARD");
 
-        }
-
-        public boolean isMeteorCard() {
-            return jsonMessage.toLowerCase().contains("meteorite");
         }
     }
 

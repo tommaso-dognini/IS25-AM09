@@ -100,7 +100,6 @@ public class EpidemyCard extends Card {
                 throw new Exception("Error in getting the coordinates of the cabin");
             }
             System.out.println("Cabina in posizione (" + cabinCoord[0] + ", " + cabinCoord[1] + ") occupata da:");
-            super.game.sendConfirmMessage(player.getName(), "Cabin in position (" + cabinCoord[0] + ", " + cabinCoord[1] + ") occupied by: ");
             List<InhabitantsType> inhabitants = cabin.getInhabitants();
             for (int i = 0; i < inhabitants.size(); i++) {
                 System.out.println("[" + i + "] " + inhabitants.get(i));
@@ -108,9 +107,10 @@ public class EpidemyCard extends Card {
             cabin.removeAnAstroDude();
             System.out.println("Rimosso automaticamente un membro dell'equipaggio dalla cabina in posizione ("
                     + cabinCoord[0] + ", " + cabinCoord[1] + ").");
-            super.game.sendConfirmMessage(player.getName(), "Removed automatically a crew member from the cabin in position ("
-                    + cabinCoord[0] + ", " + cabinCoord[1] + ").");
+//            super.game.sendConfirmMessage(player.getName(), "Removed automatically a crew member from the cabin in position ("
+//                    + cabinCoord[0] + ", " + cabinCoord[1] + ").");
         }
+        super.game.sendConfirmMessage(player.getName(), "Automatically removed a crew member from each interconnected cabin.");
         super.game.updateShipBoard(player);
         super.getGame().setInternalState(-1);
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));

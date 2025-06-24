@@ -8,25 +8,15 @@ Il sistema Galaxy Trucker implementa un'architettura multi-thread sofisticata pr
 
 ### Formula di Calcolo
 ```
-Thread Totali = 1 (Main) + N (Socket Clients) + 5 (RMI System) + 
-                M (Game Controllers) + 2N (Heartbeat Monitors) + P (Observer Pools)
+Thread Totali = 1 (Main) + M (Game Controllers) + N (Socket Clients) + 1 (Socket Server) +
+                3-5 (RMI System) + R (RMI Clients) + 2N (Heartbeat Socket Monitors) +
+                2R (Heartbeat RMI Monitors)
 ```
 
 **Dove:**
 - **N** = Numero di client connessi via Socket TCP
-- **M** = Numero di partite attive simultanee  
-- **P** = Thread pool per notifiche Observer (tipicamente 2-4 thread)
-
-### Esempio Pratico di Deployment
-Per un server con 8 client Socket, 2 client RMI e 3 partite attive:
-- **Main Thread**: 1
-- **Socket Clients**: 8 
-- **RMI System**: 5 (Registry + Cleanup + JVM auto-threads)
-- **Game Controllers**: 3
-- **Heartbeat Monitors**: 20 (2 per client)
-- **Observer Pools**: 6 (2 per partita)
-
-**Totale**: **43 thread attivi**
+- **M** = Numero di partite attive simultanee
+- **R** = Numero di client connessi via RMI
 
 ## Strategia Command Stack
 
@@ -79,8 +69,6 @@ Il GameManager implementa thread safety attraverso `ConcurrentHashMap` per tutte
 L'accesso alle collezioni è progettato per essere read-heavy con scritture relativamente rare, rendendo l'uso di ConcurrentHashMap ottimale per le performance. Le operazioni di modifica utilizzano synchronization aggiuntiva solo quando necessario per operazioni atomiche complesse.
 
 ### Observer Pattern Thread-Safe
-
-L'`ObserverManager` implementa notifiche thread-safe utilizzando liste non-blocking e thread pool dedicati per le comunicazioni. Ogni partita ha il proprio pool di notifiche (tipicamente 2 thread) che gestiscono l'invio parallelo degli aggiornamenti a tutti i client connessi.
 
 Il sistema gestisce automaticamente l'isolamento degli errori: se un client non risponde o genera eccezioni, viene rimosso dalla lista degli observer senza influenzare le notifiche agli altri client. Questo approccio fault-tolerant garantisce che problemi di rete di singoli client non impattino l'esperienza degli altri giocatori.
 

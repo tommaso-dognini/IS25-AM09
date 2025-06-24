@@ -8,7 +8,7 @@
 - Riccardo Deangelis  
 - Filippo Di Fiore
 
-**Valutazione target:** 30 (con possibilità di 30L)
+**Valutazione target:** 30L
 
 ---
 
@@ -93,7 +93,6 @@ La valutazione si basa su:
 ## 📖 Documentazione Completa
 - **[JavaDoc Completa](docs/javadoc.pdf)** - Documentazione completa delle API
 - **[Architettura del Sistema](docs/readme/architecture.md)** - Design patterns e struttura
-- **[Diagrammi UML](docs/readme/uml.md)** - Diagrammi strutturali e di sequenza
 - **[Comunicazione di Rete](docs/readme/networking.md)** - Socket, RMI e protocolli
 - **[Gestione Thread](docs/readme/threading.md)** - Architettura multi-thread
 - **[Automa a Stati](docs/readme/state-machine.md)** - Stati del gioco e transizioni

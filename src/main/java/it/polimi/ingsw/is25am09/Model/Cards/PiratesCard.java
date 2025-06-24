@@ -215,7 +215,6 @@ public class PiratesCard extends AdvancedEnemiesCard {
             ShipComponent shield = board.getComponent(coord[0], coord[1]);
 
             if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
-                super.game.sendConfirmMessage(player.getName(), "Shield foundend in position: " + coord[0] + ", " + coord[1]);
                 return shield;
             }
         }
@@ -269,7 +268,6 @@ public class PiratesCard extends AdvancedEnemiesCard {
         try {
             // the shield is activated, nothing happens
             System.out.println("The shot is blocked by the shield!");
-            super.game.sendConfirmMessage(player.getName(), "The shot has been blocked by the shield!");
 
             shotIndex++;
             if(shotIndex == getShotsList().size()){
@@ -297,7 +295,6 @@ public class PiratesCard extends AdvancedEnemiesCard {
             throw new Exception("The selected player cannot execute the requested action");
         }
 
-        super.game.sendConfirmMessage(player.getName(), "You have refused to activate the shield");
         System.out.println("Hai rifiutato l'attivazione dello scudo'");
         removeComponent(player);
         shotIndex++;

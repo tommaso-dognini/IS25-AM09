@@ -156,26 +156,6 @@ Il server remoto eseguiva `UnifiedGameServer` configurato per ascoltare su entra
 
 I client utilizzavano jar separati con configurazioni differenti per testare sia il protocollo Socket che RMI. Alcuni client utilizzavano GUI JavaFX per simulare utenti desktop, mentre altri utilizzavano TUI per testare scenari di utilizzo su server remoti o dispositivi con risorse limitate. La configurazione permetteva di testare partite con fino a 4 giocatori distribuiti geograficamente.
 
-### Risultati e Validazione
-
-I test con Tailscale hanno validato la robustezza dell'architettura di rete in scenari reali: la latenza VPN (20-50ms) non ha impattato significativamente l'esperienza di gioco grazie all'architettura asincrona e al sistema di buffering degli aggiornamenti. Il sistema di heartbeat si è dimostrato efficace nell'identificare disconnessioni temporanee dovute a instabilità di rete, permettendo riconnessioni automatiche senza perdita di stato.
-
-La capacità del server di gestire simultaneamente connessioni Socket e RMI da client Tailscale ha confermato l'efficacia del Virtual Proxy Pattern. I client potevano switchare tra protocolli durante il testing senza impatti sulle partite in corso, dimostrando la trasparenza dell'astrazione di rete. Il sistema ha gestito correttamente scenari complessi come client che perdevano connettività temporanea o cambiavano indirizzo IP Tailscale durante le partite.
-
-## Resilienza e Performance
-
-### Gestione delle Disconnessioni
-
-Il sistema implementa una strategia di resilienza a tre livelli: **detection** attraverso heartbeat periodici e timeout configurabili, **notification** per informare altri giocatori della disconnessione, e **recovery** con possibilità di riconnessione e ripristino dello stato. I giocatori disconnessi rimangono nel gioco per un timeout configurabile, permettendo riconnessioni senza perdita di progressi.
-
-La gestione delle partite multi-giocatore include logiche di pausa automatica quando il numero di giocatori connessi scende sotto la soglia minima, e ripresa automatica quando si riconnettono sufficienti giocatori. Il sistema mantiene lo stato completo della partita durante le disconnessioni, garantendo continuità dell'esperienza di gioco.
-
-### Ottimizzazioni delle Performance
-
-L'architettura implementa diverse ottimizzazioni per le performance: **connection pooling** con riutilizzo delle connessioni e ID univoci per tracking, **message batching** per ridurre il traffico di rete durante aggiornamenti frequenti, e **delta updates** che trasmettono solo i cambiamenti di stato piuttosto che l'intero stato del gioco.
-
-Il sistema di **priority queuing** garantisce che messaggi critici (comandi di gioco) abbiano precedenza su aggiornamenti informativi, mentre il **thread pool bounded** previene resource exhaustion durante picchi di connessioni. La serializzazione JSON include compression opzionale per messaggi di grandi dimensioni e caching intelligente per ridurre l'overhead di parsing.
-
 ---
 
 *Comunicazione di Rete - Galaxy Trucker IS25-AM09*

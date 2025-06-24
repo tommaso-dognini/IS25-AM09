@@ -254,7 +254,7 @@ public class SmugglersCard extends Card {
                         .toList();
 
                 super.game.sendModelUpdate(update);
-                super.game.sendConfirmMessage(player.getName(), "Available holds for resource " + resource + ":" + availableHoldsCoordinates);
+//                super.game.sendConfirmMessage(player.getName(), "Available holds for resource " + resource + ":" + availableHoldsCoordinates);
                 System.out.println(availableHoldsCoordinates);
                 rarest = resource;
                 super.sendCoordinatesUpdate(player, "rarest_holder", availableHoldsCoordinates);
@@ -297,10 +297,10 @@ public class SmugglersCard extends Card {
                 } catch (Exception e) {
                     throw new Exception(e);
                 }
-                super.game.sendConfirmMessage(player.getName(), "Component: " + coord[0] + ", " + coord[1]);
+//                super.game.sendConfirmMessage(player.getName(), "Component: " + coord[0] + ", " + coord[1]);
                 System.out.println("Componente: " + coord[0] + ", " + coord[1]);
-                super.getGame().setInternalState(3);
             }
+            super.getGame().setInternalState(3);
         }
     }
 

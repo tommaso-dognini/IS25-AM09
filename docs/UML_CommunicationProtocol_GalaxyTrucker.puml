@@ -556,6 +556,7 @@ RmiConnectionFactory *-- GuiCallback : "for GUI updates"
 RmiConnectionFactory *-- CliCallback : "for TUI updates"
 RmiConnectionFactory *-- ServerWrapper : "wraps server interface"
 
+"CLIENT CONNECTION FACTORY" --> SL : "uses"
 ' ========== PROTOCOL INTEGRATION ==========
 
 ' Both protocols integrate with game management

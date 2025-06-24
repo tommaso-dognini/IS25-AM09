@@ -105,15 +105,15 @@ public class PlanetsCard extends Card {
 
     @Override
     public void showPlanet() {
-        List<Planet> planetList = new ArrayList<>(planetsMap.keySet());
-        for (int i = 0; i < planetList.size(); i++) {
-            Planet p = planetList.get(i);
-            String status = (this.isBusy(p) != null) ? " (occupato da " + planetsMap.get(p).getName() + ")" : " (libero)";
-            System.out.println(i + " - " + status);
-            super.game.sendConfirmMessage(super.game.getCurrentPlayer().getName(), "Planet: " + i + " - " + status);
-        }
-        super.game.sendConfirmMessage(super.game.getCurrentPlayer().getName(), "To land on a planet, enter the corresponding index");
-        System.out.println("\nPer atterrare su un pianeta inserire l\\'indice corrispettivo");
+//        List<Planet> planetList = new ArrayList<>(planetsMap.keySet());
+//        for (int i = 0; i < planetList.size(); i++) {
+//            Planet p = planetList.get(i);
+//            String status = (this.isBusy(p) != null) ? " (occupato da " + planetsMap.get(p).getName() + ")" : " (libero)";
+//            System.out.println(i + " - " + status);
+//            super.game.sendConfirmMessage(super.game.getCurrentPlayer().getName(), "Planet: " + i + " - " + status);
+//        }
+//        super.game.sendConfirmMessage(super.game.getCurrentPlayer().getName(), "To land on a planet, enter the corresponding index");
+//        System.out.println("\nPer atterrare su un pianeta inserire l\\'indice corrispettivo");
 
 
 
@@ -162,7 +162,7 @@ public class PlanetsCard extends Card {
         try {
             System.out.println(player.getName() + " sta per atterrare sul pianeta " + planetIndex
                     + ", posizione attuale: " + this.getGame().getFlightBoard().getRocketPosition(player.getRocket()));
-            super.game.sendConfirmBroadcast(player.getName() + " is about to land on planet " + planetIndex);
+//            super.game.sendConfirmBroadcast(player.getName() + " is about to land on planet " + planetIndex);
         } catch (Exception e) {
             throw new Exception("Rocket position not found");
         }

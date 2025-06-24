@@ -81,7 +81,7 @@ L'automa garantisce che le transizioni tra stati rispettino sempre le regole del
 ### 4. InhabitantsPlacingState - Equipaggio
 **Funzione**: Permette ai giocatori di posizionare membri dell'equipaggio e alieni nelle cabine delle loro astronavi.
 
-**Caratteristiche**: Posizionamento strategico di abitanti nelle cabine disponibili, rimozione e riposizionamento per ottimizzazione, validazione delle regole di posizionamento (abitanti devono essere in cabine), e gestione delle capacità speciali degli alieni.
+**Caratteristiche**: Posizionamento strategico di abitanti nelle cabine disponibili. Validazione delle regole di posizionamento (abitanti devono essere in cabine), e gestione delle capacità speciali degli alieni.
 
 **Transizione**: Si dirige verso `DrawingState` per iniziare la fase di volo, oppure verso `LeaveState` se il livello di gioco è impostato per test preliminari.
 

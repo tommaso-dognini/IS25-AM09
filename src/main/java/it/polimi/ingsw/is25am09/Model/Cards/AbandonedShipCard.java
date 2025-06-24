@@ -137,18 +137,17 @@ public class AbandonedShipCard extends Card {
         }
 
         // Print the list of cabins with crew members
-        System.out.println("Lista delle cabine con equipaggio:");
-        super.game.sendConfirmMessage(player.getName(), "Cabins with crew members:");
-        for (int i = 0; i < cabinsWithCrew.size(); i++) {
-            int[] cCoord;
-            try {
-                cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
-            } catch (Exception e) {
-                throw new Exception("Error in getting the coordinates of the cabin");
-            }
-            System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
-            super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in position (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
-        }
+//        System.out.println("Lista delle cabine con equipaggio:");
+//        for (int i = 0; i < cabinsWithCrew.size(); i++) {
+//            int[] cCoord;
+//            try {
+//                cCoord = board.getComponentCoordinates(cabinsWithCrew.get(i));
+//            } catch (Exception e) {
+//                throw new Exception("Error in getting the coordinates of the cabin");
+//            }
+//            System.out.println("[" + i + "] Cabina in posizione (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+//            super.game.sendConfirmMessage(player.getName(), "[" + i + "] Cabin in position (" + cCoord[0] + ", " + cCoord[1] + "): " + cabinsWithCrew.get(i).getInhabitants());
+//        }
         super.sendCrewUpdate(player);
         super.getGame().setInternalState(2);
     }
@@ -171,8 +170,6 @@ public class AbandonedShipCard extends Card {
                     message.addModelUpdate("your_cosmic_credits", player.getNumCosmicCredits());
                 }
         );
-
-        super.game.sendModelUpdate(update);
 
         this.setUsed();
         super.getGame().setInternalState(-1);
