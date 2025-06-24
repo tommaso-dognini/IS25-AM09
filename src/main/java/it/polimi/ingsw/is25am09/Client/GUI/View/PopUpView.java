@@ -372,15 +372,15 @@ class CardInfoPopUp extends PopUpView {
         cardTitle.setFill(Color.LIGHTYELLOW);
         cardTitle.setEffect(new DropShadow(5, Color.ORANGE));
 
-        // Aggiungi immagine se disponibile
-        if (cardInfo.containsKey("imageurl")) {
-            String imagePath = (String)cardInfo.get("imageurl");
+        // ✅ CORRETTO: imageUrl con 'U' maiuscola
+        if (cardInfo.containsKey("imageUrl")) {
+            String imagePath = (String)cardInfo.get("imageUrl");
 
-            try {
-                // Utilizza getResourceAsStream per un caricamento più affidabile
-                InputStream stream = getClass().getResourceAsStream(imagePath);
+            // ✅ MIGLIORATO: Gestione più robusta del caricamento
+            InputStream stream = getImageStream(imagePath);
 
-                if (stream != null) {
+            if (stream != null) {
+                try {
                     Image cardImage = new Image(stream);
 
                     if (!cardImage.isError()) {
@@ -394,27 +394,52 @@ class CardInfoPopUp extends PopUpView {
 
                         cardBox.getChildren().add(imageView);
                     } else {
-                        System.out.println("Errore caricamento immagine: " + imagePath);
+                        System.out.println("Errore nell'immagine caricata: " + imagePath);
                         addCardDetails(cardBox, cardInfo);
                     }
-                } else {
-                    System.out.println("Risorsa immagine non trovata: " + imagePath);
+                } catch (Exception e) {
+                    System.out.println("Eccezione durante il caricamento dell'immagine: " + e.getMessage());
                     addCardDetails(cardBox, cardInfo);
                 }
-            } catch (Exception e) {
-                System.out.println("Eccezione caricamento immagine: " + e.getMessage());
-                // Se c'è un errore nel caricamento dell'immagine, mostra i dettagli testuali
+            } else {
+                System.out.println("Impossibile caricare l'immagine: " + imagePath);
                 addCardDetails(cardBox, cardInfo);
             }
         } else {
             // Se non c'è path dell'immagine, mostra i dettagli testuali
             addCardDetails(cardBox, cardInfo);
         }
+
         // Aggiungi il titolo in cima
         cardBox.getChildren().add(0, cardTitle);
 
         // Aggiungi la carta al container
         cardsContainer.getChildren().add(cardBox);
+    }
+
+    // ✅ NUOVO METODO: Gestione più robusta del caricamento immagini
+    private InputStream getImageStream(String imagePath) {
+        // Prova diversi formati del path
+        String[] pathVariations = {
+                imagePath,                                                    // Path originale
+                imagePath.startsWith("/") ? imagePath : "/" + imagePath,     // Con slash iniziale
+                imagePath.startsWith("/") ? imagePath.substring(1) : imagePath // Senza slash iniziale
+        };
+
+        for (String path : pathVariations) {
+            try {
+                InputStream stream = getClass().getResourceAsStream(path);
+                if (stream != null) {
+                    System.out.println("✅ Immagine caricata con successo: " + path);
+                    return stream;
+                }
+            } catch (Exception e) {
+                System.out.println("⚠️ Errore tentativo caricamento con path: " + path + " - " + e.getMessage());
+            }
+        }
+
+        System.out.println("❌ Impossibile caricare immagine con nessuna variante del path: " + imagePath);
+        return null;
     }
 
     private void addCardDetails(VBox cardBox, Map<String, Object> cardInfo) {
@@ -424,8 +449,8 @@ class CardInfoPopUp extends PopUpView {
 
         // Aggiungi ogni coppia chiave-valore come testo
         for (Map.Entry<String, Object> entry : cardInfo.entrySet()) {
-            // Salta l'imageurl, visto che è già stata gestita
-            if (entry.getKey().equals("imageurl")) continue;
+            // Salta l'imageUrl, visto che è già stata gestita
+            if (entry.getKey().equals("imageUrl")) continue;
 
             String key = entry.getKey();
             Object value = entry.getValue();
@@ -478,7 +503,6 @@ class CardInfoPopUp extends PopUpView {
     }
 }
 
-
 class GameViewManager {
     private final Map<String, PopUpView> viewPopups = new HashMap<>();
     private final GameGUI gameGUI;
@@ -495,7 +519,6 @@ class GameViewManager {
     }
 
     public void showView(String viewName) {
-
         if (viewPopups.containsKey(viewName)) {
             PopUpView view = viewPopups.get(viewName);
             view.updateView();
@@ -509,8 +532,6 @@ class GameViewManager {
         }
     }
 
-
-    // Modify the existing updateAllViews() method in GameViewManager
     public void updateAllViews() {
         for (PopUpView view : viewPopups.values()) {
             if (view.popupStage.isShowing()) {
