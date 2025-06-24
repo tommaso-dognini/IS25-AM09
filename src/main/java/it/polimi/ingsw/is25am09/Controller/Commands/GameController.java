@@ -19,7 +19,7 @@ public class GameController implements Serializable {
     private String gameId;
     private final GameManager gameManager;
     private final CommandHistory commandHistory;
-    private Thread commandExecutor;
+    private transient Thread commandExecutor;
     private volatile boolean running;
     private final int gameLevel;
 
