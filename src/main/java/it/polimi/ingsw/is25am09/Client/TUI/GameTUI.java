@@ -68,7 +68,7 @@ public class GameTUI implements UI {
         this.currentCardImage = new AtomicReference<>("");
         this.internalState = new AtomicReference<>(0);
         this.localModel = new ConcurrentHashMap<>();
-        this.statusPanel = new TUIStatusPanel();
+        this.statusPanel = new TUIStatusPanel(this);
         this.globalInputHandler = globalInputHandler;
         this.mainGamePane = new TUIMainGamePane(this, this.globalInputHandler);
 
@@ -86,7 +86,7 @@ public class GameTUI implements UI {
         System.out.flush();
     }
 
-    private String cleanErrorMessage(String message) {
+    public String cleanErrorMessage(String message) {
         if (message == null || message.trim().isEmpty()) {
             return message;
         }

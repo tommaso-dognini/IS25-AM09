@@ -495,6 +495,10 @@ public class StatusPanel extends BorderPane {
             notificationAnimation.stop();
         }
 
+        while (message.toLowerCase().contains("java") && message.toLowerCase().contains("exception")) {
+            System.out.println(message);
+            gameGUI.cleanErrorMessage(message);
+        }
         notificationText.setText(message);
         notificationAnimation.playFromStart();
     }

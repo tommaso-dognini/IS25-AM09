@@ -15,8 +15,9 @@ public class TUIStatusPanel {
     private final AtomicReference<Map<String, Object>> localModel;
     private final AtomicReference<String> notificationMessage;
     private final AtomicReference<String> notificationColor;
+    private final GameTUI gameTUI;
 
-    public TUIStatusPanel() {
+    public TUIStatusPanel(GameTUI gameTUI) {
         this.currentState = new AtomicReference<>("WAITING");
         this.currentPlayer = new AtomicReference<>("");
         this.currentCard = new AtomicReference<>("");
@@ -25,6 +26,7 @@ public class TUIStatusPanel {
         this.localModel = new AtomicReference<>(Map.of());
         this.notificationMessage = new AtomicReference<>("");
         this.notificationColor = new AtomicReference<>(TUIColors.BRIGHT_WHITE);
+        this.gameTUI = gameTUI;
     }
 
     public void updateStatus(String state, String player, String card, int internal, String name, Map<String, Object> model) {
@@ -37,6 +39,12 @@ public class TUIStatusPanel {
     }
 
     public void showNotification(String message, String color) {
+
+        while (message.toLowerCase().contains("java") && message.toLowerCase().contains("exception")) {
+            System.out.println(message);
+            gameTUI.cleanErrorMessage(message);
+        }
+
         notificationMessage.set(message);
         notificationColor.set(color);
     }

@@ -98,7 +98,7 @@ public class GameGUI extends Application implements UI {
         this.gameId = gameId;
     }
 
-    private String cleanErrorMessage(String message) {
+    public String cleanErrorMessage(String message) {
         if (message == null || message.trim().isEmpty()) {
             return message;
         }
