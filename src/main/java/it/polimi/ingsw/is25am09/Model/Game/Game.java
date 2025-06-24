@@ -67,7 +67,7 @@ public class Game implements GameInterface, Serializable {
     private List<Player> disconnectedPlayers;
     private Map<String, Integer> disconnectedPlayersPositions;
     private Map<String, Integer> disconnectedPlayersLaps;
-    private Thread lastPlayerTimer;
+    private transient Thread lastPlayerTimer;
     private volatile boolean lastPlayerTimerActive = false;
 
     //--------------------------------------------------------
