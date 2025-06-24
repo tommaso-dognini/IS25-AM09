@@ -138,11 +138,11 @@ public class Game implements GameInterface, Serializable {
         String path;
         if (gameLevel == 2)
         {
-            path = "src/data.json";
+            path = "/data.json";
         }
         else if (gameLevel == 1)
         {
-            path = "src/data_prova.json";
+            path = "/data_prova.json";
         }
         else
         {
