@@ -946,10 +946,7 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
     private List<Map<String, Object>> parseCardInfoMessage(String message) {
         List<Map<String, Object>> cards = new ArrayList<>();
 
-        // Dividi il messaggio in sezioni per ogni carta (separate da "-------------------")
-        String[] cardSections = message.split("-------------------");
-
-        // Cerca il primo segno di utilizzo della carta
+        // Trova il primo segno di utilizzo della carta
         int startIndex = message.indexOf("Card 1:");
         if (startIndex == -1) return cards; // Non ci sono carte
 
@@ -976,7 +973,7 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
                     String key = line.substring(0, separatorIndex).trim().toLowerCase().replace(" ", "_");
                     String value = line.substring(separatorIndex + 1).trim();
 
-                    // Gestisci casi speciali come le mappe (ad es. "Reward: {RED=1, YELLOW=2, ...}")
+                    // Gestisci casi speciali come le mappe
                     if (value.startsWith("{") && value.endsWith("}")) {
                         Map<String, Integer> rewardMap = new HashMap<>();
                         String mapContent = value.substring(1, value.length() - 1);
@@ -1001,7 +998,15 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
                 }
             }
 
-
+            // ✅ AGGIUNGI: Estrai imageUrl dal testo completo
+            if (cardText.contains("/images")) {
+                int urlStart = cardText.indexOf("/images");
+                int urlEnd = cardText.indexOf(".jpg", urlStart) + 4;
+                if (urlEnd > urlStart) {
+                    String imageUrl = cardText.substring(urlStart, urlEnd);
+                    cardInfo.put("imageUrl", imageUrl);
+                }
+            }
 
             cards.add(cardInfo);
         }

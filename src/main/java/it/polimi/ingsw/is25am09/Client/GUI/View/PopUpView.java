@@ -365,19 +365,14 @@ class CardInfoPopUp extends PopUpView {
                 "-fx-border-width: 1; " +
                 "-fx-border-radius: 10;");
 
-        // Titolo della carta
-        String cardName = cardInfo.containsKey("name") ? (String)cardInfo.get("name") : "Unknown Card";
-        Text cardTitle = new Text(cardName);
-        cardTitle.setFont(Font.font("System", FontWeight.BOLD, 18));
-        cardTitle.setFill(Color.LIGHTYELLOW);
-        cardTitle.setEffect(new DropShadow(5, Color.ORANGE));
-
+        // Titolo della car
         // ✅ CORRETTO: imageUrl con 'U' maiuscola
         if (cardInfo.containsKey("imageUrl")) {
             String imagePath = (String)cardInfo.get("imageUrl");
 
-            // ✅ MIGLIORATO: Gestione più robusta del caricamento
+            System.out.println("Trying to load image: " + imagePath);
             InputStream stream = getImageStream(imagePath);
+            System.out.println("Stream result: " + (stream != null ? "SUCCESS" : "FAILED"));
 
             if (stream != null) {
                 try {
@@ -408,10 +403,8 @@ class CardInfoPopUp extends PopUpView {
         } else {
             // Se non c'è path dell'immagine, mostra i dettagli testuali
             addCardDetails(cardBox, cardInfo);
+            System.out.println("❌ imageUrl key not found!");
         }
-
-        // Aggiungi il titolo in cima
-        cardBox.getChildren().add(0, cardTitle);
 
         // Aggiungi la carta al container
         cardsContainer.getChildren().add(cardBox);
@@ -419,6 +412,8 @@ class CardInfoPopUp extends PopUpView {
 
     // ✅ NUOVO METODO: Gestione più robusta del caricamento immagini
     private InputStream getImageStream(String imagePath) {
+
+
         // Prova diversi formati del path
         String[] pathVariations = {
                 imagePath,                                                    // Path originale
@@ -428,13 +423,15 @@ class CardInfoPopUp extends PopUpView {
 
         for (String path : pathVariations) {
             try {
+                System.out.println("Trying path: " + path);
                 InputStream stream = getClass().getResourceAsStream(path);
                 if (stream != null) {
-                    System.out.println("✅ Immagine caricata con successo: " + path);
                     return stream;
+                } else {
+                    System.out.println("❌ FAILED with path: " + path);
                 }
             } catch (Exception e) {
-                System.out.println("⚠️ Errore tentativo caricamento con path: " + path + " - " + e.getMessage());
+                System.out.println("⚠️ EXCEPTION with path: " + path + " - " + e.getMessage());
             }
         }
 
