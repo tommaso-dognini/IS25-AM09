@@ -438,6 +438,10 @@ public class GameGUI extends Application implements UI {
             }
 
             tempPlayerName = result.get().trim();
+            int maxLength = 20; // o il numero di caratteri che preferisci
+            if (tempPlayerName.length() > maxLength) {
+                tempPlayerName = tempPlayerName.substring(0, maxLength);
+            }
             if (tempPlayerName.isEmpty()) {
                 DialogHelper.showErrorDialog("Login Error", "Player name cannot be empty");
                 showLoginDialogAndWaitForConfirmation();

@@ -246,6 +246,10 @@ public class GameTUI implements UI {
         }
 
         tempPlayerName = name;
+        int maxLength = 20; // o il numero di caratteri che preferisci
+        if (tempPlayerName.length() > maxLength) {
+            tempPlayerName = tempPlayerName.substring(0, maxLength);
+        }
         GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName, this.gameId);
 
         try {
