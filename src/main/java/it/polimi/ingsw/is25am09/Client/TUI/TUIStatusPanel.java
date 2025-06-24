@@ -42,7 +42,7 @@ public class TUIStatusPanel {
 
         while (message.toLowerCase().contains("java") && message.toLowerCase().contains("exception")) {
             System.out.println(message);
-            gameTUI.cleanErrorMessage(message);
+            message = gameTUI.cleanErrorMessage(message);
         }
 
         notificationMessage.set(message);

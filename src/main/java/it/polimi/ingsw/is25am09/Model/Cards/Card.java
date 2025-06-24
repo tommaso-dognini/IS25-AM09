@@ -775,10 +775,6 @@ public abstract class Card {
 
             // Check if the cannon is double
             if (cannon.isDouble()) {
-
-                System.out.println("Trovato cannone doppio alla coordinata: " + coord[0] + ", " + coord[1] + ". Direzione: " + side);
-                this.game.sendConfirmMessage(player.getName(), "Founded double cannon at coordinates: " + coord[0] + ", " + coord[1] + ". Direzione: " + side);
-
                 doublecannon.add(shipBoard.getComponent(coord[0], coord[1]));
             } else {
                 if (side == Side.NORTH) {
@@ -860,8 +856,6 @@ public abstract class Card {
 
 
             if (engine.isDouble()) {
-                System.out.println("Trovato motore doppio alla coordinata: " + coord[0] + ", " + coord[1]);
-                this.game.sendConfirmMessage(player.getName(),"Founded double engine at coordinates: " + coord[0] + ", " + coord[1]);
                 doubleengine.add(shipBoard.getComponent(coord[0], coord[1]));
             }
         }
@@ -1539,8 +1533,6 @@ public abstract class Card {
                 } catch (Exception e) {
                     throw new Exception(e);
                 }
-                System.out.println("Magazzino batteria: " + coord[0] + ", " + coord[1]);
-                this.game.sendConfirmMessage(this.game.getCurrentPlayer().getName(), " Battery holder: " + coord[0] + ", " + coord[1]);
             }
         }
         this.precState = game.getInternalState();

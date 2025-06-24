@@ -1182,7 +1182,6 @@ public class Game implements GameInterface, Serializable {
     public void acceptEnginePower(int x, int y, Player player) {
         try{
             this.currentState.acceptEnginePower(x, y, player);
-            sendConfirmMessage(player.getName(), "You have accepted the engine power. Batteries remaining: " + player.getShipBoard().getTotalBattery() + "Remaining components: " + currentCard.getFireOrCannonCoordinates());
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -1194,7 +1193,6 @@ public class Game implements GameInterface, Serializable {
     public void declineEnginePower(int x, int y, Player player) {
         try{
             this.currentState.declineEnginePower(x, y, player);
-            sendConfirmMessage(player.getName(), "You have declined the engine power. Remaining components: " + currentCard.getFireOrCannonCoordinates());
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -1206,7 +1204,6 @@ public class Game implements GameInterface, Serializable {
     public void declineFirePower(int x, int y, Player player) {
         try{
             this.currentState.declineFirePower(x, y, player);
-            sendConfirmMessage(player.getName(), "You have declined the fire power. Remaining components: " + currentCard.getFireOrCannonCoordinates());
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
@@ -1218,7 +1215,6 @@ public class Game implements GameInterface, Serializable {
     public void acceptFirePower(int x, int y, Player player) {
         try{
             this.currentState.acceptFirePower(x, y, player);
-            sendConfirmMessage(player.getName(), "You have accepted the fire power. Batteries remaining: " + player.getShipBoard().getTotalBattery() + "Remaining components: " + currentCard.getFireOrCannonCoordinates());
         } catch (Exception e) {
             sendErrorMessage(player.getName(), e.getMessage());
             System.out.println(e);
