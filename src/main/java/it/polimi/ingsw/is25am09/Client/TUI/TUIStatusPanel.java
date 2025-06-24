@@ -40,9 +40,20 @@ public class TUIStatusPanel {
 
     public void showNotification(String message, String color) {
 
-        while (message.toLowerCase().contains("java") && message.toLowerCase().contains("exception")) {
-            System.out.println(message);
+        // Pulisci il messaggio di errore se contiene dettagli tecnici Java
+        int attempts = 0;
+        while (message.toLowerCase().contains("java") && message.toLowerCase().contains("exception") && attempts < 3) {
+            System.out.println("Cleaning error message, attempt " + (attempts + 1) + ": " + message);
+            String previousMessage = message;
             message = gameTUI.cleanErrorMessage(message);
+            attempts++;
+            
+            // Interrompi se non si fanno progressi per evitare loop infiniti
+            if (message.equals(previousMessage)) {
+                System.out.println("No progress made in cleaning message, using fallback");
+                message = "Connection error occurred";
+                break;
+            }
         }
 
         notificationMessage.set(message);

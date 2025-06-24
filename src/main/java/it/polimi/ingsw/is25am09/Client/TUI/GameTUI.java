@@ -88,24 +88,43 @@ public class GameTUI implements UI {
 
     public String cleanErrorMessage(String message) {
         if (message == null || message.trim().isEmpty()) {
-            return message;
+            return "Connection error occurred";
         }
 
-        // Regex per trovare eccezioni Java (case insensitive)
-        // Cerca pattern come "java.lang.Exception", "java.lang.RuntimeException", etc.
-        String regex = "(?i)\\s*java\\.lang\\.[a-zA-Z]+Exception[^\\n]*";
-
-        // Rimuovi tutte le occorrenze delle eccezioni Java
-        String cleanedMessage = message.replaceAll(regex, "");
-
-        // Rimuovi anche stack trace che potrebbero iniziare con "at java." o "\tat "
-        cleanedMessage = cleanedMessage.replaceAll("(?i)\\s*at\\s+java\\.[^\\n]*", "");
-        cleanedMessage = cleanedMessage.replaceAll("(?i)\\s*\\tat\\s+[^\\n]*", "");
-
-        // Pulisci spazi extra e nuove linee multiple
-        cleanedMessage = cleanedMessage.replaceAll("\\s+", " ").trim();
-
-        return cleanedMessage.isEmpty() ? "An error occurred" : cleanedMessage;
+        try {
+            String cleanedMessage = message;
+            
+            // Rimuovi nomi completi delle eccezioni Java
+            cleanedMessage = cleanedMessage.replaceAll("(?i)java\\.[a-zA-Z.]*Exception[:\\s]*", "");
+            cleanedMessage = cleanedMessage.replaceAll("(?i)java\\.[a-zA-Z.]*Error[:\\s]*", "");
+            
+            // Rimuovi qualsiasi riga che contiene sia "java" che "exception"
+            cleanedMessage = cleanedMessage.replaceAll("(?i).*java.*exception.*\\n?", "");
+            cleanedMessage = cleanedMessage.replaceAll("(?i).*exception.*java.*\\n?", "");
+            
+            // Rimuovi stack trace completo
+            cleanedMessage = cleanedMessage.replaceAll("(?s)\\s*at\\s+.*", "");
+            cleanedMessage = cleanedMessage.replaceAll("(?s)\\s*Caused by:.*", "");
+            
+            // Rimuovi messaggi tecnici comuni e sostituiscili con messaggi user-friendly
+            cleanedMessage = cleanedMessage.replaceAll("(?i)connection\\s+reset", "Connection lost");
+            cleanedMessage = cleanedMessage.replaceAll("(?i)socket\\s+closed", "Connection closed");
+            cleanedMessage = cleanedMessage.replaceAll("(?i)connection\\s+refused", "Server unavailable");
+            
+            // Pulisci spazi extra
+            cleanedMessage = cleanedMessage.replaceAll("\\s+", " ").trim();
+            
+            // Se il messaggio è vuoto o contiene solo punteggiatura, usa messaggio di default
+            if (cleanedMessage.isEmpty() || cleanedMessage.matches("[\\s\\p{Punct}]*")) {
+                return "Connection error occurred";
+            }
+            
+            return cleanedMessage;
+            
+        } catch (Exception e) {
+            // Fallback in caso di errori nel cleaning stesso
+            return "Connection error occurred";
+        }
     }
 
     private void initLocalModel() {
