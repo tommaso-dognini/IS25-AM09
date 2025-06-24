@@ -37,7 +37,7 @@ public class RmiClientHandler implements VirtualView {
 
     private final AtomicLong lastMessageTime = new AtomicLong(System.currentTimeMillis());
     private final AtomicBoolean isRunning = new AtomicBoolean(true);
-    private final ScheduledExecutorService heartbeatExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+    private transient final ScheduledExecutorService heartbeatExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "RMI-Heartbeat");
         t.setDaemon(true);
         return t;

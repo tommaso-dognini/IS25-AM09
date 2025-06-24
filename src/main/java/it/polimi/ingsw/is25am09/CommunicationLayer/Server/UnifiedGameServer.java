@@ -5,20 +5,21 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server.SocketServer;
 import it.polimi.ingsw.is25am09.Server.GameManager;
 
 import java.io.IOException;
+import java.io.Serializable;
 import java.net.ServerSocket;
 import java.rmi.RemoteException;
 
 /**
  * The type Unified game server.
  */
-public class UnifiedGameServer {
+public class UnifiedGameServer implements Serializable {
     private static final int SOCKET_PORT = 5002;
     private static final int RMI_PORT = 1099;
 
     private final GameManager gameManager;
     private SocketServer socketServer;
     private RmiServer rmiServer;
-    private Thread socketServerThread;
+    private transient Thread socketServerThread;
 
     /**
      * Instantiates a new Unified game server.

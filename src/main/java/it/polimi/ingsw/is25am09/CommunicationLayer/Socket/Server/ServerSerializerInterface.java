@@ -4,11 +4,12 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 
 import java.io.IOException;
+import java.io.Serializable;
 
 /**
  * The interface Server serializer interface.
  */
-public interface ServerSerializerInterface {
+public interface ServerSerializerInterface extends Serializable {
     /**
      * Serialize message string.
      *

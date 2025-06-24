@@ -4,12 +4,13 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMe
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 
+import java.io.Serializable;
 import java.rmi.RemoteException;
 
 /**
  * The interface Virtual view socket.
  */
-public interface VirtualViewSocket extends VirtualView{
+public interface VirtualViewSocket extends VirtualView, Serializable {
 
     @Override
     void showStateUpdate(StateUpdateMessage message);

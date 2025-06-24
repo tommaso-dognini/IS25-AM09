@@ -4,13 +4,14 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.VirtualViewRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
 
+import java.io.Serializable;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 /**
  * The interface Virtual server rmi.
  */
-public interface VirtualServerRmi extends Remote, VirtualServer{
+public interface VirtualServerRmi extends Remote, VirtualServer {
 
     /**
      * Register client.

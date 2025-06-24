@@ -3,12 +3,13 @@ package it.polimi.ingsw.is25am09.CommunicationLayer;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 
+import java.io.Serializable;
 import java.rmi.RemoteException;
 
 /**
  * The interface Virtual view.
  */
-public interface VirtualView{
+public interface VirtualView extends Serializable {
 
     /**
      * Show state update.

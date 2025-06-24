@@ -34,7 +34,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
     private final AtomicLong connectionCounter = new AtomicLong(0);
 
     // Heartbeat system semplificato - delegato ai singoli handler
-    private final ScheduledExecutorService cleanupExecutor;
+    private final transient ScheduledExecutorService cleanupExecutor;
     private volatile boolean serverRunning = true;
 
     /**

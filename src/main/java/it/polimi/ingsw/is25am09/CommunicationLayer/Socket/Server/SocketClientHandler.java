@@ -62,7 +62,7 @@ public class SocketClientHandler implements VirtualViewSocket {
 
     private final AtomicLong lastMessageTime = new AtomicLong(System.currentTimeMillis());
     private final AtomicBoolean isRunning = new AtomicBoolean(true);
-    private final ScheduledExecutorService heartbeatExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+    private final transient ScheduledExecutorService heartbeatExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "Socket-Heartbeat");
         t.setDaemon(true);
         return t;
