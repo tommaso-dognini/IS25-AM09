@@ -123,12 +123,7 @@ public class TUIRewardPane extends TUIGameStatePane {
                 String rankEmoji = getRankEmoji(rank);
                 String playerColor = name.equals(currentPlayerName) ? TUIColors.BRIGHT_GREEN : TUIColors.BRIGHT_WHITE;
                 String statusSuffix = name.equals(currentPlayerName) ? " (YOU)" : "";
-                String activeStatus = active ? "" : " (Disconnected)";
 
-                rankingContent.append(String.format("%s #%d %s%s%s%s - %s%,d credits%s\n",
-                        rankEmoji, rank, playerColor, name, statusSuffix,
-                        activeStatus.isEmpty() ? "" : TUIColors.BRIGHT_RED + activeStatus,
-                        TUIColors.STELLAR_YELLOW, credits, TUIColors.RESET));
             }
         }
 
@@ -219,8 +214,8 @@ public class TUIRewardPane extends TUIGameStatePane {
                 (List<String>) playersWhoVotedObj : new ArrayList<>();
         List<String> allPlayers = allPlayersObj instanceof List ?
                 (List<String>) allPlayersObj : new ArrayList<>();
-        String bestShipWinner = bestShipWinnerObj instanceof String ?
-                (String) bestShipWinnerObj : "";
+        List<String> bestShipWinner = playersWhoVotedObj instanceof List ?
+                (List<String>) playersWhoVotedObj : new ArrayList<>();
 
         StringBuilder statusContent = new StringBuilder();
 
@@ -234,10 +229,15 @@ public class TUIRewardPane extends TUIGameStatePane {
                     playersWhoVoted.size(), allPlayers.size()));
         }
 
+        String bestShipWinnerTextContent = "";
+        for (String playerName : bestShipWinner) {
+            bestShipWinnerTextContent += playerName + " ";
+        }
+
         // Best ship winner
         if (!bestShipWinner.isEmpty()) {
-            statusContent.append(String.format("\n🏆 Best Ship Award Winner: %s%s%s! 🎉",
-                    TUIColors.BRIGHT_GOLD, bestShipWinner, TUIColors.RESET));
+            statusContent.append(String.format("\n🏆 Best Ships Award Winners: %s%s%s! 🎉",
+                    TUIColors.BRIGHT_GOLD, bestShipWinnerTextContent, TUIColors.RESET));
         }
 
         // Personal voting status

@@ -316,10 +316,27 @@ public class ShipBoard {
             // remove
             addComponentToSlushPile(grid[y - yCellsOfSet][x - xCellsOfSet]);
             grid[y - yCellsOfSet][x - xCellsOfSet] = null;
+            removeIsolated();
         }else{
             //raise component not found exception
             throw new Exception("Component not found - Cell already empty");
         }
+    }
+
+    private void removeIsolated() throws Exception
+    {
+        ShipComponent centralCabin = null;
+        List<ShipComponent> cabins = getAllComponents(ShipComponentType.CABIN);
+        for (ShipComponent c : cabins) {
+            if (c!=null && c.getColor() != null) {
+                centralCabin = c;
+                break;
+            }
+        }
+
+        int coord[] = getComponentCoordinates(centralCabin);
+
+        chooseIsolatedPart(coord[0], coord[1]);
     }
 
     /**
@@ -343,6 +360,7 @@ public class ShipBoard {
                         // remove
                         addComponentToSlushPile(grid[i][j]);
                         grid[i][j] = null;
+                        removeIsolated();
                         return;
                     }
                 }
@@ -706,6 +724,7 @@ public class ShipBoard {
                     // remove the component
                     addComponentToSlushPile(grid[row-yCellsOfSet][i]);
                     grid[row-yCellsOfSet][i] = null;
+                    removeIsolated();
                     return;
                 }
             }
@@ -724,6 +743,7 @@ public class ShipBoard {
                     // remove the component
                     addComponentToSlushPile(grid[row-yCellsOfSet][i]);
                     grid[row-yCellsOfSet][i] = null;
+                    removeIsolated();
                     return;
                 }
             }
@@ -757,6 +777,7 @@ public class ShipBoard {
                     // remove the component
                     addComponentToSlushPile(grid[i][column-xCellsOfSet]);
                     grid[i][column-xCellsOfSet] = null;
+                    removeIsolated();
                     return;
                 }
             }
@@ -774,6 +795,7 @@ public class ShipBoard {
                     // remove the component
                     addComponentToSlushPile(grid[i][column-xCellsOfSet]);
                     grid[i][column-xCellsOfSet] = null;
+                    removeIsolated();
                     return;
                 }
             }

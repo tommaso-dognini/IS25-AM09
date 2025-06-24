@@ -23,6 +23,7 @@ public class Player {
     private final Rocket rocket;
     @JsonBackReference("game-players")
     private final Game game;
+    private boolean leaved = false;
 
     /**
      * Instantiates a new Player.
@@ -52,6 +53,14 @@ public class Player {
         } catch (Exception e) {
             throw new Exception("Error creating the player: "+ e);
         }
+    }
+
+    public void setLeaved(boolean leaved) {
+        this.leaved = leaved;
+    }
+
+    public boolean getLeaved() {
+        return this.leaved;
     }
 
     /**

@@ -16,6 +16,7 @@ public class RewardState implements State {
     private final Game game;
     private Map<Player, Integer> votes;
     private List<Player> playersWhoVoted;
+    private List<Player> bestShipAward;
 
     private Map<Player, Integer> getVotes() {
         return votes;
@@ -30,6 +31,7 @@ public class RewardState implements State {
         this.game = game;
         votes = new HashMap<>();
         playersWhoVoted = new ArrayList<>();
+        bestShipAward = new ArrayList<>();
     }
 
     @Override
@@ -337,7 +339,7 @@ public class RewardState implements State {
     private void calculateFinalResults() {
         int numCosmicCredit;
 
-        // CHECK BEST SHIP - trova il giocatore con più voti
+        // CHECK BEST SHIP - trova i giocatori con meno connettori esposti
         int minExposed = Integer.MAX_VALUE;
         List<Player> bestShipPlayer = new ArrayList<>();
         for(Player p : this.game.getAllPlayers()) {
@@ -353,7 +355,8 @@ public class RewardState implements State {
             }
         }
 
-        if (bestShipPlayer != null) {
+        if (bestShipPlayer != null && !bestShipPlayer.isEmpty()) {
+            this.bestShipAward = bestShipPlayer;
             for (Player p : bestShipPlayer) {
                 numCosmicCredit = p.getNumCosmicCredits();
                 p.setNumCosmicCredits(numCosmicCredit + this.game.getFlightBoard().getRewardForBestShip());
@@ -383,7 +386,7 @@ public class RewardState implements State {
                 int resourceReward = resourcesMap.get(r) * this.game.getFlightBoard().getRewardForResources().get(r);
 
                 // Corretto: giocatori attivi ricevono reward completo, inattivi metà
-                if (this.game.getPlayers().contains(p)) {
+                if (!p.getLeaved()) {
                     numCosmicCredit += resourceReward;
                 } else {
                     numCosmicCredit += resourceReward / 2;
@@ -424,21 +427,9 @@ public class RewardState implements State {
             finalRanking.add(playerData);
         }
 
-        // 2. Risultati del voto per best ship
+        // 2. Risultati dei connettori di best ship
         Map<String, Integer> bestShipVotes = new HashMap<>();
-        String bestShipWinner = null;
-        int maxVotes = 0;
-
-        for (Map.Entry<Player, Integer> entry : votes.entrySet()) {
-            String playerName = entry.getKey().getName();
-            int voteCount = entry.getValue();
-            bestShipVotes.put(playerName, voteCount);
-
-            if (voteCount > maxVotes) {
-                maxVotes = voteCount;
-                bestShipWinner = playerName;
-            }
-        }
+        List<Player> bestShipWinner = this.bestShipAward;
 
         // 3. Dettaglio dei punteggi (opzionale ma molto utile)
         Map<String, Object> scoreBreakdown = new HashMap<>();
@@ -471,7 +462,7 @@ public class RewardState implements State {
             breakdown.put("resource_reward", totalResourceReward);
 
             // Best ship bonus
-            int bestShipBonus = p.getName().equals(bestShipWinner) && maxVotes > 0
+            int bestShipBonus = bestShipWinner.contains(p)
                     ? this.game.getFlightBoard().getRewardForBestShip() : 0;
             breakdown.put("best_ship_bonus", bestShipBonus);
 
@@ -486,7 +477,7 @@ public class RewardState implements State {
         }
 
         // Invia tutto insieme
-        String finalBestShipWinner = bestShipWinner;
+        List<String> finalBestShipWinner = bestShipWinner.stream().map(p -> p.getName()).toList();
         game.sendModelUpdate(game.createUpdateWithBuilder(
                 "FINAL_RESULTS",
                 "Final game results calculated",

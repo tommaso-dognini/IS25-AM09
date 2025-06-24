@@ -47,6 +47,7 @@ public class LeaveState implements State {
         if (counter == 0) {
             this.numPlayers = this.game.getPlayers().size();
         }
+        player.setLeaved(true);
         this.game.gameLeaveGame(player);
         this.counter++;
         if (counter==numPlayers){

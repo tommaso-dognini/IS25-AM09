@@ -274,13 +274,6 @@ public class RewardPane extends GameStatePane {
         creditsLabel.setFont(Font.font("System", FontWeight.NORMAL, 12));
         creditsLabel.setTextFill(Color.LIGHTGRAY);
 
-        if (!active) {
-            Label inactiveLabel = new Label("(Disconnected)");
-            inactiveLabel.setFont(Font.font("System", FontWeight.SEMI_BOLD, 10));
-            inactiveLabel.setTextFill(Color.RED);
-            playerInfo.getChildren().add(inactiveLabel);
-        }
-
         playerInfo.getChildren().addAll(nameLabel, creditsLabel);
 
         // Highlight current player
@@ -521,9 +514,8 @@ public class RewardPane extends GameStatePane {
                 (List<String>) playersWhoVotedObj : new ArrayList<>();
         List<String> allPlayers = allPlayersObj instanceof List ?
                 (List<String>) allPlayersObj : new ArrayList<>();
-
-        String bestShipWinner = bestShipWinnerObj instanceof String ?
-                (String) bestShipWinnerObj : "";
+        List<String> bestShipWinner = playersWhoVotedObj instanceof List ?
+                (List<String>) playersWhoVotedObj : new ArrayList<>();
 
         // Update voting status
         if (allPlayers.isEmpty()) {
@@ -536,9 +528,14 @@ public class RewardPane extends GameStatePane {
             votingStatusText.setFill(Color.CYAN);
         }
 
+        String bestShipWinnerTextContent = "🏆 Best Ships: ";
+        for (String playerName : bestShipWinner) {
+            bestShipWinnerTextContent += playerName + " ";
+        }
+
         // Update best ship winner
         if (!bestShipWinner.isEmpty()) {
-            bestShipWinnerText.setText("🏆 Best Ship: " + bestShipWinner + "!");
+            bestShipWinnerText.setText(bestShipWinnerTextContent);
             bestShipWinnerText.setVisible(true);
         } else {
             bestShipWinnerText.setVisible(false);

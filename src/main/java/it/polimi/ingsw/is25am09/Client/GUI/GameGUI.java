@@ -263,7 +263,7 @@ public class GameGUI extends Application implements UI {
         localModel.put("current_votes", new HashMap<>());
         localModel.put("final_ranking", new ArrayList<>());
         localModel.put("best_ship_votes", new HashMap<>());
-        localModel.put("best_ship_winner", "");
+        localModel.put("best_ship_winner", new ArrayList<>());
         localModel.put("score_breakdown", new HashMap<>());
         localModel.put("reward_for_winners", new ArrayList<>());
         localModel.put("reward_for_best_ship", 0);
