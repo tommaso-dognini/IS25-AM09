@@ -4,12 +4,13 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMe
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 
+import java.io.Serializable;
 import java.util.*;
 
 /**
  * The type Observer manager.
  */
-public class ObserverManager {
+public class ObserverManager implements Serializable {
 
     // Lista delle connessioni attive per questo specifico game
     private final List<VirtualView> connections;

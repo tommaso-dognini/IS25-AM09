@@ -3,10 +3,12 @@ package it.polimi.ingsw.is25am09.Controller;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 
+import java.io.Serializable;
+
 /**
  * The type Command.
  */
-public abstract class Command {
+public abstract class Command implements Serializable {
     /**
      * The Game.
      */

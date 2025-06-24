@@ -8,12 +8,13 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 
+import java.io.Serializable;
 import java.util.Map;
 
 /**
  * The type Command factory.
  */
-public class CommandFactory {
+public class CommandFactory implements Serializable {
     /**
      * Create command command.
      *

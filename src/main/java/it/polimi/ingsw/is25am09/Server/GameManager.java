@@ -7,6 +7,7 @@ import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMe
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualView;
 
+import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Singleton manager for handling multiple game instances and lobby connections.
  * Manages game creation, player matchmaking, and message routing between lobby and active games.
  */
-public class GameManager {
+public class GameManager implements Serializable {
     private static GameManager instance;
     private final Map<String, GameController> activeGames;
     private final Map<String, VirtualView> lobbyConnections;

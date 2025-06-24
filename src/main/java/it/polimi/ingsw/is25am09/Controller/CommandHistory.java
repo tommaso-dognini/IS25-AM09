@@ -1,12 +1,13 @@
 package it.polimi.ingsw.is25am09.Controller;
 
+import java.io.Serializable;
 import java.util.LinkedList;
 import java.util.Queue;
 
 /**
  * The type Command history.
  */
-public class CommandHistory {
+public class CommandHistory implements Serializable {
     private Queue<Command> commands;
 
     /**

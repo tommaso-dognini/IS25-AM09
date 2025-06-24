@@ -9,10 +9,12 @@ import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.GameInterface;
 import it.polimi.ingsw.is25am09.Server.GameManager;
 
+import java.io.Serializable;
+
 /**
  * The type Game controller.
  */
-public class GameController {
+public class GameController implements Serializable {
     private final GameInterface game;
     private String gameId;
     private final GameManager gameManager;

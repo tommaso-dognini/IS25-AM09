@@ -1801,7 +1801,7 @@ public class Game implements GameInterface, Serializable {
      * @param quantity     the quantity
      */
     public void addResources(ResourceType resourceType, int quantity) {
-        this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) - quantity);
+        this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) + quantity);
     }
 
     /**
@@ -1813,7 +1813,7 @@ public class Game implements GameInterface, Serializable {
      */
     public void removeResources(ResourceType resourceType, int quantity) throws Exception {
         if(this.availableResourceMap.get(resourceType)>=quantity){
-            this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) + quantity);
+            this.availableResourceMap.put(resourceType, this.availableResourceMap.get(resourceType) - quantity);
         } else {
             throw new Exception("Resource not available");
         }

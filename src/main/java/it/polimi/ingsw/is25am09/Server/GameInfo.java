@@ -1,10 +1,12 @@
 package it.polimi.ingsw.is25am09.Server;
 
+import java.io.Serializable;
+
 /**
  * Data class containing information about a game session.
  * Used for displaying game status and determining if a game can be joined.
  */
-public class GameInfo {
+public class GameInfo implements Serializable {
     public final String gameId;
     public final int currentPlayers;
     public final String status;
