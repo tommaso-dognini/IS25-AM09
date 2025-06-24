@@ -36,6 +36,7 @@ public class ServerUpdateQueue {
             gameGUI.showUpdate(jsonMessage);
         }
 
+
         @Override
         public long getProcessingDelay(GameGUI gameGUI) {
             if (isCountdownMessage()) {
