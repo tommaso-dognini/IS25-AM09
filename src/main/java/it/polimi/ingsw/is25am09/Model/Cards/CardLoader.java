@@ -35,7 +35,7 @@ public class CardLoader {
         List<Card> cards = new ArrayList<>();
 
         ObjectMapper mapper = new ObjectMapper();
-        JsonNode root = mapper.readTree(new File(filePath));
+        JsonNode root = mapper.readTree(CardLoader.class.getResourceAsStream(filePath));
         JsonNode cardsNode = root.get("cards");
 
         // In the JSON file, the "cards" field is an array of objects.

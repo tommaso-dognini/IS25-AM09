@@ -242,10 +242,10 @@ public class Game implements GameInterface, Serializable {
                     cardsToLoad.put(2, 2);
                 }
                 this.pileDecks = new PileDeck[4];
-                this.pileDecks[0] = new PileDeck(new ArrayList<Card>(), this, false);
-                this.pileDecks[1] = new PileDeck(new ArrayList<Card>(), this, true);
-                this.pileDecks[2] = new PileDeck(new ArrayList<Card>(), this, true);
-                this.pileDecks[3] = new PileDeck(new ArrayList<Card>(), this, true);
+                this.pileDecks[0] = new PileDeck(new ArrayList<>(), this, false);
+                this.pileDecks[1] = new PileDeck(new ArrayList<>(), this, true);
+                this.pileDecks[2] = new PileDeck(new ArrayList<>(), this, true);
+                this.pileDecks[3] = new PileDeck(new ArrayList<>(), this, true);
                 this.pileDecks[0].loadPileDeck(this.deck, cardsToLoad);
                 this.pileDecks[1].loadPileDeck(this.deck, cardsToLoad);
                 this.pileDecks[2].loadPileDeck(this.deck, cardsToLoad);

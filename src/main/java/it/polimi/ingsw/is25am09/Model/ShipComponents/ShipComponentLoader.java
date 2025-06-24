@@ -3,7 +3,6 @@ package it.polimi.ingsw.is25am09.Model.ShipComponents;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,7 +24,7 @@ public class ShipComponentLoader {
         List<ShipComponent> shipComponents = new ArrayList<>();
 
         ObjectMapper mapper = new ObjectMapper();
-        JsonNode root = mapper.readTree(new File(filePath));
+        JsonNode root = mapper.readTree(ShipComponentLoader.class.getResourceAsStream(filePath));
         JsonNode shipComponentNode = root.get("components");
 
         // In the JSON file, the "components" field is an array of objects.

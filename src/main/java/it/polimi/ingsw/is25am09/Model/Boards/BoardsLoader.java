@@ -6,7 +6,6 @@ import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +25,7 @@ public class BoardsLoader {
      */
     public static ShipBoard loadShipBoard(String filePath, Player player) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
-        JsonNode root = mapper.readTree(new File(filePath));
+        JsonNode root = mapper.readTree(BoardsLoader.class.getResourceAsStream(filePath));
 
         JsonNode boardsNode = root.get("boards");
         if (boardsNode == null) {
@@ -101,7 +100,7 @@ public class BoardsLoader {
      */
     public static FlightBoard loadFlightBoard(String filePath, Game game) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
-        JsonNode root = mapper.readTree(new File(filePath));
+        JsonNode root = mapper.readTree(BoardsLoader.class.getResourceAsStream(filePath));
 
 
         JsonNode boardsNode = root.get("boards");
