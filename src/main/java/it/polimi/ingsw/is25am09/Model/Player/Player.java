@@ -43,11 +43,11 @@ public class Player {
         this.rocket = new Rocket(name, name, color, this, flightBoard);
         try{
             if (this.game.getGameLevel() == 2) {
-                this.shipBoard = BoardsLoader.loadShipBoard("src/data.json", this);
+                this.shipBoard = BoardsLoader.loadShipBoard("data.json", this);
             }
             else
             {
-                this.shipBoard = BoardsLoader.loadShipBoard("src/data_prova.json", this);
+                this.shipBoard = BoardsLoader.loadShipBoard("data_prova.json", this);
             }
 
         } catch (Exception e) {
