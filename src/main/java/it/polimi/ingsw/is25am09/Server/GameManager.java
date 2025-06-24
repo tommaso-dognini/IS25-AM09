@@ -211,6 +211,7 @@ public class GameManager {
         }
 
         if (createGame(gameId, gameLevel)) {
+            connection.showGameUpdate(new GameUpdateMessage(gameId, "Game created successfully"));
             connection.reportError("GAME_CREATED:" + gameId);
         } else {
             connection.reportError("Game name already exists: " + gameId);

@@ -7,6 +7,7 @@
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Server/RmiServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Server/RmiServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Server/GameManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Server/GameManager.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -82,7 +83,7 @@
     "Application.SocketClient.executor": "Run",
     "Application.SocketServer.executor": "Run",
     "Application.Starter.executor": "Run",
-    "Application.UnifiedGameServer.executor": "Run",
+    "Application.UnifiedGameServer.executor": "Debug",
     "Application.it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketClient.executor": "Run",
     "Application.it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server.SocketServer.executor": "Run",
     "DefaultPlantUmlFileTemplate": "UML Sequence",
@@ -606,12 +607,12 @@
         </breakpoint>
         <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Server/RmiServer.java</url>
-          <line>171</line>
-          <properties class="it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.RmiServer" method="registerClient">
+          <line>227</line>
+          <properties class="it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.RmiServer" method="execute">
             <option name="EMULATED" value="true" />
             <option name="WATCH_EXIT" value="false" />
           </properties>
-          <option name="timeStamp" value="445" />
+          <option name="timeStamp" value="446" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

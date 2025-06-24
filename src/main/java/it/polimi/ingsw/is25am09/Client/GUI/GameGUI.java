@@ -678,8 +678,8 @@ public class GameGUI extends Application implements UI {
     }
 
     public void reportError(String details) {
-        if(connectionId==null){
-            connectionId = details;
+        if(connectionId==null && details.startsWith("CONN: ")){
+            connectionId = details.substring(6);
             return;
         }
         if(details.equals("CONNECTION_TEST"))
