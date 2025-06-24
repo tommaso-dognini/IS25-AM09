@@ -6,8 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Server/RmiServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/CommunicationLayer/Rmi/Server/RmiServer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Server/GameManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Server/GameManager.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -364,8 +362,8 @@
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Application.AppLauncher" />
         <item itemvalue="Application.UnifiedGameServer" />
+        <item itemvalue="Application.AppLauncher" />
         <item itemvalue="JUnit.java in IS25AM09" />
         <item itemvalue="JUnit.All in IS25AM09" />
         <item itemvalue="JUnit.it.polimi.ingsw.is25am09.Game in IS25AM09" />
@@ -601,6 +599,11 @@
           <line>138</line>
           <option name="timeStamp" value="442" />
         </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/GUI/ServerUpdateQueue.java</url>
+          <line>115</line>
+          <option name="timeStamp" value="449" />
+        </line-breakpoint>
         <breakpoint enabled="true" type="java-exception">
           <properties class="java.lang.StackOverflowError" package="java.lang" />
           <option name="timeStamp" value="443" />
@@ -613,6 +616,15 @@
             <option name="WATCH_EXIT" value="false" />
           </properties>
           <option name="timeStamp" value="446" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-method">
+          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/ConnectionFactory/RmiConnectionFactory.java</url>
+          <line>295</line>
+          <properties class="it.polimi.ingsw.is25am09.Client.ConnectionFactory.RmiConnectionFactory.GuiCallback" method="reportError">
+            <option name="EMULATED" value="true" />
+            <option name="WATCH_EXIT" value="false" />
+          </properties>
+          <option name="timeStamp" value="448" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
