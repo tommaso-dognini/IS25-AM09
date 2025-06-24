@@ -2911,7 +2911,7 @@ public class Game implements GameInterface, Serializable {
         List<InhabitantsType> list77 = new ArrayList<>();
         list77.add(InhabitantsType.NORMAL);
         list77.add(InhabitantsType.NORMAL);
-        c77 = new CabinComponent(map77, "/images/tiles/GT-new_tiles_16_for web52.jpg", (gameLevel==1), list77);
+        c77 = new CentralCabinComponent(map77, "/images/tiles/GT-new_tiles_16_for web52.jpg", (gameLevel==1), list77, RocketColor.BLUE);
         try {
             shipBoard.placeComponent(c77, 7, 7);
         } catch (Exception e) {

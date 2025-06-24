@@ -244,7 +244,7 @@ public class CardLoader {
                 boolean usableOnce = node.get("usableOnce").asBoolean();
                 int level = node.get("level").asInt();
                 String path = node.get("img").asText();
-                Map<Planet, Player> planetsMap = new HashMap<>();
+                Map<Planet, Player> planetsMap = new LinkedHashMap<>();
                 for (JsonNode mappingNode : node.get("planetsMap")) {
                     JsonNode planetNode = mappingNode.get("planet");
                     JsonNode resourcesNode = planetNode.get("resources");

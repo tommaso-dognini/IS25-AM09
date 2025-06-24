@@ -527,7 +527,7 @@ public class RewardState implements State {
                     System.err.println("Error during game shutdown: " + e.getMessage());
                 }
             }
-        }, 30000);
+        }, 3000000);
     }
 
 

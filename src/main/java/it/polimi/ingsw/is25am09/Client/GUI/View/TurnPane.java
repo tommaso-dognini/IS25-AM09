@@ -1320,8 +1320,6 @@ public class TurnPane extends GameStatePane {
         // Get planet data from correct model
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
-        // VECCHIO (SOSTITUIRE):
-        // Map<String, String> planetsList = (Map<String, String>) localModel.get("planets_list");
 
         // NUOVO (SICURO):
         Map<String, String> planetsList = safeCastToStringMap(localModel.get("planets_list"));

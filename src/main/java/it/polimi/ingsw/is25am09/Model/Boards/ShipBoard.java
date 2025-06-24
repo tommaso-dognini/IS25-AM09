@@ -316,7 +316,6 @@ public class ShipBoard {
             // remove
             addComponentToSlushPile(grid[y - yCellsOfSet][x - xCellsOfSet]);
             grid[y - yCellsOfSet][x - xCellsOfSet] = null;
-            removeIsolated();
         }else{
             //raise component not found exception
             throw new Exception("Component not found - Cell already empty");
@@ -332,6 +331,10 @@ public class ShipBoard {
                 centralCabin = c;
                 break;
             }
+        }
+
+        if (centralCabin == null) {
+            throw new Exception("No central cabin found");
         }
 
         int coord[] = getComponentCoordinates(centralCabin);
@@ -360,7 +363,6 @@ public class ShipBoard {
                         // remove
                         addComponentToSlushPile(grid[i][j]);
                         grid[i][j] = null;
-                        removeIsolated();
                         return;
                     }
                 }
