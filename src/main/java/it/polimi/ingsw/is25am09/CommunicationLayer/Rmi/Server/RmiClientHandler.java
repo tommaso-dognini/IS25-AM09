@@ -58,13 +58,6 @@ public class RmiClientHandler implements VirtualView {
         this.gameManager = gameManager;
         this.connectionId = connectionId;
 
-        // Avvia il monitor del heartbeat (stesso di Socket)
-        try{
-            clientCallback.reportError("CONN: "+connectionId);
-        } catch (RemoteException e) {
-            System.err.println("RMI Error during initialization for " + connectionId + ": " + e.getMessage());
-            forceDisconnect("Initialization error");
-        }
         startHeartbeatMonitor();
     }
 
@@ -201,7 +194,7 @@ public class RmiClientHandler implements VirtualView {
      */
     public void setCurrentGame(String gameId) {
         this.currentGameId = gameId;
-        this.inLobby = false;
+//        this.inLobby = false;
     }
 
     /**

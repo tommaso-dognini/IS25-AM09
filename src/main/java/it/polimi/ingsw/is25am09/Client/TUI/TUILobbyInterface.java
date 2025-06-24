@@ -18,17 +18,19 @@ public class TUILobbyInterface {
     private final AtomicReference<String> selectedGameId;
     private final CompletableFuture<String> resultFuture;
     private Thread inputThread;
+    private GameTUI gameTUI;
 
     private boolean hasRefreshedOnce = false;
     private boolean needsRedraw = true;
 
-    public TUILobbyInterface(VirtualServer server, GlobalInputHandler globalInputHandler) {
+    public TUILobbyInterface(VirtualServer server, GlobalInputHandler globalInputHandler, GameTUI gameTUI) {
         this.server = server;
         this.inputHandler = globalInputHandler; // USA quello condiviso
         this.running = new AtomicBoolean(true);
         this.gamesListText = new AtomicReference<>("🔍 Scanning space for active missions...");
         this.selectedGameId = new AtomicReference<>(null);
         this.resultFuture = new CompletableFuture<>();
+        this.gameTUI = gameTUI;
     }
 
     public CompletableFuture<String> showLobby() {
@@ -231,7 +233,7 @@ public class TUILobbyInterface {
 
     private void refreshGamesList() {
         try {
-            GameMessage message = new GameMessage("listGames", null);
+            GameMessage message = new GameMessage("listGames", null, gameTUI.getConnectionId());
             server.execute(message);
             gamesListText.set("🔍 Scanning space for active missions...");
         } catch (Exception e) {
@@ -241,7 +243,7 @@ public class TUILobbyInterface {
 
     private void createGame(String gameName, int gameLevel) {
         try {
-            GameMessage message = new GameMessage("createGame", gameName);
+            GameMessage message = new GameMessage("createGame", gameName, gameTUI.getConnectionId());
             message.getParameters().put("gameLevel", gameLevel);
             server.execute(message);
             showMessage("🚀 Launching mission '" + gameName + "' (Level " + gameLevel + ")...", TUIColors.BRIGHT_GREEN);
@@ -252,7 +254,7 @@ public class TUILobbyInterface {
 
     private void joinGame(String gameName) {
         try {
-            GameMessage message = new GameMessage("joinGame", gameName);
+            GameMessage message = new GameMessage("joinGame", gameName, gameTUI.getConnectionId());
             server.execute(message);
             selectedGameId.set(gameName);
             showMessage("⚡ Joining mission '" + gameName + "'...", TUIColors.BRIGHT_GREEN);

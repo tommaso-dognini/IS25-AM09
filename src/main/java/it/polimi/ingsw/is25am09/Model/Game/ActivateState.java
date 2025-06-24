@@ -5,10 +5,13 @@ import it.polimi.ingsw.is25am09.Model.Player.Player;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.InhabitantsType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 
+import java.io.Serializable;
+
 /**
  * The type Activate state.
  */
-public class ActivateState implements State{
+
+public class ActivateState implements State, Serializable {
     private final Game game;
 
 

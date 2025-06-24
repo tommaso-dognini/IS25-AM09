@@ -677,11 +677,12 @@ public class GameGUI extends Application implements UI {
         return connectionId;
     }
 
+    public void setConnectionId(String connectionId) {
+        System.err.println("Setting connectionId: " + connectionId);
+        this.connectionId = connectionId;
+    }
+
     public void reportError(String details) {
-        if(connectionId==null && details.startsWith("CONN: ")){
-            connectionId = details.substring(6);
-            return;
-        }
         if(details.equals("CONNECTION_TEST"))
         {
             return;

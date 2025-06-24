@@ -45,6 +45,8 @@ public class GameTUI implements UI {
     private String tempPlayerName;
     private String pendingShipErrorMessage = null;
 
+    private String connectionId; // ID for the connection, if needed
+
     private GlobalInputHandler globalInputHandler;
 
     private Thread inputThread;
@@ -71,6 +73,8 @@ public class GameTUI implements UI {
         this.statusPanel = new TUIStatusPanel(this);
         this.globalInputHandler = globalInputHandler;
         this.mainGamePane = new TUIMainGamePane(this, this.globalInputHandler);
+
+        this.connectionId = null;
 
         this.inLobby = true;
         initLocalModel();
@@ -242,7 +246,7 @@ public class GameTUI implements UI {
         }
 
         // MODIFICA: passa il GlobalInputHandler invece di this.inputHandler
-        lobbyInterface = new TUILobbyInterface(messageSender, globalInputHandler);
+        lobbyInterface = new TUILobbyInterface(messageSender, globalInputHandler, this);
 
         lobbyInterface.showLobby().thenAccept(selectedGameId -> {
             this.inLobby = false;
@@ -646,6 +650,14 @@ public class GameTUI implements UI {
                 showMessage("Update error: " + e.getMessage(), TUIColors.BRIGHT_RED);
             }
         }
+    }
+
+    public void setConnectionId(String connectionId) {
+        this.connectionId = connectionId;
+    }
+
+    public String getConnectionId() {
+        return connectionId;
     }
 
     @Override

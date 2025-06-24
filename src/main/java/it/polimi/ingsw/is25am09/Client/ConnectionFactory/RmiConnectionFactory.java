@@ -97,7 +97,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
                 System.out.println("RMI GUI connection established to " + host);
                 System.out.println("Client registered with ID: " + currentClientId);
-
+                gameGUI.setConnectionId(currentClientId);
                 Platform.runLater(() -> gameGUI.initialize(this));
 
             } catch (Exception e) {
@@ -295,7 +295,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
         @Override
         public void reportError(String details) throws RemoteException {
             if (!isConnected.get()) return;
-
             queue.enqueueError(details);
         }
 

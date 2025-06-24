@@ -145,6 +145,7 @@ public class GameManager {
      */
     public void routeLobbyMessage(String connectionId, GameMessage message) {
         VirtualView connection = lobbyConnections.get(connectionId);
+        System.err.println("[LOBBY] Received message from connection " + connectionId + ": " + message);
         if (connection == null) {
             System.err.println("[ERROR] Connection not found in lobby: " + connectionId);
             return;
