@@ -74,7 +74,7 @@ public abstract class Card implements Serializable {
     /**
      * The Post battery removal action.
      */
-    protected Runnable postBatteryRemovalAction = null;
+    protected transient Runnable postBatteryRemovalAction = null;
     /**
      * The Image path.
      */
