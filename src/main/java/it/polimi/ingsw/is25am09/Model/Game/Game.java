@@ -2279,7 +2279,7 @@ public class Game implements GameInterface, Serializable {
         // Invia l'aggiornamento
         GameUpdateMessage update = createUpdateWithBuilder(
                 "CARD_DRAWN",
-                "Carta pescata: " + card.getName(),
+                "Drawn card: " + card.getName(),
                 true,
                 null,
                 message -> {

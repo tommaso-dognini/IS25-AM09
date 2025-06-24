@@ -4,12 +4,13 @@ import it.polimi.ingsw.is25am09.Model.Game.Game;
 import it.polimi.ingsw.is25am09.Model.PhysicalComponents.Rocket;
 import it.polimi.ingsw.is25am09.Model.Player.Player;
 
+import java.io.Serializable;
 import java.util.*;
 
 /**
  * The type Deck.
  */
-public class Deck {
+public class Deck implements Serializable {
     /**
      * The Cards.
      */
