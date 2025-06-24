@@ -151,7 +151,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
                 System.out.println("RMI CLI connection established to " + host);
                 System.out.println("CLI client registered with ID: " + currentClientId);
-
+                gameTUI.setConnectionId(currentClientId);
                 gameTUI.setServer(new ServerWrapper());
                 gameTUI.initialize(this);
 
