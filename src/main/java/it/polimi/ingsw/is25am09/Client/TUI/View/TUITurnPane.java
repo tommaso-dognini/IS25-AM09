@@ -400,25 +400,61 @@ public class TUITurnPane extends TUIGameStatePane {
     private String getPlanetsActions(int state) {
         switch (state) {
             case 0:
-                String planetActions = "• 'planet <index>' - Choose planet by index\n" +
-                                     "• 'decline' - Skip planetary visit\n\n";
-                
-                // Add planet occupation status if available
-                if (!planetOccupationStatus.isEmpty()) {
-                    planetActions += "Planet Status:\n";
-                    for (Map.Entry<Integer, String> entry : planetOccupationStatus.entrySet()) {
-                        planetActions += String.format("Planet %d: %s\n", entry.getKey(), entry.getValue());
+                StringBuilder planetActions = new StringBuilder();
+                planetActions.append("• 'planet <index>' - Choose planet by index\n");
+                planetActions.append("• 'decline' - Skip planetary visit\n\n");
+
+                // Get planet data from local model (same as GUI)
+                Map<String, Object> localModel = gameTUI.getLocalModel();
+                Map<String, String> planetsList = safeCastToStringMap(localModel.get("planets_list"));
+
+                if (planetsList != null && !planetsList.isEmpty()) {
+                    planetActions.append("Available Planets:\n");
+                    for (Map.Entry<String, String> entry : planetsList.entrySet()) {
+                        String planetIndex = entry.getKey();
+                        String occupationStatus = entry.getValue();
+
+                        boolean isFree = "free".equalsIgnoreCase(occupationStatus);
+                        String statusDisplay = isFree ? "Available" : "Occupied by " + occupationStatus;
+                        String availabilityNote = isFree ? "" : " (Unavailable)";
+
+                        planetActions.append(String.format("🪐 Planet %s: %s%s\n",
+                                planetIndex, statusDisplay, availabilityNote));
                     }
+                } else {
+                    planetActions.append("⚠️ Planet data loading... Please wait.\n");
                 }
-                return planetActions;
+
+                return planetActions.toString();
             case 2:
                 return "• 'addres <type> <amount>' - Add planetary resources\n" +
-                       "• 'removeres <type> <amount>' - Trade away resources\n" +
-                       "• 'stop' - Complete planetary trade\n" +
-                       "Examples: 'addres food 3', 'removeres air 1'";
+                        "• 'removeres <type> <amount>' - Trade away resources\n" +
+                        "• 'stop' - Complete planetary trade\n" +
+                        "Examples: 'addres food 3', 'removeres air 1'";
             default:
                 return "";
         }
+    }
+
+    // Add this method to the TUITurnPane class
+    private Map<String, String> safeCastToStringMap(Object obj) {
+        if (obj instanceof Map) {
+            try {
+                Map<?, ?> map = (Map<?, ?>) obj;
+                // Verify that keys and values are strings
+                for (Map.Entry<?, ?> entry : map.entrySet()) {
+                    if (!(entry.getKey() instanceof String) || !(entry.getValue() instanceof String)) {
+                        System.err.println("Warning: Map contains non-String keys/values");
+                        return new HashMap<>();
+                    }
+                }
+                return (Map<String, String>) obj;
+            } catch (Exception e) {
+                System.err.println("Error casting to Map<String, String>: " + e.getMessage());
+                return new HashMap<>();
+            }
+        }
+        return new HashMap<>();
     }
 
     private String getSlaversActions(int state) {
@@ -477,9 +513,6 @@ public class TUITurnPane extends TUIGameStatePane {
 
     private String getViewCommandsText() {
         return "• 'ship' - View your spacecraft status\n" +
-               "• 'depot' - View components depot\n" +
-               "• 'hand' - View component in hand\n" +
-               "• 'all' - Open all views\n" +
                "• 'help' - Show this help\n" +
                "• 'refresh' - Refresh display";
     }
@@ -496,15 +529,6 @@ public class TUITurnPane extends TUIGameStatePane {
                 // View commands
                 case "ship":
                     viewManager.showView("shipBoard");
-                    break;
-                case "depot":
-                    viewManager.showView("assemblingBoard");
-                    break;
-                case "hand":
-                    viewManager.showView("handledComponent");
-                    break;
-                case "all":
-                    openAllViews();
                     break;
 
                 // General commands

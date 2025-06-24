@@ -303,15 +303,6 @@ public class TUIActivatePane extends TUIGameStatePane {
                 case "ship":
                     viewManager.showView("shipBoard");
                     break;
-                case "depot":
-                    viewManager.showView("assemblingBoard");
-                    break;
-                case "hand":
-                    viewManager.showView("handledComponent");
-                    break;
-                case "all":
-                    openAllViews();
-                    break;
 
                 // General commands
                 case "help":

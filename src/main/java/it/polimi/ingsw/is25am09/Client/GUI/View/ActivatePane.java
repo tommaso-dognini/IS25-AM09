@@ -33,6 +33,9 @@ import javafx.util.Pair;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import java.io.InputStream;
 
 public class ActivatePane extends GameStatePane implements HasShipBoard {
     private final ShipBoardView shipBoardView;
@@ -49,6 +52,14 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
     private final Map<String, List<Pair<Integer, Integer>>> cannonCoordinates = new HashMap<>();
     private int enginePower = 0;
     private int firePower = 0;
+
+    private final Label cardTitleLabel;
+    private final Text cardDescriptionText;
+    private final ImageView cardImageView;
+    private final VBox cardInfoContainer;
+
+    // Cache for loaded card images
+    private final Map<String, Image> cardImageCache = new HashMap<>();
 
     public ActivatePane(GameGUI gameGUI) {
         super(gameGUI);
@@ -70,6 +81,52 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         shipBoardView = new ShipBoardView(gameGUI, gameGUI.getPlayerName());
         shipBoardView.setMaxWidth(500);
         shipBoardView.setMaxHeight(400);
+
+        // === NEW: Create card info section ===
+        cardInfoContainer = new VBox(15);
+        cardInfoContainer.setAlignment(Pos.TOP_CENTER);
+        cardInfoContainer.setPadding(new Insets(15));
+        cardInfoContainer.setMaxWidth(800);
+
+        // Create stylized card title
+        cardTitleLabel = new Label("CURRENT MISSION: WAITING...");
+        cardTitleLabel.setFont(Font.font("System", FontWeight.BOLD, 20));
+        cardTitleLabel.setTextFill(Color.LIGHTYELLOW);
+        cardTitleLabel.setEffect(new DropShadow(8, Color.ORANGE));
+        cardTitleLabel.setAlignment(Pos.CENTER);
+        cardTitleLabel.setMaxWidth(Double.MAX_VALUE);
+
+        // Create card image view
+        cardImageView = new ImageView();
+        cardImageView.setFitWidth(250);
+        cardImageView.setFitHeight(160);
+        cardImageView.setPreserveRatio(true);
+        cardImageView.setSmooth(true);
+
+        // Create a container for the card image
+        StackPane cardImageContainer = new StackPane();
+        cardImageContainer.getChildren().add(cardImageView);
+        cardImageContainer.setMinHeight(160);
+        cardImageContainer.setStyle("-fx-background-color: rgba(20, 30, 60, 0.5); -fx-background-radius: 8;");
+        cardImageContainer.setPadding(new Insets(8));
+        cardImageContainer.setEffect(new DropShadow(12, Color.rgb(0, 0, 100, 0.7)));
+
+        // Create card description
+        cardDescriptionText = new Text("Mission context information will appear here.");
+        cardDescriptionText.setFont(Font.font("System", FontWeight.NORMAL, 14));
+        cardDescriptionText.setFill(Color.WHITE);
+        cardDescriptionText.setWrappingWidth(650);
+        cardDescriptionText.setTextAlignment(TextAlignment.CENTER);
+
+        // Style the description panel
+        VBox descriptionBox = new VBox(cardDescriptionText);
+        descriptionBox.setPadding(new Insets(12));
+        descriptionBox.setStyle("-fx-background-color: rgba(20, 30, 60, 0.7); -fx-background-radius: 8; -fx-border-color: #29B6F6; -fx-border-width: 1; -fx-border-radius: 8;");
+        descriptionBox.setEffect(new DropShadow(5, Color.rgb(0, 150, 255, 0.6)));
+
+        // Add elements to card info container
+        cardInfoContainer.getChildren().addAll(cardTitleLabel, cardImageContainer, descriptionBox);
+        // === END NEW SECTION ===
 
         // Create instruction text
         instructionText = new Text("Activate your ship's systems. Accept or decline engine and cannon power.");
@@ -107,18 +164,18 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         componentsScrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
         componentsScrollPane.setPrefHeight(300);
 
-        // Creiamo un singolo contenitore centrale per le azioni e le istruzioni
+        // Components action section
         VBox centerContent = new VBox(10, componentTitleBox, componentsScrollPane);
         centerContent.setAlignment(Pos.CENTER);
         centerContent.setPadding(new Insets(15));
-        centerContent.setMaxWidth(700); // Limitiamo la larghezza per un aspetto migliore
+        centerContent.setMaxWidth(700);
 
-        // Create the central content area with instruction at the top
-        VBox centralContent = new VBox(20, instructionBox, centerContent);
+        // UPDATED: Create the central content area with card info, instruction, and components
+        VBox centralContent = new VBox(15, cardInfoContainer, instructionBox, centerContent);
         centralContent.setAlignment(Pos.CENTER);
         centralContent.setPadding(new Insets(15));
 
-        // Centra tutto il contenuto inserendolo in uno StackPane
+        // Center everything in a StackPane
         StackPane centeredContent = new StackPane(centralContent);
         centeredContent.setAlignment(Pos.CENTER);
 
@@ -334,16 +391,220 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
 
     @Override
     public void updateState() {
+        updateCardInfo(); // NEW
         updateShipBoard();
         updateInstructions();
         checkForActivationMessages();
+        updateComponentsFromModel();
         updateComponentsList();
     }
+
+    private void updateCardInfo() {
+        String currentCard = gameGUI.getCurrentCard();
+
+        if (currentCard == null || currentCard.isEmpty()) {
+            cardTitleLabel.setText("CURRENT MISSION: AWAITING");
+            cardDescriptionText.setText("No mission card active yet.");
+            return;
+        }
+
+        cardTitleLabel.setText("CURRENT MISSION: " + formatCardName(currentCard));
+
+        // Load card image if available
+        String imagePath = gameGUI.getCurrentCardImage();
+        boolean imageLoaded = false;
+
+        if (!imagePath.isEmpty()) {
+            try {
+                // Check image cache first
+                Image cardImage = cardImageCache.get(imagePath);
+                if (cardImage == null) {
+                    InputStream imageStream = getClass().getResourceAsStream(imagePath);
+                    if (imageStream != null) {
+                        cardImage = new Image(imageStream);
+                        cardImageCache.put(imagePath, cardImage);
+                    }
+                }
+
+                if (cardImage != null && !cardImage.isError()) {
+                    cardImageView.setImage(cardImage);
+                    imageLoaded = true;
+                }
+            } catch (Exception e) {
+                System.err.println("Error loading card image: " + e.getMessage());
+            }
+        }
+
+        // If no image was loaded, create a placeholder
+        if (!imageLoaded) {
+            createCardPlaceholder(currentCard);
+        }
+
+        // Update description based on card type
+        updateCardDescription(currentCard);
+    }
+
+    private void createCardPlaceholder(String cardType) {
+        // Create a placeholder for the missing card image
+        Rectangle cardPlaceholder = new Rectangle(230, 140);
+        cardPlaceholder.setArcWidth(15);
+        cardPlaceholder.setArcHeight(15);
+
+        // Create a gradient for the card based on type
+        Color cardColor1;
+        Color cardColor2;
+
+        switch (cardType) {
+            case "AbandonedShip":
+            case "AbandonedStation":
+                cardColor1 = Color.rgb(100, 100, 170);
+                cardColor2 = Color.rgb(70, 70, 120);
+                break;
+            case "MeteorShower":
+                cardColor1 = Color.rgb(180, 70, 70);
+                cardColor2 = Color.rgb(120, 40, 40);
+                break;
+            case "Pirates":
+            case "Slavers":
+                cardColor1 = Color.rgb(170, 50, 50);
+                cardColor2 = Color.rgb(100, 30, 30);
+                break;
+            case "Planets":
+                cardColor1 = Color.rgb(70, 150, 70);
+                cardColor2 = Color.rgb(40, 100, 40);
+                break;
+            case "OpenSpace":
+                cardColor1 = Color.rgb(70, 70, 150);
+                cardColor2 = Color.rgb(40, 40, 100);
+                break;
+            default:
+                cardColor1 = Color.rgb(120, 120, 120);
+                cardColor2 = Color.rgb(70, 70, 70);
+        }
+
+        Stop[] cardStops = new Stop[] {
+                new Stop(0, cardColor1),
+                new Stop(1, cardColor2)
+        };
+
+        LinearGradient cardGradient = new LinearGradient(0, 0, 1, 1, true, null, cardStops);
+        cardPlaceholder.setFill(cardGradient);
+        cardPlaceholder.setStroke(Color.LIGHTGRAY);
+        cardPlaceholder.setStrokeWidth(2);
+
+        // Add card label
+        StackPane cardStack = new StackPane();
+        cardStack.getChildren().add(cardPlaceholder);
+
+        Text cardText = new Text(formatCardName(cardType));
+        cardText.setFont(Font.font("System", FontWeight.BOLD, 16));
+        cardText.setFill(Color.WHITE);
+        cardText.setTextAlignment(TextAlignment.CENTER);
+        cardText.setWrappingWidth(200);
+
+        cardStack.getChildren().add(cardText);
+
+        // Convert to image (simplified for ActivatePane)
+        cardStack.setMinSize(230, 140);
+        cardStack.setPrefSize(230, 140);
+        cardImageView.setImage(null);
+    }
+
+    private String formatCardName(String cardName) {
+        // Add spaces before capital letters and uppercase the first letter
+        StringBuilder formatted = new StringBuilder();
+        for (int i = 0; i < cardName.length(); i++) {
+            char c = cardName.charAt(i);
+            if (i > 0 && Character.isUpperCase(c)) {
+                formatted.append(' ');
+            }
+            formatted.append(i == 0 ? Character.toUpperCase(c) : c);
+        }
+        return formatted.toString();
+    }
+
 
     @Override
     public void updateCardParameters() {
         updateComponentsFromModel();
         updateComponentsList();
+    }
+
+    private void updateCardDescription(String currentCard) {
+        switch (currentCard) {
+            case "AbandonedShip":
+                cardDescriptionText.setText(
+                        "During the activation phase, you're preparing for the salvage operation. " +
+                                "Your ship's engines and cannons need to be ready for potential encounters."
+                );
+                break;
+            case "AbandonedStation":
+                cardDescriptionText.setText(
+                        "Approaching the abandoned station requires careful navigation. " +
+                                "Activate your systems to prepare for exploration and resource collection."
+                );
+                break;
+            case "MeteorShower":
+                cardDescriptionText.setText(
+                        "Meteor shower detected! Your ship's defensive systems must be online. " +
+                                "Engines for evasion and cannons for protection are critical."
+                );
+                break;
+            case "OpenSpace":
+                cardDescriptionText.setText(
+                        "Perfect opportunity to test your ship's systems in safe open space. " +
+                                "Activate engines and cannons to gain movement and combat advantages."
+                );
+                break;
+            case "Pirates":
+                cardDescriptionText.setText(
+                        "Pirate ships on the horizon! Prepare your ship for potential combat. " +
+                                "Strong cannon power and swift engines may save your crew."
+                );
+                break;
+            case "Planets":
+                cardDescriptionText.setText(
+                        "Planetary approach requires precise navigation and landing capabilities. " +
+                                "Ensure your systems are ready for atmospheric entry and surface operations."
+                );
+                break;
+            case "Slavers":
+                cardDescriptionText.setText(
+                        "Slave traders are aggressive and well-armed. Your ship's combat systems " +
+                                "need to be at full capacity to protect your crew from capture."
+                );
+                break;
+            case "Smugglers":
+                cardDescriptionText.setText(
+                        "Meeting with smugglers requires caution and readiness. " +
+                                "Having strong systems shows you're not an easy target for betrayal."
+                );
+                break;
+            case "WarZone":
+                cardDescriptionText.setText(
+                        "Entering a war zone is extremely dangerous. Every system on your ship " +
+                                "must be operational to survive the crossfire and multiple threats."
+                );
+                break;
+            case "Epidemy":
+                cardDescriptionText.setText(
+                        "Even during a health crisis, your ship's systems must remain functional. " +
+                                "Proper activation ensures life support and emergency capabilities."
+                );
+                break;
+            case "StarDust":
+                cardDescriptionText.setText(
+                        "Star dust clouds can interfere with ship systems. Proper activation " +
+                                "helps protect against cosmic interference and maintains functionality."
+                );
+                break;
+            default:
+                cardDescriptionText.setText(
+                        "Activate your ship's engines and cannons to prepare for the upcoming mission. " +
+                                "Each system you power up will give you advantages in the challenges ahead."
+                );
+                break;
+        }
     }
 
     @Override
@@ -405,9 +666,11 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         shipBoardView.updateView();
     }
 
+
     private void updateInstructions() {
         int internalState = gameGUI.getInternalState();
         boolean isCurrentPlayer = gameGUI.isCurrentPlayer();
+        String currentCard = gameGUI.getCurrentCard();
 
         if (!isCurrentPlayer) {
             instructionText.setText("Waiting for " + gameGUI.getCurrentPlayer() + " to activate their ship's systems...");
@@ -415,15 +678,64 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         }
 
         if (internalState == -5) {
-            instructionText.setText("You need to remove a battery. Click on an energy holder component on your ship.");
+            instructionText.setText("⚠️ ENERGY CRISIS: You need to remove a battery from an energy holder component on your ship. Click on a battery holder below to proceed.");
         } else if (internalState == 0) {
-            instructionText.setText("ACTIVATE ENGINES: Accept or decline engine power for each engine. " +
-                    "Current engine power: " + enginePower);
+            String cardContext = getEngineActivationContext(currentCard);
+            instructionText.setText("🚀 ACTIVATE ENGINES: " + cardContext + " Current engine power: " + enginePower);
         } else if (internalState == 1) {
-            instructionText.setText("ACTIVATE CANNONS: Accept or decline fire power for each cannon. " +
-                    "Current fire power: " + firePower);
+            String cardContext = getCannonActivationContext(currentCard);
+            instructionText.setText("🔫 ACTIVATE CANNONS: " + cardContext + " Current fire power: " + firePower);
         } else {
-            instructionText.setText("Activate your ship's systems (Internal state: " + internalState + ")");
+            instructionText.setText("⚡ Activate your ship's systems for the upcoming mission (Internal state: " + internalState + ")");
+        }
+    }
+
+
+    private String getEngineActivationContext(String currentCard) {
+        if (currentCard == null) return "Accept or decline engine power for each engine. ";
+
+        switch (currentCard) {
+            case "MeteorShower":
+                return "Fast engines will help you evade incoming meteors. ";
+            case "Pirates":
+            case "Slavers":
+            case "WarZone":
+                return "Strong engines are crucial for combat maneuvering. ";
+            case "Planets":
+                return "Engines provide precise landing control on planetary surfaces. ";
+            case "OpenSpace":
+                return "Perfect conditions to test your engine systems safely. ";
+            case "AbandonedShip":
+            case "AbandonedStation":
+                return "Engines help with careful approach and quick escape if needed. ";
+            case "Smugglers":
+                return "Engine power shows you're prepared for any betrayal. ";
+            default:
+                return "Accept or decline engine power for each engine. ";
+        }
+    }
+
+    private String getCannonActivationContext(String currentCard) {
+        if (currentCard == null) return "Accept or decline fire power for each cannon. ";
+
+        switch (currentCard) {
+            case "Pirates":
+            case "Slavers":
+            case "WarZone":
+                return "Maximum firepower is essential for survival in combat. ";
+            case "MeteorShower":
+                return "Cannons can destroy incoming meteors before impact. ";
+            case "OpenSpace":
+                return "Safe environment to calibrate your weapon systems. ";
+            case "AbandonedShip":
+            case "AbandonedStation":
+                return "Armed preparation in case the location isn't as abandoned as it seems. ";
+            case "Smugglers":
+                return "Show of force to ensure fair trading terms. ";
+            case "Planets":
+                return "Weapons ready for any hostile planetary wildlife or defenses. ";
+            default:
+                return "Accept or decline fire power for each cannon. ";
         }
     }
 
