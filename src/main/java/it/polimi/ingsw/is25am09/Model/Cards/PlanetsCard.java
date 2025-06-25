@@ -49,8 +49,6 @@ public class PlanetsCard extends Card {
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
-        // Nota: la planetsMap viene aggiornata durante il gioco, non all'inizio
-        params.put("planetsMap", new HashMap<>());
         return params;
     }
 

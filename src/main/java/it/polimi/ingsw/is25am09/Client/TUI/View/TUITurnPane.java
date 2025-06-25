@@ -354,10 +354,39 @@ public class TUITurnPane extends TUIGameStatePane {
                 return "• 'accept' - Accept station trading opportunity\n" +
                        "• 'decline' - Skip station interaction";
             case 1:
-                return "• 'addres <type> <amount>' - Add resources (food/water/air)\n" +
-                       "• 'removeres <type> <amount>' - Remove resources\n" +
-                       "• 'stop' - Stop resource exchange\n" +
-                       "Examples: 'addres food 2', 'removeres water 1'";
+                StringBuilder stationActions = new StringBuilder();
+                
+                // Show available station resources
+                Map<String, Object> localModel = gameTUI.getLocalModel();
+                Map<String, Integer> cardResources = safeCastToResourceMap(localModel.get("card_resources"));
+                
+                if (cardResources != null && !cardResources.isEmpty()) {
+                    stationActions.append(TUIColors.BRIGHT_GREEN).append(TUIColors.BOLD)
+                            .append("🛰️ STATION RESOURCES AVAILABLE:")
+                            .append(TUIColors.RESET).append("\n");
+                    
+                    for (Map.Entry<String, Integer> entry : cardResources.entrySet()) {
+                        String resourceType = entry.getKey();
+                        Integer quantity = entry.getValue();
+                        if (quantity > 0) {
+                            String emoji = getResourceEmoji(resourceType);
+                            stationActions.append(String.format("   %s %s: %d available\n", 
+                                    emoji, formatResourceType(resourceType), quantity));
+                        }
+                    }
+                    stationActions.append("\n");
+                }
+                
+                stationActions.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
+                        .append("TRADING COMMANDS:")
+                        .append(TUIColors.RESET).append("\n");
+                stationActions.append("• 'addres <type> <amount>' - Take resources from station\n");
+                stationActions.append("• 'removeres <type> <amount>' - Give resources to station\n");
+                stationActions.append("• 'stop' - Complete station trade\n\n");
+                stationActions.append("Resource types: red, yellow, green, blue\n");
+                stationActions.append("Examples: 'addres red 2', 'removeres blue 1'\n");
+                
+                return stationActions.toString();
             default:
                 return "";
         }
@@ -427,10 +456,44 @@ public class TUITurnPane extends TUIGameStatePane {
 
                 return planetActions.toString();
             case 2:
-                return "• 'addres <type> <amount>' - Add planetary resources\n" +
-                        "• 'removeres <type> <amount>' - Trade away resources\n" +
-                        "• 'stop' - Complete planetary trade\n" +
-                        "Examples: 'addres food 3', 'removeres air 1'";
+                StringBuilder tradeActions = new StringBuilder();
+                
+                // FIRST: Show available card resources prominently (same as GUI)
+                Map<String, Object> localModel2 = gameTUI.getLocalModel();
+                Map<String, Integer> cardResources = safeCastToResourceMap(localModel2.get("card_resources"));
+                
+                if (cardResources != null && !cardResources.isEmpty()) {
+                    tradeActions.append(TUIColors.BRIGHT_GREEN).append(TUIColors.BOLD)
+                            .append("🌍 PLANETARY RESOURCES AVAILABLE:")
+                            .append(TUIColors.RESET).append("\n");
+                    
+                    for (Map.Entry<String, Integer> entry : cardResources.entrySet()) {
+                        String resourceType = entry.getKey();
+                        Integer quantity = entry.getValue();
+                        if (quantity > 0) {
+                            String emoji = getResourceEmoji(resourceType);
+                            tradeActions.append(String.format("   %s %s: %d available\n", 
+                                    emoji, formatResourceType(resourceType), quantity));
+                        }
+                    }
+                    tradeActions.append("\n");
+                } else {
+                    tradeActions.append(TUIColors.BRIGHT_YELLOW)
+                            .append("⚠️ No planetary resources available for trade\n\n")
+                            .append(TUIColors.RESET);
+                }
+                
+                // SECOND: Show trading commands
+                tradeActions.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
+                        .append("TRADING COMMANDS:")
+                        .append(TUIColors.RESET).append("\n");
+                tradeActions.append("• 'addres <type> <amount>' - Take resources from planet\n");
+                tradeActions.append("• 'removeres <type> <amount>' - Give resources to planet\n");
+                tradeActions.append("• 'stop' - Complete planetary trade\n\n");
+                tradeActions.append("Resource types: red, yellow, green, blue\n");
+                tradeActions.append("Examples: 'addres red 2', 'removeres blue 1'\n");
+                
+                return tradeActions.toString();
             default:
                 return "";
         }
@@ -482,10 +545,39 @@ public class TUITurnPane extends TUIGameStatePane {
                 return "• 'removebattcomp <x> <y>' - Remove battery from component\n" +
                        "Example: 'removebattcomp 2 3'";
             case 4:
-                return "• 'addres <type> <amount>' - Add smuggled resources\n" +
-                       "• 'removeres <type> <amount>' - Trade resources\n" +
-                       "• 'stop' - Complete smuggler trade\n" +
-                       "Examples: 'addres water 2', 'removeres food 1'";
+                StringBuilder smugglerActions = new StringBuilder();
+                
+                // Show available smuggler resources
+                Map<String, Object> localModel = gameTUI.getLocalModel();
+                Map<String, Integer> cardResources = safeCastToResourceMap(localModel.get("card_resources"));
+                
+                if (cardResources != null && !cardResources.isEmpty()) {
+                    smugglerActions.append(TUIColors.BRIGHT_GREEN).append(TUIColors.BOLD)
+                            .append("📦 SMUGGLER GOODS AVAILABLE:")
+                            .append(TUIColors.RESET).append("\n");
+                    
+                    for (Map.Entry<String, Integer> entry : cardResources.entrySet()) {
+                        String resourceType = entry.getKey();
+                        Integer quantity = entry.getValue();
+                        if (quantity > 0) {
+                            String emoji = getResourceEmoji(resourceType);
+                            smugglerActions.append(String.format("   %s %s: %d available\n", 
+                                    emoji, formatResourceType(resourceType), quantity));
+                        }
+                    }
+                    smugglerActions.append("\n");
+                }
+                
+                smugglerActions.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
+                        .append("TRADING COMMANDS:")
+                        .append(TUIColors.RESET).append("\n");
+                smugglerActions.append("• 'addres <type> <amount>' - Take smuggled goods\n");
+                smugglerActions.append("• 'removeres <type> <amount>' - Trade your resources\n");
+                smugglerActions.append("• 'stop' - Complete smuggler trade\n\n");
+                smugglerActions.append("Resource types: red, yellow, green, blue\n");
+                smugglerActions.append("Examples: 'addres red 1', 'removeres green 2'\n");
+                
+                return smugglerActions.toString();
             default:
                 return "";
         }
@@ -498,7 +590,7 @@ public class TUITurnPane extends TUIGameStatePane {
                        "Example: 'removeastro 0 2'";
             case 3:
                 return "• 'removeres <type> <amount>' - Remove resources from ship\n" +
-                       "Examples: 'removeres food 1', 'removeres air 2'";
+                       "Examples: 'removeres red 1', 'removeres yellow 2'";
             case 4:
                 return "• 'rollshot' - Roll combat dice for war zone";
             case 5:
@@ -513,8 +605,146 @@ public class TUITurnPane extends TUIGameStatePane {
 
     private String getViewCommandsText() {
         return "• 'ship' - View your spacecraft status\n" +
-               "• 'help' - Show this help\n" +
-               "• 'refresh' - Refresh display";
+                "• 'card' - View current mission card details\n" +
+                "• 'help' - Show this help\n" +
+                "• 'refresh' - Refresh display";
+    }
+
+    private void showCardDetails() {
+        String currentCard = gameTUI.getCurrentCard();
+        if (currentCard == null || currentCard.isEmpty()) {
+            gameTUI.showMessage("❌ No mission card is currently active.", TUIColors.BRIGHT_RED);
+            return;
+        }
+
+        Map<String, Object> localModel = gameTUI.getLocalModel();
+        StringBuilder details = new StringBuilder();
+
+        details.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
+                .append("=== MISSION CARD DETAILS ===").append(TUIColors.RESET).append("\n\n");
+
+        details.append(TUIColors.STELLAR_YELLOW).append("Card: ").append(currentCard).append(TUIColors.RESET).append("\n\n");
+
+        // Always show day_to_use
+        Object dayToUse = localModel.get("day_to_use");
+        if (dayToUse != null) {
+            details.append(TUIColors.BRIGHT_GREEN).append("📅 Day to Use: ").append(dayToUse).append(TUIColors.RESET).append("\n");
+        }
+
+        // Show card-specific parameters
+        switch (currentCard) {
+            case "AbandonedShip":
+                details.append(formatCardParameter("💰 Cosmic Credits", localModel.get("num_cosmic_credits")));
+                details.append(formatCardParameter("👥 Price in Crew", localModel.get("price_in_crew")));
+                break;
+
+            case "AbandonedStation":
+                details.append(formatCardParameter("👥 Crew Number Needed", localModel.get("crew_number_needed")));
+                Object resources = localModel.get("resources");
+                if (resources instanceof Map) {
+                    details.append(TUIColors.BRIGHT_BLUE).append("📦 Available Resources:").append(TUIColors.RESET).append("\n");
+                    Map<String, Integer> resourcesMap = (Map<String, Integer>) resources;
+                    for (Map.Entry<String, Integer> entry : resourcesMap.entrySet()) {
+                        details.append("   ").append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+                    }
+                }
+                break;
+
+            case "MeteorShower":
+                Object meteorList = localModel.get("meteor_list");
+                if (meteorList instanceof List) {
+                    details.append(TUIColors.BRIGHT_RED).append("☄️ Meteor List:").append(TUIColors.RESET).append("\n");
+                    List<Map<String, Object>> meteors = (List<Map<String, Object>>) meteorList;
+                    for (Map<String, Object> meteor : meteors) {
+                        details.append(String.format("   Meteor %s: Size %s, Side %s\n",
+                                meteor.get("index"), meteor.get("size"), meteor.get("side")));
+                    }
+                }
+                break;
+
+            case "Pirates":
+                details.append(formatCardParameter("💰 Cosmic Credits", localModel.get("num_cosmic_credits")));
+                details.append(formatCardParameter("🔫 Fire Power", localModel.get("fire_power")));
+                Object shotsList = localModel.get("shots_list");
+                if (shotsList instanceof List) {
+                    details.append(TUIColors.BRIGHT_RED).append("🎯 Shots List:").append(TUIColors.RESET).append("\n");
+                    List<Map<String, Object>> shots = (List<Map<String, Object>>) shotsList;
+                    for (Map<String, Object> shot : shots) {
+                        details.append(String.format("   Shot %s: Size %s, Side %s\n",
+                                shot.get("index"), shot.get("size"), shot.get("side")));
+                    }
+                }
+                break;
+
+            case "Planets":
+                break;
+
+            case "Slavers":
+                details.append(formatCardParameter("💰 Cosmic Credits", localModel.get("num_cosmic_credits")));
+                details.append(formatCardParameter("🔫 Fire Power", localModel.get("fire_power")));
+                details.append(formatCardParameter("👥 Crew to Remove", localModel.get("crew_number_to_remove")));
+                break;
+
+            case "Smugglers":
+                details.append(formatCardParameter("⚠️ Penalty Points", localModel.get("penalty_points")));
+                details.append(formatCardParameter("🔫 Fire Power", localModel.get("fire_power")));
+                details.append(formatCardParameter("🎁 Reward", localModel.get("reward")));
+                break;
+
+            case "WarZone":
+                Object warZoneLines = localModel.get("war_zone_lines");
+                if (warZoneLines instanceof List) {
+                    details.append(TUIColors.BRIGHT_RED).append("⚔️ War Zone Lines:").append(TUIColors.RESET).append("\n");
+                    List<String> lines = (List<String>) warZoneLines;
+                    for (String line : lines) {
+                        details.append("   ").append(line).append("\n");
+                    }
+                }
+
+                Object penaltyLines = localModel.get("penalty_lines");
+                if (penaltyLines instanceof List) {
+                    details.append(TUIColors.BRIGHT_YELLOW).append("💥 Penalty Lines:").append(TUIColors.RESET).append("\n");
+                    List<String> lines = (List<String>) penaltyLines;
+                    for (String line : lines) {
+                        details.append("   ").append(line).append("\n");
+                    }
+                }
+
+                Object penaltyValues = localModel.get("penalty_values");
+                if (penaltyValues instanceof List) {
+                    details.append(TUIColors.BRIGHT_YELLOW).append("📊 Penalty Values:").append(TUIColors.RESET).append("\n");
+                    List<Integer> values = (List<Integer>) penaltyValues;
+                    for (int i = 0; i < values.size(); i++) {
+                        details.append("   Position ").append(i).append(": ").append(values.get(i)).append("\n");
+                    }
+                }
+
+                Object warShotsList = localModel.get("shots_list");
+                if (warShotsList instanceof List) {
+                    details.append(TUIColors.BRIGHT_RED).append("🎯 Shots List:").append(TUIColors.RESET).append("\n");
+                    List<Map<String, Object>> shots = (List<Map<String, Object>>) warShotsList;
+                    for (Map<String, Object> shot : shots) {
+                        details.append(String.format("   Shot %s: Size %s, Side %s\n",
+                                shot.get("index"), shot.get("size"), shot.get("side")));
+                    }
+                }
+
+                details.append(formatCardParameter("📊 Penalty Line", localModel.get("penalty_line")));
+                break;
+
+            default:
+                details.append(TUIColors.BRIGHT_WHITE).append("ℹ️ No specific parameters available for this card type.").append(TUIColors.RESET).append("\n");
+                break;
+        }
+
+        gameTUI.showMessage(details.toString(), TUIColors.RESET);
+    }
+
+    private String formatCardParameter(String label, Object value) {
+        if (value == null) {
+            return "";
+        }
+        return TUIColors.BRIGHT_WHITE + label + ": " + TUIColors.STELLAR_YELLOW + value + TUIColors.RESET + "\n";
     }
 
     @Override
@@ -529,6 +759,11 @@ public class TUITurnPane extends TUIGameStatePane {
                 // View commands
                 case "ship":
                     viewManager.showView("shipBoard");
+                    break;
+                // Aggiungi questo case nel switch dell'handleInput, dopo case "ship":
+
+                case "card":
+                    showCardDetails();
                     break;
 
                 // General commands
@@ -701,7 +936,7 @@ public class TUITurnPane extends TUIGameStatePane {
             int amount = Integer.parseInt(parts[2]);
             
             if (!isValidResourceType(resourceType)) {
-                gameTUI.showMessage("❌ Invalid resource type. Use: food, water, air", TUIColors.BRIGHT_RED);
+                gameTUI.showMessage("❌ Invalid resource type. Use: red, blue, green, yellow", TUIColors.BRIGHT_RED);
                 return;
             }
             
@@ -718,7 +953,7 @@ public class TUITurnPane extends TUIGameStatePane {
             int amount = Integer.parseInt(parts[2]);
             
             if (!isValidResourceType(resourceType)) {
-                gameTUI.showMessage("❌ Invalid resource type. Use: food, water, air", TUIColors.BRIGHT_RED);
+                gameTUI.showMessage("❌ Invalid resource type. Use: red, blue, green, yellow", TUIColors.BRIGHT_RED);
                 return;
             }
             
@@ -784,7 +1019,7 @@ public class TUITurnPane extends TUIGameStatePane {
     }
 
     private boolean isValidResourceType(String type) {
-        return type.equals("food") || type.equals("water") || type.equals("air");
+        return type.equals("red") || type.equals("blue") || type.equals("green") || type.equals("yellow");
     }
 
     private void openAllViews() {
@@ -801,13 +1036,12 @@ public class TUITurnPane extends TUIGameStatePane {
 
         help.append(TUIColors.BRIGHT_CYAN).append("View Commands:").append(TUIColors.RESET).append("\n");
         help.append("• ship - View your spacecraft\n");
+        help.append("• card - View current mission card details\n");
         help.append("• depot - View components depot\n");
-        help.append("• hand - View held component\n");
-        help.append("• all - Open all views\n\n");
 
         String currentCard = gameTUI.getCurrentCard();
         int internalState = gameTUI.getInternalState();
-        
+
         if (internalState == -5) {
             help.append(TUIColors.BRIGHT_RED).append("Battery Removal:").append(TUIColors.RESET).append("\n");
             help.append("• removebattery <x> <y> - Remove battery from position\n\n");
@@ -953,6 +1187,65 @@ public class TUITurnPane extends TUIGameStatePane {
 
         } catch (Exception e) {
             return new ArrayList<>();
+        }
+    }
+    
+    // Helper method to safely cast to resource map
+    private Map<String, Integer> safeCastToResourceMap(Object obj) {
+        if (obj instanceof Map) {
+            try {
+                Map<?, ?> map = (Map<?, ?>) obj;
+                Map<String, Integer> result = new HashMap<>();
+                
+                for (Map.Entry<?, ?> entry : map.entrySet()) {
+                    if (entry.getKey() instanceof String && entry.getValue() instanceof Number) {
+                        String key = (String) entry.getKey();
+                        Integer value = ((Number) entry.getValue()).intValue();
+                        result.put(key, value);
+                    }
+                }
+                return result;
+            } catch (Exception e) {
+                System.err.println("Warning: Failed to cast to resource map: " + e.getMessage());
+                return new HashMap<>();
+            }
+        }
+        return new HashMap<>();
+    }
+    
+    // Helper method to get resource emoji
+    private String getResourceEmoji(String resourceType) {
+        if (resourceType == null) return "🔷";
+        
+        switch (resourceType.toLowerCase()) {
+            case "red":
+                return "🔴";
+            case "yellow":
+                return "🟡";
+            case "green":
+                return "🟢";
+            case "blue":
+                return "🔵";
+            default:
+                return "🔷";
+        }
+    }
+    
+    // Helper method to format resource type name
+    private String formatResourceType(String resourceType) {
+        if (resourceType == null) return "Unknown";
+        
+        switch (resourceType.toLowerCase()) {
+            case "red":
+                return "Red Resources";
+            case "yellow":
+                return "Yellow Resources";
+            case "green":
+                return "Green Resources";
+            case "blue":
+                return "Blue Resources";
+            default:
+                return resourceType.substring(0, 1).toUpperCase() + resourceType.substring(1).toLowerCase();
         }
     }
 }
