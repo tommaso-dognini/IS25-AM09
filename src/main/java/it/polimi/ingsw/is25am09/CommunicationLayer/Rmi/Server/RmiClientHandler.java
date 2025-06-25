@@ -21,6 +21,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * The type Rmi client handler.
  */
 public class RmiClientHandler implements VirtualView {
+    private static final long serialVersionUID = 1L;
     private final VirtualServerRmi server;
     private final VirtualViewRmi clientCallback;
     private final GameManager gameManager;
