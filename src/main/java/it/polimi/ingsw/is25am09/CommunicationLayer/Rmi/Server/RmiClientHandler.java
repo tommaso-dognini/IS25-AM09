@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server;
 
+import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client.VirtualServerRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameUpdateMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.StateUpdateMessage;
@@ -20,12 +21,12 @@ import java.util.concurrent.atomic.AtomicLong;
  * The type Rmi client handler.
  */
 public class RmiClientHandler implements VirtualView {
-    private final RmiServer server;
+    private final VirtualServerRmi server;
     private final VirtualViewRmi clientCallback;
     private final GameManager gameManager;
     private final String connectionId;
 
-    // ⭐ STESSI CAMPI DI STATO DI SOCKETCHANDLER
+    // ⭐ STESSI CAMPI DI STATO DIz SOCKETCHANDLER
     private String playerName = null;
     private String currentGameId = null;
     private boolean inLobby = true;
@@ -51,7 +52,7 @@ public class RmiClientHandler implements VirtualView {
      * @param gameManager    the game manager
      * @param connectionId   the connection id
      */
-    public RmiClientHandler(RmiServer server, VirtualViewRmi clientCallback,
+    public RmiClientHandler(VirtualServerRmi server, VirtualViewRmi clientCallback,
                             GameManager gameManager, String connectionId) {
         this.server = server;
         this.clientCallback = clientCallback;
@@ -74,12 +75,16 @@ public class RmiClientHandler implements VirtualView {
                         " (last message " + timeSinceLastMessage + "ms ago)");
 
                 // Forza la chiusura della connessione
-                forceDisconnect("Heartbeat timeout");
+                try {
+                    forceDisconnect("Heartbeat timeout");
+                } catch (RemoteException e) {
+                    System.err.println(e);
+                }
             }
         }, HEARTBEAT_CHECK_INTERVAL_MS, HEARTBEAT_CHECK_INTERVAL_MS, TimeUnit.MILLISECONDS);
     }
 
-    private void forceDisconnect(String reason) {
+    private void forceDisconnect(String reason) throws RemoteException {
         System.out.println("Forcing RMI disconnect for " + connectionId + ": " + reason);
         isRunning.set(false);
 
@@ -265,7 +270,11 @@ public class RmiClientHandler implements VirtualView {
             clientCallback.showGameUpdate(state);
         } catch (RemoteException e) {
             System.err.println("RMI Error sending game update to " + connectionId + ": " + e.getMessage());
-            forceDisconnect("Failed to send game update");
+            try {
+                forceDisconnect("Heartbeat timeout");
+            } catch (RemoteException ex) {
+                System.err.println(ex);
+            }
         }
     }
 
@@ -279,7 +288,11 @@ public class RmiClientHandler implements VirtualView {
             clientCallback.showStateUpdate(state);
         } catch (RemoteException e) {
             System.err.println("RMI Error sending state update to " + connectionId + ": " + e.getMessage());
-            forceDisconnect("Failed to send state update");
+            try {
+                forceDisconnect("Failed to send state update");
+            } catch (RemoteException ex) {
+                throw new RuntimeException(ex);
+            }
         }
     }
 
@@ -293,7 +306,11 @@ public class RmiClientHandler implements VirtualView {
             clientCallback.reportError(details);
         } catch (RemoteException e) {
             System.err.println("RMI Error sending error to " + connectionId + ": " + e.getMessage());
-            forceDisconnect("Failed to send error");
+            try {
+                forceDisconnect("Failed to send error");
+            } catch (RemoteException ex) {
+                throw new RuntimeException(ex);
+            }
         }
     }
 

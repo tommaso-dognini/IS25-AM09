@@ -222,7 +222,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
      * @param connectionId the connection id
      */
 // ⭐ METODO PER FORCE DISCONNECT (chiamato da RmiClientHandler)
-    public void forceUnregisterClient(String connectionId) {
+    public void forceUnregisterClient(String connectionId) throws RemoteException{
         RmiClientHandler handler = clientHandlers.remove(connectionId);
         if (handler != null) {
             handler.cleanup();

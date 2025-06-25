@@ -1,5 +1,6 @@
 package it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Client;
 
+import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.RmiClientHandler;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Rmi.Server.VirtualViewRmi;
 import it.polimi.ingsw.is25am09.CommunicationLayer.Socket.JsonLayer.GameMessage;
 import it.polimi.ingsw.is25am09.CommunicationLayer.VirtualServer;
@@ -42,4 +43,13 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
      * @throws RemoteException the remote exception
      */
     void heartbeat(String clientId) throws RemoteException;
+
+
+    /**
+     * Force unregister client.
+     *
+     * @param connectionId the connection id
+     */
+    public void forceUnregisterClient(String connectionId) throws RemoteException;
+
 }
