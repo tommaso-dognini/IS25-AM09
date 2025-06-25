@@ -243,6 +243,7 @@ public class FlightBoard implements Serializable {
         for (int i = 1; i <= this.positionPerLap; i++) {
             if (this.positions.get(i) == rocket){
                 this.positions.remove(i);
+                break;
             }
         }
     }

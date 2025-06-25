@@ -1630,6 +1630,8 @@ public class Game implements GameInterface, Serializable {
         );
         sendModelUpdate(update);
 
+        this.observerManager.updateAllStates();
+
         if (this.allPlayers.isEmpty()) {
             this.getGameManager().removeGame(this.getGameId());
             System.out.println("Game " + this.getGameId() + " removed from game manager");
