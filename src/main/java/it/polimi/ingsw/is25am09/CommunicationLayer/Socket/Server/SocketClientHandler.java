@@ -290,13 +290,11 @@ public class SocketClientHandler implements VirtualViewSocket {
             GameController game = gameManager.getGame(currentGameId);
             if (game != null) {
                 try {
-                    // ✅ VERIFICA: la MIA connessione è attiva nell'ObserverManager?
-                    List<VirtualView> activeConnections = game.getGame().getObserverManager().getConnections();
+                                        List<VirtualView> activeConnections = game.getGame().getObserverManager().getConnections();
                     boolean myConnectionIsActive = activeConnections.contains(this);
 
                     if (myConnectionIsActive) {
-                        // ✅ La mia connessione è attiva = sono davvero nel gioco
-                        Player disconnectedPlayer = game.getGame().getPlayerByName(playerName);
+                                                Player disconnectedPlayer = game.getGame().getPlayerByName(playerName);
                         if (disconnectedPlayer != null) {
                             game.getGame().gameQuitGame(disconnectedPlayer);
                             System.out.println("Player " + playerName + " disconnected from game " + currentGameId);
@@ -305,8 +303,7 @@ public class SocketClientHandler implements VirtualViewSocket {
                             System.out.println("Player " + playerName + " connection removed (player not found in active list)");
                         }
                     } else {
-                        // ✅ La mia connessione NON è attiva = ero solo in pending
-                        System.out.println("Connection " + connectionId + " was not active, ignoring cleanup for " + playerName);
+                                                System.out.println("Connection " + connectionId + " was not active, ignoring cleanup for " + playerName);
                     }
 
                 } catch (Exception e) {

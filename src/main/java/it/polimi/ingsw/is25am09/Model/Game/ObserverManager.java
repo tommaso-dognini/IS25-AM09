@@ -89,7 +89,6 @@ public class ObserverManager implements Serializable {
                 pendingConnections.remove(playerName);
             }
 
-            // ⭐ SEMPLIFICATO: Tutte le connessioni (Socket e RMI) sono gestite ugualmente
             // Aggiungi alla mappa delle connessioni attive
             synchronized (connections) {
                 if (!connections.contains(connection)) {
@@ -134,7 +133,6 @@ public class ObserverManager implements Serializable {
             while (!queue.isEmpty()) {
                 VirtualView connection = queue.poll();
                 try {
-                    // ⭐ SEMPLIFICATO: Tutte le connessioni gestiscono reportError() ugualmente
                     connection.reportError(errorMessage);
                     System.out.println("Sent rejection message to pending connection for name '" + playerName + "'");
                 } catch (Exception e) {

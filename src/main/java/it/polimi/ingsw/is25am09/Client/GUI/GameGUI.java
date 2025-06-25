@@ -422,8 +422,7 @@ public class GameGUI extends Application implements UI {
         // Add the scroll container to the center of the root
         root.setCenter(scrollContainer);
 
-        // ✅ Sostituisci la scena esistente con quella del gioco
-        Scene gameScene = new Scene(root, 1200, 800);
+                Scene gameScene = new Scene(root, 1200, 800);
         gameScene.getStylesheets().add(getClass().getResource("/styles/main.css").toExternalForm());
 
         primaryStage.setScene(gameScene);
@@ -469,11 +468,9 @@ public class GameGUI extends Application implements UI {
                 return;
             }
 
-            // ✅ NON impostare nel commandProcessor ancora!
-            // commandProcessor.setPlayerName(tempPlayerName); // RIMUOVI QUESTA RIGA!
+                        // commandProcessor.setPlayerName(tempPlayerName); // RIMUOVI QUESTA RIGA!
 
-            // ✅ Crea messaggio direttamente con tempPlayerName
-            System.out.println(this.gameId + " - " + tempPlayerName);
+                        System.out.println(this.gameId + " - " + tempPlayerName);
             GameMessage addPlayerMessage = commandProcessor.createAddPlayerMessage(tempPlayerName, this.gameId);
             try {
                 synchronized (registrationLock) {
@@ -536,10 +533,8 @@ public class GameGUI extends Application implements UI {
                     closeDialog.accept(registrationSuccess);
 
                     if (registrationSuccess) {
-                        // ✅ SOLO ORA imposta i nomi definitivi
-                        playerName = tempPlayerName;
-                        commandProcessor.setPlayerName(tempPlayerName); // ✅ ORA è sicuro
-
+                                                playerName = tempPlayerName;
+                        commandProcessor.setPlayerName(tempPlayerName); 
                         running = true;
                         inLobby = false;
 
@@ -559,8 +554,7 @@ public class GameGUI extends Application implements UI {
                             statusPanel.updateStatus();
                         });
                     } else {
-                        // ✅ Reset tempPlayerName se fallisce
-                        tempPlayerName = null;
+                                                tempPlayerName = null;
 
                         DialogHelper.showErrorDialog(
                                 "Registration Failed",
@@ -821,8 +815,7 @@ public class GameGUI extends Application implements UI {
             if (modelUpdates.containsKey("players")) {
                 List<String> players = (List<String>) modelUpdates.get("players");
 
-                // ✅ USA tempPlayerName per la validazione
-                if (players != null && tempPlayerName != null && players.contains(tempPlayerName)) {
+                                if (players != null && tempPlayerName != null && players.contains(tempPlayerName)) {
                     synchronized (registrationLock) {
                         registrationSuccess = true;
                         registrationPending = false;
@@ -876,8 +869,7 @@ public class GameGUI extends Application implements UI {
 
             final String errorMessage = cleanedDescription;
             Platform.runLater(() -> {
-                // ✅ Reset tempPlayerName quando c'è errore
-                tempPlayerName = null;
+                                tempPlayerName = null;
 
                 DialogHelper.showErrorDialog(
                         "Registration Error",

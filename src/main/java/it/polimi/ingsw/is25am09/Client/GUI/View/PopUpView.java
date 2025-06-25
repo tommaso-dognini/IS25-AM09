@@ -366,8 +366,7 @@ class CardInfoPopUp extends PopUpView {
                 "-fx-border-radius: 10;");
 
         // Titolo della car
-        // ✅ CORRETTO: imageUrl con 'U' maiuscola
-        if (cardInfo.containsKey("imageUrl")) {
+                if (cardInfo.containsKey("imageUrl")) {
             String imagePath = (String)cardInfo.get("imageUrl");
 
             System.out.println("Trying to load image: " + imagePath);
@@ -410,8 +409,7 @@ class CardInfoPopUp extends PopUpView {
         cardsContainer.getChildren().add(cardBox);
     }
 
-    // ✅ NUOVO METODO: Gestione più robusta del caricamento immagini
-    private InputStream getImageStream(String imagePath) {
+        private InputStream getImageStream(String imagePath) {
 
 
         // Prova diversi formati del path

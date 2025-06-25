@@ -88,7 +88,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
                 clientCallback = new GuiCallback(updateQueue);
 
-                // ⭐ SEMPLIFICATO: usa timestamp per ID unico
                 currentClientId = "gui_" + System.currentTimeMillis();
                 rmiServer.registerClient(currentClientId, clientCallback);
 
@@ -142,7 +141,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
 
                 clientCallback = new CliCallback(updateListener);
 
-                // ⭐ SEMPLIFICATO: usa timestamp per ID unico
                 currentClientId = "cli_" + System.currentTimeMillis();
                 rmiServer.registerClient(currentClientId, clientCallback);
 
@@ -254,11 +252,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
         return new ServerWrapper();
     }
 
-    // ⭐ METODI RIMOSSI - Non servono più
-    // public void setLobbyMode(boolean lobbyMode) { ... }
-    // public void setGameId(String gameId) { ... }
-
-    // ⭐ CALLBACKS SEMPLIFICATE - Solo forwarding dei messaggi
     private class GuiCallback extends UnicastRemoteObject implements VirtualViewRmi {
         private static final long serialVersionUID = 1L;
         private final ServerUpdateQueue queue;
@@ -469,7 +462,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
                name.contains("tail") || name.contains("zerotier");
     }
 
-    // ⭐ SERVER WRAPPER - MANTIENE PROTOCOLLO RMI STANDARD
+    // SERVER WRAPPER
     private class ServerWrapper implements VirtualServer {
         @Override
         public void execute(GameMessage message) throws RemoteException {
@@ -477,7 +470,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
                 throw new RemoteException("Not connected to RMI server");
             }
 
-            // ⭐ PROTOCOLLO RMI STANDARD - senza modifiche
             rmiServer.execute(message);
         }
     }

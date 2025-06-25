@@ -12,19 +12,12 @@ import javafx.stage.Stage;
 
 public class AppLauncher extends Application {
 
-    // ═══════════════════════════════════════════════════════════════════════════════
-    // 🛠️  CORE COMPONENTS & CONFIGURATION
-    // ═══════════════════════════════════════════════════════════════════════════════
-
     private static ConnectionFactory connectionFactory;
     private static String[] appArgs;
     private static String selectedGameId;
 
     private static GlobalInputHandler globalInputHandler;
 
-    // ═══════════════════════════════════════════════════════════════════════════════
-    // 🎨  VISUAL CONSTANTS FOR MODERN CLI
-    // ═══════════════════════════════════════════════════════════════════════════════
 
     private static final String BORDER_THICK = "═══════════════════════════════════════════════════════════════════════════════";
     private static final String BORDER_THIN = "───────────────────────────────────────────────────────────────────────────────";
@@ -43,10 +36,6 @@ public class AppLauncher extends Application {
     private static final String ICON_CONFIG = "⚙️";
     private static final String ICON_BROADCAST = "📡";
     private static final String ICON_CONNECTION = "🔌";
-
-    // ═══════════════════════════════════════════════════════════════════════════════
-    // 🎮  JAVAFX APPLICATION LIFECYCLE
-    // ═══════════════════════════════════════════════════════════════════════════════
 
     @Override
     public void start(Stage primaryStage) {
@@ -81,10 +70,6 @@ public class AppLauncher extends Application {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════════════
-    // 🌟  MAIN LAUNCHER ENTRY POINT
-    // ═══════════════════════════════════════════════════════════════════════════════
-
     public static void main(String[] args) {
         appArgs = args;
         String host = "";
@@ -105,16 +90,9 @@ public class AppLauncher extends Application {
         // User interface selection
         String uiChoice = selectUserInterface();
 
-        // CRITICAL FIX: DO NOT close the scanner! This closes System.in and breaks LobbyInterface
-        // sc.close(); // ❌ This line was causing the "No line found" exception
-
         // Launch appropriate interface
         launchInterface(uiChoice, args);
     }
-
-    // ═══════════════════════════════════════════════════════════════════════════════
-    // 🎨  WELCOME & DISPLAY METHODS
-    // ═══════════════════════════════════════════════════════════════════════════════
 
     private static void displayWelcomeBanner() {
         System.out.println();
@@ -135,9 +113,7 @@ public class AppLauncher extends Application {
         System.out.println();
     }
 
-    // ═══════════════════════════════════════════════════════════════════════════════
-    // 🔗  CONNECTION CONFIGURATION SYSTEM
-    // ═══════════════════════════════════════════════════════════════════════════════
+    //  CONNECTION CONFIGURATION SYSTEM
 
     private static String selectServerIP() {
         System.out.println(Color.BLUE + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -232,10 +208,6 @@ public class AppLauncher extends Application {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════════════
-    // 💻  USER INTERFACE SELECTION SYSTEM
-    // ═══════════════════════════════════════════════════════════════════════════════
-
     private static String selectUserInterface() {
         System.out.println();
         System.out.println(Color.MAGENTA + "╔══════════════════════════════════════════════════════════════════════════════════╗" + Color.RESET);
@@ -326,10 +298,6 @@ public class AppLauncher extends Application {
         System.out.println();
     }
 
-    // ═══════════════════════════════════════════════════════════════════════════════
-    // 🎯  INTERFACE LAUNCHING METHODS
-    // ═══════════════════════════════════════════════════════════════════════════════
-
     private static void startCLIWithLobby() {
         GameTUI gameTUI = new GameTUI(globalInputHandler);
 
@@ -351,10 +319,6 @@ public class AppLauncher extends Application {
         // Avvia JavaFX direttamente - la lobby sarà gestita in GameGUI.start()
         launch(args);
     }
-
-    // ═══════════════════════════════════════════════════════════════════════════════
-    // 🎨  OUTPUT FORMATTING METHODS
-    // ═══════════════════════════════════════════════════════════════════════════════
 
     private static void printSuccess(String message) {
         System.out.println(Color.GREEN + ICON_SUCCESS + " " + message + Color.RESET);

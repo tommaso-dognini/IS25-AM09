@@ -11,7 +11,6 @@ import java.util.regex.Pattern;
 
 public class TUIActivatePane extends TUIGameStatePane {
     private final TUIGameViewManager viewManager;
-    
     // Maps to store components that need activation (matching GUI implementation)
     private final Map<String, List<int[]>> engineCoordinates = new HashMap<>();
     private final Map<String, List<int[]>> cannonCoordinates = new HashMap<>();
@@ -436,14 +435,12 @@ public class TUIActivatePane extends TUIGameStatePane {
         return details.toString().trim();
     }
 
-    // 2. AGGIUNGI questo metodo helper:
     private void appendIfExists(StringBuilder sb, String label, Object value) {
         if (value != null) {
             sb.append(label).append(": ").append(value).append("\n");
         }
     }
 
-    // 3. AGGIUNGI renderCardDetails() che usa la logica condivisa:
     private String renderCardDetails(int width) {
         String cardDetailsText = getCardDetailsText();
         if (cardDetailsText.isEmpty()) {
@@ -452,7 +449,6 @@ public class TUIActivatePane extends TUIGameStatePane {
         return createInfoBox("Mission Details", cardDetailsText, width - 4) + "\n";
     }
 
-    // 4. SOSTITUISCI showCardDetails() per usare la logica condivisa:
     private void showCardDetails() {
         String currentCard = gameTUI.getCurrentCard();
         if (currentCard == null || currentCard.isEmpty()) {

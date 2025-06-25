@@ -998,7 +998,6 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
                 }
             }
 
-            // ✅ AGGIUNGI: Estrai imageUrl dal testo completo
             if (cardText.contains("/images")) {
                 int urlStart = cardText.indexOf("/images");
                 int urlEnd = cardText.indexOf(".jpg", urlStart) + 4;

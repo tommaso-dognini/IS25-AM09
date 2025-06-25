@@ -82,7 +82,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         shipBoardView.setMaxWidth(500);
         shipBoardView.setMaxHeight(400);
 
-        // === NEW: Create card info section ===
         cardInfoContainer = new VBox(15);
         cardInfoContainer.setAlignment(Pos.TOP_CENTER);
         cardInfoContainer.setPadding(new Insets(15));
@@ -126,7 +125,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
 
         // Add elements to card info container
         cardInfoContainer.getChildren().addAll(cardTitleLabel, cardImageContainer, descriptionBox);
-        // === END NEW SECTION ===
 
         // Create instruction text
         instructionText = new Text("Activate your ship's systems. Accept or decline engine and cannon power.");

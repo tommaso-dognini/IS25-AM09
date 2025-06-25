@@ -189,7 +189,6 @@ public class ShipBoardView extends BorderPane {
     public void updateView() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
-        // ✅ USA SEMPRE controllo dinamico
         boolean isThisCurrentPlayer = isDynamicallyCurrentPlayer();
 
         if (player == null || isThisCurrentPlayer) {

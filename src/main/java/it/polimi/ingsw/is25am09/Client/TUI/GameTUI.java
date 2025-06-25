@@ -284,7 +284,7 @@ public class GameTUI implements UI {
                 }
 
                 messageSender.execute(addPlayerMessage);
-                showWaitingForRegistration(); // ❌ RIMUOVI: startMainGameLoop();
+                showWaitingForRegistration();
             } else {
                 TUIDialogHelper.showErrorDialog("Connection Error", "No connection to server");
                 System.exit(1);
@@ -323,8 +323,7 @@ public class GameTUI implements UI {
 
             synchronized (registrationLock) {
                 if (registrationSuccess) {
-                    // ✅ SOLO ORA avvia il main game loop
-                    playerName.set(tempPlayerName);
+                                        playerName.set(tempPlayerName);
                     commandProcessor.setPlayerName(tempPlayerName);
                     startMainGameLoop();
                 } else {
@@ -354,7 +353,6 @@ public class GameTUI implements UI {
     private void inputLoop() {
         while (running.get()) {
             try {
-                // MODIFICA: usa GlobalInputHandler invece di inputHandler
                 String input = globalInputHandler.getInput();
                 if (input != null && !input.trim().isEmpty()) {
                     handleUserInput(input.trim());
@@ -401,8 +399,7 @@ public class GameTUI implements UI {
         String gamePaneText = mainGamePane.renderCurrentPane(terminalWidth, gameAreaHeight);
         System.out.println(gamePaneText);
 
-        // ✅ AGGIUNGI: Global commands section
-        System.out.println();
+                System.out.println();
         System.out.println(TUIColors.BOX_HORIZONTAL.repeat(terminalWidth));
         System.out.println(renderGlobalCommands(terminalWidth));
         System.out.println(TUIColors.BOX_HORIZONTAL.repeat(terminalWidth));
@@ -615,7 +612,6 @@ public class GameTUI implements UI {
             connectionFactory.closeConnection();
         }
 
-        // MODIFICA: shutdown del GlobalInputHandler invece di inputHandler
         if (globalInputHandler != null) {
             globalInputHandler.shutdown();
         }
@@ -730,8 +726,7 @@ public class GameTUI implements UI {
             return;
         }
 
-        // ✅ Gestione separata per PLAYER_RECONNECTED
-        if ("PLAYER_RECONNECTED".equals(update.getMessageType())) {
+                if ("PLAYER_RECONNECTED".equals(update.getMessageType())) {
             Map<String, Object> modelUpdates = update.getModelUpdates();
 
             // Controlla se la riconnessione riguarda questo player
@@ -763,8 +758,7 @@ public class GameTUI implements UI {
             return;
         }
 
-        // ✅ Gestione normale per PLAYER_JOIN (solo nuovi player)
-        if ("PLAYER_JOIN".equals(update.getMessageType()) ||
+                if ("PLAYER_JOIN".equals(update.getMessageType()) ||
                 (cleanedDescription != null && cleanedDescription.contains("join the game"))) {
 
             Map<String, Object> modelUpdates = update.getModelUpdates();
@@ -795,8 +789,7 @@ public class GameTUI implements UI {
             return;
         }
 
-        // ✅ Gestione errori di registrazione
-        if ("REGISTRATION_ERROR".equals(update.getMessageType()) ||
+                if ("REGISTRATION_ERROR".equals(update.getMessageType()) ||
                 (cleanedDescription != null && cleanedDescription.contains("Player name already exists"))) {
             synchronized (registrationLock) {
                 registrationSuccess = false;
@@ -844,8 +837,7 @@ public class GameTUI implements UI {
             return;
         }
 
-        // ✅ Gestione di tutti gli altri tipi di update
-        // Update local model
+                // Update local model
         if (update.getModelUpdates() != null) {
             for (Map.Entry<String, Object> entry : update.getModelUpdates().entrySet()) {
                 updateLocalModel(entry.getKey(), entry.getValue());

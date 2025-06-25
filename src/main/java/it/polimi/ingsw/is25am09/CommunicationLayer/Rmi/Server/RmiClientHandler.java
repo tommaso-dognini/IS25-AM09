@@ -27,7 +27,6 @@ public class RmiClientHandler implements VirtualView {
     private final GameManager gameManager;
     private final String connectionId;
 
-    // ⭐ STESSI CAMPI DI STATO DIz SOCKETCHANDLER
     private String playerName = null;
     private String currentGameId = null;
     private boolean inLobby = true;
@@ -105,7 +104,6 @@ public class RmiClientHandler implements VirtualView {
      *
      * @param message the message
      */
-// ⭐ STESSA LOGICA DI GESTIONE MESSAGGI DI SOCKETCHANDLER
     public void handleMessage(GameMessage message) {
         // Aggiorna il timestamp dell'ultimo messaggio ricevuto
         updateLastMessageTime();
@@ -119,8 +117,7 @@ public class RmiClientHandler implements VirtualView {
         }
     }
 
-    // ⭐ STESSA LOGICA LOBBY DI SOCKETCHANDLER
-    private void handleLobbyMessage(GameMessage message) {
+        private void handleLobbyMessage(GameMessage message) {
         switch (message.getAction()) {
             case "listGames":
             case "createGame":
@@ -147,8 +144,7 @@ public class RmiClientHandler implements VirtualView {
         }
     }
 
-    // ⭐ STESSA LOGICA GAME DI SOCKETCHANDLER
-    private void handleGameMessage(GameMessage message) {
+        private void handleGameMessage(GameMessage message) {
         if (currentGameId == null) {
             reportError("Not in a game");
             return;
@@ -168,8 +164,7 @@ public class RmiClientHandler implements VirtualView {
         gameController.createAndAddToPileCommand(message);
     }
 
-    // ⭐ STESSA LOGICA JOIN SPECIFIC GAME DI SOCKETCHANDLER
-    private void joinSpecificGame(GameMessage message) {
+        private void joinSpecificGame(GameMessage message) {
         if (currentGameId == null) {
             reportError("No game selected");
             return;
@@ -182,13 +177,9 @@ public class RmiClientHandler implements VirtualView {
         }
 
         this.playerName = message.getPlayerName();
-        gameManager.removeFromLobby(connectionId);                    // ⭐ RIMOZIONE DALLA LOBBY
-        gameController.addPendingConnection(this.playerName, this);   // ⭐ AGGIUNGE PENDING CONNECTION
-        gameController.createAndAddToPileCommand(message);
+        gameManager.removeFromLobby(connectionId);                            gameController.addPendingConnection(this.playerName, this);           gameController.createAndAddToPileCommand(message);
 
-        inLobby = false;                                              // ⭐ NON PIÙ IN LOBBY
-        pendingGameJoin = false;                                      // ⭐ JOIN COMPLETATO
-
+        inLobby = false;                                                      pendingGameJoin = false;                                      
         System.out.println("RmiClientHandler " + connectionId + " requested to join game " +
                 currentGameId + " as " + playerName + " (pending verification)");
     }
@@ -206,7 +197,6 @@ public class RmiClientHandler implements VirtualView {
     /**
      * Cleanup.
      */
-// ⭐ STESSA LOGICA CLEANUP DI SOCKETCHANDLER
     public void cleanup() {
         System.out.println("Cleaning up RMI connection for: " + connectionId + " (player: " + playerName + ")");
 
@@ -231,13 +221,11 @@ public class RmiClientHandler implements VirtualView {
             GameController game = gameManager.getGame(currentGameId);
             if (game != null) {
                 try {
-                    // ⭐ STESSA VERIFICA DI SOCKETCHANDLER: la connessione è attiva?
-                    List<VirtualView> activeConnections = game.getGame().getObserverManager().getConnections();
+                                        List<VirtualView> activeConnections = game.getGame().getObserverManager().getConnections();
                     boolean myConnectionIsActive = activeConnections.contains(this);
 
                     if (myConnectionIsActive) {
-                        // ⭐ La mia connessione è attiva = sono davvero nel gioco
-                        Player disconnectedPlayer = game.getGame().getPlayerByName(playerName);
+                                                Player disconnectedPlayer = game.getGame().getPlayerByName(playerName);
                         if (disconnectedPlayer != null) {
                             game.getGame().gameQuitGame(disconnectedPlayer);
                             System.out.println("RMI Player " + playerName + " disconnected from game " + currentGameId);
@@ -246,8 +234,7 @@ public class RmiClientHandler implements VirtualView {
                             System.out.println("RMI Player " + playerName + " connection removed (player not found in active list)");
                         }
                     } else {
-                        // ⭐ La mia connessione NON è attiva = ero solo in pending
-                        System.out.println("RMI Connection " + connectionId + " was not active, ignoring cleanup for " + playerName);
+                                                System.out.println("RMI Connection " + connectionId + " was not active, ignoring cleanup for " + playerName);
                     }
 
                 } catch (Exception e) {
@@ -260,8 +247,7 @@ public class RmiClientHandler implements VirtualView {
         }
     }
 
-    // ⭐ IMPLEMENTAZIONE VIRTUALVIEW - DELEGAZIONE AL CALLBACK RMI
-    @Override
+        @Override
     public void showGameUpdate(GameUpdateMessage state) {
         if (!isRunning.get()) {
             return;
@@ -327,7 +313,6 @@ public class RmiClientHandler implements VirtualView {
      *
      * @return the connection id
      */
-// ⭐ GETTERS PER DEBUG (stessi di SocketClientHandler)
     public String getConnectionId() { return connectionId; }
 
     /**

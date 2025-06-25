@@ -1187,10 +1187,6 @@ public class TurnPane extends GameStatePane {
 
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
-        // VECCHIO (SOSTITUIRE):
-        // List<int[]> doubleCannons = (List<int[]>) localModel.get("double_cannons");
-
-        // NUOVO (SICURO):
         List<int[]> doubleCannons = safeCastToIntArrayList(localModel.get("double_cannons"));
 
         if (doubleCannons != null && !doubleCannons.isEmpty()) {
@@ -1321,7 +1317,6 @@ public class TurnPane extends GameStatePane {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
 
-        // NUOVO (SICURO):
         Map<String, String> planetsList = safeCastToStringMap(localModel.get("planets_list"));
 
         if (planetsList == null || planetsList.isEmpty()) {

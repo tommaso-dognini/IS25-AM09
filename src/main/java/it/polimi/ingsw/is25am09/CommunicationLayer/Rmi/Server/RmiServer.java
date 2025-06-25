@@ -28,8 +28,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
 
     private final GameManager gameManager;
 
-    // ⭐ MAPPA DEI CLIENT HANDLER (come SocketServer con SocketClientHandler)
-    private final Map<String, RmiClientHandler> clientHandlers = new ConcurrentHashMap<>();
+        private final Map<String, RmiClientHandler> clientHandlers = new ConcurrentHashMap<>();
 
     private final AtomicLong connectionCounter = new AtomicLong(0);
 
@@ -167,16 +166,14 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         System.out.println("RMI Server stopped");
     }
 
-    // ⭐ EQUIVALENTE A SocketServer.accept() - CREA UN NUOVO CLIENT HANDLER
-    @Override
+        @Override
     public void registerClient(String clientId, VirtualViewRmi clientCallback) {
         System.out.println("Registering RMI client: " + clientId);
 
         // Genera un connectionId unico (come SocketServer)
         String connectionId = generateConnectionId(clientId);
 
-        // ⭐ CREA UN NUOVO RmiClientHandler (come SocketServer crea SocketClientHandler)
-        RmiClientHandler clientHandler = new RmiClientHandler(
+                RmiClientHandler clientHandler = new RmiClientHandler(
                 this,
                 clientCallback,
                 gameManager,
@@ -186,8 +183,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         // Salva il handler
         clientHandlers.put(connectionId, clientHandler);
 
-        // ⭐ AGGIUNGE ALLA LOBBY (come SocketClientHandler inizia inLobby=true)
-        LobbyRmiConnection lobbyConnection = new LobbyRmiConnection(clientHandler, connectionId);
+                LobbyRmiConnection lobbyConnection = new LobbyRmiConnection(clientHandler, connectionId);
         gameManager.addToLobby(connectionId, lobbyConnection);
 
         System.out.println("RMI Client handler created and added to lobby: " + connectionId);
@@ -208,8 +204,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
             String connectionId = handler.getConnectionId();
             System.out.println("Unregistering RMI client: " + clientId + " (connection: " + connectionId + ")");
 
-            // ⭐ CLEANUP DEL HANDLER (come SocketClientHandler.cleanup())
-            handler.cleanup();
+                        handler.cleanup();
             clientHandlers.remove(connectionId);
         } else {
             System.out.println("No handler found for RMI client: " + clientId);
@@ -221,7 +216,6 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
      *
      * @param connectionId the connection id
      */
-// ⭐ METODO PER FORCE DISCONNECT (chiamato da RmiClientHandler)
     public void forceUnregisterClient(String connectionId) throws RemoteException{
         RmiClientHandler handler = clientHandlers.remove(connectionId);
         if (handler != null) {
@@ -230,8 +224,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         }
     }
 
-    // ⭐ GESTIONE MESSAGGI - MANTIENE PROTOCOLLO RMI STANDARD
-    @Override
+        @Override
     public void execute(GameMessage message) {
         // Trova il client handler che deve gestire questo messaggio
         RmiClientHandler handler = findHandlerForMessage(message);
@@ -265,15 +258,13 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         }
     }
 
-    // ⭐ HELPER METHODS
-
+    
     private String generateConnectionId(String clientId) {
         return clientId;
     }
 
     private RmiClientHandler findHandlerByClientId(String clientId) {
-        // ⭐ CERCA ESATTO MATCH PER CONNECTION ID
-        for (Map.Entry<String, RmiClientHandler> entry : clientHandlers.entrySet()) {
+                for (Map.Entry<String, RmiClientHandler> entry : clientHandlers.entrySet()) {
             String connectionId = entry.getKey();
             RmiClientHandler handler = entry.getValue();
 
@@ -301,8 +292,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         }
         System.out.println("\n\n");
 
-        // ⭐ CASO SPECIALE: addPlayer - ora DEVE avere gameId per match preciso
-        if ("addPlayer".equals(action)) {
+                if ("addPlayer".equals(action)) {
             gameId = message.getStringParameter("gameId");
             if (gameId != null && !gameId.isEmpty()) {
                 // Trova handler specifico per questo gameId
@@ -440,8 +430,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
                name.contains("tail") || name.contains("zerotier");
     }
 
-    // ⭐ WRAPPER PER LOBBY CONNECTION (equivalente a SocketClientHandler in lobby)
-    private class LobbyRmiConnection implements VirtualView {
+        private class LobbyRmiConnection implements VirtualView {
         private final RmiClientHandler handler;
         private final String connectionId;
 
@@ -458,8 +447,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
 
         @Override
         public void reportError(String errorDetails) throws RemoteException {
-            // ⭐ GESTIONE SPECIALE PER JOINED_GAME (come SocketClientHandler)
-            if (errorDetails.startsWith("JOINED_GAME:")) {
+                        if (errorDetails.startsWith("JOINED_GAME:")) {
                 String gameId = errorDetails.substring("JOINED_GAME:".length());
                 handler.setCurrentGame(gameId);
                 System.out.println("RMI Client " + connectionId + " joined game: " + gameId);

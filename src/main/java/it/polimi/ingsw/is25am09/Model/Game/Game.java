@@ -2611,7 +2611,7 @@ public class Game implements GameInterface, Serializable {
         map67.put(Side.EAST, 0);
         map67.put(Side.NORTH, 2);
         map67.put(Side.SOUTH, 1);
-        c67 = new HoldComponent(map67, "/images/tiles/GT-new_tiles_16_for web32.jpg", (gameLevel==1), 2,null);
+        c67 = new HoldComponent(map67, "/images/tiles/GT-new_tiles_16_for web32.jpg", (gameLevel==1), 3,null);
         try {
             c67.rightRotate();
             shipBoard.placeComponent(c67, 6, 7);
