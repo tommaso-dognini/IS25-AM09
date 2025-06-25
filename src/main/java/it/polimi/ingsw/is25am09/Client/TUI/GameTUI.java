@@ -707,7 +707,234 @@ public class GameTUI implements UI {
         renderScreen();
     }
 
-    // In GameTUI.java, sostituisci il metodo handleGameUpdate() con questa versione:
+    private void waitForUserInput() {
+        try {
+            globalInputHandler.getInput();
+        } catch (Exception e) {
+            // Continua comunque
+        }
+    }
+
+    private String getFieldEmoji(String field) {
+        String lower = field.toLowerCase();
+        if (lower.contains("name")) return "🏷️";
+        if (lower.contains("day")) return "📅";
+        if (lower.contains("cosmic") || lower.contains("credits")) return "💰";
+        if (lower.contains("crew") || lower.contains("price")) return "👥";
+        if (lower.contains("war")) return "⚔️";
+        if (lower.contains("penalty")) return "💥";
+        if (lower.contains("shots")) return "🎯";
+        if (lower.contains("meteor")) return "☄️";
+        if (lower.contains("fire")) return "🔫";
+        return "🔹";
+    }
+
+    private void displayCard(CardData card, int cardNumber, int width) {
+        // Card header
+        String header = "🃏 CARD " + cardNumber;
+        System.out.println(TUIColors.BRIGHT_CYAN + TUIColors.DOUBLE_VERTICAL + " " +
+                TUIColors.BRIGHT_YELLOW + TUIColors.BOLD + header + TUIColors.RESET +
+                " ".repeat(width - 4 - header.length()) +
+                TUIColors.BRIGHT_CYAN + TUIColors.DOUBLE_VERTICAL + TUIColors.RESET);
+
+        // Card fields
+        for (java.util.Map.Entry<String, String> entry : card.getFields().entrySet()) {
+            String field = entry.getKey();
+            String value = entry.getValue();
+            String emoji = getFieldEmoji(field);
+
+            String line = "   " + emoji + " " + TUIColors.BRIGHT_WHITE + field + ": " +
+                    TUIColors.STELLAR_YELLOW + value + TUIColors.RESET;
+
+            // Remove ANSI codes for length calculation
+            String cleanLine = line.replaceAll("\\033\\[[0-9;]*m", "");
+            int padding = width - 4 - cleanLine.length();
+
+            System.out.println(TUIColors.BRIGHT_CYAN + TUIColors.DOUBLE_VERTICAL + " " +
+                    line + " ".repeat(Math.max(0, padding)) +
+                    TUIColors.BRIGHT_CYAN + TUIColors.DOUBLE_VERTICAL + TUIColors.RESET);
+        }
+    }
+
+
+    private void displayCardPile(String pileNumber, java.util.List<CardData> cards) {
+        int width = 80;
+
+        // Header
+        System.out.println(TUIColors.STELLAR_YELLOW + TUIColors.BOLD +
+                TUIUtils.centerText("📚 CARD PILE " + pileNumber + " CONTENTS 📚", width) +
+                TUIColors.RESET);
+        System.out.println();
+
+        // Frame top
+        System.out.println(TUIColors.BRIGHT_CYAN +
+                TUIColors.DOUBLE_TOP_LEFT + TUIColors.DOUBLE_HORIZONTAL.repeat(width - 2) + TUIColors.DOUBLE_TOP_RIGHT +
+                TUIColors.RESET);
+
+        // Cards
+        for (int i = 0; i < cards.size(); i++) {
+            CardData card = cards.get(i);
+            displayCard(card, i + 1, width);
+
+            // Separator between cards (except after last)
+            if (i < cards.size() - 1) {
+                System.out.println(TUIColors.BRIGHT_CYAN +
+                        TUIColors.DOUBLE_VERTICAL + " " +
+                        TUIColors.BOX_HORIZONTAL.repeat(width - 4) +
+                        " " + TUIColors.DOUBLE_VERTICAL +
+                        TUIColors.RESET);
+            }
+        }
+
+        // Frame bottom
+        System.out.println(TUIColors.BRIGHT_CYAN +
+                TUIColors.DOUBLE_BOTTOM_LEFT + TUIColors.DOUBLE_HORIZONTAL.repeat(width - 2) + TUIColors.DOUBLE_BOTTOM_RIGHT +
+                TUIColors.RESET);
+
+        System.out.println();
+    }
+
+    private String cleanCardText(String cardText) {
+        // Rimuovi i separatori "-------------------"
+        cardText = cardText.replaceAll("-{10,}", " ");
+
+        // Rimuovi "Card X:" all'inizio
+        cardText = cardText.replaceAll("Card\\s+\\d+:\\s*", "");
+
+        // Rimuovi URLs delle immagini
+        cardText = cardText.replaceAll("imageUrl:\\s*[^\\s]+", "");
+
+        // Rimuovi spazi multipli
+        cardText = cardText.replaceAll("\\s+", " ").trim();
+
+        return cardText;
+    }
+
+
+    private CardData parseCard(String cardText) {
+        CardData card = new CardData();
+
+        // Prima pulisci il testo dai separatori
+        cardText = cleanCardText(cardText);
+
+        // Lista dei campi multi-parola conosciuti (ordinati dal più lungo al più corto)
+        String[] multiWordFields = {
+                "Day to use",
+                "War zone lines",
+                "Penalty lines",
+                "Price in crew",
+                "Planets map",
+                "Cosmic credits",
+                "Fire power",
+                "Engine power",
+                "Penalty points",
+                "Crew to remove",
+                "Crew needed"
+        };
+
+        // Prima cerca i campi multi-parola
+        for (String field : multiWordFields) {
+            String pattern = field + ":\\s*([^:]*?)(?=\\s+(?:" + String.join("|", multiWordFields) + "|\\w+):|$)";
+            java.util.regex.Pattern p = java.util.regex.Pattern.compile(pattern);
+            java.util.regex.Matcher m = p.matcher(cardText);
+
+            if (m.find()) {
+                String value = m.group(1).trim();
+                // Pulisci il valore da eventuali residui
+                value = value.replaceAll("-+", "").trim();
+                if (!value.isEmpty()) {
+                    card.addField(field, value);
+                }
+                // Rimuovi il campo trovato dal testo per evitare sovrapposizioni
+                cardText = cardText.replaceFirst(java.util.regex.Pattern.quote(m.group(0)), "");
+            }
+        }
+
+        // Poi cerca i campi singoli rimanenti
+        java.util.regex.Pattern singlePattern = java.util.regex.Pattern.compile("(\\w+):\\s*([^:]*?)(?=\\s+\\w+:|$)");
+        java.util.regex.Matcher singleMatcher = singlePattern.matcher(cardText);
+
+        while (singleMatcher.find()) {
+            String field = singleMatcher.group(1).trim();
+            String value = singleMatcher.group(2).trim();
+
+            // Salta campi che non vogliamo
+            if (field.equalsIgnoreCase("Type") ||
+                    field.equalsIgnoreCase("imageUrl") ||
+                    field.equalsIgnoreCase("Card") ||
+                    value.contains("/images/cards/") ||
+                    value.contains("---")) {
+                continue;
+            }
+
+            // Pulisci il valore da eventuali residui
+            value = value.replaceAll("-+", "").trim();
+            if (!value.isEmpty()) {
+                card.addField(field, value);
+            }
+        }
+
+        return card.hasFields() ? card : null;
+    }
+
+
+    private java.util.List<CardData> parseCards(String message) {
+        java.util.List<CardData> cards = new java.util.ArrayList<>();
+
+        // Trova tutte le posizioni di "Name:"
+        java.util.List<Integer> namePositions = new java.util.ArrayList<>();
+        int searchFrom = 0;
+        while (true) {
+            int pos = message.indexOf("Name:", searchFrom);
+            if (pos == -1) break;
+            namePositions.add(pos);
+            searchFrom = pos + 1;
+        }
+
+        // Estrai ogni carta
+        for (int i = 0; i < namePositions.size(); i++) {
+            int start = namePositions.get(i);
+            int end = (i + 1 < namePositions.size()) ? namePositions.get(i + 1) : message.length();
+
+            String cardText = message.substring(start, end);
+            CardData card = parseCard(cardText);
+            if (card != null) {
+                cards.add(card);
+            }
+        }
+
+        return cards;
+    }
+
+    private String extractPileNumber(String message) {
+        if (message.contains("Pile ") && message.contains(" contains:")) {
+            int start = message.indexOf("Pile ") + 5;
+            int end = message.indexOf(" contains:", start);
+            if (end > start) {
+                return message.substring(start, end);
+            }
+        }
+        return "Unknown";
+    }
+
+    private void showCardPileDisplay(String confirmMessage) {
+        try {
+            // Parse delle carte
+            java.util.List<CardData> cards = parseCards(confirmMessage);
+            String pileNumber = extractPileNumber(confirmMessage);
+
+            // Mostra display
+            TUIUtils.clearScreen();
+            displayCardPile(pileNumber, cards);
+            waitForUserInput();
+            renderScreen();
+
+        } catch (Exception e) {
+            // Fallback: mostra messaggio pulito
+            String clean = confirmMessage.replaceAll("imageUrl: [^\\s]+", "");
+            showMessage("📚 Pile contents: " + clean, TUIColors.BRIGHT_CYAN);
+        }
+    }
 
     public void handleGameUpdate(GameUpdateMessage update) {
         String originalDescription = update.getDescription();
@@ -716,6 +943,13 @@ public class GameTUI implements UI {
         if(cleanedDescription.contains("SHUTDOWN") ||
                 cleanedDescription.contains("shutting down")){
             this.shutdown();
+        }
+
+        if (originalDescription != null &&
+                originalDescription.contains("Pile") &&
+                originalDescription.contains("contains:")) {
+            showCardPileDisplay(originalDescription);
+            return; // Non processare come normale notifica
         }
 
         if (inLobby && lobbyInterface != null &&
@@ -948,6 +1182,22 @@ public class GameTUI implements UI {
         }
 
         return commands.toString();
+    }
+
+    private static class CardData {
+        private final java.util.LinkedHashMap<String, String> fields = new java.util.LinkedHashMap<>();
+
+        public void addField(String field, String value) {
+            fields.put(field, value);
+        }
+
+        public java.util.Map<String, String> getFields() {
+            return fields;
+        }
+
+        public boolean hasFields() {
+            return !fields.isEmpty();
+        }
     }
 
 }

@@ -88,6 +88,10 @@ public class TUIColors {
     public static final String SILVER = "\033[38;5;250m";
     public static final String BRIGHT_ORANGE = "\033[38;5;208m";
 
+    public static final String BOX_LIGHT_HORIZONTAL = "─";
+    public static final String BOX_HEAVY_HORIZONTAL = "━";
+    public static final String BOX_DOTTED_HORIZONTAL = "┅";
+
     public static String moveCursor(int row, int col) {
         return String.format("\033[%d;%dH", row, col);
     }
