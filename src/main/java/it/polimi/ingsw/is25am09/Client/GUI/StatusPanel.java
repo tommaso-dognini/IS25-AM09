@@ -480,7 +480,7 @@ public class StatusPanel extends BorderPane {
                 builder.append(entry.getKey())
                         .append(": ")
                         .append(entry.getValue())
-                        .append(" LY");
+                        .append(" ");
                 first = false;
             }
 

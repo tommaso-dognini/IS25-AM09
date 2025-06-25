@@ -2619,25 +2619,26 @@ public class Game implements GameInterface, Serializable {
             throw new RuntimeException(e);
         } // ok
 
-        try {
-            shipBoard.removeComponent(7, 7);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        map77 = new HashMap<>();
-        map77.put(Side.WEST, 3);
-        map77.put(Side.NORTH, 3);
-        map77.put(Side.SOUTH, 3);
-        map77.put(Side.EAST, 3);
-        List<InhabitantsType> list77 = new ArrayList<>();
-        list77.add(InhabitantsType.NORMAL);
-        list77.add(InhabitantsType.NORMAL);
-        c77 = new CabinComponent(map77, "/images/tiles/GT-new_tiles_16_for web52.jpg", (gameLevel==1), list77);
-        try {
-            shipBoard.placeComponent(c77, 7, 7);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        } // ok
+//        try {
+//            shipBoard.removeComponent(7, 7);
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//        map77 = new HashMap<>();
+//        map77.put(Side.WEST, 3);
+//        map77.put(Side.NORTH, 3);
+//        map77.put(Side.SOUTH, 3);
+//        map77.put(Side.EAST, 3);
+//        List<InhabitantsType> list77 = new ArrayList<>();
+//        list77.add(InhabitantsType.NORMAL);
+//        list77.add(InhabitantsType.NORMAL);
+//        c77 = new CentralCabinComponent(map77, "/images/tiles/GT-new_tiles_16_for web52.jpg", (gameLevel==1), list77, RocketColor.BLUE);
+//        try {
+//            shipBoard.placeComponent(c77, 7, 7);
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        } // ok
+        this.gamePlaceInhabitant(player, InhabitantsType.NORMAL, 7, 7);
 
         map87 = new HashMap<>();
         map87.put(Side.WEST, 3);
@@ -2894,25 +2895,26 @@ public class Game implements GameInterface, Serializable {
             throw new RuntimeException(e);
         } // ok
 
-        try {
-            shipBoard.removeComponent(7, 7);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        map77 = new HashMap<>();
-        map77.put(Side.WEST, 3);
-        map77.put(Side.NORTH, 3);
-        map77.put(Side.SOUTH, 3);
-        map77.put(Side.EAST, 3);
-        List<InhabitantsType> list77 = new ArrayList<>();
-        list77.add(InhabitantsType.NORMAL);
-        list77.add(InhabitantsType.NORMAL);
-        c77 = new CentralCabinComponent(map77, "/images/tiles/GT-new_tiles_16_for web52.jpg", (gameLevel==1), list77, RocketColor.BLUE);
-        try {
-            shipBoard.placeComponent(c77, 7, 7);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        } // ok
+//        try {
+//            shipBoard.removeComponent(7, 7);
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//        map77 = new HashMap<>();
+//        map77.put(Side.WEST, 3);
+//        map77.put(Side.NORTH, 3);
+//        map77.put(Side.SOUTH, 3);
+//        map77.put(Side.EAST, 3);
+//        List<InhabitantsType> list77 = new ArrayList<>();
+//        list77.add(InhabitantsType.NORMAL);
+//        list77.add(InhabitantsType.NORMAL);
+//        c77 = new CentralCabinComponent(map77, "/images/tiles/GT-new_tiles_16_for web52.jpg", (gameLevel==1), list77, RocketColor.BLUE);
+//        try {
+//            shipBoard.placeComponent(c77, 7, 7);
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        } // ok
+        this.gamePlaceInhabitant(player, InhabitantsType.NORMAL, 7, 7);
 
         map87 = new HashMap<>();
         map87.put(Side.WEST, 3);

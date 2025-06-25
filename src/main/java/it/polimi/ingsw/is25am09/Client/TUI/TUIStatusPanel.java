@@ -161,7 +161,7 @@ public class TUIStatusPanel {
                 boolean first = true;
                 for (Map.Entry<String, Integer> entry : positions.entrySet()) {
                     if (!first) posBuilder.append(" | ");
-                    posBuilder.append(entry.getKey()).append(": ").append(entry.getValue()).append(" LY");
+                    posBuilder.append(entry.getKey()).append(": ").append(entry.getValue()).append(" ");
                     first = false;
                 }
                 positionsText = posBuilder.toString();
