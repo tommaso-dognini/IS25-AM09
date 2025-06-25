@@ -35,6 +35,8 @@ public class TUIActivatePane extends TUIGameStatePane {
         // Current player status
         pane.append(renderPlayerStatus(width)).append("\n");
 
+        pane.append(renderCardDetails(width)).append("\n");
+
         // Current activation state and instructions
         pane.append(renderActivationInstructions(width)).append("\n");
 
@@ -288,39 +290,33 @@ public class TUIActivatePane extends TUIGameStatePane {
         return bar.toString();
     }
 
-    private void showCardDetails() {
+    private String getCardDetailsText() {
         String currentCard = gameTUI.getCurrentCard();
         if (currentCard == null || currentCard.isEmpty()) {
-            gameTUI.showMessage("❌ No mission card is currently active.", TUIColors.BRIGHT_RED);
-            return;
+            return "";
         }
 
         Map<String, Object> localModel = gameTUI.getLocalModel();
         StringBuilder details = new StringBuilder();
 
-        details.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
-                .append("=== MISSION CARD DETAILS ===").append(TUIColors.RESET).append("\n\n");
-
-        details.append(TUIColors.STELLAR_YELLOW).append("Card: ").append(currentCard).append(TUIColors.RESET).append("\n\n");
-
         // Always show day_to_use
         Object dayToUse = localModel.get("day_to_use");
         if (dayToUse != null) {
-            details.append(TUIColors.BRIGHT_GREEN).append("📅 Day to Use: ").append(dayToUse).append(TUIColors.RESET).append("\n");
+            details.append("📅 Day to Use: ").append(dayToUse).append("\n");
         }
 
         // Show card-specific parameters
         switch (currentCard) {
             case "AbandonedShip":
-                details.append(formatCardParameter("💰 Cosmic Credits", localModel.get("num_cosmic_credits")));
-                details.append(formatCardParameter("👥 Price in Crew", localModel.get("price_in_crew")));
+                appendIfExists(details, "💰 Cosmic Credits", localModel.get("num_cosmic_credits"));
+                appendIfExists(details, "👥 Price in Crew", localModel.get("price_in_crew"));
                 break;
 
             case "AbandonedStation":
-                details.append(formatCardParameter("👥 Crew Number Needed", localModel.get("crew_number_needed")));
+                appendIfExists(details, "👥 Crew Number Needed", localModel.get("crew_number_needed"));
                 Object resources = localModel.get("resources");
                 if (resources instanceof Map) {
-                    details.append(TUIColors.BRIGHT_BLUE).append("📦 Available Resources:").append(TUIColors.RESET).append("\n");
+                    details.append("📦 Available Resources:\n");
                     Map<String, Integer> resourcesMap = (Map<String, Integer>) resources;
                     for (Map.Entry<String, Integer> entry : resourcesMap.entrySet()) {
                         details.append("   ").append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
@@ -331,7 +327,7 @@ public class TUIActivatePane extends TUIGameStatePane {
             case "MeteorShower":
                 Object meteorList = localModel.get("meteor_list");
                 if (meteorList instanceof List) {
-                    details.append(TUIColors.BRIGHT_RED).append("☄️ Meteor List:").append(TUIColors.RESET).append("\n");
+                    details.append("☄️ Meteor List:\n");
                     List<Map<String, Object>> meteors = (List<Map<String, Object>>) meteorList;
                     for (Map<String, Object> meteor : meteors) {
                         details.append(String.format("   Meteor %s: Size %s, Side %s\n",
@@ -341,11 +337,11 @@ public class TUIActivatePane extends TUIGameStatePane {
                 break;
 
             case "Pirates":
-                details.append(formatCardParameter("💰 Cosmic Credits", localModel.get("num_cosmic_credits")));
-                details.append(formatCardParameter("🔫 Fire Power", localModel.get("fire_power")));
+                appendIfExists(details, "💰 Cosmic Credits", localModel.get("num_cosmic_credits"));
+                appendIfExists(details, "🔫 Fire Power", localModel.get("fire_power"));
                 Object shotsList = localModel.get("shots_list");
                 if (shotsList instanceof List) {
-                    details.append(TUIColors.BRIGHT_RED).append("🎯 Shots List:").append(TUIColors.RESET).append("\n");
+                    details.append("🎯 Shots List:\n");
                     List<Map<String, Object>> shots = (List<Map<String, Object>>) shotsList;
                     for (Map<String, Object> shot : shots) {
                         details.append(String.format("   Shot %s: Size %s, Side %s\n",
@@ -355,36 +351,46 @@ public class TUIActivatePane extends TUIGameStatePane {
                 break;
 
             case "Planets":
-                Object planetsMap = localModel.get("planetsMap");
+                Object planetsMap = localModel.get("planets_map");
                 if (planetsMap instanceof Map) {
-                    details.append(TUIColors.BRIGHT_GREEN).append("🪐 Planets Map:").append(TUIColors.RESET).append("\n");
-                    Map<String, Object> planets = (Map<String, Object>) planetsMap;
-                    if (planets.isEmpty()) {
-                        details.append("   No planetary data available yet.\n");
-                    } else {
-                        for (Map.Entry<String, Object> entry : planets.entrySet()) {
-                            details.append("   ").append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+                    details.append("🌍 Available Planets:\n");
+                    Map<String, Map<String, Integer>> planets = (Map<String, Map<String, Integer>>) planetsMap;
+
+                    for (Map.Entry<String, Map<String, Integer>> planetEntry : planets.entrySet()) {
+                        String planetName = planetEntry.getKey(); // "planet 0", "planet 1", etc.
+                        Map<String, Integer> planetResources = planetEntry.getValue();
+
+                        details.append("   ").append(planetName).append(":\n");
+
+                        if (planetResources.isEmpty()) {
+                            details.append("      No resources available\n");
+                        } else {
+                            for (Map.Entry<String, Integer> resourceEntry : planetResources.entrySet()) {
+                                details.append("      ").append(resourceEntry.getKey()).append(": ").append(resourceEntry.getValue()).append("\n");
+                            }
                         }
                     }
+                } else {
+                    details.append("🌍 No planets information available.\n");
                 }
                 break;
 
             case "Slavers":
-                details.append(formatCardParameter("💰 Cosmic Credits", localModel.get("num_cosmic_credits")));
-                details.append(formatCardParameter("🔫 Fire Power", localModel.get("fire_power")));
-                details.append(formatCardParameter("👥 Crew to Remove", localModel.get("crew_number_to_remove")));
+                appendIfExists(details, "💰 Cosmic Credits", localModel.get("num_cosmic_credits"));
+                appendIfExists(details, "🔫 Fire Power", localModel.get("fire_power"));
+                appendIfExists(details, "👥 Crew to Remove", localModel.get("crew_number_to_remove"));
                 break;
 
             case "Smugglers":
-                details.append(formatCardParameter("⚠️ Penalty Points", localModel.get("penalty_points")));
-                details.append(formatCardParameter("🔫 Fire Power", localModel.get("fire_power")));
-                details.append(formatCardParameter("🎁 Reward", localModel.get("reward")));
+                appendIfExists(details, "⚠️ Penalty Points", localModel.get("penalty_points"));
+                appendIfExists(details, "🔫 Fire Power", localModel.get("fire_power"));
+                appendIfExists(details, "🎁 Reward", localModel.get("reward"));
                 break;
 
             case "WarZone":
                 Object warZoneLines = localModel.get("war_zone_lines");
                 if (warZoneLines instanceof List) {
-                    details.append(TUIColors.BRIGHT_RED).append("⚔️ War Zone Lines:").append(TUIColors.RESET).append("\n");
+                    details.append("⚔️ War Zone Lines:\n");
                     List<String> lines = (List<String>) warZoneLines;
                     for (String line : lines) {
                         details.append("   ").append(line).append("\n");
@@ -393,7 +399,7 @@ public class TUIActivatePane extends TUIGameStatePane {
 
                 Object penaltyLines = localModel.get("penalty_lines");
                 if (penaltyLines instanceof List) {
-                    details.append(TUIColors.BRIGHT_YELLOW).append("💥 Penalty Lines:").append(TUIColors.RESET).append("\n");
+                    details.append("💥 Penalty Lines:\n");
                     List<String> lines = (List<String>) penaltyLines;
                     for (String line : lines) {
                         details.append("   ").append(line).append("\n");
@@ -402,7 +408,7 @@ public class TUIActivatePane extends TUIGameStatePane {
 
                 Object penaltyValues = localModel.get("penalty_values");
                 if (penaltyValues instanceof List) {
-                    details.append(TUIColors.BRIGHT_YELLOW).append("📊 Penalty Values:").append(TUIColors.RESET).append("\n");
+                    details.append("📊 Penalty Values:\n");
                     List<Integer> values = (List<Integer>) penaltyValues;
                     for (int i = 0; i < values.size(); i++) {
                         details.append("   Position ").append(i).append(": ").append(values.get(i)).append("\n");
@@ -411,7 +417,7 @@ public class TUIActivatePane extends TUIGameStatePane {
 
                 Object warShotsList = localModel.get("shots_list");
                 if (warShotsList instanceof List) {
-                    details.append(TUIColors.BRIGHT_RED).append("🎯 Shots List:").append(TUIColors.RESET).append("\n");
+                    details.append("🎯 Shots List:\n");
                     List<Map<String, Object>> shots = (List<Map<String, Object>>) warShotsList;
                     for (Map<String, Object> shot : shots) {
                         details.append(String.format("   Shot %s: Size %s, Side %s\n",
@@ -419,24 +425,75 @@ public class TUIActivatePane extends TUIGameStatePane {
                     }
                 }
 
-                details.append(formatCardParameter("📊 Penalty Line", localModel.get("penalty_line")));
+                appendIfExists(details, "📊 Penalty Line", localModel.get("penalty_line"));
                 break;
 
             default:
-                details.append(TUIColors.BRIGHT_WHITE).append("ℹ️ No specific parameters available for this card type.").append(TUIColors.RESET).append("\n");
+                details.append("ℹ️ No specific parameters available for this card type.\n");
                 break;
+        }
+
+        return details.toString().trim();
+    }
+
+    // 2. AGGIUNGI questo metodo helper:
+    private void appendIfExists(StringBuilder sb, String label, Object value) {
+        if (value != null) {
+            sb.append(label).append(": ").append(value).append("\n");
+        }
+    }
+
+    // 3. AGGIUNGI renderCardDetails() che usa la logica condivisa:
+    private String renderCardDetails(int width) {
+        String cardDetailsText = getCardDetailsText();
+        if (cardDetailsText.isEmpty()) {
+            return createInfoBox("Mission Details", "No mission card is currently active.", width - 4) + "\n";
+        }
+        return createInfoBox("Mission Details", cardDetailsText, width - 4) + "\n";
+    }
+
+    // 4. SOSTITUISCI showCardDetails() per usare la logica condivisa:
+    private void showCardDetails() {
+        String currentCard = gameTUI.getCurrentCard();
+        if (currentCard == null || currentCard.isEmpty()) {
+            gameTUI.showMessage("❌ No mission card is currently active.", TUIColors.BRIGHT_RED);
+            return;
+        }
+
+        StringBuilder details = new StringBuilder();
+
+        details.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
+                .append("=== MISSION CARD DETAILS ===").append(TUIColors.RESET).append("\n\n");
+
+        details.append(TUIColors.STELLAR_YELLOW).append("Card: ").append(currentCard).append(TUIColors.RESET).append("\n\n");
+
+        // Get the core card details text
+        String cardDetailsText = getCardDetailsText();
+
+        if (!cardDetailsText.isEmpty()) {
+            // Add colors for the popup version
+            String coloredDetails = cardDetailsText
+                    .replaceAll("📅 Day to Use:", TUIColors.BRIGHT_GREEN + "📅 Day to Use:" + TUIColors.RESET)
+                    .replaceAll("💰 Cosmic Credits:", TUIColors.BRIGHT_YELLOW + "💰 Cosmic Credits:" + TUIColors.RESET)
+                    .replaceAll("👥 ", TUIColors.BRIGHT_BLUE + "👥 " + TUIColors.RESET)
+                    .replaceAll("🔫 Fire Power:", TUIColors.BRIGHT_RED + "🔫 Fire Power:" + TUIColors.RESET)
+                    .replaceAll("📦 Available Resources:", TUIColors.BRIGHT_BLUE + "📦 Available Resources:" + TUIColors.RESET)
+                    .replaceAll("☄️ Meteor List:", TUIColors.BRIGHT_RED + "☄️ Meteor List:" + TUIColors.RESET)
+                    .replaceAll("🎯 Shots List:", TUIColors.BRIGHT_RED + "🎯 Shots List:" + TUIColors.RESET)
+                    .replaceAll("🌍 Available Planets:", TUIColors.BRIGHT_GREEN + "🌍 Available Planets:" + TUIColors.RESET)
+                    .replaceAll("⚔️ War Zone Lines:", TUIColors.BRIGHT_RED + "⚔️ War Zone Lines:" + TUIColors.RESET)
+                    .replaceAll("💥 Penalty Lines:", TUIColors.BRIGHT_YELLOW + "💥 Penalty Lines:" + TUIColors.RESET)
+                    .replaceAll("📊 ", TUIColors.BRIGHT_CYAN + "📊 " + TUIColors.RESET)
+                    .replaceAll("⚠️ Penalty Points:", TUIColors.BRIGHT_YELLOW + "⚠️ Penalty Points:" + TUIColors.RESET)
+                    .replaceAll("🎁 Reward:", TUIColors.BRIGHT_GREEN + "🎁 Reward:" + TUIColors.RESET);
+
+            details.append(coloredDetails);
+        } else {
+            details.append(TUIColors.BRIGHT_WHITE).append("ℹ️ No specific parameters available for this card type.").append(TUIColors.RESET);
         }
 
         gameTUI.showMessage(details.toString(), TUIColors.RESET);
     }
-
-    private String formatCardParameter(String label, Object value) {
-        if (value == null) {
-            return "";
-        }
-        return TUIColors.BRIGHT_WHITE + label + ": " + TUIColors.STELLAR_YELLOW + value + TUIColors.RESET + "\n";
-    }
-
     @Override
     public void handleInput(String input) {
         if (input == null || input.trim().isEmpty()) return;

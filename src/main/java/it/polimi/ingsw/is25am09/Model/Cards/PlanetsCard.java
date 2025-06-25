@@ -8,6 +8,7 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponent;
 import it.polimi.ingsw.is25am09.Model.ShipComponents.ShipComponentType;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Represents a Planets card in the Galaxy Trucker game.
@@ -49,9 +50,27 @@ public class PlanetsCard extends Card {
     @Override
     public Map<String, Object> getCardSpecificParameters() {
         Map<String, Object> params = new HashMap<>();
+
+        // Crea la mappa dei pianeti con indici numerici
+        Map<String, Map<String, Integer>> planetsWithResources = new HashMap<>();
+        List<Planet> planetList = new ArrayList<>(planetsMap.keySet());
+
+        for (int i = 0; i < planetList.size(); i++) {
+            Planet planet = planetList.get(i);
+
+            // Converte la mappa delle risorse del pianeta da enum a stringhe
+            Map<String, Integer> planetResourcesAsString = planet.getResourceMap().entrySet().stream()
+                    .collect(Collectors.toMap(
+                            entry -> entry.getKey().toString(),  // ResourceType enum -> string
+                            entry -> entry.getValue()            // mantieni il valore Integer
+                    ));
+
+            planetsWithResources.put("planet " + i, planetResourcesAsString);
+        }
+
+        params.put("planets_map", planetsWithResources);
         return params;
     }
-
     @Override
     public String getCardType() {
         return "PLANETS";

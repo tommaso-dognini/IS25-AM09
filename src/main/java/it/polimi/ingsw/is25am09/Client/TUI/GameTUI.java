@@ -142,6 +142,7 @@ public class GameTUI implements UI {
         localModel.put("num_cosmic_credits", 0);
         localModel.put("crew_number_needed", 0);
         localModel.put("fire_power", 0);
+        localModel.put("planets_map", new HashMap<>());
         localModel.put("resources", new HashMap<>());
         localModel.put("meteor_list", new HashMap<>());
         localModel.put("crew_number_to_remove", 0);
