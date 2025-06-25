@@ -1598,6 +1598,8 @@ public class Game implements GameInterface, Serializable {
 
         } catch (Exception e) {
             System.err.println("Could not save position for disconnected player: " + e.getMessage());
+            this.disconnectedPlayersPositions.put(player.getName(), 24);
+            this.disconnectedPlayersLaps.put(player.getName(), -1);
         }
 
         this.players.remove(player);
@@ -1605,8 +1607,8 @@ public class Game implements GameInterface, Serializable {
         this.playerRankingBeforeDrawing.remove(player);
         this.allPlayers.remove(player);
 
-        if(this.currentPlayer != null && this.currentPlayer.equals(player)) {
-            this.currentPlayer = null;
+        if (this.currentPlayer != null && this.currentPlayer.equals(player)) {
+            this.currentPlayer = getPlayerRankingBeforeDrawing().getFirst();
             checkTurn();
         }
 
@@ -1628,16 +1630,15 @@ public class Game implements GameInterface, Serializable {
         );
         sendModelUpdate(update);
 
-        if (this.allPlayers.isEmpty())
-        {
+        if (this.allPlayers.isEmpty()) {
             this.getGameManager().removeGame(this.getGameId());
             System.out.println("Game " + this.getGameId() + " removed from game manager");
             return;
         }
 
-        if(this.players.size() == 0 && this.disconnectedPlayers.size() > 0) {
+        if (this.players.size() == 0 && this.disconnectedPlayers.size() > 0) {
             this.sendConfirmBroadcast("All players disconnected, waiting for reconnections...");
-        } else if(this.players.size() + this.disconnectedPlayers.size() == 0) {
+        } else if (this.players.size() + this.disconnectedPlayers.size() == 0) {
             this.getGameManager().removeGame(this.getGameId());
             System.out.println("Game " + this.getGameId() + " removed from game manager");
             return;

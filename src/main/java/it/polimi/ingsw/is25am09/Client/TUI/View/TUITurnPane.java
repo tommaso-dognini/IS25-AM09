@@ -382,11 +382,11 @@ public class TUITurnPane extends TUIGameStatePane {
                 stationActions.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
                         .append("TRADING COMMANDS:")
                         .append(TUIColors.RESET).append("\n");
-                stationActions.append("• 'addres <type> <amount>' - Take resources from station\n");
-                stationActions.append("• 'removeres <type> <amount>' - Give resources to station\n");
+                stationActions.append("• 'addres <type> <amount> <x> <y>' - Take resources from station\n");
+                stationActions.append("• 'removeres <type> <amount> <x> <y>' - Give resources to station\n");
                 stationActions.append("• 'stop' - Complete station trade\n\n");
                 stationActions.append("Resource types: red, yellow, green, blue\n");
-                stationActions.append("Examples: 'addres red 2', 'removeres blue 1'\n");
+                stationActions.append("Examples: 'addres red 2 8 9', 'removeres blue 1 8 9'\n");
                 
                 return stationActions.toString();
             default:
@@ -489,11 +489,11 @@ public class TUITurnPane extends TUIGameStatePane {
                 tradeActions.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
                         .append("TRADING COMMANDS:")
                         .append(TUIColors.RESET).append("\n");
-                tradeActions.append("• 'addres <type> <amount>' - Take resources from planet\n");
-                tradeActions.append("• 'removeres <type> <amount>' - Give resources to planet\n");
+                tradeActions.append("• 'addres <type> <amount> <x> <y>' - Take resources from planet\n");
+                tradeActions.append("• 'removeres <type> <amount> <x> <y>' - Give resources to planet\n");
                 tradeActions.append("• 'stop' - Complete planetary trade\n\n");
                 tradeActions.append("Resource types: red, yellow, green, blue\n");
-                tradeActions.append("Examples: 'addres red 2', 'removeres blue 1'\n");
+                tradeActions.append("Examples: 'addres red 2 8 9', 'removeres blue 1 8 9'\n");
                 
                 return tradeActions.toString();
             default:
@@ -573,11 +573,11 @@ public class TUITurnPane extends TUIGameStatePane {
                 smugglerActions.append(TUIColors.BRIGHT_CYAN).append(TUIColors.BOLD)
                         .append("TRADING COMMANDS:")
                         .append(TUIColors.RESET).append("\n");
-                smugglerActions.append("• 'addres <type> <amount>' - Take smuggled goods\n");
-                smugglerActions.append("• 'removeres <type> <amount>' - Trade your resources\n");
+                smugglerActions.append("• 'addres <type> <amount> <x> <y>' - Take smuggled goods\n");
+                smugglerActions.append("• 'removeres <type> <amount> <x> <y>' - Trade your resources\n");
                 smugglerActions.append("• 'stop' - Complete smuggler trade\n\n");
                 smugglerActions.append("Resource types: red, yellow, green, blue\n");
-                smugglerActions.append("Examples: 'addres red 1', 'removeres green 2'\n");
+                smugglerActions.append("Examples: 'addres red 1 8 9', 'removeres green 2 8 9'\n");
                 
                 return smugglerActions.toString();
             default:
@@ -897,17 +897,17 @@ public class TUITurnPane extends TUIGameStatePane {
 
                 // Resource commands
                 case "addres":
-                    if (parts.length >= 3) {
+                    if (parts.length >= 5) {
                         handleAddResources(parts);
                     } else {
-                        gameTUI.showMessage("❌ Usage: addres <type> <amount>", TUIColors.BRIGHT_RED);
+                        gameTUI.showMessage("❌ Usage: addres <type> <amount> <x> <y>", TUIColors.BRIGHT_RED);
                     }
                     break;
                 case "removeres":
-                    if (parts.length >= 3) {
+                    if (parts.length >= 5) {
                         handleRemoveResources(parts);
                     } else {
-                        gameTUI.showMessage("❌ Usage: removeres <type> <amount>", TUIColors.BRIGHT_RED);
+                        gameTUI.showMessage("❌ Usage: removeres <type> <amount> <x> <y>", TUIColors.BRIGHT_RED);
                     }
                     break;
 

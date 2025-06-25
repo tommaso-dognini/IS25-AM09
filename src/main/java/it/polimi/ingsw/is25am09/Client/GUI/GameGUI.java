@@ -167,14 +167,14 @@ public class GameGUI extends Application implements UI {
         // DEBUG: Traccia eventi della finestra
         primaryStage.setOnCloseRequest(e -> {
             if (running) {
-                if (messageSender != null) {
-                    GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
-                    try {
-                        messageSender.execute(quitMessage);
-                    } catch (Exception ex) {
-                        System.err.println("Error sending quit message: " + ex.getMessage());
-                    }
-                }
+//                if (messageSender != null) {
+//                    GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName);
+//                    try {
+//                        messageSender.execute(quitMessage);
+//                    } catch (Exception ex) {
+//                        System.err.println("Error sending quit message: " + ex.getMessage());
+//                    }
+//                }
 
                 if (updateQueue != null) {
                     updateQueue.shutdown();

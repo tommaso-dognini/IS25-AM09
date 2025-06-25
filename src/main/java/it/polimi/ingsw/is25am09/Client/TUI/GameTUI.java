@@ -422,14 +422,14 @@ public class GameTUI implements UI {
 
         // Global commands
         if (input.equalsIgnoreCase("quit") || input.equalsIgnoreCase("exit")) {
-            if (messageSender != null) {
-                GameMessage quitMessage = commandProcessor.createQuitGameMessage(tempPlayerName);
-                try {
-                    messageSender.execute(quitMessage);
-                } catch (Exception ex) {
-                    System.err.println("Error sending quit message: " + ex.getMessage());
-                }
-            }
+//            if (messageSender != null) {
+//                GameMessage quitMessage = commandProcessor.createQuitGameMessage(tempPlayerName);
+//                try {
+//                    messageSender.execute(quitMessage);
+//                } catch (Exception ex) {
+//                    System.err.println("Error sending quit message: " + ex.getMessage());
+//                }
+//            }
             shutdown();
             return;
         }
@@ -595,14 +595,14 @@ public class GameTUI implements UI {
     private void shutdown() {
         running.set(false);
 
-        if (messageSender != null) {
-            try {
-                GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName.get());
-                messageSender.execute(quitMessage);
-            } catch (Exception e) {
-                System.err.println("Error sending quit message: " + e.getMessage());
-            }
-        }
+//        if (messageSender != null) {
+//            try {
+//                GameMessage quitMessage = commandProcessor.createQuitGameMessage(playerName.get());
+//                messageSender.execute(quitMessage);
+//            } catch (Exception e) {
+//                System.err.println("Error sending quit message: " + e.getMessage());
+//            }
+//        }
 
         if (updateListener != null) {
             updateListener.shutdown();

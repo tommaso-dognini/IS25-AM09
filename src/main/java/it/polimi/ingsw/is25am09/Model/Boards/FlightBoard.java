@@ -220,7 +220,7 @@ public class FlightBoard implements Serializable {
         int rocketPosition = -1;
 
         for (int i = 1; i <= this.positionPerLap; i++) {
-            if (this.positions.get(i) == rocket) {
+            if (this.positions.get(i) != null && this.positions.get(i).equals(rocket)) {
                 rocketPosition = i;
                 break;
             }

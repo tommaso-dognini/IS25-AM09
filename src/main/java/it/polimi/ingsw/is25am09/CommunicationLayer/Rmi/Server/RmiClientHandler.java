@@ -33,8 +33,8 @@ public class RmiClientHandler implements VirtualView {
     private boolean pendingGameJoin = false;
 
     // Heartbeat system (same as Socket)
-    private static final long HEARTBEAT_TIMEOUT_MS = 30000; // 30 secondi
-    private static final long HEARTBEAT_CHECK_INTERVAL_MS = 10000; // Controlla ogni 10 secondi
+    private static final long HEARTBEAT_TIMEOUT_MS = 27000; // 30 secondi
+    private static final long HEARTBEAT_CHECK_INTERVAL_MS = 8000; // Controlla ogni 10 secondi
 
     private final AtomicLong lastMessageTime = new AtomicLong(System.currentTimeMillis());
     private final AtomicBoolean isRunning = new AtomicBoolean(true);
