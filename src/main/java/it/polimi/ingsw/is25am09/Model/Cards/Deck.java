@@ -87,16 +87,16 @@ public class Deck implements Serializable {
          }
 
 
-        if (this.game.getPlayers().size() < 2)
-        {
-            while (this.game.getCurrentCard().getName().equals("WarZone")) {
-                if (cards.isEmpty()) {
-                    throw new Exception("Deck is empty");
-                }
-                // If the card is a WarZoneCard, poll another card
-                this.game.setCurrentCard(cards.poll());
-            }
-        }
+//        if (this.game.getPlayers().size() < 2)
+//        {
+//            while (this.game.getCurrentCard().getName().equals("WarZone")) {
+//                if (cards.isEmpty()) {
+//                    throw new Exception("Deck is empty");
+//                }
+//                // If the card is a WarZoneCard, poll another card
+//                this.game.setCurrentCard(cards.poll());
+//            }
+//        }
 
         // Create a list of rockets based on their positions
         Map<Rocket, Integer> usersPositions = this.getGame().getFlightBoard().getRocketsPositions();
