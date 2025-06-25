@@ -1604,12 +1604,20 @@ public class Game implements GameInterface, Serializable {
 
         this.players.remove(player);
         this.disconnectedPlayers.add(player);
-        this.playerRankingBeforeDrawing.remove(player);
+        System.out.println("before: " + this.getPlayerRankingBeforeDrawing());
+        if (this.playerRankingBeforeDrawing.contains(player)) {
+            this.playerRankingBeforeDrawing.remove(player);
+        }
+        System.out.println("after: " + this.getPlayerRankingBeforeDrawing());
         this.allPlayers.remove(player);
 
         if (this.currentPlayer != null && this.currentPlayer.equals(player)) {
             this.currentPlayer = getPlayerRankingBeforeDrawing().getFirst();
-            checkTurn();
+            try {
+                this.checkTurnState.checkTurn();
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
         }
 
         this.observerManager.removePlayerConnection(player.getName());

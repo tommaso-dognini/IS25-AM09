@@ -338,6 +338,7 @@ public class CheckTurnState implements State {
 
         this.game.sendModelUpdate(update);
 
+        System.out.println("check turn: " + this.game.getPlayerRankingBeforeDrawing());
 
         switch (currentCard.getName())
         {
@@ -484,6 +485,7 @@ public class CheckTurnState implements State {
                 if(this.game.getPlayerRankingBeforeDrawing().isEmpty())
                 {
                     this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                    System.out.println("check turn (card finish): " + this.game.getPlayerRankingBeforeDrawing());
                     if (this.game.getGameLevel() == 2)
                     {
                         this.game.setState(this.game.getStatesMap().get("LEAVE"));
@@ -499,7 +501,7 @@ public class CheckTurnState implements State {
                     this.game.setCurrentPlayer(this.game.getPlayerRankingBeforeDrawing().getFirst());
                     this.game.getPlayerRankingBeforeDrawing().removeFirst();
                     this.game.setState(this.game.getStatesMap().get("TURN"));
-                     
+                    System.out.println("check turn (before apply): " + this.game.getPlayerRankingBeforeDrawing());
                     this.game.getCurrentCard().applyEffectCard();
                 }
                 break;
