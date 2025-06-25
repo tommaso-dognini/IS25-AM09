@@ -1598,8 +1598,8 @@ public class Game implements GameInterface, Serializable {
 
         } catch (Exception e) {
             System.err.println("Could not save position for disconnected player: " + e.getMessage());
-            this.disconnectedPlayersPositions.put(player.getName(), 24);
-            this.disconnectedPlayersLaps.put(player.getName(), -1);
+            this.disconnectedPlayersPositions.put(player.getName(), this.flightBoard.getFreePositions().getFirst());
+            this.disconnectedPlayersLaps.put(player.getName(), 0);
         }
 
         this.players.remove(player);

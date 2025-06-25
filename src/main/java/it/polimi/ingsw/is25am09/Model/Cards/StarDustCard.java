@@ -105,26 +105,9 @@ public class StarDustCard extends Card {
             // Get the penalty for the player
             int penalty = penaltyMap.getOrDefault(p, 0);
             if (penalty > 0) {
-                // Display current rocket position before moving
-                try {
-                    System.out.println(p.getName() + " posizione attuale: " +
-                                       this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
-
-                } catch (Exception e) {
-                    throw new Exception(e);
-                }
                 // Move the rocket backward by the penalty value
                 this.getGame().getFlightBoard().moveRocket(p.getRocket(), -penalty);
-                System.out.println(p.getName() + " perde " + penalty + " giorni di volo e arretra il razzo.");
-                // Display updated rocket position after moving
-                try {
-                    System.out.println(p.getName() + " posizione aggiornata: " +
-                                       this.getGame().getFlightBoard().getRocketPosition(p.getRocket()));
-                } catch (Exception e) {
-                    throw new Exception(e);
-                }
             } else {
-                System.out.println(p.getName() + " non ha connettori esposti e non perde giorni di volo.");
                 super.game.sendConfirmBroadcast(p.getName() + " has no exposed connectors and does not lose flight days.");
             }
         }

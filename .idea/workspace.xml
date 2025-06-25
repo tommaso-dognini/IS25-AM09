@@ -6,7 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Boards/FlightBoard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Boards/FlightBoard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/Deck.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/Deck.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/StarDustCard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Cards/StarDustCard.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Game/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Game/Game.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -82,7 +83,7 @@
     "Application.SocketClient.executor": "Run",
     "Application.SocketServer.executor": "Run",
     "Application.Starter.executor": "Run",
-    "Application.UnifiedGameServer.executor": "Debug",
+    "Application.UnifiedGameServer.executor": "Run",
     "Application.it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Client.SocketClient.executor": "Run",
     "Application.it.polimi.ingsw.is25am09.CommunicationLayer.Socket.Server.SocketServer.executor": "Run",
     "DefaultPlantUmlFileTemplate": "UML Sequence",
@@ -530,7 +531,7 @@
       <workItem from="1750790284674" duration="7811000" />
       <workItem from="1750804464397" duration="216000" />
       <workItem from="1750832845537" duration="3249000" />
-      <workItem from="1750861348192" duration="4441000" />
+      <workItem from="1750861348192" duration="5033000" />
     </task>
     <servers />
   </component>
