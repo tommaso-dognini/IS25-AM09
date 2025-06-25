@@ -498,13 +498,13 @@ public class Game implements GameInterface, Serializable {
                     if(!currentState.equals(getStatesMap().get("WAITING")) && !currentState.equals(getStatesMap().get("ASSEMBLING")) &&
                             !currentState.equals(getStatesMap().get("SHIP_CHECKING")) && !currentState.equals(getStatesMap().get("INHABITANTS_PLACING")))
                     {
-                        sendConfirmBroadcast("⏰ Timer expired! Quitting game...");
-                        this.shutdownGame();
-                    }
-                    else {
                         sendConfirmBroadcast("⏰ Timer expired! Moving to final ranking...");
                         setState(getStatesMap().get("REWARD"));
                         observerManager.updateAllStates();
+                    }
+                    else {
+                        sendConfirmBroadcast("⏰ Timer expired! Quitting game...");
+                        this.shutdownGame();
                     }
                 }
 

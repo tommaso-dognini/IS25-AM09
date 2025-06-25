@@ -88,6 +88,8 @@ public class RmiClientHandler implements VirtualView {
         System.out.println("Forcing RMI disconnect for " + connectionId + ": " + reason);
         isRunning.set(false);
 
+        cleanup();
+
         // Rimuovi dal server RMI
         server.forceUnregisterClient(connectionId);
     }

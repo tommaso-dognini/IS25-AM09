@@ -127,6 +127,7 @@ public class SocketClientHandler implements VirtualViewSocket {
             if (output != null) {
                 output.close();
             }
+            cleanup();
         } catch (IOException e) {
             System.err.println("Error closing streams for " + connectionId + ": " + e.getMessage());
         }
