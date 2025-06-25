@@ -1004,13 +1004,15 @@ public class TUITurnPane extends TUIGameStatePane {
         try {
             String resourceType = parts[1];
             int amount = Integer.parseInt(parts[2]);
+            int x = Integer.parseInt(parts[3]);
+            int y = Integer.parseInt(parts[4]);
             
             if (!isValidResourceType(resourceType)) {
                 gameTUI.showMessage("❌ Invalid resource type. Use: red, blue, green, yellow", TUIColors.BRIGHT_RED);
                 return;
             }
             
-            gameTUI.processCommand("addResources", resourceType, amount);
+            gameTUI.processCommand("addResources", x, y, resourceType, amount);
             gameTUI.showMessage("📦 Adding " + amount + " " + resourceType + " resources", TUIColors.BRIGHT_GREEN);
         } catch (NumberFormatException e) {
             gameTUI.showMessage("❌ Invalid amount. Use a number.", TUIColors.BRIGHT_RED);
@@ -1021,13 +1023,15 @@ public class TUITurnPane extends TUIGameStatePane {
         try {
             String resourceType = parts[1];
             int amount = Integer.parseInt(parts[2]);
+            int x = Integer.parseInt(parts[3]);
+            int y = Integer.parseInt(parts[4]);
             
             if (!isValidResourceType(resourceType)) {
                 gameTUI.showMessage("❌ Invalid resource type. Use: red, blue, green, yellow", TUIColors.BRIGHT_RED);
                 return;
             }
             
-            gameTUI.processCommand("removeResources", resourceType, amount);
+            gameTUI.processCommand("removeResources", x, y, resourceType, amount);
             gameTUI.showMessage("📦 Removing " + amount + " " + resourceType + " resources", TUIColors.BRIGHT_GREEN);
         } catch (NumberFormatException e) {
             gameTUI.showMessage("❌ Invalid amount. Use a number.", TUIColors.BRIGHT_RED);
