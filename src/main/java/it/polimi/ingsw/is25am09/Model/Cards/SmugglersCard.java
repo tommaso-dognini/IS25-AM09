@@ -237,7 +237,7 @@ public class SmugglersCard extends Card {
                         false,
                         player.getName(),
                         message -> {
-                            message.addModelUpdate("rarest", rarest);
+                            message.addModelUpdate("rarest", resource);
                         }
                 );
 
@@ -253,7 +253,7 @@ public class SmugglersCard extends Card {
                         })
                         .toList();
 
-                super.game.sendModelUpdate(update);
+
 //                super.game.sendConfirmMessage(player.getName(), "Available holds for resource " + resource + ":" + availableHoldsCoordinates);
                 System.out.println(availableHoldsCoordinates);
                 rarest = resource;
