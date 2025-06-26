@@ -297,7 +297,7 @@ public class SocketClientHandler implements VirtualViewSocket {
                     if (myConnectionIsActive) {
                                                 Player disconnectedPlayer = game.getGame().getPlayerByName(playerName);
                         if (disconnectedPlayer != null) {
-                            game.getGame().gameQuitGame(disconnectedPlayer);
+                            game.getGame().quitGame(disconnectedPlayer);
                             System.out.println("Player " + playerName + " disconnected from game " + currentGameId);
                         } else {
                             game.getGame().getObserverManager().removePlayerConnection(playerName);

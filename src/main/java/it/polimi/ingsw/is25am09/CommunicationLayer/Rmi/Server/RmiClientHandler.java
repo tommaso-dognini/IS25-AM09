@@ -229,7 +229,7 @@ public class RmiClientHandler implements VirtualView {
                     if (myConnectionIsActive) {
                                                 Player disconnectedPlayer = game.getGame().getPlayerByName(playerName);
                         if (disconnectedPlayer != null) {
-                            game.getGame().gameQuitGame(disconnectedPlayer);
+                            game.getGame().quitGame(disconnectedPlayer);
                             System.out.println("RMI Player " + playerName + " disconnected from game " + currentGameId);
                         } else {
                             game.getGame().getObserverManager().removePlayerConnection(playerName);
