@@ -1092,7 +1092,18 @@ public class GameTUI implements UI {
             Map<String, Map<String, Object>> otherShipBoards = (Map<String, Map<String, Object>>) localModel.get("other_ship_boards");
             otherShipBoards.putAll(castedValue);
         } else {
-            localModel.put(key, value);
+            if (key != null) {
+                if (value != null) {
+                    localModel.put(key, value);
+                } else {
+                    // Log del valore null per debug
+                    System.err.println("Warning: Received null value for key: " + key);
+                    // Rimuovi la chiave se esiste (invece di inserire null)
+                    localModel.remove(key);
+                }
+            } else {
+                System.err.println("Warning: Received null key in updateLocalModel");
+            }
         }
 
         // Notify current pane of updates

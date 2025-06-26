@@ -1011,12 +1011,24 @@ public class GameGUI extends Application implements UI {
     // Update local model
     private void updateLocalModel(String key, Object value) {
         // Update the value
-        if( key.equals("other_ship_boards") ){
+        if (key.equals("other_ship_boards")) {
             Map<String, Map<String, Object>> castedValue = (Map<String, Map<String, Object>>) value;
             Map<String, Map<String, Object>> otherShipBoards = (Map<String, Map<String, Object>>) localModel.get("other_ship_boards");
             otherShipBoards.putAll(castedValue);
+        } else {
+            if (key != null) {
+                if (value != null) {
+                    localModel.put(key, value);
+                } else {
+                    // Log del valore null per debug
+                    System.err.println("Warning: Received null value for key: " + key);
+                    // Rimuovi la chiave se esiste (invece di inserire null)
+                    localModel.remove(key);
+                }
+            } else {
+                System.err.println("Warning: Received null key in updateLocalModel");
+            }
         }
-        else localModel.put(key, value);
 
         // Process specific updates based on key
         Platform.runLater(() -> {

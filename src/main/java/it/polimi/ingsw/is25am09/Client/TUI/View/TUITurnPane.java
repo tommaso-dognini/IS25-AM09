@@ -541,8 +541,8 @@ public class TUITurnPane extends TUIGameStatePane {
                 return "• 'accept' - Accept smuggler's trade offer\n" +
                        "• 'decline' - Refuse smuggler interaction";
             case 2:
-                return "• 'removerare <x> <y>' - Remove rare goods at coordinates\n" +
-                       "Example: 'removerare 1 4'";
+                return "• 'removerare <x> <y> <quantity>' - Remove rare goods at coordinates\n" +
+                       "Example: 'removerare 1 4 1'";
             case 3:
                 return "• 'removebattcomp <x> <y>' - Remove battery from component\n" +
                        "Example: 'removebattcomp 2 3'";
@@ -927,10 +927,10 @@ public class TUITurnPane extends TUIGameStatePane {
                     }
                     break;
                 case "removerare":
-                    if (parts.length >= 3) {
+                    if (parts.length >= 4) {
                         handleRemoveRare(parts);
                     } else {
-                        gameTUI.showMessage("❌ Usage: removerare <x> <y>", TUIColors.BRIGHT_RED);
+                        gameTUI.showMessage("❌ Usage: removerare <x> <y> <quantity>", TUIColors.BRIGHT_RED);
                     }
                     break;
                 case "removebattcomp":
@@ -1064,7 +1064,8 @@ public class TUITurnPane extends TUIGameStatePane {
         try {
             int x = Integer.parseInt(parts[1]);
             int y = Integer.parseInt(parts[2]);
-            gameTUI.processCommand("removeRare", x, y);
+            int quantity = Integer.parseInt(parts[3]);
+            gameTUI.processCommand("removeRare", x, y, quantity);
             gameTUI.showMessage("💎 Rare goods removal command sent for position (" + x + ", " + y + ")", TUIColors.BRIGHT_GREEN);
         } catch (NumberFormatException e) {
             gameTUI.showMessage("❌ Invalid coordinates. Use numbers only.", TUIColors.BRIGHT_RED);
