@@ -34,7 +34,7 @@ public class SocketConnectionFactory implements ConnectionFactory {
     private boolean lobbyMode = true;
     private String gameId;
 
-    private static final long HEARTBEAT_INTERVAL_MS = 15000; // Invia heartbeat ogni 15 secondi
+    private static final long HEARTBEAT_INTERVAL_MS = 8000; // Invia heartbeat ogni 15 secondi
     private ScheduledExecutorService heartbeatSender;
     private final AtomicBoolean isConnected = new AtomicBoolean(false);
 

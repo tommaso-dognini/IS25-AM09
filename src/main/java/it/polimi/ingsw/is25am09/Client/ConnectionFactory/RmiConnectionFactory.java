@@ -30,7 +30,7 @@ public class RmiConnectionFactory implements ConnectionFactory {
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
 
     // Heartbeat configuration
-    private static final long HEARTBEAT_INTERVAL_MS = 15000; // Send heartbeat every 15 seconds
+    private static final long HEARTBEAT_INTERVAL_MS = 8000; // Send heartbeat every 15 seconds
 
     private final String host;
     private final int port;
