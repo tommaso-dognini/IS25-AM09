@@ -182,7 +182,7 @@ La valutazione si basa su:
 # 📚 Documentazione Tecnica
 
 ## 📖 Documentazione Completa
-- **[JavaDoc Completa](deliverables/javadoc.pdf)** - Documentazione completa delle API
+- **[JavaDoc Completa](deliverables/javadoc/it.polimi.ingsw.is25am09/module-summary.html)** - Documentazione completa delle API
 - **[Architettura del Sistema](deliverables/extra_doc/architecture.md)** - Design patterns e struttura
 - **[Comunicazione di Rete](deliverables/extra_doc/networking.md)** - Socket, RMI e protocolli
 - **[Gestione Thread](deliverables/extra_doc/threading.md)** - Architettura multi-thread
