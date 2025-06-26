@@ -7,6 +7,7 @@ package it.polimi.ingsw.is25am09.Model.PhysicalComponents;
 public class Dice extends PhysicalComponent{
     /** The number of faces on the dice */
     private final int numberOfFaces;
+    private boolean check = false;
 
     /**
      * Constructs a new Dice with a specified name, description, and number of faces.
@@ -25,7 +26,7 @@ public class Dice extends PhysicalComponent{
      *
      * @return a random integer between 1 and the number of faces, inclusive
      */
-    public int rollTheDice(){
+    public int rollTheDice() {
         return (int) (Math.random() * numberOfFaces) + 1;
     }
 }

@@ -161,15 +161,7 @@ public class AbandonedShipCard extends Card {
 
         this.getGame().getFlightBoard().moveRocket(player.getRocket(), -super.dayToUse);
 
-        GameUpdateMessage update = super.game.createUpdateWithBuilder(
-                "ADDED_COSMIC_CREDITS",
-                "New cosmic credits added",
-                false, // broadcast a tutti
-                player.getName(),
-                message -> {
-                    message.addModelUpdate("your_cosmic_credits", player.getNumCosmicCredits());
-                }
-        );
+        super.game.updateShipBoard(player);
 
         this.setUsed();
         super.getGame().setInternalState(-1);

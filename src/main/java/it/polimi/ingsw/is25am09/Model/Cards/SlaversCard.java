@@ -192,6 +192,7 @@ public class SlaversCard extends AdvancedEnemiesCard {
         if (getDefeated()) {
             player.setNumCosmicCredits(player.getNumCosmicCredits() + getNumCosmicCredits());
             this.getGame().getFlightBoard().moveRocket(player.getRocket(), -getDayToUse());
+            super.game.updateShipBoard(player);
             System.out.println("Reward accepted. Your total cosmic credits: " + player.getNumCosmicCredits());
             System.out.println("Your rocket position: lap: " + player.getRocket().getLap() + " position: " + game.getFlightBoard().getRocketPosition(player.getRocket()));
             this.game.setInternalState(-1);

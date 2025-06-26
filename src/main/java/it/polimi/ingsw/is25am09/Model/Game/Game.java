@@ -2518,7 +2518,7 @@ public class Game implements GameInterface, Serializable {
         map58.put(Side.WEST, 3);
         map58.put(Side.SOUTH, 1);
         map58.put(Side.EAST, 0);
-        c58 = new ShieldComponent(map58, "/images/tiles/GT-new_tiles_16_for web155.jpg", (gameLevel==1), Side.SOUTH);
+        c58 = new ShieldComponent(map58, "/images/tiles/GT-new_tiles_16_for web155.jpg", (gameLevel==1), Side.EAST);
         try {
             c58.leftRotate();
             c58.leftRotate();
@@ -2820,7 +2820,7 @@ public class Game implements GameInterface, Serializable {
         map58.put(Side.WEST, 3);
         map58.put(Side.SOUTH, 1);
         map58.put(Side.EAST, 0);
-        c58 = new ShieldComponent(map58, "/images/tiles/GT-new_tiles_16_for web155.jpg", (gameLevel==1), Side.SOUTH);
+        c58 = new ShieldComponent(map58, "/images/tiles/GT-new_tiles_16_for web155.jpg", (gameLevel==1), Side.EAST);
         try {
             c58.leftRotate();
             c58.leftRotate();

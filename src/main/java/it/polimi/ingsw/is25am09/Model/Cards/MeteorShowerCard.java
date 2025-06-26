@@ -208,7 +208,6 @@ public class MeteorShowerCard extends Card {
         if (getValidShots(shotIndex)) {
             if (((shotSide == Side.NORTH || shotSide == Side.SOUTH) && !board.isUsableCoordinates(getShotsDirections(shotIndex), -1))
                     || ((shotSide == Side.EAST || shotSide == Side.WEST) && !board.isUsableCoordinates(-1, getShotsDirections(shotIndex)))) {
-                super.game.sendConfirmMessage(player.getName(), " The current meteorite will hit in " + getShotsDirections(shotIndex) + ", direction " + shotSide);
                 List<ShipComponent> attackedList;
                 if ((shotSide == Side.NORTH || shotSide == Side.SOUTH)) {
                     try {
@@ -453,7 +452,7 @@ public class MeteorShowerCard extends Card {
                 ShipComponent shield = board.getComponent(coord[0], coord[1]);
 
                 if (shield.isSideProtected(shotSide) && board.getTotalBattery() > 0) {
-//                    super.game.sendConfirmMessage(player.getName(), " Shield founded in coordinate " + coord[0] + " " + coord[1] + ", you can activate it");
+                    super.game.sendConfirmMessage(player.getName(), " Shield founded in coordinate " + coord[0] + " " + coord[1] + ", you can activate it");
                     return shield;
                 }
             }

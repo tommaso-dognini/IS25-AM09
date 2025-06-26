@@ -333,13 +333,163 @@ public class ShipBoard implements java.io.Serializable {
             }
         }
 
-        if (centralCabin == null) {
-            throw new Exception("No central cabin found");
+        if (centralCabin != null) {
+            // Se c'è una cabina centrale, mantieni la parte che la contiene
+            int coord[] = getComponentCoordinates(centralCabin);
+            chooseIsolatedPart(coord[0], coord[1]);
+        } else {
+            // Se non c'è cabina centrale, mantieni la parte più grande (rimuovi quelle più piccole)
+            keepLargestIsolatedPart();
+        }
+    }
+
+    /**
+     * Trova tutte le parti isolate della nave e mantiene solo quella con il punteggio più alto,
+     * rimuovendo tutte le altre parti. Il punteggio è calcolato come:
+     * abitanti + merci + batterie + numero di componenti
+     *
+     * IMPORTANTE: Privilegia sempre le parti che contengono almeno un abitante.
+     * Solo se nessuna parte ha abitanti, considera tutte le parti.
+     */
+    private void keepLargestIsolatedPart() throws Exception {
+        // Trova tutte le parti isolate
+        List<List<ShipComponent>> isolatedParts = findAllIsolatedParts();
+
+        if (isolatedParts.size() <= 1) {
+            // Non ci sono parti isolate, non fare nulla
+            return;
         }
 
-        int coord[] = getComponentCoordinates(centralCabin);
+        // Separa le parti con abitanti da quelle senza
+        List<List<ShipComponent>> partsWithInhabitants = new ArrayList<>();
+        List<List<ShipComponent>> partsWithoutInhabitants = new ArrayList<>();
 
-        chooseIsolatedPart(coord[0], coord[1]);
+        for (List<ShipComponent> part : isolatedParts) {
+            if (hasInhabitants(part)) {
+                partsWithInhabitants.add(part);
+            } else {
+                partsWithoutInhabitants.add(part);
+            }
+        }
+
+        List<ShipComponent> bestPart = null;
+
+        // Se ci sono parti con abitanti, scegli tra quelle
+        if (!partsWithInhabitants.isEmpty()) {
+            int maxScore = -1;
+            for (List<ShipComponent> part : partsWithInhabitants) {
+                int score = calculatePartScore(part);
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestPart = part;
+                }
+            }
+        } else {
+            // Se nessuna parte ha abitanti, scegli quella con il punteggio più alto tra tutte
+            int maxScore = -1;
+            for (List<ShipComponent> part : partsWithoutInhabitants) {
+                int score = calculatePartScore(part);
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestPart = part;
+                }
+            }
+        }
+
+        // Rimuovi tutte le parti tranne quella scelta
+        if (bestPart != null) {
+            for (int i = 0; i < height; i++) {
+                for (int j = 0; j < width; j++) {
+                    if (grid[i][j] != null && !bestPart.contains(grid[i][j])) {
+                        addComponentToSlushPile(grid[i][j]);
+                        grid[i][j] = null;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Verifica se una parte contiene almeno un abitante.
+     *
+     * @param part La lista di componenti della parte
+     * @return true se la parte contiene almeno un abitante, false altrimenti
+     */
+    private boolean hasInhabitants(List<ShipComponent> part) {
+        for (ShipComponent component : part) {
+            if (component.getType() == ShipComponentType.CABIN) {
+                if (component.getInhabitants() != null && !component.getInhabitants().isEmpty()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Calcola il punteggio di una parte isolata.
+     * Punteggio = abitanti + merci + batterie + numero di componenti
+     *
+     * @param part La lista di componenti della parte isolata
+     * @return Il punteggio totale della parte
+     */
+    private int calculatePartScore(List<ShipComponent> part) {
+        int score = 0;
+
+        // Conta il numero di componenti (ognuno vale 1)
+        score += part.size();
+
+        // Conta gli abitanti (ognuno vale 1)
+        for (ShipComponent component : part) {
+            if (component.getType() == ShipComponentType.CABIN) {
+                if (component.getInhabitants() != null) {
+                    score += component.getInhabitants().size();
+                }
+            }
+        }
+
+        // Conta le batterie (ognuna vale 1)
+        for (ShipComponent component : part) {
+            if (component.getType() == ShipComponentType.ENERGY_HOLDER) {
+                score += component.getNumOfBatteries();
+            }
+        }
+
+        // Conta le merci/risorse (ognuna vale 1)
+        for (ShipComponent component : part) {
+            if (component.getType() == ShipComponentType.HOLD) {
+                Map<ResourceType, Integer> resources = component.getResourceMap();
+                if (resources != null && !resources.isEmpty()) {
+                    for (Integer quantity : resources.values()) {
+                        score += quantity;
+                    }
+                }
+            }
+        }
+
+        return score;
+    }
+
+    /**
+     * Trova tutte le parti isolate della nave.
+     *
+     * @return Una lista di liste, dove ogni lista interna contiene i componenti di una parte isolata
+     */
+    private List<List<ShipComponent>> findAllIsolatedParts() throws Exception {
+        List<List<ShipComponent>> parts = new ArrayList<>();
+        Set<ShipComponent> visited = new HashSet<>();
+
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                if (grid[i][j] != null && !visited.contains(grid[i][j])) {
+                    List<ShipComponent> part = getAllConnectedComponents(j, i);
+                    parts.add(part);
+                    visited.addAll(part);
+                }
+            }
+        }
+
+        return parts;
     }
 
     /**
