@@ -78,8 +78,11 @@ public class Deck implements Serializable {
 
         // testing purpose
 
-         while(!this.game.getCurrentCard().getName().equals("Smugglers") &&
-                 !this.game.getCurrentCard().getName().equals("Planets")) {
+         while(!this.game.getCurrentCard().getName().equals("Slavers") &&
+                 !this.game.getCurrentCard().getName().equals("MeteorShower") &&
+                 !this.game.getCurrentCard().getName().equals("AbandonedShip") &&
+                 !this.game.getCurrentCard().getName().equals("AbandonedStation") &&
+                 !this.game.getCurrentCard().getName().equals("Pirates")) {
              if (cards.isEmpty()) {
                  throw new Exception("Deck is empty");
              }
