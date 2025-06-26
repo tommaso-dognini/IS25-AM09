@@ -8,10 +8,19 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The type Tui waiting pane.
+ */
 public class TUIWaitingPane extends TUIGameStatePane {
     private boolean startButtonEnabled = false;
 
 
+    /**
+     * Instantiates a new Tui waiting pane.
+     *
+     * @param gameTUI      the game tui
+     * @param inputHandler the input handler
+     */
     public TUIWaitingPane(GameTUI gameTUI, GlobalInputHandler inputHandler) {
         super(gameTUI, inputHandler);
     }

@@ -14,6 +14,9 @@ import javafx.scene.paint.Stop;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
+/**
+ * The type Inhabitants placing pane.
+ */
 public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoard {
     private final ShipBoardView shipBoardView;
     private final Button finishButton;
@@ -25,6 +28,11 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
     private final Button placeInhabitantButton;
 
 
+    /**
+     * Instantiates a new Inhabitants placing pane.
+     *
+     * @param gameGUI the game gui
+     */
     public InhabitantsPlacingPane(GameGUI gameGUI) {
         super(gameGUI);
 
@@ -320,9 +328,6 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
         }
     }
 
-    /**
-     * Aggiorna le opzioni della ComboBox basandosi sul game_level
-     */
     private void updateInhabitantTypeOptions() {
         String currentSelection = inhabitantTypeCombo.getValue();
         int gameLevel = getGameLevel();
@@ -347,10 +352,6 @@ public class InhabitantsPlacingPane extends GameStatePane implements HasShipBoar
         }
     }
 
-    /**
-     * Ottiene il game_level dal modello locale
-     * Assumendo che sia accessibile tramite gameGUI o il modello
-     */
     private int getGameLevel() {
         return (Integer) this.gameGUI.getLocalModel().getOrDefault("game_level", 2);
 

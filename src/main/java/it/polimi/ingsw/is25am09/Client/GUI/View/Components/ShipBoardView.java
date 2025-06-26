@@ -22,6 +22,9 @@ import javafx.scene.text.Text;
 import java.io.InputStream;
 import java.util.*;
 
+/**
+ * The type Ship board view.
+ */
 public class ShipBoardView extends BorderPane {
     private final GameGUI gameGUI;
     private final Canvas canvas;
@@ -58,6 +61,12 @@ public class ShipBoardView extends BorderPane {
 
     private Label cosmicCreditsLabel;
 
+    /**
+     * Instantiates a new Ship board view.
+     *
+     * @param gameGUI    the game gui
+     * @param playerName the player name
+     */
     public ShipBoardView(GameGUI gameGUI, String playerName) {
         this.gameGUI = gameGUI;
         this.player = playerName;
@@ -186,6 +195,9 @@ public class ShipBoardView extends BorderPane {
         return label;
     }
 
+    /**
+     * Update view.
+     */
     public void updateView() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
 
@@ -974,6 +986,11 @@ public class ShipBoardView extends BorderPane {
                 !"UNUSABLE".equals(cellTypes.get(y).get(x));
     }
 
+    /**
+     * Mark invalid cells.
+     *
+     * @param points the points
+     */
     public void markInvalidCells(List<Point> points) {
         if (isDynamicallyCurrentPlayer()) {
             invalidCells.clear();
@@ -982,7 +999,10 @@ public class ShipBoardView extends BorderPane {
         }
     }
 
-    // Add a method to clear invalid cell highlights
+    /**
+     * Clear invalid cells.
+     */
+// Add a method to clear invalid cell highlights
     public void clearInvalidCells() {
         if (isDynamicallyCurrentPlayer()) {
             invalidCells.clear();
@@ -1223,10 +1243,25 @@ public class ShipBoardView extends BorderPane {
     }
 
 
+    /**
+     * The type Point.
+     */
     public static class Point {
+        /**
+         * The X.
+         */
         public final int x;
+        /**
+         * The Y.
+         */
         public final int y;
 
+        /**
+         * Instantiates a new Point.
+         *
+         * @param x the x
+         * @param y the y
+         */
         public Point(int x, int y) {
             this.x = x;
             this.y = y;

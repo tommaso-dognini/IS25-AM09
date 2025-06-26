@@ -32,6 +32,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * The type Gui lobby interface.
+ */
 public class GUILobbyInterface {
     private final VirtualServer server;
     private String selectedGameId;
@@ -49,6 +52,12 @@ public class GUILobbyInterface {
     private final List<Node> animatedElements = new ArrayList<>();
     private ParallelTransition animation;
 
+    /**
+     * Instantiates a new Gui lobby interface.
+     *
+     * @param server  the server
+     * @param gameGUI the game gui
+     */
     public GUILobbyInterface(VirtualServer server, GameGUI gameGUI) {
         this.server = server;
         this.selectedGameId = null;
@@ -56,6 +65,12 @@ public class GUILobbyInterface {
         this.resultFuture = new CompletableFuture<>();
     }
 
+    /**
+     * Show lobby completable future.
+     *
+     * @param primaryStage the primary stage
+     * @return the completable future
+     */
     public CompletableFuture<String> showLobby(Stage primaryStage) {
         Platform.runLater(() -> {
             initializeUI(primaryStage);
@@ -122,6 +137,11 @@ public class GUILobbyInterface {
         return new Background(new BackgroundFill(gradient, CornerRadii.EMPTY, Insets.EMPTY));
     }
 
+    /**
+     * Gets selected game id.
+     *
+     * @return the selected game id
+     */
     public String getSelectedGameId() {
         return selectedGameId;
     }
@@ -700,6 +720,11 @@ public class GUILobbyInterface {
         }
     }
 
+    /**
+     * Handle lobby response.
+     *
+     * @param message the message
+     */
     public void handleLobbyResponse(String message) {
         Platform.runLater(() -> {
             if (message.startsWith("GAMES_LIST:")) {
@@ -859,6 +884,9 @@ public class GUILobbyInterface {
         }
     }
 
+    /**
+     * Cleanup.
+     */
     public void cleanup() {
         if (animation != null) {
             animation.stop();

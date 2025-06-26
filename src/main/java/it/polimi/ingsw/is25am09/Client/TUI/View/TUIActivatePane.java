@@ -9,6 +9,9 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * The type Tui activate pane.
+ */
 public class TUIActivatePane extends TUIGameStatePane {
     private final TUIGameViewManager viewManager;
     // Maps to store components that need activation (matching GUI implementation)
@@ -17,6 +20,12 @@ public class TUIActivatePane extends TUIGameStatePane {
     private int enginePower = 0;
     private int firePower = 0;
 
+    /**
+     * Instantiates a new Tui activate pane.
+     *
+     * @param gameTUI      the game tui
+     * @param inputHandler the input handler
+     */
     public TUIActivatePane(GameTUI gameTUI, GlobalInputHandler inputHandler) {
         super(gameTUI, inputHandler);
         this.viewManager = new TUIGameViewManager(gameTUI);

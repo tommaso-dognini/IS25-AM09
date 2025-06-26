@@ -8,11 +8,19 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The type Tui assembling board view.
+ */
 public class TUIAssemblingBoardView extends TUIGameViewManager.TUIComponentView {
     private List<Map<String, Object>> flippedComponents;
     private int unflippedCount = 0;
     private int gridSize = 0;
 
+    /**
+     * Instantiates a new Tui assembling board view.
+     *
+     * @param gameTUI the game tui
+     */
     public TUIAssemblingBoardView(GameTUI gameTUI) {
         super(gameTUI);
     }

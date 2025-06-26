@@ -53,6 +53,13 @@ public class GameMessage implements Serializable{
         this.parameters = new HashMap<>();
     }
 
+    /**
+     * Instantiates a new Game message.
+     *
+     * @param action   the action
+     * @param gameId   the game id
+     * @param clientId the client id
+     */
     public GameMessage(String action, String gameId, String clientId) {
         this.action = action;
         this.gameId = gameId;
@@ -69,6 +76,11 @@ public class GameMessage implements Serializable{
         return gameId;
     }
 
+    /**
+     * Gets game level.
+     *
+     * @return the game level
+     */
     public int getGameLevel() {
         return parameters.containsKey("gameLevel") ? (int) parameters.get("gameLevel") : 0;
     }
@@ -214,6 +226,11 @@ public class GameMessage implements Serializable{
         return value != null ? value.toString() : null;
     }
 
+    /**
+     * Gets client id.
+     *
+     * @return the client id
+     */
     public String getClientId() {
         return clientId;
     }

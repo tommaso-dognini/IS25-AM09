@@ -8,9 +8,17 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The type Tui booked components view.
+ */
 public class TUIBookedComponentsView extends TUIGameViewManager.TUIComponentView {
     private List<Map<String, Object>> bookedComponents;
 
+    /**
+     * Instantiates a new Tui booked components view.
+     *
+     * @param gameTUI the game tui
+     */
     public TUIBookedComponentsView(GameTUI gameTUI) {
         super(gameTUI);
     }

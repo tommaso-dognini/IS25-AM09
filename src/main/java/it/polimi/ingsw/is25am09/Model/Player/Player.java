@@ -57,11 +57,21 @@ public class Player implements Serializable {
         }
     }
 
+    /**
+     * Sets leaved.
+     *
+     * @param leaved the leaved
+     */
     public void setLeaved(boolean leaved) {
         this.leaved = leaved;
     }
 
 
+    /**
+     * Gets leaved.
+     *
+     * @return the leaved
+     */
     public boolean getLeaved() {
         return this.leaved;
     }

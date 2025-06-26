@@ -31,6 +31,9 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * The type Login dialog.
+ */
 public class LoginDialog {
     private final Dialog<String> dialog;
     private final TextField nameField;
@@ -38,6 +41,9 @@ public class LoginDialog {
     private final List<Node> animatedElements = new ArrayList<>();
     private ParallelTransition animation;
 
+    /**
+     * Instantiates a new Login dialog.
+     */
     public LoginDialog() {
         dialog = new Dialog<>();
         dialog.setTitle("Galaxy Trucker - Login");
@@ -485,6 +491,11 @@ public class LoginDialog {
         return field;
     }
 
+    /**
+     * Show and wait optional.
+     *
+     * @return the optional
+     */
     public Optional<String> showAndWait() {
         Optional<String> result = dialog.showAndWait();
         // Clean up animations

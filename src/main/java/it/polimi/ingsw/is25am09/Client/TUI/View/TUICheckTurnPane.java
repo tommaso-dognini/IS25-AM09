@@ -5,8 +5,17 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.GlobalInputHandler;
 import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIColors;
 import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 
+/**
+ * The type Tui check turn pane.
+ */
 public class TUICheckTurnPane extends TUIGameStatePane {
 
+    /**
+     * Instantiates a new Tui check turn pane.
+     *
+     * @param gameTUI      the game tui
+     * @param inputHandler the input handler
+     */
     public TUICheckTurnPane(GameTUI gameTUI, GlobalInputHandler inputHandler) {
         super(gameTUI, inputHandler);
     }

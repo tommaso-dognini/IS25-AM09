@@ -7,9 +7,18 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 
 import java.util.*;
 
+/**
+ * The type Tui reward pane.
+ */
 public class TUIRewardPane extends TUIGameStatePane {
     private boolean hasVoted = false;
 
+    /**
+     * Instantiates a new Tui reward pane.
+     *
+     * @param gameTUI      the game tui
+     * @param inputHandler the input handler
+     */
     public TUIRewardPane(GameTUI gameTUI, GlobalInputHandler inputHandler) {
         super(gameTUI, inputHandler);
     }

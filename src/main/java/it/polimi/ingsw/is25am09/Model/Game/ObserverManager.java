@@ -370,6 +370,11 @@ public class ObserverManager implements Serializable {
         System.out.println("ObserverManager cleanup complete for game: " + gameId);
     }
 
+    /**
+     * Gets connections.
+     *
+     * @return the connections
+     */
     public List<VirtualView> getConnections() {
         return connections;
     }

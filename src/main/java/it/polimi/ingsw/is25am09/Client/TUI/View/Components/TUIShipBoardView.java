@@ -9,6 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
+/**
+ * The type Tui ship board view.
+ */
 public class TUIShipBoardView extends TUIGameViewManager.TUIComponentView {
     private final String player;
     private Map<String, Object> shipBoardData;
@@ -17,6 +20,12 @@ public class TUIShipBoardView extends TUIGameViewManager.TUIComponentView {
     private int gridWidth = 0;
     private int gridHeight = 0;
 
+    /**
+     * Instantiates a new Tui ship board view.
+     *
+     * @param gameTUI    the game tui
+     * @param playerName the player name
+     */
     public TUIShipBoardView(GameTUI gameTUI, String playerName) {
         super(gameTUI);
         this.player = playerName;

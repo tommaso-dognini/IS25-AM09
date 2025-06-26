@@ -25,6 +25,9 @@ import javafx.util.Pair;
 
 import java.util.*;
 
+/**
+ * The type Assembling pane.
+ */
 public class AssemblingPane extends GameStatePane implements HasShipBoard {
     // PopUp views manager
     private final GameViewManager viewManager;
@@ -36,6 +39,11 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
     private final List<Node> animatedElements = new ArrayList<>();
     private ParallelTransition animation;
 
+    /**
+     * Instantiates a new Assembling pane.
+     *
+     * @param gameGUI the game gui
+     */
     public AssemblingPane(GameGUI gameGUI) {
         super(gameGUI);
 
@@ -372,10 +380,18 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         viewManager.showView("assemblingBoard");
     }
 
+    /**
+     * Open ship board.
+     */
     public void openShipBoard() {
         viewManager.showView("shipBoard");
     }
 
+    /**
+     * Gets view manager.
+     *
+     * @return the view manager
+     */
     public GameViewManager getViewManager() {
         return viewManager;
     }
@@ -909,6 +925,9 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         return dialog;
     }
 
+    /**
+     * Cleanup.
+     */
     public void cleanup() {
         if (animation != null) {
             animation.stop();
@@ -924,20 +943,42 @@ public class AssemblingPane extends GameStatePane implements HasShipBoard {
         private final B second;
         private final C third;
 
+        /**
+         * Instantiates a new Triple.
+         *
+         * @param first  the first
+         * @param second the second
+         * @param third  the third
+         */
         public Triple(A first, B second, C third) {
             this.first = first;
             this.second = second;
             this.third = third;
         }
 
+        /**
+         * Gets first.
+         *
+         * @return the first
+         */
         public A getFirst() {
             return first;
         }
 
+        /**
+         * Gets second.
+         *
+         * @return the second
+         */
         public B getSecond() {
             return second;
         }
 
+        /**
+         * Gets third.
+         *
+         * @return the third
+         */
         public C getThird() {
             return third;
         }

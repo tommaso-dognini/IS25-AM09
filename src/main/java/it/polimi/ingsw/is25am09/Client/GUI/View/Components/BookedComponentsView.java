@@ -24,6 +24,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The type Booked components view.
+ */
 public class BookedComponentsView extends BorderPane {
     private final GameGUI gameGUI;
     private final VBox componentsBox;
@@ -34,6 +37,11 @@ public class BookedComponentsView extends BorderPane {
     // Cache for loaded images
     private final Map<String, Image> imageCache = new HashMap<>();
 
+    /**
+     * Instantiates a new Booked components view.
+     *
+     * @param gameGUI the game gui
+     */
     public BookedComponentsView(GameGUI gameGUI) {
         this.gameGUI = gameGUI;
 
@@ -92,6 +100,9 @@ public class BookedComponentsView extends BorderPane {
         setTop(titlePane);
     }
 
+    /**
+     * Update view.
+     */
     public void updateView() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
         bookedComponents = (List<Map<String, Object>>) localModel.get("your_booked_components");

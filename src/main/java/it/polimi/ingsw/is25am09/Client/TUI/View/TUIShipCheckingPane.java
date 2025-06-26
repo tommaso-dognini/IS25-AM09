@@ -10,12 +10,21 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * The type Tui ship checking pane.
+ */
 public class TUIShipCheckingPane extends TUIGameStatePane {
     private final TUIGameViewManager viewManager;
     private String currentErrorMessage = "";
     private List<Point> invalidPoints = new ArrayList<>();
     private boolean hasDisconnectedComponents = false;
 
+    /**
+     * Instantiates a new Tui ship checking pane.
+     *
+     * @param gameTUI      the game tui
+     * @param inputHandler the input handler
+     */
     public TUIShipCheckingPane(GameTUI gameTUI, GlobalInputHandler inputHandler) {
         super(gameTUI, inputHandler);
         this.viewManager = new TUIGameViewManager(gameTUI);
@@ -313,11 +322,26 @@ public class TUIShipCheckingPane extends TUIGameStatePane {
         }
     }
 
-    // Helper class for coordinates
+    /**
+     * The type Point.
+     */
+// Helper class for coordinates
     public static class Point {
+        /**
+         * The X.
+         */
         public final int x;
+        /**
+         * The Y.
+         */
         public final int y;
 
+        /**
+         * Instantiates a new Point.
+         *
+         * @param x the x
+         * @param y the y
+         */
         public Point(int x, int y) {
             this.x = x;
             this.y = y;

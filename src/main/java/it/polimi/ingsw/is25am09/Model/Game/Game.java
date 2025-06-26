@@ -80,6 +80,7 @@ public class Game implements GameInterface, Serializable {
      *
      * @param gameId      the game id
      * @param gameManager the game manager
+     * @param gameLevel   the game level
      */
     public Game(String gameId, GameManager gameManager, int gameLevel) {
         this.allPlayers = new ArrayList<>();
@@ -1850,11 +1851,6 @@ public class Game implements GameInterface, Serializable {
         return this.availableResourceMap;
     }
 
-    /**
-     * Gets game level.
-     *
-     * @return the game level
-     */
     @Override
     public int getGameLevel() {
         return this.gameLevel;

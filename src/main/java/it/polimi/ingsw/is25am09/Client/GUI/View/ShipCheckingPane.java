@@ -19,6 +19,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * The type Ship checking pane.
+ */
 public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
     private final ShipBoardView shipBoardView;
     private final Label errorMessageLabel;
@@ -31,6 +34,11 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
     private final Button removeComponentButton;
 
 
+    /**
+     * Instantiates a new Ship checking pane.
+     *
+     * @param gameGUI the game gui
+     */
     public ShipCheckingPane(GameGUI gameGUI) {
         super(gameGUI);
 
@@ -269,6 +277,9 @@ public class ShipCheckingPane extends GameStatePane implements HasShipBoard {
         }
     }
 
+    /**
+     * Clear invalid cells.
+     */
     public void clearInvalidCells() {
         shipBoardView.clearInvalidCells();
         errorContainer.setVisible(false);

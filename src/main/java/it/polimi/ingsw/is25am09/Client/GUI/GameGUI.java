@@ -25,6 +25,9 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
+/**
+ * The type Game gui.
+ */
 public class GameGUI extends Application implements UI {
     private final CommandProcessor commandProcessor;
     private String playerName;
@@ -66,14 +69,27 @@ public class GameGUI extends Application implements UI {
     private String tempPlayerName;
     private String connectionId;
 
+    /**
+     * Test set internal state.
+     *
+     * @param i the
+     */
     public void testSetInternalState(int i) {
         this.internalState = i;
     }
 
+    /**
+     * Sets connection factory.
+     *
+     * @param factory the factory
+     */
     public void setConnectionFactory(ConnectionFactory factory) {
         this.connectionFactoryToUse = factory;
     }
 
+    /**
+     * Instantiates a new Game gui.
+     */
     public GameGUI() {
         this.commandProcessor = new CommandProcessor();
         this.running = false;
@@ -96,10 +112,21 @@ public class GameGUI extends Application implements UI {
     }
 
 
+    /**
+     * Sets game id.
+     *
+     * @param gameId the game id
+     */
     public void setGameId(String gameId) {
         this.gameId = gameId;
     }
 
+    /**
+     * Clean error message string.
+     *
+     * @param message the message
+     * @return the string
+     */
     public String cleanErrorMessage(String message) {
         if (message == null || message.trim().isEmpty()) {
             return "Connection error occurred";
@@ -238,6 +265,11 @@ public class GameGUI extends Application implements UI {
         scrollPane.setFitToWidth(true);
     }
 
+    /**
+     * Gets pending ship error message.
+     *
+     * @return the pending ship error message
+     */
     public String getPendingShipErrorMessage() {
         String message = pendingShipErrorMessage;
         pendingShipErrorMessage = null;
@@ -435,11 +467,18 @@ public class GameGUI extends Application implements UI {
     }
 
 
-
+    /**
+     * Gets current card image.
+     *
+     * @return the current card image
+     */
     public String getCurrentCardImage() {
         return this.currentCardImage;
     }
 
+    /**
+     * Show login dialog and wait for confirmation.
+     */
     public void showLoginDialogAndWaitForConfirmation() {
         Platform.runLater(() -> {
             try {
@@ -567,6 +606,12 @@ public class GameGUI extends Application implements UI {
         }).start();
     }
 
+    /**
+     * Process command.
+     *
+     * @param action the action
+     * @param params the params
+     */
     public void processCommand(String action, Object... params) {
         GameMessage message = commandProcessor.createMessage(action, playerName, params);
         if (message != null) {
@@ -574,6 +619,11 @@ public class GameGUI extends Application implements UI {
         }
     }
 
+    /**
+     * Process message.
+     *
+     * @param message the message
+     */
     public void processMessage(GameMessage message) {
         if (message == null) return;
 
@@ -642,6 +692,11 @@ public class GameGUI extends Application implements UI {
         }
     }
 
+    /**
+     * Show update.
+     *
+     * @param update the update
+     */
     public void showUpdate(Object update) {
         if (update instanceof String) {
             String jsonMessage = (String) update;
@@ -667,10 +722,20 @@ public class GameGUI extends Application implements UI {
         }
     }
 
+    /**
+     * Gets connection id.
+     *
+     * @return the connection id
+     */
     public String getConnectionId() {
         return connectionId;
     }
 
+    /**
+     * Sets connection id.
+     *
+     * @param connectionId the connection id
+     */
     public void setConnectionId(String connectionId) {
         System.err.println("Setting connectionId: " + connectionId);
         this.connectionId = connectionId;
@@ -700,20 +765,40 @@ public class GameGUI extends Application implements UI {
         }
     }
 
+    /**
+     * Gets player name.
+     *
+     * @return the player name
+     */
     public String getPlayerName() {
         // Durante la registrazione, ritorna tempPlayerName se playerName non è ancora confermato
         return playerName != null ? playerName : tempPlayerName;
     }
 
+    /**
+     * Gets update queue.
+     *
+     * @return the update queue
+     */
     public ServerUpdateQueue getUpdateQueue() {
         return updateQueue;
     }
 
+    /**
+     * Sets update queue.
+     *
+     * @param updateQueue the update queue
+     */
     public void setUpdateQueue(ServerUpdateQueue updateQueue) {
         this.updateQueue = updateQueue;
     }
 
-    // Methods to handle state updates
+    /**
+     * On game state changed.
+     *
+     * @param newState the new state
+     */
+// Methods to handle state updates
     public void onGameStateChanged(String newState) {
         try {
             this.currentState = newState;
@@ -729,17 +814,33 @@ public class GameGUI extends Application implements UI {
         }
     }
 
+    /**
+     * On current player changed.
+     *
+     * @param newPlayer the new player
+     */
     public void onCurrentPlayerChanged(String newPlayer) {
         this.currentPlayer = newPlayer;
         Platform.runLater(() -> statusPanel.updateStatus());
     }
 
+    /**
+     * On current card changed.
+     *
+     * @param newCard      the new card
+     * @param newCardImage the new card image
+     */
     public void onCurrentCardChanged(String newCard, String newCardImage) {
         this.currentCard = newCard;
         this.currentCardImage = newCardImage;
         Platform.runLater(() -> statusPanel.updateStatus());
     }
 
+    /**
+     * On internal state changed.
+     *
+     * @param newInternalState the new internal state
+     */
     public void onInternalStateChanged(int newInternalState) {
         this.internalState = newInternalState;
         Platform.runLater(() -> statusPanel.updateStatus());
@@ -1085,7 +1186,12 @@ public class GameGUI extends Application implements UI {
         });
     }
 
-    // In GameGUI class
+    /**
+     * Gets game pane.
+     *
+     * @return the game pane
+     */
+// In GameGUI class
     public MainGamePane getGamePane() {
         return gamePane;
     }
@@ -1271,27 +1377,57 @@ public class GameGUI extends Application implements UI {
         }
     }
 
-    // Getters for use by panels
+    /**
+     * Gets local model.
+     *
+     * @return the local model
+     */
+// Getters for use by panels
     public Map<String, Object> getLocalModel() {
         return Collections.unmodifiableMap(localModel);
     }
 
+    /**
+     * Gets current state.
+     *
+     * @return the current state
+     */
     public String getCurrentState() {
         return currentState;
     }
 
+    /**
+     * Gets current player.
+     *
+     * @return the current player
+     */
     public String getCurrentPlayer() {
         return currentPlayer;
     }
 
+    /**
+     * Gets current card.
+     *
+     * @return the current card
+     */
     public String getCurrentCard() {
         return currentCard;
     }
 
+    /**
+     * Gets internal state.
+     *
+     * @return the internal state
+     */
     public int getInternalState() {
         return internalState;
     }
 
+    /**
+     * Is current player boolean.
+     *
+     * @return the boolean
+     */
     public boolean isCurrentPlayer() {
         String nameToCheck = playerName != null ? playerName : tempPlayerName;
         return nameToCheck != null && nameToCheck.equals(currentPlayer);
@@ -1396,19 +1532,37 @@ public class GameGUI extends Application implements UI {
         return validActions;
     }
 
+    /**
+     * Show error.
+     *
+     * @param errorMessage the error message
+     */
     public void showError(String errorMessage) {
         DialogHelper.showErrorDialog("Error", errorMessage);
     }
 
+    /**
+     * The entry point of application.
+     *
+     * @param args the input arguments
+     */
     public static void main(String[] args) {
         AppLauncher.main(args);
     }
 
+    /**
+     * Gets primary stage.
+     *
+     * @return the primary stage
+     */
     public Window getPrimaryStage() {
         return primaryStage;
     }
 
-    // Aggiungi questo metodo alla classe GameGUI
+    /**
+     * Update ui for game level.
+     */
+// Aggiungi questo metodo alla classe GameGUI
     public void updateUIForGameLevel() {
         Map<String, Object> localModel = getLocalModel();
         int gameLevel = (Integer) localModel.getOrDefault("game_level", 2);

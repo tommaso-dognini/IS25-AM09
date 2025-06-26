@@ -30,11 +30,29 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The type Pop up view.
+ */
 public abstract class PopUpView {
+    /**
+     * The Game gui.
+     */
     protected final GameGUI gameGUI;
+    /**
+     * The Popup stage.
+     */
     protected final Stage popupStage;
+    /**
+     * The Root.
+     */
     protected final BorderPane root;
 
+    /**
+     * Instantiates a new Pop up view.
+     *
+     * @param gameGUI the game gui
+     * @param title   the title
+     */
     public PopUpView(GameGUI gameGUI, String title) {
         this.gameGUI = gameGUI;
 
@@ -68,6 +86,11 @@ public abstract class PopUpView {
         );
     }
 
+    /**
+     * Create space background background.
+     *
+     * @return the background
+     */
     protected Background createSpaceBackground() {
         // Sfondo con gradiente spaziale
         Stop[] stops = new Stop[] {
@@ -80,6 +103,12 @@ public abstract class PopUpView {
         return new Background(new BackgroundFill(gradient, new CornerRadii(15), Insets.EMPTY));
     }
 
+    /**
+     * Create title bar h box.
+     *
+     * @param title the title
+     * @return the h box
+     */
     protected HBox createTitleBar(String title) {
         HBox titleBar = new HBox();
         titleBar.setAlignment(Pos.CENTER_LEFT);
@@ -143,6 +172,11 @@ public abstract class PopUpView {
         return titleBar;
     }
 
+    /**
+     * Make view draggable.
+     *
+     * @param node the node
+     */
     protected void makeViewDraggable(Node node) {
         final Delta dragDelta = new Delta();
 
@@ -159,25 +193,48 @@ public abstract class PopUpView {
         });
     }
 
+    /**
+     * Update view.
+     */
     public abstract void updateView();
 
+    /**
+     * Show.
+     */
     public void show() {
         updateView();
         popupStage.show();
     }
 
+    /**
+     * Close.
+     */
     public void close() {
         popupStage.close();
     }
 
     private static class Delta {
-        double x, y;
+        /**
+         * The X.
+         */
+        double x, /**
+         * The Y.
+         */
+        y;
     }
 }
 
+/**
+ * The type Assembling board pop up.
+ */
 class AssemblingBoardPopUp extends PopUpView {
     private final AssemblingBoardView assemblingBoardView;
 
+    /**
+     * Instantiates a new Assembling board pop up.
+     *
+     * @param gameGUI the game gui
+     */
     public AssemblingBoardPopUp(GameGUI gameGUI) {
         super(gameGUI, "COMPONENTS DEPOT");
 
@@ -202,9 +259,17 @@ class AssemblingBoardPopUp extends PopUpView {
     }
 }
 
+/**
+ * The type Ship board pop up.
+ */
 class ShipBoardPopUp extends PopUpView {
     private final ShipBoardView shipBoardView;
 
+    /**
+     * Instantiates a new Ship board pop up.
+     *
+     * @param gameGUI the game gui
+     */
     public ShipBoardPopUp(GameGUI gameGUI) {
         super(gameGUI, "YOUR SPACECRAFT");
 
@@ -229,9 +294,17 @@ class ShipBoardPopUp extends PopUpView {
     }
 }
 
+/**
+ * The type Booked components pop up.
+ */
 class BookedComponentsPopUp extends PopUpView {
     private final BookedComponentsView bookedComponentsView;
 
+    /**
+     * Instantiates a new Booked components pop up.
+     *
+     * @param gameGUI the game gui
+     */
     public BookedComponentsPopUp(GameGUI gameGUI) {
         super(gameGUI, "BOOKED COMPONENTS");
 
@@ -256,9 +329,17 @@ class BookedComponentsPopUp extends PopUpView {
     }
 }
 
+/**
+ * The type Handled component pop up.
+ */
 class HandledComponentPopUp extends PopUpView {
     private final HandledComponentView handledComponentView;
 
+    /**
+     * Instantiates a new Handled component pop up.
+     *
+     * @param gameGUI the game gui
+     */
     public HandledComponentPopUp(GameGUI gameGUI) {
         super(gameGUI, "HANDLED COMPONENT");
 
@@ -283,9 +364,18 @@ class HandledComponentPopUp extends PopUpView {
     }
 }
 
+/**
+ * The type Status info pop up.
+ */
 class StatusInfoPopUp extends PopUpView {
     private final VBox contentBox;
 
+    /**
+     * Instantiates a new Status info pop up.
+     *
+     * @param gameGUI the game gui
+     * @param title   the title
+     */
     public StatusInfoPopUp(GameGUI gameGUI, String title) {
         super(gameGUI, title);
 
@@ -311,11 +401,21 @@ class StatusInfoPopUp extends PopUpView {
         popupStage.setHeight(350);
     }
 
+    /**
+     * Sets content.
+     *
+     * @param content the content
+     */
     public void setContent(Node content) {
         contentBox.getChildren().clear();
         contentBox.getChildren().add(content);
     }
 
+    /**
+     * Sets content.
+     *
+     * @param message the message
+     */
     public void setContent(String message) {
         Text text = new Text(message);
         text.setFill(Color.WHITE);
@@ -330,9 +430,18 @@ class StatusInfoPopUp extends PopUpView {
     }
 }
 
+/**
+ * The type Card info pop up.
+ */
 class CardInfoPopUp extends PopUpView {
     private final VBox cardsContainer;
 
+    /**
+     * Instantiates a new Card info pop up.
+     *
+     * @param gameGUI the game gui
+     * @param title   the title
+     */
     public CardInfoPopUp(GameGUI gameGUI, String title) {
         super(gameGUI, title);
 
@@ -354,6 +463,11 @@ class CardInfoPopUp extends PopUpView {
         popupStage.setHeight(700);
     }
 
+    /**
+     * Add card.
+     *
+     * @param cardInfo the card info
+     */
     public void addCard(Map<String, Object> cardInfo) {
         // Container per la singola carta
         VBox cardBox = new VBox(10);
@@ -493,15 +607,26 @@ class CardInfoPopUp extends PopUpView {
         // Non c'è bisogno di logica di aggiornamento specifica
     }
 
+    /**
+     * Clear cards.
+     */
     public void clearCards() {
         cardsContainer.getChildren().clear();
     }
 }
 
+/**
+ * The type Game view manager.
+ */
 class GameViewManager {
     private final Map<String, PopUpView> viewPopups = new HashMap<>();
     private final GameGUI gameGUI;
 
+    /**
+     * Instantiates a new Game view manager.
+     *
+     * @param gameGUI the game gui
+     */
     public GameViewManager(GameGUI gameGUI) {
         this.gameGUI = gameGUI;
 
@@ -513,6 +638,11 @@ class GameViewManager {
         viewPopups.put("statusInfo", new StatusInfoPopUp(gameGUI, "Game Status"));
     }
 
+    /**
+     * Show view.
+     *
+     * @param viewName the view name
+     */
     public void showView(String viewName) {
         if (viewPopups.containsKey(viewName)) {
             PopUpView view = viewPopups.get(viewName);
@@ -521,12 +651,18 @@ class GameViewManager {
         }
     }
 
+    /**
+     * Close all views.
+     */
     public void closeAllViews() {
         for (PopUpView view : viewPopups.values()) {
             view.close();
         }
     }
 
+    /**
+     * Update all views.
+     */
     public void updateAllViews() {
         for (PopUpView view : viewPopups.values()) {
             if (view.popupStage.isShowing()) {

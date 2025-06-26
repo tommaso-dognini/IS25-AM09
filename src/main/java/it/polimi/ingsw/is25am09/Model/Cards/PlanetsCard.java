@@ -11,35 +11,21 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Represents a Planets card in the Galaxy Trucker game.
- * This card allows players to land on planets and trade resources.
- * 
- * When encountering a planets card, players can choose to land on
- * one of the available planets. Each planet offers different resources
- * that players can load onto their ship or unload from their ship.
- * 
- * The card manages planet occupancy (only one player per planet),
- * resource trading, and the movement of rockets when landing.
- * Players can load and unload resources between their ship holds
- * and the selected planet.
- * 
- * @author Galaxy Trucker Team
- * @version 1.0
+ * The type Planets card.
  */
 public class PlanetsCard extends Card {
     private Map<Planet, Player> planetsMap;
     private Planet selectedPlanet;
 
     /**
-     * Constructs a new Planets card with specified parameters.
-     * This card presents players with multiple planets where they can trade resources.
+     * Instantiates a new Planets card.
      *
-     * @param name       the name of the card
-     * @param dayToUse   the day number when this card appears during flight
-     * @param usableOnce whether this card can only be used once
-     * @param game       reference to the current game instance
-     * @param level      the difficulty level of this card
-     * @param path       the file path to the card's image
+     * @param name       the name
+     * @param dayToUse   the day to use
+     * @param usableOnce the usable once
+     * @param game       the game
+     * @param level      the level
+     * @param path       the path
      */
     public PlanetsCard(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         super(name, dayToUse, usableOnce, game, level, path);
@@ -147,15 +133,6 @@ public class PlanetsCard extends Card {
         this.game.sendModelUpdate(update);
     }
 
-    /**
-     * Allows a player to choose and land on a specific planet by its index.
-     * The player's rocket moves backward by the card's day value, and the planet becomes occupied.
-     * After landing, the player can trade resources with the selected planet.
-     *
-     * @param player the player choosing to land on a planet
-     * @param planetIndex the index of the planet to land on (0-based)
-     * @throws Exception if the planet is already occupied, invalid index, or player is not current player
-     */
     @Override
     public void choosePlanet(Player player, int planetIndex) throws Exception {
         if (super.getGame().getInternalState() != 0 || !super.getGame().getCurrentCard().getName().equals("Planets")

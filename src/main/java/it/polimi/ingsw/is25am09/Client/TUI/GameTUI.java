@@ -22,6 +22,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * The type Game tui.
+ */
 public class GameTUI implements UI {
     private final CommandProcessor commandProcessor;
     private final Serializer serializer;
@@ -59,6 +62,11 @@ public class GameTUI implements UI {
     private final Queue<String> messageQueue = new LinkedList<>();
     private final Queue<String> messageColors = new LinkedList<>();
 
+    /**
+     * Instantiates a new Game tui.
+     *
+     * @param globalInputHandler the global input handler
+     */
     public GameTUI(GlobalInputHandler globalInputHandler) {
         this.commandProcessor = new CommandProcessor();
         this.serializer = new Serializer();
@@ -90,6 +98,12 @@ public class GameTUI implements UI {
         System.out.flush();
     }
 
+    /**
+     * Clean error message string.
+     *
+     * @param message the message
+     * @return the string
+     */
     public String cleanErrorMessage(String message) {
         if (message == null || message.trim().isEmpty()) {
             return "Connection error occurred";
@@ -233,6 +247,11 @@ public class GameTUI implements UI {
         }
     }
 
+    /**
+     * Gets pending ship error message.
+     *
+     * @return the pending ship error message
+     */
     public String getPendingShipErrorMessage() {
         String message = pendingShipErrorMessage;
         pendingShipErrorMessage = null;
@@ -365,6 +384,9 @@ public class GameTUI implements UI {
         }
     }
 
+    /**
+     * Render screen.
+     */
     public void renderScreen() {
         TUIUtils.clearScreen();
 
@@ -468,6 +490,11 @@ public class GameTUI implements UI {
         mainGamePane.handleInput(input);
     }
 
+    /**
+     * Show other player ship.
+     *
+     * @param targetPlayerName the target player name
+     */
     public void showOtherPlayerShip(String targetPlayerName) {
         // Find the correct player name (case-insensitive)
         Map<String, Object> localModel = getLocalModel();
@@ -540,6 +567,12 @@ public class GameTUI implements UI {
         showMessage(availableShips.toString(), TUIColors.BRIGHT_CYAN);
     }
 
+    /**
+     * Process command.
+     *
+     * @param action the action
+     * @param params the params
+     */
     public void processCommand(String action, Object... params) {
         GameMessage message = commandProcessor.createMessage(action, playerName.get(), params);
         if (message != null) {
@@ -547,6 +580,11 @@ public class GameTUI implements UI {
         }
     }
 
+    /**
+     * Process message.
+     *
+     * @param message the message
+     */
     public void processMessage(GameMessage message) {
         if (message == null) return;
 
@@ -557,11 +595,20 @@ public class GameTUI implements UI {
         }
     }
 
+    /**
+     * Show message.
+     *
+     * @param message the message
+     * @param color   the color
+     */
     public void showMessage(String message, String color) {
         messageQueue.offer(message);
         messageColors.offer(color);
     }
 
+    /**
+     * Show ship board.
+     */
     public void showShipBoard() {
         // Create a text representation of the ship board
         StringBuilder shipDisplay = new StringBuilder();
@@ -627,7 +674,12 @@ public class GameTUI implements UI {
         renderScreen();
     }
 
-    // UI interface implementations
+    /**
+     * Show update.
+     *
+     * @param update the update
+     */
+// UI interface implementations
     public void showUpdate(Object update) {
         if (update instanceof String) {
             String jsonMessage = (String) update;
@@ -648,10 +700,20 @@ public class GameTUI implements UI {
         }
     }
 
+    /**
+     * Sets connection id.
+     *
+     * @param connectionId the connection id
+     */
     public void setConnectionId(String connectionId) {
         this.connectionId = connectionId;
     }
 
+    /**
+     * Gets connection id.
+     *
+     * @return the connection id
+     */
     public String getConnectionId() {
         return connectionId;
     }
@@ -673,14 +735,29 @@ public class GameTUI implements UI {
         }
     }
 
+    /**
+     * Gets player name.
+     *
+     * @return the player name
+     */
     public String getPlayerName() {
         return playerName.get() != null ? playerName.get() : tempPlayerName;
     }
 
+    /**
+     * Gets update listener.
+     *
+     * @return the update listener
+     */
     public ServerUpdateListener getUpdateListener() {
         return updateListener;
     }
 
+    /**
+     * Sets update queue.
+     *
+     * @param updateQueue the update queue
+     */
     public void setUpdateQueue(ServerUpdateListener updateQueue) {
         this.updateListener = updateQueue;
     }
@@ -1113,44 +1190,94 @@ public class GameTUI implements UI {
         }
     }
 
-    // Getters
+    /**
+     * Gets local model.
+     *
+     * @return the local model
+     */
+// Getters
     public Map<String, Object> getLocalModel() {
         return Collections.unmodifiableMap(localModel);
     }
 
+    /**
+     * Gets current state.
+     *
+     * @return the current state
+     */
     public String getCurrentState() {
         return currentState.get();
     }
 
+    /**
+     * Gets current player.
+     *
+     * @return the current player
+     */
     public String getCurrentPlayer() {
         return currentPlayer.get();
     }
 
+    /**
+     * Gets current card.
+     *
+     * @return the current card
+     */
     public String getCurrentCard() {
         return currentCard.get();
     }
 
+    /**
+     * Gets internal state.
+     *
+     * @return the internal state
+     */
     public int getInternalState() {
         return internalState.get();
     }
 
+    /**
+     * Is current player boolean.
+     *
+     * @return the boolean
+     */
     public boolean isCurrentPlayer() {
         String nameToCheck = playerName.get() != null ? playerName.get() : tempPlayerName;
         return nameToCheck != null && nameToCheck.equals(currentPlayer.get());
     }
 
+    /**
+     * Sets game id.
+     *
+     * @param gameId the game id
+     */
     public void setGameId(String gameId) {
         this.gameId = gameId;
     }
 
+    /**
+     * Gets current card image.
+     *
+     * @return the current card image
+     */
     public String getCurrentCardImage() {
         return currentCardImage.get();
     }
 
+    /**
+     * Test set internal state.
+     *
+     * @param i the
+     */
     public void testSetInternalState(int i) {
         this.internalState.set(i);
     }
 
+    /**
+     * Sets connection factory.
+     *
+     * @param factory the factory
+     */
     public void setConnectionFactory(ConnectionFactory factory) {
         this.connectionFactory = factory;
     }
@@ -1198,14 +1325,30 @@ public class GameTUI implements UI {
     private static class CardData {
         private final java.util.LinkedHashMap<String, String> fields = new java.util.LinkedHashMap<>();
 
+        /**
+         * Add field.
+         *
+         * @param field the field
+         * @param value the value
+         */
         public void addField(String field, String value) {
             fields.put(field, value);
         }
 
+        /**
+         * Gets fields.
+         *
+         * @return the fields
+         */
         public java.util.Map<String, String> getFields() {
             return fields;
         }
 
+        /**
+         * Has fields boolean.
+         *
+         * @return the boolean
+         */
         public boolean hasFields() {
             return !fields.isEmpty();
         }

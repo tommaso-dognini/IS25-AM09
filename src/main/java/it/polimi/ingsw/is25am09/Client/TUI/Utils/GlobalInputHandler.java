@@ -6,7 +6,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Singleton InputHandler per evitare competizione tra thread su System.in
+ * The type Global input handler.
  */
 public class GlobalInputHandler {
     private static GlobalInputHandler instance = null;
@@ -26,6 +26,11 @@ public class GlobalInputHandler {
         this.inputThread.start();
     }
 
+    /**
+     * Gets instance.
+     *
+     * @return the instance
+     */
     public static GlobalInputHandler getInstance() {
         if (instance == null) {
             synchronized (lock) {
@@ -55,15 +60,28 @@ public class GlobalInputHandler {
         }
     }
 
+    /**
+     * Gets input.
+     *
+     * @return the input
+     */
     public String getInput() {
         String input = inputQueue.poll();
         return input;
     }
 
+    /**
+     * Has input boolean.
+     *
+     * @return the boolean
+     */
     public boolean hasInput() {
         return !inputQueue.isEmpty();
     }
 
+    /**
+     * Shutdown.
+     */
     public void shutdown() {
         running.set(false);
         inputThread.interrupt();

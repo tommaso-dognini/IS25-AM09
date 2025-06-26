@@ -10,6 +10,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * The type Tui lobby interface.
+ */
 public class TUILobbyInterface {
     private final VirtualServer server;
     private final GlobalInputHandler inputHandler; // CAMBIA tipo da TUIInputHandler a GlobalInputHandler
@@ -23,6 +26,13 @@ public class TUILobbyInterface {
     private boolean hasRefreshedOnce = false;
     private boolean needsRedraw = true;
 
+    /**
+     * Instantiates a new Tui lobby interface.
+     *
+     * @param server             the server
+     * @param globalInputHandler the global input handler
+     * @param gameTUI            the game tui
+     */
     public TUILobbyInterface(VirtualServer server, GlobalInputHandler globalInputHandler, GameTUI gameTUI) {
         this.server = server;
         this.inputHandler = globalInputHandler; // USA quello condiviso
@@ -33,6 +43,11 @@ public class TUILobbyInterface {
         this.gameTUI = gameTUI;
     }
 
+    /**
+     * Show lobby completable future.
+     *
+     * @return the completable future
+     */
     public CompletableFuture<String> showLobby() {
         // Prima disegna la schermata
         displayLobbyScreen();
@@ -273,6 +288,11 @@ public class TUILobbyInterface {
         }
     }
 
+    /**
+     * Handle lobby response.
+     *
+     * @param message the message
+     */
     public void handleLobbyResponse(String message) {
 
         if (message.startsWith("GAMES_LIST:")) {
@@ -411,6 +431,9 @@ public class TUILobbyInterface {
         }
     }
 
+    /**
+     * Cleanup.
+     */
     public void cleanup() {
         running.set(false);
         if (inputThread != null) {
@@ -418,6 +441,11 @@ public class TUILobbyInterface {
         }
     }
 
+    /**
+     * Gets selected game id.
+     *
+     * @return the selected game id
+     */
     public String getSelectedGameId() {
         return selectedGameId.get();
     }

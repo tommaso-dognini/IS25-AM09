@@ -13,6 +13,7 @@ public class ShipComponentFactory {
      * @param type          the type
      * @param connectorsMap the connectors map
      * @param path          the path
+     * @param dumbComponent the dumb component
      * @param params        the params
      * @return the ship component
      * @throws Exception the exception

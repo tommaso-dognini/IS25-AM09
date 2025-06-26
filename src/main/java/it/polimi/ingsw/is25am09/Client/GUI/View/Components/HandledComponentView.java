@@ -24,6 +24,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * The type Handled component view.
+ */
 public class HandledComponentView extends BorderPane {
     private final GameGUI gameGUI;
     private final Canvas canvas;
@@ -36,6 +39,11 @@ public class HandledComponentView extends BorderPane {
     // Cache for loaded images
     private final Map<String, Image> imageCache = new HashMap<>();
 
+    /**
+     * Instantiates a new Handled component view.
+     *
+     * @param gameGUI the game gui
+     */
     public HandledComponentView(GameGUI gameGUI) {
         this.gameGUI = gameGUI;
 
@@ -243,6 +251,9 @@ public class HandledComponentView extends BorderPane {
         return button;
     }
 
+    /**
+     * Update view.
+     */
     public void updateView() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
         handledComponent = (Map<String, Object>) localModel.get("your_handled_component");
@@ -251,9 +262,6 @@ public class HandledComponentView extends BorderPane {
         updateBookButtonVisibility(); // AGGIUNTO: Aggiorna la visibilità del bottone Book
     }
 
-    /**
-     * AGGIUNTO: Aggiorna la visibilità del bottone Book basandosi sul game_level
-     */
     private void updateBookButtonVisibility() {
         int gameLevel = getGameLevel();
 
@@ -268,9 +276,6 @@ public class HandledComponentView extends BorderPane {
         }
     }
 
-    /**
-     * AGGIUNTO: Ottiene il game_level dal modello locale
-     */
     private int getGameLevel() {
         try {
             // Sostituisci con il metodo appropriato per ottenere il game_level dal tuo modello
@@ -295,7 +300,10 @@ public class HandledComponentView extends BorderPane {
     }
 
     /**
-     * AGGIUNTO: Gestisce gli aggiornamenti del modello, incluso il game_level
+     * Handle model update.
+     *
+     * @param key   the key
+     * @param value the value
      */
     public void handleModelUpdate(String key, Object value) {
         if ("your_handled_component".equals(key)) {

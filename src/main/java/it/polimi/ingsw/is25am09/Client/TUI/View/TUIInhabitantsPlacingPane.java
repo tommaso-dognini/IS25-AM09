@@ -7,9 +7,18 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 
 import java.util.Map;
 
+/**
+ * The type Tui inhabitants placing pane.
+ */
 public class TUIInhabitantsPlacingPane extends TUIGameStatePane {
     private final TUIGameViewManager viewManager;
 
+    /**
+     * Instantiates a new Tui inhabitants placing pane.
+     *
+     * @param gameTUI      the game tui
+     * @param inputHandler the input handler
+     */
     public TUIInhabitantsPlacingPane(GameTUI gameTUI, GlobalInputHandler inputHandler) {
         super(gameTUI, inputHandler);
         this.viewManager = new TUIGameViewManager(gameTUI);

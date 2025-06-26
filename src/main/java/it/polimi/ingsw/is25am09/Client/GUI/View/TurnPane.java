@@ -29,6 +29,9 @@ import javafx.util.Duration;
 import java.io.InputStream;
 import java.util.*;
 
+/**
+ * The type Turn pane.
+ */
 public class TurnPane extends GameStatePane {
     private final Label cardTitleLabel;
     private final Text cardDescriptionText;
@@ -44,6 +47,11 @@ public class TurnPane extends GameStatePane {
     // Cache for loaded card images
     private final Map<String, Image> cardImageCache = new HashMap<>();
 
+    /**
+     * Instantiates a new Turn pane.
+     *
+     * @param gameGUI the game gui
+     */
     public TurnPane(GameGUI gameGUI) {
         super(gameGUI);
 
@@ -2803,6 +2811,9 @@ public class TurnPane extends GameStatePane {
         }
     }
 
+    /**
+     * Cleanup.
+     */
     public void cleanup() {
         if (cardAnimation != null) {
             cardAnimation.stop();

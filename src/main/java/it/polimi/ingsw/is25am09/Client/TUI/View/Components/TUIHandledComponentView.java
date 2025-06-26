@@ -8,9 +8,17 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The type Tui handled component view.
+ */
 public class TUIHandledComponentView extends TUIGameViewManager.TUIComponentView {
     private Map<String, Object> handledComponent;
 
+    /**
+     * Instantiates a new Tui handled component view.
+     *
+     * @param gameTUI the game tui
+     */
     public TUIHandledComponentView(GameTUI gameTUI) {
         super(gameTUI);
     }

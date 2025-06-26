@@ -29,6 +29,9 @@ public sealed class ShipComponent implements Serializable permits CabinComponent
      */
     protected int rotated=0;
 
+    /**
+     * The Dumb component.
+     */
     protected boolean dumbComponent = false;
 
     /**
@@ -36,7 +39,7 @@ public sealed class ShipComponent implements Serializable permits CabinComponent
      *
      * @param connectorsMap the connectors map
      * @param path          the path
-     * @param dumbComponent if it is a dumb component
+     * @param dumbComponent the dumb component
      */
     public ShipComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent) {
         this.connectorsMap = connectorsMap;

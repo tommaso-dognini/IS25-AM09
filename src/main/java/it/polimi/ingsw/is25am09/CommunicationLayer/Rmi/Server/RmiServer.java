@@ -211,11 +211,6 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         }
     }
 
-    /**
-     * Force unregister client.
-     *
-     * @param connectionId the connection id
-     */
     public void forceUnregisterClient(String connectionId) throws RemoteException{
         RmiClientHandler handler = clientHandlers.remove(connectionId);
         if (handler != null) {
@@ -334,11 +329,6 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         return null;
     }
 
-    /**
-     * Get real network IP address (not localhost/127.x.x.x)
-     * Prioritizes VPN interfaces (Tailscale, etc.) over local network
-     * @return real IP address or null if not found
-     */
     private String getRealNetworkIP() {
         try {
             java.util.Enumeration<java.net.NetworkInterface> interfaces = java.net.NetworkInterface.getNetworkInterfaces();
@@ -406,9 +396,6 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         return null;
     }
     
-    /**
-     * Check if IP address is in VPN ranges
-     */
     private boolean isVPNIP(String ip) {
         // Tailscale: 100.64.0.0/10
         if (ip.startsWith("100.")) return true;
@@ -419,9 +406,6 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         return false;
     }
     
-    /**
-     * Check if interface name suggests VPN
-     */
     private boolean isVPNInterface(String interfaceName) {
         String name = interfaceName.toLowerCase();
         return name.contains("tun") || name.contains("tap") || 
@@ -434,13 +418,13 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi {
         private final RmiClientHandler handler;
         private final String connectionId;
 
-        /**
-         * Instantiates a new Lobby rmi connection.
-         *
-         * @param handler      the handler
-         * @param connectionId the connection id
-         */
-        public LobbyRmiConnection(RmiClientHandler handler, String connectionId) {
+            /**
+             * Instantiates a new Lobby rmi connection.
+             *
+             * @param handler      the handler
+             * @param connectionId the connection id
+             */
+            public LobbyRmiConnection(RmiClientHandler handler, String connectionId) {
             this.handler = handler;
             this.connectionId = connectionId;
         }

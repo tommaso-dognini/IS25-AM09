@@ -5,28 +5,55 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * The type Server update queue.
+ */
 public class ServerUpdateQueue {
     private final BlockingQueue<ServerUpdate> updateQueue;
     private final AtomicBoolean running;
     private final Thread processingThread;
     private final GameGUI gameGUI;
 
+    /**
+     * The type Server update.
+     */
     public abstract static class ServerUpdate {
+        /**
+         * Process.
+         *
+         * @param gameGUI the game gui
+         */
         public abstract void process(GameGUI gameGUI);
 
+        /**
+         * Gets processing delay.
+         *
+         * @param gameGUI the game gui
+         * @return the processing delay
+         */
         public abstract long getProcessingDelay(GameGUI gameGUI);
     }
 
     /**
-     * A game state update from the server
+     * The type Game update message.
      */
     public static class GameUpdateMessage extends ServerUpdate {
         private final String jsonMessage;
 
+        /**
+         * Instantiates a new Game update message.
+         *
+         * @param jsonMessage the json message
+         */
         public GameUpdateMessage(String jsonMessage) {
             this.jsonMessage = jsonMessage;
         }
 
+        /**
+         * Gets json message.
+         *
+         * @return the json message
+         */
         public String getJsonMessage() {
             return jsonMessage;
         }
@@ -80,11 +107,21 @@ public class ServerUpdateQueue {
                     "REWARD".equals(currentState);
         }
 
+        /**
+         * Is countdown message boolean.
+         *
+         * @return the boolean
+         */
         public boolean isCountdownMessage() {
             return jsonMessage.contains("seconds left to start") ||
                     jsonMessage.contains("Waiting for players");
         }
 
+        /**
+         * Is special card boolean.
+         *
+         * @return the boolean
+         */
         public boolean isSpecialCard() {
             return jsonMessage.toLowerCase().contains("applying epidemy") ||
                     jsonMessage.toLowerCase().contains("stardust effect") ||
@@ -92,6 +129,11 @@ public class ServerUpdateQueue {
                     jsonMessage.toLowerCase().contains("no double engine");
         }
 
+        /**
+         * Is state change message boolean.
+         *
+         * @return the boolean
+         */
         public boolean isStateChangeMessage() {
             return jsonMessage.contains("\"action\":\"stateUpdate\"") ||
                     jsonMessage.contains("SHIP_BOARD_INIT") ||
@@ -104,9 +146,17 @@ public class ServerUpdateQueue {
         }
     }
 
+    /**
+     * The type Error message.
+     */
     public static class ErrorMessage extends ServerUpdate {
         private final String errorMessage;
 
+        /**
+         * Instantiates a new Error message.
+         *
+         * @param errorMessage the error message
+         */
         public ErrorMessage(String errorMessage) {
             this.errorMessage = errorMessage;
         }
@@ -123,6 +173,11 @@ public class ServerUpdateQueue {
         }
     }
 
+    /**
+     * Instantiates a new Server update queue.
+     *
+     * @param gameGUI the game gui
+     */
     public ServerUpdateQueue(GameGUI gameGUI) {
         this.updateQueue = new LinkedBlockingQueue<>();
         this.running = new AtomicBoolean(true);
@@ -133,14 +188,29 @@ public class ServerUpdateQueue {
         this.processingThread.start();
     }
 
+    /**
+     * Enqueue update.
+     *
+     * @param update the update
+     */
     public void enqueueUpdate(ServerUpdate update) {
         updateQueue.add(update);
     }
 
+    /**
+     * Enqueue game update.
+     *
+     * @param jsonMessage the json message
+     */
     public void enqueueGameUpdate(String jsonMessage) {
         enqueueUpdate(new GameUpdateMessage(jsonMessage));
     }
 
+    /**
+     * Enqueue error.
+     *
+     * @param errorMessage the error message
+     */
     public void enqueueError(String errorMessage) {
         enqueueUpdate(new ErrorMessage(errorMessage));
     }
@@ -169,10 +239,18 @@ public class ServerUpdateQueue {
         }
     }
 
+    /**
+     * Gets queue size.
+     *
+     * @return the queue size
+     */
     public int getQueueSize() {
         return updateQueue.size();
     }
 
+    /**
+     * Shutdown.
+     */
     public void shutdown() {
         running.set(false);
         processingThread.interrupt();

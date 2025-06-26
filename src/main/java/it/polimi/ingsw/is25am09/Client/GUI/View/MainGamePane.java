@@ -7,11 +7,19 @@ import javafx.scene.layout.StackPane;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The type Main game pane.
+ */
 public class MainGamePane extends StackPane {
     private final GameGUI gameGUI;
     private final Map<String, GameStatePane> statePanes;
     private String currentState = "WAITING";
 
+    /**
+     * Instantiates a new Main game pane.
+     *
+     * @param gameGUI the game gui
+     */
     public MainGamePane(GameGUI gameGUI) {
         this.gameGUI = gameGUI;
 
@@ -56,6 +64,11 @@ public class MainGamePane extends StackPane {
 
 // Modify the showState method in MainGamePane.java
 
+    /**
+     * Show state.
+     *
+     * @param state the state
+     */
     public void showState(String state) {
         // Hide all panes
         for (GameStatePane pane : statePanes.values()) {
@@ -83,6 +96,11 @@ public class MainGamePane extends StackPane {
         }
     }
 
+    /**
+     * Update visibility for game level.
+     *
+     * @param gameLevel the game level
+     */
     public void updateVisibilityForGameLevel(int gameLevel) {
         // Chiama il metodo su tutti i panes che hanno bisogno di aggiornare la visibilità
         for (GameStatePane pane : statePanes.values()) {
@@ -90,39 +108,63 @@ public class MainGamePane extends StackPane {
         }
     }
 
-    // Methods to update specific components on the active pane
+    /**
+     * Update assembling board.
+     */
+// Methods to update specific components on the active pane
     public void updateAssemblingBoard() {
         GameStatePane pane = statePanes.get(currentState);
         pane.updateAssemblingBoard();
     }
 
+    /**
+     * Update ship board.
+     */
     public void updateShipBoard() {
         for (GameStatePane pane : statePanes.values()) {
                 pane.updateShipBoard();
         }
     }
 
+    /**
+     * Update booked components.
+     */
     public void updateBookedComponents() {
         GameStatePane pane = statePanes.get(currentState);
             pane.updateBookedComponents();
     }
 
+    /**
+     * Update handled component.
+     */
     public void updateHandledComponent() {
         GameStatePane pane = statePanes.get(currentState);
         pane.updateHandledComponent();
     }
 
+    /**
+     * Update hourglass position.
+     */
     public void updateHourglassPosition() {
         GameStatePane pane = statePanes.get(currentState);
         pane.updateHourglassPosition();
     }
 
+    /**
+     * Update players.
+     */
     public void updatePlayers() {
         GameStatePane pane = statePanes.get(currentState);
         pane.updatePlayers();
     }
 
-    // Generic update method that passes updates to the active pane
+    /**
+     * Update state.
+     *
+     * @param key   the key
+     * @param value the value
+     */
+// Generic update method that passes updates to the active pane
     public void updateState(String key, Object value) {
         GameStatePane pane = statePanes.get(currentState);
         if (pane != null) {
@@ -130,18 +172,34 @@ public class MainGamePane extends StackPane {
         }
     }
 
+    /**
+     * Gets current pane.
+     *
+     * @return the current pane
+     */
     public GameStatePane getCurrentPane() {
         GameStatePane pane = statePanes.get(currentState);
             return pane;
     }
 
+    /**
+     * Gets state panes.
+     *
+     * @return the state panes
+     */
     public Map<String, GameStatePane> getStatePanes() {
         return this.statePanes;
     }
 
 
-    // Interface for panes that contain a ship board
+    /**
+     * The interface Has ship board.
+     */
+// Interface for panes that contain a ship board
     public interface HasShipBoard {
+        /**
+         * Update ship board.
+         */
         void updateShipBoard();
     }
 }

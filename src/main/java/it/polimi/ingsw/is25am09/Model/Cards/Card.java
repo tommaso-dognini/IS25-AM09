@@ -20,15 +20,7 @@ state = -1 -> activated/deactivated all. (Finished)
  */
 
 /**
- * Abstract class representing a card in the Galaxy Trucker game.
- * Cards are used during the space flight phase and have various effects
- * that can be applied to players.
- * 
- * Each card has a name, a day of use, and can be usable only once.
- * Cards may require the activation of engines or cannons for their resolution.
- * 
- * @author Galaxy Trucker Team
- * @version 1.0
+ * The type Card.
  */
 public abstract class Card implements Serializable {
     /**
@@ -81,10 +73,9 @@ public abstract class Card implements Serializable {
     protected String imagePath;
 
     /**
-     * Retrieves the coordinates of all fire or cannon components currently stored in the fireOrCannonList.
-     * This method is used to get the positions of ship components that can be activated for fire power.
+     * Gets fire or cannon coordinates.
      *
-     * @return a list of integer arrays representing the [x, y] coordinates of fire or cannon components
+     * @return the fire or cannon coordinates
      */
     public List<int []> getFireOrCannonCoordinates() {
         List<int []> coordinates = new ArrayList<>();
@@ -99,15 +90,14 @@ public abstract class Card implements Serializable {
     }
 
     /**
-     * Constructs a new Card with the specified parameters.
-     * Initializes all internal state variables and sets up the card for use in the game.
+     * Instantiates a new Card.
      *
-     * @param name       the name of the card
-     * @param dayToUse   the day number when this card should be used during flight
-     * @param usableOnce whether this card can only be used once per game
-     * @param game       reference to the current game instance
-     * @param level      the difficulty level of this card (1, 2, or 3)
-     * @param path       the file path to the card's image resource
+     * @param name       the name
+     * @param dayToUse   the day to use
+     * @param usableOnce the usable once
+     * @param game       the game
+     * @param level      the level
+     * @param path       the path
      */
     public Card(String name, int dayToUse, boolean usableOnce, Game game, int level, String path) {
         this.name = name;
@@ -124,31 +114,28 @@ public abstract class Card implements Serializable {
     }
 
     /**
-     * Returns the difficulty level of this card.
-     * Cards are categorized into levels 1, 2, and 3, with higher levels being more challenging.
+     * Gets level.
      *
-     * @return the difficulty level (1, 2, or 3)
+     * @return the level
      */
     public int getLevel() {
         return level;
     }
 
     /**
-     * Stops the current effect of this card for the specified player.
-     * This method is called when a player chooses to discontinue the card's ongoing effects.
+     * Stop effect.
      *
-     * @param player the player stopping the card effect
-     * @throws Exception if the player is not allowed to stop the effect or if an error occurs
+     * @param player the player
+     * @throws Exception the exception
      */
     public void stopEffect(Player player) throws Exception {
 
     }
 
     /**
-     * Returns the URL path to this card's image resource.
-     * This is used by the UI to display the correct card image to players.
+     * Get image url string.
      *
-     * @return the file path string to the card's image
+     * @return the string
      */
     public String getImageUrl(){
         return this.imagePath;
@@ -247,24 +234,20 @@ public abstract class Card implements Serializable {
     }
 
     /**
-     * Handles the player's acceptance of this card's effect or offer.
-     * This method is called when a player chooses to accept what the card offers,
-     * such as rewards, trades, or other beneficial effects.
+     * Accept.
      *
-     * @param player the player accepting the card's effect
-     * @throws Exception if the player cannot accept or if the action is invalid
+     * @param player the player
+     * @throws Exception the exception
      */
     public void accept(Player player) throws Exception {
         return;
     }
 
     /**
-     * Handles the player's refusal of this card's effect or offer.
-     * This method is called when a player chooses to decline what the card offers,
-     * avoiding both potential benefits and costs.
+     * Decline.
      *
-     * @param player the player declining the card's effect
-     * @throws Exception if the player cannot decline or if the action is invalid
+     * @param player the player
+     * @throws Exception the exception
      */
     public void decline(Player player) throws Exception {
         return;
@@ -425,6 +408,11 @@ public abstract class Card implements Serializable {
         this.fireOrCannonList.clear();
     }
 
+    /**
+     * Increase fire or engine.
+     *
+     * @param value the value
+     */
     public void increaseFireOrEngine(double value) {
 
         this.fireOrCannonPower += value;
@@ -1837,6 +1825,11 @@ public abstract class Card implements Serializable {
         this.game.sendModelUpdate(update);
     }
 
+    /**
+     * Sets first defeated.
+     *
+     * @param player the player
+     */
     public void setFirstDefeated(Player player)
     {
 

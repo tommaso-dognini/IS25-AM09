@@ -3,22 +3,19 @@ package it.polimi.ingsw.is25am09.Model.PhysicalComponents;
 import it.polimi.ingsw.is25am09.Model.Game.Game;
 
 /**
- * Represents an hourglass component in the game.
- * This class extends PhysicalComponent and provides functionality for timing game events.
+ * The type Hour glass.
  */
 public class HourGlass extends PhysicalComponent {
-    /** Indicates whether the hourglass has expired (sand has run out) */
     private boolean expired;
 
-    /** Reference to the game instance that uses this hourglass */
     private Game game;
 
     /**
-     * Constructs a new HourGlass with a specified name, description, and game reference.
+     * Instantiates a new Hour glass.
      *
-     * @param name        the name of the hourglass
-     * @param description the description of the hourglass
-     * @param game        the game instance that will use this hourglass
+     * @param name        the name
+     * @param description the description
+     * @param game        the game
      */
     public HourGlass(String name, String description, Game game) {
         super(name, description);
@@ -27,10 +24,9 @@ public class HourGlass extends PhysicalComponent {
     }
 
     /**
-     * Turns the hourglass upside down to start the timer.
-     * If the hourglass is already running, throws an exception.
+     * Turn upside down.
      *
-     * @throws Exception if the hourglass is already running
+     * @throws Exception the exception
      */
     public void turnUpsideDown() throws Exception{
         if (expired) {
@@ -43,18 +39,18 @@ public class HourGlass extends PhysicalComponent {
     }
 
     /**
-     * Checks if the hourglass has expired.
+     * Is expired boolean.
      *
-     * @return true if the hourglass has expired, false otherwise
+     * @return the boolean
      */
     public boolean isExpired() {
         return expired;
     }
 
     /**
-     * Sets the expired state of the hourglass.
+     * Sets expired.
      *
-     * @param expired the new expired state
+     * @param expired the expired
      */
     public void setExpired(boolean expired) {
         this.expired = expired;

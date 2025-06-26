@@ -16,7 +16,8 @@ public class ShipComponentLoader {
     /**
      * Load ship components list.
      *
-     * @param filePath the file path
+     * @param filePath      the file path
+     * @param dumbComponent the dumb component
      * @return the list
      * @throws IOException the io exception
      */

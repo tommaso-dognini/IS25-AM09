@@ -18,6 +18,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The type Assembling board view.
+ */
 public class AssemblingBoardView extends BorderPane {
     private final GameGUI gameGUI;
     private final Canvas canvas;
@@ -38,6 +41,11 @@ public class AssemblingBoardView extends BorderPane {
     private int selectedX = -1;
     private int selectedY = -1;
 
+    /**
+     * Instantiates a new Assembling board view.
+     *
+     * @param gameGUI the game gui
+     */
     public AssemblingBoardView(GameGUI gameGUI) {
         this.gameGUI = gameGUI;
 
@@ -82,6 +90,9 @@ public class AssemblingBoardView extends BorderPane {
         canvas.addEventHandler(MouseEvent.MOUSE_CLICKED, this::handleCanvasClick);
     }
 
+    /**
+     * Update view.
+     */
     public void updateView() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
         Map<String, Object> assemblingBoardData = (Map<String, Object>) localModel.get("assembling_board");

@@ -15,7 +15,7 @@ public final class EnergyHolderComponent extends ShipComponent{
      *
      * @param connectorsMap  the connectors map
      * @param path           the path
-     * @param dumbComponent  if it is a dumb component
+     * @param dumbComponent  the dumb component
      * @param size           the size
      * @param numOfBatteries the num of batteries
      */

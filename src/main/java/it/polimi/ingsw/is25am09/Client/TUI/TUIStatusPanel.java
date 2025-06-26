@@ -6,6 +6,9 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * The type Tui status panel.
+ */
 public class TUIStatusPanel {
     private final AtomicReference<String> currentState;
     private final AtomicReference<String> currentPlayer;
@@ -17,6 +20,11 @@ public class TUIStatusPanel {
     private final AtomicReference<String> notificationColor;
     private final GameTUI gameTUI;
 
+    /**
+     * Instantiates a new Tui status panel.
+     *
+     * @param gameTUI the game tui
+     */
     public TUIStatusPanel(GameTUI gameTUI) {
         this.currentState = new AtomicReference<>("WAITING");
         this.currentPlayer = new AtomicReference<>("");
@@ -29,6 +37,16 @@ public class TUIStatusPanel {
         this.gameTUI = gameTUI;
     }
 
+    /**
+     * Update status.
+     *
+     * @param state    the state
+     * @param player   the player
+     * @param card     the card
+     * @param internal the internal
+     * @param name     the name
+     * @param model    the model
+     */
     public void updateStatus(String state, String player, String card, int internal, String name, Map<String, Object> model) {
         currentState.set(state);
         currentPlayer.set(player);
@@ -38,6 +56,12 @@ public class TUIStatusPanel {
         localModel.set(model);
     }
 
+    /**
+     * Show notification.
+     *
+     * @param message the message
+     * @param color   the color
+     */
     public void showNotification(String message, String color) {
 
         // Pulisci il messaggio di errore se contiene dettagli tecnici Java
@@ -60,6 +84,12 @@ public class TUIStatusPanel {
         notificationColor.set(color);
     }
 
+    /**
+     * Render status panel string.
+     *
+     * @param width the width
+     * @return the string
+     */
     public String renderStatusPanel(int width) {
         StringBuilder panel = new StringBuilder();
 

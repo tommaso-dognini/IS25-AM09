@@ -23,12 +23,20 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 
+/**
+ * The type Drawing pane.
+ */
 public class DrawingPane extends GameStatePane {
     private final Button drawCardButton;
     private final ScrollPane scrollPane;
     private ParallelTransition cardAnimation;
     private StackPane cardPlaceholder;
 
+    /**
+     * Instantiates a new Drawing pane.
+     *
+     * @param gameGUI the game gui
+     */
     public DrawingPane(GameGUI gameGUI) {
         super(gameGUI);
 

@@ -29,6 +29,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * The type Waiting pane.
+ */
 public class WaitingPane extends GameStatePane {
     private final ListView<String> playerList;
     private final Button startGameButton;
@@ -37,6 +40,11 @@ public class WaitingPane extends GameStatePane {
     private final List<Node> animatedElements = new ArrayList<>();
     private ParallelTransition animation;
 
+    /**
+     * Instantiates a new Waiting pane.
+     *
+     * @param gameGUI the game gui
+     */
     public WaitingPane(GameGUI gameGUI) {
         super(gameGUI);
 
@@ -478,6 +486,9 @@ public class WaitingPane extends GameStatePane {
         }
     }
 
+    /**
+     * Cleanup.
+     */
     public void cleanup() {
         if (animation != null) {
             animation.stop();

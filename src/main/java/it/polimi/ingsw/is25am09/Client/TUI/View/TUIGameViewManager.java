@@ -11,14 +11,18 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Gestisce le viste TUI per i vari componenti di gioco.
- * Equivalente del GameViewManager della GUI.
+ * The type Tui game view manager.
  */
 public class TUIGameViewManager {
     private final GameTUI gameTUI;
     private final Map<String, TUIComponentView> views;
     private final Map<String, Boolean> viewStates;
 
+    /**
+     * Instantiates a new Tui game view manager.
+     *
+     * @param gameTUI the game tui
+     */
     public TUIGameViewManager(GameTUI gameTUI) {
         this.gameTUI = gameTUI;
         this.views = new HashMap<>();
@@ -33,6 +37,11 @@ public class TUIGameViewManager {
         views.put("handledComponent", new TUIHandledComponentView(gameTUI));
     }
 
+    /**
+     * Show view.
+     *
+     * @param viewName the view name
+     */
     public void showView(String viewName) {
         TUIComponentView view = views.get(viewName);
         if (view != null) {
@@ -46,6 +55,9 @@ public class TUIGameViewManager {
         }
     }
 
+    /**
+     * Update all views.
+     */
     public void updateAllViews() {
         for (Map.Entry<String, TUIComponentView> entry : views.entrySet()) {
             String viewName = entry.getKey();
@@ -58,21 +70,39 @@ public class TUIGameViewManager {
         }
     }
 
+    /**
+     * Close all views.
+     */
     public void closeAllViews() {
         viewStates.clear();
     }
 
     /**
-     * Interface base per le viste dei componenti TUI
+     * The type Tui component view.
      */
     public abstract static class TUIComponentView {
+        /**
+         * The Game tui.
+         */
         protected final GameTUI gameTUI;
 
+        /**
+         * Instantiates a new Tui component view.
+         *
+         * @param gameTUI the game tui
+         */
         public TUIComponentView(GameTUI gameTUI) {
             this.gameTUI = gameTUI;
         }
 
+        /**
+         * Update view.
+         */
         public abstract void updateView();
+
+        /**
+         * Display.
+         */
         public abstract void display();
     }
 }

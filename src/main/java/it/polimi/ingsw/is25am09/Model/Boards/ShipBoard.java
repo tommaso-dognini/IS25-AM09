@@ -343,14 +343,6 @@ public class ShipBoard implements java.io.Serializable {
         }
     }
 
-    /**
-     * Trova tutte le parti isolate della nave e mantiene solo quella con il punteggio più alto,
-     * rimuovendo tutte le altre parti. Il punteggio è calcolato come:
-     * abitanti + merci + batterie + numero di componenti
-     *
-     * IMPORTANTE: Privilegia sempre le parti che contengono almeno un abitante.
-     * Solo se nessuna parte ha abitanti, considera tutte le parti.
-     */
     private void keepLargestIsolatedPart() throws Exception {
         // Trova tutte le parti isolate
         List<List<ShipComponent>> isolatedParts = findAllIsolatedParts();
@@ -409,12 +401,6 @@ public class ShipBoard implements java.io.Serializable {
         }
     }
 
-    /**
-     * Verifica se una parte contiene almeno un abitante.
-     *
-     * @param part La lista di componenti della parte
-     * @return true se la parte contiene almeno un abitante, false altrimenti
-     */
     private boolean hasInhabitants(List<ShipComponent> part) {
         for (ShipComponent component : part) {
             if (component.getType() == ShipComponentType.CABIN) {
@@ -426,13 +412,6 @@ public class ShipBoard implements java.io.Serializable {
         return false;
     }
 
-    /**
-     * Calcola il punteggio di una parte isolata.
-     * Punteggio = abitanti + merci + batterie + numero di componenti
-     *
-     * @param part La lista di componenti della parte isolata
-     * @return Il punteggio totale della parte
-     */
     private int calculatePartScore(List<ShipComponent> part) {
         int score = 0;
 
@@ -470,11 +449,6 @@ public class ShipBoard implements java.io.Serializable {
         return score;
     }
 
-    /**
-     * Trova tutte le parti isolate della nave.
-     *
-     * @return Una lista di liste, dove ogni lista interna contiene i componenti di una parte isolata
-     */
     private List<List<ShipComponent>> findAllIsolatedParts() throws Exception {
         List<List<ShipComponent>> parts = new ArrayList<>();
         Set<ShipComponent> visited = new HashSet<>();

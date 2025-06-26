@@ -26,6 +26,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The type Leave pane.
+ */
 public class LeavePane extends GameStatePane {
     private final BorderPane mainContainer;
     private final List<Node> animatedElements = new ArrayList<>();
@@ -36,6 +39,11 @@ public class LeavePane extends GameStatePane {
     // Aggiungi una variabile per tracciare se il giocatore ha già fatto una scelta
     private boolean hasPlayerMadeChoice = false;
 
+    /**
+     * Instantiates a new Leave pane.
+     *
+     * @param gameGUI the game gui
+     */
     public LeavePane(GameGUI gameGUI) {
         super(gameGUI);
 
@@ -571,11 +579,17 @@ public class LeavePane extends GameStatePane {
         }
     }
 
+    /**
+     * Reset player choice.
+     */
     public void resetPlayerChoice() {
         hasPlayerMadeChoice = false;
         updateState();
     }
 
+    /**
+     * Cleanup.
+     */
     public void cleanup() {
         if (animation != null) {
             animation.stop();

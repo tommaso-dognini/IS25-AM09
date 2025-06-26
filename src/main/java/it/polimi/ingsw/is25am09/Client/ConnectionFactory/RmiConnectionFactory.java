@@ -23,6 +23,9 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * The type Rmi connection factory.
+ */
 public class RmiConnectionFactory implements ConnectionFactory {
     private static final String SERVER_NAME = "GalaxyTruckerRMI";
 
@@ -44,6 +47,12 @@ public class RmiConnectionFactory implements ConnectionFactory {
     private ScheduledExecutorService heartbeatSender;
     private final AtomicBoolean isConnected = new AtomicBoolean(false);
 
+    /**
+     * Instantiates a new Rmi connection factory.
+     *
+     * @param host the host
+     * @param port the port
+     */
     public RmiConnectionFactory(String host, int port) {
         this.host = host;
         this.port = port;
@@ -256,6 +265,12 @@ public class RmiConnectionFactory implements ConnectionFactory {
         private static final long serialVersionUID = 1L;
         private final ServerUpdateQueue queue;
 
+        /**
+         * Instantiates a new Gui callback.
+         *
+         * @param queue the queue
+         * @throws RemoteException the remote exception
+         */
         public GuiCallback(ServerUpdateQueue queue) throws RemoteException {
             super();
             this.queue = queue;
@@ -301,6 +316,12 @@ public class RmiConnectionFactory implements ConnectionFactory {
         private static final long serialVersionUID = 1L;
         private final ServerUpdateListener queue;
 
+        /**
+         * Instantiates a new Cli callback.
+         *
+         * @param updateListener the update listener
+         * @throws RemoteException the remote exception
+         */
         public CliCallback(ServerUpdateListener updateListener) throws RemoteException {
             super();
             this.queue = updateListener;
@@ -341,11 +362,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
         }
     }
 
-    /**
-     * Get client's network IP address for RMI callbacks
-     * Prioritizes VPN interfaces (Tailscale, etc.) over local network
-     * @return client IP address or null if not found
-     */
     private String getClientNetworkIP() {
         try {
             java.util.Enumeration<java.net.NetworkInterface> interfaces = java.net.NetworkInterface.getNetworkInterfaces();
@@ -410,9 +426,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
         return null;
     }
     
-    /**
-     * Get local network IP as fallback
-     */
     private String getLocalNetworkIP() {
         try {
             java.util.Enumeration<java.net.NetworkInterface> interfaces = java.net.NetworkInterface.getNetworkInterfaces();
@@ -438,9 +451,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
         return null;
     }
     
-    /**
-     * Check if IP address is in VPN ranges
-     */
     private boolean isVPNIP(String ip) {
         // Tailscale: 100.64.0.0/10
         if (ip.startsWith("100.")) return true;
@@ -451,9 +461,6 @@ public class RmiConnectionFactory implements ConnectionFactory {
         return false;
     }
     
-    /**
-     * Check if interface name suggests VPN
-     */
     private boolean isVPNInterface(String interfaceName) {
         String name = interfaceName.toLowerCase();
         return name.contains("tun") || name.contains("tap") || 

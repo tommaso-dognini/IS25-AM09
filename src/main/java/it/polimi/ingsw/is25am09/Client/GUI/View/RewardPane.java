@@ -23,6 +23,9 @@ import javafx.util.Duration;
 
 import java.util.*;
 
+/**
+ * The type Reward pane.
+ */
 public class RewardPane extends GameStatePane {
     // Existing components
     private final BorderPane mainContainer;
@@ -41,6 +44,11 @@ public class RewardPane extends GameStatePane {
     private final Text votingStatusText;
     private final Text bestShipWinnerText;
 
+    /**
+     * Instantiates a new Reward pane.
+     *
+     * @param gameGUI the game gui
+     */
     public RewardPane(GameGUI gameGUI) {
         super(gameGUI);
 
@@ -1007,6 +1015,9 @@ public class RewardPane extends GameStatePane {
         cleanup.play();
     }
 
+    /**
+     * Cleanup.
+     */
     public void cleanup() {
         if (animation != null) {
             animation.stop();

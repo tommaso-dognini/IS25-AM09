@@ -14,19 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Represents a Smugglers card in the Galaxy Trucker game.
- * This card involves trading with smugglers who deal in the rarest resources.
- * 
- * When encountering smugglers, players can choose to trade with them using
- * fire power. The smugglers are interested in the rarest resource type
- * currently available in the game. Players who defeat the smugglers receive
- * resources as rewards, while those who fail face penalties.
- * 
- * The card manages resource rarity calculation, trading mechanics, and
- * the determination of which resources are considered "rare" at any given time.
- * 
- * @author Galaxy Trucker Team
- * @version 1.0
+ * The type Smugglers card.
  */
 public class SmugglersCard extends Card {
     private final int penaltyPoints;

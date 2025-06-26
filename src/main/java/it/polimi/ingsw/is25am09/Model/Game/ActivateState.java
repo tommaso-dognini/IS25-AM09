@@ -10,7 +10,6 @@ import java.io.Serializable;
 /**
  * The type Activate state.
  */
-
 public class ActivateState implements State, Serializable {
     private final Game game;
 

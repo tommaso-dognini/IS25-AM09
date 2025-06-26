@@ -8,6 +8,9 @@ import it.polimi.ingsw.is25am09.Model.ShipComponents.ResourceType;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The type Command processor.
+ */
 public class CommandProcessor {
     private final Serializer serializer;
     private String playerName;
@@ -15,15 +18,28 @@ public class CommandProcessor {
     // Mappa dei comandi supportati e la loro sintassi
     private final Map<String, String> commandSyntax;
 
+    /**
+     * Instantiates a new Command processor.
+     */
     public CommandProcessor() {
         this.serializer = new Serializer();
         this.commandSyntax = initCommandSyntax();
     }
 
+    /**
+     * Sets player name.
+     *
+     * @param playerName the player name
+     */
     public void setPlayerName(String playerName) {
         this.playerName = playerName;
     }
 
+    /**
+     * Get player name string.
+     *
+     * @return the string
+     */
     public String getPlayerName(){
         return playerName;
     }
@@ -85,18 +101,43 @@ public class CommandProcessor {
         return syntax;
     }
 
+    /**
+     * Create add player message game message.
+     *
+     * @param playerName the player name
+     * @param gameId     the game id
+     * @return the game message
+     */
     public GameMessage createAddPlayerMessage(String playerName, String gameId) {
         return serializer.createAddPlayerMessage(playerName, gameId);
     }
 
+    /**
+     * Create quit game message game message.
+     *
+     * @param playerName the player name
+     * @return the game message
+     */
     public GameMessage createQuitGameMessage(String playerName) {
         return serializer.createQuitGameMessage(playerName);
     }
 
+    /**
+     * Create leave game message game message.
+     *
+     * @param playerName the player name
+     * @return the game message
+     */
     public GameMessage createLeaveGameMessage(String playerName) {
         return serializer.createLeaveGameMessage(playerName);
     }
 
+    /**
+     * Parse command game message.
+     *
+     * @param input the input
+     * @return the game message
+     */
     public GameMessage parseCommand(String input) {
         if (input == null || input.trim().isEmpty()) {
             return null;
@@ -489,11 +530,24 @@ public class CommandProcessor {
         }
     }
 
+    /**
+     * Gets command syntax.
+     *
+     * @return the command syntax
+     */
     public Map<String, String> getCommandSyntax() {
         return new HashMap<>(commandSyntax);
     }
 
 
+    /**
+     * Create message game message.
+     *
+     * @param action     the action
+     * @param playerName the player name
+     * @param params     the params
+     * @return the game message
+     */
     public GameMessage createMessage(String action, String playerName, Object... params) {
         if (action == null || action.trim().isEmpty()) {
             return null;

@@ -7,9 +7,18 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 
 import java.util.Map;
 
+/**
+ * The type Tui assembling pane.
+ */
 public class TUIAssemblingPane extends TUIGameStatePane {
     private final TUIGameViewManager viewManager;
 
+    /**
+     * Instantiates a new Tui assembling pane.
+     *
+     * @param gameTUI      the game tui
+     * @param inputHandler the input handler
+     */
     public TUIAssemblingPane(GameTUI gameTUI, GlobalInputHandler inputHandler) {
         super(gameTUI, inputHandler);
         this.viewManager = new TUIGameViewManager(gameTUI);
@@ -446,6 +455,11 @@ public class TUIAssemblingPane extends TUIGameStatePane {
         gameTUI.showMessage(help.toString(), TUIColors.BRIGHT_YELLOW);
     }
 
+    /**
+     * Gets view manager.
+     *
+     * @return the view manager
+     */
     public TUIGameViewManager getViewManager() {
         return viewManager;
     }

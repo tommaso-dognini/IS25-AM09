@@ -37,6 +37,9 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import java.io.InputStream;
 
+/**
+ * The type Activate pane.
+ */
 public class ActivatePane extends GameStatePane implements HasShipBoard {
     private final ShipBoardView shipBoardView;
     private final Text titleText;
@@ -61,6 +64,11 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
     // Cache for loaded card images
     private final Map<String, Image> cardImageCache = new HashMap<>();
 
+    /**
+     * Instantiates a new Activate pane.
+     *
+     * @param gameGUI the game gui
+     */
     public ActivatePane(GameGUI gameGUI) {
         super(gameGUI);
 
@@ -1139,9 +1147,6 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         componentsListBox.getChildren().add(0, batteryTitle);
     }
 
-    /**
-     * Crea una card per un battery holder specifico
-     */
     private HBox createBatteryHolderCard(int x, int y, int batteryCount) {
         HBox card = new HBox(15);
         card.setAlignment(Pos.CENTER_LEFT);
@@ -1304,6 +1309,9 @@ public class ActivatePane extends GameStatePane implements HasShipBoard {
         }
     }
 
+    /**
+     * Cleanup.
+     */
     public void cleanup() {
         if (animation != null) {
             animation.stop();

@@ -49,6 +49,7 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
      * Force unregister client.
      *
      * @param connectionId the connection id
+     * @throws RemoteException the remote exception
      */
     public void forceUnregisterClient(String connectionId) throws RemoteException;
 

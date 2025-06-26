@@ -5,23 +5,47 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * The type Server update listener.
+ */
 public class ServerUpdateListener {
     private final BlockingQueue<ServerUpdate> updateQueue;
     private final AtomicBoolean running;
     private final Thread processingThread;
     private final GameTUI gameCLI;
 
+    /**
+     * The type Server update.
+     */
     public abstract static class ServerUpdate {
+        /**
+         * Process.
+         *
+         * @param gameCLI the game cli
+         */
         public abstract void process(GameTUI gameCLI);
     }
 
+    /**
+     * The type Game update message.
+     */
     public static class GameUpdateMessage extends ServerUpdate {
         private final String jsonMessage;
 
+        /**
+         * Instantiates a new Game update message.
+         *
+         * @param jsonMessage the json message
+         */
         public GameUpdateMessage(String jsonMessage) {
             this.jsonMessage = jsonMessage;
         }
 
+        /**
+         * Gets json message.
+         *
+         * @return the json message
+         */
         public String getJsonMessage() {
             return jsonMessage;
         }
@@ -32,9 +56,17 @@ public class ServerUpdateListener {
         }
     }
 
+    /**
+     * The type Error message.
+     */
     public static class ErrorMessage extends ServerUpdate {
         private final String errorMessage;
 
+        /**
+         * Instantiates a new Error message.
+         *
+         * @param errorMessage the error message
+         */
         public ErrorMessage(String errorMessage) {
             this.errorMessage = errorMessage;
         }
@@ -45,6 +77,11 @@ public class ServerUpdateListener {
         }
     }
 
+    /**
+     * Instantiates a new Server update listener.
+     *
+     * @param gameCLI the game cli
+     */
     public ServerUpdateListener(GameTUI gameCLI) {
         this.updateQueue = new LinkedBlockingQueue<>();
         this.running = new AtomicBoolean(true);
@@ -56,14 +93,29 @@ public class ServerUpdateListener {
         this.processingThread.start();
     }
 
+    /**
+     * Enqueue update.
+     *
+     * @param update the update
+     */
     public void enqueueUpdate(ServerUpdate update) {
         updateQueue.add(update);
     }
 
+    /**
+     * Enqueue game update.
+     *
+     * @param jsonMessage the json message
+     */
     public void enqueueGameUpdate(String jsonMessage) {
         enqueueUpdate(new GameUpdateMessage(jsonMessage));
     }
 
+    /**
+     * Enqueue error.
+     *
+     * @param errorMessage the error message
+     */
     public void enqueueError(String errorMessage) {
         enqueueUpdate(new ErrorMessage(errorMessage));
     }
@@ -89,10 +141,18 @@ public class ServerUpdateListener {
         }
     }
 
+    /**
+     * Gets queue size.
+     *
+     * @return the queue size
+     */
     public int getQueueSize() {
         return updateQueue.size();
     }
 
+    /**
+     * Shutdown.
+     */
     public void shutdown() {
         running.set(false);
         processingThread.interrupt();

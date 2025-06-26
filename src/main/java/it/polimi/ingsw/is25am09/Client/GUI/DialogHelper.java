@@ -35,12 +35,21 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
+/**
+ * The type Dialog helper.
+ */
 public class DialogHelper {
     private static final Color TEXT_COLOR = Color.LIGHTBLUE;
     private static final Color HIGHLIGHT_COLOR = Color.YELLOW;
     private static final Color ERROR_COLOR = Color.rgb(255, 80, 80);
     private static final String BASE_FONT = "System";
 
+    /**
+     * Show error dialog.
+     *
+     * @param title   the title
+     * @param message the message
+     */
     public static void showErrorDialog(String title, String message) {
         showStyledDialog(
                 title,
@@ -51,6 +60,14 @@ public class DialogHelper {
         );
     }
 
+    /**
+     * Show waiting dialog consumer.
+     *
+     * @param title          the title
+     * @param message        the message
+     * @param cancelCallback the cancel callback
+     * @return the consumer
+     */
     public static Consumer<Boolean> showWaitingDialog(String title, String message, Runnable cancelCallback) {
         AtomicBoolean dialogResult = new AtomicBoolean(false);
         Stage dialogStage = createStyledWaitingDialog(title, message, dialogResult, cancelCallback);
@@ -63,6 +80,16 @@ public class DialogHelper {
         };
     }
 
+    /**
+     * Show styled dialog boolean.
+     *
+     * @param title           the title
+     * @param message         the message
+     * @param accentColor     the accent color
+     * @param primaryButton   the primary button
+     * @param secondaryButton the secondary button
+     * @return the boolean
+     */
     public static boolean showStyledDialog(
             String title,
             String message,
@@ -510,6 +537,9 @@ public class DialogHelper {
         return loadingPane;
     }
 
+    /**
+     * Close current dialogs.
+     */
     public static void closeCurrentDialogs() {
         // Close any open dialogs
         List<Window> windows = new ArrayList<>(Window.getWindows());

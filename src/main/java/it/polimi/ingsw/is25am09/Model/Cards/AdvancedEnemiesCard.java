@@ -10,19 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Abstract class representing Advanced Enemy cards in the Galaxy Trucker game.
- * These cards represent encounters with hostile entities that require combat resolution.
- * 
- * Advanced enemies have fire power that players must overcome using their own
- * fire power. Players who fail to defeat the enemy face consequences such as
- * component damage from enemy attacks. Successful players can receive cosmic
- * credits as rewards.
- * 
- * This class provides the common framework for all advanced enemy encounters,
- * including pirates, slavers, and other hostile entities.
- * 
- * @author Galaxy Trucker Team
- * @version 1.0
+ * The type Advanced enemies card.
  */
 public abstract class AdvancedEnemiesCard extends Card {
     /**

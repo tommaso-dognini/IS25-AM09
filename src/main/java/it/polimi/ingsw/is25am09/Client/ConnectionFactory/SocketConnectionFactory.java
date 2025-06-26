@@ -16,6 +16,9 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * The type Socket connection factory.
+ */
 public class SocketConnectionFactory implements ConnectionFactory {
     private final String host;
     private final int port;
@@ -35,6 +38,12 @@ public class SocketConnectionFactory implements ConnectionFactory {
     private ScheduledExecutorService heartbeatSender;
     private final AtomicBoolean isConnected = new AtomicBoolean(false);
 
+    /**
+     * Instantiates a new Socket connection factory.
+     *
+     * @param host the host
+     * @param port the port
+     */
     public SocketConnectionFactory(String host, int port) {
         this.host = host;
         this.port = port;
@@ -239,6 +248,11 @@ public class SocketConnectionFactory implements ConnectionFactory {
         return serverHandler;
     }
 
+    /**
+     * Sets game id.
+     *
+     * @param gameId the game id
+     */
     public void setGameId(String gameId) {
         this.gameId = gameId;
         this.lobbyMode = false;
@@ -246,6 +260,11 @@ public class SocketConnectionFactory implements ConnectionFactory {
 
     @FunctionalInterface
     private interface MessageHandler {
+        /**
+         * Handle message.
+         *
+         * @param message the message
+         */
         void handleMessage(String message);
     }
 }

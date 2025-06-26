@@ -14,7 +14,7 @@ public final class ShieldComponent extends ShipComponent{
      *
      * @param connectorsMap the connectors map
      * @param path          the path
-     * @param dumbComponent if it is a dumb component
+     * @param dumbComponent the dumb component
      * @param pointing      the pointing
      */
     public ShieldComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent,

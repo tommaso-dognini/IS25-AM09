@@ -19,9 +19,17 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 
+/**
+ * The type Check turn pane.
+ */
 public class CheckTurnPane extends GameStatePane {
     private final Label transitionLabel;
 
+    /**
+     * Instantiates a new Check turn pane.
+     *
+     * @param gameGUI the game gui
+     */
     public CheckTurnPane(GameGUI gameGUI) {
         super(gameGUI);
 

@@ -10,6 +10,9 @@ import it.polimi.ingsw.is25am09.Client.GUI.Utils.Color;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
+/**
+ * The type App launcher.
+ */
 public class AppLauncher extends Application {
 
     private static ConnectionFactory connectionFactory;
@@ -70,6 +73,11 @@ public class AppLauncher extends Application {
         }
     }
 
+    /**
+     * The entry point of application.
+     *
+     * @param args the input arguments
+     */
     public static void main(String[] args) {
         appArgs = args;
         String host = "";

@@ -7,9 +7,18 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
+/**
+ * The type Tui dialog helper.
+ */
 public class TUIDialogHelper {
     private static GlobalInputHandler inputHandler = GlobalInputHandler.getInstance();
 
+    /**
+     * Show error dialog.
+     *
+     * @param title   the title
+     * @param message the message
+     */
     public static void showErrorDialog(String title, String message) {
         TUIUtils.clearScreen();
 
@@ -79,6 +88,14 @@ public class TUIDialogHelper {
         }
     }
 
+    /**
+     * Show waiting dialog consumer.
+     *
+     * @param title          the title
+     * @param message        the message
+     * @param cancelCallback the cancel callback
+     * @return the consumer
+     */
     public static Consumer<Boolean> showWaitingDialog(String title, String message, Runnable cancelCallback) {
         AtomicBoolean dialogOpen = new AtomicBoolean(true);
         AtomicBoolean result = new AtomicBoolean(false);
@@ -162,6 +179,15 @@ public class TUIDialogHelper {
         };
     }
 
+    /**
+     * Show styled dialog boolean.
+     *
+     * @param title           the title
+     * @param message         the message
+     * @param primaryButton   the primary button
+     * @param secondaryButton the secondary button
+     * @return the boolean
+     */
     public static boolean showStyledDialog(String title, String message, String primaryButton, String secondaryButton) {
         TUIUtils.clearScreen();
 

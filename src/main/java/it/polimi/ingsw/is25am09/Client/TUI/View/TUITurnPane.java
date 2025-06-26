@@ -9,6 +9,9 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * The type Tui turn pane.
+ */
 public class TUITurnPane extends TUIGameStatePane {
     private final TUIGameViewManager viewManager;
     private Map<Integer, String> planetOccupationStatus = new HashMap<>();
@@ -21,6 +24,12 @@ public class TUITurnPane extends TUIGameStatePane {
     private int enginePower = 0;
     private int firePower = 0;
 
+    /**
+     * Instantiates a new Tui turn pane.
+     *
+     * @param gameTUI      the game tui
+     * @param inputHandler the input handler
+     */
     public TUITurnPane(GameTUI gameTUI, GlobalInputHandler inputHandler) {
         super(gameTUI, inputHandler);
         this.viewManager = new TUIGameViewManager(gameTUI);

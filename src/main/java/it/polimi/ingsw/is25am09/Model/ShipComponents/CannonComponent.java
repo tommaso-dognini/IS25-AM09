@@ -16,7 +16,7 @@ public sealed class CannonComponent extends ShipComponent permits DoubleCannonCo
      *
      * @param connectorsMap the connectors map
      * @param path          the path
-     * @param dumbComponent if it is a dumb component
+     * @param dumbComponent the dumb component
      */
     public CannonComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent) {
         super(connectorsMap, path, dumbComponent);

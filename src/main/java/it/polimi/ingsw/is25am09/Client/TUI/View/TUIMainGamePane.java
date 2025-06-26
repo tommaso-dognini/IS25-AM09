@@ -8,12 +8,21 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The type Tui main game pane.
+ */
 public class TUIMainGamePane {
     private final GameTUI gameTUI;
     private final GlobalInputHandler globalInputHandler;
     private final Map<String, TUIGameStatePane> statePanes;
     private String currentState = "WAITING";
 
+    /**
+     * Instantiates a new Tui main game pane.
+     *
+     * @param gameTUI            the game tui
+     * @param globalInputHandler the global input handler
+     */
     public TUIMainGamePane(GameTUI gameTUI, GlobalInputHandler globalInputHandler) {
         this.gameTUI = gameTUI;
         this.globalInputHandler = globalInputHandler;
@@ -36,6 +45,11 @@ public class TUIMainGamePane {
          statePanes.put("ACTIVATE", new TUIActivatePane(gameTUI, globalInputHandler));
     }
 
+    /**
+     * Show state.
+     *
+     * @param state the state
+     */
     public void showState(String state) {
         currentState = state;
         TUIGameStatePane pane = statePanes.get(state);
@@ -59,6 +73,13 @@ public class TUIMainGamePane {
         }
     }
 
+    /**
+     * Render current pane string.
+     *
+     * @param width  the width
+     * @param height the height
+     * @return the string
+     */
     public String renderCurrentPane(int width, int height) {
         TUIGameStatePane pane = statePanes.get(currentState);
         if (pane != null) {
@@ -116,6 +137,11 @@ public class TUIMainGamePane {
         return pane.toString();
     }
 
+    /**
+     * Handle input.
+     *
+     * @param input the input
+     */
     public void handleInput(String input) {
         TUIGameStatePane pane = statePanes.get(currentState);
         if (pane != null) {
@@ -129,14 +155,29 @@ public class TUIMainGamePane {
         }
     }
 
+    /**
+     * Gets current pane.
+     *
+     * @return the current pane
+     */
     public TUIGameStatePane getCurrentPane() {
         return statePanes.get(currentState);
     }
 
+    /**
+     * Gets state panes.
+     *
+     * @return the state panes
+     */
     public Map<String, TUIGameStatePane> getStatePanes() {
         return statePanes;
     }
 
+    /**
+     * Update visibility for game level.
+     *
+     * @param gameLevel the game level
+     */
     public void updateVisibilityForGameLevel(int gameLevel) {
         // Update all panes for game level changes
         for (TUIGameStatePane pane : statePanes.values()) {
@@ -149,7 +190,10 @@ public class TUIMainGamePane {
         }
     }
 
-    // Additional utility methods for managing panes
+    /**
+     * Update all panes.
+     */
+// Additional utility methods for managing panes
     public void updateAllPanes() {
         for (TUIGameStatePane pane : statePanes.values()) {
             try {
@@ -160,6 +204,12 @@ public class TUIMainGamePane {
         }
     }
 
+    /**
+     * Handle model update.
+     *
+     * @param key   the key
+     * @param value the value
+     */
     public void handleModelUpdate(String key, Object value) {
         // Notify current pane of model updates
         TUIGameStatePane currentPane = getCurrentPane();
@@ -202,11 +252,21 @@ public class TUIMainGamePane {
         }
     }
 
+    /**
+     * Gets current state.
+     *
+     * @return the current state
+     */
     public String getCurrentState() {
         return currentState;
     }
 
-    // Debug method
+    /**
+     * Gets debug info.
+     *
+     * @return the debug info
+     */
+// Debug method
     public String getDebugInfo() {
         StringBuilder debug = new StringBuilder();
         debug.append("Current State: ").append(currentState).append("\n");

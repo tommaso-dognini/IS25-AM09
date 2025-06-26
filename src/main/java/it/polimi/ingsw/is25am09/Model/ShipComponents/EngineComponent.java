@@ -20,7 +20,7 @@ public sealed class EngineComponent extends ShipComponent permits DoubleEngineCo
      *
      * @param connectorsMap the connectors map
      * @param path          the path
-     * @param dumbComponent if it is a dumb component
+     * @param dumbComponent the dumb component
      */
     public EngineComponent(Map<Side, Integer> connectorsMap, String path, boolean dumbComponent) {
         super(connectorsMap, path, dumbComponent);

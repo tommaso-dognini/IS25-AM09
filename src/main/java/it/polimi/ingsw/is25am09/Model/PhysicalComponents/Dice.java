@@ -1,20 +1,18 @@
 package it.polimi.ingsw.is25am09.Model.PhysicalComponents;
 
 /**
- * Represents a dice in the game.
- * This class extends PhysicalComponent and provides functionality for rolling a dice with a specified number of faces.
+ * The type Dice.
  */
 public class Dice extends PhysicalComponent{
-    /** The number of faces on the dice */
     private final int numberOfFaces;
     private boolean check = false;
 
     /**
-     * Constructs a new Dice with a specified name, description, and number of faces.
+     * Instantiates a new Dice.
      *
-     * @param name          the name of the dice
-     * @param description   the description of the dice
-     * @param numberOfFaces the number of faces on the dice
+     * @param name          the name
+     * @param description   the description
+     * @param numberOfFaces the number of faces
      */
     public Dice(String name, String description, int numberOfFaces) {
         super(name, description);
@@ -22,9 +20,9 @@ public class Dice extends PhysicalComponent{
     }
 
     /**
-     * Simulates rolling the dice and returns a random integer between 1 and the number of faces.
+     * Roll the dice int.
      *
-     * @return a random integer between 1 and the number of faces, inclusive
+     * @return the int
      */
     public int rollTheDice() {
         return (int) (Math.random() * numberOfFaces) + 1;

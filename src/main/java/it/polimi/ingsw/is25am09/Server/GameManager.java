@@ -15,8 +15,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Singleton manager for handling multiple game instances and lobby connections.
- * Manages game creation, player matchmaking, and message routing between lobby and active games.
+ * The type Game manager.
  */
 public class GameManager implements Serializable {
     private static GameManager instance;
@@ -30,8 +29,9 @@ public class GameManager implements Serializable {
     }
 
     /**
-     * Gets the singleton instance of GameManager.
-     * @return the GameManager instance
+     * Gets instance.
+     *
+     * @return the instance
      */
     public static synchronized GameManager getInstance() {
         if (instance == null) {
@@ -43,9 +43,10 @@ public class GameManager implements Serializable {
     // ============ LOBBY OPERATIONS ============
 
     /**
-     * Adds a connection to the lobby for game browsing and creation.
-     * @param connectionId unique identifier for the connection
-     * @param connection the VirtualView connection to add
+     * Add to lobby.
+     *
+     * @param connectionId the connection id
+     * @param connection   the connection
      */
     public void addToLobby(String connectionId, VirtualView connection) {
         if (!running) return;
@@ -54,8 +55,9 @@ public class GameManager implements Serializable {
     }
 
     /**
-     * Removes a connection from the lobby.
-     * @param connectionId unique identifier for the connection to remove
+     * Remove from lobby.
+     *
+     * @param connectionId the connection id
      */
     public void removeFromLobby(String connectionId) {
         VirtualView removed = lobbyConnections.remove(connectionId);
@@ -64,10 +66,6 @@ public class GameManager implements Serializable {
         }
     }
 
-    /**
-     * Gets a list of all active games with their current status.
-     * @return list of GameInfo objects containing game details
-     */
     private List<GameInfo> getGamesList() {
         List<GameInfo> gamesList = new ArrayList<>();
 
@@ -91,12 +89,7 @@ public class GameManager implements Serializable {
         return gamesList;
     }
 
-    /**
-     * Creates a new game with the specified ID.
-     * @param gameId unique identifier for the new game
-     * @return true if game was created successfully, false if ID already exists
-     */
-     private boolean createGame(String gameId, int gameLevel) {
+    private boolean createGame(String gameId, int gameLevel) {
         if (activeGames.containsKey(gameId)) {
             return false;
         }
@@ -108,26 +101,23 @@ public class GameManager implements Serializable {
     }
 
     /**
-     * Gets the game controller for the specified game ID.
-     * @param gameId the game identifier
-     * @return the GameController instance, or null if not found
+     * Gets game.
+     *
+     * @param gameId the game id
+     * @return the game
      */
     public GameController getGame(String gameId) {
         return activeGames.get(gameId);
     }
 
-    /**
-     * Checks if a game with the specified ID exists.
-     * @param gameId the game identifier to check
-     * @return true if the game exists, false otherwise
-     */
     private boolean gameExists(String gameId) {
         return activeGames.containsKey(gameId);
     }
 
     /**
-     * Removes and shuts down a game.
-     * @param gameId the game identifier to remove
+     * Remove game.
+     *
+     * @param gameId the game id
      */
     public void removeGame(String gameId) {
         GameController controller = activeGames.remove(gameId);
@@ -140,9 +130,10 @@ public class GameManager implements Serializable {
     // ============ MESSAGE ROUTING ============
 
     /**
-     * Routes lobby messages from clients to appropriate handlers.
-     * @param connectionId the connection that sent the message
-     * @param message the game message to process
+     * Route lobby message.
+     *
+     * @param connectionId the connection id
+     * @param message      the message
      */
     public void routeLobbyMessage(String connectionId, GameMessage message) {
         VirtualView connection = lobbyConnections.get(connectionId);
@@ -176,11 +167,6 @@ public class GameManager implements Serializable {
         }
     }
 
-    /**
-     * Handles the request to list all available games.
-     * @param connection the client connection requesting the game list
-     * @throws RemoteException if there's an error in remote communication
-     */
     private void handleListGames(VirtualView connection) throws RemoteException {
         List<GameInfo> games = getGamesList();
 
@@ -200,12 +186,6 @@ public class GameManager implements Serializable {
         connection.reportError("GAMES_LIST:" + gamesList.toString());
     }
 
-    /**
-     * Handles the request to create a new game.
-     * @param connection the client connection requesting game creation
-     * @param gameId the unique identifier for the new game
-     * @throws RemoteException if there's an error in remote communication
-     */
     private void handleCreateGame(VirtualView connection, String gameId, int gameLevel) throws RemoteException {
         if (gameId == null || gameId.trim().isEmpty()) {
             connection.reportError("Game name cannot be empty");
@@ -220,13 +200,6 @@ public class GameManager implements Serializable {
         }
     }
 
-    /**
-     * Handles the request to join an existing game.
-     * @param connectionId the unique identifier of the requesting connection
-     * @param connection the client connection requesting to join
-     * @param gameId the identifier of the game to join
-     * @throws RemoteException if there's an error in remote communication
-     */
     private void handleJoinGame(String connectionId, VirtualView connection, String gameId) throws RemoteException {
         if (!gameExists(gameId)) {
             connection.reportError("Game does not exist: " + gameId);
@@ -257,8 +230,7 @@ public class GameManager implements Serializable {
     // ============ SHUTDOWN ============
 
     /**
-     * Shuts down the GameManager and all active games.
-     * Notifies all connected clients before closing connections.
+     * Shutdown.
      */
     public void shutdown() {
         System.out.println("[SHUTDOWN] Initiating GameManager shutdown...");

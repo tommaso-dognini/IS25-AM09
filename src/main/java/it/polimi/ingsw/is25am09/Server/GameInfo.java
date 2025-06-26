@@ -3,22 +3,38 @@ package it.polimi.ingsw.is25am09.Server;
 import java.io.Serializable;
 
 /**
- * Data class containing information about a game session.
- * Used for displaying game status and determining if a game can be joined.
+ * The type Game info.
  */
 public class GameInfo implements Serializable {
+    /**
+     * The Game id.
+     */
     public final String gameId;
+    /**
+     * The Current players.
+     */
     public final int currentPlayers;
+    /**
+     * The Status.
+     */
     public final String status;
+    /**
+     * The Joinable.
+     */
     public final boolean joinable;
+    /**
+     * The Game level.
+     */
     public final int gameLevel;
 
     /**
-     * Constructs game information with the specified parameters.
-     * @param gameId unique identifier for the game
-     * @param currentPlayers number of players currently in the game
-     * @param status current game status (e.g., "WAITING", "IN_PROGRESS")
-     * @param joinable whether new players can join this game
+     * Instantiates a new Game info.
+     *
+     * @param gameId         the game id
+     * @param currentPlayers the current players
+     * @param status         the status
+     * @param joinable       the joinable
+     * @param gamelevel      the gamelevel
      */
     public GameInfo(String gameId, int currentPlayers, String status, boolean joinable, int gamelevel) {
         this.gameId = gameId;

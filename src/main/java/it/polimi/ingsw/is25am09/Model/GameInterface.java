@@ -481,16 +481,46 @@ public interface GameInterface  {
      */
     State getState();
 
+    /**
+     * Gets players.
+     *
+     * @return the players
+     */
     List<Player> getPlayers();
 
+    /**
+     * Gets disconnected players.
+     *
+     * @return the disconnected players
+     */
     List<Player> getDisconnectedPlayers();
 
+    /**
+     * Game quit game.
+     *
+     * @param disconnectedPlayer the disconnected player
+     */
     void gameQuitGame(Player disconnectedPlayer);
 
+    /**
+     * Continue game.
+     *
+     * @param player the player
+     */
     void continueGame(Player player);
 
+    /**
+     * Skip assembling.
+     *
+     * @param player the player
+     */
     void skipAssembling(Player player);
 
+    /**
+     * Gets game level.
+     *
+     * @return the game level
+     */
     int getGameLevel();
 }
 

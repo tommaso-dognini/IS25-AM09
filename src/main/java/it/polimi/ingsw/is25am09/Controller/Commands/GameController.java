@@ -32,6 +32,7 @@ public class GameController implements Serializable {
      *
      * @param gameId      the game id
      * @param gameManager the game manager
+     * @param gameLevel   the game level
      */
     public GameController(String gameId, GameManager gameManager, int gameLevel) {
         this.gameId = gameId;

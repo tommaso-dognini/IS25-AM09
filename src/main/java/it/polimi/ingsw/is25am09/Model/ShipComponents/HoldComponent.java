@@ -21,7 +21,7 @@ public sealed class HoldComponent extends ShipComponent permits SpecialHoldCompo
      *
      * @param connectorsMap the connectors map
      * @param path          the path
-     * @param dumbComponent if it is a dumb component
+     * @param dumbComponent the dumb component
      * @param size          the size
      * @param resourceMap   the resource map
      */

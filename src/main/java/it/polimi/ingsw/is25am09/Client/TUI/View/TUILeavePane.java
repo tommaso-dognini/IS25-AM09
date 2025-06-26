@@ -5,10 +5,19 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.GlobalInputHandler;
 import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIColors;
 import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 
+/**
+ * The type Tui leave pane.
+ */
 public class TUILeavePane extends TUIGameStatePane {
     // Traccia se il giocatore ha già fatto una scelta per prevenire doppie azioni
     private boolean hasPlayerMadeChoice = false;
 
+    /**
+     * Instantiates a new Tui leave pane.
+     *
+     * @param gameTUI      the game tui
+     * @param inputHandler the input handler
+     */
     public TUILeavePane(GameTUI gameTUI, GlobalInputHandler inputHandler) {
         super(gameTUI, inputHandler);
     }
@@ -271,13 +280,21 @@ public class TUILeavePane extends TUIGameStatePane {
         }
     }
 
+    /**
+     * Reset player choice.
+     */
     public void resetPlayerChoice() {
         hasPlayerMadeChoice = false;
         gameTUI.showMessage("🔄 Decision point reset. You may make a new choice.",
                 TUIColors.BRIGHT_CYAN);
     }
 
-    // Metodo per verificare se il giocatore ha già fatto una scelta (utile per testing)
+    /**
+     * Has player made choice boolean.
+     *
+     * @return the boolean
+     */
+// Metodo per verificare se il giocatore ha già fatto una scelta (utile per testing)
     public boolean hasPlayerMadeChoice() {
         return hasPlayerMadeChoice;
     }

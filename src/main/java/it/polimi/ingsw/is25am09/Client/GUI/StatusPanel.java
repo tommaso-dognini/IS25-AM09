@@ -28,6 +28,9 @@ import javafx.util.Duration;
 
 import java.util.Map;
 
+/**
+ * The type Status panel.
+ */
 public class StatusPanel extends BorderPane {
     private final GameGUI gameGUI;
     private final Label stateLabel;
@@ -45,6 +48,11 @@ public class StatusPanel extends BorderPane {
     private static final Color NOTIFICATION_COLOR = Color.WHITE;
     private static final String BASE_FONT = "System";
 
+    /**
+     * Instantiates a new Status panel.
+     *
+     * @param gameGUI the game gui
+     */
     public StatusPanel(GameGUI gameGUI) {
         this.gameGUI = gameGUI;
 
@@ -353,6 +361,9 @@ public class StatusPanel extends BorderPane {
         shipBoardView.updateView();
     }
 
+    /**
+     * Update ship buttons.
+     */
     public void updateShipButtons() {
         shipButtonsContainer.getChildren().clear();
 
@@ -417,6 +428,9 @@ public class StatusPanel extends BorderPane {
         notificationAnimation = new SequentialTransition(fadeIn, scale, hold, fadeOut);
     }
 
+    /**
+     * Update status.
+     */
     public void updateStatus() {
         String state = gameGUI.getCurrentState();
 
@@ -459,6 +473,9 @@ public class StatusPanel extends BorderPane {
         updateShipButtons();
     }
 
+    /**
+     * Update positions.
+     */
     public void updatePositions() {
         Map<String, Object> localModel = gameGUI.getLocalModel();
         Object positionsObj = localModel.get("flightboard_positions");
@@ -490,6 +507,12 @@ public class StatusPanel extends BorderPane {
         }
     }
 
+    /**
+     * Show notification.
+     *
+     * @param message the message
+     * @param color   the color
+     */
     public void showNotification(String message, Color color) {
         if (notificationAnimation.getStatus() == javafx.animation.Animation.Status.RUNNING) {
             notificationAnimation.stop();

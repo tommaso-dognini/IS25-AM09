@@ -4,15 +4,28 @@ import it.polimi.ingsw.is25am09.Client.TUI.Utils.GlobalInputHandler;
 import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIColors;
 import it.polimi.ingsw.is25am09.Client.TUI.Utils.TUIUtils;
 
+/**
+ * The type Tui login dialog.
+ */
 public class TUILoginDialog {
 
     private final GlobalInputHandler globalInputHandler;
 
-    // NUOVO COSTRUTTORE: Accetta GlobalInputHandler
+    /**
+     * Instantiates a new Tui login dialog.
+     *
+     * @param globalInputHandler the global input handler
+     */
+// NUOVO COSTRUTTORE: Accetta GlobalInputHandler
     public TUILoginDialog(GlobalInputHandler globalInputHandler) {
         this.globalInputHandler = globalInputHandler;
     }
 
+    /**
+     * Show and wait string.
+     *
+     * @return the string
+     */
     public String showAndWait() {
         displayLoginScreen();
 
