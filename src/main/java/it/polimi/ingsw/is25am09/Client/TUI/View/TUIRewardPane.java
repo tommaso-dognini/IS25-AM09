@@ -224,7 +224,7 @@ public class TUIRewardPane extends TUIGameStatePane {
         List<String> allPlayers = allPlayersObj instanceof List ?
                 (List<String>) allPlayersObj : new ArrayList<>();
         List<String> bestShipWinner = playersWhoVotedObj instanceof List ?
-                (List<String>) playersWhoVotedObj : new ArrayList<>();
+                (List<String>) bestShipWinnerObj : new ArrayList<>();
 
         StringBuilder statusContent = new StringBuilder();
 

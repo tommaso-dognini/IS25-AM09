@@ -864,7 +864,11 @@ public class TUITurnPane extends TUIGameStatePane {
 
                 // Card-specific commands
                 case "accept":
-                    gameTUI.processCommand("accept");
+                    if (gameTUI.getCurrentCard().equals("AbandonedShip")){
+                        gameTUI.processCommand("acceptpaymentandreward");
+                    } else {
+                        gameTUI.processCommand("accept");
+                    }
                     break;
                 case "decline":
                     gameTUI.processCommand("decline");

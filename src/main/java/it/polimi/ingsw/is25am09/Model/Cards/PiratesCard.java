@@ -324,7 +324,7 @@ public class PiratesCard extends AdvancedEnemiesCard {
 
         GameUpdateMessage update = super.game.createUpdateWithBuilder(
                 "SHOT_DIRECTION",
-                "New shot direction. Dice rolled: " + numDicesRolled + 1,
+                "New shot direction. Dice rolled: " + (numDicesRolled + 1),
                 true,
                 null,
                 message -> {
