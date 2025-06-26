@@ -24,12 +24,20 @@ Scarica i JAR precompilati dalla [sezione Releases](https://github.com/tommaso-d
 
 ### Avvio del Server
 ```bash
-java -jar server-sisop-arch.jar
+java -jar server-os-arch.jar
+```
+e.x: macOs apple silicon
+```bash
+java -jar server-mac-arm.jar
 ```
 
 ### Avvio del Client
 ```bash
-java -jar client-sisop-arch.jar
+java -jar client-os-arch.jar
+```
+e.x: macOs apple silicon
+```bash
+java -jar client-mac-arm.jar
 ```
 
 Il launcher del client ti guiderà attraverso:
