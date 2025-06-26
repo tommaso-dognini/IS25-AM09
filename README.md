@@ -20,17 +20,108 @@
 
 ### Download
 Scarica i JAR precompilati dalla [sezione Releases](https://github.com/tommaso-dognini/IS25-AM09/releases/latest):
-- scegli quelli relativi al tuo sistema operativo e alla tua architettura (N.B: per windows arm64 scegliere mac arm64)
 
-### Avvio del Server
+### Opzione 1: Server Remoto (Raccomandato)
+È disponibile un server remoto già attivo. Basta avviare il client e configurare l'IP `100.107.237.99`.
+
+<details>
+<summary><strong>Windows x86_64</strong></summary>
+
+**Client:**
 ```bash
-java -jar server-sisop-arch.jar
+java -jar client_win_x86.jar
+```
+</details>
+
+<details>
+<summary><strong>macOS Intel (x86_64)</strong></summary>
+
+**Client:**
+```bash
+java -jar client_mac_x86.jar
+```
+</details>
+
+<details>
+<summary><strong>macOS Apple Silicon (ARM64)</strong></summary>
+
+**Client:**
+```bash
+java -jar client_mac_arm.jar
+```
+</details>
+
+<details>
+<summary><strong>Linux x86_64</strong></summary>
+
+**Client:**
+```bash
+java -jar client_linux_x86.jar
+```
+</details>
+
+### Opzione 2: Server Locale
+Per avviare un server sulla propria macchina:
+
+<details>
+<summary><strong>Windows x86_64</strong></summary>
+
+**Server (sostituire IP_TUA_MACCHINA con il tuo IP):**
+```bash
+java -Djava.rmi.server.hostname=IP_TUA_MACCHINA -Djava.net.preferIPv4Stack=true -jar server_win_x86.jar
 ```
 
-### Avvio del Client
+**Client:**
 ```bash
-java -jar client-sisop-arch.jar
+java -jar client_win_x86.jar
 ```
+</details>
+
+<details>
+<summary><strong>macOS Intel (x86_64)</strong></summary>
+
+**Server (sostituire IP_TUA_MACCHINA con il tuo IP):**
+```bash
+java -Djava.rmi.server.hostname=IP_TUA_MACCHINA -Djava.net.preferIPv4Stack=true -jar server_mac_x86.jar
+```
+
+**Client:**
+```bash
+java -jar client_mac_x86.jar
+```
+</details>
+
+<details>
+<summary><strong>macOS Apple Silicon (ARM64)</strong></summary>
+
+**Server (sostituire IP_TUA_MACCHINA con il tuo IP):**
+```bash
+java -Djava.rmi.server.hostname=IP_TUA_MACCHINA -Djava.net.preferIPv4Stack=true -jar server_mac_arm.jar
+```
+
+**Client:**
+```bash
+java -jar client_mac_arm.jar
+```
+</details>
+
+<details>
+<summary><strong>Linux x86_64</strong></summary>
+
+**Server (sostituire IP_TUA_MACCHINA con il tuo IP):**
+```bash
+java -Djava.rmi.server.hostname=IP_TUA_MACCHINA -Djava.net.preferIPv4Stack=true -jar server_linux_x86.jar
+```
+
+**Client:**
+```bash
+java -jar client_linux_x86.jar
+```
+</details>
+
+> **Note:**
+> - Per Windows ARM64, utilizzare i JAR per macOS ARM64
+> - I parametri JVM aggiuntivi garantiscono il corretto funzionamento di RMI anche con VPN attive
 
 Il launcher del client ti guiderà attraverso:
 1. **Configurazione server**: Scegli l'IP del server (default: 100.107.237.99 per server remoto)
@@ -132,6 +223,19 @@ Il progetto include una suite completa di test con copertura significativa del c
 *[Link al file UML](deliverables/uml/CLASS_DIAGRAM_high_level_server.pdf)*
 
 Il sistema implementa un'architettura MVC distribuita con supporto per multiple connessioni simultanee.
+
+---
+
+## 📞 Contatti
+
+Per segnalazioni, domande o contributi al progetto:
+
+### GitHub
+- **Issues**: [Segnala un bug o richiedi una feature](https://github.com/tommaso-dognini/IS25-AM09/issues)
+- **Pull Requests**: [Contribuisci al progetto](https://github.com/tommaso-dognini/IS25-AM09/pulls)
+
+### Email
+- **Contatto diretto**: [tommaso.dognini@mail.polimi.it](mailto:tommaso.dognini@mail.polimi.it)
 
 ---
 
