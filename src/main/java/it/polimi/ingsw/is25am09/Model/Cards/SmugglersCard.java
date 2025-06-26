@@ -474,9 +474,6 @@ public class SmugglersCard extends Card {
         if (player != super.getGame().getCurrentPlayer()) {
             throw new RuntimeException("The player selected cannot execute the requested action");
         }
-        if (this.defeated) {
-            throw new RuntimeException("The smugglers have already been defeated, you cannot remove resources anymore");
-        }
         System.out.println("Stopped the effect of the smugglers card");
         super.getGame().setInternalState(-1);
         this.game.setState(this.game.getStatesMap().get("CHECK_TURN"));

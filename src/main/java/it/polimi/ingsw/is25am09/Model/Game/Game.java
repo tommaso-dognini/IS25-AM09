@@ -1615,7 +1615,7 @@ public class Game implements GameInterface, Serializable {
         this.allPlayers.remove(player);
 
         if (this.currentPlayer != null && this.currentPlayer.equals(player)) {
-            this.currentPlayer = getPlayerRankingBeforeDrawing().getFirst();
+            this.currentPlayer = null;
             try {
                 this.checkTurnState.checkTurn();
             } catch (Exception e) {

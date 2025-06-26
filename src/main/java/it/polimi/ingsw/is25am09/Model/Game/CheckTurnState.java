@@ -292,6 +292,8 @@ public class CheckTurnState implements State {
         List<Player> playersToRemove = new ArrayList<>();
 
         // Identifica quali giocatori devono essere rimossi
+        System.out.println("Check turn in progress...");
+
         for (Player player : game.getPlayers()) {
             if (player.getShipBoard().getTotalInhabitants().get(InhabitantsType.NORMAL) == 0 ||
                     player.getRocket().isDubbed()) {

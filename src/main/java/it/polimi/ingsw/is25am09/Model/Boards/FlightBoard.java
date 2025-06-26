@@ -366,7 +366,7 @@ public class FlightBoard implements Serializable {
      * @throws Exception the exception
      */
     public boolean isDubbed(Rocket rocket) throws Exception{
-        int rocketPosition = 0;
+        int rocketPosition;
         try {
             rocketPosition = this.getRocketPosition(rocket);
         } catch (Exception e) {
