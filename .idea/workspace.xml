@@ -6,6 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="ea4c418d-6d10-4b74-9c99-da746e24ca88" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Game/LeaveState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Game/LeaveState.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -532,6 +533,7 @@
       <workItem from="1750866983330" duration="878000" />
       <workItem from="1750920652480" duration="135000" />
       <workItem from="1750923046656" duration="85000" />
+      <workItem from="1750923384205" duration="394000" />
     </task>
     <servers />
   </component>
@@ -624,11 +626,6 @@
           <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Client/GUI/GameGUI.java</url>
           <line>172</line>
           <option name="timeStamp" value="452" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/it/polimi/ingsw/is25am09/Model/Game/Game.java</url>
-          <line>1550</line>
-          <option name="timeStamp" value="455" />
         </line-breakpoint>
         <breakpoint enabled="true" type="java-exception">
           <properties class="java.lang.StackOverflowError" package="java.lang" />
