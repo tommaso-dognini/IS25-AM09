@@ -49,18 +49,6 @@ package "Communication Interfaces" {
     +heartbeat(): void
   }
 
-  interface VirtualViewSocket <<SocketExt>> {
-    +sendMessage(GameMessage): void
-    +startHeartbeat(): void
-    +stopHeartbeat(): void
-  }
-
-  interface VirtualServerSocket <<SocketExt>> {
-    +sendMessage(GameMessage): void
-    +startHeartbeat(): void
-    +stopHeartbeat(): void
-  }
-
   class GameInfo <<DataClass>> {
     +gameId: String
     +currentPlayers: int
@@ -344,30 +332,6 @@ package "RMI IMPLEMENTATION" <<Frame>> {
     -testConnection(): boolean
     -cleanup(): void
   }
-
-  class VirtualViewRmiAdapter <<RmiAdapter>> {
-    -handler: RmiClientHandler
-
-    +VirtualViewRmiAdapter(RmiClientHandler)
-    +showStateUpdate(StateUpdateMessage): void
-    +showGameUpdate(GameUpdateMessage): void
-    +reportError(String): void
-    +getConnectionId(): String
-    +isConnected(): boolean
-    +closeConnection(): void
-  }
-
-  class LobbyRmiConnection <<RmiLobbyWrapper>> {
-    -handler: RmiClientHandler
-
-    +LobbyRmiConnection(RmiClientHandler)
-    +showStateUpdate(StateUpdateMessage): void
-    +showGameUpdate(GameUpdateMessage): void
-    +reportError(String): void
-    +getConnectionId(): String
-    +isConnected(): boolean
-    +closeConnection(): void
-  }
 }
 
 ' ========== CLIENT FACTORY PATTERN ==========
@@ -511,7 +475,7 @@ end note
 
 ' Core Interface Hierarchy
 VirtualView <|.. VirtualViewSocket
-VirtualView <|.. VirtualViewRmiAdapter
+VirtualServerSocket <|.. SocketServer 
 VirtualServer <|.. VirtualServerSocket
 VirtualServer <|.. ServerWrapper
 
@@ -536,8 +500,9 @@ SocketClientHandler --> Serializer : "uses for message conversion"
 ' RMI Server Architecture  
 RmiServer ..|> VirtualServerRmi : "implements remote interface"
 RmiServer *-- RmiClientHandler : "manages client connections"
-RmiClientHandler *-- VirtualViewRmiAdapter : "wraps as VirtualView"
 RmiClientHandler --> VirtualViewRmi : "calls remote client methods"
+VirtualServerRmi ..|> VirtualServer
+VirtualViewRmi ..|> VirtualView
 
 ' ========== CLIENT CONNECTION FACTORY ==========
 
@@ -546,9 +511,9 @@ ConnectionFactory <|.. SocketConnectionFactory : "socket implementation"
 ConnectionFactory <|.. RmiConnectionFactory : "RMI implementation"
 
 ' Socket Client Factory
-SocketConnectionFactory --> SocketServerHandler : "creates client handler"
-SocketConnectionFactory *-- ServerUpdateQueue : "for GUI updates"
-SocketConnectionFactory *-- ServerUpdateListener : "for TUI updates"
+ConnectionFactory --> SocketServerHandler : "creates client handler"
+ConnectionFactory *-- ServerUpdateQueue : "for GUI updates"
+ConnectionFactory *-- ServerUpdateListener : "for TUI updates"
 
 ' RMI Client Factory
 RmiConnectionFactory --> VirtualServerRmi : "looks up remote server"

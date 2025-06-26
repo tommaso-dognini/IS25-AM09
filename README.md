@@ -91,17 +91,17 @@ La valutazione si basa su:
 # 📚 Documentazione Tecnica
 
 ## 📖 Documentazione Completa
-- **[JavaDoc Completa](docs/javadoc.pdf)** - Documentazione completa delle API
-- **[Architettura del Sistema](docs/readme/architecture.md)** - Design patterns e struttura
-- **[Comunicazione di Rete](docs/readme/networking.md)** - Socket, RMI e protocolli
-- **[Gestione Thread](docs/readme/threading.md)** - Architettura multi-thread
-- **[Automa a Stati](docs/readme/state-machine.md)** - Stati del gioco e transizioni
+- **[JavaDoc Completa](deliverables/javadoc.pdf)** - Documentazione completa delle API
+- **[Architettura del Sistema](deliverables/extra_doc/architecture.md)** - Design patterns e struttura
+- **[Comunicazione di Rete](deliverables/extra_doc/networking.md)** - Socket, RMI e protocolli
+- **[Gestione Thread](deliverables/extra_doc/threading.md)** - Architettura multi-thread
+- **[Automa a Stati](deliverables/extra_doc/state-machine.md)** - Stati del gioco e transizioni
 
 ## 🧪 Test Coverage
 
 Il progetto include una suite completa di test con copertura significativa del codebase. I test verificano il corretto funzionamento di tutte le componenti critiche del sistema, dai singoli componenti delle astronavi fino alle complesse interazioni multi-giocatore.
 
-![Test Coverage Report](docs/test-coverage-screenshot.png)
+![Test Coverage Report](deliverables/test-coverage-screenshot.png)
 
 ## 🛠️ Strumenti di Sviluppo
 
@@ -127,9 +127,9 @@ Il progetto include una suite completa di test con copertura significativa del c
 
 ## 🏗️ Architettura ad Alto Livello
 
-![Architettura Sistema](docs/architecture-overview.png)
+![Architettura Sistema](deliverables/extra_doc/architecture-overview.png)
 
-*[Link al file UML](docs/UML_HighLevel_ModelController.puml)*
+*[Link al file UML](deliverables/uml/CLASS_DIAGRAM_high_level_server.pdf)*
 
 Il sistema implementa un'architettura MVC distribuita con supporto per multiple connessioni simultanee.
 
