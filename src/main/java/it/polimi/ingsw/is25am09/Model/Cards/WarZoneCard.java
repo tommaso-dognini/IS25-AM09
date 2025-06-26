@@ -996,9 +996,9 @@ public class WarZoneCard extends Card {
 
         GameUpdateMessage update = super.game.createUpdateWithBuilder(
                 "SHOT_DIRECTION",
-                "New shot direction. Dice rolled: " + numDicesRolled,
-                false,
-                player.getName(),
+                "New shot direction. Dice rolled: " + numDicesRolled + 1,
+                true,
+                null,
                 message -> {
                     message.addModelUpdate("shots_direction", this.shotsDirections);
                 }

@@ -46,6 +46,7 @@ public class Game implements GameInterface, Serializable {
     private AssemblingBoard assemblingBoard;
     private Card currentCard;
     private Deck deck;
+    private boolean started;
     private PileDeck[] pileDecks;
     private Map<ResourceType, Integer> totalResourceMap;
     private Map<ResourceType, Integer> availableResourceMap;
@@ -100,6 +101,7 @@ public class Game implements GameInterface, Serializable {
         this.playerRankingBeforeDrawing = new ArrayList<>();
         this.gameLevel = gameLevel;
         this.currentState = null;
+        this.started = false;
         this.statesMap = new HashMap<>();
         this.gameId = gameId;
         try {
@@ -1925,6 +1927,11 @@ public class Game implements GameInterface, Serializable {
             sendErrorBroadcast("Not enough players to start the game.");
             return;
         }
+        if (this.started)
+        {
+            return;
+        }
+        this.started = true;
         Thread waitingThread = new Thread(() -> {
             try {
                 for(int i=0; i < LOBBY_TIME; i++){

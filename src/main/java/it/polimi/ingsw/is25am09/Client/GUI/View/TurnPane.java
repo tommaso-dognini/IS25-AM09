@@ -989,15 +989,25 @@ public class TurnPane extends GameStatePane {
             case 2:
                 addInfoLabel("Select rare resources to trade:", true);
 
+                // Debug per capire il formato dei dati
+                debugCoordinateData("rarest_holder", localModel.get("rarest_holder"));
+
                 List<int[]> rarestHolders = safeCastToIntArrayList(localModel.get("rarest_holder"));
                 String rarestType = (String) localModel.get("rarest");
 
                 if (rarestHolders != null && !rarestHolders.isEmpty() && rarestType != null) {
+                    System.err.println("Successfully parsed " + rarestHolders.size() + " coordinate pairs");
                     for (int[] coord : rarestHolders) {
+                        System.err.println("Creating card for coordinates: [" + coord[0] + ", " + coord[1] + "]");
                         createRareResourceCard(coord[0], coord[1], rarestType);
                     }
                 } else {
-                    System.err.println("No rare resources available for trade. You should not be here!");
+                    System.err.println("No rare resources available for trade.");
+                    System.err.println("rarestHolders: " + rarestHolders);
+                    System.err.println("rarestType: " + rarestType);
+
+                    // Fornisci interfaccia generica come fallback
+                    addGenericRareResourceInterface();
                 }
                 break;
 
@@ -2799,27 +2809,78 @@ public class TurnPane extends GameStatePane {
         }
     }
 
-
-
     private List<int[]> safeCastToIntArrayList(Object obj) {
         if (obj instanceof List) {
             try {
                 List<?> list = (List<?>) obj;
-                // Verifica che tutti gli elementi siano array di int
+                List<int[]> result = new ArrayList<>();
+
                 for (Object item : list) {
-                    if (!(item instanceof int[])) {
-                        System.err.println("Warning: List item is not int[], found: " +
-                                (item != null ? item.getClass() : "null"));
-                        return new ArrayList<>();
+                    if (item instanceof int[]) {
+                        // Caso 1: è già un array di int
+                        result.add((int[]) item);
+                    } else if (item instanceof String) {
+                        // Caso 2: è una stringa nel formato "x,y"
+                        String coordString = (String) item;
+                        try {
+                            String[] coords = coordString.split(",");
+                            if (coords.length == 2) {
+                                int x = Integer.parseInt(coords[0].trim());
+                                int y = Integer.parseInt(coords[1].trim());
+                                result.add(new int[]{x, y});
+                            } else {
+                                System.err.println("Warning: Invalid coordinate string format: " + coordString);
+                            }
+                        } catch (NumberFormatException e) {
+                            System.err.println("Warning: Cannot parse coordinates from string: " + coordString);
+                        }
+                    } else if (item instanceof List) {
+                        // Caso 3: è una lista (potrebbe essere [x, y])
+                        List<?> coordList = (List<?>) item;
+                        if (coordList.size() == 2) {
+                            try {
+                                int x = ((Number) coordList.get(0)).intValue();
+                                int y = ((Number) coordList.get(1)).intValue();
+                                result.add(new int[]{x, y});
+                            } catch (Exception e) {
+                                System.err.println("Warning: Cannot parse coordinates from list: " + coordList);
+                            }
+                        }
+                    } else {
+                        System.err.println("Warning: Unsupported coordinate format: " +
+                                (item != null ? item.getClass() : "null") + " - " + item);
                     }
                 }
-                return (List<int[]>) obj;
+
+                return result;
+
             } catch (Exception e) {
-                System.err.println("Error casting to List<int[]>: " + e.getMessage());
+                System.err.println("Error processing coordinate list: " + e.getMessage());
                 return new ArrayList<>();
             }
         }
+
+        System.err.println("Warning: Expected List for coordinates, found: " +
+                (obj != null ? obj.getClass() : "null"));
         return new ArrayList<>();
+    }
+
+    // Aggiungi anche questo metodo helper per debug:
+    private void debugCoordinateData(String context, Object data) {
+        System.err.println("=== DEBUG " + context + " ===");
+        System.err.println("Data type: " + (data != null ? data.getClass() : "null"));
+        System.err.println("Data content: " + data);
+
+        if (data instanceof List) {
+            List<?> list = (List<?>) data;
+            System.err.println("List size: " + list.size());
+            for (int i = 0; i < Math.min(list.size(), 3); i++) {
+                Object item = list.get(i);
+                System.err.println("Item " + i + " type: " + (item != null ? item.getClass() : "null"));
+                System.err.println("Item " + i + " content: " + item);
+            }
+        }
+        System.err.println("===================");
     }
 
     private Map<String, String> safeCastToStringMap(Object obj) {

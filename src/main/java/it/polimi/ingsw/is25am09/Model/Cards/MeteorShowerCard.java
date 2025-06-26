@@ -153,8 +153,8 @@ public class MeteorShowerCard extends Card {
         GameUpdateMessage update = super.game.createUpdateWithBuilder(
                 "SHOT_DIRECTION",
                 "New shot direction: " + getShotsDirections(numDicesRolled) + ". Dice rolled: " + (numDicesRolled + 1),
-                false,
-                player.getName(),
+                true,
+                null,
                 message -> {
                     message.addModelUpdate("shots_direction", this.shotsDirections);
                 }
