@@ -33,6 +33,10 @@ public class LeaveState implements State {
             counter = 0;
             numPlayers = 0;
             if(!this.game.getPlayers().isEmpty()){
+                if (!this.game.getPlayers().contains(this.game.getCurrentPlayer()))
+                {
+                    this.game.setCurrentPlayer(this.game.getFlightBoard().getFirstRocket().getPlayer());
+                }
                 this.game.setState(this.game.getStatesMap().get("DRAWING"));
             }
             else

@@ -2244,7 +2244,7 @@ public class Game implements GameInterface, Serializable {
 
         sendModelUpdate(update);
 
-        players.stream()
+        allPlayers.stream()
                 .filter(p->p!=player)
                 .forEach(p-> {
                     sendModelUpdate(createUpdateWithBuilder(
