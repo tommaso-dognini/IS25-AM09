@@ -48,11 +48,10 @@ public class PileDeck extends Deck {
 
     @Override
     public void showAllCards(Player player) throws Exception {
-        // TO player (to be implemented)
         if (!visible)
             throw new Exception("Invalid action! You can't see the cards of this pile deck");
         for (Card card : this.cards) {
-            System.out.println(card);  // TODO: view update
+            System.out.println(card);
         }
     }
 

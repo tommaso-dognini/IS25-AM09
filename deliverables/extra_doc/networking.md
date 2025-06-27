@@ -59,6 +59,10 @@ public interface VirtualServer {
 
 L'interfaccia `VirtualServer` fornisce il punto di ingresso unificato per tutte le comunicazioni client→server. Il metodo `execute()` riceve oggetti `GameMessage` che vengono processati dal `CommandFactory` per creare i Command objects appropriati.
 
+----
+
+#### Interfacce RMI
+
 #### VirtualServerRmi Interface (RMI Extension)
 ```java
 public interface VirtualServerRmi extends Remote, VirtualServer {
@@ -82,6 +86,59 @@ public interface VirtualViewRmi extends Remote, VirtualView {
 ```
 
 L'interfaccia `VirtualViewRmi` estende `VirtualView` implementando l'interfaccia `Remote` necessaria per le comunicazioni RMI, mantenendo la stessa signature dei metodi per garantire trasparenza del protocollo.
+
+--- 
+
+#### Interfacce Socket (Socket Extension)
+
+Il protocollo Socket implementa interfacce specifiche che estendono le interfacce core, adattandole alle caratteristiche della comunicazione TCP e della serializzazione JSON.
+
+##### VirtualViewSocket Interface
+```java
+public interface VirtualViewSocket extends VirtualView, Serializable {
+    void showStateUpdate(StateUpdateMessage message);
+    void showGameUpdate(GameUpdateMessage message);
+    void reportError(String errorDetails);
+    void ping() throws RemoteException;
+}
+```
+
+L'interfaccia `VirtualViewSocket` estende `VirtualView` e `Serializable` per supportare la comunicazione Socket TCP. Rimuove le `RemoteException` dai metodi di aggiornamento (eccetto `ping()`) poiché la gestione degli errori di rete avviene a livello di connessione TCP piuttosto che a livello di singola invocazione di metodo.
+
+##### VirtualServerSocket Interface  
+```java
+public interface VirtualServerSocket extends VirtualServer, Serializable {
+    void execute(GameMessage message);
+}
+```
+
+L'interfaccia `VirtualServerSocket` estende `VirtualServer` implementando `Serializable` per la compatibilità con la serializzazione JSON. Mantiene il metodo `execute()` senza `RemoteException` poiché la gestione degli errori di connessione è delegata al layer TCP sottostante.
+
+#### Interfacce Socket di Serializzazione
+
+Il protocollo Socket utilizza interfacce specifiche per la gestione della serializzazione JSON, garantendo type safety e flessibilità nell'implementazione.
+
+##### ServerSerializerInterface
+```java
+public interface ServerSerializerInterface extends Serializable {
+    String serializeMessage(GameMessage message) throws JsonProcessingException;
+    GameMessage deserializeMessage(String json) throws IOException;
+}
+```
+
+L'interfaccia `ServerSerializerInterface` definisce il contratto per la serializzazione lato server. Fornisce metodi per convertire oggetti `GameMessage` in stringhe JSON per la trasmissione e per deserializzare JSON ricevuto dai client in oggetti `GameMessage` elaborabili dal sistema.
+
+##### ClientSerializerInterface
+```java
+public interface ClientSerializerInterface extends Serializable {
+    String serializeMessage(GameMessage message) throws JsonProcessingException;
+    GameMessage deserializeMessage(String json) throws IOException;
+}
+```
+
+L'interfaccia `ClientSerializerInterface` specifica il contratto per la serializzazione lato client. Mantiene la stessa signature di `ServerSerializerInterface` per garantire simmetria nella comunicazione, permettendo ai client di serializzare i propri messaggi verso il server e deserializzare le risposte ricevute.
+
+---
 
 ### Struttura dei Messaggi
 
