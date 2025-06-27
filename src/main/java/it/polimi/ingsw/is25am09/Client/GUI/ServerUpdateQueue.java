@@ -69,7 +69,9 @@ public class ServerUpdateQueue {
             if (isCountdownMessage()) {
                 // Messaggio di countdown - aspettiamo 1 secondo per ogni messaggio
                 return 1000;
-            }  else if (isSpecialCard()) {
+            } else if (isFireOrEnginePowerMessage()){
+                return 2000;
+            } else if (isSpecialCard()) {
                 return 3000;
             } else if (isHittingMessage()) {
                 // Messaggio di hitting - aspettiamo 4 secondi per ogni messaggio
@@ -83,6 +85,10 @@ public class ServerUpdateQueue {
             }else {
                 return 50;
             }
+        }
+
+        private boolean isFireOrEnginePowerMessage() {
+            return jsonMessage.contains("fire power") || jsonMessage.contains("engine power");
         }
 
         private boolean isHittingMessage() {

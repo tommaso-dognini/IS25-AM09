@@ -467,7 +467,7 @@ public abstract class Card implements Serializable {
         Side side = selected.getPointing();
         double totalFirePower = 0;
         System.out.println("Cannone attivato!");
-        this.game.sendConfirmMessage(player.getName(), "Cannon activated! Actual cannon power: " + this.fireOrCannonPower);
+        this.game.sendConfirmBroadcast(player.getName() + ": cannon activated! Actual cannon power: " + this.fireOrCannonPower);
         if (side == Side.NORTH) {
             totalFirePower += 2;
         } else {
@@ -561,7 +561,7 @@ public abstract class Card implements Serializable {
             this.sendCoordinatesUpdate(player, "double_cannons", fireOrCannonListCoordinates());
         }
         this.increaseFireOrEngine(totalFirePower);
-        this.game.sendConfirmMessage(player.getName(), "Cannon not activated. Actual cannon power: " + this.fireOrCannonPower);
+        this.game.sendConfirmBroadcast(player.getName() + ": cannon not activated. Actual cannon power: " + this.fireOrCannonPower);
         if (this.fireOrCannonList.isEmpty())
         {
             if(Objects.equals(this.getName(), "WarZone")) {
@@ -625,7 +625,7 @@ public abstract class Card implements Serializable {
             this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
         }
         System.out.println("Motore attivato!");
-        this.game.sendConfirmMessage(player.getName(), "Engine activated! Actual engine power: " + this.fireOrCannonPower);
+        this.game.sendConfirmBroadcast(player.getName() + ": engine activated! Actual engine power: " + this.fireOrCannonPower);
         this.increaseFireOrEngine(1);
         this.postBatteryRemovalAction = () -> {
             try {
@@ -699,7 +699,7 @@ public abstract class Card implements Serializable {
         if (!fireOrCannonList.isEmpty()) {
             this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
         }
-        this.game.sendConfirmMessage(player.getName(), "Engine not activated. Actual engine power: " + this.fireOrCannonPower);
+        this.game.sendConfirmBroadcast(player.getName() + ": engine not activated. Actual engine power: " + this.fireOrCannonPower);
         if (this.fireOrCannonList.isEmpty())
         {
             if(Objects.equals(this.getName(), "WarZone")) {
@@ -786,6 +786,7 @@ public abstract class Card implements Serializable {
             this.sendCoordinatesUpdate(player, "double_cannons", fireOrCannonListCoordinates());
         }
 
+        this.game.sendConfirmBroadcast(player.getName() + ": actual fire power: " + this.fireOrCannonPower + ". Go on with the activations");
 
         // If there are no double cannons, set the internal state to -1
         if (this.fireOrCannonList.isEmpty()) {
@@ -807,14 +808,13 @@ public abstract class Card implements Serializable {
             }
             else
             {
-                this.game.sendConfirmMessage(player.getName(), "No double cannon to activate");
+                this.game.sendConfirmBroadcast(player.getName() + ": no double cannon to activate");
                 this.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("TURN"));
                 this.game.getCurrentCard().applyEffectCard();
             }
         }
         else {
-            this.game.sendConfirmMessage(player.getName(), "Actual fire power: " + this.fireOrCannonPower + ". Go on with the activations");
             this.getGame().setInternalState(1);
         }
     }
@@ -861,6 +861,8 @@ public abstract class Card implements Serializable {
             this.sendCoordinatesUpdate(player, "double_engines", fireOrCannonListCoordinates());
         }
 
+        this.game.sendConfirmBroadcast(player.getName() + ": actual engine power: " + this.fireOrCannonPower + ". Go on with the activations");
+
         // If there are no double engines, set the internal state to -1
         if (this.fireOrCannonList.isEmpty())
         {
@@ -882,7 +884,7 @@ public abstract class Card implements Serializable {
             }
             else
             {
-                this.game.sendConfirmMessage(player.getName(), "No double engine to activate");
+                this.game.sendConfirmBroadcast(player.getName() + ": no double engine to activate");
                 this.getGame().setInternalState(-1);
                 this.game.setState(this.game.getStatesMap().get("TURN"));
                 this.game.getCurrentCard().applyEffectCard();
@@ -890,7 +892,6 @@ public abstract class Card implements Serializable {
         }
         else
         {
-            this.game.sendConfirmMessage(player.getName(), "Actual engine power: " + this.fireOrCannonPower + ". Go on with the activations");
             this.getGame().setInternalState(0);
         }
     }
