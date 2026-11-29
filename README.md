@@ -1,4 +1,23 @@
-# Galaxy Trucker - Documentazione del Progetto
+<p align="center"><img src="deliverables/readme/hero.jpg" alt="Galaxy Trucker — distributed multiplayer board game in Java"></p>
+
+# Galaxy Trucker · IS25-AM09
+
+**The Galaxy Trucker board game as a distributed Java application**, final project of *Software Engineering* (Ingegneria del Software) at Politecnico di Milano, 2024/25. **Graded 30 cum laude.**
+
+- Full game rules, plus three advanced features: **test flight**, **multiple simultaneous games**, **resilience to disconnections**
+- Distributed **MVC** with a command queue on the server and virtual views on the clients
+- Two network stacks, **TCP sockets** (JSON) and **Java RMI**, and two interfaces, **JavaFX GUI** and **TUI**
+- Design patterns: State, Command, Observer, Factory, Proxy · JUnit test suite
+
+![Java](https://img.shields.io/badge/Java-23-ED8B00?logo=openjdk&logoColor=white) ![JavaFX](https://img.shields.io/badge/JavaFX-GUI-1f6feb) ![Maven](https://img.shields.io/badge/build-Maven-C71A36?logo=apachemaven&logoColor=white) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+**Team:** Mattia D'Onghia · Tommaso Dognini · Riccardo Deangelis · Filippo Di Fiore — [download the release](https://github.com/tommaso-dognini/IS25-AM09/releases/latest) · [case study](https://tommasodognini.com/work/galaxy-trucker)
+
+> Documentation below is in Italian.
+
+---
+
+## Documentazione del progetto
 ## IS25-AM09
 
 **Gruppo:** AM09  
